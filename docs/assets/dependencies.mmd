@@ -1,0 +1,124 @@
+flowchart LR
+    inframatic[["`inframatic`"]]
+
+    requests(["`requests`"])
+    beautifulsoup4(["`beautifulsoup4`"])
+    jinja2(["`jinja2`"])
+    markdown_it_py(["`markdown-it-py`"])
+    pygments(["`pygments`"])
+    accessible_pygments(["`accessible-pygments`"])
+    docutils(["`docutils`"])
+    mdit_py_plugins(["`mdit-py-plugins`"])
+    sphinx_basic_ng(["`sphinx-basic-ng`"])
+    alabaster(["`alabaster`"])
+    babel(["`babel`"])
+    certifi(["`certifi`"])
+    charset_normalizer(["`charset-normalizer`"])
+    colorama(["`colorama`"])
+    idna(["`idna`"])
+    imagesize(["`imagesize`"])
+    markupsafe(["`markupsafe`"])
+    mdurl(["`mdurl`"])
+    packaging(["`packaging`"])
+    pyyaml(["`pyyaml`"])
+    roman_numerals(["`roman-numerals`"])
+    snowballstemmer(["`snowballstemmer`"])
+    soupsieve(["`soupsieve`"])
+    sphinxcontrib_applehelp(["`sphinxcontrib-applehelp`"])
+    sphinxcontrib_devhelp(["`sphinxcontrib-devhelp`"])
+    sphinxcontrib_htmlhelp(["`sphinxcontrib-htmlhelp`"])
+    sphinxcontrib_jsmath(["`sphinxcontrib-jsmath`"])
+    sphinxcontrib_qthelp(["`sphinxcontrib-qthelp`"])
+    sphinxcontrib_serializinghtml(["`sphinxcontrib-serializinghtml`"])
+    typing_extensions(["`typing-extensions`"])
+    urllib3(["`urllib3`"])
+
+    subgraph grp_docs [--group docs]
+        sphinx{{"`sphinx >=9`"}}
+        myst_parser{{"`myst-parser >=5`"}}
+        furo{{"`furo >=2025.12.19`"}}
+    end
+
+    sphinx --> requests
+    sphinx --> jinja2
+    sphinx --> pygments
+    sphinx --> docutils
+    sphinx --> alabaster
+    sphinx --> babel
+    sphinx --> colorama
+    sphinx --> imagesize
+    sphinx --> packaging
+    sphinx --> roman_numerals
+    sphinx --> snowballstemmer
+    sphinx --> sphinxcontrib_applehelp
+    sphinx --> sphinxcontrib_devhelp
+    sphinx --> sphinxcontrib_htmlhelp
+    sphinx --> sphinxcontrib_jsmath
+    sphinx --> sphinxcontrib_qthelp
+    sphinx --> sphinxcontrib_serializinghtml
+    myst_parser --> sphinx
+    myst_parser --> jinja2
+    myst_parser --> markdown_it_py
+    myst_parser --> docutils
+    myst_parser --> mdit_py_plugins
+    myst_parser --> pyyaml
+    furo --> sphinx
+    furo --> beautifulsoup4
+    furo --> pygments
+    furo --> accessible_pygments
+    furo --> sphinx_basic_ng
+    requests --> certifi
+    requests --> charset_normalizer
+    requests --> idna
+    requests --> urllib3
+    beautifulsoup4 --> soupsieve
+    beautifulsoup4 --> typing_extensions
+    jinja2 --> markupsafe
+    markdown_it_py --> mdurl
+    accessible_pygments --> pygments
+    mdit_py_plugins --> markdown_it_py
+    sphinx_basic_ng --> sphinx
+    inframatic -.-> grp_docs
+
+    click accessible_pygments "https://pypi.org/project/accessible-pygments/" _blank
+    click alabaster "https://pypi.org/project/alabaster/" _blank
+    click babel "https://pypi.org/project/babel/" _blank
+    click beautifulsoup4 "https://pypi.org/project/beautifulsoup4/" _blank
+    click certifi "https://pypi.org/project/certifi/" _blank
+    click charset_normalizer "https://pypi.org/project/charset-normalizer/" _blank
+    click colorama "https://pypi.org/project/colorama/" _blank
+    click docutils "https://pypi.org/project/docutils/" _blank
+    click furo "https://pypi.org/project/furo/" _blank
+    click idna "https://pypi.org/project/idna/" _blank
+    click imagesize "https://pypi.org/project/imagesize/" _blank
+    click inframatic "https://pypi.org/project/inframatic/" _blank
+    click jinja2 "https://pypi.org/project/jinja2/" _blank
+    click markdown_it_py "https://pypi.org/project/markdown-it-py/" _blank
+    click markupsafe "https://pypi.org/project/markupsafe/" _blank
+    click mdit_py_plugins "https://pypi.org/project/mdit-py-plugins/" _blank
+    click mdurl "https://pypi.org/project/mdurl/" _blank
+    click myst_parser "https://pypi.org/project/myst-parser/" _blank
+    click packaging "https://pypi.org/project/packaging/" _blank
+    click pygments "https://pypi.org/project/pygments/" _blank
+    click pyyaml "https://pypi.org/project/pyyaml/" _blank
+    click requests "https://pypi.org/project/requests/" _blank
+    click roman_numerals "https://pypi.org/project/roman-numerals/" _blank
+    click snowballstemmer "https://pypi.org/project/snowballstemmer/" _blank
+    click soupsieve "https://pypi.org/project/soupsieve/" _blank
+    click sphinx "https://pypi.org/project/sphinx/" _blank
+    click sphinx_basic_ng "https://pypi.org/project/sphinx-basic-ng/" _blank
+    click sphinxcontrib_applehelp "https://pypi.org/project/sphinxcontrib-applehelp/" _blank
+    click sphinxcontrib_devhelp "https://pypi.org/project/sphinxcontrib-devhelp/" _blank
+    click sphinxcontrib_htmlhelp "https://pypi.org/project/sphinxcontrib-htmlhelp/" _blank
+    click sphinxcontrib_jsmath "https://pypi.org/project/sphinxcontrib-jsmath/" _blank
+    click sphinxcontrib_qthelp "https://pypi.org/project/sphinxcontrib-qthelp/" _blank
+    click sphinxcontrib_serializinghtml "https://pypi.org/project/sphinxcontrib-serializinghtml/" _blank
+    click typing_extensions "https://pypi.org/project/typing-extensions/" _blank
+    click urllib3 "https://pypi.org/project/urllib3/" _blank
+
+    style inframatic stroke-width:3px
+    style furo stroke-width:3px
+    style myst_parser stroke-width:3px
+    style sphinx stroke-width:3px
+
+    style grp_docs fill:#546E7A20,stroke:#90A4AE
