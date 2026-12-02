@@ -1,0 +1,22 @@
+---
+name: 🏷️ Labels
+"on":
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches-ignore:
+      - major-version-increment
+      - minor-version-increment
+      - prepare-release
+    types:
+      - opened
+  issues:
+    types:
+      - opened
+
+jobs:
+
+  labels:
+    uses: kdeldycke/repomatic/.github/workflows/labels.yaml@f5a1fc2736b87f146466ad6f85729f484fb212d0 # v8.5.0
