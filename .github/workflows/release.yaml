@@ -1,0 +1,103 @@
+---
+name: 🚀 Build & release
+"on":
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "43 0 * * 1"
+
+permissions: {}
+
+concurrency:
+  # Declared on this push-triggered entry, not the reusable _release-engine.yaml it
+  # calls: GitHub decides run cancellation from the entry workflow's group, and a
+  # block on the engine lane (reached via `needs: build`) joins its group too late
+  # to cancel queued or building runs. Regular commits share a per-branch group and
+  # cancel each other; release commits ([changelog] Release / Post-release) get a
+  # unique SHA-based group so an in-flight release is never cancelled by a later push.
+  # Scheduled and manually dispatched runs get a run-scoped group: they build the
+  # full target fleet on purpose, so neither a later push nor another run should
+  # cancel them (a dispatch sharing the branch group was observed cancelled mid-build
+  # by the next push), and they never cancel a push run either.
+  group: >-
+    ${{ github.workflow }}-${{
+      (
+        (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        && github.run_id
+      )
+      || (
+        (startsWith(github.event.head_commit.message, '[changelog] Release')
+        || startsWith(github.event.head_commit.message, '[changelog] Post-release'))
+        && github.sha
+      )
+      || github.ref
+    }}
+  cancel-in-progress: true
+
+# Supply-chain cooldown: no package published within the window can be resolved by
+# any command in this workflow. Set here, not per command, so it also covers the
+# `metadata` bootstrap and any step added later; a workflow-level `env:` cannot
+# reference `needs`, so the window is a literal kept equal to `[tool.repomatic]
+# minimum-release-age`. repomatic's own test suite enforces that upstream, and
+# `repomatic init` writes a synced copy from that key. Deliberate bypasses are
+# per-package CLI flags (`--exclude-newer-package`, `--min-release-age-exclude`).
+# See https://repomatic.net/workflows#install-time-cooldown for the rationale.
+env:
+  NPM_CONFIG_MIN_RELEASE_AGE: 7
+  UV_EXCLUDE_NEWER: "1 week"
+
+jobs:
+
+  build:
+    uses: kdeldycke/repomatic/.github/workflows/_release-build.yaml@f5a1fc2736b87f146466ad6f85729f484fb212d0 # v8.5.0
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+
+  publish-pypi:
+    name: 🐍 Publish to PyPI (${{ matrix.short_sha }})
+    needs: build
+    # Gate decoupled from the run's overall result: always() lets this job run even when an unrelated job (like binary
+    # tests in the engine lane) failed the run, and package_built confirms the wheel actually built, so a cleanly-built
+    # wheel still publishes. Both signals come from the build lane (_release-build.yaml).
+    if: >-
+      always()
+      && needs.build.outputs.package_built == 'true'
+      && needs.build.outputs.release_commits_matrix
+    strategy:
+      # GitHub evaluates `strategy.matrix` during job setup even when `if:` will skip the job. On a non-release push
+      # the build lane emits an empty string for `release_commits_matrix` (not "null": see its output description for
+      # why). A bare `fromJSON('')` aborts the whole run with "Unexpected value ''", so we fall back to an empty
+      # `{"include":[]}` matrix, which expands the job to zero runs and skips it cleanly.
+      matrix: ${{ fromJSON(needs.build.outputs.release_commits_matrix || '{"include":[]}') }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      # Read only: the GitHub release notes (with their PyPI admonition) are owned
+      # end to end by the engine lane's create-release job, so this lane needs no
+      # write access to the repo.
+      contents: read
+      # The PyPI Trusted Publishing token.
+      id-token: write
+    steps:
+      - uses: kdeldycke/repomatic/.github/actions/publish-pypi@f5a1fc2736b87f146466ad6f85729f484fb212d0 # v8.5.0
+        with:
+          artifact-name: ${{ github.event.repository.name }}-${{ matrix.short_sha }}
+
+  release:
+    uses: kdeldycke/repomatic/.github/workflows/_release-engine.yaml@f5a1fc2736b87f146466ad6f85729f484fb212d0 # v8.5.0
+    needs: build
+    with:
+      metadata: ${{ needs.build.outputs.metadata }}
+    permissions:
+      actions: write
+      attestations: write
+      contents: write
+      id-token: write
+      pull-requests: write
+    secrets:
+      REPOMATIC_PAT: ${{ secrets.REPOMATIC_PAT }}
+      VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
