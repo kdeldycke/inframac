@@ -21,4 +21,6 @@ classifiers = [
 ]
 
 [tool.uv]
+required-version = ">=0.12.22"
+exclude-newer = "1 week"
 build-backend.module-root = ""
