@@ -1,0 +1,5 @@
+# The packages of each machine role.
+
+[[packages]]
+file = "base.toml"
+roles = ["base"]

@@ -1,0 +1,35 @@
+# Screenshots and screen recordings go to the Downloads folder. On macOS 27.2.1,
+# `location` alone left new screenshots on the Desktop: the Options menu of
+# Cmd+Shift+5 writes a location per capture type, with a `~` path.
+
+[[defaults]]
+domain = "com.apple.screencapture"
+key = "location"
+value = "~/Downloads"
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.screencapture"
+key = "location-last"
+value = "~/Downloads"
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.screencapture"
+key = "location-screenshot"
+value = "~/Downloads"
+roles = ["owner"]
+macos = ">=27.2.1"
+
+[[defaults]]
+domain = "com.apple.screencapture"
+key = "location-screenrecording"
+value = "~/Downloads"
+roles = ["owner"]
+macos = ">=27.2.1"
+
+[[defaults]]
+domain = "com.apple.screencapture"
+key = "target"
+value = "file"
+roles = ["owner"]

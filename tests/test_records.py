@@ -1,0 +1,179 @@
+"""Record files, and the bundled data every role relies on."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from importlib.resources import files
+
+import pytest
+
+from inframatic.engine.records import RecordError, load_records, macos_matches
+from inframatic.engine.run import RECORD_KINDS, bundled_records, bundled_roles
+from inframatic.ops.defaults import parse_export, same_value, typed_value
+from inframatic.ops.packages import PackagesRecord, package_file
+
+KEY = "[[defaults]]\ndomain = 'a'\nkey = 'b'\n"
+"""The start of a defaults record, which each bad record below completes."""
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("[[gardens]]\nroles = ['owner']", "unknown kind of record 'gardens'"),
+        ("[[defaults]]\ndomain = 'a'\nkey = 'b'\nvalue = 1", "missing keys roles"),
+        (
+            KEY + "value = 1\nroles = ['owner']\ncolor = 'red'",
+            "unknown keys color",
+        ),
+        (
+            "[[defaults]]\ndomain = 'a'\nkey = 'b'\nroles = ['owner']",
+            "either value or absent",
+        ),
+        (
+            KEY + "value = 1\nroles = ['owner']\ngates = ['moon']",
+            "unknown checks moon",
+        ),
+        (
+            KEY + "value = 1\nroles = ['owner']\nmacos = '~27'",
+            "Cannot read the macOS range",
+        ),
+        (
+            KEY + "value = 1\nroles = ['owner']\nrestart = ['Terminal']",
+            "cannot restart Terminal",
+        ),
+        (
+            "[[defaults]]\ndomain = 'a'\nkey = 'b'\nvalue = 1\nroles = []",
+            "at least one role",
+        ),
+        (
+            "[[defaults]]\ndomain = 'a'\nkey = 'b'\nvalue = 1\nroles = 'owner'",
+            "must be an array",
+        ),
+        ("[[defaults]\n", "test.toml"),
+    ],
+)
+def test_load_records_refuses_bad_records(text, message):
+    with pytest.raises(RecordError, match=message):
+        load_records([("test.toml", text)], RECORD_KINDS)
+
+
+def test_load_records_keeps_the_order_and_names_each_source():
+    records = load_records(
+        [
+            (
+                "garden.toml",
+                (
+                    "[[defaults]]\ndomain = 'a'\nkey = 'b'\nvalue = 1\n"
+                    "roles = ['owner']\n"
+                    "[[defaults]]\ndomain = 'a'\nkey = 'c'\nabsent = true\n"
+                    "roles = ['owner']\n"
+                ),
+            )
+        ],
+        RECORD_KINDS,
+    )
+    assert [(record.source, record.id) for record in records] == [
+        ("garden.toml#defaults1", "defaults:a:b"),
+        ("garden.toml#defaults2", "defaults:a:c"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("version", "spec", "expected"),
+    [
+        ("27.2.1", ">=27.2.1", True),
+        ("27.2", ">=27.2.1", False),
+        ("27", "==27.0.0", True),
+        ("26.4", ">=26,<27", True),
+        ("27.0", ">=26,<27", False),
+        ("27.2.1", "!=27.2.1", False),
+    ],
+)
+def test_macos_matches(version, spec, expected):
+    assert macos_matches(version, spec) is expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (True, ["-bool", "true"]),
+        (False, ["-bool", "false"]),
+        (12, ["-int", "12"]),
+        (0.5, ["-float", "0.5"]),
+        ("~/Downloads", ["-string", "~/Downloads"]),
+        (
+            datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC),
+            ["-date", "2026-01-02 03:04:05 +0000"],
+        ),
+        (
+            ["Lisbon", 2],
+            ["<array>\n\t<string>Lisbon</string>\n\t<integer>2</integer>\n</array>"],
+        ),
+    ],
+)
+def test_typed_value(value, expected):
+    assert typed_value(value) == expected
+
+
+@pytest.mark.parametrize(
+    ("current", "desired", "expected"),
+    [
+        (True, True, True),
+        (1, True, False),
+        (1, 1.0, False),
+        ("a", "a", True),
+        (["a", {"b": 1}], ["a", {"b": 1}], True),
+        (["a", {"b": 1}], ["a", {"b": True}], False),
+        (
+            datetime(2026, 1, 2, 3, 4, 5),
+            datetime(2026, 1, 2, 3, 4, 5, tzinfo=UTC),
+            True,
+        ),
+    ],
+)
+def test_same_value(current, desired, expected):
+    assert same_value(current, desired) is expected
+
+
+def test_parse_export_skips_what_comes_before_the_property_list():
+    output = (
+        'warning: something\n<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<plist version="1.0"><dict><key>Unit</key>'
+        "<string>celsius</string></dict></plist>\n"
+    )
+    assert parse_export(output) == {"Unit": "celsius"}
+
+
+def test_bundled_records_load():
+    """Each bundled record file loads, with roles that roles.toml defines."""
+    roles = bundled_roles()
+    records = bundled_records()
+    assert records
+    for record in records:
+        roles.expand(record.roles)
+
+
+def test_bundled_records_have_unique_identities():
+    seen = {}
+    for record in bundled_records():
+        assert record.identity not in seen, (
+            f"{record.source} repeats {seen[record.identity]}"
+        )
+        seen[record.identity] = record.source
+
+
+def test_every_bundled_package_file_has_a_record():
+    """A package file no record names would never install."""
+    named = {
+        record.file
+        for record in bundled_records()
+        if isinstance(record, PackagesRecord)
+    }
+    bundled = {
+        entry.name
+        for entry in (files("inframatic") / "data" / "packages").iterdir()
+        if entry.name.endswith(".toml")
+    }
+    assert named == bundled
+    for name in named:
+        assert package_file(name)

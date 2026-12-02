@@ -1,0 +1,330 @@
+"""Runs: plan each machine, apply its plan, then read each change back.
+
+{func}`run_machines` opens the connections one machine at a time, since each new
+connection to a Secretive key is a signing request, and Secretive queues a
+second request behind the prompt of the first. Then it plans, and applies, the
+machines in parallel.
+
+An apply runs the steps of each change in plan order. Neighbor steps that share
+their account and need no stdin run as one script, in one round trip. After the
+steps, the processes that the records name restart, then the engine forgets
+every fact, reads the state again and resolves each applied record: a change
+whose state differs from its record fails, whatever the exit code of its
+commands said.
+"""
+
+from __future__ import annotations
+
+import logging
+import subprocess
+from dataclasses import dataclass
+from importlib.resources import files
+from typing import Final
+
+from click_extra import run_jobs
+
+from ..ops.containers import ContainerRecord
+from ..ops.defaults import DefaultsRecord
+from ..ops.packages import PackagesRecord
+from ..transport.base import SUDO, CommandResult, TransportError
+from ..transport.local import LocalTarget
+from ..transport.ssh import SSHTarget
+from .facts import Facts
+from .plan import Outcome, Roles, Status, Step, plan_machine, select
+from .records import Record, load_records
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from ..inventory import Machine
+    from ..transport.base import Target
+
+
+RECORD_KINDS: Final[dict[str, type[Record]]] = {
+    record_type.kind: record_type
+    for record_type in (PackagesRecord, ContainerRecord, DefaultsRecord)
+}
+"""The record class of each kind, by the top-level key of the record files.
+
+The order is the order the kinds run in: packages install the apps, a first
+launch creates the containers of the apps, then the settings go in.
+"""
+
+
+def bundled_records() -> list[Record]:
+    """The records of `inframatic/data/records/`, file by file in name order."""
+    folder = files("inframatic") / "data" / "records"
+    return load_records(
+        sorted(
+            (entry.name, entry.read_text(encoding="UTF-8"))
+            for entry in folder.iterdir()
+            if entry.name.endswith(".toml")
+        ),
+        RECORD_KINDS,
+    )
+
+
+def bundled_roles() -> Roles:
+    """The roles of `inframatic/data/roles.toml`."""
+    roles_file = files("inframatic") / "data" / "roles.toml"
+    return Roles.load(roles_file.read_text(encoding="UTF-8"))
+
+
+@dataclass(frozen=True)
+class RunOptions:
+    """What a run does, from the options of the command."""
+
+    apply: bool = False
+    """Run the changes. `False` stops after the plan."""
+
+    only: tuple[str, ...] = ()
+    """Glob patterns of the record IDs to keep."""
+
+    roles: tuple[str, ...] = ()
+    """Keep only the records that name one of these roles."""
+
+    timeout: float | None = 300.0
+    """Seconds before a command is stopped."""
+
+    stop_on_error: bool = False
+    """Stop the changes of a machine at its first failure."""
+
+    sudo: bool = True
+    """Run the changes that need root. `False` skips them."""
+
+
+def make_target(machine: Machine, timeout: float | None) -> Target:
+    """The transport that reaches `machine`."""
+    if machine.transport == "local":
+        return LocalTarget(machine.name, timeout=timeout)
+    assert machine.host is not None
+    return SSHTarget(machine.name, machine.host, timeout=timeout)
+
+
+def describe(result: CommandResult) -> str:
+    """Why a step failed, in one line for the report."""
+    if result.timed_out:
+        return "Timed out."
+    output = " ".join((result.stdout + " " + result.stderr).split())
+    if result.returncode is None:
+        return "Not run: the script stopped before it."
+    return (
+        f"Exit {result.returncode}: {output[-300:]}"
+        if output
+        else f"Exit {result.returncode}."
+    )
+
+
+def _groups(changes: Sequence[Outcome]) -> list[list[tuple[Outcome, Step]]]:
+    """The steps of `changes` in order, neighbors that can share a script grouped."""
+    groups: list[list[tuple[Outcome, Step]]] = []
+    for outcome in changes:
+        for step in outcome.steps:
+            if groups:
+                last = groups[-1][-1][1]
+                if (
+                    step.batchable
+                    and last.batchable
+                    and (last.root, last.account) == (step.root, step.account)
+                ):
+                    groups[-1].append((outcome, step))
+                    continue
+            groups.append([(outcome, step)])
+    return groups
+
+
+def execute(target: Target, changes: Sequence[Outcome], *, stop_on_error: bool) -> None:
+    """Run the steps of `changes`, and mark each change whose step fails.
+
+    A change whose step fails runs none of its later steps. With
+    `stop_on_error`, no change runs after the first failure.
+    """
+    failed: set[int] = set()
+    stopped = False
+    for group in _groups(changes):
+        live = [(outcome, step) for outcome, step in group if id(outcome) not in failed]
+        if not live:
+            continue
+        if stopped:
+            for outcome, _ in live:
+                failed.add(id(outcome))
+                outcome.status = Status.FAILED
+                outcome.note = "Not run: an earlier change failed."
+            continue
+        first = live[0][1]
+        try:
+            if len(live) == 1 and not first.batchable:
+                results = [
+                    target.run(
+                        first.argv,
+                        root=first.root,
+                        account=first.account,
+                        input=first.input,
+                        timeout=first.timeout,
+                    )
+                ]
+            else:
+                results = target.run_batch(
+                    [step.argv for _, step in live],
+                    root=first.root,
+                    account=first.account,
+                )
+        except TransportError as ex:
+            results = [CommandResult(step.argv, 1, "", str(ex)) for _, step in live]
+        for (outcome, step), result in zip(live, results, strict=True):
+            if result.returncode not in step.ok_codes:
+                failed.add(id(outcome))
+                outcome.status = Status.FAILED
+                outcome.note = describe(result)
+                stopped = stop_on_error
+
+
+def restart(target: Target, applied: Sequence[Outcome], connection: str | None) -> None:
+    """Restart once each process that the applied changes name, per account.
+
+    A process that does not run is no failure: it reads the change when it
+    starts.
+    """
+    processes: dict[str | None, set[str]] = {}
+    for outcome in applied:
+        if outcome.restart:
+            account = None if outcome.account == connection else outcome.account
+            processes.setdefault(account, set()).update(outcome.restart)
+    for account, names in processes.items():
+        results = target.run_batch(
+            [("/usr/bin/killall", name) for name in sorted(names)], account=account
+        )
+        for name, result in zip(sorted(names), results, strict=True):
+            if result.returncode not in {0, 1}:
+                logging.warning(
+                    f"{target.name}: cannot restart {name}: {describe(result)}"
+                )
+
+
+def prime_sudo() -> bool:
+    """Ask for the `sudo` password once, on the terminal, before a local run.
+
+    :return: whether `sudo` now runs without a password.
+    """
+    return subprocess.run([SUDO, "-v"], check=False).returncode == 0
+
+
+def read_back(
+    machine: Machine,
+    target: Target,
+    facts: Facts,
+    applied: Sequence[Outcome],
+    roles: Roles,
+) -> None:
+    """Resolve the applied records again, against a fresh read of the machine."""
+    facts.forget()
+    fresh = plan_machine(
+        machine,
+        target,
+        facts,
+        list(
+            {
+                id(outcome.record): outcome.record
+                for outcome in applied
+                if outcome.record
+            }.values()
+        ),
+        roles,
+    )
+    by_scope = {(id(outcome.record), outcome.account): outcome for outcome in fresh}
+    for outcome in applied:
+        again = by_scope.get((id(outcome.record), outcome.account))
+        if again is not None and again.status is Status.OK:
+            outcome.status = Status.APPLIED
+            outcome.current = again.current
+            continue
+        outcome.status = Status.FAILED
+        current = again.current if again else "unknown"
+        detail = f" {again.note}" if again and again.note else ""
+        outcome.note = f"Read back {current}, not {outcome.desired}.{detail}"
+
+
+def run_machine(
+    machine: Machine,
+    target: Target,
+    records: Sequence[Record],
+    roles: Roles,
+    options: RunOptions,
+) -> list[Outcome]:
+    """Plan `machine`, then apply and read back its changes when asked to."""
+    facts = Facts(target)
+    try:
+        outcomes = plan_machine(machine, target, facts, records, roles)
+        changes = [outcome for outcome in outcomes if outcome.status is Status.CHANGE]
+        logging.info(
+            f"{machine.name}: {len(outcomes)} records, {len(changes)} to change."
+        )
+        if not options.apply or not changes:
+            return outcomes
+        if not options.sudo:
+            for outcome in changes:
+                if any(step.root for step in outcome.steps):
+                    outcome.status = Status.SKIPPED
+                    outcome.note = "Needs root: run without --no-sudo."
+            changes = [
+                outcome for outcome in changes if outcome.status is Status.CHANGE
+            ]
+        needs_root = [
+            outcome for outcome in changes if any(s.root for s in outcome.steps)
+        ]
+        if needs_root and isinstance(target, LocalTarget) and not prime_sudo():
+            # The steps call `sudo -n`, which cannot prompt: without a password
+            # cached now, each of them would fail on its own.
+            for outcome in needs_root:
+                outcome.status = Status.FAILED
+                outcome.note = "sudo refused the password."
+            changes = [
+                outcome for outcome in changes if outcome.status is Status.CHANGE
+            ]
+        execute(target, changes, stop_on_error=options.stop_on_error)
+        applied = [outcome for outcome in changes if outcome.status is Status.CHANGE]
+        restart(target, applied, facts.basics().get("whoami"))
+        if applied:
+            read_back(machine, target, facts, applied, roles)
+    except TransportError as ex:
+        return [Outcome(None, machine.name, None, Status.ERROR, note=str(ex))]
+    return outcomes
+
+
+def run_machines(machines: Sequence[Machine], options: RunOptions) -> list[Outcome]:
+    """Run each machine of `machines`, and return every outcome in machine order."""
+    records = select(bundled_records(), only=options.only, roles=options.roles)
+    roles = bundled_roles()
+    targets = {
+        machine.name: make_target(machine, options.timeout) for machine in machines
+    }
+    results: dict[str, list[Outcome]] = {}
+    opened: list[Target] = []
+    try:
+        for machine in machines:
+            target = targets[machine.name]
+            try:
+                target.open()
+            except TransportError as ex:
+                results[machine.name] = [
+                    Outcome(None, machine.name, None, Status.ERROR, note=str(ex))
+                ]
+                continue
+            opened.append(target)
+        ready = [machine for machine in machines if machine.name not in results]
+        for machine, outcomes in zip(
+            ready,
+            run_jobs(
+                lambda machine: run_machine(
+                    machine, targets[machine.name], records, roles, options
+                ),
+                ready,
+            ),
+            strict=True,
+        ):
+            results[machine.name] = outcomes
+    finally:
+        for target in opened:
+            target.close()
+    return [outcome for machine in machines for outcome in results[machine.name]]

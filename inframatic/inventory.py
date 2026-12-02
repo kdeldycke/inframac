@@ -1,0 +1,177 @@
+"""The private inventory: one TOML file per machine.
+
+The inventory lives outside this repository. The CLI finds it through
+`--inventory`, the `INFRAMATIC_INVENTORY` variable, or the `inventory` key of its
+configuration file. Each `*.toml` file of the folder describes one machine,
+named after the file:
+
+```{code-block} toml
+roles = ["server"]
+transport = "ssh"
+host = "lab-mac"
+
+[[accounts]]
+name = "alice"
+roles = ["admin"]
+```
+
+`host` is a `Host` alias of the controller's SSH configuration, which holds the
+address, the user and the key. `transport = "local"` marks the controller
+itself, which needs no `host`.
+"""
+
+from __future__ import annotations
+
+import tomllib
+from dataclasses import dataclass
+from typing import Final
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
+    from pathlib import Path
+
+
+TRANSPORTS: Final = frozenset({"local", "ssh"})
+"""How the controller reaches a machine."""
+
+
+class InventoryError(ValueError):
+    """An inventory that does not load, or a machine it does not hold."""
+
+
+@dataclass(frozen=True)
+class Account:
+    """An account of a machine."""
+
+    name: str
+    """The short name of the account."""
+
+    roles: tuple[str, ...]
+    """The account roles, like `owner` or `admin`."""
+
+
+@dataclass(frozen=True)
+class Machine:
+    """A machine of the inventory."""
+
+    name: str
+    """The name of the machine, from its file name."""
+
+    roles: tuple[str, ...]
+    """The machine roles, like `server`."""
+
+    transport: str
+    """`local` for the controller itself, `ssh` for any other machine."""
+
+    host: str | None = None
+    """The `Host` alias that `ssh` connects to."""
+
+    accounts: tuple[Account, ...] = ()
+    """The accounts of the machine that roles apply to."""
+
+
+def _strings(value: object, where: str) -> tuple[str, ...]:
+    """A TOML array of strings, as a tuple.
+
+    :raises InventoryError: when `value` is anything else.
+    """
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        msg = f"{where} must be an array of strings."
+        raise InventoryError(msg)
+    return tuple(value)
+
+
+def parse_machine(name: str, text: str) -> Machine:
+    """Read the TOML of one machine.
+
+    :raises InventoryError: on a TOML error, an unknown or missing key, or an
+        unknown transport.
+    """
+    try:
+        document = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as ex:
+        msg = f"{name}: {ex}"
+        raise InventoryError(msg) from None
+    unknown = sorted(set(document) - {"roles", "transport", "host", "accounts"})
+    if unknown:
+        msg = f"{name}: unknown keys {', '.join(unknown)}."
+        raise InventoryError(msg)
+    transport = document.get("transport", "ssh")
+    if transport not in TRANSPORTS:
+        msg = f"{name}: transport must be one of {', '.join(sorted(TRANSPORTS))}."
+        raise InventoryError(msg)
+    host = document.get("host")
+    if transport == "ssh" and not isinstance(host, str):
+        msg = f"{name}: an ssh machine needs a host, the Host alias to connect to."
+        raise InventoryError(msg)
+    if transport == "local" and host is not None:
+        msg = f"{name}: a local machine takes no host."
+        raise InventoryError(msg)
+    accounts = []
+    for index, table in enumerate(document.get("accounts", []), start=1):
+        where = f"{name}: account {index}"
+        unknown = sorted(set(table) - {"name", "roles"})
+        if unknown:
+            msg = f"{where}: unknown keys {', '.join(unknown)}."
+            raise InventoryError(msg)
+        if not isinstance(table.get("name"), str):
+            msg = f"{where} needs a name."
+            raise InventoryError(msg)
+        accounts.append(Account(table["name"], _strings(table.get("roles", []), where)))
+    names = [account.name for account in accounts]
+    if len(set(names)) != len(names):
+        msg = f"{name}: an account appears twice."
+        raise InventoryError(msg)
+    return Machine(
+        name=name,
+        roles=_strings(document.get("roles", []), f"{name}: roles"),
+        transport=transport,
+        host=host,
+        accounts=tuple(accounts),
+    )
+
+
+def load_inventory(folder: Path) -> dict[str, Machine]:
+    """Read every machine of the inventory folder, by name.
+
+    :raises InventoryError: when the folder does not exist, holds no machine, or
+        holds a machine that does not load.
+    """
+    if not folder.is_dir():
+        msg = f"No inventory folder at {folder}."
+        raise InventoryError(msg)
+    machines = {
+        path.stem: parse_machine(path.stem, path.read_text(encoding="UTF-8"))
+        for path in sorted(folder.glob("*.toml"))
+    }
+    if not machines:
+        msg = f"No machine in {folder}: add one TOML file per machine."
+        raise InventoryError(msg)
+    locals_ = [
+        machine.name for machine in machines.values() if machine.transport == "local"
+    ]
+    if len(locals_) > 1:
+        msg = f"Only the controller is local, but {', '.join(locals_)} all are."
+        raise InventoryError(msg)
+    return machines
+
+
+def select_machines(
+    machines: dict[str, Machine], names: Iterable[str]
+) -> Sequence[Machine]:
+    """The machines named, in order, or every machine when none is named.
+
+    :raises InventoryError: on a name the inventory does not hold.
+    """
+    names = list(names)
+    if not names:
+        return list(machines.values())
+    unknown = [name for name in names if name not in machines]
+    if unknown:
+        msg = (
+            f"Unknown machines: {', '.join(unknown)}."
+            f" The inventory holds {', '.join(machines)}."
+        )
+        raise InventoryError(msg)
+    return [machines[name] for name in dict.fromkeys(names)]

@@ -1,0 +1,39 @@
+# Finder, from the Finder section of macos-config.sh.
+
+# Show all filename extensions.
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "AppleShowAllExtensions"
+value = true
+roles = ["owner", "admin"]
+
+[[defaults]]
+domain = "com.apple.finder"
+key = "ShowStatusBar"
+value = true
+roles = ["owner", "admin"]
+restart = ["Finder"]
+
+# Hide the path bar. With it shown, Quick Look reloads the preview of a file in
+# a File Provider folder about every second, and a scrolled PDF jumps back to
+# page 1 (macOS 26.0 to at least 27.2.1).
+[[defaults]]
+domain = "com.apple.finder"
+key = "ShowPathbar"
+value = false
+roles = ["owner", "admin"]
+restart = ["Finder"]
+
+[[defaults]]
+domain = "com.apple.finder"
+key = "_FXSortFoldersFirst"
+value = true
+roles = ["owner", "admin"]
+restart = ["Finder"]
+
+[[defaults]]
+domain = "com.apple.finder"
+key = "FXEnableExtensionChangeWarning"
+value = false
+roles = ["owner", "admin"]
+restart = ["Finder"]

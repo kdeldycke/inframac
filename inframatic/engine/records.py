@@ -1,0 +1,223 @@
+"""Records: the desired state of a machine, as data.
+
+A record file is TOML. Each top-level key names a kind of record and holds an
+array of tables, one per record:
+
+```{code-block} toml
+[[defaults]]
+domain = "com.apple.finder"
+key = "ShowStatusBar"
+value = true
+roles = ["owner", "admin"]
+```
+
+The keys every kind shares are the fields of {class}`Record`. Each kind adds
+its own, and the loader refuses a key that no field declares, so a typo fails
+the load instead of being ignored.
+"""
+
+from __future__ import annotations
+
+import re
+import tomllib
+from dataclasses import MISSING, dataclass, fields
+from typing import Any, ClassVar
+
+from .facts import CHECKS
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
+
+    from .plan import Outcome, Scope
+
+
+class RecordError(ValueError):
+    """A record file that does not load."""
+
+
+@dataclass(frozen=True, kw_only=True)
+class Record:
+    """The fields every kind of record shares."""
+
+    kind: ClassVar[str]
+    """The top-level key of the record files that holds this kind."""
+
+    source: str
+    """Where the record comes from, like `finder.toml#3`, for messages."""
+
+    roles: tuple[str, ...]
+    """The roles that apply the record.
+
+    Machine roles and account roles combine: a record that names an account
+    role applies to each account holding one of them, on a machine holding one
+    of its machine roles, if it names any. A record that names only machine
+    roles applies once per machine.
+    """
+
+    when: tuple[str, ...] = ()
+    """Facts that must hold for the record to apply. When one does not, the
+    record is skipped: it does not concern the machine."""
+
+    gates: tuple[str, ...] = ()
+    """Facts that must hold before the record can apply. When one does not, the
+    record is blocked, and the report names the step to do by hand."""
+
+    macos: str | None = None
+    """The macOS versions the record applies to, like `>=27.2.1` or `>=26,<27`."""
+
+    mscp: str | None = None
+    """The mSCP rule the record implements, if any."""
+
+    root: bool = False
+    """Whether the record writes as root."""
+
+    def __post_init__(self) -> None:
+        """Refuse a gate or a condition that names no check, and a bad range."""
+        unknown = sorted((set(self.when) | set(self.gates)) - set(CHECKS))
+        if unknown:
+            msg = f"unknown checks {', '.join(unknown)}."
+            raise ValueError(msg)
+        if self.macos is not None:
+            macos_matches("0", self.macos)
+        if not self.roles:
+            msg = "a record needs at least one role."
+            raise ValueError(msg)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        """What the record sets: two records with the same identity conflict."""
+        raise NotImplementedError
+
+    @property
+    def id(self) -> str:
+        """The name of the record in reports, and for `--only`."""
+        raise NotImplementedError
+
+    @classmethod
+    def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
+        """Read the state that `records` need in as few round trips as possible.
+
+        The engine calls it once per scope, before it resolves any of them.
+        Nothing to do by default.
+        """
+
+    def resolve(self, scope: Scope) -> Outcome:
+        """Compare the state of `scope` with the record, and plan the change."""
+        raise NotImplementedError
+
+
+def _field_names(record_type: type[Record]) -> dict[str, bool]:
+    """The TOML keys a kind accepts, each mapped to whether it is required."""
+    return {
+        field.name.replace("_", "-"): field.default is MISSING
+        and field.default_factory is MISSING
+        for field in fields(record_type)
+        if field.init and field.name != "source"
+    }
+
+
+def _tuple_fields(record_type: type[Record]) -> set[str]:
+    """The fields of a kind that hold a tuple, which a TOML array fills."""
+    return {
+        field.name
+        for field in fields(record_type)
+        if str(field.type).startswith("tuple")
+    }
+
+
+def load_records(
+    files: Iterable[tuple[str, str]], kinds: Mapping[str, type[Record]]
+) -> list[Record]:
+    """Load the records of TOML files, in the order they run.
+
+    The records run kind by kind, in the order of `kinds`: a TOML file keeps
+    the order of the tables of one array, but not the order between two arrays.
+    Within a kind, the records run file by file, then in file order.
+
+    :param files: `(name, text)` pairs.
+    :param kinds: the record class of each kind, by its top-level key, in the
+        order the kinds run.
+    :raises RecordError: on a TOML error, an unknown kind or key, or a missing
+        key.
+    """
+    records: list[Record] = []
+    for name, text in files:
+        try:
+            document = tomllib.loads(text)
+        except tomllib.TOMLDecodeError as ex:
+            msg = f"{name}: {ex}"
+            raise RecordError(msg) from None
+        for kind, tables in document.items():
+            record_type = kinds.get(kind)
+            if record_type is None:
+                msg = f"{name}: unknown kind of record {kind!r}."
+                raise RecordError(msg)
+            if not isinstance(tables, list):
+                msg = f"{name}: {kind} must be an array of tables, like [[{kind}]]."
+                raise RecordError(msg)
+            accepted = _field_names(record_type)
+            tuple_fields = _tuple_fields(record_type)
+            for index, table in enumerate(tables, start=1):
+                source = f"{name}#{kind}{index}"
+                unknown = sorted(set(table) - set(accepted))
+                if unknown:
+                    msg = f"{source}: unknown keys {', '.join(unknown)}."
+                    raise RecordError(msg)
+                missing = sorted(
+                    key
+                    for key, required in accepted.items()
+                    if required and key not in table
+                )
+                if missing:
+                    msg = f"{source}: missing keys {', '.join(missing)}."
+                    raise RecordError(msg)
+                values = {key.replace("-", "_"): value for key, value in table.items()}
+                for field_name in tuple_fields & set(values):
+                    if not isinstance(values[field_name], list):
+                        key = field_name.replace("_", "-")
+                        msg = f"{source}: {key} must be an array."
+                        raise RecordError(msg)
+                    values[field_name] = tuple(values[field_name])
+                try:
+                    records.append(record_type(source=source, **values))
+                except (TypeError, ValueError) as ex:
+                    msg = f"{source}: {ex}"
+                    raise RecordError(msg) from None
+    rank = {kind: position for position, kind in enumerate(kinds)}
+    return sorted(records, key=lambda record: rank[record.kind])
+
+
+_VERSION_CLAUSE = re.compile(r"^(>=|<=|==|!=|>|<)\s*(\d+(?:\.\d+)*)$")
+
+
+def _version_tuple(version: str) -> tuple[int, ...]:
+    """`27.2.1` as `(27, 2, 1)`, with the missing trailing parts as `0`."""
+    parts = tuple(int(part) for part in version.split("."))
+    return parts + (0,) * (3 - len(parts))
+
+
+def macos_matches(version: str, spec: str) -> bool:
+    """Whether macOS `version` satisfies every clause of `spec`.
+
+    :param spec: comma-separated clauses like `>=27.2.1` or `>=26,<27`.
+    :raises RecordError: on a clause that does not parse.
+    """
+    current = _version_tuple(version)
+    for clause in spec.split(","):
+        match = _VERSION_CLAUSE.match(clause.strip())
+        if not match:
+            msg = f"Cannot read the macOS range {spec!r}."
+            raise RecordError(msg)
+        operator, bound = match.groups()
+        limit = _version_tuple(bound)
+        if not {
+            ">=": current >= limit,
+            "<=": current <= limit,
+            "==": current == limit,
+            "!=": current != limit,
+            ">": current > limit,
+            "<": current < limit,
+        }[operator]:
+            return False
+    return True

@@ -1,0 +1,24 @@
+# Contacts is sandboxed. While its preferences file does not exist, `defaults`
+# refuses the `com.apple.AddressBook` domain, but it creates the file when given
+# its path inside the container. The container record creates the container
+# first.
+
+[[container]]
+app = "com.apple.AddressBook"
+process = "Contacts"
+roles = ["owner"]
+
+# Show the first name before the last name.
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABNameDisplay"
+value = false
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABNameSortingFormat"
+value = "sortingLastName sortingFirstName"
+roles = ["owner"]

@@ -1,0 +1,26 @@
+# Roles on two axes. A machine role applies once per machine, an account role
+# once per account. A role brings the roles it includes.
+
+[base]
+axis = "machine"
+
+[desktop]
+axis = "machine"
+includes = ["base"]
+
+[server]
+axis = "machine"
+includes = ["base"]
+
+[ci]
+axis = "machine"
+includes = ["server"]
+
+[owner]
+axis = "account"
+
+[admin]
+axis = "account"
+
+[guest]
+axis = "account"

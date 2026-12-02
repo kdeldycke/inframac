@@ -1,0 +1,349 @@
+"""Plans: what each record changes on a machine, in order.
+
+{func}`plan_machine` selects the records that the roles of a machine and of its
+accounts apply, refuses two records that set the same thing, then resolves each
+record against the facts. A record resolves to an {class}`Outcome`: in sync, a
+change with the {class}`Step` list that makes it, blocked on a gate, or skipped.
+"""
+
+from __future__ import annotations
+
+import logging
+import tomllib
+from collections import defaultdict
+from dataclasses import dataclass, field
+from enum import StrEnum
+from fnmatch import fnmatchcase
+from typing import Final
+
+from .facts import CHECKS
+from .records import RecordError, macos_matches
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
+
+    from ..inventory import Machine
+    from ..transport.base import Target
+    from .facts import Facts
+    from .records import Record
+
+
+class Status(StrEnum):
+    """Where a record stands on a machine."""
+
+    OK = "ok"
+    """The machine holds the state of the record."""
+
+    CHANGE = "change"
+    """The machine differs from the record: the plan changes it."""
+
+    BLOCKED = "blocked"
+    """A gate of the record does not hold: a step remains to do by hand."""
+
+    SKIPPED = "skipped"
+    """The record does not concern this machine or this account."""
+
+    ERROR = "error"
+    """The record could not be planned."""
+
+    APPLIED = "applied"
+    """The change ran, and its read-back matches the record."""
+
+    FAILED = "failed"
+    """The change did not run, or its read-back differs from the record."""
+
+
+DRIFT: Final = frozenset({Status.CHANGE, Status.ERROR})
+"""The statuses that make `check` exit with `1`."""
+
+FAILURES: Final = frozenset({Status.ERROR, Status.FAILED})
+"""The statuses that make `apply` exit with `1`."""
+
+PROTECTED_PROCESSES: Final = frozenset({"SecretAgent", "Terminal", "iTerm2", "sshd"})
+"""Processes a record may not restart: each one can carry the run itself."""
+
+
+@dataclass(frozen=True)
+class Step:
+    """One command of a change."""
+
+    argv: tuple[str, ...]
+    """The command, starting with an absolute path."""
+
+    root: bool = False
+    """Run as root."""
+
+    account: str | None = None
+    """Run as this account. `None` keeps the account of the connection."""
+
+    input: str | None = None
+    """Text for the command's stdin."""
+
+    ok_codes: frozenset[int] = frozenset({0})
+    """The exit codes that count as success."""
+
+    timeout: float | None = None
+    """Seconds before the command is stopped. `None` takes the run's default."""
+
+    @property
+    def batchable(self) -> bool:
+        """Whether the step can share a script with its neighbors."""
+        return self.input is None and self.timeout is None
+
+
+@dataclass
+class Outcome:
+    """Where one record stands on one scope, and what changes it."""
+
+    record: Record | None
+    """The record, or `None` for a failure of the whole machine."""
+
+    machine: str
+    account: str | None
+    status: Status
+    current: str = ""
+    """The state on the machine, for the report."""
+
+    desired: str = ""
+    """The state of the record, for the report."""
+
+    note: str = ""
+    """Why the record is blocked, skipped or failed."""
+
+    steps: tuple[Step, ...] = ()
+    """The commands of the change."""
+
+    restart: tuple[str, ...] = ()
+    """Processes to restart once the change ran, so that they read it."""
+
+
+@dataclass
+class Scope:
+    """Where a record applies: a machine, or one of its accounts."""
+
+    machine: str
+    target: Target
+    facts: Facts
+    account: str | None
+    """The account the record applies to. `None` for a machine-wide record."""
+
+    @property
+    def connection_account(self) -> str | None:
+        """The account the commands run as by default."""
+        return self.facts.basics().get("whoami")
+
+    @property
+    def run_as(self) -> str | None:
+        """The account to pass to `sudo -u`, or `None` for the connection's."""
+        if self.account is None or self.account == self.connection_account:
+            return None
+        return self.account
+
+    @property
+    def home(self) -> str:
+        """The home folder of the account of the scope."""
+        account = self.account or self.connection_account
+        if account is None:
+            msg = f"{self.machine}: cannot tell the account of the connection."
+            raise LookupError(msg)
+        return self.facts.home(account)
+
+    def outcome(
+        self,
+        record: Record,
+        status: Status,
+        *,
+        current: str = "",
+        desired: str = "",
+        note: str = "",
+        steps: tuple[Step, ...] = (),
+        restart: tuple[str, ...] = (),
+    ) -> Outcome:
+        """An outcome of `record` on this scope."""
+        return Outcome(
+            record,
+            self.machine,
+            self.account,
+            status,
+            current=current,
+            desired=desired,
+            note=note,
+            steps=steps,
+            restart=restart,
+        )
+
+
+@dataclass(frozen=True)
+class Roles:
+    """The roles of `roles.toml`: their axis, and the roles each includes."""
+
+    axes: dict[str, str]
+    """`machine` or `account`, by role."""
+
+    includes: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    """The roles each role brings with it."""
+
+    @classmethod
+    def load(cls, text: str) -> Roles:
+        """Read `roles.toml`.
+
+        :raises RecordError: on an unknown axis or an included role that is not
+            defined.
+        """
+        document = tomllib.loads(text)
+        axes: dict[str, str] = {}
+        includes: dict[str, tuple[str, ...]] = {}
+        for name, table in document.items():
+            axis = table.get("axis")
+            if axis not in {"machine", "account"}:
+                msg = f"roles.toml: role {name!r} needs an axis, machine or account."
+                raise RecordError(msg)
+            axes[name] = axis
+            includes[name] = tuple(table.get("includes", ()))
+        for name, included in includes.items():
+            for other in included:
+                if axes.get(other) != axes[name]:
+                    msg = (
+                        f"roles.toml: {name} includes {other!r},"
+                        f" not a {axes[name]} role."
+                    )
+                    raise RecordError(msg)
+        return cls(axes, includes)
+
+    def expand(self, roles: Iterable[str]) -> set[str]:
+        """`roles` with every role they include, at any depth.
+
+        :raises RecordError: on a role that `roles.toml` does not define.
+        """
+        expanded: set[str] = set()
+        pending = list(roles)
+        while pending:
+            role = pending.pop()
+            if role not in self.axes:
+                msg = f"Unknown role {role!r}."
+                raise RecordError(msg)
+            if role not in expanded:
+                expanded.add(role)
+                pending.extend(self.includes.get(role, ()))
+        return expanded
+
+    def scopes(self, record: Record, machine: Machine) -> list[str | None]:
+        """The accounts of `machine` that `record` applies to.
+
+        `[None]` stands for the machine itself, for a record that names no
+        account role.
+        """
+        machine_roles = {
+            role for role in record.roles if self.axes.get(role) == "machine"
+        }
+        account_roles = {
+            role for role in record.roles if self.axes.get(role) == "account"
+        }
+        if machine_roles and not machine_roles & self.expand(machine.roles):
+            return []
+        if not account_roles:
+            return [None] if machine_roles else []
+        return [
+            account.name
+            for account in machine.accounts
+            if account_roles & self.expand(account.roles)
+        ]
+
+
+def select(
+    records: Sequence[Record],
+    *,
+    only: Sequence[str] = (),
+    roles: Sequence[str] = (),
+) -> list[Record]:
+    """Keep the records that `--only` and `--role` select.
+
+    :param only: glob patterns matched against the record IDs. Empty keeps all.
+    :param roles: keep the records that name one of these roles. Empty keeps all.
+    """
+    return [
+        record
+        for record in records
+        if (not only or any(fnmatchcase(record.id, pattern) for pattern in only))
+        and (not roles or set(roles) & set(record.roles))
+    ]
+
+
+def plan_machine(
+    machine: Machine,
+    target: Target,
+    facts: Facts,
+    records: Sequence[Record],
+    roles: Roles,
+) -> list[Outcome]:
+    """Resolve every record that applies to `machine`, in order.
+
+    Two records that set the same thing on the same scope both resolve to an
+    error, whatever their values: the records disagree, or one of them is
+    redundant.
+    """
+    scopes: dict[str | None, Scope] = {}
+    pairs: list[tuple[Record, Scope]] = []
+    for record in records:
+        for account in roles.scopes(record, machine):
+            if account not in scopes:
+                scopes[account] = Scope(machine.name, target, facts, account)
+            pairs.append((record, scopes[account]))
+
+    owners: dict[tuple[object, ...], list[Record]] = defaultdict(list)
+    for record, scope in pairs:
+        owners[(scope.account, *record.identity)].append(record)
+
+    by_kind: dict[tuple[str | None, type[Record]], list[Record]] = defaultdict(list)
+    for record, scope in pairs:
+        by_kind[(scope.account, type(record))].append(record)
+    for (account, record_type), group in by_kind.items():
+        try:
+            record_type.prefetch(scopes[account], group)
+        except (LookupError, ValueError) as ex:
+            # Each record reads its own state again, and reports the error.
+            logging.debug(
+                f"{machine.name}: prefetch of {record_type.kind} failed: {ex}"
+            )
+
+    outcomes = []
+    for record, scope in pairs:
+        rivals = [
+            other
+            for other in owners[(scope.account, *record.identity)]
+            if other is not record
+        ]
+        if rivals:
+            others = ", ".join(other.source for other in rivals)
+            outcomes.append(
+                scope.outcome(record, Status.ERROR, note=f"Conflicts with {others}.")
+            )
+            continue
+        outcomes.append(resolve(record, scope))
+    return outcomes
+
+
+def resolve(record: Record, scope: Scope) -> Outcome:
+    """Check the range, conditions and gates of `record`, then resolve it."""
+    basics = scope.facts.basics()
+    if record.macos:
+        version = basics.get("macos-version")
+        if not version:
+            return scope.outcome(record, Status.ERROR, note="Unknown macOS version.")
+        if not macos_matches(version, record.macos):
+            return scope.outcome(
+                record, Status.SKIPPED, note=f"macOS {version} is not {record.macos}."
+            )
+    for name in record.when:
+        if CHECKS[name].test(scope) is not True:
+            return scope.outcome(record, Status.SKIPPED, note=f"Not {name}.")
+    for name in record.gates:
+        if CHECKS[name].test(scope) is not True:
+            return scope.outcome(
+                record, Status.BLOCKED, note=f"{name}: {CHECKS[name].manual_step}"
+            )
+    try:
+        return record.resolve(scope)
+    except (LookupError, RecordError) as ex:
+        return scope.outcome(record, Status.ERROR, note=str(ex))

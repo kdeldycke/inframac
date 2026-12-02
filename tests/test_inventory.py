@@ -1,0 +1,83 @@
+"""The private inventory: one TOML file per machine."""
+
+from __future__ import annotations
+
+import pytest
+
+from inframatic.inventory import (
+    Account,
+    InventoryError,
+    load_inventory,
+    parse_machine,
+    select_machines,
+)
+
+
+def test_parse_machine():
+    machine = parse_machine(
+        "orchard",
+        'roles = ["server"]\nhost = "orchard-mac"\n\n'
+        '[[accounts]]\nname = "alice"\nroles = ["admin"]\n',
+    )
+    assert machine.transport == "ssh"
+    assert machine.host == "orchard-mac"
+    assert machine.accounts == (Account("alice", ("admin",)),)
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ('roles = ["server"]', "needs a host"),
+        ('transport = "local"\nhost = "x"', "takes no host"),
+        ('transport = "ftp"', "transport must be one of"),
+        ('host = "x"\ncolor = "red"', "unknown keys color"),
+        ('host = "x"\nroles = "server"', "must be an array of strings"),
+        ('host = "x"\n[[accounts]]\nroles = []', "needs a name"),
+        (
+            'host = "x"\n[[accounts]]\nname = "a"\n[[accounts]]\nname = "a"',
+            "appears twice",
+        ),
+        ("host = ", "orchard"),
+    ],
+)
+def test_parse_machine_refuses_bad_files(text, message):
+    with pytest.raises(InventoryError, match=message):
+        parse_machine("orchard", text)
+
+
+def test_load_inventory(tmp_path):
+    (tmp_path / "orchard.toml").write_text('host = "orchard-mac"\n', encoding="UTF-8")
+    (tmp_path / "desk.toml").write_text('transport = "local"\n', encoding="UTF-8")
+    machines = load_inventory(tmp_path)
+    assert list(machines) == ["desk", "orchard"]
+    assert [machine.name for machine in select_machines(machines, [])] == [
+        "desk",
+        "orchard",
+    ]
+    assert [machine.name for machine in select_machines(machines, ["orchard"])] == [
+        "orchard"
+    ]
+    with pytest.raises(InventoryError, match="Unknown machines: meadow"):
+        select_machines(machines, ["meadow"])
+
+
+@pytest.mark.parametrize(
+    ("files", "message"),
+    [
+        ({}, "No machine in"),
+        (
+            {"a.toml": 'transport = "local"', "b.toml": 'transport = "local"'},
+            "Only the controller is local",
+        ),
+    ],
+)
+def test_load_inventory_refuses(tmp_path, files, message):
+    for name, text in files.items():
+        (tmp_path / name).write_text(text, encoding="UTF-8")
+    with pytest.raises(InventoryError, match=message):
+        load_inventory(tmp_path)
+
+
+def test_load_inventory_needs_a_folder(tmp_path):
+    with pytest.raises(InventoryError, match="No inventory folder"):
+        load_inventory(tmp_path / "missing")

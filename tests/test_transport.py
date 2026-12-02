@@ -1,0 +1,140 @@
+"""The transports: the checks of each argv, and the scripts that batch them."""
+
+from __future__ import annotations
+
+import shlex
+import subprocess
+import sys
+
+import pytest
+
+from inframatic.transport import ssh
+from inframatic.transport.base import (
+    TransportError,
+    UnsafeCommandError,
+    check_argv,
+    escalate,
+)
+from inframatic.transport.local import LocalTarget
+from inframatic.transport.ssh import SSHTarget
+
+posix_only = pytest.mark.skipif(sys.platform == "win32", reason="POSIX tools.")
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ("/usr/bin/defaults", "read"),
+        ("/bin/sh", "-s"),
+        ("/opt/homebrew/bin/mpm", "installed"),
+        ("/usr/libexec/PlistBuddy", "-c", "Print"),
+    ],
+)
+def test_check_argv_accepts_system_paths(argv):
+    check_argv(argv)
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        (),
+        ("defaults", "read"),
+        ("./defaults",),
+        ("/tmp/defaults",),
+        ("/usr/local/bin/chmod", "-N"),
+        ("/usr/bin/../../tmp/x",),
+    ],
+)
+def test_check_argv_refuses_other_paths(argv):
+    with pytest.raises(UnsafeCommandError):
+        check_argv(argv)
+
+
+@pytest.mark.parametrize(
+    ("root", "account", "expected"),
+    [
+        (False, None, ["/bin/ls"]),
+        (True, None, ["/usr/bin/sudo", "-n", "--", "/bin/ls"]),
+        (False, "bob", ["/usr/bin/sudo", "-n", "-u", "bob", "-H", "--", "/bin/ls"]),
+    ],
+)
+def test_escalate(root, account, expected):
+    assert escalate(["/bin/ls"], root=root, account=account) == expected
+
+
+def test_escalate_refuses_root_and_an_account():
+    with pytest.raises(ValueError, match="either as root or as an account"):
+        escalate(["/bin/ls"], root=True, account="bob")
+
+
+@posix_only
+def test_run_sends_input_on_stdin():
+    result = LocalTarget("local").run(["/bin/cat"], input="sunflower\n")
+    assert (result.returncode, result.stdout) == (0, "sunflower\n")
+
+
+@posix_only
+def test_run_batch_returns_each_exit_code_and_output():
+    results = LocalTarget("local").run_batch([
+        ("/bin/echo", "tulip"),
+        # A command reading stdin must not swallow the rest of the script.
+        ("/bin/cat",),
+        ("/usr/bin/printf", "no final newline"),
+        ("/bin/sh", "-c", "echo daisy >&2; exit 3"),
+        ("/bin/echo", "lily"),
+    ])
+    assert [(result.returncode, result.stdout) for result in results] == [
+        (0, "tulip\n"),
+        (0, ""),
+        (0, "no final newline"),
+        (3, "daisy\n"),
+        (0, "lily\n"),
+    ]
+
+
+@posix_only
+def test_run_batch_reports_commands_after_a_dead_script_as_not_run():
+    results = LocalTarget("local").run_batch([
+        ("/bin/echo", "rose"),
+        ("/bin/sh", "-c", "kill -9 $PPID"),
+        ("/bin/echo", "iris"),
+    ])
+    assert [result.returncode for result in results] == [0, None, None]
+
+
+def test_ssh_quotes_each_argument_for_the_remote_shell(monkeypatch):
+    calls = []
+
+    def fake_run_cli(argv, **kwargs):
+        calls.append((argv, kwargs))
+        return subprocess.CompletedProcess(argv, 0, "ok\n", "")
+
+    monkeypatch.setattr(ssh, "run_cli", fake_run_cli)
+    target = SSHTarget("lab", "lab-mac")
+    argv = [
+        "/usr/bin/defaults",
+        "write",
+        "org.example.garden",
+        "Name",
+        "-string",
+        "Rose; rm -rf ~",
+    ]
+    result = target.run(argv, input="script")
+    (ssh_argv, kwargs) = calls[0]
+    assert ssh_argv[0] == "/usr/bin/ssh"
+    assert "BatchMode=yes" in ssh_argv
+    assert ssh_argv[-3:] == ["--", "lab-mac", shlex.join(argv)]
+    assert kwargs["input"] == "script"
+    assert result.stdout == "ok\n"
+
+
+def test_ssh_raises_on_its_own_failures(monkeypatch):
+    monkeypatch.setattr(
+        ssh,
+        "run_cli",
+        lambda argv, **kwargs: subprocess.CompletedProcess(
+            argv, 255, "", "ssh: connect to host lab-mac port 22: Connection refused\n"
+        ),
+    )
+    with pytest.raises(TransportError, match="Connection refused"):
+        SSHTarget("lab", "lab-mac").run(["/usr/bin/true"])

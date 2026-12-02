@@ -1,0 +1,245 @@
+"""Facts: the state of a machine, read once per run.
+
+A fact is read-only. {meth}`Facts.basics` reads the common facts of a machine in
+one round trip. Each kind of record reads its own state through
+{meth}`Facts.value`, which caches it for the run.
+
+The dry run chains: a record that plans a change writes the state it leaves in
+{attr}`Facts.planned`, and a later record reads that state instead of the one
+on the machine.
+
+A gate or a condition of a record names a check of {data}`CHECKS`. An unmet
+gate blocks the record, and the report prints its manual step. An unmet
+condition skips the record.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Final
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Callable, Hashable
+
+    from ..transport.base import CommandResult, Target
+    from .plan import Scope
+
+
+TCC_DATABASE: Final = "/Library/Application Support/com.apple.TCC/TCC.db"
+"""The system TCC database. Opening it needs full disk access."""
+
+HOMEBREW_PREFIX: Final = "/opt/homebrew"
+"""Homebrew's prefix on Apple silicon."""
+
+MPM: Final = f"{HOMEBREW_PREFIX}/bin/mpm"
+"""Where Homebrew installs mpm."""
+
+
+def _text(result: CommandResult) -> str | None:
+    """The output of a command that succeeded, without its last newline."""
+    return result.stdout.strip() if result.ok else None
+
+
+def _success(result: CommandResult) -> bool | None:
+    """Whether a probe command succeeded. `None` when it never ran."""
+    return None if result.returncode is None else result.ok
+
+
+def _filevault(result: CommandResult) -> bool | None:
+    """`fdesetup isactive` prints `true` or `false`."""
+    return {"true": True, "false": False}.get(result.stdout.strip())
+
+
+def _sip(result: CommandResult) -> bool | None:
+    """`csrutil status` ends with `enabled.` or `disabled.`."""
+    if "status: enabled" in result.stdout:
+        return True
+    if "status: disabled" in result.stdout:
+        return False
+    return None
+
+
+def _flag(result: CommandResult) -> bool:
+    """A `defaults read` of a boolean key: absent reads as false."""
+    return result.ok and result.stdout.strip() == "1"
+
+
+BASIC_FACTS: Final[
+    dict[str, tuple[tuple[str, ...], Callable[[CommandResult], Any]]]
+] = {
+    "command-line-tools": (("/usr/bin/xcode-select", "-p"), _success),
+    "console-user": (("/usr/bin/stat", "-f", "%Su", "/dev/console"), _text),
+    "filevault": (("/usr/bin/fdesetup", "isactive"), _filevault),
+    # head opens the file, which TCC refuses without full disk access. BSD head
+    # refuses a count of 0 as illegal, so it reads one byte.
+    "full-disk-access": (("/usr/bin/head", "-c", "1", TCC_DATABASE), _success),
+    "home": (("/usr/bin/printenv", "HOME"), _text),
+    "homebrew": (("/bin/test", "-x", f"{HOMEBREW_PREFIX}/bin/brew"), _success),
+    "lockdown-mode": (("/usr/bin/defaults", "read", "-g", "LDMGlobalEnabled"), _flag),
+    "macos-version": (("/usr/bin/sw_vers", "-productVersion"), _text),
+    "mpm": (("/bin/test", "-x", MPM), _success),
+    "sip": (("/usr/bin/csrutil", "status"), _sip),
+    "whoami": (("/usr/bin/id", "-un"), _text),
+}
+"""The facts {meth}`Facts.basics` reads, each with its command and its parser.
+
+Each command is a base-system tool. A tool of the Command Line Tools, like
+`git` or `python3`, starts their installer on a Mac that lacks them.
+"""
+
+
+@dataclass(frozen=True)
+class Check:
+    """A fact that a gate or a condition of a record tests."""
+
+    name: str
+    """The name records use in `gates` and `when`."""
+
+    test: Callable[[Scope], bool | None]
+    """Whether the fact holds in a scope. `None` when it cannot tell."""
+
+    manual_step: str
+    """What to do by hand when the fact does not hold, for a gate."""
+
+
+def _basic(name: str) -> Callable[[Scope], bool | None]:
+    """A check that reads one boolean of the basic facts."""
+    return lambda scope: scope.facts.basics().get(name)
+
+
+def _gui_session(scope: Scope) -> bool | None:
+    """Whether the account of the scope is the one logged in at the screen."""
+    console_user = scope.facts.basics().get("console-user")
+    if console_user is None:
+        return None
+    return console_user == scope.account
+
+
+CHECKS: Final[dict[str, Check]] = {
+    check.name: check
+    for check in (
+        Check(
+            "command-line-tools",
+            _basic("command-line-tools"),
+            "Install the Command Line Tools: run `xcode-select --install` on the"
+            " machine.",
+        ),
+        Check(
+            "filevault",
+            _basic("filevault"),
+            "Turn on FileVault in System Settings > Privacy & Security.",
+        ),
+        Check(
+            "full-disk-access",
+            _basic("full-disk-access"),
+            "Give full disk access to the process that runs the commands. Over SSH:"
+            " System Settings > General > Sharing > Remote Login > (i) > Allow full"
+            " disk access for remote users. Locally: add the terminal app in System"
+            " Settings > Privacy & Security > Full Disk Access.",
+        ),
+        Check(
+            "gui-session",
+            _gui_session,
+            "Log in to the account at the screen of the machine: macOS opens an app"
+            " only in a session.",
+        ),
+        Check(
+            "homebrew",
+            _basic("homebrew"),
+            "Install Homebrew on the machine.",
+        ),
+        Check(
+            "lockdown-mode",
+            _basic("lockdown-mode"),
+            "Turn on Lockdown Mode in System Settings > Privacy & Security.",
+        ),
+        Check(
+            "mpm",
+            _basic("mpm"),
+            "Install mpm on the machine: `brew install meta-package-manager`.",
+        ),
+        Check(
+            "sip",
+            _basic("sip"),
+            "Turn on System Integrity Protection from recoveryOS: `csrutil enable`.",
+        ),
+    )
+}
+"""The checks that records can name as gates or conditions."""
+
+
+class Facts:
+    """The facts of one machine for one run, and the changes planned so far."""
+
+    def __init__(self, target: Target) -> None:
+        self.target = target
+        self._values: dict[Hashable, Any] = {}
+        self.planned: dict[Hashable, Any] = {}
+        """The state that the planned changes leave, keyed like the cached facts.
+
+        A record reads it before the cache, so that it plans against the state
+        that the records before it leave.
+        """
+
+    def value(self, key: Hashable, read: Callable[[], Any]) -> Any:
+        """Return the fact cached under `key`, reading it with `read` once."""
+        if key not in self._values:
+            self._values[key] = read()
+        return self._values[key]
+
+    def store(self, key: Hashable, value: Any) -> None:
+        """Cache a fact read by a batch, like the domains of several records."""
+        self._values[key] = value
+
+    def known(self, key: Hashable) -> bool:
+        """Whether a fact is cached under `key`."""
+        return key in self._values
+
+    def forget(self) -> None:
+        """Drop every cached fact and every planned change.
+
+        The read-back calls it, to read the state again after the changes ran.
+        """
+        self._values.clear()
+        self.planned.clear()
+
+    def basics(self) -> dict[str, Any]:
+        """The facts of {data}`BASIC_FACTS`, read in one round trip."""
+        return self.value("basics", self._read_basics)
+
+    def _read_basics(self) -> dict[str, Any]:
+        names = sorted(BASIC_FACTS)
+        results = self.target.run_batch([BASIC_FACTS[name][0] for name in names])
+        return {
+            name: BASIC_FACTS[name][1](result)
+            for name, result in zip(names, results, strict=True)
+        }
+
+    def home(self, account: str) -> str:
+        """The home folder of `account` on the machine.
+
+        The home of the connection's account comes with the basic facts. Any
+        other account's comes from the directory service.
+
+        :raises LookupError: when the machine knows no such account.
+        """
+        basics = self.basics()
+        if account == basics.get("whoami") and basics.get("home"):
+            return basics["home"]
+
+        def read() -> str:
+            result = self.target.run([
+                "/usr/bin/dscl",
+                ".",
+                "-read",
+                f"/Users/{account}",
+                "NFSHomeDirectory",
+            ])
+            prefix = "NFSHomeDirectory:"
+            if result.ok and result.stdout.startswith(prefix):
+                return result.stdout[len(prefix) :].strip()
+            msg = f"{self.target.name}: no account {account!r}."
+            raise LookupError(msg)
+
+        return self.value(("home", account), read)

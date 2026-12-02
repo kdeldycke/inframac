@@ -1,0 +1,153 @@
+"""Commands that act on machines: `apply`, `check` and `facts`."""
+
+from __future__ import annotations
+
+import logging
+
+from click_extra import argument, echo, option, pass_context
+
+from ..engine.facts import Facts
+from ..engine.plan import DRIFT, FAILURES
+from ..engine.report import HEADERS, open_log, summary, table_rows
+from ..engine.run import RunOptions, make_target, run_machines
+from ..transport.base import TransportError
+from .main import (
+    hosts_argument,
+    machines_for,
+    only_option,
+    role_option,
+    show_all_option,
+    subcommand,
+    timeout_option,
+)
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from click_extra import Context
+
+    from ..engine.plan import Outcome
+
+
+def _report(ctx: Context, outcomes: list[Outcome], *, show_all: bool) -> None:
+    """Print the table of outcomes and their summary."""
+    rows = table_rows(outcomes, show_all=show_all)
+    if rows:
+        ctx.print_table(rows, HEADERS)
+    echo(summary(outcomes), err=True)
+
+
+@subcommand(short_help="Apply the roles of each machine and its accounts.")
+@hosts_argument
+@option(
+    "--dry-run",
+    is_flag=True,
+    help=(
+        "Print the plan and change nothing. The plan chains: each record sees the"
+        " changes that the records before it plan."
+    ),
+)
+@only_option
+@role_option
+@timeout_option
+@option(
+    "--stop-on-error/--continue-on-error",
+    default=False,
+    show_default=True,
+    help="Stop the changes of a machine at its first failure, or run them all.",
+)
+@option(
+    "--sudo/--no-sudo",
+    default=True,
+    show_default=True,
+    help="Run the changes that need root, or skip them and list them.",
+)
+@show_all_option
+@pass_context
+def apply(
+    ctx: Context,
+    hosts: tuple[str, ...],
+    dry_run: bool,
+    only: tuple[str, ...],
+    roles: tuple[str, ...],
+    timeout: float,
+    stop_on_error: bool,
+    sudo: bool,
+    show_all: bool,
+) -> None:
+    """Apply the roles of each machine, then read each change back.
+
+    Without HOST, apply every machine of the inventory. Exit with 1 when a
+    change fails or a record cannot be planned.
+    """
+    machines = machines_for(ctx, hosts)
+    log_path, close_log = open_log("apply")
+    ctx.call_on_close(close_log)
+    logging.info(f"Log of this run: {log_path}")
+    outcomes = run_machines(
+        machines,
+        RunOptions(
+            apply=not dry_run,
+            only=only,
+            roles=roles,
+            timeout=timeout,
+            stop_on_error=stop_on_error,
+            sudo=sudo,
+        ),
+    )
+    _report(ctx, outcomes, show_all=show_all)
+    if any(outcome.status in FAILURES for outcome in outcomes):
+        ctx.exit(1)
+
+
+@subcommand(short_help="Report the drift of each machine, and never write.")
+@hosts_argument
+@only_option
+@role_option
+@timeout_option
+@show_all_option
+@pass_context
+def check(
+    ctx: Context,
+    hosts: tuple[str, ...],
+    only: tuple[str, ...],
+    roles: tuple[str, ...],
+    timeout: float,
+    show_all: bool,
+) -> None:
+    """Compare each machine with its records, and change nothing.
+
+    Without HOST, check every machine of the inventory. Exit with 1 when a
+    record drifts or cannot be planned. A blocked record does not count as
+    drift: it waits on a step done by hand.
+    """
+    machines = machines_for(ctx, hosts)
+    log_path, close_log = open_log("check")
+    ctx.call_on_close(close_log)
+    logging.info(f"Log of this run: {log_path}")
+    outcomes = run_machines(
+        machines, RunOptions(apply=False, only=only, roles=roles, timeout=timeout)
+    )
+    _report(ctx, outcomes, show_all=show_all)
+    if any(outcome.status in DRIFT for outcome in outcomes):
+        ctx.exit(1)
+
+
+@subcommand(short_help="Print the facts of a machine.")
+@argument("host")
+@timeout_option
+@pass_context
+def facts(ctx: Context, host: str, timeout: float) -> None:
+    """Print the facts that gates and conditions of records test."""
+    (machine,) = machines_for(ctx, [host])
+    target = make_target(machine, timeout)
+    try:
+        with target:
+            basics = Facts(target).basics()
+    except TransportError as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    rows = [
+        [name, "unknown" if value is None else str(value)]
+        for name, value in sorted(basics.items())
+    ]
+    ctx.print_table(rows, ("Fact", "Value"))
