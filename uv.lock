@@ -13,7 +13,7 @@ exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for 
 exclude-newer-span = "P1W"
 
 [options.exclude-newer-package]
-soupsieve = { timestamp = "0001-01-01T00:00:00Z", span = "PT0S" }
+soupsieve = "2026-12-03T00:00:00Z"
 
 [[package]]
 name = "accessible-pygments"
@@ -288,7 +288,7 @@ wheels = [
 
 [[package]]
 name = "inframatic"
-version = "0.0.1"
+version = "0.0.2.dev0"
 source = { editable = "." }
 
 [package.dev-dependencies]
