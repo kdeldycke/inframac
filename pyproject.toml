@@ -1,0 +1,24 @@
+[build-system]
+build-backend = "uv_build"
+requires = [ "uv-build>=0.8" ]
+
+[project]
+# Docs: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
+name = "inframatic"
+version = "0.0.1"
+description = "Name reserved for a project in development"
+authors = [ { name = "Kevin Deldycke", email = "kevin@deldycke.com" } ]
+# Python versions and their status: https://devguide.python.org/versions/
+requires-python = ">=3.11"
+classifiers = [
+  "Development Status :: 1 - Planning",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+
+[tool.uv]
+build-backend.module-root = ""
