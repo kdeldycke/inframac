@@ -19,8 +19,29 @@ classifiers = [
   "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: 3.15",
 ]
+urls.Documentation = "https://inframatic.run"
+
+[dependency-groups]
+docs = [
+  # furo 2025.12.19 is the first release that accepts Sphinx 9 (`sphinx<10`):
+  # 2025.9.25 caps it below 9.
+  "furo>=2025.12.19",
+  # myst-parser 5.0.0 is the first release that accepts Sphinx 9 (`sphinx<10`):
+  # 4.0.1 caps it below 9.
+  "myst-parser>=5",
+  # Sphinx 9.0 is the oldest release the lock installs: it runs on Python 3.11,
+  # where 9.1 needs Python 3.12.
+  "sphinx>=9",
+]
 
 [tool.uv]
 required-version = ">=0.12.22"
 exclude-newer = "1 week"
 build-backend.module-root = ""
+
+[tool.repomatic]
+# The Docs workflow uploads the Sphinx site to the Cloudflare Pages project
+# named after the repository, which serves it at the Documentation URL.
+site.deploy = "cloudflare-pages"
+# Any Sphinx warning fails the build before it can publish.
+sphinx.fail-on-warning = true
