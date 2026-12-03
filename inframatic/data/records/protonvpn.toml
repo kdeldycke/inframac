@@ -1,3 +1,22 @@
+# Sign in first: approve the VPN configuration and the system extensions when
+# macOS asks, and connect once: the records of the account settings stay
+# blocked until the app holds an account. Restart the app afterwards, since it
+# reads its settings when it starts. The app is sandboxed, so its preferences
+# live in its container, which appears at its first start.
+#
+# Make the profiles by hand, since the app stores each one under an ID it
+# generates, then point Auto Connect and Quick Connect at one of them. Give each
+# profile a country where Proton hosts servers. Smart Routing serves the other
+# countries from a server in another country, and the app marks them with a
+# globe icon. IPinfo found that the measured exits of VPN providers often
+# differ from the countries they advertise.
+#   https://protonvpn.com/support/how-smart-routing-works
+#   https://ipinfo.io/blog/vpn-location-mismatch-report
+#   https://news.ycombinator.com/item?id=46257339
+#
+# Secure Core, split tunneling and custom DNS servers stay off, as the app
+# ships them. Custom DNS servers would turn NetShield off.
+
 # Kill switch off: Allow LAN connections needs it off. Version 6.5 reads
 # `Firewall`. The next version reads `KillSwitchMode` instead (0 off,
 # 1 standard, 2 advanced), and copies `Firewall` into it only while that key

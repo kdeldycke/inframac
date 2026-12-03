@@ -215,9 +215,11 @@ value = false
 roles = ["desktop", "owner"]
 restart = ["Safari"]
 
-# Safari adds keys of its own to this dictionary, which the merge keeps. The
-# Downloads button is left out: Safari hides it while its list of downloads is
-# empty.
+# Compact tab bar, with these toolbar buttons: back, the tabs, website settings,
+# uBlock Origin Lite, AdGuard, Proton Pass and a new tab. Safari adds keys of
+# its own to this dictionary, which the merge keeps, and hides the Downloads
+# button while its list of downloads is empty. A running Safari writes its own
+# toolbar back when it quits.
 [[defaults]]
 domain = "com.apple.Safari"
 key = "NSToolbar Configuration BrowserToolbarIdentifier-v6"
