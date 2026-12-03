@@ -22,7 +22,7 @@ classifiers = [
 dependencies = [
   # click-extra 10.4 lacks the `input` and `secrets` parameters of `run_cli`:
   # the transport sends its scripts on stdin, and masks secrets in its logs.
-  "click-extra>=10.5.0.dev0",
+  "click-extra>=10.5",
 ]
 urls.Documentation = "https://inframatic.run"
 urls.Download = "https://github.com/kdeldycke/inframatic/releases/tag/v0.1.0.dev0"
@@ -50,12 +50,11 @@ docs = [
 
 [tool.uv]
 required-version = ">=0.12.22"
-# XXX: click-extra comes from a commit of its main branch until a release carries
-# the `input` and `secrets` parameters of `run_cli`. `repomatic lint-deps` blocks
-# a release while this source stays.
-sources.click-extra = { git = "https://github.com/kdeldycke/click-extra", rev = "ea8d31f616c52920f333046d263553a243094aba" }
 exclude-newer = "1 week"
-exclude-newer-package = { soupsieve = "2026-12-03T00:00:00Z" }
+# click-extra is published by the maintainer of this repository: the cooldown
+# guards against a compromised upstream, which does not apply here, and it
+# otherwise holds each release back a week from this repository.
+exclude-newer-package = { click-extra = "0 days", soupsieve = "2026-12-03T00:00:00Z" }
 build-backend.module-root = ""
 
 # Nuitka binary build options, which `repomatic run nuitka` turns into flags.

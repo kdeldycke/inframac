@@ -13,6 +13,7 @@ exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for 
 exclude-newer-span = "P1W"
 
 [options.exclude-newer-package]
+click-extra = { timestamp = "0001-01-01T00:00:00Z", span = "PT0S" }
 soupsieve = "2026-12-03T00:00:00Z"
 
 [[package]]
@@ -235,8 +236,8 @@ wheels = [
 
 [[package]]
 name = "click-extra"
-version = "10.5.0.dev0"
-source = { git = "https://github.com/kdeldycke/click-extra?rev=ea8d31f616c52920f333046d263553a243094aba#ea8d31f616c52920f333046d263553a243094aba" }
+version = "10.5.0"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
     { name = "cloup" },
@@ -244,6 +245,10 @@ dependencies = [
     { name = "tabulate", extra = ["widechars"] },
     { name = "wcmatch" },
     { name = "wcwidth" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b5/30/e701a017fe0a04b69570839871893274cef3108724e8669de3996bb70c09/click_extra-10.5.0.tar.gz", hash = "sha256:3e0350b871be65c103dad2bab7aa6b56a0cb7d252ff30861d714d8dcf6e7722e", size = 2122764, upload-time = "2026-12-03T14:12:02.664Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ea/21/1a47b6708ddde899e52a253ddd803fd262eefcc21a68e537f551ca9e596c/click_extra-10.5.0-py3-none-any.whl", hash = "sha256:0a73daffe58ac86d9007ba4220f803661b60bc0d229335853f60f06959cc8654", size = 806533, upload-time = "2026-12-03T14:12:01.04Z" },
 ]
 
 [[package]]
@@ -497,7 +502,7 @@ test = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "click-extra", git = "https://github.com/kdeldycke/click-extra?rev=ea8d31f616c52920f333046d263553a243094aba" }]
+requires-dist = [{ name = "click-extra", specifier = ">=10.5" }]
 
 [package.metadata.requires-dev]
 docs = [
