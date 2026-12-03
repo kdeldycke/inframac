@@ -1,0 +1,25 @@
+# The high-level behavior of the inframatic CLI. The tests workflow runs these
+# cases with `click-extra test-suite`, through the console script and through
+# `python -m inframatic`.
+
+# Print the version.
+[[cases]]
+cli_parameters = "--version"
+exit_code = 0
+strip_ansi = true
+stdout_regex_fullmatch = '''inframatic, version [0-9]+\.[0-9]+\.[0-9]+(\.[a-z]+[0-9]+(\+[a-f0-9]+)?)?
+'''
+
+# List the commands that act on machines.
+[[cases]]
+cli_parameters = "--help"
+exit_code = 0
+strip_ansi = true
+stdout_contains = ["apply", "check", "facts", "reboot", "unlock"]
+
+# A command that acts on machines needs an inventory.
+[[cases]]
+cli_parameters = "check"
+exit_code = 2
+strip_ansi = true
+stderr_contains = "No inventory: pass --inventory"

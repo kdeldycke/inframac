@@ -27,10 +27,11 @@ def inventory(tmp_path, monkeypatch):
     return folder
 
 
+@pytest.mark.once
 def test_help_lists_the_commands(invoke):
     result = invoke(inframatic, "--help")
     assert result.exit_code == 0
-    for name in ("apply", "check", "facts"):
+    for name in ("apply", "check", "facts", "reboot", "unlock"):
         assert name in result.stdout
 
 

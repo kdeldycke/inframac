@@ -30,7 +30,11 @@ scripts.inframatic = "inframatic.__main__:main"
 
 [dependency-groups]
 test = [
-  "pytest",
+  # pytest 9.0 is the first release that reads the native [tool.pytest] table:
+  # below it, the suite runs with none of its options and markers.
+  "pytest>=9",
+  "pytest-cov",
+  "pytest-xdist[psutil]",
 ]
 docs = [
   # furo 2025.12.19 is the first release that accepts Sphinx 9 (`sphinx<10`):
@@ -90,6 +94,67 @@ files.extend-exclude = [ ".git", ".gitignore", ".mailmap" ]
 # rest of the word, so the picture gains a doubled letter. typos ships an "svg"
 # file type, so no glob is needed here. Filenames stay checked.
 type.svg.check-file = false
+
+[tool.pytest]
+# https://docs.pytest.org/en/latest/customize.html#pyproject-toml
+addopts = [
+  # Show the N slowest tests.
+  "--durations=10",
+  # Turn coverage on and name what to measure: customize this to your own
+  # package. Everything about *how* coverage is measured and reported (branch
+  # coverage, precision, and the report.fail_under ratchet) lives in
+  # [tool.coverage] instead, via `repomatic init coverage`.
+  "--cov=inframatic",
+  "--cov-report=term",
+  # Run tests in parallel, one worker per logical CPU. `auto` counts physical
+  # cores once the pytest-xdist[psutil] test dependency is installed, which
+  # halves the workers on a runner with SMT, like the x86 GitHub images.
+  "--numprocesses=logical",
+  # `loadgroup` is `load` plus the `xdist_group` marker: every test of a group
+  # runs on one worker, so a heavy module-scoped fixture, like a docs build,
+  # is set up once. The default `load` ignores the marker, and so does
+  # `loadgroup` under pytest 9.2.0 with pytest-xdist 3.8.0:
+  # https://github.com/pytest-dev/pytest-xdist/issues/1407.
+  "--dist=loadgroup",
+  # Import test modules via importlib instead of prepending their root dir to
+  # sys.path. Avoids "import file mismatch" collection errors when an installed
+  # copy of the package coexists with the source tree, as in distro builds.
+  "--import-mode=importlib",
+]
+# Dump the traceback of every thread when one test runs longer than this many
+# seconds, so a hang (a blocking call with no timeout) shows where it blocks
+# instead of running until the time limit of the job. The dump fails nothing,
+# and the test keeps running. Set it above the slowest test.
+faulthandler_timeout = "300"
+markers = [
+  "once: Tests that only need to run once, not across the full CI matrix.",
+]
+# A config key pytest does not know, and a marker this file does not declare,
+# fail collection instead of printing a warning that scrolls past.
+strict_config = true
+strict_markers = true
+# Restrict collection to the test suite, so pytest never descends into the
+# package or an installed copy of it in dual-copy builds.
+testpaths = [ "tests" ]
+# Make sure tests that are expected to fail do not resurrect and start working.
+xfail_strict = true
+
+[tool.coverage]
+# https://coverage.readthedocs.io/en/latest/config.html
+run.branch = true
+# Coverage ratchet: the suite fails below this percentage, 0 disables it.
+# Raise it to a few points under the number your suite actually reaches: close
+# enough to catch a real regression, loose enough to absorb the spread across
+# an OS matrix.
+#
+# Set the floor here and nowhere else. A --cov-fail-under flag outranks this
+# value, so passing one from a CI workflow silently shadows whatever a project
+# configures. No `[tool.repomatic]` key sets it either, for the same reason.
+# The two runs not meant to clear a full-suite floor opt out explicitly
+# instead: a partial CI slice with --cov-fail-under=0, and a focused local run
+# with --no-cov.
+report.fail_under = 84
+report.precision = 2
 
 [tool.bumpversion]
 current_version = "0.1.0.dev0"
@@ -169,3 +234,17 @@ replace = "date-released: {utcnow:%Y-%m-%d}"
 site.deploy = "cloudflare-pages"
 # Any Sphinx warning fails the build before it can publish.
 sphinx.fail-on-warning = true
+# inframatic drives macOS. Most of its suite runs against an in-memory Mac, which
+# the Linux runners cover fastest, and macOS adds the real `defaults` round trip.
+# Windows has no /bin/sh for the scripts of the records, and Intel Macs are out
+# of scope: Homebrew lives in /opt/homebrew on Apple silicon alone.
+test-matrix.remove.os = [ "macos-26-intel", "windows-11-arm", "windows-2025" ]
+# The floor and the prerelease run on the fastest runner alone. ubuntu-26.04
+# keeps one cell, since the jobs outside the matrix run on it. Add a cell back
+# once a failure shows that it would have caught what its twins did not.
+test-matrix.exclude = [
+  { os = "macos-26", python-version = "3.11" },
+  { os = "macos-26", python-version = "3.16" },
+  { os = "ubuntu-26.04", python-version = "3.11" },
+  { os = "ubuntu-26.04", python-version = "3.16" },
+]

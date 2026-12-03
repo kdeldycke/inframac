@@ -1,0 +1,291 @@
+---
+name: 🔬 Tests
+"on":
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - inframatic/**
+      - tests/**
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/tests.yaml
+  pull_request:
+    branches-ignore:
+      # This filter matches the PR's *base* branch (always `main`), not its
+      # head, so it does not actually exclude these PRs: see
+      # https://github.com/actions/runner/issues/1591. Kept here as
+      # documentation of intent, since the skip only becomes real through a
+      # `github.head_ref` check on a job's `if:`, propagated through `needs:`.
+      # Named no more precisely than that because `repomatic init
+      # workflows/tests.yaml` copies this header into downstream repos, which
+      # own their jobs and carry no `metadata` job for it to point at.
+      - major-version-increment
+      - minor-version-increment
+      - prepare-release
+    paths:
+      - inframatic/**
+      - tests/**
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/tests.yaml
+  schedule:
+    # Run tests monthly to catch regressions from dependency or environment changes.
+    - cron: "17 9 1 * *"
+
+permissions: {}
+
+# A release push lands in a group of its own, keyed on its SHA, so no later push
+# cancels the one post-merge run of the release tree. `cancel-in-progress` alone
+# cannot spare it: GitHub reads that value from the newer run. Its head commit is
+# the post-release bump, which follows the release commit in the same push.
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{
+      github.event.pull_request.number
+      || (
+        (startsWith(github.event.head_commit.message, '[changelog] Release')
+        || startsWith(github.event.head_commit.message, '[changelog] Post-release'))
+        && github.sha
+      )
+      || github.ref
+    }}
+  cancel-in-progress: true
+
+# Supply-chain cooldown: no package published within the window can be resolved by
+# any command in this workflow. Set here, not per command, so it also covers the
+# `metadata` bootstrap and any step added later; a workflow-level `env:` cannot
+# reference `needs`, so the window is a literal kept equal to `[tool.repomatic]
+# minimum-release-age`. repomatic's own test suite enforces that upstream, and
+# `repomatic init` writes a synced copy from that key. Deliberate bypasses are
+# per-package CLI flags (`--exclude-newer-package`, `--min-release-age-exclude`).
+# See https://repomatic.net/workflows#install-time-cooldown for the rationale.
+env:
+  NPM_CONFIG_MIN_RELEASE_AGE: 7
+  UV_EXCLUDE_NEWER: "1 week"
+
+jobs:
+  # The jobs below belong to this repository, which adapts those of repomatic's own
+  # tests.yaml. It leaves out `validate-arch`, which only repomatic runs, and
+  # `test-package-install`, until PyPI holds a release with the inframatic CLI.
+
+  metadata:
+    name: 🧬 Project metadata
+    # Skipping this job propagates to every `needs: metadata` job below.
+    # The `pull_request.branches-ignore` filter above matches the PR's base
+    # branch (always `main`), not its head branch (see
+    # https://github.com/actions/runner/issues/1591), so the version-bump
+    # PRs slip through it and must be filtered here via `github.head_ref`.
+    # The branch list mirrors `repomatic.release.protocol.VERSION_BUMP_BRANCHES`
+    # and is pinned by repomatic's own test suite.
+    #
+    # The `[changelog] Post-release bump ` commit prefix is intentionally
+    # *not* in this list: that push also carries the release commit, and
+    # the post-release-bump head commit is our only post-merge test of the
+    # release-frozen tree. The commit-prefix list mirrors
+    # `MANUAL_VERSION_BUMP_COMMIT_PREFIXES` and is pinned by repomatic's own
+    # test suite.
+    if: >
+      !contains(fromJSON('["major-version-increment","minor-version-increment","prepare-release"]'),
+      github.head_ref)
+      && !startsWith(github.event.head_commit.message || '', '[changelog] Bump major version to ')
+      && !startsWith(github.event.head_commit.message || '', '[changelog] Bump minor version to ')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    outputs:
+      metadata: ${{ steps.metadata.outputs.metadata }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.6"
+      - name: Run repomatic show-metadata
+        id: metadata
+        run: >
+          uvx --no-progress --exclude-newer-package repomatic=P0D 'repomatic==8.5.0' show-metadata
+          --output-format github-json --output "$GITHUB_OUTPUT"
+          cli_scripts main_cli_script import_name package_name
+          test_matrix test_matrix_pr latest_stable_python npm_min_release_age_days
+
+  tests:
+    needs:
+      - metadata
+    strategy:
+      # Info-gathering matrix with per-cell continue-on-error deciding what
+      # fails the workflow: see docs/workflows.md "Matrix fail-fast strategy".
+      fail-fast: false
+      # Matrix is pre-computed by repomatic show-metadata. PRs get a reduced matrix
+      # (fewer OS variants and Python versions) to save CI minutes.
+      matrix: >-
+        ${{ github.event_name != 'pull_request'
+        && fromJSON(needs.metadata.outputs.metadata).test_matrix
+        || fromJSON(needs.metadata.outputs.metadata).test_matrix_pr }}
+    # `python-label` is set by repomatic show-metadata only where the plain version
+    # would hide why a cell is continue-on-error (a prerelease reads `3.16-dev`);
+    # every other cell falls back to the version itself. See
+    # repomatic/matrix/axes.py for why the label never replaces the axis value.
+    # A cell carrying a `resolution` or a `source` key appends it, which tells
+    # that cell from the twin sharing its runner and Python.
+    name: >-
+      ${{ matrix.state == 'stable' && '✅' || '⁉️' }} ${{ matrix.os }} /
+      py${{ matrix.python-label || matrix.python-version }}${{
+      matrix.resolution && format(' / {0}', matrix.resolution) || '' }}${{
+      matrix.source && format(' / {0}', matrix.source) || '' }}
+    runs-on: ${{ matrix.os }}
+    # We keep going when a job flagged as not stable fails.
+    continue-on-error: ${{ matrix.state == 'unstable' }}
+    # Wider than the default: this job provisions a toolchain, so its runtime tracks how much it has to install.
+    timeout-minutes: 30
+    env:
+      # Workaround for https://github.com/pallets/click/issues/2121: Windows GitHub Actions runners
+      # redirect command output to files, which sets the encoding to the system default (cp1252).
+      # Python CLI frameworks like Click then raise UnicodeEncodeError on non-ASCII output. The Linux
+      # and macOS runners already default to UTF-8, so the variable changes nothing there.
+      PYTHONIOENCODING: utf8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-tags: true
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.6"
+      - name: Install Python ${{ matrix.python-version }}
+        # If UV cannot find the requested Python version, it exits with code 2, which let the job pass unnoticed on
+        # Windows. So we force the shell to bash, even on Windows, whose runners ship Git Bash: GitHub runs a bash
+        # step with `-e`, so the failed install fails the job.
+        shell: bash
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: uv --no-progress venv --python "${PYTHON_VERSION}"
+      - name: Install project
+        if: matrix.source != 'sdist'
+        run: uv --no-progress sync --frozen --all-extras --group test
+      - name: Resolve again (${{ matrix.resolution || 'not requested' }})
+        # A cell carrying a `resolution` key resolves the project again with it: `lowest-direct` installs every direct
+        # dependency at the floor its specifier declares, which the lockfile never does. The rewritten `uv.lock` stays
+        # in this checkout, where the `--frozen` steps below read it.
+        # See https://repomatic.net/test-matrix#run-every-declared-floor-in-one-cell
+        if: matrix.resolution
+        shell: bash
+        env:
+          RESOLUTION: ${{ matrix.resolution }}
+        run: uv --no-progress sync --resolution "${RESOLUTION}" --all-extras --group test
+      - name: Unpack the source distribution
+        # A cell carrying `source = "sdist"` tests the project the way a distribution builds it: from the sdist,
+        # outside any git checkout, against the newest dependency releases the cooldown admits instead of the lockfile.
+        # See https://repomatic.net/test-matrix#test-the-source-distribution-like-a-distribution
+        if: matrix.source == 'sdist'
+        shell: bash
+        run: |
+          uv --no-progress build --sdist --out-dir "${RUNNER_TEMP}/dist"
+          mkdir "${RUNNER_TEMP}/sdist"
+          tar --extract --file "${RUNNER_TEMP}"/dist/*.tar.gz --directory "${RUNNER_TEMP}/sdist" --strip-components 1
+      - name: Install the source distribution
+        # `--upgrade` resolves past a `uv.lock` the sdist may ship, so every dependency installs at its newest release.
+        if: matrix.source == 'sdist'
+        working-directory: ${{ runner.temp }}/sdist
+        shell: bash
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: uv --no-progress sync --upgrade --python "${PYTHON_VERSION}" --all-extras --group test
+
+      - name: Unittests
+        # `once`-marked tests are excluded from every matrix cell: the dedicated
+        # `once-tests` job below runs them on a single runner instead.
+        #
+        # The coverage floor is `[tool.coverage] report.fail_under`, which this
+        # full-matrix slice is the one job expected to clear. No `--cov-fail-under`
+        # is passed here: it would outrank that config and shadow the knob every
+        # downstream repo already has. The JSON report feeds the next step.
+        if: matrix.source != 'sdist'
+        run: >
+          uv --no-progress run --frozen -- pytest
+          -m "not once"
+          --cov-report=json:${{ runner.temp }}/coverage.json
+      - name: Unittests from the source distribution
+        # The guards of a git checkout skip in an sdist, so this slice covers less than the full matrix, and
+        # `--cov-fail-under=0` opts it out of the coverage floor, like the `once-tests` job.
+        if: matrix.source == 'sdist'
+        working-directory: ${{ runner.temp }}/sdist
+        run: uv --no-progress run --frozen -- pytest -m "not once" --cov-fail-under=0
+
+      - name: Check the coverage floor
+        # Warns when the floor sits more than two points under the coverage total,
+        # so the ratchet gets raised instead of drifting. `!cancelled()` reads the
+        # report after a failed test too: its total stays sound.
+        if: ${{ !cancelled() && matrix.source != 'sdist' }}
+        run: >
+          uvx --no-progress --exclude-newer-package repomatic=P0D 'repomatic==8.5.0' lint-coverage
+          --report "${{ runner.temp }}/coverage.json" --no-fatal
+
+      - name: Self-tests against test suite via console script
+        # click-extra owns the test-suite engine and CLI; it reads the suite from
+        # ./tests/cli-test-suite.toml (the click-extra 8.1 default, parsed with the
+        # built-in tomllib so no extra is needed). `--jobs max` runs cases across every
+        # logical core. The outer `uv run` provides the environment, avoiding per-case
+        # uv lock contention between parallel workers. The target is this repo's own
+        # console script (from repomatic show-metadata), so the self-test stays correct when
+        # this workflow is synced to downstream repos.
+        # Skipped for repos that ship no console script (nothing to self-test).
+        # `!cancelled()` keeps this running after a failed pytest step: the two
+        # check different things, and letting a unit-test failure skip the
+        # self-test hides CLI drift until the next green run. A stale assertion
+        # in cli-test-suite.toml stayed invisible for a whole release cycle that
+        # way. Wrapped in `${{ }}` because a bare leading `!` is a YAML tag.
+        # An sdist cell skips both self-tests: they drive the checkout's environment, which that cell never installs.
+        if: ${{ !cancelled() && matrix.source != 'sdist' && fromJSON(needs.metadata.outputs.metadata).main_cli_script }}
+        env:
+          CLI_SCRIPT: ${{ fromJSON(needs.metadata.outputs.metadata).main_cli_script }}
+        shell: bash
+        run: >
+          uv --no-progress run --frozen -- click-extra test-suite
+          --command "${CLI_SCRIPT}" --jobs max
+      - name: Self-tests against test suite via python -m
+        # Same suite as above, driven through the interpreter's `-m` entry
+        # point so `__main__` stays exercised against the checkout on every
+        # cell (the package-install job only covers it for released builds).
+        # `!cancelled()` for the same reason as the step above.
+        if: ${{ !cancelled() && matrix.source != 'sdist' && fromJSON(needs.metadata.outputs.metadata).main_cli_script }}
+        env:
+          IMPORT_NAME: ${{ fromJSON(needs.metadata.outputs.metadata).import_name }}
+        shell: bash
+        run: >
+          uv --no-progress run --frozen -- click-extra test-suite
+          --command "python -m ${IMPORT_NAME}" --jobs max
+
+  once-tests:
+    name: 1️⃣ Run-once tests
+    needs:
+      - metadata
+    runs-on: ubuntu-26.04
+    # Wider than the default: this job provisions a toolchain, so its runtime tracks how much it has to install.
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-tags: true
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.6"
+      - name: Install Python
+        env:
+          PYTHON_VERSION: ${{ fromJSON(needs.metadata.outputs.metadata).latest_stable_python }}
+        run: uv --no-progress venv --python "${PYTHON_VERSION}"
+      - name: Install project
+        run: uv --no-progress sync --frozen --all-extras --group test
+      - name: Run-once unittests
+        # `once`-marked tests (CLI invocability, plugin registration, metadata
+        # checks) behave identically on every OS and Python, so the matrix
+        # `tests` job excludes them and this single runner is their only
+        # executor. `--cov-fail-under=0` opts this slice out of the
+        # `[tool.coverage] report.fail_under` ratchet: it covers only part of the
+        # package on its own by design, and the matrix job above is what holds
+        # the floor.
+        run: uv --no-progress run --frozen -- pytest -m once --cov-fail-under=0
