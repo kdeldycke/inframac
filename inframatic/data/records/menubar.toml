@@ -184,7 +184,7 @@ roles = ["owner"]
 
 # Three keys macOS still stores here and no menu bar process reads any more,
 # left behind by earlier releases. `Spotlight` and `VPN` were module codes
-# before those two moved out of Control Center, and `AirplayRecieverEnabled` is
+# before those two moved out of Control Center, and `AirplayReceiverEnabled` is
 # the misspelling Apple shipped for a while alongside the corrected key set in
 # the Security section. A `defaults delete` on an already absent key fails, so
 # these have to tolerate their own success.
@@ -205,7 +205,7 @@ roles = ["owner"]
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true
-key = "AirplayRecieverEnabled"
+key = "AirplayReceiverEnabled"
 absent = true
 roles = ["owner"]
 
