@@ -26,9 +26,11 @@ from __future__ import annotations
 import json
 import logging
 import plistlib
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, ClassVar, Final
+from xml.parsers.expat import ExpatError
 
 from ..engine.plan import PROTECTED_PROCESSES, Status, Step
 from ..engine.records import Record
@@ -46,6 +48,9 @@ DEFAULTS: Final = "/usr/bin/defaults"
 
 HOME_PLACEHOLDER: Final = "{home}"
 """Stands for the home folder of the account in a string value."""
+
+NOT_IN_XML: Final = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
+"""The characters that XML 1.0 forbids, even as character references."""
 
 
 class _Absent:
@@ -152,13 +157,24 @@ def show(value: Any) -> str:
 def parse_export(output: str) -> dict[str, Any]:
     """The domain that `defaults export` printed.
 
-    :raises ValueError: when the output holds no property list.
+    macOS stores some strings with control characters, like the map ID of the
+    time zone city in `/Library/Preferences/.GlobalPreferences`, and `defaults
+    export` prints them as they are, which XML forbids. Each such character
+    reads as U+FFFD, so that the other keys of the domain still compare.
+
+    :raises ValueError: when the output holds no property list, or one that does
+        not parse.
     """
     start = output.find("<?xml")
     if start < 0:
         msg = f"defaults export printed no property list: {output.strip()[:200]}"
         raise ValueError(msg)
-    domain = plistlib.loads(output[start:].encode("UTF-8"))
+    document = NOT_IN_XML.sub("\ufffd", output[start:])
+    try:
+        domain = plistlib.loads(document.encode("UTF-8"))
+    except ExpatError as ex:
+        msg = f"defaults export printed a property list that does not parse: {ex}."
+        raise ValueError(msg) from None
     if not isinstance(domain, dict):
         msg = "defaults export printed a property list that is not a dictionary."
         raise TypeError(msg)

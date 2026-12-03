@@ -46,13 +46,16 @@ value = "celsius"
 roles = ["owner"]
 ```
 
-| Kind        | What it sets                                                                        |
-| :---------- | :---------------------------------------------------------------------------------- |
-| `packages`  | The packages of an mpm file, installed with a cooldown on their release age.        |
-| `container` | The container of a sandboxed app: the app opens once in the background, then quits. |
-| `defaults`  | One key of a preferences domain, or of a domain inside an app container.            |
+| Kind            | What it sets                                                                        |
+| :-------------- | :---------------------------------------------------------------------------------- |
+| `packages`      | The packages of an mpm file, installed with a cooldown on their release age.        |
+| `file`          | The content, mode and owner of a file, written through a checked temporary file.    |
+| `remote-access` | Remote Login or Screen Sharing, on or off.                                          |
+| `power`         | One `pmset` setting, for the charger, the battery, or both.                         |
+| `container`     | The container of a sandboxed app: the app opens once in the background, then quits. |
+| `defaults`      | One key of a preferences domain, or of a domain inside an app container.            |
 
-The kinds run in that order: packages install the apps, the first launch of an app creates its container, then the settings go in. Every record takes these keys:
+The kinds run in that order: packages install the apps, the files of the system go in before the services that read them, the first launch of an app creates its container, then the settings go in. Every record takes these keys:
 
 | Key     | Meaning                                                                                     |
 | :------ | :------------------------------------------------------------------------------------------ |

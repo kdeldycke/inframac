@@ -1,0 +1,65 @@
+# A server takes SSH keys only. `sshd` reads the files of `sshd_config.d` in name
+# order and keeps the first value of each option, so this file comes before the
+# `100-macos.conf` of the system. The FileVault unlock over SSH does not read it.
+[[file]]
+path = "/etc/ssh/sshd_config.d/010-key-only.conf"
+content = """
+# Key-only logins. The FileVault unlock over SSH does not read this file: see apple_ssh_and_filevault(7).
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+"""
+mode = "644"
+owner = "root"
+group = "wheel"
+validate = ["/usr/sbin/sshd", "-t", "-f", "{path}"]
+root = true
+roles = ["server"]
+
+# The account that the controller connects as runs `sudo` with no password: an
+# agent cannot type one.
+[[file]]
+path = "/etc/sudoers.d/agent"
+content = "{account} ALL=(ALL) NOPASSWD: ALL\n"
+mode = "440"
+owner = "root"
+group = "wheel"
+validate = ["/usr/sbin/visudo", "-c", "-q", "-f", "{path}"]
+root = true
+roles = ["server"]
+
+[[remote-access]]
+service = "remote-login"
+enabled = true
+roles = ["server"]
+
+[[remote-access]]
+service = "screen-sharing"
+enabled = true
+roles = ["server"]
+
+# On the charger, never sleep, never spin the disks down, and wake for network
+# access.
+[[power]]
+supply = "ac"
+setting = "sleep"
+value = 0
+roles = ["server"]
+
+[[power]]
+supply = "ac"
+setting = "disksleep"
+value = 0
+roles = ["server"]
+
+[[power]]
+supply = "ac"
+setting = "womp"
+value = 1
+roles = ["server"]
+
+# A guest's home folder is private.
+[[file]]
+path = "{home}"
+mode = "700"
+root = true
+roles = ["server", "guest"]

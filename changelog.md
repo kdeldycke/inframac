@@ -7,3 +7,4 @@
 
 - Add the `apply`, `check` and `facts` commands, which set up macOS machines from records over SSH or locally, then check them for drift.
 - Add records for 437 macOS settings, with their roles and mSCP rules, and for the base packages, which mpm installs with a cooldown.
+- Add the `file`, `remote-access` and `power` records, and the `server` role: key-only SSH, a `sudo` rule, Screen Sharing and no sleep.

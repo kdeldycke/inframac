@@ -140,6 +140,10 @@ class Target(ABC):
     {meth}`close` after the last one. Both do nothing on the controller itself.
     """
 
+    remote: bool = False
+    """Whether a network connection carries the commands, which a change to the
+    remote access of the machine can cut."""
+
     def __init__(self, name: str, *, timeout: float | None = None) -> None:
         """Name the target and set the default timeout of its commands.
 

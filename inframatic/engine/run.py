@@ -25,7 +25,10 @@ from click_extra import run_jobs
 
 from ..ops.containers import ContainerRecord
 from ..ops.defaults import DefaultsRecord
+from ..ops.files import FileRecord
 from ..ops.packages import PackagesRecord
+from ..ops.remote_access import RemoteAccessRecord
+from ..ops.system import PowerRecord
 from ..transport.base import SUDO, CommandResult, TransportError
 from ..transport.local import LocalTarget
 from ..transport.ssh import SSHTarget
@@ -43,12 +46,20 @@ if TYPE_CHECKING:
 
 RECORD_KINDS: Final[dict[str, type[Record]]] = {
     record_type.kind: record_type
-    for record_type in (PackagesRecord, ContainerRecord, DefaultsRecord)
+    for record_type in (
+        PackagesRecord,
+        FileRecord,
+        RemoteAccessRecord,
+        PowerRecord,
+        ContainerRecord,
+        DefaultsRecord,
+    )
 }
 """The record class of each kind, by the top-level key of the record files.
 
-The order is the order the kinds run in: packages install the apps, a first
-launch creates the containers of the apps, then the settings go in.
+The order is the order the kinds run in: packages install the apps, the files
+of the system go in before the services that read them, a first launch creates
+the containers of the apps, then the settings go in.
 """
 
 

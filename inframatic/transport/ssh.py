@@ -57,6 +57,8 @@ TRANSPORT_EXIT_CODE: Final = 255
 class SSHTarget(Target):
     """A machine reached over SSH, by a `Host` alias of the user's SSH configuration."""
 
+    remote = True
+
     def __init__(
         self,
         name: str,
