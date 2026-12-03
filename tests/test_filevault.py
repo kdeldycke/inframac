@@ -7,7 +7,14 @@ import stat
 import pytest
 
 from inframatic.inventory import InventoryError, parse_machine
-from inframatic.ops.filevault import FileVaultError, State, Timeouts, restart, unlock
+from inframatic.ops.filevault import (
+    FileVaultError,
+    State,
+    Timeouts,
+    classify,
+    restart,
+    unlock,
+)
 from inframatic.secrets import SecretReference, askpass_program
 
 from .fake_mac import FakeMac
@@ -131,3 +138,18 @@ def test_restart_runs_shutdown_as_root_then_unlocks():
         (("/sbin/shutdown", "-r", "now"), True)
     ]
     assert len(logins) == 1
+
+
+@pytest.mark.parametrize(
+    ("methods", "key_login", "expected"),
+    [
+        (None, False, State.DOWN),
+        ({"password", "keyboard-interactive"}, False, State.LOCKED),
+        ({"publickey"}, False, State.RUNNING),
+        # The sshd before the unlock offers keys while it refuses them.
+        ({"publickey", "password", "keyboard-interactive"}, False, State.LOCKED),
+        ({"publickey", "password", "keyboard-interactive"}, True, State.RUNNING),
+    ],
+)
+def test_classify_tells_the_two_sshd_apart(methods, key_login, expected):
+    assert classify(methods, lambda: key_login) is expected

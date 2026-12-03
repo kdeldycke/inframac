@@ -99,23 +99,20 @@ METHODS_RE: Final = re.compile(r"Permission denied \(([^)]*)\)")
 """The refusal of `sshd`, with the methods of authentication it takes."""
 
 
-def _methods(host: str) -> set[str] | None:
-    """The methods of authentication that the `sshd` of `host` takes.
+def _ssh(host: str, *options: str) -> subprocess.CompletedProcess[str] | None:
+    """Run `/usr/bin/true` on `host` with a connection of its own.
 
-    The login offers no method, so the `sshd` refuses it and lists the methods
-    it takes: no key signs anything, and no password goes out. `None` when no
-    `sshd` answers, or when its host key differs from the one the alias pins.
+    :return: `None` when the connection times out.
     """
     argv = [
         SSH,
         "-o",
         "BatchMode=yes",
         "-o",
-        "PreferredAuthentications=none",
-        "-o",
         "ControlPath=none",
         "-o",
         f"ConnectTimeout={int(PROBE_TIMEOUT)}",
+        *options,
         "-T",
         "--",
         host,
@@ -123,7 +120,7 @@ def _methods(host: str) -> set[str] | None:
     ]
     logging.debug(format_cli_prompt(argv))
     try:
-        result = subprocess.run(
+        return subprocess.run(
             argv,
             stdin=subprocess.DEVNULL,
             capture_output=True,
@@ -134,24 +131,52 @@ def _methods(host: str) -> set[str] | None:
         )
     except subprocess.TimeoutExpired:
         return None
-    match = METHODS_RE.search(result.stderr)
+
+
+def _methods(host: str) -> set[str] | None:
+    """The methods of authentication that the `sshd` of `host` takes.
+
+    The login offers no method, so the `sshd` refuses it and lists the methods
+    it takes: no key signs anything, and no password goes out. `None` when no
+    `sshd` answers, or when its host key differs from the one the alias pins.
+    """
+    result = _ssh(host, "-o", "PreferredAuthentications=none")
+    match = METHODS_RE.search(result.stderr) if result else None
     return set(match.group(1).split(",")) if match else None
 
 
-def probe(machine: Machine) -> State:
-    """Tell whether the machine runs, waits for its unlock, or is down.
+def classify(methods: set[str] | None, key_login: Callable[[], bool]) -> State:
+    """The state of a machine, from the methods its `sshd` takes.
 
-    The `sshd` of a running system takes SSH keys. The `sshd` before the unlock
-    takes passwords only, and can present a host key of its own, which the
-    alias of the `unlock` table pins.
+    The `sshd` before the unlock takes passwords, and offers SSH keys too while
+    it refuses them (macOS 27.2.1). An `sshd` that takes no password is the
+    one of a running system, like the key-only `sshd` of the `server` role.
+    Otherwise `key_login` tells the two apart: the client offers the key first,
+    and signs only when the `sshd` accepts it, so a refusal costs no signature.
     """
-    assert machine.host is not None
-    methods = _methods(machine.host)
-    if methods is None and machine.unlock is not None:
-        methods = _methods(machine.unlock.host)
     if methods is None:
         return State.DOWN
-    return State.RUNNING if "publickey" in methods else State.LOCKED
+    if "publickey" not in methods:
+        return State.LOCKED
+    if not methods & {"password", "keyboard-interactive"}:
+        return State.RUNNING
+    return State.RUNNING if key_login() else State.LOCKED
+
+
+def probe(machine: Machine) -> State:
+    """Tell whether the machine runs, waits for its unlock, or is down."""
+    assert machine.host is not None
+    host = machine.host
+    methods = _methods(host)
+    if methods is None and machine.unlock is not None:
+        host = machine.unlock.host
+        methods = _methods(host)
+
+    def key_login() -> bool:
+        result = _ssh(host)
+        return result is not None and result.returncode == 0
+
+    return classify(methods, key_login)
 
 
 def wait_for(
