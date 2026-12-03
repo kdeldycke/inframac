@@ -113,16 +113,18 @@ value = true
 roles = ["owner"]
 restart = ["Finder"]
 
-# Customize toolbar
+# Customize toolbar. Finder adds keys of its own to this dictionary, which the
+# merge keeps.
 [[defaults]]
 domain = "com.apple.finder"
 key = "NSToolbar Configuration Browser"
+merge = true
 roles = ["owner"]
 restart = ["Finder"]
 
 [defaults.value]
 "TB Item Identifiers" = ["com.apple.finder.BACK", "com.apple.finder.PATH", "com.apple.finder.SWCH", "com.apple.finder.ARNG", "NSToolbarFlexibleSpaceItem", "com.apple.finder.SRCH", "com.apple.finder.ACTN"]
-"TB Display Mode" = "2"
+"TB Display Mode" = 2
 
 [[defaults]]
 domain = "com.apple.finder"
@@ -229,11 +231,3 @@ domain = "NSGlobalDomain"
 key = "AppleWindowTabbingMode"
 value = "always"
 roles = ["owner"]
-
-# Copy window location: top right (as if it is a notification)
-[[defaults]]
-domain = "com.apple.finder"
-key = "CopyProgressWindowLocation"
-value = "{2160, 23}"
-roles = ["owner"]
-restart = ["Finder"]

@@ -5,13 +5,8 @@ key = "NSDocumentSaveNewDocumentsToCloud"
 value = false
 roles = ["owner"]
 
-# Show warning before removing from iCloud Drive
-[[defaults]]
-domain = "com.apple.finder"
-key = "FXEnableRemoveFromICloudDriveWarning"
-value = false
-roles = ["owner"]
-restart = ["Finder"]
+# FXEnableRemoveFromICloudDriveWarning has no record: the Finder of macOS 27
+# deletes it when it starts.
 
 # Allow Handoff between this Mac and your iCloud devices
 [[defaults]]

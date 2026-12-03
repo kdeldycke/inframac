@@ -13,15 +13,9 @@ value = true
 roles = ["desktop", "owner"]
 
 # softwareupdated reads its settings from the system domain: user-domain
-# writes to com.apple.SoftwareUpdate are ignored.
-# Enable the automatic update check
-[[defaults]]
-domain = "/Library/Preferences/com.apple.SoftwareUpdate"
-key = "AutomaticCheckEnabled"
-value = true
-root = true
-roles = ["base"]
-mscp = "system_settings_software_update_enforce"
+# writes to com.apple.SoftwareUpdate are ignored. AutomaticCheckEnabled (mSCP:
+# system_settings_software_update_enforce) has no record: macOS 27 deletes it
+# after a restart or an update, and checks for updates without it.
 
 # Download newly available updates in background
 # (mSCP: system_settings_software_update_download_enforce)

@@ -9,7 +9,7 @@ import pytest
 
 from inframatic.engine.records import RecordError, load_records, macos_matches
 from inframatic.engine.run import RECORD_KINDS, bundled_records, bundled_roles
-from inframatic.ops.defaults import parse_export, same_value, typed_value
+from inframatic.ops.defaults import holds_value, parse_export, same_value, typed_value
 from inframatic.ops.packages import PackagesRecord, package_file
 
 KEY = "[[defaults]]\ndomain = 'a'\nkey = 'b'\n"
@@ -40,6 +40,10 @@ KEY = "[[defaults]]\ndomain = 'a'\nkey = 'b'\n"
         (
             KEY + "value = 1\nroles = ['owner']\nrestart = ['Terminal']",
             "cannot restart Terminal",
+        ),
+        (
+            KEY + "value = 1\nroles = ['owner']\nmerge = true",
+            "merge = true needs a table",
         ),
         (
             "[[defaults]]\ndomain = 'a'\nkey = 'b'\nvalue = 1\nroles = []",
@@ -133,6 +137,21 @@ def test_typed_value(value, expected):
 )
 def test_same_value(current, desired, expected):
     assert same_value(current, desired) is expected
+
+
+@pytest.mark.parametrize(
+    ("current", "desired", "expected"),
+    [
+        ({"Days": 5, "Theme": "sunny"}, {"Days": 5}, True),
+        ({"Days": 5}, {"Days": 5, "Theme": "sunny"}, False),
+        ({"Days": 5}, {"Days": True}, False),
+        ({"Map": {"Zoom": 2, "Pin": "Lisbon"}}, {"Map": {"Zoom": 2}}, True),
+        ({"Cities": ["Lisbon", "Oslo"]}, {"Cities": ["Lisbon"]}, False),
+        ("sunny", {"Days": 5}, False),
+    ],
+)
+def test_holds_value(current, desired, expected):
+    assert holds_value(current, desired) is expected
 
 
 def test_parse_export_skips_what_comes_before_the_property_list():

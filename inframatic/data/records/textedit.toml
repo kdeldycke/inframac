@@ -25,11 +25,18 @@ key = "SidebarShowAllDevices"
 value = true
 roles = ["desktop", "owner"]
 
+# QuickTime Player is sandboxed: it keeps its settings in its container.
+[[container]]
+app = "com.apple.QuickTimePlayerX"
+process = "QuickTime Player"
+roles = ["desktop", "owner"]
+
 # Set recording quality
 # High:    MGCompressionPresetHighQuality
 # Maximum: MGCompressionPresetMaximumQuality
 [[defaults]]
 domain = "com.apple.QuickTimePlayerX"
+container = "com.apple.QuickTimePlayerX"
 key = "MGRecordingCompressionPresetIdentifier"
 value = "MGCompressionPresetMaximumQuality"
 roles = ["desktop", "owner"]

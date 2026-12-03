@@ -5,13 +5,7 @@ key = "NSWindowShouldDragOnGesture"
 value = "YES"
 roles = ["owner"]
 
-# Enable auto dark mode
-[[defaults]]
-domain = "NSGlobalDomain"
-key = "AppleInterfaceStyle"
-value = "Dark"
-roles = ["owner"]
-
+# Enable auto dark mode: macOS then sets AppleInterfaceStyle itself.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleInterfaceStyleSwitchesAutomatically"

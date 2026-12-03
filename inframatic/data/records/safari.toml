@@ -215,16 +215,20 @@ value = false
 roles = ["desktop", "owner"]
 restart = ["Safari"]
 
+# Safari adds keys of its own to this dictionary, which the merge keeps. The
+# Downloads button is left out: Safari hides it while its list of downloads is
+# empty.
 [[defaults]]
 domain = "com.apple.Safari"
 key = "NSToolbar Configuration BrowserToolbarIdentifier-v6"
+merge = true
 roles = ["desktop", "owner"]
 restart = ["Safari"]
 
 [defaults.value]
 "TB Is Shown" = true
 "TB Icon Size Mode" = 1
-"TB Item Identifiers" = ["SidebarSeparatorToolbarItemIdentifier", "BackForwardToolbarIdentifier", "UnifiedTabBarToolbarIdentifier", "ShowDownloadsToolbarIdentifier", "PerSitePreferencesToolbarIdentifier", "WebExtension-net.raymondhill.uBlock-Origin-Lite.Extension (WY4R6PNRF6)", "com.adguard.mac.adguard.safari-assistant (TC3Q7MAJXF) Button", "WebExtension-me.proton.pass.catalyst.safari-extension (2SB5Z68H26)", "NewTabToolbarIdentifier"]
+"TB Item Identifiers" = ["SidebarSeparatorToolbarItemIdentifier", "BackForwardToolbarIdentifier", "UnifiedTabBarToolbarIdentifier", "PerSitePreferencesToolbarIdentifier", "WebExtension-net.raymondhill.uBlock-Origin-Lite.Extension (WY4R6PNRF6)", "com.adguard.mac.adguard.safari-assistant (TC3Q7MAJXF) Button", "WebExtension-me.proton.pass.catalyst.safari-extension (2SB5Z68H26)", "NewTabToolbarIdentifier"]
 "TB Size Mode" = 1
 "TB Display Mode" = 2
 
@@ -275,14 +279,9 @@ value = true
 roles = ["desktop", "owner"]
 restart = ["Safari"]
 
-# Show Sidebar Mode
-# Values: "Bookmarks", "Reading List"
-[[defaults]]
-domain = "com.apple.Safari"
-key = "SidebarViewModeIdentifier"
-value = "Bookmarks"
-roles = ["desktop", "owner"]
-restart = ["Safari"]
+# The view of the sidebar has no record: the Safari of macOS 27 stores it as an
+# integer in SidebarViewModeIdentifierV2, and the meaning of each value is
+# unknown.
 
 # Preload Top Hit in the background
 [[defaults]]

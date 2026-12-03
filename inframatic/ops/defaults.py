@@ -15,6 +15,10 @@ written with the `defaults` type flag of its TOML type, and an array or a table
 as a property list. A string value can name `{home}`, the home folder of the
 account on the machine: a `~` stays as written, for the apps that store it.
 
+With `merge = true`, a table sets only the keys it names: the other keys of the
+dictionary in the domain stay as they are, like the keys that Finder and Safari
+add to the configuration of a toolbar.
+
 `container` names the bundle ID of a sandboxed app. The key is then read and
 written by the path of the app's preferences file inside its container, since
 `defaults` refuses the domain of some sandboxed apps, like Contacts, by name. A
@@ -31,6 +35,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, ClassVar, Final
 from xml.parsers.expat import ExpatError
+
+from click_extra import deep_merge
 
 from ..engine.plan import PROTECTED_PROCESSES, Status, Step
 from ..engine.records import Record
@@ -83,6 +89,21 @@ def same_value(current: Any, desired: Any) -> bool:
     if isinstance(current, datetime) and isinstance(desired, datetime):
         return _utc(current) == _utc(desired)
     return type(current) is type(desired) and current == desired
+
+
+def holds_value(current: Any, desired: Any) -> bool:
+    """Whether a value read from a domain holds each key that `desired` names.
+
+    A dictionary nested in `desired` compares the same way, and the keys that
+    `desired` does not name are ignored. Any other value compares with
+    {func}`same_value`, so a list must match whole.
+    """
+    if isinstance(current, dict) and isinstance(desired, dict):
+        return all(
+            key in current and holds_value(current[key], value)
+            for key, value in desired.items()
+        )
+    return same_value(current, desired)
 
 
 def _utc(moment: datetime) -> datetime:
@@ -199,6 +220,13 @@ class DefaultsRecord(Record):
     absent: bool = False
     """Delete the key instead of setting it."""
 
+    merge: bool = False
+    """Compare and write only the keys of `value`, a table.
+
+    The keys of the dictionary that `value` does not name keep the value that
+    the domain holds. A nested table merges the same way.
+    """
+
     current_host: bool = False
     """Use the domain of the current host, like `defaults -currentHost`."""
 
@@ -215,6 +243,9 @@ class DefaultsRecord(Record):
             raise ValueError(msg)
         if self.value is not None:
             _check_type(self.value)
+        if self.merge and not isinstance(self.value, dict):
+            msg = "merge = true needs a table as value."
+            raise ValueError(msg)
         protected = sorted(set(self.restart) & PROTECTED_PROCESSES)
         if protected:
             msg = f"cannot restart {', '.join(protected)}: it can carry the run."
@@ -303,31 +334,35 @@ class DefaultsRecord(Record):
             except (TypeError, ValueError) as ex:
                 return scope.outcome(self, Status.ERROR, note=str(ex))
             current = domain.get(self.key, ABSENT)
-        if (
-            current is not ABSENT
-            and desired is not ABSENT
-            and same_value(current, desired)
-        ):
+        shown = current
+        written = desired
+        if self.merge and isinstance(current, dict) and isinstance(desired, dict):
+            in_sync = holds_value(current, desired)
+            # The write keeps the keys that the record does not name, and the
+            # report shows only the keys that it names.
+            written = deep_merge(current, desired)
+            shown = {key: current[key] for key in desired if key in current}
+        elif current is ABSENT or desired is ABSENT:
+            in_sync = current is desired
+        else:
+            in_sync = same_value(current, desired)
+        if in_sync:
             return scope.outcome(
-                self, Status.OK, current=show(current), desired=show(desired)
+                self, Status.OK, current=show(shown), desired=show(desired)
             )
-        if current is ABSENT and desired is ABSENT:
-            return scope.outcome(
-                self, Status.OK, current=show(current), desired=show(desired)
-            )
-        scope.facts.planned[(*fact_key, self.key)] = desired
+        scope.facts.planned[(*fact_key, self.key)] = written
         host = ("-currentHost",) if self.current_host else ()
         if desired is ABSENT:
             argv = (DEFAULTS, *host, "delete", address, self.key)
         else:
-            argv = (DEFAULTS, *host, "write", address, self.key, *typed_value(desired))
+            argv = (DEFAULTS, *host, "write", address, self.key, *typed_value(written))
         logging.debug(
-            f"{scope.machine}: {self.id} plans {show(current)} -> {show(desired)}."
+            f"{scope.machine}: {self.id} plans {show(shown)} -> {show(desired)}."
         )
         return scope.outcome(
             self,
             Status.CHANGE,
-            current=show(current),
+            current=show(shown),
             desired=show(desired),
             steps=(
                 Step(argv, root=self.root, account=None if self.root else scope.run_as),

@@ -101,6 +101,37 @@ def test_a_value_changed_by_hand_shows_as_a_change():
     ] == [("defaults:org.example.weather:Unit", "fahrenheit", "celsius")]
 
 
+MERGE = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Forecast"
+merge = true
+roles = ["owner"]
+
+[defaults.value]
+Days = 5
+"""
+
+
+def test_a_merge_keeps_the_keys_that_the_record_does_not_name():
+    mac = FakeMac(
+        domains={"org.example.weather": {"Forecast": {"Days": 3, "Theme": "sunny"}}}
+    )
+    assert [
+        (outcome.status, outcome.current, outcome.desired)
+        for outcome in plan(mac, MERGE)
+    ] == [(Status.CHANGE, '{"Days": 3}', '{"Days": 5}')]
+    assert [outcome.status for outcome in apply(mac, MERGE)] == [Status.APPLIED]
+    assert mac.domains["org.example.weather"]["Forecast"] == {
+        "Days": 5,
+        "Theme": "sunny",
+    }
+    mac.domains["org.example.weather"]["Forecast"]["Theme"] = "cloudy"
+    assert statuses(plan(mac, MERGE)) == [
+        ("defaults:org.example.weather:Forecast", Status.OK)
+    ]
+
+
 def test_records_run_kind_by_kind():
     """Containers come before the keys they hold, whatever the file order."""
     assert [record.kind for record in records()] == [
