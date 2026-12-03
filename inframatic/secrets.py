@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 import shlex
+import subprocess
 import tempfile
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -68,6 +69,26 @@ class SecretReference:
             argv.extend(("-a", self.account))
         argv.append("-w")
         return argv
+
+    def reveal(self) -> str:
+        """Read the secret from the keychain of the controller.
+
+        The value goes to no log: the caller passes it to a command as a
+        secret, which masks it.
+
+        :raises LookupError: when the keychain holds no such item.
+        """
+        result = subprocess.run(
+            self.lookup_argv(),
+            capture_output=True,
+            text=True,
+            encoding="UTF-8",
+            check=False,
+        )
+        if result.returncode:
+            msg = f"The keychain of the controller holds no {self}."
+            raise LookupError(msg)
+        return result.stdout.removesuffix("\n")
 
     def __str__(self) -> str:
         suffix = f"/{self.account}" if self.account else ""

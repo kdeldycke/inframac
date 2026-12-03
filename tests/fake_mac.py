@@ -10,11 +10,14 @@ from __future__ import annotations
 import json
 import plistlib
 import posixpath
+import shlex
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 
 from inframatic.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
 from inframatic.ops.files import STAT_FORMAT, WRITE_SCRIPT
+from inframatic.ops.keychain import DIGEST_SCRIPT, digest
+from inframatic.ops.login_items import ADD_SCRIPT, READ_SCRIPT
 from inframatic.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SCRIPT
 from inframatic.ops.paths import APPEND_SCRIPT, GLOB_SCRIPT, LINK_SCRIPT
 from inframatic.ops.remote_access import SERVICES
@@ -90,6 +93,18 @@ class FakeMac(Target):
     """Network services in order: a name, a device, a MAC and their settings."""
     displays: list[str] = field(default_factory=lambda: ["spdisplays_internal"])
     """The connection type of each display."""
+    keychain: dict[tuple[str, str], str] = field(default_factory=dict)
+    """Generic passwords, by service and account."""
+    login_items: list[str] = field(default_factory=list)
+    """The paths of the login items."""
+    automation: bool = True
+    """Whether the commands may control System Events."""
+    running: set[str] = field(default_factory=set)
+    """The names of the processes that run."""
+    acls: dict[str, int] = field(default_factory=dict)
+    """The number of ACL entries of each folder."""
+    git_status: dict[str, list[str]] = field(default_factory=dict)
+    """The lines of `git status --porcelain` of each checkout."""
     ignore_writes: bool = False
     calls: list[Call] = field(default_factory=list)
     round_trips: int = 0
@@ -129,7 +144,11 @@ class FakeMac(Target):
 
         failure = CommandResult(argv, 1, "", "")
         home = f"/Users/{account or self.user}"
-        answer = self._paths(argv, input) or self._network(argv)
+        answer = (
+            self._paths(argv, input)
+            or self._network(argv)
+            or self._operations(argv, input)
+        )
         if answer is not None:
             return answer
         match argv:
@@ -361,6 +380,56 @@ class FakeMac(Target):
                 return ok(
                     json.dumps({"SPDisplaysDataType": [{"spdisplays_ndrvs": displays}]})
                 )
+        return None
+
+    def _operations(
+        self, argv: tuple[str, ...], input: str | None
+    ) -> CommandResult | None:
+        """Answer the keychain, login item, JSON, ACL and checkout commands."""
+
+        def ok(output: str = "") -> CommandResult:
+            return CommandResult(argv, 0, output, "")
+
+        match argv:
+            case ("/bin/sh", "-c", script, "inframatic", service, account) if (
+                script == DIGEST_SCRIPT
+            ):
+                secret = self.keychain.get((service, account))
+                return ok("absent\n" if secret is None else f"{digest(secret)}  -\n")
+            case ("/usr/bin/security", "-i"):
+                words = shlex.split(input or "")
+                assert words[:2] == ["add-generic-password", "-U"]
+                options = dict(zip(words[2::2], words[3::2], strict=True))
+                self.keychain[options["-s"], options["-a"]] = options["-w"]
+                return ok()
+            case ("/usr/bin/osascript", "-l", "JavaScript", "-e", script) if (
+                script == READ_SCRIPT
+            ):
+                if not self.automation:
+                    return CommandResult(argv, 1, "Not authorized (-1743)", "")
+                return ok(json.dumps(self.login_items))
+            case ("/usr/bin/osascript", "-l", "JavaScript", "-e", script, app, _) if (
+                script == ADD_SCRIPT
+            ):
+                self.login_items.append(app)
+                return ok()
+            case ("/usr/bin/stat", "-f", "%Lp", path) if path in self.files:
+                return ok(f"{self.files[path].mode}\n")
+            case ("/usr/bin/pgrep", "-x", name):
+                return ok() if name in self.running else CommandResult(argv, 1, "", "")
+            case ("/bin/ls", "-lde", path) if path in self.folders:
+                entries = "".join(
+                    f" {n}: group:everyone deny write\n"
+                    for n in range(self.acls.get(path, 0))
+                )
+                return ok(f"drwxr-xr-x+ 2 alice staff 64 {path}\n{entries}")
+            case ("/bin/chmod", "-R", "-N", path):
+                self.acls.pop(path, None)
+                return ok()
+            case ("/usr/bin/git", "-C", path, "status", "--porcelain") if (
+                path in self.git_status
+            ):
+                return ok("".join(f"{line}\n" for line in self.git_status[path]))
         return None
 
     def _network(self, argv: tuple[str, ...]) -> CommandResult | None:

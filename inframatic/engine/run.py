@@ -25,7 +25,9 @@ from click_extra import run_jobs
 
 from ..ops.containers import ContainerRecord
 from ..ops.defaults import DefaultsRecord
-from ..ops.files import FileRecord
+from ..ops.files import FileRecord, JsonRecord
+from ..ops.keychain import KeychainRecord
+from ..ops.login_items import LoginItemRecord
 from ..ops.network import NetworkOrderRecord, NetworkServiceRecord
 from ..ops.packages import (
     CommandLineToolsRecord,
@@ -33,14 +35,20 @@ from ..ops.packages import (
     HomebrewRecord,
     PackagesRecord,
 )
-from ..ops.paths import LineRecord, LinkRecord, SweepRecord
+from ..ops.paths import (
+    CheckoutRecord,
+    LineRecord,
+    LinkRecord,
+    NoAclRecord,
+    SweepRecord,
+)
 from ..ops.remote_access import RemoteAccessRecord
 from ..ops.system import PowerRecord
 from ..transport.base import SUDO, CommandResult, TransportError
 from ..transport.local import LocalTarget
 from ..transport.ssh import SSHTarget
 from .facts import Facts
-from .plan import Outcome, Roles, Status, Step, plan_machine, select
+from .plan import Outcome, Roles, Scope, Status, Step, plan_machine, select
 from .records import Record, load_records
 
 TYPE_CHECKING = False
@@ -62,12 +70,17 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         LineRecord,
         LinkRecord,
         SweepRecord,
+        NoAclRecord,
         RemoteAccessRecord,
         PowerRecord,
         NetworkServiceRecord,
         NetworkOrderRecord,
+        KeychainRecord,
         ContainerRecord,
         DefaultsRecord,
+        JsonRecord,
+        LoginItemRecord,
+        CheckoutRecord,
     )
 }
 """The record class of each kind, by the top-level key of the record files.
@@ -75,7 +88,8 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
 The order is the order the kinds run in: the Command Line Tools, Homebrew and
 mpm come before the packages they install, the files of the system go in before
 the services that read them, a first launch creates the containers of the apps,
-then the settings go in.
+then the settings go in. The login items come once their apps hold their
+settings, and the checks of the checkouts come last.
 """
 
 
@@ -315,6 +329,10 @@ def run_machine(
         restart(target, applied, facts.basics().get("whoami"))
         if applied:
             read_back(machine, target, facts, applied, roles)
+        for outcome in outcomes:
+            if outcome.record is not None:
+                scope = Scope(machine.name, target, facts, outcome.account)
+                outcome.record.after_run(scope, outcome)
     except TransportError as ex:
         return [Outcome(None, machine.name, None, Status.ERROR, note=str(ex))]
     return outcomes

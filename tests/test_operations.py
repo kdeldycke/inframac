@@ -1,0 +1,168 @@
+"""Keychain, login item, JSON, ACL and checkout records, on a Mac in memory."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from inframatic.engine.plan import Status
+from inframatic.secrets import SecretReference
+
+from .fake_mac import FakeFile, FakeMac
+from .test_engine import apply, plan
+
+HOME = "/Users/alice"
+
+
+KEYCHAIN = """
+[[keychain]]
+service = "org.example.weather"
+password = "keychain:weather-api"
+roles = ["owner"]
+"""
+
+
+@pytest.fixture
+def secret(monkeypatch):
+    value = 'sun "and" \\\\ rain'
+    monkeypatch.setattr(SecretReference, "reveal", lambda self: value)
+    return value
+
+
+def test_a_keychain_item_goes_through_stdin_and_never_shows(secret):
+    mac = FakeMac()
+    outcomes = plan(mac, KEYCHAIN)
+    assert (outcomes[0].status, outcomes[0].current) == (Status.CHANGE, "absent")
+    step = outcomes[0].steps[0]
+    assert secret not in " ".join(step.argv)
+    assert step.secrets == (secret,)
+    assert [outcome.status for outcome in apply(mac, KEYCHAIN)] == [Status.APPLIED]
+    assert mac.keychain == {("org.example.weather", "alice"): secret}
+    assert [outcome.status for outcome in plan(mac, KEYCHAIN)] == [Status.OK]
+
+
+def test_a_keychain_item_with_another_password_changes(secret):
+    mac = FakeMac(keychain={("org.example.weather", "alice"): "old"})
+    outcomes = plan(mac, KEYCHAIN)
+    assert (outcomes[0].status, outcomes[0].current) == (Status.CHANGE, "differs")
+
+
+LOGIN_ITEM = """
+[[login-item]]
+app = "/Applications/Weather.app"
+roles = ["owner"]
+"""
+
+
+def test_a_login_item_is_added_once():
+    mac = FakeMac(folders={"/Applications/Weather.app"})
+    assert [outcome.status for outcome in apply(mac, LOGIN_ITEM)] == [Status.APPLIED]
+    assert mac.login_items == ["/Applications/Weather.app"]
+    assert [outcome.status for outcome in plan(mac, LOGIN_ITEM)] == [Status.OK]
+
+
+@pytest.mark.parametrize(
+    ("mac", "note"),
+    [
+        (FakeMac(), "is not installed"),
+        (
+            FakeMac(folders={"/Applications/Weather.app"}, automation=False),
+            "Privacy & Security > Automation",
+        ),
+    ],
+)
+def test_a_login_item_waits_for_its_app_and_the_permission(mac, note):
+    outcomes = plan(mac, LOGIN_ITEM)
+    assert outcomes[0].status is Status.BLOCKED
+    assert note in outcomes[0].note
+
+
+JSON = """
+[[json]]
+path = "{home}/.weather.json"
+closed = ["Weather"]
+roles = ["owner"]
+
+[json.values]
+unit = "celsius"
+alerts = { rain = true }
+"""
+
+
+def test_json_keys_merge_and_keep_the_others():
+    path = f"{HOME}/.weather.json"
+    content = json.dumps({"city": "Lisbon", "alerts": {"wind": False}})
+    mac = FakeMac(files={path: FakeFile(content=content, mode="600")})
+    assert [outcome.status for outcome in apply(mac, JSON)] == [Status.APPLIED]
+    assert json.loads(mac.files[path].content or "") == {
+        "city": "Lisbon",
+        "alerts": {"wind": False, "rain": True},
+        "unit": "celsius",
+    }
+    assert mac.files[path].mode == "600"
+    assert [outcome.status for outcome in plan(mac, JSON)] == [Status.OK]
+
+
+def test_json_keys_wait_for_the_app_that_writes_the_file():
+    outcomes = plan(FakeMac(running={"Weather"}), JSON)
+    assert outcomes[0].status is Status.BLOCKED
+    assert "Quit Weather" in outcomes[0].note
+
+
+NO_ACL = """
+[[no-acl]]
+path = "{home}/Weather"
+roles = ["owner"]
+"""
+
+
+def test_a_folder_restored_with_acls_gets_cleared():
+    folder = f"{HOME}/Weather"
+    mac = FakeMac(folders={folder}, acls={folder: 2})
+    outcomes = plan(mac, NO_ACL)
+    assert (outcomes[0].status, outcomes[0].current) == (
+        Status.CHANGE,
+        "2 ACL entries",
+    )
+    assert [outcome.status for outcome in apply(mac, NO_ACL)] == [Status.APPLIED]
+    assert [outcome.status for outcome in plan(mac, NO_ACL)] == [Status.OK]
+
+
+CHECKOUT = """
+[[checkout]]
+path = "{home}/code/recipes"
+roles = ["owner"]
+
+[[line]]
+path = "{home}/code/recipes/.zshrc"
+line = "source ~/.zinit"
+roles = ["owner"]
+"""
+
+
+def test_a_run_that_changes_a_checkout_fails_its_record():
+    checkout = f"{HOME}/code/recipes"
+    mac = FakeMac(
+        command_line_tools=True,
+        files={f"{checkout}/.zshrc": FakeFile(content="")},
+        git_status={checkout: [" M notes.md"]},
+    )
+
+    def status_after_append(argv, root, account, input):
+        if argv[:2] == ("/bin/sh", "-c") and "printf" in argv[2]:
+            mac.git_status[checkout].append(" M .zshrc")
+        return original(argv, root, account, input)
+
+    original = mac._answer
+    mac._answer = status_after_append  # type: ignore[method-assign]
+    outcomes = apply(mac, CHECKOUT)
+    by_kind = {outcome.record.kind: outcome for outcome in outcomes}
+    assert by_kind["line"].status is Status.APPLIED
+    assert by_kind["checkout"].status is Status.FAILED
+    assert by_kind["checkout"].note == "The run changed .zshrc in {home}/code/recipes."
+
+
+def test_a_checkout_needs_the_command_line_tools():
+    outcomes = plan(FakeMac(), CHECKOUT)
+    assert outcomes[-1].status is Status.SKIPPED

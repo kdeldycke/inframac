@@ -25,19 +25,38 @@ of a file or a folder.
 
 The engine refuses a path that is not absolute, that holds `..`, or that is the
 root folder, and it never writes through a symbolic link.
+
+A `json` record sets keys of a JSON file, and keeps the others as the app wrote
+them, like the onboarding keys of `~/.claude.json`. An app that writes the
+whole file when it quits would undo the change: the record waits until the
+processes that its `closed` names stop.
+
+```{code-block} toml
+[[json]]
+path = "{home}/.claude.json"
+closed = ["claude"]
+roles = ["owner"]
+
+[json.values]
+hasCompletedOnboarding = true
+```
 """
 
 from __future__ import annotations
 
+import json
 import posixpath
 import re
 from dataclasses import dataclass
 from secrets import token_hex
 from typing import Any, ClassVar, Final
 
+from click_extra import deep_merge
+
 from ..engine.plan import Status, Step
 from ..engine.records import Record
 from ..transport.base import check_argv
+from .defaults import holds_value, show
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -344,3 +363,110 @@ def _same(current: FileState, desired: FileState) -> bool:
         and desired.group in ("", current.group)
         and current.content == desired.content
     )
+
+
+PGREP: Final = "/usr/bin/pgrep"
+
+
+@dataclass(frozen=True, kw_only=True)
+class JsonRecord(Record):
+    """Keys of a JSON file, set without touching the others."""
+
+    kind: ClassVar[str] = "json"
+
+    path: str
+    """The absolute path of the file. It can start with `{home}`."""
+
+    values: dict[str, Any]
+    """The keys to set. A table merges into the object of its key."""
+
+    closed: tuple[str, ...] = ()
+    """Processes that write the file themselves: the record waits until they
+    stop, rather than see its change undone."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        path = self.path.replace(HOME_PLACEHOLDER, "/home", 1)
+        if not path.startswith("/") or ".." in path.split("/"):
+            msg = f"refuses the path {self.path!r}: give an absolute path."
+            raise ValueError(msg)
+        if not self.values:
+            msg = "values needs at least one key."
+            raise ValueError(msg)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("json", self.path, tuple(sorted(self.values)))
+
+    @property
+    def id(self) -> str:
+        return f"json:{self.path}"
+
+    def resolve(self, scope: Scope) -> Outcome:
+        path = (
+            scope.home + self.path[len(HOME_PLACEHOLDER) :]
+            if self.path.startswith(HOME_PLACEHOLDER)
+            else self.path
+        )
+        account = None if self.root else scope.run_as
+        planned = scope.facts.planned.get(("json", scope.account, path))
+        if planned is not None:
+            current = planned
+            mode = "600"
+        else:
+            stat, cat = scope.target.run_batch(
+                [(STAT, "-f", "%Lp", path), (CAT, path)],
+                root=self.root,
+                account=account,
+            )
+            mode = stat.stdout.strip() if stat.ok else "600"
+            try:
+                current = (
+                    json.loads(cat.stdout) if cat.ok and cat.stdout.strip() else {}
+                )
+            except ValueError:
+                return scope.outcome(
+                    self, Status.ERROR, note=f"{path} holds no valid JSON."
+                )
+            if not isinstance(current, dict):
+                return scope.outcome(
+                    self, Status.ERROR, note=f"{path} holds no JSON object."
+                )
+        part = {key: current[key] for key in self.values if key in current}
+        if holds_value(current, self.values):
+            return scope.outcome(
+                self, Status.OK, current=show(part), desired=show(self.values)
+            )
+        if self.closed:
+            running = scope.target.run_batch(
+                [(PGREP, "-x", name) for name in self.closed], account=account
+            )
+            names = [
+                name
+                for name, result in zip(self.closed, running, strict=True)
+                if result.ok
+            ]
+            if names:
+                return scope.outcome(
+                    self,
+                    Status.BLOCKED,
+                    note=f"Quit {', '.join(names)}: it writes {path} itself.",
+                )
+        merged = deep_merge(current, self.values)
+        scope.facts.planned[("json", scope.account, path)] = merged
+        content = json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
+        folder, name = posixpath.split(path)
+        temporary = f"{folder}/.{name}.inframatic-{token_hex(4)}"
+        step = Step(
+            ("/bin/sh", "-c", WRITE_SCRIPT, "inframatic", temporary, path, mode, ""),
+            root=self.root,
+            account=account,
+            input=content,
+        )
+        return scope.outcome(
+            self,
+            Status.CHANGE,
+            current=show(part),
+            desired=show(self.values),
+            steps=(step,),
+        )

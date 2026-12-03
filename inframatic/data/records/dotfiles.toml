@@ -1,0 +1,7 @@
+# A run must leave the dotfiles checkout as it found it: an installer that edits
+# a file through its link, like zinit appending its lines to .zshrc, changes
+# the repository instead. The files that were already changed before the run
+# do not count.
+[[checkout]]
+path = "{home}/code/dotfiles"
+roles = ["owner"]

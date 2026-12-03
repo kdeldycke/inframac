@@ -57,22 +57,27 @@ value = "celsius"
 roles = ["owner"]
 ```
 
-| Kind                 | What it sets                                                                           |
-| :------------------- | :------------------------------------------------------------------------------------- |
-| `command-line-tools` | The newest Command Line Tools that `softwareupdate` offers.                            |
-| `homebrew`           | Homebrew, from the installer package of a pinned release, checked against its SHA-256. |
-| `formula`            | One Homebrew formula, like mpm.                                                        |
-| `packages`           | The packages of an mpm file, installed with a cooldown on their release age.           |
-| `file`               | The content, mode and owner of a file, written through a checked temporary file.       |
-| `line`               | A line that a file holds, appended after a final newline.                              |
-| `link`               | A symbolic link to a path, or to the one match of a pattern, replaced in one rename.   |
-| `sweep`              | A folder that holds no entry whose name matches a pattern, walked on its own volume.   |
-| `remote-access`      | Remote Login or Screen Sharing, on or off.                                             |
-| `power`              | One `pmset` setting, for the charger, the battery, or both.                            |
-| `network-service`    | The DNS servers, search domains and routes of services, found by name or MAC address.  |
-| `network-order`      | The order of the network services.                                                     |
-| `container`          | The container of a sandboxed app: the app opens once in the background, then quits.    |
-| `defaults`           | One key of a preferences domain, or of a domain inside an app container.               |
+| Kind                 | What it sets                                                                            |
+| :------------------- | :-------------------------------------------------------------------------------------- |
+| `command-line-tools` | The newest Command Line Tools that `softwareupdate` offers.                             |
+| `homebrew`           | Homebrew, from the installer package of a pinned release, checked against its SHA-256.  |
+| `formula`            | One Homebrew formula, like mpm.                                                         |
+| `packages`           | The packages of an mpm file, installed with a cooldown on their release age.            |
+| `file`               | The content, mode and owner of a file, written through a checked temporary file.        |
+| `line`               | A line that a file holds, appended after a final newline.                               |
+| `link`               | A symbolic link to a path, or to the one match of a pattern, replaced in one rename.    |
+| `sweep`              | A folder that holds no entry whose name matches a pattern, walked on its own volume.    |
+| `no-acl`             | A folder whose tree holds no access control list, like data restored from Time Machine. |
+| `remote-access`      | Remote Login or Screen Sharing, on or off.                                              |
+| `power`              | One `pmset` setting, for the charger, the battery, or both.                             |
+| `network-service`    | The DNS servers, search domains and routes of services, found by name or MAC address.   |
+| `network-order`      | The order of the network services.                                                      |
+| `keychain`           | A generic password of the login keychain, from the keychain of the controller.          |
+| `container`          | The container of a sandboxed app: the app opens once in the background, then quits.     |
+| `defaults`           | One key of a preferences domain, or of a domain inside an app container.                |
+| `json`               | Keys of a JSON file, set without touching the others.                                   |
+| `login-item`         | An app that opens when the account logs in.                                             |
+| `checkout`           | A git checkout that a run must leave as it found it.                                    |
 
 The kinds run in that order: the Command Line Tools, Homebrew and mpm come before the packages they install, the files of the system go in before the services that read them, the first launch of an app creates its container, then the settings go in. Every record takes these keys:
 

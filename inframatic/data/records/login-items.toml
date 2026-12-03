@@ -49,3 +49,35 @@ domain = "com.steipete.codexbar"
 key = "launchAtLogin"
 value = true
 roles = ["desktop", "owner"]
+
+# Open the others at login. LuLu adds its own login item when it starts, and
+# ProtonVPN follows its StartOnBoot key. MonitorControl's Start at Login box
+# stays off: it shows the state of a helper app that only MonitorControl can
+# register.
+[[login-item]]
+app = "/Applications/Aerial.app"
+roles = ["desktop", "owner"]
+
+[[login-item]]
+app = "/Applications/Amethyst.app"
+roles = ["desktop", "owner"]
+
+[[login-item]]
+app = "/Applications/KnockKnock.app"
+roles = ["desktop", "owner"]
+
+[[login-item]]
+app = "/Applications/MonitorControl.app"
+roles = ["desktop", "owner"]
+
+[[login-item]]
+app = "/Applications/OverSight.app"
+roles = ["desktop", "owner"]
+
+[[login-item]]
+app = "/Applications/Stats.app"
+roles = ["desktop", "owner"]
+
+[[login-item]]
+app = "/Applications/SwiftBar.app"
+roles = ["desktop", "owner"]

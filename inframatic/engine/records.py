@@ -114,6 +114,13 @@ class Record:
         """Compare the state of `scope` with the record, and plan the change."""
         raise NotImplementedError
 
+    def after_run(self, scope: Scope, outcome: Outcome) -> None:
+        """Check the machine once an apply ran its changes. Nothing by default.
+
+        A record that guards what other records change, like a checkout that a
+        run must leave alone, marks its outcome failed here.
+        """
+
 
 def _field_names(record_type: type[Record]) -> dict[str, bool]:
     """The TOML keys a kind accepts, each mapped to whether it is required."""

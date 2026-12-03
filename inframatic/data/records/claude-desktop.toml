@@ -1,0 +1,28 @@
+# Claude Desktop keeps its preferences in claude_desktop_config.json, beside
+# its state, so the file cannot be a link into a repository. Set the
+# preferences that differ from the app's defaults, and leave every other key as
+# the app wrote it: the trusted folders, the folder grants and the browser
+# pairing belong to one Mac. Claude may write the file while it runs, so the
+# record waits until it quits.
+[[json]]
+path = "{home}/Library/Application Support/Claude/claude_desktop_config.json"
+closed = ["Claude"]
+roles = ["desktop", "owner"]
+
+[json.values]
+# Desktop extensions update by hand only.
+isDxtAutoUpdatesEnabled = false
+# MCP servers run on the system Node.js, not on the app's own.
+isUsingBuiltInNodeForMcp = false
+
+[json.values.preferences]
+# No icon in the menu bar.
+menuBarEnabled = false
+# Code sessions start no dev server and open no built-in browser.
+launchEnabled = false
+# Cowork's browser tools act without asking before each action.
+allowAllBrowserActions = true
+# Claude Code does not drive the iOS Simulator.
+claudeIosSimulatorAccessEnabled = false
+# The prompt to import Chrome's data stays dismissed.
+launchChromeImportPrompt = "dismissed"

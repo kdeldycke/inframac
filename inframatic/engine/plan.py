@@ -120,6 +120,9 @@ class Outcome:
     restart: tuple[str, ...] = ()
     """Processes to restart once the change ran, so that they read it."""
 
+    memo: object = None
+    """What a record keeps from its plan for its check after the run."""
+
 
 @dataclass
 class Scope:

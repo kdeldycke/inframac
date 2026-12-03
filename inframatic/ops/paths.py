@@ -31,16 +31,27 @@ A `sweep` record deletes the entries of a folder whose names match a pattern.
 It walks that folder alone: it never follows a link and never enters another
 volume, where a sweep of `/` would walk every disk the Mac mounts.
 
+A `no-acl` record clears the access control lists of a folder and of what it
+holds. Data restored from Time Machine keeps a deny ACL that stops apps from
+writing to it: UTM then refuses a guest with `The boot loader is invalid`. The
+check reads the folder itself, and the change clears the whole tree.
+
+A `checkout` record reports the files of a git checkout that a run changed, like
+the lines that the zinit installer appended to `.zshrc` through its link into
+the dotfiles. The files that were already changed before the run do not count.
+
 The paths start with `/` or `{home}`, hold no `..`, and are not `/` itself.
 """
 
 from __future__ import annotations
 
 import posixpath
+import re
 from dataclasses import dataclass
 from secrets import token_hex
 from typing import Any, ClassVar, Final
 
+from ..engine.facts import CHECKS
 from ..engine.plan import Status, Step
 from ..engine.records import Record
 
@@ -49,8 +60,15 @@ if TYPE_CHECKING:
     from ..engine.plan import Outcome, Scope
 
 
+ACL_ENTRY_RE: Final = re.compile(r"^\s*\d+: ", re.MULTILINE)
+"""A line of `ls -le` that lists an entry of an access control list."""
+
+
 CAT: Final = "/bin/cat"
+CHMOD: Final = "/bin/chmod"
 FIND: Final = "/usr/bin/find"
+GIT: Final = "/usr/bin/git"
+LS: Final = "/bin/ls"
 READLINK: Final = "/usr/bin/readlink"
 STAT: Final = "/usr/bin/stat"
 
@@ -332,3 +350,110 @@ class SweepRecord(Record):
             desired="0 entries",
             steps=(step,),
         )
+
+
+@dataclass(frozen=True, kw_only=True)
+class NoAclRecord(Record):
+    """A folder whose tree holds no access control list."""
+
+    kind: ClassVar[str] = "no-acl"
+
+    path: str
+    """The folder. It can start with `{home}`."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        _check_path(self.path)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("no-acl", self.path)
+
+    @property
+    def id(self) -> str:
+        return f"no-acl:{self.path}"
+
+    def resolve(self, scope: Scope) -> Outcome:
+        path = expand(self.path, scope)
+        if scope.facts.planned.get(("no-acl", scope.account, path)):
+            return scope.outcome(self, Status.OK, current="no ACL", desired="no ACL")
+        account = _account(self, scope)
+        result = scope.target.run([LS, "-lde", path], root=self.root, account=account)
+        if not result.ok:
+            return scope.outcome(self, Status.SKIPPED, note=f"No folder {path}.")
+        entries = len(ACL_ENTRY_RE.findall(result.stdout))
+        if not entries:
+            return scope.outcome(self, Status.OK, current="no ACL", desired="no ACL")
+        scope.facts.planned[("no-acl", scope.account, path)] = True
+        step = Step((CHMOD, "-R", "-N", path), root=self.root, account=account)
+        return scope.outcome(
+            self,
+            Status.CHANGE,
+            current=f"{entries} ACL entries",
+            desired="no ACL",
+            steps=(step,),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class CheckoutRecord(Record):
+    """A git checkout that a run must leave as it found it."""
+
+    kind: ClassVar[str] = "checkout"
+
+    path: str
+    """The folder of the checkout. It can start with `{home}`."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        _check_path(self.path)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("checkout", self.path)
+
+    @property
+    def id(self) -> str:
+        return f"checkout:{self.path}"
+
+    def _changed(self, scope: Scope) -> set[str] | None:
+        """The paths that `git status` lists, or `None` when git cannot tell."""
+        result = scope.target.run(
+            [GIT, "-C", expand(self.path, scope), "status", "--porcelain"],
+            account=_account(self, scope),
+        )
+        if not result.ok:
+            return None
+        return {line[3:] for line in result.stdout.splitlines() if len(line) > 3}
+
+    def resolve(self, scope: Scope) -> Outcome:
+        # `git` of a Mac without the Command Line Tools starts their installer.
+        if CHECKS["command-line-tools"].test(scope) is not True:
+            return scope.outcome(
+                self, Status.SKIPPED, note="No Command Line Tools to run git."
+            )
+        changed = self._changed(scope)
+        if changed is None:
+            return scope.outcome(
+                self, Status.SKIPPED, note=f"No checkout at {self.path}."
+            )
+        outcome = scope.outcome(
+            self,
+            Status.OK,
+            current=f"{len(changed)} changed files",
+            desired="no file changed by the run",
+        )
+        outcome.memo = changed
+        return outcome
+
+    def after_run(self, scope: Scope, outcome: Outcome) -> None:
+        """Fail the record when the run changed a file of the checkout."""
+        if not isinstance(outcome.memo, set):
+            return
+        changed = self._changed(scope)
+        if changed is None:
+            return
+        new = sorted(changed - outcome.memo)
+        if new:
+            outcome.status = Status.FAILED
+            outcome.note = f"The run changed {', '.join(new)} in {self.path}."
