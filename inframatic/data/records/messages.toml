@@ -18,3 +18,16 @@ domain = "com.apple.messageshelper.AlertsController"
 key = "NotifyAboutKnockKnockKey"
 value = false
 roles = ["desktop", "owner"]
+
+# Disable automatic emoji substitution (use plain text smileys), smart quotes,
+# which spoil messages that contain code, and continuous spell checking
+[[defaults]]
+domain = "com.apple.messageshelper.MessageController"
+key = "SOInputLineSettings"
+merge = true
+roles = ["desktop", "owner"]
+
+[defaults.value]
+automaticEmojiSubstitutionEnablediMessage = false
+automaticQuoteSubstitutionEnabled = false
+continuousSpellCheckingEnabled = false

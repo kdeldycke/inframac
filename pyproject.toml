@@ -85,6 +85,8 @@ default.extend-ignore-identifiers-re = [
   # Apple shipped this Control Center key misspelled for a while: the menu bar
   # records delete it by that exact name.
   "^AirplayRecieverEnabled$",
+  # Messages names this key after iMessage: "Enabled" then "iMessage".
+  "^automaticEmojiSubstitutionEnablediMessage$",
 ]
 # Check hidden files and directories too, which typos skips by default: the
 # `.github/` workflows and the `.claude/` agents and skills live there.

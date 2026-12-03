@@ -19,6 +19,20 @@ With `merge = true`, a table sets only the keys it names: the other keys of the
 dictionary in the domain stay as they are, like the keys that Finder and Safari
 add to the configuration of a toolbar.
 
+With `once = true`, the record sets a key only where the domain holds none, then
+leaves it to the app, like the position of an item that the user drags.
+
+`encoding` stores the value in a `data` value, for the apps that keep a setting
+as a blob: `json` writes its JSON text, and `binary-plist` its binary property
+list. In a keyed archive, a `{"CF$UID" = n}` table stands for a UID.
+
+`suffix-of` completes `key` with the suffix that an app adds to the keys of an
+account, like its user name: the suffix that at least two of the keys it names
+share in the domain. The record is blocked until the app holds such keys.
+
+`domain` can also be the path of a preferences file, which can start with
+`{home}`.
+
 `container` names the bundle ID of a sandboxed app. The key is then read and
 written by the path of the app's preferences file inside its container, since
 `defaults` refuses the domain of some sandboxed apps, like Contacts, by name. A
@@ -57,6 +71,16 @@ HOME_PLACEHOLDER: Final = "{home}"
 
 NOT_IN_XML: Final = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 """The characters that XML 1.0 forbids, even as character references."""
+
+ENCODINGS: Final = ("binary-plist", "json")
+"""How a `data` value can hold the value of a record."""
+
+SUFFIX_PLACEHOLDER: Final = "{suffix}"
+"""Stands for the suffix of the key in the ID of a record with `suffix-of`."""
+
+UID_KEY: Final = "CF$UID"
+"""The key of the table that stands for a UID, as the XML form of a keyed
+archive writes it."""
 
 
 class _Absent:
@@ -143,8 +167,55 @@ def _check_type(value: Any) -> None:
     raise ValueError(msg)
 
 
+def _to_uids(value: Any) -> Any:
+    """`value` with each `{"CF$UID": n}` table as the UID it stands for.
+
+    The objects of an `NSKeyedArchiver` archive point to each other by UID, a
+    type that TOML lacks.
+    """
+    if isinstance(value, dict):
+        uid = value.get(UID_KEY)
+        if len(value) == 1 and isinstance(uid, int) and not isinstance(uid, bool):
+            return plistlib.UID(uid)
+        return {key: _to_uids(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_to_uids(item) for item in value]
+    return value
+
+
+def _from_uids(value: Any) -> Any:
+    """`value` with each UID as a `{"CF$UID": n}` table, the way records write it."""
+    if isinstance(value, plistlib.UID):
+        return {UID_KEY: value.data}
+    if isinstance(value, dict):
+        return {key: _from_uids(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_from_uids(item) for item in value]
+    return value
+
+
+def encode(value: Any, encoding: str) -> bytes:
+    """The bytes of a `data` value that holds `value` in `encoding`."""
+    if encoding == "json":
+        text = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+        return text.encode("UTF-8")
+    return plistlib.dumps(_to_uids(value), fmt=plistlib.FMT_BINARY, sort_keys=False)
+
+
+def decode(data: bytes, encoding: str) -> Any:
+    """The value that a `data` value holds in `encoding`.
+
+    :raises ValueError: when the bytes do not decode.
+    """
+    if encoding == "json":
+        return json.loads(data.decode("UTF-8"))
+    return _from_uids(plistlib.loads(data))
+
+
 def typed_value(value: Any) -> list[str]:
     """The arguments of `defaults write` that set `value`, type flag first."""
+    if isinstance(value, bytes):
+        return ["-data", value.hex()]
     if isinstance(value, bool):
         return ["-bool", "true" if value else "false"]
     if isinstance(value, int):
@@ -168,6 +239,8 @@ def show(value: Any) -> str:
         return "(absent)"
     if isinstance(value, bool):
         return "true" if value else "false"
+    if isinstance(value, bytes):
+        return f"({len(value)} bytes of data)"
     if isinstance(value, (list, dict)):
         text = json.dumps(value, default=str, ensure_ascii=False)
     else:
@@ -209,7 +282,8 @@ class DefaultsRecord(Record):
     kind: ClassVar[str] = "defaults"
 
     domain: str
-    """The domain, like `com.apple.finder`, or `NSGlobalDomain`."""
+    """The domain, like `com.apple.finder` or `NSGlobalDomain`, or the path of a
+    preferences file, which can start with `{home}`."""
 
     key: str
     """The key in the domain."""
@@ -226,6 +300,23 @@ class DefaultsRecord(Record):
     The keys of the dictionary that `value` does not name keep the value that
     the domain holds. A nested table merges the same way.
     """
+
+    once: bool = False
+    """Set the value only where the domain holds none, then leave it to the app.
+
+    A key that the domain holds is in sync, whatever its value, like the
+    position of an item that the user drags. With `merge`, each key of the table
+    counts on its own.
+    """
+
+    encoding: str | None = None
+    """Store `value` in a `data` value: `json` writes its JSON text, and
+    `binary-plist` its binary property list."""
+
+    suffix_of: tuple[str, ...] = ()
+    """Keys whose names end with a suffix that the app adds, like the user name
+    of an account. The record sets `key` followed by each suffix that at least
+    two of these keys share in the domain."""
 
     current_host: bool = False
     """Use the domain of the current host, like `defaults -currentHost`."""
@@ -246,25 +337,55 @@ class DefaultsRecord(Record):
         if self.merge and not isinstance(self.value, dict):
             msg = "merge = true needs a table as value."
             raise ValueError(msg)
+        if self.encoding is not None and self.encoding not in ENCODINGS:
+            msg = f"encoding {self.encoding!r} is not one of {', '.join(ENCODINGS)}."
+            raise ValueError(msg)
+        if self.encoding is not None and (self.absent or self.merge):
+            msg = "encoding needs a value, and does not merge."
+            raise ValueError(msg)
+        if self.once and self.absent:
+            msg = "once = true needs a value to set."
+            raise ValueError(msg)
+        if len(self.suffix_of) == 1:
+            msg = "suffix-of needs at least two keys, which share the suffix."
+            raise ValueError(msg)
+        if HOME_PLACEHOLDER in self.domain and (
+            self.container or not self.domain.startswith(HOME_PLACEHOLDER)
+        ):
+            msg = f"{HOME_PLACEHOLDER} can only start a domain outside a container."
+            raise ValueError(msg)
         protected = sorted(set(self.restart) & PROTECTED_PROCESSES)
         if protected:
             msg = f"cannot restart {', '.join(protected)}: it can carry the run."
             raise ValueError(msg)
 
     @property
+    def key_name(self) -> str:
+        """The key, followed by `{suffix}` when `suffix_of` completes it."""
+        return self.key + SUFFIX_PLACEHOLDER if self.suffix_of else self.key
+
+    @property
     def identity(self) -> tuple[Any, ...]:
-        return ("defaults", self.container, self.domain, self.current_host, self.key)
+        return (
+            "defaults",
+            self.container,
+            self.domain,
+            self.current_host,
+            self.key_name,
+        )
 
     @property
     def id(self) -> str:
         host = "@current-host" if self.current_host else ""
         where = f"{self.container}/" if self.container else ""
-        return f"defaults:{where}{self.domain}{host}:{self.key}"
+        return f"defaults:{where}{self.domain}{host}:{self.key_name}"
 
     def address(self, scope: Scope) -> str:
-        """The domain as `defaults` takes it: a name, or a path in a container."""
+        """The domain as `defaults` takes it: a name, or a path."""
         if self.container:
             return f"{preferences_folder(scope.home, self.container)}/{self.domain}"
+        if self.domain.startswith(HOME_PLACEHOLDER):
+            return scope.home + self.domain[len(HOME_PLACEHOLDER) :]
         return self.domain
 
     def _export_argv(self, address: str) -> tuple[str, ...]:
@@ -319,53 +440,105 @@ class DefaultsRecord(Record):
         address = self.address(scope)
         fact_key = self._fact_key(scope, address)
         desired = ABSENT if self.absent else _with_home(self.value, scope.home)
-        planned = scope.facts.planned.get((*fact_key, self.key), None)
-        if planned is not None:
-            current = planned
-        elif self.container and not container_ready(
-            scope, self.container, planned=False
-        ):
+        if self.container and not container_ready(scope, self.container, planned=False):
             # The container comes from a change planned before this record: the
             # domain is empty until it runs.
-            current = ABSENT
+            domain: dict[str, Any] = {}
         else:
             try:
                 domain = self._read_domain(scope, address)
             except (TypeError, ValueError) as ex:
                 return scope.outcome(self, Status.ERROR, note=str(ex))
-            current = domain.get(self.key, ABSENT)
-        shown = current
-        written = desired
-        if self.merge and isinstance(current, dict) and isinstance(desired, dict):
-            in_sync = holds_value(current, desired)
-            # The write keeps the keys that the record does not name, and the
-            # report shows only the keys that it names.
-            written = deep_merge(current, desired)
-            shown = {key: current[key] for key in desired if key in current}
-        elif current is ABSENT or desired is ABSENT:
-            in_sync = current is desired
-        else:
-            in_sync = same_value(current, desired)
-        if in_sync:
+        keys = self._keys(domain)
+        if not keys:
             return scope.outcome(
-                self, Status.OK, current=show(shown), desired=show(desired)
+                self,
+                Status.BLOCKED,
+                note=f"No keys of {self.domain} share a suffix after"
+                f" {', '.join(self.suffix_of)}: sign in to the app first.",
             )
-        scope.facts.planned[(*fact_key, self.key)] = written
         host = ("-currentHost",) if self.current_host else ()
-        if desired is ABSENT:
-            argv = (DEFAULTS, *host, "delete", address, self.key)
-        else:
-            argv = (DEFAULTS, *host, "write", address, self.key, *typed_value(written))
+        account = None if self.root else scope.run_as
+        shown: list[str] = []
+        steps: list[Step] = []
+        for key in keys:
+            planned = scope.facts.planned.get((*fact_key, key), None)
+            current = planned if planned is not None else domain.get(key, ABSENT)
+            in_sync, written, part = self._compare(current, desired)
+            shown.append(show(part))
+            if in_sync:
+                continue
+            scope.facts.planned[(*fact_key, key)] = written
+            if written is ABSENT:
+                argv = (DEFAULTS, *host, "delete", address, key)
+            else:
+                argv = (DEFAULTS, *host, "write", address, key, *typed_value(written))
+            steps.append(Step(argv, root=self.root, account=account))
+        current_text = ", ".join(dict.fromkeys(shown))
+        if not steps:
+            return scope.outcome(
+                self, Status.OK, current=current_text, desired=show(desired)
+            )
         logging.debug(
-            f"{scope.machine}: {self.id} plans {show(shown)} -> {show(desired)}."
+            f"{scope.machine}: {self.id} plans {current_text} -> {show(desired)}."
         )
         return scope.outcome(
             self,
             Status.CHANGE,
-            current=show(shown),
+            current=current_text,
             desired=show(desired),
-            steps=(
-                Step(argv, root=self.root, account=None if self.root else scope.run_as),
-            ),
+            steps=tuple(steps),
             restart=self.restart,
         )
+
+    def _keys(self, domain: dict[str, Any]) -> list[str]:
+        """The keys the record sets: `key`, completed by each suffix of an account.
+
+        A suffix counts when at least two keys of `suffix_of` end with it, so a
+        longer key that only starts like one of them passes for no account.
+        """
+        if not self.suffix_of:
+            return [self.key]
+        counts: dict[str, int] = {}
+        for name in domain:
+            for prefix in self.suffix_of:
+                if name.startswith(prefix) and len(name) > len(prefix):
+                    suffix = name[len(prefix) :]
+                    counts[suffix] = counts.get(suffix, 0) + 1
+        return [
+            self.key + suffix for suffix, count in sorted(counts.items()) if count >= 2
+        ]
+
+    def _compare(self, current: Any, desired: Any) -> tuple[bool, Any, Any]:
+        """Compare one key with the record.
+
+        :return: whether the key holds the record, the value to write when it
+            does not, and the part of `current` that the report shows.
+        """
+        if desired is ABSENT:
+            return current is ABSENT, ABSENT, current
+        if current is ABSENT:
+            written = encode(desired, self.encoding) if self.encoding else desired
+            return False, written, current
+        if self.once and not self.merge:
+            return True, current, current
+        if self.encoding:
+            written = encode(desired, self.encoding)
+            if not isinstance(current, bytes):
+                return False, written, current
+            try:
+                decoded = decode(current, self.encoding)
+            except ValueError:
+                return False, written, current
+            return same_value(decoded, desired), written, decoded
+        if self.merge and isinstance(current, dict) and isinstance(desired, dict):
+            # The write keeps the keys that the record does not name, and the
+            # report shows only the keys that it names.
+            part = {key: current[key] for key in desired if key in current}
+            if self.once:
+                missing = {
+                    key: value for key, value in desired.items() if key not in current
+                }
+                return not missing, deep_merge(current, missing), part
+            return holds_value(current, desired), deep_merge(current, desired), part
+        return same_value(current, desired), desired, current

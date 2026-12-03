@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import plistlib
 from datetime import UTC, datetime
 from importlib.resources import files
 
@@ -9,7 +10,14 @@ import pytest
 
 from inframatic.engine.records import RecordError, load_records, macos_matches
 from inframatic.engine.run import RECORD_KINDS, bundled_records, bundled_roles
-from inframatic.ops.defaults import holds_value, parse_export, same_value, typed_value
+from inframatic.ops.defaults import (
+    decode,
+    encode,
+    holds_value,
+    parse_export,
+    same_value,
+    typed_value,
+)
 from inframatic.ops.packages import PackagesRecord, package_file
 
 KEY = "[[defaults]]\ndomain = 'a'\nkey = 'b'\n"
@@ -44,6 +52,26 @@ KEY = "[[defaults]]\ndomain = 'a'\nkey = 'b'\n"
         (
             KEY + "value = 1\nroles = ['owner']\nmerge = true",
             "merge = true needs a table",
+        ),
+        (
+            KEY + "value = 1\nroles = ['owner']\nencoding = 'yaml'",
+            "encoding 'yaml' is not one of",
+        ),
+        (
+            KEY + "absent = true\nroles = ['owner']\nencoding = 'json'",
+            "encoding needs a value",
+        ),
+        (
+            KEY + "absent = true\nroles = ['owner']\nonce = true",
+            "once = true needs a value",
+        ),
+        (
+            KEY + "value = 1\nroles = ['owner']\nsuffix-of = ['Rain']",
+            "suffix-of needs at least two keys",
+        ),
+        (
+            "[[defaults]]\ndomain = 'x{home}'\nkey = 'b'\nvalue = 1\nroles = ['owner']",
+            "can only start a domain",
         ),
         (
             "[[defaults]]\ndomain = 'a'\nkey = 'b'\nvalue = 1\nroles = []",
@@ -152,6 +180,31 @@ def test_same_value(current, desired, expected):
 )
 def test_holds_value(current, desired, expected):
     assert holds_value(current, desired) is expected
+
+
+@pytest.mark.parametrize(
+    ("value", "encoding"),
+    [
+        ({"Days": 5, "Unit": "celsius"}, "json"),
+        ("sunny", "json"),
+        (
+            {"$top": {"root": {"CF$UID": 1}}, "$objects": ["$null", "Lisbon"]},
+            "binary-plist",
+        ),
+    ],
+)
+def test_encode_then_decode_gives_the_value_back(value, encoding):
+    assert decode(encode(value, encoding), encoding) == value
+
+
+def test_binary_plist_encoding_writes_real_uids():
+    """A keyed archive points to its objects by UID, which an app unarchives."""
+    data = encode({"root": {"CF$UID": 1}}, "binary-plist")
+    assert plistlib.loads(data) == {"root": plistlib.UID(1)}
+
+
+def test_json_encoding_writes_compact_text():
+    assert encode({"rawValue": 2}, "json") == b'{"rawValue":2}'
 
 
 def test_parse_export_skips_what_comes_before_the_property_list():

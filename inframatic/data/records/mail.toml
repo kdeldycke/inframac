@@ -21,3 +21,27 @@ key = "EnableToCcInMessageList"
 value = true
 roles = ["desktop", "owner"]
 restart = ["Mail"]
+
+# Add the keyboard shortcut ⌘ + Enter to send an email in Mail.app
+[[defaults]]
+domain = "com.apple.mail"
+key = "NSUserKeyEquivalents"
+merge = true
+roles = ["desktop", "owner"]
+restart = ["Mail"]
+
+[defaults.value]
+Send = "@\u21a9"
+
+# Display emails in threaded mode, sorted by date
+[[defaults]]
+domain = "com.apple.mail"
+key = "DraftsViewerAttributes"
+merge = true
+roles = ["desktop", "owner"]
+restart = ["Mail"]
+
+[defaults.value]
+DisplayInThreadedMode = "yes"
+SortedDescending = "yes"
+SortOrder = "received-date"

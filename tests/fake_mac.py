@@ -28,6 +28,7 @@ def parse_typed(arguments: list[str]) -> object:
     flag, text = arguments
     return {
         "-bool": lambda: text == "true",
+        "-data": lambda: bytes.fromhex(text),
         "-int": lambda: int(text),
         "-float": lambda: float(text),
         "-string": lambda: text,

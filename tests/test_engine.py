@@ -132,6 +132,122 @@ def test_a_merge_keeps_the_keys_that_the_record_does_not_name():
     ]
 
 
+def test_once_sets_only_what_the_domain_lacks():
+    text = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Positions"
+merge = true
+once = true
+roles = ["owner"]
+
+[defaults.value]
+Lisbon = 1.5
+Oslo = 2.5
+
+[[defaults]]
+domain = "org.example.weather"
+key = "Unit"
+value = "celsius"
+once = true
+roles = ["owner"]
+"""
+    mac = FakeMac(
+        domains={
+            "org.example.weather": {"Positions": {"Lisbon": 9.0}, "Unit": "kelvin"}
+        }
+    )
+    assert [outcome.status for outcome in apply(mac, text)] == [
+        Status.APPLIED,
+        Status.OK,
+    ]
+    assert mac.domains["org.example.weather"] == {
+        "Positions": {"Lisbon": 9.0, "Oslo": 2.5},
+        "Unit": "kelvin",
+    }
+
+
+ENCODED = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Forecast"
+encoding = "json"
+roles = ["owner"]
+
+[defaults.value]
+Days = 5
+"""
+
+
+def test_an_encoded_value_compares_by_its_content():
+    mac = FakeMac(domains={"org.example.weather": {"Forecast": b'{ "Days": 5 }'}})
+    assert statuses(plan(mac, ENCODED)) == [
+        ("defaults:org.example.weather:Forecast", Status.OK)
+    ]
+    mac.domains["org.example.weather"]["Forecast"] = b'{"Days": 3}'
+    outcomes = plan(mac, ENCODED)
+    assert (outcomes[0].status, outcomes[0].current) == (Status.CHANGE, '{"Days": 3}')
+    assert outcomes[0].steps[0].argv[-2:] == ("-data", b'{"Days":5}'.hex())
+    assert [outcome.status for outcome in apply(mac, ENCODED)] == [Status.APPLIED]
+    assert mac.domains["org.example.weather"]["Forecast"] == b'{"Days":5}'
+
+
+SUFFIXED = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Alerts_"
+suffix-of = ["Unit", "Radar"]
+value = false
+roles = ["owner"]
+"""
+
+
+def test_suffix_of_sets_the_key_of_each_account():
+    mac = FakeMac(
+        domains={
+            "org.example.weather": {
+                "Unitbob": "celsius",
+                "Radarbob": True,
+                "Unitcarol": "kelvin",
+                "Radarcarol": False,
+                "UnitsShown": 3,
+            }
+        }
+    )
+    outcomes = apply(mac, SUFFIXED)
+    assert [(outcome.record.id, outcome.status) for outcome in outcomes] == [
+        ("defaults:org.example.weather:Alerts_{suffix}", Status.APPLIED)
+    ]
+    domain = mac.domains["org.example.weather"]
+    assert (domain["Alerts_bob"], domain["Alerts_carol"]) == (False, False)
+    assert "Alerts_sShown" not in domain
+
+
+def test_suffix_of_blocks_until_the_app_holds_an_account():
+    outcomes = plan(
+        FakeMac(domains={"org.example.weather": {"Unitbob": "x"}}), SUFFIXED
+    )
+    assert outcomes[0].status is Status.BLOCKED
+    assert "sign in to the app" in outcomes[0].note
+
+
+def test_a_domain_can_be_a_path_in_the_home_folder():
+    text = """
+[[defaults]]
+domain = "{home}/Library/Group Containers/org.example.Weather/Weather"
+key = "Unit"
+value = "celsius"
+roles = ["owner"]
+"""
+    mac = FakeMac()
+    apply(mac, text)
+    assert mac.domains == {
+        "/Users/alice/Library/Group Containers/org.example.Weather/Weather": {
+            "Unit": "celsius"
+        }
+    }
+
+
 def test_records_run_kind_by_kind():
     """Containers come before the keys they hold, whatever the file order."""
     assert [record.kind for record in records()] == [

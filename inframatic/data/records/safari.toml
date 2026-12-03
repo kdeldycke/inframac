@@ -251,17 +251,57 @@ roles = ["desktop", "owner"]
 restart = ["Safari"]
 
 # Start page: the Reading List, Favorites and iCloud Tabs over a background
-# image. The sections and their order live in an archive, kept readable in
-# ./assets. After a change on the start page, save it again with:
+# image. The sections and their order live in a keyed archive. After a change on
+# the start page, quit Safari, which writes its own archive back, then print the
+# new archive with:
 #   defaults export com.apple.Safari - | plutil -extract StartPageSections raw -o - - |
-#       base64 -D | plutil -convert xml1 -o assets/safari-start-page-sections.plist -
-# A running Safari writes its own archive back, so quit it first.
+#       base64 -D | plutil -convert xml1 -o - -
 [[defaults]]
 domain = "com.apple.Safari"
 key = "ShowBackgroundImageInFavorites"
 value = true
 roles = ["desktop", "owner"]
 restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "StartPageSections"
+encoding = "binary-plist"
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[defaults.value]
+"$archiver" = "NSKeyedArchiver"
+"$version" = 100000
+"$top" = { root = { "CF$UID" = 1 } }
+"$objects" = [
+  "$null",
+  { "$class" = { "CF$UID" = 25 }, "NS.objects" = [{ "CF$UID" = 2 }, { "CF$UID" = 5 }, { "CF$UID" = 7 }, { "CF$UID" = 9 }, { "CF$UID" = 11 }, { "CF$UID" = 13 }, { "CF$UID" = 15 }, { "CF$UID" = 17 }, { "CF$UID" = 19 }, { "CF$UID" = 21 }, { "CF$UID" = 23 }] },
+  { "$class" = { "CF$UID" = 4 }, Identifier = { "CF$UID" = 3 }, IsEnabled = false },
+  "resumeBrowsingItemIdentifier",
+  { "$classes" = ["WBSStartPageSectionDescriptor", "NSObject"], "$classname" = "WBSStartPageSectionDescriptor" },
+  { "$class" = { "CF$UID" = 4 }, Identifier = { "CF$UID" = 6 }, IsEnabled = true },
+  "readingListItemIdentifier",
+  { "$class" = { "CF$UID" = 4 }, Identifier = { "CF$UID" = 8 }, IsEnabled = true },
+  "favoritesItemIdentifier",
+  { "$class" = { "CF$UID" = 4 }, Identifier = { "CF$UID" = 10 }, IsEnabled = true },
+  "cloudTabsItemIdentifier",
+  { "$class" = { "CF$UID" = 4 }, Identifier = { "CF$UID" = 12 }, IsEnabled = false },
+  "frequentlyVisitedItemIdentifier",
+  { "$class" = { "CF$UID" = 4 }, Identifier = { "CF$UID" = 14 }, IsEnabled = false },
+  "highlightsItemIdentifier",
+  { "$class" = { "CF$UID" = 4 }, Identifier = { "CF$UID" = 16 }, IsEnabled = false },
+  "privacyReportIdentifier",
+  { "$class" = { "CF$UID" = 4 }, Identifier = { "CF$UID" = 18 }, IsEnabled = false },
+  "suggestionsItemIdentifier",
+  { "$class" = { "CF$UID" = 4 }, Identifier = { "CF$UID" = 20 }, IsEnabled = false },
+  "recentlyClosedTabsInTabGroupItemIdentifier",
+  { "$class" = { "CF$UID" = 4 }, Identifier = { "CF$UID" = 22 }, IsEnabled = false },
+  "exploreItemIdentifier",
+  { "$class" = { "CF$UID" = 4 }, Identifier = { "CF$UID" = 24 }, IsEnabled = false },
+  "tabGroupFavoritesItemIdentifier",
+  { "$classes" = ["NSMutableArray", "NSArray", "NSObject"], "$classname" = "NSMutableArray" },
+]
 
 # Keep Safari’s sidebar closed in new windows
 [[defaults]]

@@ -1,3 +1,13 @@
+# Icon, usage percent and reset time, in a small tight item.
+[[defaults]]
+domain = "com.steipete.codexbar"
+key = "menuBarLayoutV7"
+encoding = "json"
+roles = ["desktop", "owner"]
+
+[defaults.value]
+lines = [[{ icon = {} }, { percent = { window = "automatic" } }, { separatorDot = {} }, { resetAbsolute = {} }]]
+
 [[defaults]]
 domain = "com.steipete.codexbar"
 key = "menuBarLayoutGap"

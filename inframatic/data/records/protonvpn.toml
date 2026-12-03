@@ -42,6 +42,14 @@ key = "smartProtocol"
 value = false
 roles = ["desktop", "owner"]
 
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "VpnProtocol"
+encoding = "json"
+value = { transportProtocol = "tls", rawValue = 2 }
+roles = ["desktop", "owner"]
+
 # Alternative routing on.
 [[defaults]]
 domain = "ch.protonvpn.mac"
@@ -92,5 +100,66 @@ roles = ["desktop", "owner"]
 domain = "ch.protonvpn.mac"
 container = "ch.protonvpn.mac"
 key = "TelemetryUsageData"
+value = "false"
+roles = ["desktop", "owner"]
+
+# The other settings are stored per account: each key is the name of the
+# setting followed by the user name of the account, which the app takes from
+# its keychain. The records read the user name back from the key names: the
+# suffix that at least two of these settings share.
+
+# Allow LAN connections on.
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "excludeLocalNetworks"
+suffix-of = ["excludeLocalNetworks", "NetShield", "TelemetryCrashReports", "TelemetryUsageData", "VpnAcceleratorEnabled"]
+encoding = "json"
+value = "on"
+roles = ["desktop", "owner"]
+
+# NetShield level 3: block ads, trackers, malware and adult content.
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "NetShield"
+suffix-of = ["excludeLocalNetworks", "NetShield", "TelemetryCrashReports", "TelemetryUsageData", "VpnAcceleratorEnabled"]
+value = 3
+roles = ["desktop", "owner"]
+
+# VPN Accelerator on.
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "VpnAcceleratorEnabled"
+suffix-of = ["excludeLocalNetworks", "NetShield", "TelemetryCrashReports", "TelemetryUsageData", "VpnAcceleratorEnabled"]
+encoding = "json"
+value = "on"
+roles = ["desktop", "owner"]
+
+# Port forwarding off. It only helps an app that listens on the port
+# Proton forwards, and Transmission takes a random port at each start.
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "PortForwarding_"
+suffix-of = ["excludeLocalNetworks", "NetShield", "TelemetryCrashReports", "TelemetryUsageData", "VpnAcceleratorEnabled"]
+value = false
+roles = ["desktop", "owner"]
+
+# Share no crash reports and no usage statistics.
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "TelemetryCrashReports"
+suffix-of = ["excludeLocalNetworks", "NetShield", "TelemetryCrashReports", "TelemetryUsageData", "VpnAcceleratorEnabled"]
+value = "false"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "TelemetryUsageData"
+suffix-of = ["excludeLocalNetworks", "NetShield", "TelemetryCrashReports", "TelemetryUsageData", "VpnAcceleratorEnabled"]
 value = "false"
 roles = ["desktop", "owner"]
