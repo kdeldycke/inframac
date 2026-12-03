@@ -1,0 +1,23 @@
+# Disable inline attachments (just show the icons)
+[[defaults]]
+domain = "com.apple.mail"
+key = "DisableInlineAttachmentViewing"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Mail"]
+
+# Disable automatic spell checking
+[[defaults]]
+domain = "com.apple.mail"
+key = "SpellCheckingBehavior"
+value = "NoSpellCheckingEnabled"
+roles = ["desktop", "owner"]
+restart = ["Mail"]
+
+# Show To/Cc label in message list
+[[defaults]]
+domain = "com.apple.mail"
+key = "EnableToCcInMessageList"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Mail"]

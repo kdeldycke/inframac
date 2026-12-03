@@ -1,0 +1,136 @@
+# Enable highlight hover effect for the grid view of a stack (Dock)
+[[defaults]]
+domain = "com.apple.dock"
+key = "mouse-over-hilite-stack"
+value = true
+roles = ["owner"]
+restart = ["Dock"]
+
+# Set the icon size of Dock items to 36 pixels
+[[defaults]]
+domain = "com.apple.dock"
+key = "tilesize"
+value = 52
+roles = ["owner"]
+restart = ["Dock"]
+
+# Enable magnification
+[[defaults]]
+domain = "com.apple.dock"
+key = "magnification"
+value = true
+roles = ["owner"]
+restart = ["Dock"]
+
+[[defaults]]
+domain = "com.apple.dock"
+key = "largesize"
+value = 90
+roles = ["owner"]
+restart = ["Dock"]
+
+# Change minimize/maximize window effect ("scale" or "genie")
+[[defaults]]
+domain = "com.apple.dock"
+key = "mineffect"
+value = "genie"
+roles = ["owner"]
+restart = ["Dock"]
+
+# Minimize windows into their application’s icon
+[[defaults]]
+domain = "com.apple.dock"
+key = "minimize-to-application"
+value = true
+roles = ["owner"]
+restart = ["Dock"]
+
+# Enable spring loading for all Dock items
+[[defaults]]
+domain = "com.apple.dock"
+key = "enable-spring-load-actions-on-all-items"
+value = true
+roles = ["owner"]
+restart = ["Dock"]
+
+# Show indicator lights for open applications in the Dock
+[[defaults]]
+domain = "com.apple.dock"
+key = "show-process-indicators"
+value = true
+roles = ["owner"]
+restart = ["Dock"]
+
+# Do not only show open applications in the Dock
+[[defaults]]
+domain = "com.apple.dock"
+key = "static-only"
+value = false
+roles = ["owner"]
+restart = ["Dock"]
+
+# Don't show recent applications in the dock
+[[defaults]]
+domain = "com.apple.dock"
+key = "show-recents"
+value = true
+roles = ["owner"]
+restart = ["Dock"]
+
+# Don’t animate opening applications from the Dock
+[[defaults]]
+domain = "com.apple.dock"
+key = "launchanim"
+value = true
+roles = ["owner"]
+restart = ["Dock"]
+
+# Remove the auto-hiding Dock delay
+[[defaults]]
+domain = "com.apple.dock"
+key = "autohide-delay"
+value = 0
+roles = ["owner"]
+restart = ["Dock"]
+
+# Remove the animation when hiding/showing the Dock
+[[defaults]]
+domain = "com.apple.dock"
+key = "autohide-time-modifier"
+value = 0
+roles = ["owner"]
+restart = ["Dock"]
+
+# Automatically hide and show the Dock
+[[defaults]]
+domain = "com.apple.dock"
+key = "autohide"
+value = true
+roles = ["owner"]
+restart = ["Dock"]
+
+# Hot corners
+# Possible values:
+#  0: no-op
+#  2: Mission Control
+#  3: Show application windows
+#  4: Desktop
+#  5: Start screen saver
+#  6: Disable screen saver
+# 10: Put display to sleep
+# 11: Launchpad
+# 12: Notification Center
+# Top left screen corner → Start screen saver
+[[defaults]]
+domain = "com.apple.dock"
+key = "wvous-tl-corner"
+value = 5
+roles = ["owner"]
+restart = ["Dock"]
+
+[[defaults]]
+domain = "com.apple.dock"
+key = "wvous-tl-modifier"
+value = 0
+roles = ["owner"]
+restart = ["Dock"]

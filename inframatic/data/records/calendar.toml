@@ -1,0 +1,82 @@
+# Days per week
+[[defaults]]
+domain = "com.apple.iCal"
+key = "n days of week"
+value = 7
+roles = ["desktop", "owner"]
+restart = ["Calendar"]
+
+# Start week on: 1 is Sunday, 2 is Monday.
+[[defaults]]
+domain = "com.apple.iCal"
+key = "first day of week"
+value = 2
+roles = ["desktop", "owner"]
+restart = ["Calendar"]
+
+# Scroll in week view by:
+# 0: Day
+# 1: Week
+# 2: Week, Stop on Today
+[[defaults]]
+domain = "com.apple.iCal"
+key = "scroll by weeks in week view"
+value = 1
+roles = ["desktop", "owner"]
+restart = ["Calendar"]
+
+# Day starts at:
+[[defaults]]
+domain = "com.apple.iCal"
+key = "first minute of work hours"
+value = 480
+roles = ["desktop", "owner"]
+restart = ["Calendar"]
+
+# Day ends at:
+[[defaults]]
+domain = "com.apple.iCal"
+key = "last minute of work hours"
+value = 1080
+roles = ["desktop", "owner"]
+restart = ["Calendar"]
+
+# Show X hours at a time
+[[defaults]]
+domain = "com.apple.iCal"
+key = "number of hours displayed"
+value = 16
+roles = ["desktop", "owner"]
+restart = ["Calendar"]
+
+# Turn on timezone support
+[[defaults]]
+domain = "com.apple.iCal"
+key = "TimeZone support enabled"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Calendar"]
+
+# Show events in year view
+[[defaults]]
+domain = "com.apple.iCal"
+key = "Show heat map in Year View"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Calendar"]
+
+# Show week numbers
+[[defaults]]
+domain = "com.apple.iCal"
+key = "Show Week Numbers"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Calendar"]
+
+# Ask before sending changes to events
+[[defaults]]
+domain = "com.apple.iCal"
+key = "WarnBeforeSendingInvitations"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Calendar"]

@@ -1,0 +1,51 @@
+# These apps keep their own flag for opening at login, which their settings
+# window shows. CodexBar adds its login item from the flag when it starts.
+[[defaults]]
+domain = "com.objective-see.KnockKnock"
+key = "startAtLogin"
+value = true
+roles = ["desktop", "owner"]
+
+# Skip the welcome screens KnockKnock shows until it has run once.
+[[defaults]]
+domain = "com.objective-see.KnockKnock"
+key = "notFirstTime"
+value = true
+roles = ["desktop", "owner"]
+
+# Query VirusTotal, check for updates, keep no output, hide trusted items.
+[[defaults]]
+domain = "com.objective-see.KnockKnock"
+key = "disableVTQueries"
+value = false
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.objective-see.KnockKnock"
+key = "noUpdateCheck"
+value = false
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.objective-see.KnockKnock"
+key = "saveOutput"
+value = false
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.objective-see.KnockKnock"
+key = "showTrustedItems"
+value = false
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.objective-see.oversight"
+key = "startAtLogin"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.steipete.codexbar"
+key = "launchAtLogin"
+value = true
+roles = ["desktop", "owner"]

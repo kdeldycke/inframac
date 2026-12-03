@@ -1,0 +1,59 @@
+# Check stable update every week.
+[[defaults]]
+domain = "com.DanPristupov.Fork"
+key = "SUAutomaticallyUpdate"
+value = 1
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.DanPristupov.Fork"
+key = "applicationUpdateChannel"
+value = 1
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.DanPristupov.Fork"
+key = "SUScheduledCheckInterval"
+value = 604800
+roles = ["desktop", "owner"]
+
+# Default repository source.
+[[defaults]]
+domain = "com.DanPristupov.Fork"
+key = "defaultSourceFolder"
+value = "~"
+roles = ["desktop", "owner"]
+
+# Set font.
+[[defaults]]
+domain = "com.DanPristupov.Fork"
+key = "diffFontName"
+value = "SauceCodeProNerdFontComplete-Regular"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.DanPristupov.Fork"
+key = "diffFontSize"
+value = 11
+roles = ["desktop", "owner"]
+
+# Wrap long lines in the diff view.
+[[defaults]]
+domain = "com.DanPristupov.Fork"
+key = "diffWordWrapKey"
+value = true
+roles = ["desktop", "owner"]
+
+# Disable telemetry.
+[[defaults]]
+domain = "com.DanPristupov.Fork"
+key = "disableAnonymousUsageReports"
+value = 1
+roles = ["desktop", "owner"]
+
+# Use latest git from brew.
+[[defaults]]
+domain = "com.DanPristupov.Fork"
+key = "gitInstanceType"
+value = 3
+roles = ["desktop", "owner"]

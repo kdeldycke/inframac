@@ -1,0 +1,93 @@
+# Show the main window when launching Activity Monitor
+[[defaults]]
+domain = "com.apple.ActivityMonitor"
+key = "OpenMainWindow"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Activity Monitor"]
+
+# Show processes in Activity Monitor
+# 100: All Processes
+# 101: All Processes, Hierarchally
+# 102: My Processes
+# 103: System Processes
+# 104: Other User Processes
+# 105: Active Processes
+# 106: Inactive Processes
+# 106: Inactive Processes
+# 107: Windowed Processes
+[[defaults]]
+domain = "com.apple.ActivityMonitor"
+key = "ShowCategory"
+value = 100
+roles = ["desktop", "owner"]
+restart = ["Activity Monitor"]
+
+# Sort Activity Monitor results by CPU usage
+[[defaults]]
+domain = "com.apple.ActivityMonitor"
+key = "SortColumn"
+value = "CPUUsage"
+roles = ["desktop", "owner"]
+restart = ["Activity Monitor"]
+
+[[defaults]]
+domain = "com.apple.ActivityMonitor"
+key = "SortDirection"
+value = 0
+roles = ["desktop", "owner"]
+restart = ["Activity Monitor"]
+
+# Sort columns in each tab
+[[defaults]]
+domain = "com.apple.ActivityMonitor"
+key = "UserColumnSortPerTab"
+roles = ["desktop", "owner"]
+restart = ["Activity Monitor"]
+
+[defaults.value]
+3 = { direction = "0", sort = "bytesWritten" }
+1 = { direction = "0", sort = "ResidentSize" }
+4 = { direction = "0", sort = "txBytes" }
+2 = { direction = "0", sort = "12HRPower" }
+0 = { direction = "0", sort = "CPUUsage" }
+
+# Update Frequency (in seconds)
+# 1: Very often (1 sec)
+# 2: Often (2 sec)
+# 5: Normally (5 sec)
+[[defaults]]
+domain = "com.apple.ActivityMonitor"
+key = "UpdatePeriod"
+value = 2
+roles = ["desktop", "owner"]
+restart = ["Activity Monitor"]
+
+# Show Data in the Disk graph (instead of IO)
+[[defaults]]
+domain = "com.apple.ActivityMonitor"
+key = "DiskGraphType"
+value = 1
+roles = ["desktop", "owner"]
+restart = ["Activity Monitor"]
+
+# Show Data in the Network graph (instead of packets)
+[[defaults]]
+domain = "com.apple.ActivityMonitor"
+key = "NetworkGraphType"
+value = 1
+roles = ["desktop", "owner"]
+restart = ["Activity Monitor"]
+
+# Visualize CPU usage in the Activity Monitor Dock icon
+# 0: Application Icon
+# 2: Network Usage
+# 3: Disk Activity
+# 5: CPU Usage
+# 6: CPU History
+[[defaults]]
+domain = "com.apple.ActivityMonitor"
+key = "IconType"
+value = 5
+roles = ["desktop", "owner"]
+restart = ["Activity Monitor"]

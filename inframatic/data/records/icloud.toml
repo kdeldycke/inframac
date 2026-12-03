@@ -1,0 +1,45 @@
+# Save to disk (not to iCloud) by default
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSDocumentSaveNewDocumentsToCloud"
+value = false
+roles = ["owner"]
+
+# Show warning before removing from iCloud Drive
+[[defaults]]
+domain = "com.apple.finder"
+key = "FXEnableRemoveFromICloudDriveWarning"
+value = false
+roles = ["owner"]
+restart = ["Finder"]
+
+# Allow Handoff between this Mac and your iCloud devices
+[[defaults]]
+domain = "com.apple.coreservices.useractivityd"
+current-host = true
+key = "ActivityAdvertisingAllowed"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.coreservices.useractivityd"
+current-host = true
+key = "ActivityReceivingAllowed"
+value = true
+roles = ["owner"]
+
+# Do not show iPhone notifications on this Mac. System Settings path:
+# Notifications > Notifications from iPhone > Allow notifications from iPhone.
+[[defaults]]
+domain = "com.apple.usernotificationsd"
+key = "RemoteNotifications.isEnabled"
+value = false
+roles = ["owner"]
+
+# Hide the recently used tags from the Finder sidebar.
+[[defaults]]
+domain = "com.apple.finder"
+key = "ShowRecentTags"
+value = false
+roles = ["owner"]
+restart = ["Finder"]

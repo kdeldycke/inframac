@@ -1,0 +1,9 @@
+# Start screen saver after 10 minutes
+# (mSCP: system_settings_screensaver_timeout_enforce)
+[[defaults]]
+domain = "com.apple.screensaver"
+current-host = true
+key = "idleTime"
+value = 600
+roles = ["owner", "admin", "guest"]
+mscp = "system_settings_screensaver_timeout_enforce"

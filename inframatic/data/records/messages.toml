@@ -1,0 +1,20 @@
+# Play sound effects
+[[defaults]]
+domain = "com.apple.messageshelper.AlertsController"
+key = "PlaySoundsKey"
+value = false
+roles = ["desktop", "owner"]
+
+# Notify me when my name is mentioned
+[[defaults]]
+domain = "com.apple.messageshelper.AlertsController"
+key = "SOAlertsAddressMeKey"
+value = false
+roles = ["desktop", "owner"]
+
+# Notify me about messages form unknown contacts
+[[defaults]]
+domain = "com.apple.messageshelper.AlertsController"
+key = "NotifyAboutKnockKnockKey"
+value = false
+roles = ["desktop", "owner"]

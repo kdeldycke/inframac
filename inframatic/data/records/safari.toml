@@ -1,0 +1,595 @@
+# Privacy: don’t send search queries to Apple
+[[defaults]]
+domain = "com.apple.Safari"
+key = "UniversalSearchEnabled"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "SuppressSearchSuggestions"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Configure DuckDuckGo as main search engine
+[[defaults]]
+domain = "com.apple.Safari"
+key = "SearchProviderIdentifier"
+value = "com.duckduckgo"
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSProviderIdentifier"
+value = "com.duckduckgo"
+roles = ["desktop", "owner"]
+
+# Press Tab to highlight each item on a web page
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebKitPreferences.tabFocusesLinks"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Show the full URL in the address bar (note: this still hides the scheme)
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ShowFullURLInSmartSearchField"
+value = true
+roles = ["desktop", "owner"]
+mscp = "os_safari_show_full_website_address_enable"
+restart = ["Safari"]
+
+# Safari > General > Safari opens with:
+# false,false: A new window
+# false,true: A new private window
+# true, false: All windows from last session
+[[defaults]]
+domain = "com.apple.Safari"
+key = "AlwaysRestoreSessionAtLaunch"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "OpenPrivateWindowWhenNotRestoringSessionAtLaunch"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Setup new window and tab behavior
+# 0: Homepage
+# 1: Empty Page
+# 2: Same Page
+# 4: Start Page
+[[defaults]]
+domain = "com.apple.Safari"
+key = "NewTabBehavior"
+value = 4
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "NewWindowBehavior"
+value = 4
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Open pages in tabs instead of windows:
+# 0: Never
+# 1: Automatically
+# 2: Always
+[[defaults]]
+domain = "com.apple.Safari"
+key = "TabCreationPolicy"
+value = 2
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Set tab bar visibility
+[[defaults]]
+domain = "com.apple.Safari"
+key = "AlwaysShowTabBar"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# cmd+click opens a link in a new tab
+[[defaults]]
+domain = "com.apple.Safari"
+key = "CommandClickMakesTabs"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# When a new tab or window opens, make it active
+[[defaults]]
+domain = "com.apple.Safari"
+key = "OpenNewTabsInFront"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Use cmd+1 through cmd+9 to switch tabs
+[[defaults]]
+domain = "com.apple.Safari"
+key = "Command1Through9SwitchesTabs"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Set Safari’s home page to `about:blank` for faster loading
+[[defaults]]
+domain = "com.apple.Safari"
+key = "HomePage"
+value = ""
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Save downloaded files to
+[[defaults]]
+domain = "com.apple.Safari"
+key = "DownloadsPath"
+value = "~/Downloads"
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Prevent Safari from opening ‘safe’ files automatically after downloading
+[[defaults]]
+domain = "com.apple.Safari"
+key = "AutoOpenSafeDownloads"
+value = false
+roles = ["desktop", "owner"]
+mscp = "os_safari_open_safe_downloads_disable"
+restart = ["Safari"]
+
+# Save format
+# 0: Page Source
+# 1: Web Archive
+[[defaults]]
+domain = "com.apple.Safari"
+key = "SavePanelFileFormat"
+value = 0
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Hide Safari’s bookmarks bar by default
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ShowFavoritesBar"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ShowFavoritesBar-v2"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Show status bar
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ShowStatusBar"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ShowOverlayStatusBar"
+value = true
+roles = ["desktop", "owner"]
+mscp = "os_safari_show_status_bar_enabled"
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ShowStatusBarInFullScreen"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Always show toolbar in full screen
+[[defaults]]
+domain = "com.apple.Safari"
+key = "AutoShowToolbarInFullScreen"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Compact tab bar, with these toolbar buttons: back, the tabs, downloads, website
+# settings, uBlock Origin Lite, AdGuard, Proton Pass and a new tab. A running
+# Safari writes its own toolbar back when it quits, so quit it first.
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ShowStandaloneTabBar"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "NSToolbar Configuration BrowserToolbarIdentifier-v6"
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[defaults.value]
+"TB Is Shown" = true
+"TB Icon Size Mode" = 1
+"TB Item Identifiers" = ["SidebarSeparatorToolbarItemIdentifier", "BackForwardToolbarIdentifier", "UnifiedTabBarToolbarIdentifier", "ShowDownloadsToolbarIdentifier", "PerSitePreferencesToolbarIdentifier", "WebExtension-net.raymondhill.uBlock-Origin-Lite.Extension (WY4R6PNRF6)", "com.adguard.mac.adguard.safari-assistant (TC3Q7MAJXF) Button", "WebExtension-me.proton.pass.catalyst.safari-extension (2SB5Z68H26)", "NewTabToolbarIdentifier"]
+"TB Size Mode" = 1
+"TB Display Mode" = 2
+
+# Consent-O-Matic runs without a button.
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ExtensionsToolbarConfiguration BrowserToolbarIdentifier"
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[defaults.value]
+UserRemovedToolbarItemIdentifiers = ["WebExtension-com.github.Consent-O-Matic.Extension (QP7836JDJP)"]
+
+# Show Favorites under Smart Search field
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ShowFavoritesUnderSmartSearchField"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Start page: the Reading List, Favorites and iCloud Tabs over a background
+# image. The sections and their order live in an archive, kept readable in
+# ./assets. After a change on the start page, save it again with:
+#   defaults export com.apple.Safari - | plutil -extract StartPageSections raw -o - - |
+#       base64 -D | plutil -convert xml1 -o assets/safari-start-page-sections.plist -
+# A running Safari writes its own archive back, so quit it first.
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ShowBackgroundImageInFavorites"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Keep Safari’s sidebar closed in new windows
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ShowSidebarInNewWindows"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Show Safari’s sidebar in Top Sites
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ShowSidebarInTopSites"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Show Sidebar Mode
+# Values: "Bookmarks", "Reading List"
+[[defaults]]
+domain = "com.apple.Safari"
+key = "SidebarViewModeIdentifier"
+value = "Bookmarks"
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Preload Top Hit in the background
+[[defaults]]
+domain = "com.apple.Safari"
+key = "PreloadTopHit"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Make Safari’s search banners default to Contains instead of Starts With
+[[defaults]]
+domain = "com.apple.Safari"
+key = "FindOnPageMatchesWordStartsOnly"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Save article for offline reading automatically.
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ReadingListSaveArticlesOfflineAutomatically"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Enable the Develop menu and the Web Inspector in Safari.
+# Source: https://apple.stackexchange.com/a/429820
+[[defaults]]
+domain = "com.apple.Safari.SandboxBroker"
+key = "ShowDevelopMenu"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "IncludeDevelopMenu"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebKitDeveloperExtrasEnabledPreferenceKey"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "WebKitDeveloperExtras"
+value = true
+roles = ["desktop", "owner"]
+
+# Enable Safari’s debug menu
+[[defaults]]
+domain = "com.apple.Safari"
+key = "IncludeInternalDebugMenu"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Set default encoding
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebKitDefaultTextEncodingName"
+value = "utf-8"
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebKitPreferences.defaultTextEncodingName"
+value = "utf-8"
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Enable continuous spellchecking
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebContinuousSpellCheckingEnabled"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Disable auto-correct
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebAutomaticSpellingCorrectionEnabled"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Disable AutoFill
+[[defaults]]
+domain = "com.apple.Safari"
+key = "AutoFillPasswords"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# `System Settings` writes this one when `AutoFill from` > `Passwords` goes off.
+[[defaults]]
+domain = "com.apple.Safari"
+key = "AutoFillFromiCloudKeychain"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "AutoFillFromAddressBook"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "AutoFillCreditCardData"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "AutoFillMiscellaneousForms"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Warn about fraudulent websites
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WarnAboutFraudulentWebsites"
+value = true
+roles = ["desktop", "owner"]
+mscp = "os_safari_warn_fraudulent_website_enable"
+restart = ["Safari"]
+
+# Block pop-up windows
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebKitJavaScriptCanOpenWindowsAutomatically"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2JavaScriptCanOpenWindowsAutomatically"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Disable auto-playing video
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebKitMediaPlaybackAllowsInline"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2AllowsInlineMediaPlayback"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Enable extensions
+[[defaults]]
+domain = "com.apple.Safari"
+key = "ExtensionsEnabled"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Cookies and website data:
+# 0,2,2: Always block
+# 3,1,1: Allow from current website only
+# 2,1,1: Allow from websites I visit
+# 1,0,0: Always allow
+[[defaults]]
+domain = "com.apple.Safari"
+key = "BlockStoragePolicy"
+value = 2
+roles = ["desktop", "owner"]
+mscp = "os_safari_prevent_cross-site_tracking_enable"
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebKitStorageBlockingPolicy"
+value = 1
+roles = ["desktop", "owner"]
+mscp = "os_safari_prevent_cross-site_tracking_enable"
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2StorageBlockingPolicy"
+value = 1
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Prevent cross-site tracking, completing the legacy pair above with the
+# modern WebKit key (mSCP: os_safari_prevent_cross-site_tracking_enable).
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebKitPreferences.storageBlockingPolicy"
+value = 1
+roles = ["desktop", "owner"]
+mscp = "os_safari_prevent_cross-site_tracking_enable"
+restart = ["Safari"]
+
+# Use privacy-preserving click measurement instead of ad tracking
+# (mSCP: os_safari_advertising_privacy_protection_enable).
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebKitPreferences.privateClickMeasurementEnabled"
+value = true
+roles = ["desktop", "owner"]
+mscp = "os_safari_advertising_privacy_protection_enable"
+restart = ["Safari"]
+
+# Allow websites to ask for permission to send push notifications
+[[defaults]]
+domain = "com.apple.Safari"
+key = "CanPromptForPushNotifications"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Remove downloads list items
+# 0: Manually
+# 1: When Safari Quits
+# 2: Upon Successful Download
+[[defaults]]
+domain = "com.apple.Safari"
+key = "DownloadsClearingPolicy"
+value = 2
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Clear history:
+# 1 = after one day
+# 7 = after one week
+# 14 = after two weeks
+# 31 = after one month
+# 365 = after one year
+# 365000 = never (after 1000 years)
+[[defaults]]
+domain = "com.apple.Safari"
+key = "HistoryAgeInDaysLimit"
+value = 14
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Don't allow apple pay checking.
+[[defaults]]
+domain = "com.apple.Safari"
+key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2ApplePayCapabilityDisclosureAllowed"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Disable website specific search.
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebsiteSpecificSearchEnabled"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Never use font sizes smaller than
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebKitMinimumFontSize"
+value = 9
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebKitPreferences.minimumFontSize"
+value = 9
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Print headers and footers
+[[defaults]]
+domain = "com.apple.Safari"
+key = "PrintHeadersAndFooters"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# Print backgrounds
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebKitShouldPrintBackgroundsPreferenceKey"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2ShouldPrintBackgrounds"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]

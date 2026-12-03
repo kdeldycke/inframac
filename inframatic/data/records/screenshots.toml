@@ -33,3 +33,17 @@ domain = "com.apple.screencapture"
 key = "target"
 value = "file"
 roles = ["owner"]
+
+# Save screenshots in PNG format (other options: BMP, GIF, JPG, PDF, TIFF)
+[[defaults]]
+domain = "com.apple.screencapture"
+key = "type"
+value = "png"
+roles = ["owner"]
+
+# Disable shadow in screenshots
+[[defaults]]
+domain = "com.apple.screencapture"
+key = "disable-shadow"
+value = true
+roles = ["owner"]

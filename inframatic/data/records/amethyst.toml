@@ -1,0 +1,34 @@
+# The layouts that Shift+Opt+Space cycles through, in this order. Every other
+# setting keeps the default of the app. Amethyst writes a default only for a key
+# with no value, so this list also holds when written before the first launch.
+[[defaults]]
+domain = "com.amethyst.Amethyst"
+key = "layouts"
+value = [
+    "tall",
+    "wide",
+    "column",
+    "row",
+    "widescreen-tall",
+    "widescreen-tall-right",
+]
+roles = ["desktop", "owner"]
+
+# Check for updates and install them, without the first-launch question.
+[[defaults]]
+domain = "com.amethyst.Amethyst"
+key = "SUAutomaticallyUpdate"
+value = 1
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.amethyst.Amethyst"
+key = "SUEnableAutomaticChecks"
+value = 1
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.amethyst.Amethyst"
+key = "SUHasLaunchedBefore"
+value = 1
+roles = ["desktop", "owner"]

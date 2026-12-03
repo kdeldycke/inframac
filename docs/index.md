@@ -60,5 +60,7 @@ The kinds run in that order: packages install the apps, the first launch of an a
 | `when`  | Facts that must hold, or the record is skipped.                                             |
 | `gates` | Facts that must hold, or the record is blocked and the report names the step to do by hand. |
 | `macos` | The macOS versions the record applies to, like `>=27.2.1`.                                  |
+| `mscp`  | The mSCP rule the record implements, like `os_bonjour_disable`.                             |
+| `root`  | Write as root, like a key of `/Library/Preferences/`.                                       |
 
 Two records that set the same key on the same account are an error.

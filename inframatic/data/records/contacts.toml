@@ -6,7 +6,16 @@
 [[container]]
 app = "com.apple.AddressBook"
 process = "Contacts"
-roles = ["owner"]
+roles = ["desktop", "owner"]
+
+# Enable the debug menu in Address Book
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABShowDebugMenu"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
 
 # Show the first name before the last name.
 [[defaults]]
@@ -14,11 +23,99 @@ domain = "com.apple.AddressBook"
 container = "com.apple.AddressBook"
 key = "ABNameDisplay"
 value = false
-roles = ["owner"]
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
 
 [[defaults]]
 domain = "com.apple.AddressBook"
 container = "com.apple.AddressBook"
 key = "ABNameSortingFormat"
 value = "sortingLastName sortingFirstName"
-roles = ["owner"]
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+
+# Short name format
+# 0: Full Name
+# 1: First Name & Last Initial
+# 2: First Initial & Last Name
+# 3: First Name Only
+# 4: Last Name Only
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABShortNameStyle"
+value = 2
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+
+# Prefer nicknames
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABShortNamePrefersNickname"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+
+# Address format
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABDefaultAddressCountryCode"
+value = "us"
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+
+# vCard Format
+# false: 3.0
+# true  : 2.1
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABUse21vCardFormat"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+
+# Enable private me card
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABPrivateVCardFieldsEnabled"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+
+# Export notes in vCards
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABIncludeNotesInVCard"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+
+# Export photos in vCards
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABIncludePhotosInVCard"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+
+# Show first name:
+# 1: Before last name
+# 2: Following last name
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSPersonNameDefaultDisplayNameOrder"
+value = 1
+roles = ["desktop", "owner"]
+
+# Prefer nicknames
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSPersonNameDefaultShouldPreferNicknamesPreference"
+value = true
+roles = ["desktop", "owner"]

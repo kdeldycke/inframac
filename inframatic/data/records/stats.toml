@@ -1,0 +1,150 @@
+# Activate custom config.
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "version"
+value = "3.1.1"
+roles = ["desktop", "owner"]
+
+# Install updates without asking, and send no telemetry.
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "update-interval"
+value = "Silent"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "telemetry"
+value = false
+roles = ["desktop", "owner"]
+
+# CPU widget:
+# - line chart display
+# - display line chart and hide all others
+# - show value
+# - colorize value
+# - colorize based on utilization
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "CPU_widget"
+value = "line_chart"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "CPU_line_chart_box"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "CPU_line_chart_frame"
+value = false
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "CPU_line_chart_value"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "CPU_line_chart_valueColor"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "CPU_line_chart_color"
+value = "utilization"
+roles = ["desktop", "owner"]
+
+# Deactivate RAM widget.
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "RAM_state"
+value = false
+roles = ["desktop", "owner"]
+
+# Disk widget:
+# - hide removable disks
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "Disk_state"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "Disk_widget"
+value = "memory"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "Disk_removable"
+value = false
+roles = ["desktop", "owner"]
+
+# Sensors widget, off. Turned on, it shows the temperatures of the first
+# efficiency and performance cores in the small widget.
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "Sensors_state"
+value = false
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "Sensors_widget"
+value = "mini"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "sensor_Tp01"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "sensor_Tp09"
+value = true
+roles = ["desktop", "owner"]
+
+# Network widget:
+# - arrows pictogram
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "Network_speed_icon"
+value = "arrows"
+roles = ["desktop", "owner"]
+
+# Battery widget:
+# - low level notification at 10%
+# - display percentage and time
+# - colorize
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "Battery_battery_additional"
+value = "percentageAndTime"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "Battery_notifications_low"
+value = "0.1"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "Battery_battery_color"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "Battery_color"
+value = true
+roles = ["desktop", "owner"]

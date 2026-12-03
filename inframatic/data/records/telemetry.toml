@@ -1,0 +1,62 @@
+# Do not auto-submit diagnostics and usage data to Apple, nor share crash
+# data with app developers. This is the plist behind System Settings →
+# Privacy & Security → Analytics & Improvements
+# (mSCP: system_settings_diagnostics_reports_disable).
+[[defaults]]
+domain = "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory"
+key = "AutoSubmit"
+value = false
+root = true
+roles = ["base"]
+mscp = "system_settings_diagnostics_reports_disable"
+
+[[defaults]]
+domain = "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory"
+key = "ThirdPartyDataSubmit"
+value = false
+root = true
+roles = ["base"]
+
+# Opt out of sharing Siri and dictation recordings with Apple, and of search
+# queries data sharing (mSCP: system_settings_improve_siri_dictation_disable
+# / system_settings_improve_search_disable).
+[[defaults]]
+domain = "com.apple.assistant.support"
+key = "Siri Data Sharing Opt-In Status"
+value = 2
+roles = ["owner", "admin", "guest"]
+mscp = "system_settings_improve_siri_dictation_disable"
+
+[[defaults]]
+domain = "com.apple.assistant.support"
+key = "Search Queries Data Sharing Status"
+value = 2
+roles = ["owner", "admin", "guest"]
+mscp = "system_settings_improve_search_disable"
+
+# Do not donate audio recordings to improve accessibility voice features
+# (mSCP: system_settings_improve_assistive_voice_disable).
+[[defaults]]
+domain = "com.apple.Accessibility"
+key = "AXSAudioDonationSiriImprovementEnabled"
+value = false
+roles = ["owner", "admin", "guest"]
+mscp = "system_settings_improve_assistive_voice_disable"
+
+# Disable Siri. Only the allowAssistant configuration profile key can
+# prevent re-enablement (mSCP: system_settings_siri_disable).
+[[defaults]]
+domain = "com.apple.assistant.support"
+key = "Assistant Enabled"
+value = false
+roles = ["owner", "admin", "guest"]
+mscp = "system_settings_siri_disable"
+
+# Opt out of Apple personalized advertising
+# (mSCP: system_settings_personalized_advertising_disable).
+[[defaults]]
+domain = "com.apple.AdLib"
+key = "allowApplePersonalizedAdvertising"
+value = false
+roles = ["owner", "admin", "guest"]
+mscp = "system_settings_personalized_advertising_disable"

@@ -1,0 +1,100 @@
+# Show the login window of a Wi-Fi network behind a captive portal, like a hotel's or a guest
+# network's voucher page. With the check off, the Mac joins such a network and gets no internet, and
+# only a page opened by hand in a browser leads to the login page.
+[[defaults]]
+domain = "/Library/Preferences/SystemConfiguration/com.apple.captive.control"
+key = "Active"
+value = true
+root = true
+roles = ["base"]
+
+# Disable Internet Sharing. Off by default, this pins it; only a
+# configuration profile can prevent re-enablement
+# (mSCP: system_settings_internet_sharing_disable).
+[[defaults]]
+domain = "/Library/Preferences/SystemConfiguration/com.apple.nat"
+key = "NAT"
+value = { Enabled = 0 }
+root = true
+roles = ["base"]
+mscp = "system_settings_internet_sharing_disable"
+
+# Disable Bluetooth sharing (mSCP: system_settings_bluetooth_sharing_disable).
+[[defaults]]
+domain = "com.apple.Bluetooth"
+current-host = true
+key = "PrefKeyServicesEnabled"
+value = false
+roles = ["owner", "admin", "guest"]
+mscp = "system_settings_bluetooth_sharing_disable"
+
+# Disable AirPlay receiver. Apple shipped a misspelled key for a while and both
+# spellings had to be pinned: only the correct one is left in ControlCenter now
+# (mSCP: system_settings_airplay_receiver_disable).
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "AirplayReceiverEnabled"
+value = false
+roles = ["owner", "admin", "guest"]
+mscp = "system_settings_airplay_receiver_disable"
+
+# Display login window as name and password
+[[defaults]]
+domain = "/Library/Preferences/com.apple.loginwindow"
+key = "SHOWFULLNAME"
+value = true
+root = true
+roles = ["base"]
+mscp = "system_settings_loginwindow_prompt_username_password_enforce"
+
+# Do not show password hints
+[[defaults]]
+domain = "/Library/Preferences/com.apple.loginwindow"
+key = "RetriesUntilHint"
+value = 0
+root = true
+roles = ["base"]
+mscp = "system_settings_password_hints_disable"
+
+# Disable guest account login
+[[defaults]]
+domain = "/Library/Preferences/com.apple.loginwindow"
+key = "GuestEnabled"
+value = false
+root = true
+roles = ["base"]
+
+# Disable automatic login
+[[defaults]]
+domain = "/Library/Preferences/com.apple.loginwindow"
+key = "autoLoginUser"
+absent = true
+root = true
+roles = ["desktop"]
+
+# A 24-hour clock before and at login. Those screens read the system-wide
+# settings, not mine, and the Preboot volume keeps a copy for the start-up one.
+[[defaults]]
+domain = "/Library/Preferences/.GlobalPreferences"
+key = "AppleICUForce24HourTime"
+value = true
+root = true
+roles = ["base"]
+
+# Disable Bonjour multicast advertisements (mSCP: os_bonjour_disable)
+[[defaults]]
+domain = "/Library/Preferences/com.apple.mDNSResponder"
+key = "NoMulticastAdvertisements"
+value = true
+root = true
+roles = ["desktop"]
+mscp = "os_bonjour_disable"
+
+# Show location icon in menu bar when System Services request your location.
+[[defaults]]
+domain = "/Library/Preferences/com.apple.locationmenu"
+key = "ShowSystemServices"
+value = true
+root = true
+roles = ["base"]

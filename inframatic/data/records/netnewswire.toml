@@ -1,0 +1,53 @@
+# Check for stable updates.
+[[defaults]]
+domain = "com.ranchero.NetNewsWire-Evergreen"
+key = "SUAutomaticallyUpdate"
+value = 1
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.ranchero.NetNewsWire-Evergreen"
+key = "SUEnableAutomaticChecks"
+value = 1
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.ranchero.NetNewsWire-Evergreen"
+key = "SUHasLaunchedBefore"
+value = 1
+roles = ["desktop", "owner"]
+
+# Refresh every 4 hours.
+[[defaults]]
+domain = "com.ranchero.NetNewsWire-Evergreen"
+key = "refreshInterval"
+value = 6
+roles = ["desktop", "owner"]
+
+# Turn off the On My Mac account, which NetNewsWire fills with its own default
+# feeds: mine live in the iCloud account.
+[[defaults]]
+domain = "com.ranchero.NetNewsWire-Evergreen"
+key = "OnMyMac-isActive"
+value = false
+roles = ["desktop", "owner"]
+
+# Hide the Today smart feed. In the timeline, show large icons and up to three
+# lines per article.
+[[defaults]]
+domain = "com.ranchero.NetNewsWire-Evergreen"
+key = "showTodayFeed"
+value = false
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.ranchero.NetNewsWire-Evergreen"
+key = "timelineIconSize"
+value = 3
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.ranchero.NetNewsWire-Evergreen"
+key = "timelineNumberOfLines"
+value = 3
+roles = ["desktop", "owner"]

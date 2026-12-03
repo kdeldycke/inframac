@@ -1,0 +1,254 @@
+# Enable input menu in menu bar.
+[[defaults]]
+domain = "com.apple.TextInputMenu"
+key = "visible"
+value = true
+roles = ["owner"]
+
+# One keyboard layout, ABC, and the emoji and symbol viewer. With a second
+# layout, like the U.S. one that Setup Assistant adds, the input menu shows the
+# current layout's name instead of the viewer icon. Takes effect at next login.
+[[defaults]]
+domain = "com.apple.HIToolbox"
+key = "AppleEnabledInputSources"
+value = [
+    { InputSourceKind = "Keyboard Layout", "KeyboardLayout Name" = "ABC", "KeyboardLayout ID" = 252 },
+    { "Bundle ID" = "com.apple.CharacterPaletteIM", InputSourceKind = "Non Keyboard Input Method" },
+]
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.HIToolbox"
+key = "AppleSelectedInputSources"
+value = [
+    { InputSourceKind = "Keyboard Layout", "KeyboardLayout Name" = "ABC", "KeyboardLayout ID" = 252 },
+]
+roles = ["owner"]
+
+# Menu bar.
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "Sound"
+value = 18
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "UserSwitcher"
+value = 18
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "WiFi"
+value = 18
+roles = ["owner"]
+
+# Control Center only.
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "AccessibilityShortcuts"
+value = 8
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "AirDrop"
+value = 8
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "Battery"
+value = 8
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "Bluetooth"
+value = 8
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "Display"
+value = 8
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "FocusModes"
+value = 8
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "Hearing"
+value = 8
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "KeyboardBrightness"
+value = 8
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "MusicRecognition"
+value = 8
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "NowPlaying"
+value = 8
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "StageManager"
+value = 8
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "VoiceControl"
+value = 8
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "Weather"
+value = 8
+roles = ["owner"]
+
+# Hidden everywhere.
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "ScreenMirroring"
+value = 2
+roles = ["owner"]
+
+# Items with no module code of their own are plain status items, keyed by the
+# name AppKit files them under.
+[[defaults]]
+domain = "com.apple.controlcenter"
+key = "NSStatusItem Visible BentoBox"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+key = "NSStatusItem Visible FaceTime"
+value = false
+roles = ["owner"]
+
+# Mirror the Live Activities of a nearby iPhone into the menu bar.
+[[defaults]]
+domain = "com.apple.controlcenter"
+key = "RemoteLiveActivitiesEnabled"
+value = true
+roles = ["owner"]
+
+# Spotlight and Siri each keep their menu bar icon in their own domain.
+[[defaults]]
+domain = "com.apple.Spotlight"
+current-host = true
+key = "MenuItemHidden"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.Siri"
+key = "StatusMenuVisible"
+value = false
+roles = ["owner"]
+
+# Three keys macOS still stores here and no menu bar process reads any more,
+# left behind by earlier releases. `Spotlight` and `VPN` were module codes
+# before those two moved out of Control Center, and `AirplayRecieverEnabled` is
+# the misspelling Apple shipped for a while alongside the corrected key set in
+# the Security section. A `defaults delete` on an already absent key fails, so
+# these have to tolerate their own success.
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "Spotlight"
+absent = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "VPN"
+absent = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.controlcenter"
+current-host = true
+key = "AirplayRecieverEnabled"
+absent = true
+roles = ["owner"]
+
+# Menu bar clock. `ShowDate` is a three-state enum, not a boolean: 0 shows the
+# date when the menu bar has room for it, 1 always, 2 never.
+[[defaults]]
+domain = "com.apple.menuextra.clock"
+key = "FlashDateSeparators"
+value = false
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.menuextra.clock"
+key = "IsAnalog"
+value = false
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.menuextra.clock"
+key = "Show24Hour"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.menuextra.clock"
+key = "ShowDate"
+value = 0
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.menuextra.clock"
+key = "ShowDayOfWeek"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.menuextra.clock"
+key = "ShowSeconds"
+value = false
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.menuextra.clock"
+key = "TimeAnnouncementsEnabled"
+value = false
+roles = ["owner"]

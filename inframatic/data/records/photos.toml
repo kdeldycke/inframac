@@ -1,0 +1,7 @@
+# Prevent Photos from opening automatically when devices are plugged in
+[[defaults]]
+domain = "com.apple.ImageCapture"
+current-host = true
+key = "disableHotPlug"
+value = true
+roles = ["desktop", "owner"]

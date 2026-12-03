@@ -1,0 +1,35 @@
+# Use plain text mode for new TextEdit documents
+[[defaults]]
+domain = "com.apple.TextEdit"
+key = "RichText"
+value = 0
+roles = ["desktop", "owner"]
+
+# Open and save files as UTF-8 in TextEdit
+[[defaults]]
+domain = "com.apple.TextEdit"
+key = "PlainTextEncoding"
+value = 4
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.apple.TextEdit"
+key = "PlainTextEncodingForWrite"
+value = 4
+roles = ["desktop", "owner"]
+
+# Show All Devices
+[[defaults]]
+domain = "com.apple.DiskUtility"
+key = "SidebarShowAllDevices"
+value = true
+roles = ["desktop", "owner"]
+
+# Set recording quality
+# High:    MGCompressionPresetHighQuality
+# Maximum: MGCompressionPresetMaximumQuality
+[[defaults]]
+domain = "com.apple.QuickTimePlayerX"
+key = "MGRecordingCompressionPresetIdentifier"
+value = "MGCompressionPresetMaximumQuality"
+roles = ["desktop", "owner"]

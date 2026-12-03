@@ -1,0 +1,183 @@
+# Enable ctrl+option+cmd to drag windows.
+[[defaults]]
+domain = "com.apple.universalaccess"
+key = "NSWindowShouldDragOnGesture"
+value = "YES"
+roles = ["owner"]
+
+# Enable auto dark mode
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "AppleInterfaceStyle"
+value = "Dark"
+roles = ["owner"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "AppleInterfaceStyleSwitchesAutomatically"
+value = true
+roles = ["owner"]
+
+# Set sidebar icon size to medium
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSTableViewDefaultSizeMode"
+value = 2
+roles = ["owner"]
+
+# Always show scrollbars
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "AppleShowScrollBars"
+value = "Always"
+roles = ["owner"]
+
+# Disable the over-the-top focus ring animation
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSUseAnimatedFocusRing"
+value = false
+roles = ["owner"]
+
+# Adjust toolbar title rollover delay
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSToolbarTitleViewRolloverDelay"
+value = 0.0
+roles = ["owner"]
+
+# Increase window resize speed for Cocoa applications
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSWindowResizeTime"
+value = 0.0010000000474974513
+roles = ["owner"]
+
+# Ask to keep changes when closing documents
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSCloseAlwaysConfirmsChanges"
+value = true
+roles = ["owner"]
+
+# Expand save panel by default
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSNavPanelExpandedStateForSaveMode"
+value = true
+roles = ["owner"]
+
+# Expand print panel by default
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "PMPrintingExpandedStateForPrint"
+value = true
+roles = ["owner"]
+
+# Automatically quit printer app once the print jobs complete
+[[defaults]]
+domain = "com.apple.print.PrintingPrefs"
+key = "Quit When Finished"
+value = true
+roles = ["owner"]
+
+# Disable the “Are you sure you want to open this application?” dialog
+[[defaults]]
+domain = "com.apple.LaunchServices"
+key = "LSQuarantine"
+value = false
+roles = ["owner"]
+
+# Display ASCII control characters using caret notation in standard text views
+# Try e.g. `cd /tmp; unidecode "\x{0000}" > cc.txt; open -e cc.txt`
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSTextShowsControlCharacters"
+value = true
+roles = ["owner"]
+
+# Keep all windows open from previous session.
+[[defaults]]
+domain = "com.apple.systempreferences"
+key = "NSQuitAlwaysKeepsWindows"
+value = true
+roles = ["owner"]
+
+# Disable automatic termination of inactive apps
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSDisableAutomaticTermination"
+value = true
+roles = ["owner"]
+
+# Disable the crash reporter
+[[defaults]]
+domain = "com.apple.CrashReporter"
+key = "DialogType"
+value = "none"
+roles = ["owner"]
+
+# Set Help Viewer windows to non-floating mode
+[[defaults]]
+domain = "com.apple.helpviewer"
+key = "DevMode"
+value = true
+roles = ["owner"]
+
+# Reveal IP address, hostname, OS version, etc. when clicking the clock
+# in the login window
+[[defaults]]
+domain = "/Library/Preferences/com.apple.loginwindow"
+key = "AdminHostInfo"
+value = "HostName"
+root = true
+roles = ["base"]
+
+# Disable automatic capitalization as it’s annoying when typing code
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSAutomaticCapitalizationEnabled"
+value = false
+roles = ["owner"]
+
+# Disable smart dashes as they’re annoying when typing code
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSAutomaticDashSubstitutionEnabled"
+value = false
+roles = ["owner"]
+
+# Disable automatic period substitution as it’s annoying when typing code
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSAutomaticPeriodSubstitutionEnabled"
+value = false
+roles = ["owner"]
+
+# Disable smart quotes as they’re annoying when typing code
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSAutomaticQuoteSubstitutionEnabled"
+value = false
+roles = ["owner"]
+
+# Disable auto-correct
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSAutomaticSpellingCorrectionEnabled"
+value = false
+roles = ["owner"]
+
+# Play user interface sound effects
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "com.apple.sound.uiaudio.enabled"
+value = 0
+roles = ["owner"]
+
+# Play feedback when volume is changed
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "com.apple.sound.beep.feedback"
+value = 0
+roles = ["owner"]

@@ -1,0 +1,229 @@
+# Do not block search ads and websites' self-promotion
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "UsefulAdsEnabled"
+value = false
+roles = ["desktop", "owner"]
+
+# Activate language-specific filters automaticcaly
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "ActivateFiltersAutomaticEnabled"
+value = true
+roles = ["desktop", "owner"]
+
+# Launch AdGuard at Login
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StartAtLogin"
+value = true
+roles = ["desktop", "owner"]
+
+# Hide menu bar icon
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "HideMenubarIcon"
+value = false
+roles = ["desktop", "owner"]
+
+# Enable filters
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "FilteringEnabled"
+value = true
+roles = ["desktop", "owner"]
+
+# DNS protection. The server choice stays local: it lives in a binary
+# NSKeyedArchiver blob (DnsProxyCustomProviders) keyed by a machine-specific UUID.
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "DnsProxyEnabled"
+value = true
+roles = ["desktop", "owner"]
+
+# Send anonymized app usage data
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "SendTelemetry"
+value = false
+roles = ["desktop", "owner"]
+
+# Advanced tracking protection
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthEnabled"
+value = true
+roles = ["desktop", "owner"]
+
+# Block trackers and analytics systems
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthBlockTrackers"
+value = true
+roles = ["desktop", "owner"]
+
+# Hide your search queries
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthHideSearchQueries"
+value = true
+roles = ["desktop", "owner"]
+
+# Send Do-Not-Track header
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthSendDoNotTrackHeader"
+value = false
+roles = ["desktop", "owner"]
+
+# Strip tracking parameters
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthStripUrl"
+value = true
+roles = ["desktop", "owner"]
+
+# Self-destruction of third-party cookies after a 10 minutes TTL
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthBlockThirdPartyCookiesMin"
+value = 10
+roles = ["desktop", "owner"]
+
+# Self-destruction of first-party cookies
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthBlockFirstPartyCookies"
+value = true
+roles = ["desktop", "owner"]
+
+# Disable cache for third-party requests
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthDisableThirdPartyCache"
+value = true
+roles = ["desktop", "owner"]
+
+# Block third-party Authorization header
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthBlockThirdPartyAuthorization"
+value = true
+roles = ["desktop", "owner"]
+
+# Block WebRTC
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthBlockWebRtc"
+value = true
+roles = ["desktop", "owner"]
+
+# Block Push API
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthBlockBrowserPushApi"
+value = true
+roles = ["desktop", "owner"]
+
+# Block Location API
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthBlockBrowserLocationApi"
+value = true
+roles = ["desktop", "owner"]
+
+# Block Java
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthBlockBrowserJava"
+value = true
+roles = ["desktop", "owner"]
+
+# Hide Referrer from third-parties
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthRemoveReferrerFromThirdPartyRequests"
+value = true
+roles = ["desktop", "owner"]
+
+# Hide your User-Agent
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthHideUserAgent"
+value = true
+roles = ["desktop", "owner"]
+
+# Mask your IP address
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthHideIp"
+value = true
+roles = ["desktop", "owner"]
+
+# Hide your TLS SNI. AdGuard cannot rewrite the SNI of a QUIC handshake it does
+# not proxy, so it drops UDP 443 instead. A host advertising `alpn=h3` in its
+# HTTPS DNS record then stalls until the browser retries over TCP, and Safari
+# can turn a long enough stall into its "does not support connecting securely
+# over HTTPS" page. Exempt such a host with a `$stealth` rule in
+# ./adguard-user-rules.txt: an allowlist entry alone never reaches Stealth Mode.
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthHideTlsSni"
+value = true
+roles = ["desktop", "owner"]
+
+# Remove X-Client-Data header
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "StealthRemoveXClientDataHeader"
+value = true
+roles = ["desktop", "owner"]
+
+# Phishing and malware protection
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "SafebrowsingEnabled"
+value = true
+roles = ["desktop", "owner"]
+
+# Help us with Browsing security filters development
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "SafebrowsingHelpEnabled"
+value = false
+roles = ["desktop", "owner"]
+
+# Extensions
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "UserscriptsEnabled"
+value = true
+roles = ["desktop", "owner"]
+
+# AdGuard Extra
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "ExtraEnabled"
+value = true
+roles = ["desktop", "owner"]
+
+# Automaticcally filter applications
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "NetworkFilterEnabled"
+value = true
+roles = ["desktop", "owner"]
+
+# Filter HTTPS protocol
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "FilterHttps"
+value = true
+roles = ["desktop", "owner"]
+
+# Do not filter websites with EV certificates
+[[defaults]]
+domain = "com.adguard.mac.adguard"
+key = "IgnoreEvSslCertificates"
+value = false
+roles = ["desktop", "owner"]

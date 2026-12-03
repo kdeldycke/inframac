@@ -1,0 +1,25 @@
+#defaults write com.apple.Keynote 'ShowStartingPointsForNewDocument' -bool false
+[[defaults]]
+domain = "com.apple.Keynote"
+key = "dontShowWhatsNew"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.apple.Keynote"
+key = "FirstRunFlag"
+value = true
+roles = ["desktop", "owner"]
+
+#defaults write com.apple.Numbers 'ShowStartingPointsForNewDocument' -bool false
+[[defaults]]
+domain = "com.apple.Numbers"
+key = "dontShowWhatsNew"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.apple.Numbers"
+key = "FirstRunFlag"
+value = true
+roles = ["desktop", "owner"]

@@ -1,0 +1,190 @@
+# Set mouse and scrolling speed.
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "com.apple.mouse.scaling"
+value = 3
+roles = ["owner"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "com.apple.trackpad.scaling"
+value = 3
+roles = ["owner"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "com.apple.scrollwheel.scaling"
+value = 0.6875
+roles = ["owner"]
+
+# Trackpad: enable tap to click for this user and for the login screen
+[[defaults]]
+domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
+key = "Clicking"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.AppleMultitouchTrackpad"
+key = "Clicking"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+current-host = true
+key = "com.apple.mouse.tapBehavior"
+value = 1
+roles = ["owner"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "com.apple.mouse.tapBehavior"
+value = 1
+roles = ["owner"]
+
+# Trackpad: right-click by tapping with two fingers
+[[defaults]]
+domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
+key = "TrackpadCornerSecondaryClick"
+value = 2
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
+key = "TrackpadRightClick"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+current-host = true
+key = "com.apple.trackpad.trackpadCornerClickBehavior"
+value = 1
+roles = ["owner"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+current-host = true
+key = "com.apple.trackpad.enableSecondaryClick"
+value = true
+roles = ["owner"]
+
+# Trackpad: swipe between pages with three fingers
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "AppleEnableSwipeNavigateWithScrolls"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+current-host = true
+key = "com.apple.trackpad.threeFingerHorizSwipeGesture"
+value = 1
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
+key = "TrackpadThreeFingerHorizSwipeGesture"
+value = 1
+roles = ["owner"]
+
+# Keep the macOS default, “natural” scrolling: the content follows the fingers,
+# as on a touch screen. Deleting the key removes an older override.
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "com.apple.swipescrolldirection"
+absent = true
+roles = ["owner"]
+
+# Enable full keyboard access for all controls
+# (e.g. enable Tab in modal dialogs)
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "AppleKeyboardUIMode"
+value = 3
+roles = ["owner"]
+
+# Use scroll gesture with the Ctrl (^) modifier key to zoom
+[[defaults]]
+domain = "com.apple.universalaccess"
+key = "closeViewScrollWheelToggle"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.universalaccess"
+key = "HIDScrollZoomModifierMask"
+value = 262144
+roles = ["owner"]
+
+# Follow the keyboard focus while zoomed in
+[[defaults]]
+domain = "com.apple.universalaccess"
+key = "closeViewZoomFollowsFocus"
+value = true
+roles = ["owner"]
+
+# Disable press-and-hold for keys in favor of key repeat
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "ApplePressAndHoldEnabled"
+value = false
+roles = ["owner"]
+
+# Set a blazingly fast keyboard repeat rate
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "KeyRepeat"
+value = 1
+roles = ["owner"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "InitialKeyRepeat"
+value = 10
+roles = ["owner"]
+
+# Set language and text formats
+# Note: if you’re in the US, replace `EUR` with `USD`, `Centimeters` with
+# `Inches`, `en_GB` with `en_US`, and `true` with `false`.
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "AppleLanguages"
+value = ["en", "fr"]
+roles = ["owner"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "AppleLocale"
+value = "en_GB@currency=EUR"
+roles = ["owner"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "AppleMeasurementUnits"
+value = "Centimeters"
+roles = ["owner"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "AppleMetricUnits"
+value = true
+roles = ["owner"]
+
+# Show language menu in the top right corner of the boot screen
+[[defaults]]
+domain = "/Library/Preferences/com.apple.loginwindow"
+key = "showInputMenu"
+value = true
+root = true
+roles = ["base"]
+
+# Do not set timezone automatticaly depending on location.
+[[defaults]]
+domain = "/Library/Preferences/com.apple.timezone.auto"
+key = "Active"
+value = false
+root = true
+roles = ["base"]

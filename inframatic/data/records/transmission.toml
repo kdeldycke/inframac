@@ -1,0 +1,246 @@
+# Automatically size window to fit all transfers
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "AutoSize"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Download & Upload Badges
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "BadgeDownloadRate"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "BadgeUploadRate"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "DownloadChoice"
+value = "Constant"
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "DownloadFolder"
+value = "{home}/Downloads"
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Use `${HOME}/Torrents` to store incomplete downloads
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "UseIncompleteDownloadFolder"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "IncompleteDownloadFolder"
+value = "{home}/Torrents"
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Use `${HOME}/Downloads` to store completed downloads
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "DownloadLocationConstant"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Don’t prompt for confirmation before downloading
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "DownloadAsk"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "MagnetOpenAsk"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Display window when opening a torrent file
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "DownloadAskMulti"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "DownloadAskManual"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Automatic Import
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "AutoImport"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "AutoImportDirectory"
+value = "{home}/Downloads/"
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Prompt user for removal of active transfers only when downloading
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "CheckRemoveDownloading"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Do not prompt user for quit, whether there is an active transfer or download.
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "CheckQuit"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "CheckQuitDownloading"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Trash original torrent files
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "DeleteOriginalTorrent"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Hide the donate message
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "WarningDonate"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Hide the legal disclaimer
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "WarningLegal"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Don't play a download sound
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "PlayDownloadSound"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# IP block list.
+# Source: https://giuliomac.wordpress.com/2014/02/19/best-blocklist-for-transmission/
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "BlocklistNew"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "BlocklistURL"
+value = "https://github.com/Naunter/BT_BlockLists/raw/master/bt_blocklists.gz"
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "BlocklistAutoUpdate"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Randomize port on launch
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "RandomPort"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Require encryption
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "EncryptionRequire"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Do not prevent computer from sleeping with active transfer
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "SleepPrevent"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Status bar
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "StatusBar"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Small view
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "SmallView"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Pieces bar
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "PiecesBar"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Pieces bar
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "FilterBar"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Transmission"]
+
+# Availability
+[[defaults]]
+domain = "org.m0k.transmission"
+key = "DisplayProgressBarAvailable"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Transmission"]

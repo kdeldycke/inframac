@@ -1,0 +1,90 @@
+# Enable the WebKit Developer Tools in the Mac App Store
+[[defaults]]
+domain = "com.apple.appstore"
+key = "WebKitDeveloperExtras"
+value = true
+roles = ["desktop", "owner"]
+
+# Enable Debug Menu in the Mac App Store
+[[defaults]]
+domain = "com.apple.appstore"
+key = "ShowDebugMenu"
+value = true
+roles = ["desktop", "owner"]
+
+# softwareupdated reads its settings from the system domain: user-domain
+# writes to com.apple.SoftwareUpdate are ignored.
+# Enable the automatic update check
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "AutomaticCheckEnabled"
+value = true
+root = true
+roles = ["base"]
+mscp = "system_settings_software_update_enforce"
+
+# Download newly available updates in background
+# (mSCP: system_settings_software_update_download_enforce)
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "AutomaticDownload"
+value = true
+root = true
+roles = ["base"]
+mscp = "system_settings_software_update_download_enforce"
+
+# Install security responses and system data files (mSCP:
+# system_settings_critical_update_install_enforce / os_config_data_install_enforce)
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "CriticalUpdateInstall"
+value = true
+root = true
+roles = ["base"]
+
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "ConfigDataInstall"
+value = true
+root = true
+roles = ["base"]
+mscp = "os_config_data_install_enforce"
+
+# Install macOS updates automatically
+# (mSCP: system_settings_install_macos_updates_enforce)
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "AutomaticallyInstallMacOSUpdates"
+value = true
+root = true
+roles = ["desktop"]
+mscp = "system_settings_install_macos_updates_enforce"
+
+# Turn on App Store app auto-update (mSCP: os_software_update_app_update_enforce)
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "AutomaticallyInstallAppUpdates"
+value = true
+root = true
+roles = ["base"]
+mscp = "system_settings_software_update_app_update_enforce"
+
+[[defaults]]
+domain = "/Library/Preferences/com.apple.commerce"
+key = "AutoUpdate"
+value = true
+root = true
+roles = ["base"]
+
+# Turn off video autoplay.
+[[defaults]]
+domain = "com.apple.AppStore"
+key = "AutoPlayVideoSetting"
+value = "off"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.apple.AppStore"
+key = "UserSetAutoPlayVideoSetting"
+value = 1
+roles = ["desktop", "owner"]

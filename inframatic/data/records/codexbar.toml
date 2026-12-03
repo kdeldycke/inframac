@@ -1,0 +1,17 @@
+[[defaults]]
+domain = "com.steipete.codexbar"
+key = "menuBarLayoutGap"
+value = "tight"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.steipete.codexbar"
+key = "menuBarLayoutSize"
+value = "small"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.steipete.codexbar"
+key = "menuBarShowsBrandIconWithPercent"
+value = true
+roles = ["desktop", "owner"]

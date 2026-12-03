@@ -1,0 +1,96 @@
+# Kill switch off: Allow LAN connections needs it off. Version 6.5 reads
+# `Firewall`. The next version reads `KillSwitchMode` instead (0 off,
+# 1 standard, 2 advanced), and copies `Firewall` into it only while that key
+# is missing, so write both.
+#   https://github.com/ProtonVPN/ios-mac-app/blob/d851e0fd1bad01a103d65bf816f2acc99115ff35/libraries/Core/NEHelper/Sources/VPNAppCore/Migration/MigrationManager%2BKillSwitch.swift
+# XXX Revisit once Proton's 7.0.0 ships: its source lets Allow LAN
+# connections work with the kill switch on.
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "Firewall"
+value = false
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "KillSwitchMode"
+value = 0
+roles = ["desktop", "owner"]
+
+# Strict NAT, not Moderate NAT.
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "NATType"
+value = 0
+roles = ["desktop", "owner"]
+
+# Stealth, which is WireGuard over TLS, instead of Smart Protocol. Stealth
+# hides the VPN connection to get past network blocks. Smart Protocol picks
+# a protocol for each connection, among those that Proton's API allows, so a
+# change on Proton's side can bring back a protocol that a network can spot
+# as a VPN. It has nothing to do with virtual locations, which depend on the
+# server's country.
+#   https://protonvpn.com/support/how-to-change-vpn-protocols
+#   https://protonvpn.com/blog/smart-protocol
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "smartProtocol"
+value = false
+roles = ["desktop", "owner"]
+
+# Alternative routing on.
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "alternativeRouting"
+value = true
+roles = ["desktop", "owner"]
+
+# Start on boot, minimized. The app syncs its login item with this key.
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "StartOnBoot"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "StartMinimized"
+value = true
+roles = ["desktop", "owner"]
+
+# System notifications on, unprotected networks included.
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "SystemNotifications"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "UnprotectedNetwork"
+value = true
+roles = ["desktop", "owner"]
+
+# Share no crash reports and no usage statistics.
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "TelemetryCrashReports"
+value = "false"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "ch.protonvpn.mac"
+container = "ch.protonvpn.mac"
+key = "TelemetryUsageData"
+value = "false"
+roles = ["desktop", "owner"]
