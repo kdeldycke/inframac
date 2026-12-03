@@ -182,6 +182,7 @@ def execute(target: Target, changes: Sequence[Outcome], *, stop_on_error: bool) 
                         account=first.account,
                         input=first.input,
                         timeout=first.timeout,
+                        secrets=first.secrets,
                     )
                 ]
             else:

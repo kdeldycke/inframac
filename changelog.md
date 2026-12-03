@@ -13,3 +13,4 @@
 - Add the `file`, `remote-access` and `power` records, and the `server` role: key-only SSH, a `sudo` rule, Screen Sharing and no sleep.
 - Add the `command-line-tools`, `homebrew` and `formula` records: each Mac gets the Command Line Tools, a pinned Homebrew release and mpm before its packages.
 - Add the `reboot` and `unlock` commands, which unlock FileVault over SSH with a password from the controller's keychain.
+- Mask each secret of a command in the output that the report shows, as the log already does.

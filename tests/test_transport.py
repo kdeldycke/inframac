@@ -74,6 +74,15 @@ def test_run_sends_input_on_stdin():
 
 
 @posix_only
+def test_run_masks_secrets_in_the_result():
+    """The report shows the output of a failed step: no secret reaches it."""
+    result = LocalTarget("local").run(
+        ["/bin/cat"], input="opened with s3cr3t\n", secrets=("s3cr3t",)
+    )
+    assert result.stdout == "opened with ***\n"
+
+
+@posix_only
 def test_run_batch_returns_each_exit_code_and_output():
     results = LocalTarget("local").run_batch([
         ("/bin/echo", "tulip"),

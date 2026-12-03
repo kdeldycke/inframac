@@ -18,9 +18,12 @@ from __future__ import annotations
 import re
 import shlex
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from secrets import token_hex
 from typing import Final
+
+import click_extra
+from click_extra import execution
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -80,6 +83,17 @@ def check_argv(argv: Sequence[str]) -> None:
             f"{program!r} is not an absolute path under {', '.join(ALLOWED_PREFIXES)}."
         )
         raise UnsafeCommandError(msg)
+
+
+def mask_secrets(text: str, secrets: Iterable[str]) -> str:
+    """`text` with each secret shown as `***`, the way the log of `run_cli` shows it."""
+    upstream = getattr(click_extra, "mask_secrets", None)
+    if upstream is not None:
+        return upstream(text, secrets)
+    # XXX: click-extra 10.5.0 keeps this masking private. Drop the fallback once
+    # the floor reaches the release that makes `mask_secrets()` public.
+    fragments = execution._secret_fragments(secrets)
+    return execution._mask_secrets(text, fragments)
 
 
 def escalate(
@@ -193,16 +207,25 @@ class Target(ABC):
             stdin.
         :param timeout: seconds before the command is stopped. `None` takes the
             target's default.
-        :param secrets: values to mask in the logged command line and output.
+        :param secrets: values to mask in the logged command line, the logged
+            output and the output of the result, which the report can show.
         :raises UnsafeCommandError: when `argv` fails {func}`check_argv`.
         :raises TransportError: when the target cannot be reached.
         """
         check_argv(argv)
-        return self._execute(
+        hidden = tuple(secrets)
+        result = self._execute(
             escalate(argv, root=root, account=account),
             input=input,
             timeout=self.timeout if timeout is None else timeout,
-            secrets=tuple(secrets),
+            secrets=hidden,
+        )
+        if not hidden:
+            return result
+        return replace(
+            result,
+            stdout=mask_secrets(result.stdout, hidden),
+            stderr=mask_secrets(result.stderr, hidden),
         )
 
     def run_batch(

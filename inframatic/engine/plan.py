@@ -86,10 +86,13 @@ class Step:
     timeout: float | None = None
     """Seconds before the command is stopped. `None` takes the run's default."""
 
+    secrets: tuple[str, ...] = ()
+    """Values to mask in the log and in the report, like a password on stdin."""
+
     @property
     def batchable(self) -> bool:
         """Whether the step can share a script with its neighbors."""
-        return self.input is None and self.timeout is None
+        return self.input is None and self.timeout is None and not self.secrets
 
 
 @dataclass
