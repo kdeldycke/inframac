@@ -41,6 +41,12 @@ COMMANDS: dict[str, LazySubcommand] = {
     "apply": LazySubcommand("inframatic.cli.machines.apply", section=_section_machines),
     "check": LazySubcommand("inframatic.cli.machines.check", section=_section_machines),
     "facts": LazySubcommand("inframatic.cli.machines.facts", section=_section_machines),
+    "reboot": LazySubcommand(
+        "inframatic.cli.machines.reboot", section=_section_machines
+    ),
+    "unlock": LazySubcommand(
+        "inframatic.cli.machines.unlock", section=_section_machines
+    ),
 }
 """Every command, keyed by name, with the import path of its object."""
 

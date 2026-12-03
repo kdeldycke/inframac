@@ -12,6 +12,7 @@ from inframatic.engine.records import RecordError
 from inframatic.inventory import Account, Machine
 from inframatic.ops.defaults import parse_export
 from inframatic.ops.files import WRITE_SCRIPT
+from inframatic.ops.packages import HOMEBREW_SCRIPT
 from inframatic.ops.system import parse_custom
 
 from .fake_mac import FakeFile, FakeMac
@@ -223,3 +224,72 @@ def test_the_write_script_keeps_the_file_on_a_failed_check(tmp_path):
     assert result.returncode != 0
     assert target.read_text(encoding="UTF-8") == "Oslo\n"
     assert not temporary.exists()
+
+
+TOOLS = """
+[[command-line-tools]]
+roles = ["server"]
+
+[[homebrew]]
+version = "7.0.16"
+sha256 = "577808c0d0102681ff2aa196d4b27ce64d6a07e32b44cfbad2a2a490c85a4e37"
+roles = ["server"]
+
+[[formula]]
+name = "meta-package-manager"
+roles = ["server"]
+"""
+
+
+def test_each_tool_unblocks_the_next_in_one_run():
+    """The dry run counts the tools that the records before install."""
+    mac = FakeMac(executables=set())
+    outcomes = plan(mac, TOOLS, server())
+    assert [(outcome.record.id, outcome.status) for outcome in outcomes] == [
+        ("command-line-tools", Status.CHANGE),
+        ("homebrew", Status.CHANGE),
+        ("formula:meta-package-manager", Status.CHANGE),
+    ]
+
+
+def test_tools_install_then_read_back():
+    mac = FakeMac(executables=set())
+    outcomes = apply(mac, TOOLS, server())
+    assert {outcome.status for outcome in outcomes} == {Status.APPLIED}
+    assert mac.homebrew_owner == "alice"
+    assert "meta-package-manager" in mac.formulae
+    assert {outcome.status for outcome in plan(mac, TOOLS, server())} == {Status.OK}
+
+
+def test_homebrew_installs_the_pinned_release_as_root():
+    mac = FakeMac(executables=set(), command_line_tools=True)
+    apply(mac, TOOLS, server())
+    install = next(call for call in mac.calls if call.argv[2:3] == (HOMEBREW_SCRIPT,))
+    assert install.root
+    assert install.argv[4:] == (
+        "https://github.com/Homebrew/brew/releases/download/7.0.16/Homebrew.pkg",
+        "577808c0d0102681ff2aa196d4b27ce64d6a07e32b44cfbad2a2a490c85a4e37",
+        "alice",
+    )
+
+
+def test_a_formula_waits_for_homebrew():
+    text = '[[formula]]\nname = "jq"\nroles = ["server"]\n'
+    outcomes = plan(FakeMac(executables=set()), text, server())
+    assert outcomes[0].status is Status.BLOCKED
+    assert outcomes[0].note.startswith("homebrew:")
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("version", "latest", "not a release number"),
+        ("sha256", "577808", "64 lowercase hexadecimal digits"),
+    ],
+)
+def test_the_homebrew_record_refuses_a_loose_pin(field, value, message):
+    text = TOOLS.partition("[[formula]]")[0].replace(
+        f'{field} = "', f'{field} = "{value}" # was "', 1
+    )
+    with pytest.raises(RecordError, match=message):
+        records(text)

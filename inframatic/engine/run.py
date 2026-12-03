@@ -26,7 +26,12 @@ from click_extra import run_jobs
 from ..ops.containers import ContainerRecord
 from ..ops.defaults import DefaultsRecord
 from ..ops.files import FileRecord
-from ..ops.packages import PackagesRecord
+from ..ops.packages import (
+    CommandLineToolsRecord,
+    FormulaRecord,
+    HomebrewRecord,
+    PackagesRecord,
+)
 from ..ops.remote_access import RemoteAccessRecord
 from ..ops.system import PowerRecord
 from ..transport.base import SUDO, CommandResult, TransportError
@@ -47,6 +52,9 @@ if TYPE_CHECKING:
 RECORD_KINDS: Final[dict[str, type[Record]]] = {
     record_type.kind: record_type
     for record_type in (
+        CommandLineToolsRecord,
+        HomebrewRecord,
+        FormulaRecord,
         PackagesRecord,
         FileRecord,
         RemoteAccessRecord,
@@ -57,9 +65,10 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
 }
 """The record class of each kind, by the top-level key of the record files.
 
-The order is the order the kinds run in: packages install the apps, the files
-of the system go in before the services that read them, a first launch creates
-the containers of the apps, then the settings go in.
+The order is the order the kinds run in: the Command Line Tools, Homebrew and
+mpm come before the packages they install, the files of the system go in before
+the services that read them, a first launch creates the containers of the apps,
+then the settings go in.
 """
 
 

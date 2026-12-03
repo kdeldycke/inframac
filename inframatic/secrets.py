@@ -1,0 +1,91 @@
+"""Secrets: references to the stores of the controller, never their values.
+
+The inventory names a secret by a reference. `keychain:{service}` is the generic
+password of `{service}` in the login keychain of the controller, and
+`keychain:{service}/{account}` also matches the account of the item.
+
+A value never goes into an argv, a log line or a file of a repository. For an
+SSH password, {func}`askpass_program` writes a program that `ssh` runs to read
+the password from the keychain itself, so the value does not pass through
+inframatic at all. The first read can show a dialog of the keychain on the
+controller, which asks to let `security` use the item.
+"""
+
+from __future__ import annotations
+
+import re
+import shlex
+import tempfile
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Final
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Generator
+
+
+SECURITY: Final = "/usr/bin/security"
+"""The keychain tool of the system."""
+
+REFERENCE_RE: Final = re.compile(
+    r"^keychain:(?P<service>[A-Za-z0-9_.@+-]+)(?:/(?P<account>[A-Za-z0-9_.@+-]+))?$"
+)
+"""A reference to a generic password of the login keychain."""
+
+
+@dataclass(frozen=True)
+class SecretReference:
+    """Where a secret lives."""
+
+    service: str
+    """The service of the keychain item."""
+
+    account: str | None = None
+    """The account of the keychain item, when several items share a service."""
+
+    @classmethod
+    def parse(cls, text: str) -> SecretReference:
+        """Read a reference, like `keychain:lab-admin`.
+
+        :raises ValueError: on a reference to an unknown store, or a malformed
+            one.
+        """
+        match = REFERENCE_RE.match(text)
+        if match is None:
+            msg = (
+                f"secret reference {text!r} is not keychain:SERVICE or"
+                " keychain:SERVICE/ACCOUNT."
+            )
+            raise ValueError(msg)
+        return cls(match["service"], match["account"])
+
+    def lookup_argv(self) -> list[str]:
+        """The command that prints the secret."""
+        argv = [SECURITY, "find-generic-password", "-s", self.service]
+        if self.account:
+            argv.extend(("-a", self.account))
+        argv.append("-w")
+        return argv
+
+    def __str__(self) -> str:
+        suffix = f"/{self.account}" if self.account else ""
+        return f"keychain:{self.service}{suffix}"
+
+
+@contextmanager
+def askpass_program(reference: SecretReference) -> Generator[Path]:
+    """A program for `SSH_ASKPASS` that prints the secret of `reference`.
+
+    It lives in a temporary folder that only the user of the controller can
+    read, and holds the lookup command, not the secret.
+    """
+    with tempfile.TemporaryDirectory(prefix="inframatic-askpass-") as folder:
+        program = Path(folder) / "askpass"
+        program.write_text(
+            f"#!/bin/sh\nexec {shlex.join(reference.lookup_argv())}\n",
+            encoding="UTF-8",
+        )
+        program.chmod(0o700)
+        yield program

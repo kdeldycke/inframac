@@ -1,4 +1,4 @@
-"""Commands that act on machines: `apply`, `check` and `facts`."""
+"""Commands that act on machines: apply, check, facts, reboot and unlock."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from ..engine.facts import Facts
 from ..engine.plan import DRIFT, FAILURES
 from ..engine.report import HEADERS, open_log, summary, table_rows
 from ..engine.run import RunOptions, make_target, run_machines
+from ..ops.filevault import FileVaultError, restart, unlock as unlock_machine
 from ..transport.base import TransportError
 from .main import (
     hosts_argument,
@@ -151,3 +152,40 @@ def facts(ctx: Context, host: str, timeout: float) -> None:
         for name, value in sorted(basics.items())
     ]
     ctx.print_table(rows, ("Fact", "Value"))
+
+
+@subcommand(short_help="Restart a machine, then unlock FileVault over SSH.")
+@argument("host")
+@timeout_option
+@pass_context
+def reboot(ctx: Context, host: str, timeout: float) -> None:
+    """Restart HOST, unlock FileVault over SSH, then wait for macOS to run.
+
+    The password comes from the keychain of the controller, through the unlock
+    table of the inventory. Exit with 1 when the machine does not run again.
+    """
+    (machine,) = machines_for(ctx, [host])
+    try:
+        restart(machine, make_target(machine, timeout))
+    except (FileVaultError, TransportError) as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    echo(f"{machine.name}: running.", err=True)
+
+
+@subcommand(short_help="Unlock FileVault over SSH, after a power cut.")
+@argument("host")
+@pass_context
+def unlock(ctx: Context, host: str) -> None:
+    """Unlock FileVault on HOST over SSH, then wait for macOS to run.
+
+    For a machine that started by itself, like after a power cut. Exit with 1
+    when the machine does not run.
+    """
+    (machine,) = machines_for(ctx, [host])
+    try:
+        unlock_machine(machine)
+    except FileVaultError as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    echo(f"{machine.name}: running.", err=True)

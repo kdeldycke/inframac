@@ -13,11 +13,20 @@ host = "lab-mac"
 [[accounts]]
 name = "alice"
 roles = ["admin"]
+
+[unlock]
+host = "lab-mac-unlock"
+password = "keychain:lab-mac-alice"
 ```
 
 `host` is a `Host` alias of the controller's SSH configuration, which holds the
 address, the user and the key. `transport = "local"` marks the controller
 itself, which needs no `host`.
+
+The `unlock` table serves `reboot` and `unlock`: `host` is the alias of the
+`sshd` that runs before FileVault unlocks the volume, and `password` the
+reference to the password of its account, in the keychain of the controller.
+See {mod}`inframatic.ops.filevault` and {mod}`inframatic.secrets`.
 """
 
 from __future__ import annotations
@@ -25,6 +34,8 @@ from __future__ import annotations
 import tomllib
 from dataclasses import dataclass
 from typing import Final
+
+from .secrets import SecretReference
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -70,6 +81,20 @@ class Machine:
     accounts: tuple[Account, ...] = ()
     """The accounts of the machine that roles apply to."""
 
+    unlock: Unlock | None = None
+    """How to unlock FileVault over SSH, after a restart."""
+
+
+@dataclass(frozen=True)
+class Unlock:
+    """The login that unlocks FileVault over SSH."""
+
+    host: str
+    """The `Host` alias of the `sshd` that runs before the unlock."""
+
+    password: SecretReference
+    """Where the password of the account lives."""
+
 
 def _strings(value: object, where: str) -> tuple[str, ...]:
     """A TOML array of strings, as a tuple.
@@ -93,7 +118,9 @@ def parse_machine(name: str, text: str) -> Machine:
     except tomllib.TOMLDecodeError as ex:
         msg = f"{name}: {ex}"
         raise InventoryError(msg) from None
-    unknown = sorted(set(document) - {"roles", "transport", "host", "accounts"})
+    unknown = sorted(
+        set(document) - {"roles", "transport", "host", "accounts", "unlock"}
+    )
     if unknown:
         msg = f"{name}: unknown keys {', '.join(unknown)}."
         raise InventoryError(msg)
@@ -129,7 +156,30 @@ def parse_machine(name: str, text: str) -> Machine:
         transport=transport,
         host=host,
         accounts=tuple(accounts),
+        unlock=_unlock(name, document.get("unlock")),
     )
+
+
+def _unlock(name: str, table: object) -> Unlock | None:
+    """The `unlock` table of a machine.
+
+    :raises InventoryError: on a malformed table or secret reference.
+    """
+    if table is None:
+        return None
+    where = f"{name}: unlock"
+    if not isinstance(table, dict) or set(table) != {"host", "password"}:
+        msg = f"{where} needs exactly a host and a password."
+        raise InventoryError(msg)
+    if not isinstance(table["host"], str) or not isinstance(table["password"], str):
+        msg = f"{where}: host and password are strings."
+        raise InventoryError(msg)
+    try:
+        password = SecretReference.parse(table["password"])
+    except ValueError as ex:
+        msg = f"{where}: {ex}"
+        raise InventoryError(msg) from None
+    return Unlock(table["host"], password)
 
 
 def load_inventory(folder: Path) -> dict[str, Machine]:

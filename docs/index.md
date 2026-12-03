@@ -9,6 +9,8 @@ inframatic sets up macOS machines and accounts, then checks them for drift. One 
 | `inframatic apply [HOST]...` | Applies the roles of each machine and of its accounts, then reads each change back. `--dry-run` prints the plan and changes nothing. |
 | `inframatic check [HOST]...` | Compares each machine with its records and changes nothing. Exits with `1` when a record drifts.                                     |
 | `inframatic facts HOST`      | Prints the facts that the records test: macOS version, FileVault, SIP, full disk access, Command Line Tools, Homebrew and mpm.       |
+| `inframatic reboot HOST`     | Restarts a machine, unlocks FileVault over SSH, then waits for macOS to run.                                                         |
+| `inframatic unlock HOST`     | Unlocks FileVault over SSH on a machine that started by itself, like after a power cut.                                              |
 
 `check` never writes, so a scheduled drift run cannot change a machine, even with a wrong flag. `apply` and `check` take `--only PATTERN`, a glob on the record IDs, and `--role ROLE` to run part of the records.
 
@@ -26,9 +28,15 @@ host = "orchard-mac"
 [[accounts]]
 name = "alice"
 roles = ["admin"]
+
+[unlock]
+host = "orchard-mac-unlock"
+password = "keychain:orchard-mac-alice"
 ```
 
 `host` is a `Host` alias of the controller's SSH configuration: the transport runs `/usr/bin/ssh`, which applies that configuration as written. `transport = "local"` marks the controller itself.
+
+The `unlock` table serves `reboot` and `unlock`. macOS 26 and later run an `sshd` before FileVault unlocks the volume, and a password login there unlocks it (`man apple_ssh_and_filevault`). `host` is the SSH alias of that `sshd`, which takes passwords only. `password` names the password of its account in the controller's login keychain, as `keychain:SERVICE` or `keychain:SERVICE/ACCOUNT`: `ssh` reads it through `SSH_ASKPASS`, so the password never enters a command line or a log.
 
 ## Roles
 
@@ -46,16 +54,19 @@ value = "celsius"
 roles = ["owner"]
 ```
 
-| Kind            | What it sets                                                                        |
-| :-------------- | :---------------------------------------------------------------------------------- |
-| `packages`      | The packages of an mpm file, installed with a cooldown on their release age.        |
-| `file`          | The content, mode and owner of a file, written through a checked temporary file.    |
-| `remote-access` | Remote Login or Screen Sharing, on or off.                                          |
-| `power`         | One `pmset` setting, for the charger, the battery, or both.                         |
-| `container`     | The container of a sandboxed app: the app opens once in the background, then quits. |
-| `defaults`      | One key of a preferences domain, or of a domain inside an app container.            |
+| Kind                 | What it sets                                                                           |
+| :------------------- | :------------------------------------------------------------------------------------- |
+| `command-line-tools` | The newest Command Line Tools that `softwareupdate` offers.                            |
+| `homebrew`           | Homebrew, from the installer package of a pinned release, checked against its SHA-256. |
+| `formula`            | One Homebrew formula, like mpm.                                                        |
+| `packages`           | The packages of an mpm file, installed with a cooldown on their release age.           |
+| `file`               | The content, mode and owner of a file, written through a checked temporary file.       |
+| `remote-access`      | Remote Login or Screen Sharing, on or off.                                             |
+| `power`              | One `pmset` setting, for the charger, the battery, or both.                            |
+| `container`          | The container of a sandboxed app: the app opens once in the background, then quits.    |
+| `defaults`           | One key of a preferences domain, or of a domain inside an app container.               |
 
-The kinds run in that order: packages install the apps, the files of the system go in before the services that read them, the first launch of an app creates its container, then the settings go in. Every record takes these keys:
+The kinds run in that order: the Command Line Tools, Homebrew and mpm come before the packages they install, the files of the system go in before the services that read them, the first launch of an app creates its container, then the settings go in. Every record takes these keys:
 
 | Key     | Meaning                                                                                     |
 | :------ | :------------------------------------------------------------------------------------------ |

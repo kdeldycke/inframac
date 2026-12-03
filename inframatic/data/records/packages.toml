@@ -1,5 +1,20 @@
-# The packages of each machine role.
+# The tools each Mac needs before its packages: the Command Line Tools, then
+# Homebrew, then mpm.
+[[command-line-tools]]
+roles = ["base"]
 
+# The installer package of a Homebrew release, pinned past the cooldown. No job
+# bumps it: the maintainer updates the version and its digest by hand.
+[[homebrew]]
+version = "7.0.16"
+sha256 = "577808c0d0102681ff2aa196d4b27ce64d6a07e32b44cfbad2a2a490c85a4e37"
+roles = ["base"]
+
+[[formula]]
+name = "meta-package-manager"
+roles = ["base"]
+
+# The packages of each machine role.
 [[packages]]
 file = "base.toml"
 roles = ["base"]

@@ -1,0 +1,133 @@
+"""Secrets, and the restart and unlock of FileVault over SSH."""
+
+from __future__ import annotations
+
+import stat
+
+import pytest
+
+from inframatic.inventory import InventoryError, parse_machine
+from inframatic.ops.filevault import FileVaultError, State, Timeouts, restart, unlock
+from inframatic.secrets import SecretReference, askpass_program
+
+from .fake_mac import FakeMac
+
+MACHINE = """
+roles = ["server"]
+host = "lab"
+
+[unlock]
+host = "lab-unlock"
+password = "keychain:lab-admin/alice"
+"""
+
+FAST = Timeouts(stop=0.05, locked=0.05, running=0.05, interval=0)
+
+
+@pytest.mark.parametrize(
+    ("text", "service", "account"),
+    [
+        ("keychain:lab-admin", "lab-admin", None),
+        ("keychain:lab-admin/alice", "lab-admin", "alice"),
+    ],
+)
+def test_parse_a_keychain_reference(text, service, account):
+    reference = SecretReference.parse(text)
+    assert (reference.service, reference.account) == (service, account)
+    assert str(reference) == text
+
+
+@pytest.mark.parametrize("text", ["lab-admin", "keychain:", "pass:lab", "keychain:a b"])
+def test_refuse_a_malformed_reference(text):
+    with pytest.raises(ValueError, match="is not keychain:SERVICE"):
+        SecretReference.parse(text)
+
+
+def test_the_askpass_program_holds_the_lookup_not_the_secret():
+    reference = SecretReference("lab-admin", "alice")
+    with askpass_program(reference) as program:
+        text = program.read_text(encoding="UTF-8")
+        mode = stat.S_IMODE(program.stat().st_mode)
+        folder_mode = stat.S_IMODE(program.parent.stat().st_mode)
+    assert text == (
+        "#!/bin/sh\n"
+        "exec /usr/bin/security find-generic-password -s lab-admin -a alice -w\n"
+    )
+    assert mode == 0o700
+    assert folder_mode == 0o700
+    assert not program.exists()
+
+
+def test_the_inventory_reads_the_unlock_table():
+    machine = parse_machine("lab", MACHINE)
+    assert machine.unlock is not None
+    assert machine.unlock.host == "lab-unlock"
+    assert machine.unlock.password == SecretReference("lab-admin", "alice")
+
+
+@pytest.mark.parametrize(
+    ("table", "message"),
+    [
+        ('[unlock]\nhost = "lab-unlock"\n', "needs exactly a host and a password"),
+        ('[unlock]\nhost = "lab-unlock"\npassword = "hunter2"\n', "is not keychain"),
+    ],
+)
+def test_the_inventory_refuses_a_bad_unlock_table(table, message):
+    with pytest.raises(InventoryError, match=message):
+        parse_machine("lab", f'host = "lab"\n{table}')
+
+
+def probes(*states: State):
+    """A probe that answers `states` in order, then repeats the last one."""
+    answers = list(states)
+
+    def probe(_machine):
+        return answers.pop(0) if len(answers) > 1 else answers[0]
+
+    return probe
+
+
+def test_unlock_logs_in_once_then_waits_for_macos():
+    logins = []
+    unlock(
+        parse_machine("lab", MACHINE),
+        FAST,
+        probes(State.DOWN, State.LOCKED, State.RUNNING),
+        logins.append,
+    )
+    assert [machine.name for machine in logins] == ["lab"]
+
+
+def test_unlock_does_nothing_on_a_running_machine():
+    logins = []
+    unlock(parse_machine("lab", MACHINE), FAST, probes(State.RUNNING), logins.append)
+    assert logins == []
+
+
+def test_unlock_fails_when_macos_does_not_start():
+    with pytest.raises(FileVaultError, match="Check the password"):
+        unlock(
+            parse_machine("lab", MACHINE), FAST, probes(State.LOCKED), lambda _: None
+        )
+
+
+def test_unlock_needs_an_unlock_table():
+    with pytest.raises(FileVaultError, match=r"no \[unlock\] table"):
+        unlock(parse_machine("lab", 'host = "lab"\n'), FAST, probes(State.LOCKED))
+
+
+def test_restart_runs_shutdown_as_root_then_unlocks():
+    mac = FakeMac()
+    logins = []
+    restart(
+        parse_machine("lab", MACHINE),
+        mac,
+        FAST,
+        probes(State.LOCKED, State.LOCKED, State.RUNNING),
+        logins.append,
+    )
+    shutdown = [call for call in mac.calls if call.argv[0] == "/sbin/shutdown"]
+    assert [(call.argv, call.root) for call in shutdown] == [
+        (("/sbin/shutdown", "-r", "now"), True)
+    ]
+    assert len(logins) == 1

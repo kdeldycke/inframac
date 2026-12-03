@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 
 from inframatic.engine.facts import MPM, TCC_DATABASE
 from inframatic.ops.files import STAT_FORMAT, WRITE_SCRIPT
+from inframatic.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SCRIPT
 from inframatic.ops.remote_access import SERVICES
 from inframatic.transport.base import CommandResult, Target, check_argv
 
@@ -74,6 +75,9 @@ class FakeMac(Target):
         default_factory=lambda: {"AC Power": {"sleep": "1", "womp": "0"}}
     )
     remote: bool = False
+    command_line_tools: bool = False
+    formulae: set[str] = field(default_factory=set)
+    homebrew_owner: str | None = None
     ignore_writes: bool = False
     calls: list[Call] = field(default_factory=list)
     round_trips: int = 0
@@ -114,6 +118,28 @@ class FakeMac(Target):
         failure = CommandResult(argv, 1, "", "")
         home = f"/Users/{account or self.user}"
         match argv:
+            case ("/bin/sh", "-c", script, "inframatic") if (
+                script == COMMAND_LINE_TOOLS_SCRIPT
+            ):
+                self.command_line_tools = True
+                return ok()
+            case ("/bin/sh", "-c", script, "inframatic", _, _, owner) if (
+                script == HOMEBREW_SCRIPT
+            ):
+                self.executables.add(BREW)
+                self.homebrew_owner = owner
+                return ok()
+            case ("/usr/bin/xcode-select", "-p"):
+                if not self.command_line_tools:
+                    return failure
+                return ok("/Library/Developer/CommandLineTools\n")
+            case (program, "list", "--formula", "-1") if program == BREW:
+                return ok("".join(f"{name}\n" for name in sorted(self.formulae)))
+            case (program, "install", "--formula", name) if program == BREW:
+                self.formulae.add(name)
+                if name == "meta-package-manager":
+                    self.executables.add(MPM)
+                return ok()
             case (
                 "/bin/sh",
                 "-c",
@@ -233,14 +259,18 @@ class FakeMac(Target):
                 for manager, packages in _restored(input or "").items():
                     self.installed.setdefault(manager, []).extend(packages)
                 return ok()
-            case (path, *options) if path == MPM and options[-1] == "installed":
+            case ("/usr/bin/env", setting, path, *options) if (
+                setting.startswith("PATH=/opt/homebrew/bin:")
+                and path == MPM
+                and options[-1] == "installed"
+            ):
                 return ok(
                     json.dumps({
                         manager: {"packages": [{"id": package} for package in packages]}
                         for manager, packages in self.installed.items()
                     })
                 )
-            case ("/usr/bin/killall", _):
+            case ("/usr/bin/killall", _) | ("/sbin/shutdown", "-r", "now"):
                 return ok()
         return failure
 

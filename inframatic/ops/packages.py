@@ -1,10 +1,32 @@
-"""Packages records: a package file of mpm, installed on the machine.
+"""Package records: the Command Line Tools, Homebrew, formulae and mpm files.
 
 ```{code-block} toml
+[[command-line-tools]]
+roles = ["base"]
+
+[[homebrew]]
+version = "7.0.16"
+sha256 = "577808c0d0102681ff2aa196d4b27ce64d6a07e32b44cfbad2a2a490c85a4e37"
+roles = ["base"]
+
+[[formula]]
+name = "meta-package-manager"
+roles = ["base"]
+
 [[packages]]
 file = "base.toml"
 roles = ["base"]
 ```
+
+They run in that order, and each one unblocks the next in the same run: the
+dry run counts a tool that a record before it installs.
+
+`command-line-tools` installs the newest Command Line Tools that
+`softwareupdate` offers. `homebrew` installs the signed installer package of a
+Homebrew release, which the machine downloads from GitHub and checks against
+`sha256` before it opens it. The package installs Homebrew for `account`, by
+default the account of the connection. `formula` installs one formula with
+`brew`, which never runs as root.
 
 `file` names a file of `inframatic/data/packages/`, in the format that
 `mpm snapshot` writes. The fact is the output of `mpm installed`, for the
@@ -20,22 +42,92 @@ mpm on the machine does not change what a role installs.
 from __future__ import annotations
 
 import json
+import re
 import tomllib
 from dataclasses import dataclass
 from importlib.resources import files
 from typing import Any, ClassVar, Final
 
-from ..engine.facts import CHECKS, MPM
+from ..engine.facts import CHECKS, HOMEBREW_PREFIX, MPM, planned_basic
 from ..engine.plan import Status, Step
 from ..engine.records import Record
+from ..transport.base import SYSTEM_PATH
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
     from ..engine.plan import Outcome, Scope
 
 
-RESTORE_SCRIPT: Final = """\
+BREW: Final = f"{HOMEBREW_PREFIX}/bin/brew"
+"""Where the Homebrew package installs `brew`."""
+
+ACCOUNT_RE: Final = re.compile(r"^[a-z_][a-z0-9_.-]*$")
+"""A short name of a macOS account."""
+
+SHA256_RE: Final = re.compile(r"^[0-9a-f]{64}$")
+
+COMMAND_LINE_TOOLS_SCRIPT: Final = """\
+set -eu
+marker=/private/tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
+/usr/bin/touch "$marker"
+trap '/bin/rm -f "$marker"' EXIT
+label=$(/usr/sbin/softwareupdate --list 2>&1 |
+  /usr/bin/sed -n 's/^[*] Label: \\(Command Line Tools.*\\)$/\\1/p' |
+  /usr/bin/sort -V | /usr/bin/tail -n 1)
+if [ -z "$label" ]; then
+  echo "softwareupdate offers no Command Line Tools."
+  exit 1
+fi
+/usr/sbin/softwareupdate --install "$label" --verbose
+"""
+"""Install the newest Command Line Tools: the marker file makes `softwareupdate`
+list them, as `xcode-select --install` does."""
+
+HOMEBREW_SCRIPT: Final = """\
+set -eu
+url=$1 digest=$2 user=$3
+work=$(/usr/bin/mktemp -d /private/tmp/inframatic.XXXXXX)
+choice=/var/tmp/.homebrew_pkg_user.plist
+trap '/bin/rm -rf "$work" "$choice"' EXIT
+/usr/bin/curl --fail --location --silent --show-error \\
+  --output "$work/Homebrew.pkg" "$url"
+printf '%s  %s\\n' "$digest" "$work/Homebrew.pkg" |
+  /usr/bin/shasum -a 256 --check --status
+/bin/rm -f "$choice"
+(
+  umask 077
+  printf '%s\\n' '<?xml version="1.0" encoding="UTF-8"?>' \\
+    '<plist version="1.0"><dict><key>HOMEBREW_PKG_USER</key>' \\
+    "<string>$user</string>" '</dict></plist>' > "$choice"
+)
+/usr/sbin/installer -pkg "$work/Homebrew.pkg" -target /
+"""
+"""Download the installer package of Homebrew, check its digest, then install it
+for an account. Arguments: the URL, the SHA-256 digest and the account.
+
+The package installs Homebrew for the account at the screen, or for the account
+that `/var/tmp/.homebrew_pkg_user.plist` names when root owns that file with
+mode `600`: over SSH, no account is at the screen."""
+
+HOMEBREW_URL: Final = (
+    "https://github.com/Homebrew/brew/releases/download/{version}/Homebrew.pkg"
+)
+
+INSTALL_TIMEOUT: Final = 3600.0
+"""Seconds before an install is stopped: the Command Line Tools weigh about a
+gigabyte."""
+
+FORMULA_FACTS: Final = {"meta-package-manager": "mpm"}
+"""The basic fact that a formula makes true, for the records that wait on it."""
+
+MPM_PATH: Final = f"{HOMEBREW_PREFIX}/bin:{HOMEBREW_PREFIX}/sbin:{SYSTEM_PATH}"
+"""The `PATH` of mpm: it finds a package manager by its command, and an SSH
+session that runs no login shell has no Homebrew folder in its `PATH`."""
+
+RESTORE_SCRIPT: Final = f"""\
 set -e
+PATH={MPM_PATH}
+export PATH
 dir=$(/usr/bin/mktemp -d -t inframatic)
 trap '/bin/rm -rf "$dir"' EXIT
 /bin/cat > "$dir/packages.toml"
@@ -122,6 +214,8 @@ class PackagesRecord(Record):
 
         def read() -> dict[str, set[str]]:
             result = scope.target.run([
+                "/usr/bin/env",
+                f"PATH={MPM_PATH}",
                 MPM,
                 "--no-progress",
                 "--no-color",
@@ -149,7 +243,12 @@ class PackagesRecord(Record):
                 self, Status.BLOCKED, note=f"{gate.name}: {gate.manual_step}"
             )
         wanted = package_file(self.file)
-        installed = self._installed(scope, sorted(wanted))
+        # mpm that a record before this one installs has no packages to list yet.
+        installed = (
+            self._installed(scope, sorted(wanted))
+            if scope.facts.basics().get("mpm")
+            else {}
+        )
         missing = {
             manager: {
                 package: version
@@ -188,4 +287,166 @@ class PackagesRecord(Record):
             current=f"{total - sum(len(p) for p in missing.values())} installed",
             desired=f"install {names}",
             steps=(step,),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class CommandLineToolsRecord(Record):
+    """The Command Line Tools, which Homebrew needs."""
+
+    kind: ClassVar[str] = "command-line-tools"
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("command-line-tools",)
+
+    @property
+    def id(self) -> str:
+        return "command-line-tools"
+
+    def resolve(self, scope: Scope) -> Outcome:
+        if CHECKS["command-line-tools"].test(scope) is True:
+            return scope.outcome(
+                self, Status.OK, current="installed", desired="installed"
+            )
+        planned_basic(scope, "command-line-tools")
+        step = Step(
+            ("/bin/sh", "-c", COMMAND_LINE_TOOLS_SCRIPT, "inframatic"),
+            root=True,
+            timeout=INSTALL_TIMEOUT,
+        )
+        return scope.outcome(
+            self, Status.CHANGE, current="absent", desired="installed", steps=(step,)
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class HomebrewRecord(Record):
+    """Homebrew, from the installer package of a release."""
+
+    kind: ClassVar[str] = "homebrew"
+
+    version: str
+    """The release, like `7.0.16`. No job bumps it: update it by hand, with a
+    release past the cooldown of `[tool.repomatic] minimum-release-age`."""
+
+    sha256: str
+    """The SHA-256 digest of the `Homebrew.pkg` asset of the release."""
+
+    account: str | None = None
+    """The account that owns Homebrew. `None` takes the account of the
+    connection."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not re.fullmatch(r"[0-9]+(\.[0-9]+)*", self.version):
+            msg = f"version {self.version!r} is not a release number."
+            raise ValueError(msg)
+        if not SHA256_RE.match(self.sha256):
+            msg = "sha256 must be 64 lowercase hexadecimal digits."
+            raise ValueError(msg)
+        if self.account is not None and not ACCOUNT_RE.match(self.account):
+            msg = f"account {self.account!r} is not an account name."
+            raise ValueError(msg)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("homebrew",)
+
+    @property
+    def id(self) -> str:
+        return "homebrew"
+
+    def resolve(self, scope: Scope) -> Outcome:
+        if CHECKS["homebrew"].test(scope) is True:
+            return scope.outcome(
+                self, Status.OK, current="installed", desired="installed"
+            )
+        account = self.account or scope.connection_account
+        if account is None or not ACCOUNT_RE.match(account):
+            return scope.outcome(
+                self,
+                Status.ERROR,
+                note="Cannot tell the account to install Homebrew for.",
+            )
+        planned_basic(scope, "homebrew")
+        step = Step(
+            (
+                "/bin/sh",
+                "-c",
+                HOMEBREW_SCRIPT,
+                "inframatic",
+                HOMEBREW_URL.format(version=self.version),
+                self.sha256,
+                account,
+            ),
+            root=True,
+            timeout=INSTALL_TIMEOUT,
+        )
+        return scope.outcome(
+            self,
+            Status.CHANGE,
+            current="absent",
+            desired=f"{self.version} for {account}",
+            steps=(step,),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class FormulaRecord(Record):
+    """One Homebrew formula, installed by `brew`."""
+
+    kind: ClassVar[str] = "formula"
+
+    name: str
+    """The name of the formula, like `meta-package-manager`."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not re.fullmatch(r"[a-z0-9][a-z0-9@+._/-]*", self.name):
+            msg = f"name {self.name!r} is not a formula name."
+            raise ValueError(msg)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("formula", self.name)
+
+    @property
+    def id(self) -> str:
+        return f"formula:{self.name}"
+
+    def _installed(self, scope: Scope) -> set[str]:
+        def read() -> set[str]:
+            if not scope.facts.basics().get("homebrew"):
+                return set()
+            result = scope.target.run_batch([(BREW, "list", "--formula", "-1")])[0]
+            return set(result.stdout.split()) if result.ok else set()
+
+        return scope.facts.value(("formulae", scope.account), read)
+
+    def resolve(self, scope: Scope) -> Outcome:
+        gate = CHECKS["homebrew"]
+        if gate.test(scope) is not True:
+            return scope.outcome(
+                self, Status.BLOCKED, note=f"{gate.name}: {gate.manual_step}"
+            )
+        if self.name in self._installed(scope) or scope.facts.planned.get((
+            "formula",
+            self.name,
+        )):
+            return scope.outcome(
+                self, Status.OK, current="installed", desired="installed"
+            )
+        scope.facts.planned[("formula", self.name)] = True
+        # A package file of mpm that names the formula finds it installed.
+        scope.facts.planned.setdefault(("package", "brew"), set()).add(self.name)
+        if self.name in FORMULA_FACTS:
+            planned_basic(scope, FORMULA_FACTS[self.name])
+        step = Step(
+            (BREW, "install", "--formula", self.name),
+            account=scope.run_as,
+            timeout=INSTALL_TIMEOUT,
+        )
+        return scope.outcome(
+            self, Status.CHANGE, current="absent", desired="installed", steps=(step,)
         )

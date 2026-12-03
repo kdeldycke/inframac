@@ -104,8 +104,26 @@ class Check:
 
 
 def _basic(name: str) -> Callable[[Scope], bool | None]:
-    """A check that reads one boolean of the basic facts."""
-    return lambda scope: scope.facts.basics().get(name)
+    """A check that reads one boolean of the basic facts.
+
+    A record that plans to make the fact true, like the install of mpm, counts
+    for the records after it in the same run: see {func}`planned_basic`.
+    """
+
+    def test(scope: Scope) -> bool | None:
+        if scope.facts.planned.get(("basic", name)):
+            return True
+        return scope.facts.basics().get(name)
+
+    return test
+
+
+def planned_basic(scope: Scope, name: str) -> None:
+    """Count the basic fact `name` as true for the rest of the dry run.
+
+    A record calls it when it plans the change that makes the fact true.
+    """
+    scope.facts.planned[("basic", name)] = True
 
 
 def _gui_session(scope: Scope) -> bool | None:
