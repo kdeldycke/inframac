@@ -11,6 +11,9 @@ inframatic sets up macOS machines and accounts, then checks them for drift. One 
 | `inframatic facts HOST`      | Prints the facts that the records test: macOS version, FileVault, SIP, full disk access, Command Line Tools, Homebrew and mpm.       |
 | `inframatic reboot HOST`     | Restarts a machine, unlocks FileVault over SSH, then waits for macOS to run.                                                         |
 | `inframatic unlock HOST`     | Unlocks FileVault over SSH on a machine that started by itself, like after a power cut.                                              |
+| `inframatic capture HOST`    | Lists the keys of the domains that the records name, which no record names or whose value differs, on a reference machine.           |
+| `inframatic learn HOST`      | Exports the domains, waits for a change made by hand, then prints the keys that it set as records.                                   |
+| `inframatic lint-records`    | Checks the records against this Mac: domains that differ from the bundle ID of their app, conflicts, and keys no binary carries.     |
 
 `check` never writes, so a scheduled drift run cannot change a machine, even with a wrong flag. `apply` and `check` take `--only PATTERN`, a glob on the record IDs, and `--role ROLE` to run part of the records.
 

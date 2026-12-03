@@ -20,3 +20,5 @@
 - Add the `value-file` key of `defaults` records, for a value that TOML cannot hold, like the Terminal profile it imports.
 - Add the `link`, `line` and `sweep` records, for symbolic links, lines of a file and folders to clear.
 - Add the `network-service` and `network-order` records, which find a network service by its name or its MAC address.
+- Add the `capture`, `learn` and `lint-records` commands, which compare a machine with the records, turn a change made by hand into records, and check the records.
+- Use the bundle ID of the App Store, Spotlight and Terminal as their domain, in its case.

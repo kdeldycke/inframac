@@ -449,7 +449,7 @@ class DefaultsRecord(Record):
         for fact_key, result in zip(wanted, results, strict=True):
             scope.facts.store(fact_key, result)
 
-    def _read_domain(self, scope: Scope, address: str) -> dict[str, Any]:
+    def read_domain(self, scope: Scope, address: str) -> dict[str, Any]:
         """The domain at `address`, from the cache that {meth}`prefetch` fills."""
         fact_key = self._fact_key(scope, address)
         result = scope.facts.value(
@@ -480,10 +480,10 @@ class DefaultsRecord(Record):
             domain: dict[str, Any] = {}
         else:
             try:
-                domain = self._read_domain(scope, address)
+                domain = self.read_domain(scope, address)
             except (TypeError, ValueError) as ex:
                 return scope.outcome(self, Status.ERROR, note=str(ex))
-        keys = self._keys(domain)
+        keys = self.keys_in(domain)
         if not keys:
             return scope.outcome(
                 self,
@@ -498,7 +498,7 @@ class DefaultsRecord(Record):
         for key in keys:
             planned = scope.facts.planned.get((*fact_key, key), None)
             current = planned if planned is not None else domain.get(key, ABSENT)
-            in_sync, written, part = self._compare(current, desired)
+            in_sync, written, part = self.compare(current, desired)
             shown.append(show(part))
             if in_sync:
                 continue
@@ -525,7 +525,7 @@ class DefaultsRecord(Record):
             restart=self.restart,
         )
 
-    def _keys(self, domain: dict[str, Any]) -> list[str]:
+    def keys_in(self, domain: dict[str, Any]) -> list[str]:
         """The keys the record sets: `key`, completed by each suffix of an account.
 
         A suffix counts when at least two keys of `suffix_of` end with it, so a
@@ -543,7 +543,7 @@ class DefaultsRecord(Record):
             self.key + suffix for suffix, count in sorted(counts.items()) if count >= 2
         ]
 
-    def _compare(self, current: Any, desired: Any) -> tuple[bool, Any, Any]:
+    def compare(self, current: Any, desired: Any) -> tuple[bool, Any, Any]:
         """Compare one key with the record.
 
         :return: whether the key holds the record, the value to write when it

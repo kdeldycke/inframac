@@ -1,13 +1,13 @@
 # Enable the WebKit Developer Tools in the Mac App Store
 [[defaults]]
-domain = "com.apple.appstore"
+domain = "com.apple.AppStore"
 key = "WebKitDeveloperExtras"
 value = true
 roles = ["desktop", "owner"]
 
 # Enable Debug Menu in the Mac App Store
 [[defaults]]
-domain = "com.apple.appstore"
+domain = "com.apple.AppStore"
 key = "ShowDebugMenu"
 value = true
 roles = ["desktop", "owner"]

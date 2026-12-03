@@ -35,6 +35,7 @@ INVENTORY = "inframatic.inventory"
 """The key of `ctx.meta` that holds the `--inventory` folder."""
 
 _section_machines = Section("Machines")
+_section_records = Section("Records")
 
 
 COMMANDS: dict[str, LazySubcommand] = {
@@ -46,6 +47,13 @@ COMMANDS: dict[str, LazySubcommand] = {
     ),
     "unlock": LazySubcommand(
         "inframatic.cli.machines.unlock", section=_section_machines
+    ),
+    "capture": LazySubcommand(
+        "inframatic.cli.records.capture", section=_section_records
+    ),
+    "learn": LazySubcommand("inframatic.cli.records.learn", section=_section_records),
+    "lint-records": LazySubcommand(
+        "inframatic.cli.records.lint_records", section=_section_records
     ),
 }
 """Every command, keyed by name, with the import path of its object."""
