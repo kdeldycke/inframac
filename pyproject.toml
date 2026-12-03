@@ -70,6 +70,11 @@ default.extend-identifiers = { Github = "GitHub", IOS = "iOS", Javascript = "Jav
 default.extend-words = { astroid = "astroid", certifi = "certifi", oject = "oject", sur = "sur" }
 # Skip content between <!-- typos:off --> and <!-- typos:on --> markers.
 default.extend-ignore-re = [ "(?s)<!-- typos:off -->.*?<!-- typos:on -->" ]
+default.extend-ignore-identifiers-re = [
+  # Apple shipped this Control Center key misspelled for a while: the menu bar
+  # records delete it by that exact name.
+  "^AirplayRecieverEnabled$",
+]
 # Check hidden files and directories too, which typos skips by default: the
 # `.github/` workflows and the `.claude/` agents and skills live there.
 files.ignore-hidden = false
