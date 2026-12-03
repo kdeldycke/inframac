@@ -1,25 +1,39 @@
 flowchart LR
     inframatic[["`inframatic`"]]
 
+    subgraph primary-deps [Primary dependencies]
+        click_extra{{"`click-extra`"}}
+    end
+
     requests(["`requests`"])
+    pygments(["`pygments`"])
     beautifulsoup4(["`beautifulsoup4`"])
+    cloup(["`cloup`"])
     jinja2(["`jinja2`"])
     markdown_it_py(["`markdown-it-py`"])
-    pygments(["`pygments`"])
     accessible_pygments(["`accessible-pygments`"])
+    click_0(["`click`"])
+    colorama(["`colorama`"])
     docutils(["`docutils`"])
     mdit_py_plugins(["`mdit-py-plugins`"])
+    packaging(["`packaging`"])
     sphinx_basic_ng(["`sphinx-basic-ng`"])
+    tabulate(["`tabulate`"])
+    typing_extensions(["`typing-extensions`"])
+    wcmatch(["`wcmatch`"])
+    wcwidth(["`wcwidth`"])
     alabaster(["`alabaster`"])
     babel(["`babel`"])
+    bracex(["`bracex`"])
     certifi(["`certifi`"])
     charset_normalizer(["`charset-normalizer`"])
-    colorama(["`colorama`"])
+    extra_platforms(["`extra-platforms`"])
     idna(["`idna`"])
     imagesize(["`imagesize`"])
+    iniconfig(["`iniconfig`"])
     markupsafe(["`markupsafe`"])
     mdurl(["`mdurl`"])
-    packaging(["`packaging`"])
+    pluggy(["`pluggy`"])
     pyyaml(["`pyyaml`"])
     roman_numerals(["`roman-numerals`"])
     snowballstemmer(["`snowballstemmer`"])
@@ -30,7 +44,6 @@ flowchart LR
     sphinxcontrib_jsmath(["`sphinxcontrib-jsmath`"])
     sphinxcontrib_qthelp(["`sphinxcontrib-qthelp`"])
     sphinxcontrib_serializinghtml(["`sphinxcontrib-serializinghtml`"])
-    typing_extensions(["`typing-extensions`"])
     urllib3(["`urllib3`"])
 
     subgraph grp_docs [--group docs]
@@ -39,15 +52,20 @@ flowchart LR
         furo{{"`furo >=2025.12.19`"}}
     end
 
+    subgraph grp_test [--group test]
+        pytest{{"`pytest`"}}
+    end
+
+    inframatic ==> click_extra
     sphinx --> requests
-    sphinx --> jinja2
     sphinx --> pygments
+    sphinx --> jinja2
+    sphinx --> colorama
     sphinx --> docutils
+    sphinx --> packaging
     sphinx --> alabaster
     sphinx --> babel
-    sphinx --> colorama
     sphinx --> imagesize
-    sphinx --> packaging
     sphinx --> roman_numerals
     sphinx --> snowballstemmer
     sphinx --> sphinxcontrib_applehelp
@@ -56,6 +74,12 @@ flowchart LR
     sphinx --> sphinxcontrib_jsmath
     sphinx --> sphinxcontrib_qthelp
     sphinx --> sphinxcontrib_serializinghtml
+    click_extra --> cloup
+    click_extra --> click_0
+    click_extra --> tabulate
+    click_extra --> wcmatch
+    click_extra --> wcwidth
+    click_extra --> extra_platforms
     myst_parser --> sphinx
     myst_parser --> jinja2
     myst_parser --> markdown_it_py
@@ -63,35 +87,51 @@ flowchart LR
     myst_parser --> mdit_py_plugins
     myst_parser --> pyyaml
     furo --> sphinx
-    furo --> beautifulsoup4
     furo --> pygments
+    furo --> beautifulsoup4
     furo --> accessible_pygments
     furo --> sphinx_basic_ng
+    pytest --> pygments
+    pytest --> colorama
+    pytest --> packaging
+    pytest --> iniconfig
+    pytest --> pluggy
     requests --> certifi
     requests --> charset_normalizer
     requests --> idna
     requests --> urllib3
-    beautifulsoup4 --> soupsieve
     beautifulsoup4 --> typing_extensions
+    beautifulsoup4 --> soupsieve
+    cloup --> click_0
+    cloup --> typing_extensions
     jinja2 --> markupsafe
     markdown_it_py --> mdurl
     accessible_pygments --> pygments
     mdit_py_plugins --> markdown_it_py
     sphinx_basic_ng --> sphinx
+    tabulate --> wcwidth
+    wcmatch --> bracex
     inframatic -.-> grp_docs
+    inframatic -.-> grp_test
 
     click accessible_pygments "https://pypi.org/project/accessible-pygments/" _blank
     click alabaster "https://pypi.org/project/alabaster/" _blank
     click babel "https://pypi.org/project/babel/" _blank
     click beautifulsoup4 "https://pypi.org/project/beautifulsoup4/" _blank
+    click bracex "https://pypi.org/project/bracex/" _blank
     click certifi "https://pypi.org/project/certifi/" _blank
     click charset_normalizer "https://pypi.org/project/charset-normalizer/" _blank
+    click click_0 "https://pypi.org/project/click/" _blank
+    click click_extra "https://pypi.org/project/click-extra/" _blank
+    click cloup "https://pypi.org/project/cloup/" _blank
     click colorama "https://pypi.org/project/colorama/" _blank
     click docutils "https://pypi.org/project/docutils/" _blank
+    click extra_platforms "https://pypi.org/project/extra-platforms/" _blank
     click furo "https://pypi.org/project/furo/" _blank
     click idna "https://pypi.org/project/idna/" _blank
     click imagesize "https://pypi.org/project/imagesize/" _blank
     click inframatic "https://pypi.org/project/inframatic/" _blank
+    click iniconfig "https://pypi.org/project/iniconfig/" _blank
     click jinja2 "https://pypi.org/project/jinja2/" _blank
     click markdown_it_py "https://pypi.org/project/markdown-it-py/" _blank
     click markupsafe "https://pypi.org/project/markupsafe/" _blank
@@ -99,7 +139,9 @@ flowchart LR
     click mdurl "https://pypi.org/project/mdurl/" _blank
     click myst_parser "https://pypi.org/project/myst-parser/" _blank
     click packaging "https://pypi.org/project/packaging/" _blank
+    click pluggy "https://pypi.org/project/pluggy/" _blank
     click pygments "https://pypi.org/project/pygments/" _blank
+    click pytest "https://pypi.org/project/pytest/" _blank
     click pyyaml "https://pypi.org/project/pyyaml/" _blank
     click requests "https://pypi.org/project/requests/" _blank
     click roman_numerals "https://pypi.org/project/roman-numerals/" _blank
@@ -113,12 +155,19 @@ flowchart LR
     click sphinxcontrib_jsmath "https://pypi.org/project/sphinxcontrib-jsmath/" _blank
     click sphinxcontrib_qthelp "https://pypi.org/project/sphinxcontrib-qthelp/" _blank
     click sphinxcontrib_serializinghtml "https://pypi.org/project/sphinxcontrib-serializinghtml/" _blank
+    click tabulate "https://pypi.org/project/tabulate/" _blank
     click typing_extensions "https://pypi.org/project/typing-extensions/" _blank
     click urllib3 "https://pypi.org/project/urllib3/" _blank
+    click wcmatch "https://pypi.org/project/wcmatch/" _blank
+    click wcwidth "https://pypi.org/project/wcwidth/" _blank
 
     style inframatic stroke-width:3px
+    style click_extra stroke-width:3px
     style furo stroke-width:3px
     style myst_parser stroke-width:3px
+    style pytest stroke-width:3px
     style sphinx stroke-width:3px
 
+    style primary-deps fill:#1565C020,stroke:#42A5F5
     style grp_docs fill:#546E7A20,stroke:#90A4AE
+    style grp_test fill:#546E7A20,stroke:#90A4AE
