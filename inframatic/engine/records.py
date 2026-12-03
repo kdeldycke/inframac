@@ -21,6 +21,7 @@ from __future__ import annotations
 import re
 import tomllib
 from dataclasses import MISSING, dataclass, fields
+from fnmatch import fnmatchcase
 from typing import Any, ClassVar
 
 from .facts import CHECKS
@@ -71,6 +72,13 @@ class Record:
 
     root: bool = False
     """Whether the record writes as root."""
+
+    after: tuple[str, ...] = ()
+    """Glob patterns of the IDs of the records that must run before this one.
+
+    They must be of the same kind, since the kinds already run in order: like a
+    Terminal profile set as the default after the record that imports it.
+    """
 
     def __post_init__(self) -> None:
         """Refuse a gate or a condition that names no check, and a bad range."""
@@ -133,7 +141,8 @@ def load_records(
 
     The records run kind by kind, in the order of `kinds`: a TOML file keeps
     the order of the tables of one array, but not the order between two arrays.
-    Within a kind, the records run file by file, then in file order.
+    Within a kind, the records run file by file, then in file order, except that
+    a record runs after the records its `after` names.
 
     :param files: `(name, text)` pairs.
     :param kinds: the record class of each kind, by its top-level key, in the
@@ -185,7 +194,52 @@ def load_records(
                     msg = f"{source}: {ex}"
                     raise RecordError(msg) from None
     rank = {kind: position for position, kind in enumerate(kinds)}
-    return sorted(records, key=lambda record: rank[record.kind])
+    return _follow(sorted(records, key=lambda record: rank[record.kind]))
+
+
+def _follow(records: Sequence[Record]) -> list[Record]:
+    """`records` in order, but each one after the records that its `after` names.
+
+    :raises RecordError: on a pattern that names no record, a record of another
+        kind, or a cycle.
+    """
+    ids = [record.id for record in records]
+    placed: list[Record] = []
+    done: set[int] = set()
+    visiting: set[int] = set()
+
+    def place(index: int) -> None:
+        if index in done:
+            return
+        record = records[index]
+        if index in visiting:
+            msg = f"{record.source}: its after makes a cycle."
+            raise RecordError(msg)
+        visiting.add(index)
+        for pattern in record.after:
+            matches = [
+                other
+                for other, name in enumerate(ids)
+                if other != index and fnmatchcase(name, pattern)
+            ]
+            if not matches:
+                msg = f"{record.source}: after {pattern!r} names no record."
+                raise RecordError(msg)
+            for other in matches:
+                if records[other].kind != record.kind:
+                    msg = (
+                        f"{record.source}: after names {records[other].source},"
+                        " of another kind."
+                    )
+                    raise RecordError(msg)
+                place(other)
+        visiting.discard(index)
+        done.add(index)
+        placed.append(record)
+
+    for index in range(len(records)):
+        place(index)
+    return placed
 
 
 _VERSION_CLAUSE = re.compile(r"^(>=|<=|==|!=|>|<)\s*(\d+(?:\.\d+)*)$")

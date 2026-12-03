@@ -26,12 +26,14 @@ from click_extra import run_jobs
 from ..ops.containers import ContainerRecord
 from ..ops.defaults import DefaultsRecord
 from ..ops.files import FileRecord
+from ..ops.network import NetworkOrderRecord, NetworkServiceRecord
 from ..ops.packages import (
     CommandLineToolsRecord,
     FormulaRecord,
     HomebrewRecord,
     PackagesRecord,
 )
+from ..ops.paths import LineRecord, LinkRecord, SweepRecord
 from ..ops.remote_access import RemoteAccessRecord
 from ..ops.system import PowerRecord
 from ..transport.base import SUDO, CommandResult, TransportError
@@ -57,8 +59,13 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         FormulaRecord,
         PackagesRecord,
         FileRecord,
+        LineRecord,
+        LinkRecord,
+        SweepRecord,
         RemoteAccessRecord,
         PowerRecord,
+        NetworkServiceRecord,
+        NetworkOrderRecord,
         ContainerRecord,
         DefaultsRecord,
     )

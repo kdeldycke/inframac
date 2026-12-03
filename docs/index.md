@@ -61,8 +61,13 @@ roles = ["owner"]
 | `formula`            | One Homebrew formula, like mpm.                                                        |
 | `packages`           | The packages of an mpm file, installed with a cooldown on their release age.           |
 | `file`               | The content, mode and owner of a file, written through a checked temporary file.       |
+| `line`               | A line that a file holds, appended after a final newline.                              |
+| `link`               | A symbolic link to a path, or to the one match of a pattern, replaced in one rename.   |
+| `sweep`              | A folder that holds no entry whose name matches a pattern, walked on its own volume.   |
 | `remote-access`      | Remote Login or Screen Sharing, on or off.                                             |
 | `power`              | One `pmset` setting, for the charger, the battery, or both.                            |
+| `network-service`    | The DNS servers, search domains and routes of services, found by name or MAC address.  |
+| `network-order`      | The order of the network services.                                                     |
 | `container`          | The container of a sandboxed app: the app opens once in the background, then quits.    |
 | `defaults`           | One key of a preferences domain, or of a domain inside an app container.               |
 
@@ -76,5 +81,6 @@ The kinds run in that order: the Command Line Tools, Homebrew and mpm come befor
 | `macos` | The macOS versions the record applies to, like `>=27.2.1`.                                  |
 | `mscp`  | The mSCP rule the record implements, like `os_bonjour_disable`.                             |
 | `root`  | Write as root, like a key of `/Library/Preferences/`.                                       |
+| `after` | IDs of records of the same kind that run before this one, as patterns.                      |
 
 Two records that set the same key on the same account are an error.

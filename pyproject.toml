@@ -103,6 +103,10 @@ files.extend-exclude = [ ".git", ".gitignore", ".mailmap" ]
 # rest of the word, so the picture gains a doubled letter. typos ships an "svg"
 # file type, so no glob is needed here. Filenames stay checked.
 type.svg.check-file = false
+# Skip the content of property lists: the value files of the records hold
+# base64 data, where a run of letters reads as a misspelling.
+type.plist.extend-glob = [ "*.plist" ]
+type.plist.check-file = false
 
 [tool.pytest]
 # https://docs.pytest.org/en/latest/customize.html#pyproject-toml

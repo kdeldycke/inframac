@@ -98,3 +98,22 @@ key = "ShowSystemServices"
 value = true
 root = true
 roles = ["base"]
+
+# Use the DNS servers the network hands out, and no search domain, on each
+# network service. ProtonVPN answers the lookups itself while it is connected.
+[[network-service]]
+service = "*"
+dns-servers = []
+search-domains = []
+root = true
+roles = ["desktop"]
+
+# Wired links first, then Wi-Fi, then a tethered iPhone, then the rest in their
+# current order. macOS moves down this list only when a service loses its link
+# or its address, not when the internet behind it fails. So the iPhone sits
+# after Wi-Fi: plugged in to charge with Personal Hotspot on, it never takes
+# the Mac's traffic.
+[[network-order]]
+first = ["*Ethernet*", "*LAN*", "Wi-Fi", "iPhone*"]
+root = true
+roles = ["desktop"]

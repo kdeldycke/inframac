@@ -38,3 +38,28 @@ key = "ShowRecentTags"
 value = false
 roles = ["owner"]
 restart = ["Finder"]
+
+# Add an iCloud shortcut in home root.
+[[link]]
+path = "{home}/iCloud"
+target = "{home}/Library/Mobile Documents/com~apple~CloudDocs"
+gates = ["icloud"]
+roles = ["owner"]
+
+# Reach the iPhone's download folder in iCloud Drive from the local Downloads
+# folder. The Finder sidebar shows each folder's own name, so this folder is not
+# named Downloads. Pick it on each iPhone and iPad in Settings > Apps > Safari >
+# Downloads > Other.
+[[link]]
+path = "{home}/Downloads/iCloud Downloads"
+target = "{home}/Library/Mobile Documents/com~apple~CloudDocs/iCloud Downloads"
+gates = ["icloud"]
+roles = ["owner"]
+
+# Add a Proton Drive shortcut in home root. The app names its folder after the
+# account, and the name differs between Macs, so the target is a pattern: the
+# record waits until the first sync makes the one folder it matches.
+[[link]]
+path = "{home}/ProtonDrive"
+target = "{home}/Library/CloudStorage/ProtonDrive-*"
+roles = ["owner"]

@@ -6,7 +6,7 @@ import pytest
 
 from inframatic.engine.facts import Facts
 from inframatic.engine.plan import Status, plan_machine
-from inframatic.engine.records import load_records
+from inframatic.engine.records import RecordError, load_records
 from inframatic.engine.run import RECORD_KINDS, RunOptions, bundled_roles, run_machine
 from inframatic.inventory import Account, Machine
 
@@ -246,6 +246,84 @@ roles = ["owner"]
             "Unit": "celsius"
         }
     }
+
+
+AFTER = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Default"
+value = "Lisbon"
+after = ["defaults:org.example.weather:Cities"]
+roles = ["owner"]
+
+[[defaults]]
+domain = "org.example.weather"
+key = "Cities"
+value = ["Lisbon", "Oslo"]
+roles = ["owner"]
+"""
+
+
+def test_after_runs_a_record_after_the_ones_it_names():
+    assert [record.id for record in records(AFTER)] == [
+        "defaults:org.example.weather:Cities",
+        "defaults:org.example.weather:Default",
+    ]
+
+
+def test_after_refuses_an_unknown_record():
+    with pytest.raises(RecordError, match="names no record"):
+        records(AFTER.replace("weather:Cities", "weather:Towns", 1))
+
+
+def test_after_refuses_a_cycle():
+    text = AFTER + 'after = ["defaults:org.example.weather:Default"]\n'
+    with pytest.raises(RecordError, match="cycle"):
+        records(text)
+
+
+def test_after_refuses_a_record_of_another_kind():
+    text = (
+        AFTER.replace(
+            'after = ["defaults:org.example.weather:Cities"]',
+            'after = ["container:*"]',
+        )
+        + '\n[[container]]\napp = "org.example.Recipes"\nprocess = "Recipes"\n'
+        + 'roles = ["owner"]\n'
+    )
+    with pytest.raises(RecordError, match="of another kind"):
+        records(text)
+
+
+def test_a_value_file_holds_a_value_toml_cannot():
+    text = """
+[[defaults]]
+domain = "com.apple.Terminal"
+key = "Window Settings"
+merge = true
+once = true
+value-file = "terminal-monokai-soda.plist"
+roles = ["owner"]
+"""
+    mac = FakeMac(domains={"com.apple.Terminal": {"Window Settings": {"Basic": {}}}})
+    assert [outcome.status for outcome in apply(mac, text)] == [Status.APPLIED]
+    profiles = mac.domains["com.apple.Terminal"]["Window Settings"]
+    assert sorted(profiles) == ["Basic", "Monokai Soda"]
+    assert isinstance(profiles["Monokai Soda"]["Font"], bytes)
+
+
+@pytest.mark.parametrize(
+    ("value", "message"),
+    [
+        ('value-file = "../roles.toml"', "must name a .plist file"),
+        ('value-file = "missing.plist"', "cannot load the value file"),
+        ('value-file = "terminal-monokai-soda.plist"\nvalue = 1', "replaces value"),
+    ],
+)
+def test_bad_value_files(value, message):
+    text = f'[[defaults]]\ndomain = "a"\nkey = "b"\n{value}\nroles = ["owner"]\n'
+    with pytest.raises(RecordError, match=message):
+        records(text)
 
 
 def test_records_run_kind_by_kind():

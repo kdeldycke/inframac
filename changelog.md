@@ -6,7 +6,7 @@
 > This version is **not released yet** and is under active development.
 
 - Add the `apply`, `check` and `facts` commands, which set up macOS machines from records over SSH or locally, then check them for drift.
-- Add records for 444 macOS settings, with their roles and mSCP rules, and for the base packages, which mpm installs with a cooldown.
+- Add records for 448 macOS settings, with their roles and mSCP rules, and for the base packages, which mpm installs with a cooldown.
 - Add the `merge` key of `defaults` records, which sets only the keys of a dictionary that the record names, like those of a toolbar.
 - Add the `once`, `encoding` and `suffix-of` keys of `defaults` records: a value set only where none exists, a JSON or property list blob, and per-account keys.
 - Accept a preferences file path that starts with `{home}` as the `domain` of a `defaults` record, like a file in a group container.
@@ -15,3 +15,8 @@
 - Add the `reboot` and `unlock` commands, which unlock FileVault over SSH with a password from the controller's keychain.
 - Mask each secret of a command in the output that the report shows, as the log already does.
 - Add the `app-store` and `icloud` checks, which gate a record on the sign-in of its account.
+- Add the `external-display` check, for the records of the hardware of a display.
+- Add the `after` key, which runs a record after the records of its kind that it names.
+- Add the `value-file` key of `defaults` records, for a value that TOML cannot hold, like the Terminal profile it imports.
+- Add the `link`, `line` and `sweep` records, for symbolic links, lines of a file and folders to clear.
+- Add the `network-service` and `network-order` records, which find a network service by its name or its MAC address.

@@ -27,3 +27,39 @@ domain = "com.apple.Terminal"
 key = "ShowLineMarks"
 value = 0
 roles = ["desktop", "owner"]
+
+# Import the Monokai Soda profile, with the Source Code Pro Nerd Font, unless
+# Terminal holds a profile of that name: opening the .terminal file again adds
+# a copy, like "Monokai Soda 1". The value file holds the profile as Terminal
+# stores it under `Window Settings`. Terminal writes its profiles back when it
+# quits, so apply this record over SSH, or with Terminal closed.
+[[defaults]]
+domain = "com.apple.Terminal"
+key = "Window Settings"
+merge = true
+once = true
+value-file = "terminal-monokai-soda.plist"
+roles = ["desktop", "owner"]
+
+# The profile of new windows, and of the window that Terminal opens at launch.
+[[defaults]]
+domain = "com.apple.Terminal"
+key = "Default Window Settings"
+value = "Monokai Soda"
+after = ["defaults:com.apple.Terminal:Window Settings"]
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.apple.Terminal"
+key = "Startup Window Settings"
+value = "Monokai Soda"
+after = ["defaults:com.apple.Terminal:Window Settings"]
+roles = ["desktop", "owner"]
+
+# An earlier script wrote the bells of the Basic profile under this key, which
+# Terminal never reads: its profiles live under `Window Settings`.
+[[defaults]]
+domain = "com.apple.Terminal"
+key = "WindowSettings"
+absent = true
+roles = ["desktop", "owner"]

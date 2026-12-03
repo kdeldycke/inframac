@@ -1,0 +1,106 @@
+"""Network service and order records, against a Mac in memory."""
+
+from __future__ import annotations
+
+import pytest
+
+from inframatic.engine.plan import Status
+from inframatic.engine.records import RecordError
+from inframatic.ops.network import ordered
+
+from .fake_mac import FakeMac
+from .test_engine import apply, plan, records
+
+
+def mac_with_services() -> FakeMac:
+    return FakeMac(
+        services=[
+            {"name": "Wi-Fi", "device": "en0", "mac": "0a:1b:2c:3d:4e:01"},
+            {
+                "name": "USB LAN",
+                "device": "en5",
+                "mac": "0a:1b:2c:3d:4e:02",
+                "dnsservers": ["192.0.2.53"],
+                "searchdomains": ["example.com"],
+            },
+            {"name": "Recipes VPN", "device": "", "mac": ""},
+        ]
+    )
+
+
+EMPTY_DNS = """
+[[network-service]]
+service = "*"
+dns-servers = []
+search-domains = []
+root = true
+roles = ["base"]
+"""
+
+
+def test_a_service_pattern_clears_the_settings_of_each_match():
+    mac = mac_with_services()
+    outcomes = plan(mac, EMPTY_DNS)
+    assert outcomes[0].status is Status.CHANGE
+    assert [step.argv[1:] for step in outcomes[0].steps] == [
+        ("-setdnsservers", "USB LAN", "Empty"),
+        ("-setsearchdomains", "USB LAN", "Empty"),
+    ]
+    assert [outcome.status for outcome in apply(mac, EMPTY_DNS)] == [Status.APPLIED]
+    assert [outcome.status for outcome in plan(mac, EMPTY_DNS)] == [Status.OK]
+
+
+def test_a_mac_address_finds_the_service_under_any_name():
+    text = """
+[[network-service]]
+mac = "0A:1B:2C:3D:4E:01"
+routes = [["198.51.100.0", "255.255.255.0", "192.0.2.1"]]
+root = true
+roles = ["base"]
+"""
+    mac = mac_with_services()
+    outcomes = apply(mac, text)
+    assert [outcome.status for outcome in outcomes] == [Status.APPLIED]
+    assert mac.services[0]["additionalroutes"] == [
+        "198.51.100.0 255.255.255.0 192.0.2.1"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        (
+            "service = 'x'\nmac = '0a:1b:2c:3d:4e:01'\ndns-servers = []",
+            "either a service",
+        ),
+        ("mac = 'kitchen'\ndns-servers = []", "must read like"),
+        ("service = 'x'", "sets dns-servers"),
+        ("service = 'x'\nroutes = [['198.51.100.0']]", "a destination, a mask"),
+    ],
+)
+def test_bad_network_service_records(text, message):
+    with pytest.raises(RecordError, match=message):
+        records(f"[[network-service]]\n{text}\nroles = ['base']\n")
+
+
+def test_the_order_puts_the_patterns_first_and_keeps_the_rest():
+    assert ordered(
+        ["Wi-Fi", "Recipes VPN", "USB LAN", "iPhone USB"],
+        ["*LAN*", "Wi-Fi", "iPhone*"],
+    ) == ["USB LAN", "Wi-Fi", "iPhone USB", "Recipes VPN"]
+
+
+def test_an_order_record_reorders_the_services():
+    text = """
+[[network-order]]
+first = ["*LAN*", "Wi-Fi"]
+root = true
+roles = ["base"]
+"""
+    mac = mac_with_services()
+    assert [outcome.status for outcome in apply(mac, text)] == [Status.APPLIED]
+    assert [service["name"] for service in mac.services] == [
+        "USB LAN",
+        "Wi-Fi",
+        "Recipes VPN",
+    ]

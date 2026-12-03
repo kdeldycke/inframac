@@ -33,6 +33,10 @@ share in the domain. The record is blocked until the app holds such keys.
 `domain` can also be the path of a preferences file, which can start with
 `{home}`.
 
+`value-file` names a property list of `inframatic/data/values/` that holds the
+value, for a value that TOML cannot hold, like the binary data of a Terminal
+profile.
+
 `container` names the bundle ID of a sandboxed app. The key is then read and
 written by the path of the app's preferences file inside its container, since
 `defaults` refuses the domain of some sandboxed apps, like Contacts, by name. A
@@ -47,6 +51,7 @@ import plistlib
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from importlib.resources import files
 from typing import Any, ClassVar, Final
 from xml.parsers.expat import ExpatError
 
@@ -77,6 +82,9 @@ ENCODINGS: Final = ("binary-plist", "json")
 
 SUFFIX_PLACEHOLDER: Final = "{suffix}"
 """Stands for the suffix of the key in the ID of a record with `suffix-of`."""
+
+VALUE_FILE_RE: Final = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.plist$")
+"""The name of a value file: one file of the values folder, no path."""
 
 UID_KEY: Final = "CF$UID"
 """The key of the table that stands for a UID, as the XML form of a keyed
@@ -148,12 +156,29 @@ def _with_home(value: Any, home: str) -> Any:
     return value
 
 
+def load_value(name: str) -> Any:
+    """The value that a property list of `inframatic/data/values/` holds.
+
+    :raises ValueError: on a name outside that folder, or a file that does not
+        load.
+    """
+    if not VALUE_FILE_RE.match(name):
+        msg = f"value-file {name!r} must name a .plist file of the values folder."
+        raise ValueError(msg)
+    entry = files("inframatic") / "data" / "values" / name
+    try:
+        return plistlib.loads(entry.read_bytes())
+    except (OSError, plistlib.InvalidFileException) as ex:
+        msg = f"cannot load the value file {name!r}: {ex}"
+        raise ValueError(msg) from None
+
+
 def _check_type(value: Any) -> None:
     """Refuse a TOML value that a property list cannot hold, like a bare time.
 
     :raises ValueError: on an unsupported type.
     """
-    if isinstance(value, (bool, int, float, str, datetime)):
+    if isinstance(value, (bool, int, float, str, bytes, datetime)):
         return
     if isinstance(value, list):
         for item in value:
@@ -291,6 +316,10 @@ class DefaultsRecord(Record):
     value: Any = None
     """The value of the key. Leave it out with `absent`."""
 
+    value_file: str | None = None
+    """A property list of `inframatic/data/values/` that holds the value, in place
+    of `value`: for a value that TOML cannot hold, like the data of a profile."""
+
     absent: bool = False
     """Delete the key instead of setting it."""
 
@@ -329,6 +358,11 @@ class DefaultsRecord(Record):
 
     def __post_init__(self) -> None:
         super().__post_init__()
+        if self.value_file is not None:
+            if self.value is not None:
+                msg = "value-file replaces value: give one of them."
+                raise ValueError(msg)
+            object.__setattr__(self, "value", load_value(self.value_file))
         if self.absent == (self.value is not None):
             msg = "a defaults record sets either value or absent = true."
             raise ValueError(msg)

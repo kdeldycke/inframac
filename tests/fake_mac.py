@@ -9,11 +9,14 @@ from __future__ import annotations
 
 import json
 import plistlib
+import posixpath
 from dataclasses import dataclass, field
+from fnmatch import fnmatchcase
 
 from inframatic.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
 from inframatic.ops.files import STAT_FORMAT, WRITE_SCRIPT
 from inframatic.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SCRIPT
+from inframatic.ops.paths import APPEND_SCRIPT, GLOB_SCRIPT, LINK_SCRIPT
 from inframatic.ops.remote_access import SERVICES
 from inframatic.transport.base import CommandResult, Target, check_argv
 
@@ -81,6 +84,12 @@ class FakeMac(Target):
     homebrew_owner: str | None = None
     signed_in: set[str] = field(default_factory=set)
     """The types of the accounts the user signed in to, like iCloud's."""
+    links: dict[str, str] = field(default_factory=dict)
+    """Symbolic links, by path, with their targets."""
+    services: list[dict] = field(default_factory=list)
+    """Network services in order: a name, a device, a MAC and their settings."""
+    displays: list[str] = field(default_factory=lambda: ["spdisplays_internal"])
+    """The connection type of each display."""
     ignore_writes: bool = False
     calls: list[Call] = field(default_factory=list)
     round_trips: int = 0
@@ -120,6 +129,9 @@ class FakeMac(Target):
 
         failure = CommandResult(argv, 1, "", "")
         home = f"/Users/{account or self.user}"
+        answer = self._paths(argv, input) or self._network(argv)
+        if answer is not None:
+            return answer
         match argv:
             case ("/bin/sh", "-c", script, "inframatic") if (
                 script == COMMAND_LINE_TOOLS_SCRIPT
@@ -280,6 +292,127 @@ class FakeMac(Target):
             case ("/usr/bin/killall", _) | ("/sbin/shutdown", "-r", "now"):
                 return ok()
         return failure
+
+    def _paths(self, argv: tuple[str, ...], input: str | None) -> CommandResult | None:
+        """Answer the commands of the link, line and sweep records."""
+
+        def ok(output: str = "") -> CommandResult:
+            return CommandResult(argv, 0, output, "")
+
+        match argv:
+            case ("/bin/sh", "-c", script, "inframatic", folder, pattern) if (
+                script == GLOB_SCRIPT
+            ):
+                names = sorted({*self.folders, *self.files})
+                return ok(
+                    "".join(
+                        f"{path}\n"
+                        for path in names
+                        if posixpath.dirname(path) == folder
+                        and fnmatchcase(posixpath.basename(path), pattern)
+                    )
+                )
+            case ("/bin/sh", "-c", script, "inframatic", _, path, target) if (
+                script == LINK_SCRIPT
+            ):
+                self.links[path] = target
+                return ok()
+            case ("/bin/sh", "-c", script, "inframatic", path, line) if (
+                script == APPEND_SCRIPT
+            ):
+                entry = self.files.setdefault(path, FakeFile(content=""))
+                text = entry.content or ""
+                if text and not text.endswith("\n"):
+                    text += "\n"
+                entry.content = text + line + "\n"
+                return ok()
+            case ("/usr/bin/stat", "-f", "%HT", path):
+                if path in self.links:
+                    return ok("Symbolic Link\n")
+                if path in self.files:
+                    return ok(f"{self.files[path].kind}\n")
+                if path in self.folders:
+                    return ok("Directory\n")
+                return CommandResult(argv, 1, "", "")
+            case ("/usr/bin/readlink", path) if path in self.links:
+                return ok(f"{self.links[path]}\n")
+            case ("/usr/bin/find", "-P", root, "-xdev", "-mindepth", "1", *rest):
+                if root not in self.folders:
+                    return CommandResult(argv, 1, "", "")
+                options = dict(zip(rest[:-1:2], rest[1::2], strict=False))
+                depth = int(options.get("-maxdepth", "99"))
+                found = [
+                    path
+                    for path in sorted(self.files)
+                    if path.startswith(root + "/")
+                    and path[len(root) + 1 :].count("/") < depth
+                    and fnmatchcase(posixpath.basename(path), options["-name"])
+                ]
+                if rest[-1] == "-delete":
+                    for path in found:
+                        del self.files[path]
+                    return ok()
+                return ok("".join(f"{path}\n" for path in found))
+            case ("/usr/sbin/system_profiler", "-json", "SPDisplaysDataType"):
+                displays = [
+                    {"spdisplays_connection_type": kind} if kind else {}
+                    for kind in self.displays
+                ]
+                return ok(
+                    json.dumps({"SPDisplaysDataType": [{"spdisplays_ndrvs": displays}]})
+                )
+        return None
+
+    def _network(self, argv: tuple[str, ...]) -> CommandResult | None:
+        """Answer `networksetup` from the list of services."""
+
+        def ok(output: str = "") -> CommandResult:
+            return CommandResult(argv, 0, output, "")
+
+        by_name = {service["name"]: service for service in self.services}
+        match argv:
+            case ("/usr/sbin/networksetup", "-listnetworkserviceorder"):
+                return ok(
+                    "An asterisk (*) denotes that a network service is disabled.\n"
+                    + "".join(
+                        f"({number}) {service['name']}\n"
+                        f"(Hardware Port: {service['name']},"
+                        f" Device: {service['device']})\n\n"
+                        for number, service in enumerate(self.services, 1)
+                    )
+                )
+            case ("/usr/sbin/networksetup", "-listallhardwareports"):
+                return ok(
+                    "".join(
+                        f"\nHardware Port: {service['name']}"
+                        f"\nDevice: {service['device']}"
+                        f"\nEthernet Address: {service['mac']}\n"
+                        for service in self.services
+                        if service["device"]
+                    )
+                )
+            case ("/usr/sbin/networksetup", verb, name) if (
+                verb.startswith("-get") and name in by_name
+            ):
+                values = by_name[name].get(verb.removeprefix("-get"), [])
+                if not values:
+                    return ok(f"There aren't any values set on {name}.\n")
+                return ok("".join(f"{value}\n" for value in values))
+            case ("/usr/sbin/networksetup", verb, name, *values) if (
+                verb.startswith("-set") and name in by_name
+            ):
+                setting = verb.removeprefix("-set")
+                if setting == "additionalroutes":
+                    by_name[name][setting] = [
+                        " ".join(values[i : i + 3]) for i in range(0, len(values), 3)
+                    ]
+                else:
+                    by_name[name][setting] = [] if values == ["Empty"] else list(values)
+                return ok()
+            case ("/usr/sbin/networksetup", "-ordernetworkservices", *names):
+                self.services = [by_name[name] for name in names]
+                return ok()
+        return None
 
     @staticmethod
     def _domain(domain: str, home: str) -> str:

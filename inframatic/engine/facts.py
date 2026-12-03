@@ -15,6 +15,7 @@ condition skips the record.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from typing import Any, Final
 
@@ -37,6 +38,12 @@ MPM: Final = f"{HOMEBREW_PREFIX}/bin/mpm"
 
 SQLITE: Final = "/usr/bin/sqlite3"
 """The SQLite shell of the system."""
+
+SYSTEM_PROFILER: Final = "/usr/sbin/system_profiler"
+"""The hardware report of the system."""
+
+INTERNAL_DISPLAY: Final = "spdisplays_internal"
+"""How `system_profiler` names the connection of a built-in display."""
 
 ACCOUNTS_DATABASE: Final = "Library/Accounts/Accounts4.sqlite"
 """The database of the Internet accounts of a user, under the home folder.
@@ -176,6 +183,30 @@ def _signed_in(account_type: str) -> Callable[[Scope], bool | None]:
     return test
 
 
+def _external_display(scope: Scope) -> bool | None:
+    """Whether a display other than the built-in one is connected.
+
+    A record for the hardware of a display, like the brightness range of a
+    monitor, applies only while one is connected.
+    """
+
+    def read() -> bool | None:
+        result = scope.target.run([SYSTEM_PROFILER, "-json", "SPDisplaysDataType"])
+        if not result.ok:
+            return None
+        try:
+            report = json.loads(result.stdout)
+        except ValueError:
+            return None
+        return any(
+            display.get("spdisplays_connection_type") != INTERNAL_DISPLAY
+            for card in report.get("SPDisplaysDataType", [])
+            for display in card.get("spdisplays_ndrvs", [])
+        )
+
+    return scope.facts.value(("external-display",), read)
+
+
 def _gui_session(scope: Scope) -> bool | None:
     """Whether the account of the scope is the one logged in at the screen."""
     console_user = scope.facts.basics().get("console-user")
@@ -198,6 +229,11 @@ CHECKS: Final[dict[str, Check]] = {
             _basic("command-line-tools"),
             "Install the Command Line Tools: run `xcode-select --install` on the"
             " machine.",
+        ),
+        Check(
+            "external-display",
+            _external_display,
+            "Connect an external display.",
         ),
         Check(
             "filevault",

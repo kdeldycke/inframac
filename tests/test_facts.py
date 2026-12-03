@@ -105,6 +105,41 @@ roles = ["owner"]
     assert [outcome.status for outcome in outcomes] == [expected]
 
 
+@pytest.mark.parametrize(
+    ("displays", "expected"),
+    [
+        (["spdisplays_internal"], Status.SKIPPED),
+        (["spdisplays_internal", None], Status.CHANGE),
+        ([None], Status.CHANGE),
+    ],
+)
+def test_the_external_display_condition(displays, expected):
+    text = """
+[[defaults]]
+domain = "org.example.Recipes"
+key = "Servings"
+value = 4
+when = ["external-display"]
+roles = ["owner"]
+"""
+    machine = Machine(
+        name="lab",
+        roles=("desktop",),
+        transport="ssh",
+        host="lab",
+        accounts=(Account("alice", ("owner",)),),
+    )
+    mac = FakeMac(displays=displays)
+    outcomes = plan_machine(
+        machine,
+        mac,
+        Facts(mac),
+        load_records([("test.toml", text)], RECORD_KINDS),
+        bundled_roles(),
+    )
+    assert [outcome.status for outcome in outcomes] == [expected]
+
+
 @macos_only
 def test_basics_name_the_account_and_the_version():
     basics = Facts(LocalTarget("local")).basics()
