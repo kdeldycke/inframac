@@ -14,3 +14,4 @@
 - Add the `command-line-tools`, `homebrew` and `formula` records: each Mac gets the Command Line Tools, a pinned Homebrew release and mpm before its packages.
 - Add the `reboot` and `unlock` commands, which unlock FileVault over SSH with a password from the controller's keychain.
 - Mask each secret of a command in the output that the report shows, as the log already does.
+- Add the `app-store` and `icloud` checks, which gate a record on the sign-in of its account.

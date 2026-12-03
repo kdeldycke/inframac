@@ -1,14 +1,30 @@
-"""The probes of the basic facts, run on this machine."""
+"""The probes of the facts, run on this machine, and the checks built on them."""
 
 from __future__ import annotations
 
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
-from inframatic.engine.facts import BASIC_FACTS, TCC_DATABASE, Facts
+from inframatic.engine.facts import (
+    ACCOUNTS_DATABASE,
+    ACTIVE_ACCOUNTS_QUERY,
+    APP_STORE_ACCOUNT,
+    BASIC_FACTS,
+    ICLOUD_ACCOUNT,
+    SQLITE,
+    TCC_DATABASE,
+    Facts,
+)
+from inframatic.engine.plan import Status, plan_machine
+from inframatic.engine.records import load_records
+from inframatic.engine.run import RECORD_KINDS, bundled_roles
+from inframatic.inventory import Account, Machine
 from inframatic.transport.local import LocalTarget
+
+from .fake_mac import FakeMac
 
 macos_only = pytest.mark.skipif(sys.platform != "darwin", reason="Probes macOS.")
 
@@ -37,6 +53,56 @@ def test_every_probe_runs():
         result = subprocess.run(argv, capture_output=True, text=True, check=False)
         for word in ("illegal", "usage:", "unknown option", "invalid option"):
             assert word not in result.stderr.lower(), f"{name}: {result.stderr}"
+
+
+@macos_only
+def test_the_accounts_query_fits_the_database_schema():
+    """The sign-in checks read a private database: its schema can change."""
+    database = Path.home() / ACCOUNTS_DATABASE
+    result = subprocess.run(
+        [SQLITE, "-readonly", str(database), ACTIVE_ACCOUNTS_QUERY],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if "unable to open" in result.stderr or "authorization denied" in result.stderr:
+        pytest.skip("No accounts database, or no full disk access to read it.")
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    ("signed_in", "expected"),
+    [
+        (set(), Status.BLOCKED),
+        ({APP_STORE_ACCOUNT}, Status.CHANGE),
+        ({ICLOUD_ACCOUNT}, Status.BLOCKED),
+    ],
+)
+def test_the_app_store_gate_needs_the_sign_in(signed_in, expected):
+    text = """
+[[defaults]]
+domain = "org.example.Recipes"
+key = "Servings"
+value = 4
+gates = ["app-store"]
+roles = ["owner"]
+"""
+    machine = Machine(
+        name="lab",
+        roles=("desktop",),
+        transport="ssh",
+        host="lab",
+        accounts=(Account("alice", ("owner",)),),
+    )
+    mac = FakeMac(signed_in=signed_in)
+    outcomes = plan_machine(
+        machine,
+        mac,
+        Facts(mac),
+        load_records([("test.toml", text)], RECORD_KINDS),
+        bundled_roles(),
+    )
+    assert [outcome.status for outcome in outcomes] == [expected]
 
 
 @macos_only

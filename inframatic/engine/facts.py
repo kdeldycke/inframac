@@ -35,6 +35,28 @@ HOMEBREW_PREFIX: Final = "/opt/homebrew"
 MPM: Final = f"{HOMEBREW_PREFIX}/bin/mpm"
 """Where Homebrew installs mpm."""
 
+SQLITE: Final = "/usr/bin/sqlite3"
+"""The SQLite shell of the system."""
+
+ACCOUNTS_DATABASE: Final = "Library/Accounts/Accounts4.sqlite"
+"""The database of the Internet accounts of a user, under the home folder.
+
+The iCloud and App Store sign-ins are rows in it: macOS 27 keeps neither in
+the `MobileMeAccounts` domain anymore.
+"""
+
+ACTIVE_ACCOUNTS_QUERY: Final = (
+    "SELECT DISTINCT t.ZIDENTIFIER FROM ZACCOUNT a"
+    " JOIN ZACCOUNTTYPE t ON a.ZACCOUNTTYPE = t.Z_PK WHERE a.ZACTIVE = 1"
+)
+"""The types of the accounts a user signed in to, one per line."""
+
+APP_STORE_ACCOUNT: Final = "com.apple.account.iTunesStore"
+"""The account type of the App Store sign-in."""
+
+ICLOUD_ACCOUNT: Final = "com.apple.account.AppleAccount"
+"""The account type of the iCloud sign-in."""
+
 
 def _text(result: CommandResult) -> str | None:
     """The output of a command that succeeded, without its last newline."""
@@ -126,6 +148,34 @@ def planned_basic(scope: Scope, name: str) -> None:
     scope.facts.planned[("basic", name)] = True
 
 
+def _signed_in(account_type: str) -> Callable[[Scope], bool | None]:
+    """A check that the account of a scope signed in to an account of this type.
+
+    It reads the accounts database of the account, once per run. The database
+    needs full disk access, without which the check cannot tell.
+    """
+
+    def test(scope: Scope) -> bool | None:
+        def read() -> frozenset[str] | None:
+            result = scope.target.run(
+                [
+                    SQLITE,
+                    "-readonly",
+                    f"{scope.home}/{ACCOUNTS_DATABASE}",
+                    ACTIVE_ACCOUNTS_QUERY,
+                ],
+                account=scope.run_as,
+            )
+            if not result.ok:
+                return None
+            return frozenset(result.stdout.split())
+
+        active = scope.facts.value(("accounts", scope.account), read)
+        return None if active is None else account_type in active
+
+    return test
+
+
 def _gui_session(scope: Scope) -> bool | None:
     """Whether the account of the scope is the one logged in at the screen."""
     console_user = scope.facts.basics().get("console-user")
@@ -137,6 +187,12 @@ def _gui_session(scope: Scope) -> bool | None:
 CHECKS: Final[dict[str, Check]] = {
     check.name: check
     for check in (
+        Check(
+            "app-store",
+            _signed_in(APP_STORE_ACCOUNT),
+            "Sign in to the App Store with the Apple Account: open the App Store,"
+            " then Store > Sign In.",
+        ),
         Check(
             "command-line-tools",
             _basic("command-line-tools"),
@@ -166,6 +222,11 @@ CHECKS: Final[dict[str, Check]] = {
             "homebrew",
             _basic("homebrew"),
             "Install Homebrew on the machine.",
+        ),
+        Check(
+            "icloud",
+            _signed_in(ICLOUD_ACCOUNT),
+            "Sign in to iCloud: System Settings > Sign in with your Apple Account.",
         ),
         Check(
             "lockdown-mode",

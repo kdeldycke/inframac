@@ -11,7 +11,7 @@ import json
 import plistlib
 from dataclasses import dataclass, field
 
-from inframatic.engine.facts import MPM, TCC_DATABASE
+from inframatic.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
 from inframatic.ops.files import STAT_FORMAT, WRITE_SCRIPT
 from inframatic.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SCRIPT
 from inframatic.ops.remote_access import SERVICES
@@ -79,6 +79,8 @@ class FakeMac(Target):
     command_line_tools: bool = False
     formulae: set[str] = field(default_factory=set)
     homebrew_owner: str | None = None
+    signed_in: set[str] = field(default_factory=set)
+    """The types of the accounts the user signed in to, like iCloud's."""
     ignore_writes: bool = False
     calls: list[Call] = field(default_factory=list)
     round_trips: int = 0
@@ -226,6 +228,10 @@ class FakeMac(Target):
                 return ok(f"{self.console}\n")
             case ("/usr/bin/head", "-c", "1", path) if path == TCC_DATABASE:
                 return ok()
+            case ("/usr/bin/sqlite3", "-readonly", _, query) if (
+                query == ACTIVE_ACCOUNTS_QUERY
+            ):
+                return ok("".join(f"{kind}\n" for kind in sorted(self.signed_in)))
             case ("/usr/bin/dscl", ".", "-read", user_path, "NFSHomeDirectory"):
                 return ok(f"NFSHomeDirectory: /Users/{user_path.rsplit('/', 1)[-1]}\n")
             case ("/usr/bin/defaults", "export", domain, "-"):
