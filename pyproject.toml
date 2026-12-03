@@ -58,6 +58,14 @@ exclude-newer = "1 week"
 exclude-newer-package = { soupsieve = "2026-12-03T00:00:00Z" }
 build-backend.module-root = ""
 
+# Nuitka binary build options, which `repomatic run nuitka` turns into flags.
+[tool.nuitka]
+# The CLI group imports its command modules by name, which Nuitka does not
+# follow: the package is compiled in whole.
+include-package = [ "inframatic.cli" ]
+# The engine reads the records, the roles and the package files at run time.
+include-data-dir = [ "inframatic/data=inframatic/data" ]
+
 [tool.typos]
 # Correct capitalization for proper nouns, plus "PATCHed"
 # and "PNGs": typos cuts an all-caps run before its trailing lowercase letters,
