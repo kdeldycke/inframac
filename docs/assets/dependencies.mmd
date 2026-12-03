@@ -17,6 +17,7 @@ flowchart LR
     docutils(["`docutils`"])
     mdit_py_plugins(["`mdit-py-plugins`"])
     packaging(["`packaging`"])
+    pluggy(["`pluggy`"])
     sphinx_basic_ng(["`sphinx-basic-ng`"])
     tabulate(["`tabulate`"])
     typing_extensions(["`typing-extensions`"])
@@ -27,13 +28,15 @@ flowchart LR
     bracex(["`bracex`"])
     certifi(["`certifi`"])
     charset_normalizer(["`charset-normalizer`"])
+    coverage(["`coverage`"])
+    execnet(["`execnet`"])
     extra_platforms(["`extra-platforms`"])
     idna(["`idna`"])
     imagesize(["`imagesize`"])
     iniconfig(["`iniconfig`"])
     markupsafe(["`markupsafe`"])
     mdurl(["`mdurl`"])
-    pluggy(["`pluggy`"])
+    psutil(["`psutil`"])
     pyyaml(["`pyyaml`"])
     roman_numerals(["`roman-numerals`"])
     snowballstemmer(["`snowballstemmer`"])
@@ -53,10 +56,12 @@ flowchart LR
     end
 
     subgraph grp_test [--group test]
-        pytest{{"`pytest`"}}
+        pytest{{"`pytest >=9`"}}
+        pytest_cov{{"`pytest-cov`"}}
+        pytest_xdist{{"`pytest-xdist`"}}
     end
 
-    inframatic ==> click_extra
+    inframatic ==>|" >=10.5 "| click_extra
     sphinx --> requests
     sphinx --> pygments
     sphinx --> jinja2
@@ -74,6 +79,11 @@ flowchart LR
     sphinx --> sphinxcontrib_jsmath
     sphinx --> sphinxcontrib_qthelp
     sphinx --> sphinxcontrib_serializinghtml
+    pytest --> pygments
+    pytest --> colorama
+    pytest --> packaging
+    pytest --> pluggy
+    pytest --> iniconfig
     click_extra --> cloup
     click_extra --> click_0
     click_extra --> tabulate
@@ -91,11 +101,12 @@ flowchart LR
     furo --> beautifulsoup4
     furo --> accessible_pygments
     furo --> sphinx_basic_ng
-    pytest --> pygments
-    pytest --> colorama
-    pytest --> packaging
-    pytest --> iniconfig
-    pytest --> pluggy
+    pytest_cov --> pytest
+    pytest_cov --> pluggy
+    pytest_cov --> coverage
+    pytest_xdist --> pytest
+    pytest_xdist --> execnet
+    pytest_xdist --> psutil
     requests --> certifi
     requests --> charset_normalizer
     requests --> idna
@@ -125,7 +136,9 @@ flowchart LR
     click click_extra "https://pypi.org/project/click-extra/" _blank
     click cloup "https://pypi.org/project/cloup/" _blank
     click colorama "https://pypi.org/project/colorama/" _blank
+    click coverage "https://pypi.org/project/coverage/" _blank
     click docutils "https://pypi.org/project/docutils/" _blank
+    click execnet "https://pypi.org/project/execnet/" _blank
     click extra_platforms "https://pypi.org/project/extra-platforms/" _blank
     click furo "https://pypi.org/project/furo/" _blank
     click idna "https://pypi.org/project/idna/" _blank
@@ -140,8 +153,11 @@ flowchart LR
     click myst_parser "https://pypi.org/project/myst-parser/" _blank
     click packaging "https://pypi.org/project/packaging/" _blank
     click pluggy "https://pypi.org/project/pluggy/" _blank
+    click psutil "https://pypi.org/project/psutil/" _blank
     click pygments "https://pypi.org/project/pygments/" _blank
     click pytest "https://pypi.org/project/pytest/" _blank
+    click pytest_cov "https://pypi.org/project/pytest-cov/" _blank
+    click pytest_xdist "https://pypi.org/project/pytest-xdist/" _blank
     click pyyaml "https://pypi.org/project/pyyaml/" _blank
     click requests "https://pypi.org/project/requests/" _blank
     click roman_numerals "https://pypi.org/project/roman-numerals/" _blank
@@ -166,6 +182,8 @@ flowchart LR
     style furo stroke-width:3px
     style myst_parser stroke-width:3px
     style pytest stroke-width:3px
+    style pytest_cov stroke-width:3px
+    style pytest_xdist stroke-width:3px
     style sphinx stroke-width:3px
 
     style primary-deps fill:#1565C020,stroke:#42A5F5
