@@ -56,7 +56,7 @@ from click_extra import deep_merge
 from ..engine.plan import Status, Step
 from ..engine.records import Record
 from ..transport.base import check_argv
-from .defaults import holds_value, show
+from .defaults import holds_value, running, show
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -365,9 +365,6 @@ def _same(current: FileState, desired: FileState) -> bool:
     )
 
 
-PGREP: Final = "/usr/bin/pgrep"
-
-
 @dataclass(frozen=True, kw_only=True)
 class JsonRecord(Record):
     """Keys of a JSON file, set without touching the others."""
@@ -438,14 +435,7 @@ class JsonRecord(Record):
                 self, Status.OK, current=show(part), desired=show(self.values)
             )
         if self.closed:
-            running = scope.target.run_batch(
-                [(PGREP, "-x", name) for name in self.closed], account=account
-            )
-            names = [
-                name
-                for name, result in zip(self.closed, running, strict=True)
-                if result.ok
-            ]
+            names = running(scope, self.closed, account)
             if names:
                 return scope.outcome(
                     self,

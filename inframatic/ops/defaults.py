@@ -41,6 +41,10 @@ profile.
 written by the path of the app's preferences file inside its container, since
 `defaults` refuses the domain of some sandboxed apps, like Contacts, by name. A
 `container` record must create the container before it.
+
+`closed` names processes that keep the domain in memory and write it back, like
+the daemon of a device driver: a change waits until they stop, rather than see
+its write undone.
 """
 
 from __future__ import annotations
@@ -70,6 +74,8 @@ if TYPE_CHECKING:
 
 DEFAULTS: Final = "/usr/bin/defaults"
 """The `defaults` command of the system."""
+
+PGREP: Final = "/usr/bin/pgrep"
 
 HOME_PLACEHOLDER: Final = "{home}"
 """Stands for the home folder of the account in a string value."""
@@ -154,6 +160,14 @@ def _with_home(value: Any, home: str) -> Any:
     if isinstance(value, dict):
         return {key: _with_home(item, home) for key, item in value.items()}
     return value
+
+
+def running(scope: Scope, names: Sequence[str], account: str | None) -> list[str]:
+    """The processes of `names` that run as `account`, in one round trip."""
+    results = scope.target.run_batch(
+        [(PGREP, "-x", name) for name in names], account=account
+    )
+    return [name for name, result in zip(names, results, strict=True) if result.ok]
 
 
 def load_value(name: str) -> Any:
@@ -356,6 +370,10 @@ class DefaultsRecord(Record):
     restart: tuple[str, ...] = ()
     """Processes to restart after a change, so that they read it, like `Dock`."""
 
+    closed: tuple[str, ...] = ()
+    """Processes that write the domain back from memory: a change waits until they
+    stop."""
+
     def __post_init__(self) -> None:
         super().__post_init__()
         if self.value_file is not None:
@@ -495,6 +513,7 @@ class DefaultsRecord(Record):
         account = None if self.root else scope.run_as
         shown: list[str] = []
         steps: list[Step] = []
+        changes: dict[tuple[Any, ...], Any] = {}
         for key in keys:
             planned = scope.facts.planned.get((*fact_key, key), None)
             current = planned if planned is not None else domain.get(key, ABSENT)
@@ -502,7 +521,7 @@ class DefaultsRecord(Record):
             shown.append(show(part))
             if in_sync:
                 continue
-            scope.facts.planned[(*fact_key, key)] = written
+            changes[(*fact_key, key)] = written
             if written is ABSENT:
                 argv = (DEFAULTS, *host, "delete", address, key)
             else:
@@ -513,6 +532,16 @@ class DefaultsRecord(Record):
             return scope.outcome(
                 self, Status.OK, current=current_text, desired=show(desired)
             )
+        names = running(scope, self.closed, account) if self.closed else []
+        if names:
+            return scope.outcome(
+                self,
+                Status.BLOCKED,
+                current=current_text,
+                desired=show(desired),
+                note=f"Stop {', '.join(names)}: it writes {self.domain} back itself.",
+            )
+        scope.facts.planned.update(changes)
         logging.debug(
             f"{scope.machine}: {self.id} plans {current_text} -> {show(desired)}."
         )

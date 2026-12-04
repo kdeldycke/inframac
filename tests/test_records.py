@@ -8,6 +8,7 @@ from importlib.resources import files
 
 import pytest
 
+from inframatic.engine.plan import Status
 from inframatic.engine.records import RecordError, load_records, macos_matches
 from inframatic.engine.run import RECORD_KINDS, bundled_records, bundled_roles
 from inframatic.ops.defaults import (
@@ -19,6 +20,9 @@ from inframatic.ops.defaults import (
     typed_value,
 )
 from inframatic.ops.packages import PackagesRecord, package_file
+
+from .fake_mac import FakeMac
+from .test_engine import plan
 
 KEY = "[[defaults]]\ndomain = 'a'\nkey = 'b'\n"
 """The start of a defaults record, which each bad record below completes."""
@@ -249,3 +253,21 @@ def test_every_bundled_package_file_has_a_record():
     assert named == bundled
     for name in named:
         assert package_file(name)
+
+
+def test_a_change_waits_for_the_daemon_that_writes_the_domain_back():
+    text = """
+[[defaults]]
+domain = "org.example.mouse"
+key = "Speed"
+value = 61
+closed = ["MouseDaemon"]
+roles = ["owner"]
+"""
+    mac = FakeMac(running={"MouseDaemon"})
+    (outcome,) = plan(mac, text)
+    assert outcome.status is Status.BLOCKED
+    assert outcome.note == "Stop MouseDaemon: it writes org.example.mouse back itself."
+    mac.running.clear()
+    (outcome,) = plan(mac, text)
+    assert outcome.status is Status.CHANGE
