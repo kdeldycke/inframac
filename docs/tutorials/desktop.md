@@ -1,0 +1,56 @@
+# Set up a single-user Mac
+
+A single-user Mac is the controller itself: one owner uses it every day, and inframatic applies its settings locally. This page sets one up with the `desktop` machine role and an account of the `owner` role.
+
+## Before you start
+
+- inframatic on the Mac, and an inventory folder that the configuration file or `INFRAMATIC_INVENTORY` names.
+- Full Disk Access for the terminal that runs inframatic, in System Settings > Privacy & Security > Full Disk Access. Without it, macOS hides the preferences of the sandboxed apps, like Safari, and their records report blocked.
+
+## Steps
+
+1. Add a machine file to the inventory, named after the Mac, like `orchard-laptop.toml`:
+
+   ```toml
+   roles = ["desktop"]
+   transport = "local"
+
+   [[accounts]]
+   name = "alice"
+   roles = ["owner"]
+   ```
+
+2. Compare the Mac with its records. `check` changes nothing:
+
+   ```shell-session
+   $ inframatic check orchard-laptop
+   ```
+
+3. Apply the records. A change as root asks for the `sudo` password once, in the terminal:
+
+   ```shell-session
+   $ inframatic apply orchard-laptop
+   ```
+
+The `login-item` records control System Events. At their first run, macOS asks whether the terminal may do so: allow it.
+
+## Settings of your own
+
+A setting that names a person, a device or a network goes in the machine file, out of the public records: see [Inventory](../index.md#inventory).
+
+To find the key that a setting writes, let `learn` watch its domain, change the setting by hand, then press a key:
+
+```shell-session
+$ inframatic learn orchard-laptop --domain com.apple.dock
+```
+
+`learn` prints each key that changed as a record. Without `--domain`, it watches every domain of the account. A setting of the whole system, like those of Software Update, lives in a domain of `/Library/Preferences/`: name that domain with `--domain`.
+
+## A daily drift check
+
+A LaunchAgent can run `check` each day and open an alert window when the Mac drifts. Write it with two `file` records in the machine file: a script in `~/.local/bin`, then the LaunchAgent that starts it. `{home}` in their paths and content stands for the home folder of the account.
+
+- Start the script itself, not a shell with the script inline: System Settings lists a background item under the name of the program that launchd starts.
+- Start it with a shell that no other agent of the Mac starts. macOS gives each permission to that program, so each other job that starts it gets the permission too.
+- Leave out, with `--skip`, the records that need a permission the agent lacks: see [Scheduled drift runs](../index.md#scheduled-drift-runs).
+- Open an alert window when `check` exits with a non-zero status: a report that only reaches a log file goes unread.

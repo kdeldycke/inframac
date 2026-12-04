@@ -2,6 +2,19 @@
 
 inframatic sets up macOS machines and accounts, then checks them for drift. One controller applies the settings to each machine over SSH, or to itself. Settings are records: the CLI writes each one, then reads it back.
 
+```{toctree}
+:caption: Tutorials
+:maxdepth: 1
+tutorials/server
+tutorials/desktop
+tutorials/ci
+```
+
+```{toctree}
+:hidden:
+todolist
+```
+
 ## Commands
 
 | Command                      | What it does                                                                                                                                                                                     |

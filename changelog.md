@@ -15,6 +15,7 @@
 - Stop servers at the login window after the FileVault unlock, so that no session of their account runs.
 - Add the `service` record kind, which turns a launchd service of the system or of an account on or off.
 - Add the `sysctl` record kind, which sets a kernel setting now and at each startup, like the share of memory that the GPU can wire.
+- Add tutorials for a server, a single-user Mac and a CI machine, and compare a server with SIP on and off.
 - Turn off 17 background services of consumer features, like Siri and the analysis of photos, for the admin account of servers.
 - Turn off 51 system daemons of consumer features on servers, like Find My, the camera, audio and Bluetooth.
 - Report, in `lint-records`, each record of a sandboxed app that lacks the `full-disk-access` gate.

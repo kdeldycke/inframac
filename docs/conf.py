@@ -21,7 +21,14 @@ author = ", ".join(a["name"] for a in toml_config["project"]["authors"])
 # with a slash.
 html_baseurl = toml_config["project"]["urls"]["Documentation"].rstrip("/") + "/"
 
-extensions = ["myst_parser"]
+extensions = ["myst_parser", "sphinx.ext.todo"]
+
+# A `{todo}` admonition shows where it stands, and on the to-do list page.
+todo_include_todos = True
+
+# Anchors for the headings down to the third level, so that a link can point at
+# a section of another page.
+myst_heading_anchors = 3
 
 html_theme = "furo"
 html_title = project
