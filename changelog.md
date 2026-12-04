@@ -29,3 +29,4 @@
 - Add the `time-machine`, `time-machine-destination` and `time-machine-exclusion` records, for automatic backups, network shares and fixed-path exclusions.
 - Add the `tailscale` record, which runs `tailscaled` on a server and reports a node that is not logged in.
 - Open a new connection after a change as root on a remote machine, and fail the run when the change refuses new connections.
+- Add the `bootstrap` command, which pins the host key of a new machine, installs the controller's key and the `sudo` rule with the account's password, then the key-only `sshd` file and the names.

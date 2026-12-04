@@ -4,16 +4,17 @@ inframatic sets up macOS machines and accounts, then checks them for drift. One 
 
 ## Commands
 
-| Command                      | What it does                                                                                                                         |
-| :--------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
-| `inframatic apply [HOST]...` | Applies the roles of each machine and of its accounts, then reads each change back. `--dry-run` prints the plan and changes nothing. |
-| `inframatic check [HOST]...` | Compares each machine with its records and changes nothing. Exits with `1` when a record drifts.                                     |
-| `inframatic facts HOST`      | Prints the facts that the records test: macOS version, FileVault, SIP, full disk access, Command Line Tools, Homebrew and mpm.       |
-| `inframatic reboot HOST`     | Restarts a machine, unlocks FileVault over SSH, then waits for macOS to run.                                                         |
-| `inframatic unlock HOST`     | Unlocks FileVault over SSH on a machine that started by itself, like after a power cut.                                              |
-| `inframatic capture HOST`    | Lists the keys of the domains that the records name, which no record names or whose value differs, on a reference machine.           |
-| `inframatic learn HOST`      | Exports the domains, waits for a change made by hand, then prints the keys that it set as records.                                   |
-| `inframatic lint-records`    | Checks the records against this Mac: domains that differ from the bundle ID of their app, conflicts, and keys no binary carries.     |
+| Command                      | What it does                                                                                                                                                                                     |
+| :--------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inframatic bootstrap HOST`  | Prepares a machine whose Remote Login is on: pins its host key, installs the key of the controller and the `sudo` rule with the account's password, then the key-only `sshd` file and the names. |
+| `inframatic apply [HOST]...` | Applies the roles of each machine and of its accounts, then reads each change back. `--dry-run` prints the plan and changes nothing.                                                             |
+| `inframatic check [HOST]...` | Compares each machine with its records and changes nothing. Exits with `1` when a record drifts.                                                                                                 |
+| `inframatic facts HOST`      | Prints the facts that the records test: macOS version, FileVault, SIP, full disk access, Command Line Tools, Homebrew and mpm.                                                                   |
+| `inframatic reboot HOST`     | Restarts a machine, unlocks FileVault over SSH, then waits for macOS to run.                                                                                                                     |
+| `inframatic unlock HOST`     | Unlocks FileVault over SSH on a machine that started by itself, like after a power cut.                                                                                                          |
+| `inframatic capture HOST`    | Lists the keys of the domains that the records name, which no record names or whose value differs, on a reference machine.                                                                       |
+| `inframatic learn HOST`      | Exports the domains, waits for a change made by hand, then prints the keys that it set as records.                                                                                               |
+| `inframatic lint-records`    | Checks the records against this Mac: domains that differ from the bundle ID of their app, conflicts, and keys no binary carries.                                                                 |
 
 `check` never writes, so a scheduled drift run cannot change a machine, even with a wrong flag. `apply` and `check` take `--only PATTERN`, a glob on the record IDs, and `--role ROLE` to run part of the records.
 
@@ -33,6 +34,7 @@ host = "orchard-mac"
 [[accounts]]
 name = "alice"
 roles = ["admin"]
+password = "keychain:orchard-mac-alice"
 
 [unlock]
 host = "orchard-mac-unlock"
@@ -40,6 +42,8 @@ password = "keychain:orchard-mac-alice"
 ```
 
 `host` is a `Host` alias of the controller's SSH configuration: the transport runs `/usr/bin/ssh`, which applies that configuration as written. `transport = "local"` marks the controller itself.
+
+The `password` of an account names its password in the controller's login keychain. `bootstrap` types it for the first connection and the first `sudo`, through `SSH_ASKPASS` and the stdin of `sudo -S`: the password never enters a command line or a log.
 
 The `unlock` table serves `reboot` and `unlock`. macOS 26 and later run an `sshd` before FileVault unlocks the volume, and a password login there unlocks it (`man apple_ssh_and_filevault`). `host` is the SSH alias of that `sshd`, which takes passwords only. `password` names the password of its account in the controller's login keychain, as `keychain:SERVICE` or `keychain:SERVICE/ACCOUNT`: `ssh` reads it through `SSH_ASKPASS`, so the password never enters a command line or a log.
 

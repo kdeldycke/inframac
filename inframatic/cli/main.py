@@ -39,6 +39,9 @@ _section_records = Section("Records")
 
 
 COMMANDS: dict[str, LazySubcommand] = {
+    "bootstrap": LazySubcommand(
+        "inframatic.cli.machines.bootstrap", section=_section_machines
+    ),
     "apply": LazySubcommand("inframatic.cli.machines.apply", section=_section_machines),
     "check": LazySubcommand("inframatic.cli.machines.check", section=_section_machines),
     "facts": LazySubcommand("inframatic.cli.machines.facts", section=_section_machines),

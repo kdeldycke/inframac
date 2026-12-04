@@ -1,16 +1,19 @@
-"""Commands that act on machines: apply, check, facts, reboot and unlock."""
+"""Commands that act on machines: bootstrap, apply, check, facts, reboot, unlock."""
 
 from __future__ import annotations
 
 import logging
+from typing import Final
 
 from click_extra import argument, echo, option, pass_context
 
 from ..engine.facts import Facts
 from ..engine.plan import DRIFT, FAILURES
 from ..engine.report import HEADERS, open_log, summary, table_rows
-from ..engine.run import RunOptions, make_target, run_machines
+from ..engine.run import RunOptions, bundled_records, make_target, run_machines
+from ..ops.files import FileRecord
 from ..ops.filevault import FileVaultError, restart, unlock as unlock_machine
+from ..ops.remote_access import SUDO_RULE_PATH, BootstrapError, prepare
 from ..transport.base import TransportError
 from .main import (
     hosts_argument,
@@ -29,12 +32,70 @@ if TYPE_CHECKING:
     from ..engine.plan import Outcome
 
 
+BOOTSTRAP_RECORDS: Final = (
+    f"file:{SUDO_RULE_PATH}",
+    "file:/etc/ssh/sshd_config.d/010-key-only.conf",
+    "machine-name:*",
+)
+"""The records that `bootstrap` applies once the machine knows the controller."""
+
+
+def _sudo_rule() -> tuple[str, str, str, str]:
+    """The `sudo` rule as its `file` record holds it, for `bootstrap`."""
+    for record in bundled_records():
+        if isinstance(record, FileRecord) and record.path == SUDO_RULE_PATH:
+            assert record.content and record.mode
+            return (
+                record.content,
+                record.path,
+                record.mode,
+                f"{record.owner or 'root'}:{record.group or 'wheel'}",
+            )
+    msg = f"No file record holds {SUDO_RULE_PATH}."
+    raise LookupError(msg)
+
+
 def _report(ctx: Context, outcomes: list[Outcome], *, show_all: bool) -> None:
     """Print the table of outcomes and their summary."""
     rows = table_rows(outcomes, show_all=show_all)
     if rows:
         ctx.print_table(rows, HEADERS)
     echo(summary(outcomes), err=True)
+
+
+@subcommand(short_help="Prepare a machine whose Remote Login is on.")
+@argument("host")
+@timeout_option
+@show_all_option
+@pass_context
+def bootstrap(ctx: Context, host: str, timeout: float, show_all: bool) -> None:
+    """Prepare HOST for the other commands, then apply its first records.
+
+    Remote Login must be on. The first connection pins the host key of the
+    machine. The key of the controller goes in with the password of the
+    account, which the inventory names, and so does the sudo rule. Then the
+    key-only sshd file and the machine names go in. A step that the machine
+    already holds is skipped. Exit with 1 when a step fails.
+    """
+    (machine,) = machines_for(ctx, [host])
+    if machine.transport != "ssh":
+        echo(f"{machine.name}: bootstrap reaches a machine over SSH.", err=True)
+        ctx.exit(1)
+    try:
+        for line in prepare(machine, _sudo_rule()):
+            echo(f"{machine.name}: {line}", err=True)
+    except (BootstrapError, LookupError) as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    log_path, close_log = open_log("bootstrap")
+    ctx.call_on_close(close_log)
+    logging.info(f"Log of this run: {log_path}")
+    outcomes = run_machines(
+        [machine], RunOptions(apply=True, only=BOOTSTRAP_RECORDS, timeout=timeout)
+    )
+    _report(ctx, outcomes, show_all=show_all)
+    if any(outcome.status in FAILURES for outcome in outcomes):
+        ctx.exit(1)
 
 
 @subcommand(short_help="Apply the roles of each machine and its accounts.")

@@ -13,6 +13,7 @@ host = "lab-mac"
 [[accounts]]
 name = "alice"
 roles = ["admin"]
+password = "keychain:lab-mac-alice"
 
 [unlock]
 host = "lab-mac-unlock"
@@ -22,6 +23,10 @@ password = "keychain:lab-mac-alice"
 `host` is a `Host` alias of the controller's SSH configuration, which holds the
 address, the user and the key. `transport = "local"` marks the controller
 itself, which needs no `host`.
+
+The `password` of an account is the reference to its password, which
+`bootstrap` types for the first connection, before the machine knows the key of
+the controller, and for the first `sudo`.
 
 The `unlock` table serves `reboot` and `unlock`: `host` is the alias of the
 `sshd` that runs before FileVault unlocks the volume, and `password` the
@@ -77,6 +82,9 @@ class Account:
 
     roles: tuple[str, ...]
     """The account roles, like `owner` or `admin`."""
+
+    password: SecretReference | None = None
+    """Where the password of the account lives, for `bootstrap`."""
 
 
 @dataclass(frozen=True)
@@ -164,14 +172,20 @@ def parse_machine(name: str, text: str) -> Machine:
     accounts = []
     for index, table in enumerate(document.get("accounts", []), start=1):
         where = f"{name}: account {index}"
-        unknown = sorted(set(table) - {"name", "roles"})
+        unknown = sorted(set(table) - {"name", "roles", "password"})
         if unknown:
             msg = f"{where}: unknown keys {', '.join(unknown)}."
             raise InventoryError(msg)
         if not isinstance(table.get("name"), str):
             msg = f"{where} needs a name."
             raise InventoryError(msg)
-        accounts.append(Account(table["name"], _strings(table.get("roles", []), where)))
+        accounts.append(
+            Account(
+                table["name"],
+                _strings(table.get("roles", []), where),
+                _secret(where, table.get("password")),
+            )
+        )
     names = [account.name for account in accounts]
     if len(set(names)) != len(names):
         msg = f"{name}: an account appears twice."
@@ -185,6 +199,23 @@ def parse_machine(name: str, text: str) -> Machine:
         unlock=_unlock(name, document.get("unlock")),
         records=records,
     )
+
+
+def _secret(where: str, value: object) -> SecretReference | None:
+    """A secret reference of the inventory, or `None` when the key is absent.
+
+    :raises InventoryError: on a value that is no reference.
+    """
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        msg = f"{where}: password is a string, like keychain:SERVICE."
+        raise InventoryError(msg)
+    try:
+        return SecretReference.parse(value)
+    except ValueError as ex:
+        msg = f"{where}: {ex}"
+        raise InventoryError(msg) from None
 
 
 def _unlock(name: str, table: object) -> Unlock | None:
