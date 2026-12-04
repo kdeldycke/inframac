@@ -169,12 +169,6 @@ key = "DSDontWriteNetworkStores"
 value = true
 roles = ["owner"]
 
-[[defaults]]
-domain = "com.apple.desktopservices"
-key = "DSDontWriteUSBStores"
-value = true
-roles = ["owner"]
-
 # Automatically open a new Finder window when a volume is mounted
 [[defaults]]
 domain = "com.apple.frameworks.diskimages"

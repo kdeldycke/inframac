@@ -65,6 +65,14 @@ COMPOSED_KEY_RE: Final = re.compile(
 )
 """The keys that AppKit builds from a name, which no binary holds whole."""
 
+SMALL_STRING_BYTES: Final = 15
+"""The longest key that the scan cannot judge.
+
+Swift stores a string of up to 15 bytes inside the instructions that use it,
+not in the string table that `strings` reads, and `strings` skips any string
+under 4 bytes. A short key that no binary shows can still be read.
+"""
+
 APP_DOMAIN_RE: Final = re.compile(r"^com\.apple\.[A-Z][A-Za-z]*$")
 """A domain in camel case, which names an app rather than a framework."""
 
@@ -183,6 +191,7 @@ def lint(
             and not record.suffix_of
             and not record.absent
             and not COMPOSED_KEY_RE.match(record.key)
+            and len(record.key.encode("UTF-8")) > SMALL_STRING_BYTES
             and (
                 not APP_DOMAIN_RE.match(bare_domain(record))
                 or bare_domain(record).lower() in by_lower

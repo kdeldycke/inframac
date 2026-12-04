@@ -93,36 +93,31 @@ def test_export_reads_each_domain_in_one_round_trip():
 
 
 def test_lint_reports_case_conflicts_and_dead_keys():
-    text = (
-        WEATHER.replace("org.example.weather", "com.apple.Weather", 1)
-        + """
+    text = """
+[[defaults]]
+domain = "com.apple.Weather"
+key = "TemperatureUnitPreference"
+value = "celsius"
+roles = ["owner"]
+
 [[defaults]]
 domain = "com.apple.weather"
-key = "Unit"
+key = "TemperatureUnitPreference"
 value = "celsius"
 roles = ["owner"]
 """
-    )
     findings = lint(
         records(text),
-        scan=lambda keys: keys - {"Unit"},
+        scan=lambda keys: keys - {"TemperatureUnitPreference"},
         bundle_ids={"com.apple.Weather"},
     )
+    key = "TemperatureUnitPreference"
     assert sorted((finding.record, finding.problem) for finding in findings) == [
+        (f"defaults:com.apple.Weather:{key}", "No scanned binary carries this key."),
+        (f"defaults:com.apple.weather:{key}", "Conflicts with test.toml#defaults1."),
+        (f"defaults:com.apple.weather:{key}", "No scanned binary carries this key."),
         (
-            "defaults:com.apple.Weather:Unit",
-            "No scanned binary carries this key.",
-        ),
-        (
-            "defaults:com.apple.weather:Unit",
-            "Conflicts with test.toml#defaults1.",
-        ),
-        (
-            "defaults:com.apple.weather:Unit",
-            "No scanned binary carries this key.",
-        ),
-        (
-            "defaults:com.apple.weather:Unit",
+            f"defaults:com.apple.weather:{key}",
             (
                 "The installed app names its domain com.apple.Weather, not"
                 " com.apple.weather."
@@ -147,7 +142,13 @@ roles = ["owner"]
 
 [[defaults]]
 domain = "com.apple.Keynote"
-key = "FirstRunFlag"
+key = "ShowStartingPointsForNewDocument"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.finder"
+key = "ShowStatusBar"
 value = true
 roles = ["owner"]
 """

@@ -12,13 +12,6 @@ key = "SOAlertsAddressMeKey"
 value = false
 roles = ["desktop", "owner"]
 
-# Notify me about messages form unknown contacts
-[[defaults]]
-domain = "com.apple.messageshelper.AlertsController"
-key = "NotifyAboutKnockKnockKey"
-value = false
-roles = ["desktop", "owner"]
-
 # Disable automatic emoji substitution (use plain text smileys), smart quotes,
 # which spoil messages that contain code, and continuous spell checking
 [[defaults]]

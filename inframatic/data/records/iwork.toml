@@ -1,20 +1,8 @@
-#defaults write com.apple.Keynote 'ShowStartingPointsForNewDocument' -bool false
-[[defaults]]
-domain = "com.apple.Keynote"
-key = "dontShowWhatsNew"
-value = true
-roles = ["desktop", "owner"]
-
+# Skip the first-run screens of Keynote and Numbers, which the App Store now
+# ships as "Keynote Creator Studio" and "Numbers Creator Studio".
 [[defaults]]
 domain = "com.apple.Keynote"
 key = "FirstRunFlag"
-value = true
-roles = ["desktop", "owner"]
-
-#defaults write com.apple.Numbers 'ShowStartingPointsForNewDocument' -bool false
-[[defaults]]
-domain = "com.apple.Numbers"
-key = "dontShowWhatsNew"
 value = true
 roles = ["desktop", "owner"]
 
