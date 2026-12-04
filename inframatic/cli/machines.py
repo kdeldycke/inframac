@@ -22,6 +22,7 @@ from .main import (
     machines_for,
     only_option,
     role_option,
+    skip_option,
     subcommand,
     timeout_option,
 )
@@ -129,6 +130,7 @@ def bootstrap(ctx: Context, host: str, timeout: float) -> None:
     ),
 )
 @only_option
+@skip_option
 @role_option
 @timeout_option
 @option(
@@ -149,6 +151,7 @@ def apply(
     hosts: tuple[str, ...],
     dry_run: bool,
     only: tuple[str, ...],
+    skip: tuple[str, ...],
     roles: tuple[str, ...],
     timeout: float,
     stop_on_error: bool,
@@ -168,6 +171,7 @@ def apply(
         RunOptions(
             apply=not dry_run,
             only=only,
+            skip=skip,
             roles=roles,
             timeout=timeout,
             stop_on_error=stop_on_error,
@@ -182,6 +186,7 @@ def apply(
 @subcommand(short_help="Report the drift of each machine, and never write.")
 @hosts_argument
 @only_option
+@skip_option
 @role_option
 @timeout_option
 @pass_context
@@ -189,6 +194,7 @@ def check(
     ctx: Context,
     hosts: tuple[str, ...],
     only: tuple[str, ...],
+    skip: tuple[str, ...],
     roles: tuple[str, ...],
     timeout: float,
 ) -> None:
@@ -203,7 +209,8 @@ def check(
     ctx.call_on_close(close_log)
     logging.info(f"Log of this run: {log_path}")
     outcomes = run_machines(
-        machines, RunOptions(apply=False, only=only, roles=roles, timeout=timeout)
+        machines,
+        RunOptions(apply=False, only=only, skip=skip, roles=roles, timeout=timeout),
     )
     _report(ctx, outcomes)
     if any(outcome.status in DRIFT for outcome in outcomes):

@@ -261,17 +261,20 @@ def select(
     records: Sequence[Record],
     *,
     only: Sequence[str] = (),
+    skip: Sequence[str] = (),
     roles: Sequence[str] = (),
 ) -> list[Record]:
-    """Keep the records that `--only` and `--role` select.
+    """Keep the records that `--only`, `--skip` and `--role` select.
 
     :param only: glob patterns matched against the record IDs. Empty keeps all.
+    :param skip: glob patterns of the record IDs to leave out, after `only`.
     :param roles: keep the records that name one of these roles. Empty keeps all.
     """
     return [
         record
         for record in records
         if (not only or any(fnmatchcase(record.id, pattern) for pattern in only))
+        and not any(fnmatchcase(record.id, pattern) for pattern in skip)
         and (not roles or set(roles) & set(record.roles))
     ]
 

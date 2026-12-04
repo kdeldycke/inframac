@@ -149,6 +149,9 @@ class RunOptions:
     only: tuple[str, ...] = ()
     """Glob patterns of the record IDs to keep."""
 
+    skip: tuple[str, ...] = ()
+    """Glob patterns of the record IDs to leave out."""
+
     roles: tuple[str, ...] = ()
     """Keep only the records that name one of these roles."""
 
@@ -389,7 +392,10 @@ def run_machines(machines: Sequence[Machine], options: RunOptions) -> list[Outco
     for machine in machines:
         try:
             records[machine.name] = select(
-                machine_records(machine), only=options.only, roles=options.roles
+                machine_records(machine),
+                only=options.only,
+                skip=options.skip,
+                roles=options.roles,
             )
         except RecordError as ex:
             results[machine.name] = [

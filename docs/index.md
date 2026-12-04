@@ -16,7 +16,19 @@ inframatic sets up macOS machines and accounts, then checks them for drift. One 
 | `inframatic learn HOST`      | Exports the domains, waits for a change made by hand, then prints the keys that it set as records.                                                                                               |
 | `inframatic lint-records`    | Checks the records against this Mac: domains that differ from the bundle ID of their app, conflicts, and keys no binary carries.                                                                 |
 
-`check` never writes, so a scheduled drift run cannot change a machine, even with a wrong flag. `apply` and `check` take `--only PATTERN`, a glob on the record IDs, and `--role ROLE` to run part of the records.
+`check` never writes, so a scheduled drift run cannot change a machine, even with a wrong flag. `apply` and `check` take `--only PATTERN` and `--skip PATTERN`, globs on the record IDs, and `--role ROLE` to run part of the records.
+
+### Scheduled drift runs
+
+A launchd agent can run `check --table-format json` once a day. For the privacy controls of macOS, it is a new process: at its first run, macOS asks again for each permission that its records need. macOS gives each permission to the program that launchd starts, and each other job that starts the same program gets it too.
+
+| Records                                                         | Permission                  |
+| :-------------------------------------------------------------- | :-------------------------- |
+| `login-item`                                                    | Automation of System Events |
+| `container`, and the `defaults` records that name a `container` | Data of other apps          |
+| All, when the inventory is in a folder that a cloud app syncs   | Files of that app           |
+
+To run without the first two, leave these records out: `--skip 'login-item:*' --skip 'container:*'`, plus `--skip 'defaults:{container}/*'` for each container that a `defaults` record names. Check them from your own terminal instead.
 
 Each run of `apply` and `check` prints a table of every record, then the count of each status. Long values and notes wrap to the width of the terminal. The records that drift, fail or wait on a step done by hand come last, next to the count. Each run also writes its full log to `~/Library/Logs/inframatic/`.
 

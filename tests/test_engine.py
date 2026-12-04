@@ -7,7 +7,7 @@ from dataclasses import replace
 import pytest
 
 from inframatic.engine.facts import Facts
-from inframatic.engine.plan import Outcome, Status, plan_machine
+from inframatic.engine.plan import Outcome, Status, plan_machine, select
 from inframatic.engine.records import RecordError, load_records
 from inframatic.engine.report import REPORT_ORDER, table_rows
 from inframatic.engine.run import (
@@ -576,3 +576,40 @@ def test_report_lists_each_record_with_the_ones_to_act_on_last() -> None:
 
 def test_report_order_holds_each_status_once() -> None:
     assert sorted(REPORT_ORDER) == sorted(Status)
+
+
+ORCHARD = """\
+[[defaults]]
+domain = "org.example.orchard"
+key = "Apples"
+value = 3
+roles = ["owner"]
+
+[[defaults]]
+domain = "org.example.orchard"
+key = "Pears"
+value = 5
+roles = ["owner"]
+
+[[defaults]]
+domain = "org.example.orchard"
+container = "org.example.barn"
+key = "Hay"
+value = 8
+roles = ["owner"]
+"""
+
+
+@pytest.mark.parametrize(
+    ("only", "skip", "kept"),
+    [
+        ((), (), ["Apples", "Pears", "Hay"]),
+        ((), ("defaults:org.example.barn/*",), ["Apples", "Pears"]),
+        (("*:Apples", "*:Hay"), ("defaults:org.example.barn/*",), ["Apples"]),
+        ((), ("*:Pears", "*:Hay"), ["Apples"]),
+    ],
+)
+def test_skip_leaves_out_records_after_only(only, skip, kept):
+    records = load_records([("orchard.toml", ORCHARD)], RECORD_KINDS)
+    selected = select(records, only=only, skip=skip)
+    assert [record.id.rpartition(":")[2] for record in selected] == kept

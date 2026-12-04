@@ -119,6 +119,13 @@ only_option = option(
     help="Keep only the records whose ID matches this glob pattern. Repeat to add one.",
 )
 
+skip_option = option(
+    "--skip",
+    multiple=True,
+    metavar="PATTERN",
+    help="Leave out the records whose ID matches this glob pattern. Repeat to add one.",
+)
+
 role_option = option(
     "--role",
     "roles",

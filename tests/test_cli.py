@@ -50,6 +50,13 @@ def test_an_unknown_host_is_a_usage_error(invoke, inventory):
     assert "Unknown machines: meadow" in result.stderr
 
 
+@pytest.mark.parametrize("command", [("apply", "--dry-run"), ("check",)])
+def test_skip_leaves_out_every_record(invoke, inventory, command):
+    result = invoke(inframatic, *command, "--skip", "*")
+    assert result.exit_code == 0
+    assert "No record applies." in result.stderr
+
+
 def test_check_with_no_record_selected(invoke, inventory):
     result = invoke(inframatic, "check", "--only", "nothing:*")
     assert result.exit_code == 0
