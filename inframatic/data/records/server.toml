@@ -101,6 +101,17 @@ value = true
 restart = ["WindowManager"]
 roles = ["server", "admin"]
 
+# A server stops at the login window after the FileVault unlock, instead of
+# logging its account in: the agents of a session, like those below, then start
+# only when someone logs in, like through Screen Sharing. SSH, Screen Sharing,
+# Time Machine and the tailscaled of Homebrew run without a session.
+[[defaults]]
+domain = "/Library/Preferences/com.apple.loginwindow"
+key = "DisableFDEAutoLogin"
+value = true
+root = true
+roles = ["server"]
+
 # Background services of consumer features, which a server never uses, in the
 # session of its admin account. On the stand-in, under macOS 27.2.1, they held
 # 1.3 GB.

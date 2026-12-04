@@ -12,6 +12,7 @@
 - Block the `defaults` records of sandboxed apps, like Safari, in a run without full disk access, where macOS hides their values.
 - Add the records of the weekly ClamAV scan and of the Proton VPN relaunch at login: each a script, and the LaunchAgent that starts it.
 - Empty the Dock and hide the desktop widgets of the admin account on servers.
+- Stop servers at the login window after the FileVault unlock, so that no session of their account runs.
 - Add the `service` record kind, which turns a launchd service of the system or of an account on or off.
 - Turn off 17 background services of consumer features, like Siri and the analysis of photos, for the admin account of servers.
 - Report, in `lint-records`, each record of a sandboxed app that lacks the `full-disk-access` gate.
