@@ -9,14 +9,17 @@ roles = ["server", "admin"]
 
 A record that names an account role acts in the `gui` domain of each of those
 accounts. A record of machine roles only acts in the `system` domain, as root.
-The fact of a domain is its `launchctl print-disabled`, read once: a service
-with no entry there runs as its property list says.
+The facts of a domain are its `launchctl print-disabled` and whether each
+service is loaded, read in one round trip: a service is off when it is
+disabled and not loaded.
 
 A change to off disables the service, then stops it: launchd then starts it
-neither on demand nor at the next login. SIP refuses to stop most services of
-macOS, with exit code 150: such a service runs on until the next login, which
-leaves it off. A change to on enables the service, which takes effect at the
-next login or restart.
+neither on demand nor at the next login. A change to on enables it, which takes
+effect at the next login or restart.
+
+On macOS 27.2.1 with SIP on, launchd loads the services of macOS, whose labels
+start with `com.apple.`, whatever their override, and refuses to stop them. Such
+a record is blocked while SIP is on, and its manual step turns SIP off.
 """
 
 from __future__ import annotations
@@ -35,8 +38,14 @@ if TYPE_CHECKING:
     from ..engine.plan import Outcome, Scope
 
 
-SIP_REFUSED: Final = 150
-"""The exit code of `launchctl bootout` for a service that SIP protects."""
+MACOS_PREFIX: Final = "com.apple."
+"""The start of the label of a service of macOS, which SIP protects."""
+
+SIP_STEP: Final = (
+    "SIP is on, and launchd loads this service of macOS whatever its override:"
+    " turn SIP off from recoveryOS (`csrutil disable`), then apply again."
+)
+"""The manual step of a service of macOS that runs while SIP is on."""
 
 
 def _domain(scope: Scope) -> str:
@@ -46,13 +55,17 @@ def _domain(scope: Scope) -> str:
     return f"gui/{scope.facts.uid(scope.account)}"
 
 
+def _account(scope: Scope, domain: str) -> str | None:
+    """The account to run as in `domain`: none for the system's."""
+    return None if domain == "system" else scope.run_as
+
+
 def _disabled(scope: Scope, domain: str) -> dict[str, bool | None]:
     """Whether each service that `launchctl` lists for `domain` is off."""
 
     def read() -> dict[str, bool | None]:
         result = scope.target.run(
-            (LAUNCHCTL, "print-disabled", domain),
-            account=None if domain == "system" else scope.run_as,
+            (LAUNCHCTL, "print-disabled", domain), account=_account(scope, domain)
         )
         return {
             label: DISABLED_WORDS.get(word.lower())
@@ -62,8 +75,27 @@ def _disabled(scope: Scope, domain: str) -> dict[str, bool | None]:
     return scope.facts.value(("service", domain), read)
 
 
-def _on_off(enabled: bool) -> str:
-    return "on" if enabled else "off"
+def _read_loaded(scope: Scope, domain: str, labels: Sequence[str]) -> None:
+    """Read whether each service of `labels` is loaded in `domain`, in one batch."""
+    missing = [
+        label
+        for label in labels
+        if not scope.facts.known(("service-loaded", domain, label))
+    ]
+    if not missing:
+        return
+    results = scope.target.run_batch(
+        [(LAUNCHCTL, "print", f"{domain}/{label}") for label in missing],
+        account=_account(scope, domain),
+    )
+    for label, result in zip(missing, results, strict=True):
+        scope.facts.store(("service-loaded", domain, label), result.ok)
+
+
+def _loaded(scope: Scope, domain: str, label: str) -> bool:
+    """Whether the service of `label` is loaded in `domain`."""
+    _read_loaded(scope, domain, [label])
+    return bool(scope.facts.value(("service-loaded", domain, label), bool))
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -88,36 +120,54 @@ class ServiceRecord(Record):
 
     @classmethod
     def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
-        """Read the services of the domain in one round trip."""
-        _disabled(scope, _domain(scope))
+        """Read the services of the domain in one round trip each."""
+        domain = _domain(scope)
+        _disabled(scope, domain)
+        _read_loaded(
+            scope,
+            domain,
+            [record.label for record in records if isinstance(record, ServiceRecord)],
+        )
 
     def resolve(self, scope: Scope) -> Outcome:
         domain = _domain(scope)
         target = f"{domain}/{self.label}"
         planned = scope.facts.planned.get(("service", target))
         if planned is not None:
-            current = planned
+            shown = "on" if planned else "off"
         else:
-            current = _disabled(scope, domain).get(self.label) is not True
-        shown, desired = _on_off(current), _on_off(self.enabled)
-        if current is self.enabled:
+            disabled = _disabled(scope, domain).get(self.label) is True
+            if not disabled:
+                shown = "on"
+            elif self.enabled or not _loaded(scope, domain, self.label):
+                shown = "off"
+            else:
+                shown = "disabled, loaded"
+        desired = "on" if self.enabled else "off"
+        if shown == desired:
             return scope.outcome(self, Status.OK, current=shown, desired=desired)
+        if (
+            not self.enabled
+            and self.label.startswith(MACOS_PREFIX)
+            and scope.facts.basics().get("sip") is True
+        ):
+            return scope.outcome(
+                self, Status.BLOCKED, current=shown, desired=desired, note=SIP_STEP
+            )
         root = domain == "system"
-        account = None if root else scope.run_as
+        account = _account(scope, domain)
         if self.enabled:
             steps: tuple[Step, ...] = (
                 Step((LAUNCHCTL, "enable", target), root=root, account=account),
             )
         else:
-            # Disabled first: a stop that SIP refuses still leaves the service
-            # off from the next login on.
             steps = (
                 Step((LAUNCHCTL, "disable", target), root=root, account=account),
                 Step(
                     (LAUNCHCTL, "bootout", target),
                     root=root,
                     account=account,
-                    ok_codes=NOT_LOADED | {SIP_REFUSED},
+                    ok_codes=NOT_LOADED,
                 ),
             )
         scope.facts.planned[("service", target)] = self.enabled

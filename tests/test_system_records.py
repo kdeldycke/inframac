@@ -173,14 +173,26 @@ def test_a_service_of_an_account_turns_off_in_its_session():
     assert "gui/501/org.example.weather" not in mac.loaded
 
 
-def test_sip_leaves_a_disabled_service_running_until_the_next_login():
-    target = "gui/501/org.example.weather"
-    mac = FakeMac(loaded={target}, protected={target})
-    text = SERVICE.format(enabled="false", roles='["server", "admin"]')
-    outcomes = apply(mac, text, server(ADMIN))
+MACOS_SERVICE = SERVICE.replace("org.example.weather", "com.apple.orchard").format(
+    enabled="false", roles='["server", "admin"]'
+)
+"""A service of macOS, which SIP protects, to turn off."""
+
+
+def test_sip_blocks_a_service_of_macos_that_still_loads():
+    target = "gui/501/com.apple.orchard"
+    mac = FakeMac(sip=True, disabled={target: True}, loaded={target})
+    (outcome,) = plan(mac, MACOS_SERVICE, server(ADMIN))
+    assert (outcome.status, outcome.current) == (Status.BLOCKED, "disabled, loaded")
+    assert "csrutil disable" in outcome.note
+
+
+def test_a_service_of_macos_stops_with_sip_off():
+    target = "gui/501/com.apple.orchard"
+    mac = FakeMac(sip=False, loaded={target})
+    outcomes = apply(mac, MACOS_SERVICE, server(ADMIN))
     assert [outcome.status for outcome in outcomes] == [Status.APPLIED]
-    assert mac.disabled[target] is True
-    assert target in mac.loaded
+    assert target not in mac.loaded
 
 
 def test_a_service_of_the_system_turns_on_as_root():

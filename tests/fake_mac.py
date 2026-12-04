@@ -79,8 +79,9 @@ class FakeMac(Target):
     refuse_validation: bool = False
     disabled: dict[str, bool] = field(default_factory=dict)
     loaded: set[str] = field(default_factory=set)
-    protected: set[str] = field(default_factory=set)
-    """The services whose stop SIP refuses, by target, like `gui/501/{label}`."""
+    sip: bool | None = None
+    """Whether System Integrity Protection is on, as `csrutil status` says.
+    `None` leaves the command unanswered."""
     power: dict[str, dict[str, str]] = field(
         default_factory=lambda: {"AC Power": {"sleep": "1", "womp": "0"}}
     )
@@ -224,6 +225,9 @@ class FakeMac(Target):
                 self.files[path].owner = owner or self.files[path].owner
                 self.files[path].group = group or self.files[path].group
                 return ok()
+            case ("/usr/bin/csrutil", "status") if self.sip is not None:
+                state = "enabled" if self.sip else "disabled"
+                return ok(f"System Integrity Protection status: {state}.\n")
             case ("/bin/launchctl", "print-disabled", domain):
                 # A service of the system goes by its label, one of a GUI
                 # session by its whole target, like `gui/501/{label}`.
@@ -245,14 +249,6 @@ class FakeMac(Target):
             case ("/bin/launchctl", "bootstrap", "system", plist):
                 self.loaded.add(PLIST_LABELS[plist])
                 return ok()
-            case ("/bin/launchctl", "bootout", service) if service in self.protected:
-                return CommandResult(
-                    argv,
-                    150,
-                    "",
-                    "Boot-out failed: 150: Operation not permitted while System"
-                    " Integrity Protection is engaged\n",
-                )
             case ("/bin/launchctl", "bootout", service):
                 self.loaded.discard(service.removeprefix("system/"))
                 return ok()
