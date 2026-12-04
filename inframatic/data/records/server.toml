@@ -210,3 +210,208 @@ roles = ["server", "admin"]
 label = "com.apple.AMPLibraryAgent"
 enabled = false
 roles = ["server", "admin"]
+
+# Daemons of consumer features in the system domain, which a server with no
+# Apple Account never uses. On the stand-in, under macOS 27.2.1, they held
+# 270 MB. Like the agents above, they stop only while SIP is off.
+#
+# Find My.
+[[service]]
+label = "com.apple.icloud.searchpartyd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.findmy.findmybeaconingd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.icloud.findmydeviced"
+enabled = false
+roles = ["server"]
+
+# Apple Pay and NFC.
+[[service]]
+label = "com.apple.nfcd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.seld"
+enabled = false
+roles = ["server"]
+
+# The camera.
+[[service]]
+label = "com.apple.cmio.registerassistantservice"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.cmio.uvcassistantextension"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.appleh13camerad"
+enabled = false
+roles = ["server"]
+
+# Games.
+[[service]]
+label = "com.apple.gamepolicyd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.GameController.gamecontrollerd"
+enabled = false
+roles = ["server"]
+
+# The submission of diagnostics, and the reports of calls and of Wi-Fi. launchd
+# loads `analyticsd` and `symptomsd-diag` at startup whatever their override,
+# even with SIP off, so they have no record.
+[[service]]
+label = "com.apple.SubmitDiagInfo"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.rtcreportingd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.wifianalyticsd"
+enabled = false
+roles = ["server"]
+
+# Screen Time.
+[[service]]
+label = "com.apple.familycontrols"
+enabled = false
+roles = ["server"]
+
+# Now Playing and AirPlay.
+[[service]]
+label = "com.apple.mediaremoted"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.AirPlayXPCHelper"
+enabled = false
+roles = ["server"]
+
+# The models of Apple Intelligence, and the experiments of Apple.
+[[service]]
+label = "com.apple.modelmanagerd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.modelcatalogd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.triald.system"
+enabled = false
+roles = ["server"]
+
+# An iPhone on USB, Migration Assistant, and Nearby Interaction.
+[[service]]
+label = "com.apple.usbmuxd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.installandsetup.systemmigrationd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.nearbyd"
+enabled = false
+roles = ["server"]
+
+# Push notifications, which serve iCloud, FaceTime and device management.
+[[service]]
+label = "com.apple.apsd"
+enabled = false
+roles = ["server"]
+
+# Location Services: a server keeps a fixed time zone.
+[[service]]
+label = "com.apple.locationd"
+enabled = false
+roles = ["server"]
+
+# The single sign-on of companies, the apps of device management, and the App
+# Store: a server installs its packages with mpm.
+[[service]]
+label = "com.apple.AppSSODaemon"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.managedappdistributiond"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.appstored"
+enabled = false
+roles = ["server"]
+
+# CloudKit, for iCloud.
+[[service]]
+label = "com.apple.cloudd"
+enabled = false
+roles = ["server"]
+
+# The peer-to-peer Wi-Fi of AirDrop, AirPlay and Sidecar.
+[[service]]
+label = "com.apple.wifip2pd"
+enabled = false
+roles = ["server"]
+
+# The firmware updates of accessories, like AirPods and keyboards.
+[[service]]
+label = "com.apple.uarpd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.uarpassetmanagerd"
+enabled = false
+roles = ["server"]
+
+# Touch ID, the brightness of displays, and the logs of power use.
+[[service]]
+label = "com.apple.biometrickitd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.corebrightnessd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.PerfPowerServices"
+enabled = false
+roles = ["server"]
+
+# The eligibility of features, like Apple Intelligence by region, and the
+# statistics of the system.
+[[service]]
+label = "com.apple.eligibilityd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.systemstats.analysis"
+enabled = false
+roles = ["server"]
