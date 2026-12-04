@@ -100,3 +100,102 @@ key = "StageManagerHideWidgets"
 value = true
 restart = ["WindowManager"]
 roles = ["server", "admin"]
+
+# Background services of consumer features, which a server never uses, in the
+# session of its admin account. On the stand-in, under macOS 27.2.1, they held
+# 1.3 GB.
+#
+# Siri is off, yet its voice (344 MB), its app (`campo`, 95 MB), its actions and
+# its helpers run. `siriactionsd` also runs the Shortcuts app.
+[[service]]
+label = "com.apple.sirittsd"
+enabled = false
+roles = ["server", "admin"]
+
+[[service]]
+label = "com.apple.campo"
+enabled = false
+roles = ["server", "admin"]
+
+[[service]]
+label = "com.apple.siriactionsd"
+enabled = false
+roles = ["server", "admin"]
+
+[[service]]
+label = "com.apple.siriinferenced"
+enabled = false
+roles = ["server", "admin"]
+
+[[service]]
+label = "com.apple.siriknowledged"
+enabled = false
+roles = ["server", "admin"]
+
+[[service]]
+label = "com.apple.assistantd"
+enabled = false
+roles = ["server", "admin"]
+
+# The knowledge graph of Apple Intelligence.
+[[service]]
+label = "com.apple.knowledgeconstructiond"
+enabled = false
+roles = ["server", "admin"]
+
+# The analysis of photos and videos, for Photos, Visual Look Up and Live Text
+# (219 MB).
+[[service]]
+label = "com.apple.mediaanalysisd"
+enabled = false
+roles = ["server", "admin"]
+
+[[service]]
+label = "com.apple.photoanalysisd"
+enabled = false
+roles = ["server", "admin"]
+
+# The promotions of the App Store and of Apple Music (151 MB).
+[[service]]
+label = "com.apple.amsengagementd"
+enabled = false
+roles = ["server", "admin"]
+
+# The tips of Tips, like its "What's new in macOS" notification.
+[[service]]
+label = "com.apple.tipsd"
+enabled = false
+roles = ["server", "admin"]
+
+# The widgets: none shows on a server.
+[[service]]
+label = "com.apple.chronod"
+enabled = false
+roles = ["server", "admin"]
+
+# Find My, which a machine with no Apple Account does not join.
+[[service]]
+label = "com.apple.icloud.searchpartyuseragent"
+enabled = false
+roles = ["server", "admin"]
+
+# Home, Wallet and the library of Music.
+[[service]]
+label = "com.apple.homed"
+enabled = false
+roles = ["server", "admin"]
+
+[[service]]
+label = "com.apple.homeenergyd"
+enabled = false
+roles = ["server", "admin"]
+
+[[service]]
+label = "com.apple.passd"
+enabled = false
+roles = ["server", "admin"]
+
+[[service]]
+label = "com.apple.AMPLibraryAgent"
+enabled = false
+roles = ["server", "admin"]
