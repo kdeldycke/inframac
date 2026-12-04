@@ -52,6 +52,16 @@ roles = {roles}
 ADMIN = Account("alice", ("admin",))
 """The account of the connection to the fake machine, as an admin."""
 
+SYSCTL = """
+[[sysctl]]
+name = "kern.orchard"
+value = 12
+roles = ["server"]
+"""
+
+DAEMON = "/Library/LaunchDaemons/inframatic.sysctl.kern.orchard.plist"
+"""The LaunchDaemon that sets `kern.orchard` at each startup."""
+
 POWER = """
 [[power]]
 supply = "ac"
@@ -221,6 +231,23 @@ def test_a_disabled_service_is_in_sync():
     mac = FakeMac(disabled={"user/501/org.example.weather": True})
     text = SERVICE.format(enabled="false", roles='["server", "admin"]')
     assert plan(mac, text, server(ADMIN))[0].status is Status.OK
+
+
+def test_a_sysctl_record_sets_the_value_now_and_at_startup():
+    mac = FakeMac(sysctls={"kern.orchard": "4"})
+    assert [outcome.status for outcome in apply(mac, SYSCTL, server())] == [
+        Status.APPLIED
+    ]
+    assert mac.sysctls["kern.orchard"] == "12"
+    assert "<string>kern.orchard=12</string>" in mac.files[DAEMON].content
+    assert (mac.files[DAEMON].owner, mac.files[DAEMON].mode) == ("root", "644")
+
+
+def test_a_sysctl_set_by_hand_still_needs_its_daemon():
+    mac = FakeMac(sysctls={"kern.orchard": "12"})
+    (outcome,) = plan(mac, SYSCTL, server())
+    assert outcome.status is Status.CHANGE
+    assert [step.argv[:2] for step in outcome.steps] == [("/bin/sh", "-c")]
 
 
 def test_power_settings_skip_a_missing_battery():

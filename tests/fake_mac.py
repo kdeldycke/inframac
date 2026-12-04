@@ -86,6 +86,8 @@ class FakeMac(Target):
     power: dict[str, dict[str, str]] = field(
         default_factory=lambda: {"AC Power": {"sleep": "1", "womp": "0"}}
     )
+    sysctls: dict[str, str] = field(default_factory=dict)
+    """The kernel settings that `sysctl` reads and writes, by name."""
     remote: bool = False
     command_line_tools: bool = False
     formulae: set[str] = field(default_factory=set)
@@ -255,6 +257,12 @@ class FakeMac(Target):
             case ("/bin/launchctl", "bootout", service):
                 self.loaded.discard(service.removeprefix("system/"))
                 return ok()
+            case ("/usr/sbin/sysctl", "-n", name) if name in self.sysctls:
+                return ok(f"{self.sysctls[name]}\n")
+            case ("/usr/sbin/sysctl", "-w", assignment) if "=" in assignment:
+                name, _, value = assignment.partition("=")
+                self.sysctls[name] = value
+                return ok(f"{name}: {value}\n")
             case ("/usr/bin/pmset", "-g", "custom"):
                 return ok(
                     "".join(

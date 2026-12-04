@@ -1,0 +1,169 @@
+"""Sysctl records: a kernel setting, set now and at each startup.
+
+```{code-block} toml
+[[sysctl]]
+name = "iogpu.wired_limit_mb"
+value = 28672
+roles = ["server"]
+```
+
+A setting that `sysctl -w` makes lasts until the next restart, so the record
+also writes a LaunchDaemon that sets it again at each startup. The facts are the
+value that `sysctl -n` reads and the content of that LaunchDaemon, read in one
+round trip. A change sets the value, then writes the LaunchDaemon through a
+checked temporary file, as root.
+"""
+
+from __future__ import annotations
+
+import posixpath
+from dataclasses import dataclass
+from secrets import token_hex
+from typing import Any, ClassVar, Final
+from xml.sax.saxutils import escape
+
+from ..engine.plan import Status, Step
+from ..engine.records import Record
+from .files import CAT, WRITE_SCRIPT
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from ..engine.plan import Outcome, Scope
+
+
+SYSCTL: Final = "/usr/sbin/sysctl"
+PLUTIL: Final = "/usr/bin/plutil"
+
+DAEMONS: Final = "/Library/LaunchDaemons"
+"""The folder of the LaunchDaemons, which launchd loads at each startup."""
+
+LABEL_PREFIX: Final = "inframatic.sysctl."
+"""The start of the label of each LaunchDaemon, which the name of its setting ends."""
+
+
+def daemon_path(name: str) -> str:
+    """The LaunchDaemon that sets the setting `name` at each startup."""
+    return f"{DAEMONS}/{LABEL_PREFIX}{name}.plist"
+
+
+def daemon(name: str, value: str) -> str:
+    """The property list of the LaunchDaemon that sets `name` to `value`."""
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"'
+        ' "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+        '<plist version="1.0">\n'
+        "<dict>\n"
+        "    <key>Label</key>\n"
+        f"    <string>{escape(LABEL_PREFIX + name)}</string>\n"
+        "    <key>ProgramArguments</key>\n"
+        "    <array>\n"
+        f"        <string>{SYSCTL}</string>\n"
+        f"        <string>{escape(f'{name}={value}')}</string>\n"
+        "    </array>\n"
+        "    <key>RunAtLoad</key>\n"
+        "    <true/>\n"
+        "</dict>\n"
+        "</plist>\n"
+    )
+
+
+def _read(scope: Scope, records: Sequence[SysctlRecord]) -> None:
+    """Read the value and the LaunchDaemon of each record, in one round trip."""
+    missing = [
+        record for record in records if not scope.facts.known(("sysctl", record.name))
+    ]
+    if not missing:
+        return
+    commands: list[tuple[str, ...]] = []
+    for record in missing:
+        commands.extend((
+            (SYSCTL, "-n", record.name),
+            (CAT, daemon_path(record.name)),
+        ))
+    results = scope.target.run_batch(commands)
+    for index, record in enumerate(missing):
+        value, content = results[2 * index], results[2 * index + 1]
+        scope.facts.store(
+            ("sysctl", record.name),
+            (
+                value.stdout.strip() if value.ok else None,
+                content.stdout if content.ok else None,
+            ),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class SysctlRecord(Record):
+    """A kernel setting, now and at each startup."""
+
+    kind: ClassVar[str] = "sysctl"
+
+    name: str
+    """The name of the setting, like `iogpu.wired_limit_mb`."""
+
+    value: int | str
+    """The value of the setting."""
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("sysctl", self.name)
+
+    @property
+    def id(self) -> str:
+        return f"sysctl:{self.name}"
+
+    @classmethod
+    def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
+        """Read every setting of `records` in one round trip."""
+        _read(scope, [record for record in records if isinstance(record, SysctlRecord)])
+
+    def resolve(self, scope: Scope) -> Outcome:
+        value = str(self.value)
+        expected = daemon(self.name, value)
+        planned = scope.facts.planned.get(("sysctl", self.name))
+        if planned is not None:
+            current, content = planned
+        else:
+            _read(scope, [self])
+            current, content = scope.facts.value(
+                ("sysctl", self.name), lambda: (None, None)
+            )
+        at_startup = content == expected
+        if current == value and at_startup:
+            return scope.outcome(self, Status.OK, current=value, desired=value)
+        shown = current if current is not None else "(unknown)"
+        if not at_startup:
+            shown += ", not at startup"
+        steps: tuple[Step, ...] = ()
+        if current != value:
+            steps += (Step((SYSCTL, "-w", f"{self.name}={value}"), root=True),)
+        if not at_startup:
+            path = daemon_path(self.name)
+            folder, name = posixpath.split(path)
+            temporary = f"{folder}/.{name}.inframatic-{token_hex(4)}"
+            steps += (
+                Step(
+                    (
+                        "/bin/sh",
+                        "-c",
+                        WRITE_SCRIPT,
+                        "inframatic",
+                        temporary,
+                        path,
+                        "644",
+                        "root:wheel",
+                        PLUTIL,
+                        "-lint",
+                        temporary,
+                    ),
+                    root=True,
+                    input=expected,
+                ),
+            )
+        scope.facts.planned[("sysctl", self.name)] = (value, expected)
+        return scope.outcome(
+            self, Status.CHANGE, current=shown, desired=value, steps=steps
+        )
