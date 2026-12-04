@@ -7,6 +7,7 @@
 
 - Add the `apply`, `check` and `facts` commands, which set up macOS machines from records over SSH or locally, then check them for drift.
 - List every record in the table of `apply`, `bootstrap` and `check`, with the records that drift, fail or wait on a step done by hand last.
+- Wrap the long values and notes of the report table to the width of the terminal.
 - Add records for 443 macOS settings, with their roles and mSCP rules, and for the base packages, which mpm installs with a cooldown.
 - Add the `merge` key of `defaults` records, which sets only the keys of a dictionary that the record names, like those of a toolbar.
 - Add the `once`, `encoding` and `suffix-of` keys of `defaults` records: a value set only where none exists, a JSON or property list blob, and per-account keys.

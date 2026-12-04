@@ -13,6 +13,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Final
 
+from click_extra import AUTO_WIDTH, ColumnSpec
+
 from .plan import Status
 
 TYPE_CHECKING = False
@@ -23,15 +25,19 @@ if TYPE_CHECKING:
 
 
 HEADERS: Final = (
-    "Machine",
-    "Account",
-    "Record",
-    "Status",
-    "Current",
-    "Desired",
-    "Note",
+    ColumnSpec("machine", "Machine"),
+    ColumnSpec("account", "Account"),
+    ColumnSpec("record", "Record"),
+    ColumnSpec("status", "Status"),
+    ColumnSpec("current", "Current", max_width=AUTO_WIDTH),
+    ColumnSpec("desired", "Desired", max_width=AUTO_WIDTH),
+    ColumnSpec("note", "Note", max_width=AUTO_WIDTH),
 )
-"""The columns of the report."""
+"""The columns of the report.
+
+The values and the note wrap to share the width that the other columns leave
+on the terminal: one long value or note would otherwise widen every row.
+"""
 
 REPORT_ORDER: Final = (
     Status.SKIPPED,

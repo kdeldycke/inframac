@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import logging
+import shutil
+from contextlib import contextmanager
 from typing import Final
 
 from click_extra import argument, echo, option, pass_context
@@ -26,6 +28,8 @@ from .main import (
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
+    from collections.abc import Generator
+
     from click_extra import Context
 
     from ..engine.plan import Outcome
@@ -54,11 +58,29 @@ def _sudo_rule() -> tuple[str, str, str, str]:
     raise LookupError(msg)
 
 
+@contextmanager
+def _terminal_width(ctx: Context) -> Generator[None, None, None]:
+    """Give the table the width of the terminal, then put back the width of help.
+
+    click-extra sizes an `AUTO_WIDTH` column from the help formatter, which Click
+    caps at 80 columns: the other columns then leave a few characters to the
+    values and the notes, whatever the width of the terminal. The wider budget
+    holds for the render only, so help screens keep their width.
+    """
+    previous = ctx.max_content_width
+    ctx.max_content_width = shutil.get_terminal_size().columns
+    try:
+        yield
+    finally:
+        ctx.max_content_width = previous
+
+
 def _report(ctx: Context, outcomes: list[Outcome]) -> None:
     """Print the table of outcomes and their summary."""
     rows = table_rows(outcomes)
     if rows:
-        ctx.print_table(rows, HEADERS)
+        with _terminal_width(ctx):
+            ctx.print_table(rows, HEADERS)
     echo(summary(outcomes), err=True)
 
 

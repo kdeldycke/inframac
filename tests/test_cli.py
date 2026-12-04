@@ -7,9 +7,10 @@ import subprocess
 import sys
 
 import pytest
+from click import formatting
 
 from inframatic.cli.main import inframatic
-from inframatic.engine.plan import Status
+from inframatic.engine.plan import Outcome, Status
 from inframatic.engine.records import load_records
 from inframatic.engine.run import RECORD_KINDS, RunOptions, bundled_roles, run_machine
 from inframatic.inventory import Account, Machine
@@ -53,6 +54,28 @@ def test_check_with_no_record_selected(invoke, inventory):
     result = invoke(inframatic, "check", "--only", "nothing:*")
     assert result.exit_code == 0
     assert "No record applies." in result.stderr
+
+
+def test_the_report_wraps_a_long_note_to_the_terminal(invoke, inventory, monkeypatch):
+    """The note wraps within the terminal, which is wider than help screens.
+
+    The test runner of Click forces help screens to 80 columns while a command
+    runs, which a terminal never does: the run lifts it, and the runner puts it
+    back at the end.
+    """
+    note = " ".join(["raspberry"] * 40)
+
+    def run_machines(*args):
+        formatting.FORCED_WIDTH = None
+        return [Outcome(None, "desk", None, Status.BLOCKED, note=note)]
+
+    monkeypatch.setattr("inframatic.cli.machines.run_machines", run_machines)
+    monkeypatch.setenv("COLUMNS", "200")
+    result = invoke(inframatic, "check", "desk")
+    assert result.exit_code == 0
+    widths = [len(line) for line in result.stdout.splitlines()]
+    assert 80 < max(widths) <= 200
+    assert len(widths) > 5
 
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="Runs the defaults of macOS.")
