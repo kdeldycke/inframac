@@ -17,9 +17,12 @@ value = [
 ]
 roles = ["owner"]
 
+# The input source in use. macOS adds the Character Viewer to it while Emoji &
+# Symbols is open, so the record sets it once, then leaves it to macOS.
 [[defaults]]
 domain = "com.apple.HIToolbox"
 key = "AppleSelectedInputSources"
+once = true
 value = [
     { InputSourceKind = "Keyboard Layout", "KeyboardLayout Name" = "ABC", "KeyboardLayout ID" = 252 },
 ]

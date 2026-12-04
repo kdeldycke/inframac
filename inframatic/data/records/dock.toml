@@ -73,7 +73,7 @@ restart = ["Dock"]
 [[defaults]]
 domain = "com.apple.dock"
 key = "show-recents"
-value = true
+value = false
 roles = ["owner"]
 restart = ["Dock"]
 
