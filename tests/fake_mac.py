@@ -21,6 +21,7 @@ from inframatic.ops.login_items import ADD_SCRIPT, READ_SCRIPT
 from inframatic.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SCRIPT
 from inframatic.ops.paths import APPEND_SCRIPT, GLOB_SCRIPT, LINK_SCRIPT
 from inframatic.ops.remote_access import SERVICES
+from inframatic.ops.services import WAIT_SCRIPT
 from inframatic.ops.time_machine import PREFERENCES as TIME_MACHINE
 from inframatic.transport.base import CommandResult, Target, check_argv
 
@@ -224,6 +225,8 @@ class FakeMac(Target):
                 owner, _, group = owners.partition(":")
                 self.files[path].owner = owner or self.files[path].owner
                 self.files[path].group = group or self.files[path].group
+                return ok()
+            case ("/bin/sh", "-c", script, "inframatic", _) if script == WAIT_SCRIPT:
                 return ok()
             case ("/usr/bin/csrutil", "status") if self.sip is not None:
                 state = "enabled" if self.sip else "disabled"

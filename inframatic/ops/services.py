@@ -7,11 +7,12 @@ enabled = false
 roles = ["server", "admin"]
 ```
 
-A record that names an account role acts in the `gui` domain of each of those
-accounts. A record of machine roles only acts in the `system` domain, as root.
-The facts of a domain are its `launchctl print-disabled` and whether each
-service is loaded, read in one round trip: a service is off when it is
-disabled and not loaded.
+A record that names an account role acts for each of those accounts. launchd
+keeps the overrides of an account in its `user` domain, which exists even when
+the account has no session, and runs its agents in its `gui` domain, which a
+session opens. A record of machine roles only acts in the `system` domain, as
+root. The facts are the overrides of `launchctl print-disabled`, and whether
+each service is loaded: a service is off when it is disabled and not loaded.
 
 A change to off disables the service, then stops it: launchd then starts it
 neither on demand nor at the next login. A change to on enables it, which takes
@@ -47,12 +48,27 @@ SIP_STEP: Final = (
 )
 """The manual step of a service of macOS that runs while SIP is on."""
 
+WAIT_SCRIPT: Final = (
+    "for attempt in 1 2 3 4 5 6 7 8 9 10; do"
+    ' /bin/launchctl print "$1" >/dev/null 2>&1 || exit 0; /bin/sleep 0.5; done'
+)
+"""Wait up to 5 seconds for launchd to unload the service of `$1`.
 
-def _domain(scope: Scope) -> str:
-    """The domain of the scope: the GUI session of its account, or the system."""
+`launchctl bootout` can return while the service still unloads, and a read-back
+then finds it loaded. The script ends with status 0 either way: the read-back
+judges."""
+
+
+def _domains(scope: Scope) -> tuple[str, str]:
+    """The domain of the overrides of the scope, then the domain its services run in.
+
+    For an account, the `user` domain holds the overrides even without a session,
+    and the `gui` domain of its session runs the services.
+    """
     if scope.account is None:
-        return "system"
-    return f"gui/{scope.facts.uid(scope.account)}"
+        return "system", "system"
+    uid = scope.facts.uid(scope.account)
+    return f"user/{uid}", f"gui/{uid}"
 
 
 def _account(scope: Scope, domain: str) -> str | None:
@@ -120,26 +136,27 @@ class ServiceRecord(Record):
 
     @classmethod
     def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
-        """Read the services of the domain in one round trip each."""
-        domain = _domain(scope)
-        _disabled(scope, domain)
+        """Read the overrides and the loaded services in one round trip each."""
+        overrides, runtime = _domains(scope)
+        _disabled(scope, overrides)
         _read_loaded(
             scope,
-            domain,
+            runtime,
             [record.label for record in records if isinstance(record, ServiceRecord)],
         )
 
     def resolve(self, scope: Scope) -> Outcome:
-        domain = _domain(scope)
-        target = f"{domain}/{self.label}"
+        overrides, runtime = _domains(scope)
+        target = f"{overrides}/{self.label}"
+        loaded = _loaded(scope, runtime, self.label)
         planned = scope.facts.planned.get(("service", target))
         if planned is not None:
             shown = "on" if planned else "off"
         else:
-            disabled = _disabled(scope, domain).get(self.label) is True
+            disabled = _disabled(scope, overrides).get(self.label) is True
             if not disabled:
                 shown = "on"
-            elif self.enabled or not _loaded(scope, domain, self.label):
+            elif self.enabled or not loaded:
                 shown = "off"
             else:
                 shown = "disabled, loaded"
@@ -154,22 +171,30 @@ class ServiceRecord(Record):
             return scope.outcome(
                 self, Status.BLOCKED, current=shown, desired=desired, note=SIP_STEP
             )
-        root = domain == "system"
-        account = _account(scope, domain)
+        root = overrides == "system"
+        account = _account(scope, overrides)
         if self.enabled:
             steps: tuple[Step, ...] = (
                 Step((LAUNCHCTL, "enable", target), root=root, account=account),
             )
         else:
-            steps = (
-                Step((LAUNCHCTL, "disable", target), root=root, account=account),
-                Step(
-                    (LAUNCHCTL, "bootout", target),
-                    root=root,
-                    account=account,
-                    ok_codes=NOT_LOADED,
-                ),
-            )
+            steps = (Step((LAUNCHCTL, "disable", target), root=root, account=account),)
+            if loaded:
+                # A service that runs stops now, in the domain that runs it.
+                running = f"{runtime}/{self.label}"
+                steps += (
+                    Step(
+                        (LAUNCHCTL, "bootout", running),
+                        root=root,
+                        account=account,
+                        ok_codes=NOT_LOADED,
+                    ),
+                    Step(
+                        ("/bin/sh", "-c", WAIT_SCRIPT, "inframatic", running),
+                        root=root,
+                        account=account,
+                    ),
+                )
         scope.facts.planned[("service", target)] = self.enabled
         return scope.outcome(
             self, Status.CHANGE, current=shown, desired=desired, steps=steps

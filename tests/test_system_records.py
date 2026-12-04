@@ -169,8 +169,17 @@ def test_a_service_of_an_account_turns_off_in_its_session():
     assert [(outcome.record.id, outcome.status) for outcome in outcomes] == [
         ("service:org.example.weather", Status.APPLIED)
     ]
-    assert mac.disabled["gui/501/org.example.weather"] is True
+    assert mac.disabled["user/501/org.example.weather"] is True
     assert "gui/501/org.example.weather" not in mac.loaded
+
+
+def test_a_service_of_an_account_without_a_session_turns_off_its_override():
+    mac = FakeMac()
+    text = SERVICE.format(enabled="false", roles='["server", "admin"]')
+    outcomes = apply(mac, text, server(ADMIN))
+    assert [outcome.status for outcome in outcomes] == [Status.APPLIED]
+    assert mac.disabled["user/501/org.example.weather"] is True
+    assert [call.argv for call in mac.calls if "bootout" in call.argv] == []
 
 
 MACOS_SERVICE = SERVICE.replace("org.example.weather", "com.apple.orchard").format(
@@ -180,8 +189,11 @@ MACOS_SERVICE = SERVICE.replace("org.example.weather", "com.apple.orchard").form
 
 
 def test_sip_blocks_a_service_of_macos_that_still_loads():
-    target = "gui/501/com.apple.orchard"
-    mac = FakeMac(sip=True, disabled={target: True}, loaded={target})
+    mac = FakeMac(
+        sip=True,
+        disabled={"user/501/com.apple.orchard": True},
+        loaded={"gui/501/com.apple.orchard"},
+    )
     (outcome,) = plan(mac, MACOS_SERVICE, server(ADMIN))
     assert (outcome.status, outcome.current) == (Status.BLOCKED, "disabled, loaded")
     assert "csrutil disable" in outcome.note
@@ -206,7 +218,7 @@ def test_a_service_of_the_system_turns_on_as_root():
 
 
 def test_a_disabled_service_is_in_sync():
-    mac = FakeMac(disabled={"gui/501/org.example.weather": True})
+    mac = FakeMac(disabled={"user/501/org.example.weather": True})
     text = SERVICE.format(enabled="false", roles='["server", "admin"]')
     assert plan(mac, text, server(ADMIN))[0].status is Status.OK
 
