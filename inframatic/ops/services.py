@@ -13,15 +13,16 @@ The fact of a domain is its `launchctl print-disabled`, read once: a service
 with no entry there runs as its property list says.
 
 A change to off disables the service, then stops it: launchd then starts it
-neither on demand nor at the next login. A change to on enables it, which takes
-effect at the next login or restart. SIP refuses to disable some services of
-macOS: the change then fails, and the report shows the refusal.
+neither on demand nor at the next login. SIP refuses to stop most services of
+macOS, with exit code 150: such a service runs on until the next login, which
+leaves it off. A change to on enables the service, which takes effect at the
+next login or restart.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Final
 
 from ..engine.plan import Status, Step
 from ..engine.records import Record
@@ -32,6 +33,10 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from ..engine.plan import Outcome, Scope
+
+
+SIP_REFUSED: Final = 150
+"""The exit code of `launchctl bootout` for a service that SIP protects."""
 
 
 def _domain(scope: Scope) -> str:
@@ -112,7 +117,7 @@ class ServiceRecord(Record):
                     (LAUNCHCTL, "bootout", target),
                     root=root,
                     account=account,
-                    ok_codes=NOT_LOADED,
+                    ok_codes=NOT_LOADED | {SIP_REFUSED},
                 ),
             )
         scope.facts.planned[("service", target)] = self.enabled
