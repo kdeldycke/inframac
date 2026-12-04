@@ -415,3 +415,87 @@ roles = ["server"]
 label = "com.apple.systemstats.analysis"
 enabled = false
 roles = ["server"]
+
+# The riskier daemons, which a headless server still does without. Audio: no
+# sound, and a Screen Sharing session has no audio either.
+[[service]]
+label = "com.apple.audio.coreaudiod"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.audiomxd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.audio.AudioComponentRegistrar"
+enabled = false
+roles = ["server"]
+
+# Bluetooth: only wired keyboards and mice work at the console.
+[[service]]
+label = "com.apple.bluetoothd"
+enabled = false
+roles = ["server"]
+
+# The downloads of assets, like fonts, dictionaries, voices and models.
+[[service]]
+label = "com.apple.mobileassetd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.assetsubscriptiond"
+enabled = false
+roles = ["server"]
+
+# FairPlay, the DRM of the App Store and of Apple TV.
+[[service]]
+label = "com.apple.fairplaydeviceidentityd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.adid"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.fpassetmanagerd"
+enabled = false
+roles = ["server"]
+
+# Content caching, and the names and domain logons of SMB.
+[[service]]
+label = "com.apple.AssetCache.builtin"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.netbiosd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.msrpc.netlogon"
+enabled = false
+roles = ["server"]
+
+# Biome and the context store, which feed suggestions, and accessories. launchd
+# loads `osanalyticshelper`, which processes crash reports, at startup whatever
+# its override, even with SIP off, so it has no record.
+[[service]]
+label = "com.apple.biomed"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.contextstored"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.accessoryd"
+enabled = false
+roles = ["server"]

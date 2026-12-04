@@ -15,7 +15,7 @@
 - Stop servers at the login window after the FileVault unlock, so that no session of their account runs.
 - Add the `service` record kind, which turns a launchd service of the system or of an account on or off.
 - Turn off 17 background services of consumer features, like Siri and the analysis of photos, for the admin account of servers.
-- Turn off 36 system daemons of consumer features on servers, like Find My, the camera and push notifications.
+- Turn off 51 system daemons of consumer features on servers, like Find My, the camera, audio and Bluetooth.
 - Report, in `lint-records`, each record of a sandboxed app that lacks the `full-disk-access` gate.
 - Add records for 443 macOS settings, with their roles and mSCP rules, and for the base packages, which mpm installs with a cooldown.
 - Add the `merge` key of `defaults` records, which sets only the keys of a dictionary that the record names, like those of a toolbar.
