@@ -24,15 +24,29 @@ A `network-order` record puts the services that match its patterns first, in
 the order of the patterns, and keeps the others in their current order. macOS
 moves down that list only when a service loses its link or its address, not
 when the internet behind it fails.
+
+```{code-block} toml
+[[tailscale]]
+root = true
+roles = ["server"]
+```
+
+A `tailscale` record runs the `tailscaled` of the Homebrew formula as a system
+service, which runs before any login, and checks that the node is logged in to
+its tailnet. The login stays a step by hand: it opens a page of the tailnet's
+identity provider, and a tailnet with Tailnet Lock needs a signing node to sign
+the new node.
 """
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
 from typing import Any, ClassVar, Final
 
+from ..engine.facts import HOMEBREW_PREFIX
 from ..engine.plan import Status, Step
 from ..engine.records import Record
 
@@ -286,3 +300,79 @@ def ordered(names: Sequence[str], first: Sequence[str]) -> list[str]:
             name for name in names if fnmatchcase(name, pattern) and name not in placed
         )
     return placed + [name for name in names if name not in placed]
+
+
+BREW: Final = f"{HOMEBREW_PREFIX}/bin/brew"
+
+TAILSCALE: Final = f"{HOMEBREW_PREFIX}/bin/tailscale"
+"""The command of the `tailscale` formula."""
+
+TAILSCALE_SERVICE: Final = "sh.brew.tailscale"
+"""The launchd label that `brew services` gives `tailscaled` as root."""
+
+TAILSCALE_LOGIN: Final = (
+    "Log the node in: run `sudo tailscale up` on the machine, with the tags of its"
+    " role, open the page it prints, then sign the node from a signing node if"
+    " the tailnet has Tailnet Lock."
+)
+"""The step by hand that a node out of its tailnet needs."""
+
+
+@dataclass(frozen=True, kw_only=True)
+class TailscaleRecord(Record):
+    """The `tailscaled` system service, logged in to its tailnet."""
+
+    kind: ClassVar[str] = "tailscale"
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not self.root:
+            msg = "tailscaled runs as root: add root = true."
+            raise ValueError(msg)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("tailscale",)
+
+    @property
+    def id(self) -> str:
+        return "tailscale"
+
+    def resolve(self, scope: Scope) -> Outcome:
+        installed, service, status = scope.target.run_batch([
+            ("/bin/test", "-x", TAILSCALE),
+            ("/bin/launchctl", "print", f"system/{TAILSCALE_SERVICE}"),
+            (TAILSCALE, "status", "--json"),
+        ])
+        planned = scope.facts.planned.get(("formula", "tailscale"))
+        if not installed.ok and not planned:
+            return scope.outcome(
+                self,
+                Status.BLOCKED,
+                current="absent",
+                desired="logged in",
+                note="Install the formula tailscale first, with a formula record.",
+            )
+        if not service.ok:
+            return scope.outcome(
+                self,
+                Status.CHANGE,
+                current="stopped",
+                desired="logged in",
+                steps=(Step((BREW, "services", "start", "tailscale"), root=True),),
+            )
+        try:
+            state = json.loads(status.stdout).get("BackendState", "")
+        except ValueError:
+            state = ""
+        if state == "Running":
+            return scope.outcome(
+                self, Status.OK, current="logged in", desired="logged in"
+            )
+        return scope.outcome(
+            self,
+            Status.BLOCKED,
+            current=state or "unknown",
+            desired="logged in",
+            note=TAILSCALE_LOGIN,
+        )

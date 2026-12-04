@@ -117,3 +117,124 @@ roles = ["desktop"]
 first = ["*Ethernet*", "*LAN*", "Wi-Fi", "iPhone*"]
 root = true
 roles = ["desktop"]
+
+# Keep the default rule for unlocking the screen. The mSCP rule
+# os_unlock_active_user_session_disable sets `authenticate-session-owner`, which
+# sends each unlock through SecurityAgent: Touch ID no longer unlocks the
+# screen, and the data protection keychain stays locked after the password.
+# Every item stored there then fails with "keychain is locked" (-25308), like a
+# Secretive key at Notify. Writing the default also repairs a Mac that took the
+# mSCP rule, from its next login: loginwindow reads the rule when it starts. On
+# a Mac with one account, no other user can unlock anyway.
+[[authorization]]
+right = "system.login.screensaver"
+rule = "use-login-window-ui"
+root = true
+roles = ["base"]
+
+# Require an administrator password for the system-wide preference panes, and
+# do not share their unlocked state between panes
+# (mSCP: system_settings_system_wide_preferences_configure).
+[[authorization]]
+right = "system.preferences"
+root = true
+roles = ["base"]
+mscp = "system_settings_system_wide_preferences_configure"
+
+[authorization.values]
+class = "user"
+shared = false
+authenticate-user = true
+session-owner = false
+group = "admin"
+
+[[authorization]]
+right = "system.preferences.energysaver"
+root = true
+roles = ["base"]
+mscp = "system_settings_system_wide_preferences_configure"
+
+[authorization.values]
+class = "user"
+shared = false
+authenticate-user = true
+session-owner = false
+group = "admin"
+
+[[authorization]]
+right = "system.preferences.network"
+root = true
+roles = ["base"]
+mscp = "system_settings_system_wide_preferences_configure"
+
+[authorization.values]
+class = "user"
+shared = false
+authenticate-user = true
+session-owner = false
+group = "admin"
+
+[[authorization]]
+right = "system.preferences.printing"
+root = true
+roles = ["base"]
+mscp = "system_settings_system_wide_preferences_configure"
+
+[authorization.values]
+class = "user"
+shared = false
+authenticate-user = true
+session-owner = false
+group = "admin"
+
+[[authorization]]
+right = "system.preferences.sharing"
+root = true
+roles = ["base"]
+mscp = "system_settings_system_wide_preferences_configure"
+
+[authorization.values]
+class = "user"
+shared = false
+authenticate-user = true
+session-owner = false
+group = "admin"
+
+[[authorization]]
+right = "system.preferences.softwareupdate"
+root = true
+roles = ["base"]
+mscp = "system_settings_system_wide_preferences_configure"
+
+[authorization.values]
+class = "user"
+shared = false
+authenticate-user = true
+session-owner = false
+group = "admin"
+
+[[authorization]]
+right = "system.preferences.startupdisk"
+root = true
+roles = ["base"]
+mscp = "system_settings_system_wide_preferences_configure"
+
+[authorization.values]
+class = "user"
+shared = false
+authenticate-user = true
+session-owner = false
+group = "admin"
+
+[[authorization]]
+right = "system.preferences.timemachine"
+root = true
+roles = ["base"]
+mscp = "system_settings_system_wide_preferences_configure"
+
+[authorization.values]
+class = "user"
+shared = false
+authenticate-user = true
+session-owner = false
+group = "admin"

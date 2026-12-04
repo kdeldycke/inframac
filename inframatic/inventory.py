@@ -27,13 +27,26 @@ The `unlock` table serves `reboot` and `unlock`: `host` is the alias of the
 `sshd` that runs before FileVault unlocks the volume, and `password` the
 reference to the password of its account, in the keychain of the controller.
 See {mod}`inframatic.ops.filevault` and {mod}`inframatic.secrets`.
+
+Any other array of tables is a kind of record, like `[[defaults]]`, that
+applies to this machine alone, on top of the records of the package: a value
+that names a person, a device or a network stays in the inventory.
+
+```{code-block} toml
+[[defaults]]
+domain = "/Library/Preferences/com.apple.loginwindow"
+key = "LoginwindowText"
+value = "Found this Mac? Call the bakery."
+root = true
+roles = ["base"]
+```
 """
 
 from __future__ import annotations
 
 import tomllib
-from dataclasses import dataclass
-from typing import Final
+from dataclasses import dataclass, field
+from typing import Any, Final
 
 from .secrets import SecretReference
 
@@ -45,6 +58,10 @@ if TYPE_CHECKING:
 
 TRANSPORTS: Final = frozenset({"local", "ssh"})
 """How the controller reaches a machine."""
+
+MACHINE_KEYS: Final = frozenset({"roles", "transport", "host", "accounts", "unlock"})
+"""The keys of a machine file that describe the machine. Each other key holds
+records."""
 
 
 class InventoryError(ValueError):
@@ -84,6 +101,10 @@ class Machine:
     unlock: Unlock | None = None
     """How to unlock FileVault over SSH, after a restart."""
 
+    records: dict[str, list[dict[str, Any]]] = field(default_factory=dict, hash=False)
+    """The record tables of the machine file, by kind, which apply to this
+    machine alone."""
+
 
 @dataclass(frozen=True)
 class Unlock:
@@ -118,9 +139,14 @@ def parse_machine(name: str, text: str) -> Machine:
     except tomllib.TOMLDecodeError as ex:
         msg = f"{name}: {ex}"
         raise InventoryError(msg) from None
-    unknown = sorted(
-        set(document) - {"roles", "transport", "host", "accounts", "unlock"}
-    )
+    records = {
+        key: value
+        for key, value in document.items()
+        if key not in MACHINE_KEYS
+        and isinstance(value, list)
+        and all(isinstance(table, dict) for table in value)
+    }
+    unknown = sorted(set(document) - MACHINE_KEYS - set(records))
     if unknown:
         msg = f"{name}: unknown keys {', '.join(unknown)}."
         raise InventoryError(msg)
@@ -157,6 +183,7 @@ def parse_machine(name: str, text: str) -> Machine:
         host=host,
         accounts=tuple(accounts),
         unlock=_unlock(name, document.get("unlock")),
+        records=records,
     )
 
 

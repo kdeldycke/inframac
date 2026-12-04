@@ -14,6 +14,7 @@ from inframatic.ops.defaults import parse_export
 from inframatic.ops.files import WRITE_SCRIPT
 from inframatic.ops.packages import HOMEBREW_SCRIPT
 from inframatic.ops.system import parse_custom
+from inframatic.secrets import SecretReference
 
 from .fake_mac import FakeFile, FakeMac
 from .test_engine import apply, plan, records
@@ -293,3 +294,188 @@ def test_the_homebrew_record_refuses_a_loose_pin(field, value, message):
     )
     with pytest.raises(RecordError, match=message):
         records(text)
+
+
+NAMES = """
+[[machine-name]]
+setting = "LocalHostName"
+root = true
+roles = ["base"]
+
+[[machine-name]]
+setting = "NetBIOSName"
+root = true
+roles = ["base"]
+"""
+
+
+def test_a_machine_takes_the_name_of_its_inventory_file():
+    mac = FakeMac(names={"LocalHostName": "Alices-MacBook-Pro"})
+    outcomes = plan(mac, NAMES)
+    assert [(o.status, o.current, o.desired) for o in outcomes] == [
+        (Status.CHANGE, "Alices-MacBook-Pro", "lab"),
+        (Status.CHANGE, "not set", "lab"),
+    ]
+    assert [o.status for o in apply(mac, NAMES)] == [Status.APPLIED, Status.APPLIED]
+    assert mac.names["LocalHostName"] == "lab"
+    smb_server = "/Library/Preferences/SystemConfiguration/com.apple.smb.server"
+    assert mac.domains[smb_server]["NetBIOSName"] == "lab"
+    assert [o.status for o in plan(mac, NAMES)] == [Status.OK, Status.OK]
+
+
+@pytest.mark.parametrize(
+    ("setting", "value", "note"),
+    [
+        ("LocalHostName", "orchard mac", "letters, digits and inner hyphens"),
+        ("NetBIOSName", "{machine}-and-the-orchard", "15 characters at most"),
+    ],
+)
+def test_a_name_that_the_system_refuses_is_an_error(setting, value, note):
+    text = f"""
+[[machine-name]]
+setting = "{setting}"
+value = "{value}"
+root = true
+roles = ["base"]
+"""
+    (outcome,) = plan(FakeMac(), text)
+    assert outcome.status is Status.ERROR
+    assert note in outcome.note
+
+
+@pytest.mark.parametrize(
+    ("table", "message"),
+    [
+        ('setting = "Name"\nroot = true', "is not one of"),
+        ('setting = "HostName"', "add root = true"),
+    ],
+)
+def test_a_machine_name_record_refuses_bad_tables(table, message):
+    with pytest.raises(RecordError, match=message):
+        records(f'[[machine-name]]\n{table}\nroles = ["base"]\n')
+
+
+RIGHTS = """
+[[authorization]]
+right = "system.login.screensaver"
+rule = "use-login-window-ui"
+root = true
+roles = ["base"]
+
+[[authorization]]
+right = "system.preferences"
+root = true
+roles = ["base"]
+
+[authorization.values]
+shared = false
+group = "admin"
+"""
+
+
+def test_a_right_takes_its_rule_and_its_values_keep_the_others():
+    mac = FakeMac(
+        rights={
+            "system.login.screensaver": {
+                "class": "rule",
+                "rule": ["authenticate-session-owner"],
+            },
+            "system.preferences": {
+                "class": "user",
+                "group": "admin",
+                "shared": True,
+                "comment": "The Settings panes.",
+            },
+        }
+    )
+    outcomes = plan(mac, RIGHTS)
+    assert [(o.status, o.current, o.desired) for o in outcomes] == [
+        (Status.CHANGE, "authenticate-session-owner", "use-login-window-ui"),
+        (Status.CHANGE, "group=admin, shared=true", "group=admin, shared=false"),
+    ]
+    assert outcomes[1].steps[0].argv == (
+        "/usr/bin/security",
+        "authorizationdb",
+        "write",
+        "system.preferences",
+    )
+    assert [o.status for o in apply(mac, RIGHTS)] == [Status.APPLIED] * 2
+    assert mac.rights["system.preferences"]["comment"] == "The Settings panes."
+    assert [o.status for o in plan(mac, RIGHTS)] == [Status.OK] * 2
+
+
+def test_a_right_the_database_lacks_is_an_error():
+    outcomes = plan(FakeMac(), RIGHTS)
+    assert [o.status for o in outcomes] == [Status.ERROR] * 2
+
+
+@pytest.mark.parametrize(
+    ("table", "message"),
+    [
+        ('right = "x"\nroot = true', "either a rule or values"),
+        ('right = "x"\nrule = "y"\nvalues = { a = 1 }\nroot = true', "either a rule"),
+        ('right = "x"\nrule = "y"', "add root = true"),
+    ],
+)
+def test_an_authorization_record_refuses_bad_tables(table, message):
+    with pytest.raises(RecordError, match=message):
+        records(f'[[authorization]]\n{table}\nroles = ["base"]\n')
+
+
+BACKUPS = """
+[[time-machine]]
+enabled = true
+root = true
+roles = ["base"]
+
+[[time-machine-destination]]
+url = "smb://alice@nas.lan/orchard-backups"
+password = "keychain:orchard-backups/alice"
+root = true
+roles = ["server"]
+
+[[time-machine-exclusion]]
+path = "/Users/Shared/Orchard/Cache"
+root = true
+roles = ["base"]
+"""
+
+
+def test_backups_run_to_a_share_and_skip_a_folder(monkeypatch):
+    monkeypatch.setattr(SecretReference, "reveal", lambda self: "pear tart")
+    mac = FakeMac()
+    outcomes = plan(mac, BACKUPS, server())
+    assert [(o.status, o.current) for o in outcomes] == [
+        (Status.CHANGE, "off"),
+        (Status.CHANGE, "absent"),
+        (Status.CHANGE, "included"),
+    ]
+    destination = outcomes[1].steps[0]
+    assert "pear tart" not in " ".join(destination.argv)
+    assert destination.secrets == ("pear tart",)
+    assert [o.status for o in apply(mac, BACKUPS, server())] == [Status.APPLIED] * 3
+    assert mac.backup_urls == ["smb://alice@nas.lan/orchard-backups"]
+    assert [o.status for o in plan(mac, BACKUPS, server())] == [Status.OK] * 3
+
+
+def test_a_destination_without_a_password_is_blocked():
+    text = BACKUPS.replace('password = "keychain:orchard-backups/alice"\n', "")
+    outcomes = plan(FakeMac(), text, server())
+    assert outcomes[1].status is Status.BLOCKED
+    assert "password reference" in outcomes[1].note
+
+
+@pytest.mark.parametrize(
+    ("table", "message"),
+    [
+        ("[[time-machine]]\nenabled = true", "add root = true"),
+        (
+            '[[time-machine-destination]]\nurl = "http://nas"\nroot = true',
+            "smb:// or afp://",
+        ),
+        ('[[time-machine-exclusion]]\npath = "Cache"\nroot = true', "absolute path"),
+    ],
+)
+def test_time_machine_records_refuse_bad_tables(table, message):
+    with pytest.raises(RecordError, match=message):
+        records(f'{table}\nroles = ["base"]\n')

@@ -142,7 +142,9 @@ def _tuple_fields(record_type: type[Record]) -> set[str]:
 
 
 def load_records(
-    files: Iterable[tuple[str, str]], kinds: Mapping[str, type[Record]]
+    files: Iterable[tuple[str, str]],
+    kinds: Mapping[str, type[Record]],
+    documents: Iterable[tuple[str, Mapping[str, Any]]] = (),
 ) -> list[Record]:
     """Load the records of TOML files, in the order they run.
 
@@ -154,54 +156,70 @@ def load_records(
     :param files: `(name, text)` pairs.
     :param kinds: the record class of each kind, by its top-level key, in the
         order the kinds run.
+    :param documents: `(name, document)` pairs of TOML already parsed, like the
+        record tables of a machine of the inventory. They come after `files`.
     :raises RecordError: on a TOML error, an unknown kind or key, or a missing
         key.
     """
     records: list[Record] = []
     for name, text in files:
         try:
-            document = tomllib.loads(text)
+            parsed = tomllib.loads(text)
         except tomllib.TOMLDecodeError as ex:
             msg = f"{name}: {ex}"
             raise RecordError(msg) from None
-        for kind, tables in document.items():
-            record_type = kinds.get(kind)
-            if record_type is None:
-                msg = f"{name}: unknown kind of record {kind!r}."
-                raise RecordError(msg)
-            if not isinstance(tables, list):
-                msg = f"{name}: {kind} must be an array of tables, like [[{kind}]]."
-                raise RecordError(msg)
-            accepted = _field_names(record_type)
-            tuple_fields = _tuple_fields(record_type)
-            for index, table in enumerate(tables, start=1):
-                source = f"{name}#{kind}{index}"
-                unknown = sorted(set(table) - set(accepted))
-                if unknown:
-                    msg = f"{source}: unknown keys {', '.join(unknown)}."
-                    raise RecordError(msg)
-                missing = sorted(
-                    key
-                    for key, required in accepted.items()
-                    if required and key not in table
-                )
-                if missing:
-                    msg = f"{source}: missing keys {', '.join(missing)}."
-                    raise RecordError(msg)
-                values = {key.replace("-", "_"): value for key, value in table.items()}
-                for field_name in tuple_fields & set(values):
-                    if not isinstance(values[field_name], list):
-                        key = field_name.replace("_", "-")
-                        msg = f"{source}: {key} must be an array."
-                        raise RecordError(msg)
-                    values[field_name] = tuple(values[field_name])
-                try:
-                    records.append(record_type(source=source, **values))
-                except (TypeError, ValueError) as ex:
-                    msg = f"{source}: {ex}"
-                    raise RecordError(msg) from None
+        records.extend(_document_records(name, parsed, kinds))
+    for name, document in documents:
+        records.extend(_document_records(name, document, kinds))
     rank = {kind: position for position, kind in enumerate(kinds)}
     return _follow(sorted(records, key=lambda record: rank[record.kind]))
+
+
+def _document_records(
+    name: str, document: Mapping[str, Any], kinds: Mapping[str, type[Record]]
+) -> list[Record]:
+    """The records of one TOML document, in file order.
+
+    :raises RecordError: on an unknown kind or key, or a missing key.
+    """
+    records: list[Record] = []
+    for kind, tables in document.items():
+        record_type = kinds.get(kind)
+        if record_type is None:
+            msg = f"{name}: unknown kind of record {kind!r}."
+            raise RecordError(msg)
+        if not isinstance(tables, list):
+            msg = f"{name}: {kind} must be an array of tables, like [[{kind}]]."
+            raise RecordError(msg)
+        accepted = _field_names(record_type)
+        tuple_fields = _tuple_fields(record_type)
+        for index, table in enumerate(tables, start=1):
+            source = f"{name}#{kind}{index}"
+            unknown = sorted(set(table) - set(accepted))
+            if unknown:
+                msg = f"{source}: unknown keys {', '.join(unknown)}."
+                raise RecordError(msg)
+            missing = sorted(
+                key
+                for key, required in accepted.items()
+                if required and key not in table
+            )
+            if missing:
+                msg = f"{source}: missing keys {', '.join(missing)}."
+                raise RecordError(msg)
+            values = {key.replace("-", "_"): value for key, value in table.items()}
+            for field_name in tuple_fields & set(values):
+                if not isinstance(values[field_name], list):
+                    key = field_name.replace("_", "-")
+                    msg = f"{source}: {key} must be an array."
+                    raise RecordError(msg)
+                values[field_name] = tuple(values[field_name])
+            try:
+                records.append(record_type(source=source, **values))
+            except (TypeError, ValueError) as ex:
+                msg = f"{source}: {ex}"
+                raise RecordError(msg) from None
+    return records
 
 
 def _follow(records: Sequence[Record]) -> list[Record]:

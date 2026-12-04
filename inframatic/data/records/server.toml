@@ -63,3 +63,14 @@ path = "{home}"
 mode = "700"
 root = true
 roles = ["server", "guest"]
+
+# Tailscale reaches the server from outside, through the open-source tailscaled
+# of the formula: it runs before any login, and the server restarts and unlocks
+# FileVault over SSH with no login at its screen.
+[[formula]]
+name = "tailscale"
+roles = ["server"]
+
+[[tailscale]]
+root = true
+roles = ["server"]

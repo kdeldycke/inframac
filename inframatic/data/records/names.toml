@@ -1,0 +1,22 @@
+# Name each Mac after its file in the inventory, at the screen, on the network
+# and for file sharing: the inventory names a machine like "alice-MBP-M5", after
+# its account, its model and its chip.
+[[machine-name]]
+setting = "ComputerName"
+root = true
+roles = ["base"]
+
+[[machine-name]]
+setting = "HostName"
+root = true
+roles = ["base"]
+
+[[machine-name]]
+setting = "LocalHostName"
+root = true
+roles = ["base"]
+
+[[machine-name]]
+setting = "NetBIOSName"
+root = true
+roles = ["base"]

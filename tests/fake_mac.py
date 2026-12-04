@@ -21,6 +21,7 @@ from inframatic.ops.login_items import ADD_SCRIPT, READ_SCRIPT
 from inframatic.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SCRIPT
 from inframatic.ops.paths import APPEND_SCRIPT, GLOB_SCRIPT, LINK_SCRIPT
 from inframatic.ops.remote_access import SERVICES
+from inframatic.ops.time_machine import PREFERENCES as TIME_MACHINE
 from inframatic.transport.base import CommandResult, Target, check_argv
 
 PLIST_LABELS = {plist: label for label, plist in SERVICES.values()}
@@ -105,6 +106,14 @@ class FakeMac(Target):
     """The number of ACL entries of each folder."""
     git_status: dict[str, list[str]] = field(default_factory=dict)
     """The lines of `git status --porcelain` of each checkout."""
+    names: dict[str, str] = field(default_factory=dict)
+    """The names that `scutil` holds, like `ComputerName`."""
+    rights: dict[str, dict] = field(default_factory=dict)
+    """The definitions of the authorization database, by right."""
+    tailnet: str | None = None
+    """The `BackendState` of `tailscaled`, or `None` when it does not answer."""
+    backup_urls: list[str] = field(default_factory=list)
+    """The URLs of the network destinations of Time Machine."""
     ignore_writes: bool = False
     calls: list[Call] = field(default_factory=list)
     round_trips: int = 0
@@ -171,6 +180,7 @@ class FakeMac(Target):
                 return ok("".join(f"{name}\n" for name in sorted(self.formulae)))
             case (program, "install", "--formula", name) if program == BREW:
                 self.formulae.add(name)
+                self.executables.add(f"/opt/homebrew/bin/{name}")
                 if name == "meta-package-manager":
                     self.executables.add(MPM)
                 return ok()
@@ -308,6 +318,50 @@ class FakeMac(Target):
                         for manager, packages in self.installed.items()
                     })
                 )
+            case ("/usr/bin/security", "authorizationdb", "read", right):
+                if right not in self.rights:
+                    return CommandResult(argv, 1, "NO (-60005)\n", "")
+                document = plistlib.dumps(self.rights[right]).decode("UTF-8")
+                return ok(document + "YES (0)\n")
+            case ("/usr/bin/security", "authorizationdb", "write", right, *rule):
+                if rule:
+                    self.rights[right] = {"class": "rule", "rule": rule}
+                else:
+                    self.rights[right] = plistlib.loads((input or "").encode("UTF-8"))
+                return ok("YES (0)\n")
+            case (program, "services", "start", "tailscale") if program == BREW:
+                self.loaded.add("sh.brew.tailscale")
+                self.tailnet = self.tailnet or "NeedsLogin"
+                return ok()
+            case ("/opt/homebrew/bin/tailscale", "status", "--json"):
+                if self.tailnet is None:
+                    return failure
+                return ok(json.dumps({"BackendState": self.tailnet}))
+            case ("/usr/bin/tmutil", "destinationinfo", "-X"):
+                destinations = [
+                    {"Kind": "Network", "URL": url} for url in self.backup_urls
+                ]
+                return ok(
+                    plistlib.dumps({"Destinations": destinations}).decode("UTF-8")
+                )
+            case ("/usr/bin/tmutil", "enable" | "disable" as verb):
+                preferences = self.domains.setdefault(TIME_MACHINE, {})
+                preferences["AutoBackup"] = int(verb == "enable")
+                return ok()
+            case ("/usr/bin/tmutil", "addexclusion", "-p", path):
+                preferences = self.domains.setdefault(TIME_MACHINE, {})
+                preferences.setdefault("SkipPaths", []).append(path)
+                return ok()
+            case ("/usr/bin/tmutil", "setdestination", "-a", "-p", url) if input:
+                self.backup_urls.append(url)
+                return ok()
+            case ("/usr/sbin/scutil", "--get", name):
+                if name not in self.names:
+                    return CommandResult(argv, 1, f"{name}: not set\n", "")
+                return ok(f"{self.names[name]}\n")
+            case ("/usr/sbin/scutil", "--set", name, value):
+                self.names[name] = value
+                return ok()
             case ("/usr/bin/killall", _) | ("/sbin/shutdown", "-r", "now"):
                 return ok()
         return failure

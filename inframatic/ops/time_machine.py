@@ -1,0 +1,264 @@
+"""Time Machine records: automatic backups, destinations and exclusions.
+
+```{code-block} toml
+[[time-machine]]
+enabled = true
+root = true
+roles = ["base"]
+
+[[time-machine-destination]]
+url = "smb://alice@nas.lan/orchard-backups"
+password = "keychain:orchard-backups/alice"
+root = true
+roles = ["server"]
+
+[[time-machine-exclusion]]
+path = "/Users/Shared/Orchard/Cache"
+root = true
+roles = ["desktop"]
+```
+
+The fact is the property list of `tmutil destinationinfo -X`, and the
+preferences of Time Machine, read once per machine. Each change runs `tmutil`
+as root.
+
+A destination is a network share, found by its URL among the destinations of
+the machine: a change adds it next to the others. `tmutil` reads its password
+on stdin, which the password reference of the controller's keychain fills. A
+destination that names a person or a network belongs to a machine file of the
+inventory.
+
+An exclusion is a fixed path, which `tmutil addexclusion -p` keeps in the
+`SkipPaths` of the preferences: it holds before the folder exists, unlike the
+exclusion that `tmutil` stores on the folder itself. On a host of virtual
+machines, exclude their disks: a backup of a running disk can damage it.
+
+```{todo}
+Run the change of a destination on a machine: `tmutil setdestination -p` must
+read the password on stdin when no terminal is attached, which no run has
+tested yet.
+```
+"""
+
+from __future__ import annotations
+
+import plistlib
+from dataclasses import dataclass
+from typing import Any, ClassVar, Final
+
+from ..engine.plan import Status, Step
+from ..engine.records import Record
+from ..secrets import SecretReference
+from .defaults import DEFAULTS
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from ..engine.plan import Outcome, Scope
+
+
+TMUTIL: Final = "/usr/bin/tmutil"
+
+PREFERENCES: Final = "/Library/Preferences/com.apple.TimeMachine"
+"""The preferences of Time Machine, for all accounts."""
+
+_FACT_KEY: Final = ("time-machine",)
+
+
+@dataclass(frozen=True)
+class TimeMachineState:
+    """What a machine holds of Time Machine."""
+
+    auto_backup: bool
+    """Whether backups run on their own."""
+
+    urls: frozenset[str]
+    """The URLs of the network destinations."""
+
+    skip_paths: frozenset[str]
+    """The fixed paths that backups leave out."""
+
+
+def _plist(text: str) -> dict[str, Any]:
+    """A property list as a dictionary, or an empty one when it does not load."""
+    try:
+        document = plistlib.loads(text.encode("UTF-8"))
+    except (plistlib.InvalidFileException, ValueError):
+        return {}
+    return document if isinstance(document, dict) else {}
+
+
+def _read(scope: Scope) -> TimeMachineState:
+    """Read the destinations and the preferences in one round trip."""
+    destinations, preferences = scope.target.run_batch([
+        (TMUTIL, "destinationinfo", "-X"),
+        (DEFAULTS, "export", PREFERENCES, "-"),
+    ])
+    info = _plist(destinations.stdout) if destinations.ok else {}
+    settings = _plist(preferences.stdout) if preferences.ok else {}
+    return TimeMachineState(
+        auto_backup=bool(settings.get("AutoBackup")),
+        urls=frozenset(
+            destination["URL"]
+            for destination in info.get("Destinations", [])
+            if isinstance(destination, dict) and "URL" in destination
+        ),
+        skip_paths=frozenset(
+            path for path in settings.get("SkipPaths", []) if isinstance(path, str)
+        ),
+    )
+
+
+def _state(scope: Scope) -> TimeMachineState:
+    return scope.facts.value(_FACT_KEY, lambda: _read(scope))
+
+
+class _TimeMachineBase(Record):
+    """What the Time Machine records share: one read, and changes as root."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not self.root:
+            msg = "Time Machine changes run as root: add root = true."
+            raise ValueError(msg)
+
+    @classmethod
+    def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
+        """Read the state of Time Machine once per machine."""
+        _state(scope)
+
+
+@dataclass(frozen=True, kw_only=True)
+class TimeMachineRecord(_TimeMachineBase):
+    """Whether backups run on their own."""
+
+    kind: ClassVar[str] = "time-machine"
+
+    enabled: bool
+    """Run backups on their own, as `tmutil enable` does."""
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("time-machine",)
+
+    @property
+    def id(self) -> str:
+        return "time-machine"
+
+    def resolve(self, scope: Scope) -> Outcome:
+        planned = scope.facts.planned.get(("time-machine", "auto"))
+        current = planned if planned is not None else _state(scope).auto_backup
+        shown, desired = _on_off(current), _on_off(self.enabled)
+        if current is self.enabled:
+            return scope.outcome(self, Status.OK, current=shown, desired=desired)
+        scope.facts.planned[("time-machine", "auto")] = self.enabled
+        verb = "enable" if self.enabled else "disable"
+        return scope.outcome(
+            self,
+            Status.CHANGE,
+            current=shown,
+            desired=desired,
+            steps=(Step((TMUTIL, verb), root=True),),
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class TimeMachineDestinationRecord(_TimeMachineBase):
+    """A network share that backups go to."""
+
+    kind: ClassVar[str] = "time-machine-destination"
+
+    url: str
+    """The URL of the share, like `smb://alice@nas.lan/orchard-backups`."""
+
+    password: str | None = None
+    """The reference to the password of the share's account, like
+    `keychain:orchard-backups/alice`. Without it, a missing destination is
+    blocked."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not self.url.startswith(("smb://", "afp://")):
+            msg = f"url {self.url!r} must be an smb:// or afp:// share."
+            raise ValueError(msg)
+        if self.password is not None:
+            SecretReference.parse(self.password)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("time-machine-destination", self.url)
+
+    @property
+    def id(self) -> str:
+        return f"time-machine-destination:{self.url}"
+
+    def resolve(self, scope: Scope) -> Outcome:
+        key = ("time-machine-destination", self.url)
+        present = scope.facts.planned.get(key) or self.url in _state(scope).urls
+        if present:
+            return scope.outcome(self, Status.OK, current="present", desired="present")
+        if self.password is None:
+            return scope.outcome(
+                self,
+                Status.BLOCKED,
+                current="absent",
+                desired="present",
+                note="Add a password reference to the record, to add the destination.",
+            )
+        secret = SecretReference.parse(self.password).reveal()
+        scope.facts.planned[key] = True
+        step = Step(
+            (TMUTIL, "setdestination", "-a", "-p", self.url),
+            root=True,
+            input=f"{secret}\n",
+            secrets=(secret,),
+        )
+        return scope.outcome(
+            self, Status.CHANGE, current="absent", desired="present", steps=(step,)
+        )
+
+
+@dataclass(frozen=True, kw_only=True)
+class TimeMachineExclusionRecord(_TimeMachineBase):
+    """A fixed path that backups leave out."""
+
+    kind: ClassVar[str] = "time-machine-exclusion"
+
+    path: str
+    """The absolute path to leave out, which may not exist yet."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        parts = self.path.split("/")
+        if not self.path.startswith("/") or ".." in parts or self.path == "/":
+            msg = f"refuses the path {self.path!r}: give an absolute path, not /."
+            raise ValueError(msg)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("time-machine-exclusion", self.path)
+
+    @property
+    def id(self) -> str:
+        return f"time-machine-exclusion:{self.path}"
+
+    def resolve(self, scope: Scope) -> Outcome:
+        key = ("time-machine-exclusion", self.path)
+        excluded = scope.facts.planned.get(key) or self.path in _state(scope).skip_paths
+        if excluded:
+            return scope.outcome(
+                self, Status.OK, current="excluded", desired="excluded"
+            )
+        scope.facts.planned[key] = True
+        return scope.outcome(
+            self,
+            Status.CHANGE,
+            current="included",
+            desired="excluded",
+            steps=(Step((TMUTIL, "addexclusion", "-p", self.path), root=True),),
+        )
+
+
+def _on_off(enabled: bool) -> str:
+    return "on" if enabled else "off"

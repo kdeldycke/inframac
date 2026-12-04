@@ -4,3 +4,16 @@ domain = "com.apple.TimeMachine"
 key = "DoNotOfferNewDisksForBackup"
 value = true
 roles = ["owner", "admin", "guest"]
+
+# Back up on its own, local snapshots included.
+[[time-machine]]
+enabled = true
+root = true
+roles = ["base"]
+
+# Keep the big video cache of the Aerial screen saver out of the backups. A
+# fixed-path exclusion also covers the folder before Aerial creates it.
+[[time-machine-exclusion]]
+path = "/Users/Shared/Aerial/Cache"
+root = true
+roles = ["desktop"]

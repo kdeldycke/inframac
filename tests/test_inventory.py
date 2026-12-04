@@ -45,6 +45,25 @@ def test_parse_machine_refuses_bad_files(text, message):
         parse_machine("orchard", text)
 
 
+def test_parse_machine_keeps_its_record_tables():
+    machine = parse_machine(
+        "orchard",
+        'host = "orchard-mac"\n\n'
+        '[[defaults]]\ndomain = "org.example.weather"\nkey = "Unit"\n'
+        'value = "celsius"\nroles = ["base"]\n',
+    )
+    assert machine.records == {
+        "defaults": [
+            {
+                "domain": "org.example.weather",
+                "key": "Unit",
+                "value": "celsius",
+                "roles": ["base"],
+            }
+        ]
+    }
+
+
 def test_load_inventory(tmp_path):
     (tmp_path / "orchard.toml").write_text('host = "orchard-mac"\n', encoding="UTF-8")
     (tmp_path / "desk.toml").write_text('transport = "local"\n', encoding="UTF-8")

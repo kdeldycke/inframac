@@ -19,6 +19,8 @@ inframatic sets up macOS machines and accounts, then checks them for drift. One 
 
 Each run of `apply` and `check` writes its full log to `~/Library/Logs/inframatic/`.
 
+After a change as root on a machine reached over SSH, `apply` opens a new connection to it: a change that refuses new connections, like a hardening rule, fails the run while the open connection can still undo it.
+
 ## Inventory
 
 The inventory is a folder of TOML files, one per machine, kept outside any public repository. Pass it with `--inventory`, the `INFRAMATIC_INVENTORY` variable, or the `inventory` key of the configuration file.
@@ -41,6 +43,17 @@ password = "keychain:orchard-mac-alice"
 
 The `unlock` table serves `reboot` and `unlock`. macOS 26 and later run an `sshd` before FileVault unlocks the volume, and a password login there unlocks it (`man apple_ssh_and_filevault`). `host` is the SSH alias of that `sshd`, which takes passwords only. `password` names the password of its account in the controller's login keychain, as `keychain:SERVICE` or `keychain:SERVICE/ACCOUNT`: `ssh` reads it through `SSH_ASKPASS`, so the password never enters a command line or a log.
 
+A machine file can also hold records, as arrays of tables like `[[defaults]]`, which apply to that machine alone, on top of the records of the package. A value that names a person, a device or a network stays there, out of the public records:
+
+```toml
+[[defaults]]
+domain = "/Library/Preferences/com.apple.loginwindow"
+key = "LoginwindowText"
+value = "Found this Mac? Call the bakery."
+root = true
+roles = ["base"]
+```
+
 ## Roles
 
 Machine roles apply once per machine: `base`, `desktop` and `server`, which include `base`, and `ci`, which includes `server`. Account roles apply once per account: `owner`, `admin` and `guest`.
@@ -57,27 +70,33 @@ value = "celsius"
 roles = ["owner"]
 ```
 
-| Kind                 | What it sets                                                                            |
-| :------------------- | :-------------------------------------------------------------------------------------- |
-| `command-line-tools` | The newest Command Line Tools that `softwareupdate` offers.                             |
-| `homebrew`           | Homebrew, from the installer package of a pinned release, checked against its SHA-256.  |
-| `formula`            | One Homebrew formula, like mpm.                                                         |
-| `packages`           | The packages of an mpm file, installed with a cooldown on their release age.            |
-| `file`               | The content, mode and owner of a file, written through a checked temporary file.        |
-| `line`               | A line that a file holds, appended after a final newline.                               |
-| `link`               | A symbolic link to a path, or to the one match of a pattern, replaced in one rename.    |
-| `sweep`              | A folder that holds no entry whose name matches a pattern, walked on its own volume.    |
-| `no-acl`             | A folder whose tree holds no access control list, like data restored from Time Machine. |
-| `remote-access`      | Remote Login or Screen Sharing, on or off.                                              |
-| `power`              | One `pmset` setting, for the charger, the battery, or both.                             |
-| `network-service`    | The DNS servers, search domains and routes of services, found by name or MAC address.   |
-| `network-order`      | The order of the network services.                                                      |
-| `keychain`           | A generic password of the login keychain, from the keychain of the controller.          |
-| `container`          | The container of a sandboxed app: the app opens once in the background, then quits.     |
-| `defaults`           | One key of a preferences domain, or of a domain inside an app container.                |
-| `json`               | Keys of a JSON file, set without touching the others.                                   |
-| `login-item`         | An app that opens when the account logs in.                                             |
-| `checkout`           | A git checkout that a run must leave as it found it.                                    |
+| Kind                       | What it sets                                                                            |
+| :------------------------- | :-------------------------------------------------------------------------------------- |
+| `command-line-tools`       | The newest Command Line Tools that `softwareupdate` offers.                             |
+| `homebrew`                 | Homebrew, from the installer package of a pinned release, checked against its SHA-256.  |
+| `formula`                  | One Homebrew formula, like mpm.                                                         |
+| `packages`                 | The packages of an mpm file, installed with a cooldown on their release age.            |
+| `file`                     | The content, mode and owner of a file, written through a checked temporary file.        |
+| `line`                     | A line that a file holds, appended after a final newline.                               |
+| `link`                     | A symbolic link to a path, or to the one match of a pattern, replaced in one rename.    |
+| `sweep`                    | A folder that holds no entry whose name matches a pattern, walked on its own volume.    |
+| `no-acl`                   | A folder whose tree holds no access control list, like data restored from Time Machine. |
+| `remote-access`            | Remote Login or Screen Sharing, on or off.                                              |
+| `machine-name`             | One name of the machine, which defaults to its name in the inventory.                   |
+| `authorization`            | A right of the authorization database: a rule by name, or keys of its definition.       |
+| `power`                    | One `pmset` setting, for the charger, the battery, or both.                             |
+| `time-machine`             | Whether Time Machine backs up on its own.                                               |
+| `time-machine-destination` | A network share that Time Machine backs up to, with its password from the controller.   |
+| `time-machine-exclusion`   | A fixed path that backups leave out, even before it exists.                             |
+| `network-service`          | The DNS servers, search domains and routes of services, found by name or MAC address.   |
+| `network-order`            | The order of the network services.                                                      |
+| `tailscale`                | The `tailscaled` system service of the Homebrew formula, logged in to its tailnet.      |
+| `keychain`                 | A generic password of the login keychain, from the keychain of the controller.          |
+| `container`                | The container of a sandboxed app: the app opens once in the background, then quits.     |
+| `defaults`                 | One key of a preferences domain, or of a domain inside an app container.                |
+| `json`                     | Keys of a JSON file, set without touching the others.                                   |
+| `login-item`               | An app that opens when the account logs in.                                             |
+| `checkout`                 | A git checkout that a run must leave as it found it.                                    |
 
 The kinds run in that order: the Command Line Tools, Homebrew and mpm come before the packages they install, the files of the system go in before the services that read them, the first launch of an app creates its container, then the settings go in. Every record takes these keys:
 

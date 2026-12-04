@@ -50,6 +50,9 @@ OPEN_TIMEOUT: Final = 120.0
 """Seconds to wait for the master to authenticate: a Secretive key at Require
 Authentication waits for Touch ID."""
 
+RECONNECT_TIMEOUT: Final = 15
+"""Seconds for a new connection to answer, when the engine tests one."""
+
 TRANSPORT_EXIT_CODE: Final = 255
 """The exit code `ssh` uses for its own failures, like a refused connection."""
 
@@ -153,6 +156,41 @@ class SSHTarget(Target):
     def close(self) -> None:
         """Stop the master connection."""
         self._control("exit")
+
+    def reconnect_problem(self) -> str | None:
+        """Open a connection of its own, past the master, and run `true`.
+
+        :return: the error of `ssh`, or `None` when the connection works.
+        """
+        argv = [
+            SSH,
+            "-o",
+            "BatchMode=yes",
+            "-o",
+            "ControlPath=none",
+            "-o",
+            f"ConnectTimeout={RECONNECT_TIMEOUT}",
+            "-T",
+            "--",
+            self.host,
+            "/usr/bin/true",
+        ]
+        logging.info(format_cli_prompt(argv))
+        try:
+            result = subprocess.run(
+                argv,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                encoding="UTF-8",
+                timeout=OPEN_TIMEOUT,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return f"no connection after {OPEN_TIMEOUT:.0f}s."
+        if result.returncode == 0:
+            return None
+        return result.stderr.strip() or f"ssh exited with {result.returncode}."
 
     def _execute(
         self,

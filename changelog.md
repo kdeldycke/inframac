@@ -23,3 +23,9 @@
 - Add the `capture`, `learn` and `lint-records` commands, which compare a machine with the records, turn a change made by hand into records, and check the records.
 - Use the bundle ID of the App Store, Spotlight and Terminal as their domain, in its case.
 - Add the `keychain`, `json`, `login-item`, `no-acl` and `checkout` records, with the login items, the Claude settings and the dotfiles check.
+- Read records from a machine file of the inventory, which apply to that machine alone, for the values that must stay private.
+- Add the `machine-name` records, which name each Mac after its file in the inventory, on the network, at the screen and for file sharing.
+- Add the `authorization` records, which keep the screen unlock rule that Touch ID needs and lock the system-wide panes of System Settings.
+- Add the `time-machine`, `time-machine-destination` and `time-machine-exclusion` records, for automatic backups, network shares and fixed-path exclusions.
+- Add the `tailscale` record, which runs `tailscaled` on a server and reports a node that is not logged in.
+- Open a new connection after a change as root on a remote machine, and fail the run when the change refuses new connections.

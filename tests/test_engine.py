@@ -2,12 +2,21 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from inframatic.engine.facts import Facts
 from inframatic.engine.plan import Status, plan_machine
 from inframatic.engine.records import RecordError, load_records
-from inframatic.engine.run import RECORD_KINDS, RunOptions, bundled_roles, run_machine
+from inframatic.engine.run import (
+    RECORD_KINDS,
+    RunOptions,
+    bundled_roles,
+    machine_records,
+    run_machine,
+    run_machines,
+)
 from inframatic.inventory import Account, Machine
 
 from .fake_mac import FakeMac
@@ -462,3 +471,85 @@ roles = ["base"]
     (outcome,) = plan(FakeMac(executables=set()), text)
     assert outcome.status is Status.BLOCKED
     assert outcome.note.startswith("mpm: Install mpm")
+
+
+MACHINE_RECORD = {
+    "defaults": [
+        {
+            "domain": "org.example.weather",
+            "key": "Unit",
+            "value": "fahrenheit",
+            "roles": ["owner"],
+        }
+    ]
+}
+
+
+def test_the_records_of_a_machine_file_apply_to_that_machine():
+    mac = FakeMac()
+    lab = replace(machine(), records=MACHINE_RECORD)
+    outcomes = run_machines_on(mac, lab)
+    assert [outcome.record.source for outcome in outcomes if outcome.record] == [
+        "lab.toml#defaults1"
+    ]
+    assert mac.domains["org.example.weather"]["Unit"] == "fahrenheit"
+
+
+def test_a_record_of_a_machine_file_conflicts_with_a_bundled_one(monkeypatch):
+    monkeypatch.setattr(
+        "inframatic.engine.run.bundled_files", lambda: [("test.toml", RECORDS)]
+    )
+    records_of_lab = machine_records(replace(machine(), records=MACHINE_RECORD))
+    outcomes = plan_machine(
+        machine(), FakeMac(), Facts(FakeMac()), records_of_lab, bundled_roles()
+    )
+    notes = {outcome.record.source: outcome.note for outcome in outcomes}
+    assert notes["lab.toml#defaults1"] == "Conflicts with test.toml#defaults1."
+
+
+def test_a_machine_file_with_a_bad_record_fails_that_machine_alone():
+    lab = replace(
+        machine(), records={"defaults": [{"domain": "x", "roles": ["owner"]}]}
+    )
+    (outcome,) = run_machines([lab], RunOptions(only=("defaults:*",)))
+    assert outcome.status is Status.ERROR
+    assert outcome.note == "lab.toml#defaults1: missing keys key."
+
+
+def run_machines_on(mac: FakeMac, target_machine: Machine):
+    """Apply the records of the machine file of `target_machine` alone."""
+    records_of_machine = [
+        record
+        for record in machine_records(target_machine)
+        if record.source.startswith(f"{target_machine.name}.toml")
+    ]
+    return run_machine(
+        target_machine, mac, records_of_machine, bundled_roles(), RunOptions(apply=True)
+    )
+
+
+ROOT_RECORD = """
+[[defaults]]
+domain = "/Library/Preferences/org.example.weather"
+key = "Unit"
+value = "celsius"
+root = true
+roles = ["base"]
+"""
+
+
+@pytest.mark.parametrize(
+    ("problem", "errors"),
+    [(None, []), ("Permission denied (publickey).", ["Permission denied"])],
+)
+def test_a_root_change_tests_a_new_connection(problem, errors):
+    mac = FakeMac(remote=True)
+    mac.reconnect_problem = lambda: problem  # type: ignore[method-assign]
+    outcomes = apply(mac, ROOT_RECORD)
+    notes = [
+        outcome.note
+        for outcome in outcomes
+        if outcome.record is None and outcome.status is Status.ERROR
+    ]
+    assert [note for note in notes if any(error in note for error in errors)] == notes
+    assert len(notes) == len(errors)

@@ -177,6 +177,15 @@ class Target(ABC):
     def close(self) -> None:  # noqa: B027
         """Release what {meth}`open` took. Nothing to do by default."""
 
+    def reconnect_problem(self) -> str | None:
+        """Why a new connection to the target fails, or `None` when it works.
+
+        A change to the remote access of a machine, like a hardening rule, can
+        refuse new connections while the open one still works. Nothing to check
+        on the controller itself.
+        """
+        return None
+
     def __enter__(self) -> Self:
         self.open()
         return self

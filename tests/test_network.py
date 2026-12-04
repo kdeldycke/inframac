@@ -6,10 +6,12 @@ import pytest
 
 from inframatic.engine.plan import Status
 from inframatic.engine.records import RecordError
-from inframatic.ops.network import ordered
+from inframatic.ops.network import TAILSCALE as TAILSCALE_COMMAND, ordered
+from inframatic.ops.packages import BREW
 
 from .fake_mac import FakeMac
 from .test_engine import apply, plan, records
+from .test_system_records import server
 
 
 def mac_with_services() -> FakeMac:
@@ -104,3 +106,37 @@ roles = ["base"]
         "Wi-Fi",
         "Recipes VPN",
     ]
+
+
+TAILSCALE = """
+[[formula]]
+name = "tailscale"
+roles = ["server"]
+
+[[tailscale]]
+root = true
+roles = ["server"]
+"""
+
+
+def test_tailscaled_starts_then_waits_for_its_login():
+    mac = FakeMac(executables={BREW})
+    outcomes = apply(mac, TAILSCALE, server())
+    assert [(o.record.kind, o.status) for o in outcomes] == [
+        ("formula", Status.APPLIED),
+        ("tailscale", Status.FAILED),
+    ]
+    assert "sudo tailscale up" in outcomes[1].note
+    mac.tailnet = "Running"
+    assert [o.status for o in plan(mac, TAILSCALE, server())] == [Status.OK] * 2
+
+
+def test_a_node_out_of_its_tailnet_is_blocked():
+    mac = FakeMac(
+        executables={BREW, TAILSCALE_COMMAND},
+        formulae={"tailscale"},
+        loaded={"sh.brew.tailscale"},
+        tailnet="NeedsLogin",
+    )
+    outcomes = plan(mac, TAILSCALE, server())
+    assert (outcomes[1].status, outcomes[1].current) == (Status.BLOCKED, "NeedsLogin")

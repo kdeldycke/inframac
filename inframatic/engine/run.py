@@ -11,6 +11,10 @@ steps, the processes that the records name restart, then the engine forgets
 every fact, reads the state again and resolves each applied record: a change
 whose state differs from its record fails, whatever the exit code of its
 commands said.
+
+After a change as root, like a hardening rule, the engine opens a new connection
+to the machine: a change that refuses new connections fails the run while the
+open one can still undo it.
 """
 
 from __future__ import annotations
@@ -28,7 +32,7 @@ from ..ops.defaults import DefaultsRecord
 from ..ops.files import FileRecord, JsonRecord
 from ..ops.keychain import KeychainRecord
 from ..ops.login_items import LoginItemRecord
-from ..ops.network import NetworkOrderRecord, NetworkServiceRecord
+from ..ops.network import NetworkOrderRecord, NetworkServiceRecord, TailscaleRecord
 from ..ops.packages import (
     CommandLineToolsRecord,
     FormulaRecord,
@@ -43,13 +47,18 @@ from ..ops.paths import (
     SweepRecord,
 )
 from ..ops.remote_access import RemoteAccessRecord
-from ..ops.system import PowerRecord
+from ..ops.system import AuthorizationRecord, MachineNameRecord, PowerRecord
+from ..ops.time_machine import (
+    TimeMachineDestinationRecord,
+    TimeMachineExclusionRecord,
+    TimeMachineRecord,
+)
 from ..transport.base import SUDO, CommandResult, TransportError
 from ..transport.local import LocalTarget
 from ..transport.ssh import SSHTarget
 from .facts import Facts
 from .plan import Outcome, Roles, Scope, Status, Step, plan_machine, select
-from .records import Record, load_records
+from .records import Record, RecordError, load_records
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -72,9 +81,15 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         SweepRecord,
         NoAclRecord,
         RemoteAccessRecord,
+        MachineNameRecord,
+        AuthorizationRecord,
         PowerRecord,
+        TimeMachineRecord,
+        TimeMachineDestinationRecord,
+        TimeMachineExclusionRecord,
         NetworkServiceRecord,
         NetworkOrderRecord,
+        TailscaleRecord,
         KeychainRecord,
         ContainerRecord,
         DefaultsRecord,
@@ -93,16 +108,28 @@ settings, and the checks of the checkouts come last.
 """
 
 
+def bundled_files() -> list[tuple[str, str]]:
+    """The name and text of each file of `inframatic/data/records/`, in name order."""
+    folder = files("inframatic") / "data" / "records"
+    return sorted(
+        (entry.name, entry.read_text(encoding="UTF-8"))
+        for entry in folder.iterdir()
+        if entry.name.endswith(".toml")
+    )
+
+
 def bundled_records() -> list[Record]:
     """The records of `inframatic/data/records/`, file by file in name order."""
-    folder = files("inframatic") / "data" / "records"
+    return load_records(bundled_files(), RECORD_KINDS)
+
+
+def machine_records(machine: Machine) -> list[Record]:
+    """The records of the package, with the record tables of the machine file.
+
+    :raises RecordError: when a table of the machine file does not load.
+    """
     return load_records(
-        sorted(
-            (entry.name, entry.read_text(encoding="UTF-8"))
-            for entry in folder.iterdir()
-            if entry.name.endswith(".toml")
-        ),
-        RECORD_KINDS,
+        bundled_files(), RECORD_KINDS, [(f"{machine.name}.toml", machine.records)]
     )
 
 
@@ -329,6 +356,19 @@ def run_machine(
         restart(target, applied, facts.basics().get("whoami"))
         if applied:
             read_back(machine, target, facts, applied, roles)
+        if any(step.root for outcome in applied for step in outcome.steps):
+            problem = target.reconnect_problem()
+            if problem is not None:
+                outcomes.append(
+                    Outcome(
+                        None,
+                        machine.name,
+                        None,
+                        Status.ERROR,
+                        note="After the changes, a new connection fails, while the"
+                        f" open one still works: {problem}",
+                    )
+                )
         for outcome in outcomes:
             if outcome.record is not None:
                 scope = Scope(machine.name, target, facts, outcome.account)
@@ -340,15 +380,26 @@ def run_machine(
 
 def run_machines(machines: Sequence[Machine], options: RunOptions) -> list[Outcome]:
     """Run each machine of `machines`, and return every outcome in machine order."""
-    records = select(bundled_records(), only=options.only, roles=options.roles)
     roles = bundled_roles()
     targets = {
         machine.name: make_target(machine, options.timeout) for machine in machines
     }
     results: dict[str, list[Outcome]] = {}
+    records: dict[str, list[Record]] = {}
+    for machine in machines:
+        try:
+            records[machine.name] = select(
+                machine_records(machine), only=options.only, roles=options.roles
+            )
+        except RecordError as ex:
+            results[machine.name] = [
+                Outcome(None, machine.name, None, Status.ERROR, note=str(ex))
+            ]
     opened: list[Target] = []
     try:
         for machine in machines:
+            if machine.name in results:
+                continue
             target = targets[machine.name]
             try:
                 target.open()
@@ -363,7 +414,11 @@ def run_machines(machines: Sequence[Machine], options: RunOptions) -> list[Outco
             ready,
             run_jobs(
                 lambda machine: run_machine(
-                    machine, targets[machine.name], records, roles, options
+                    machine,
+                    targets[machine.name],
+                    records[machine.name],
+                    roles,
+                    options,
                 ),
                 ready,
             ),
