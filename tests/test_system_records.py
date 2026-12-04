@@ -14,7 +14,6 @@ from inframatic.ops.defaults import parse_export
 from inframatic.ops.files import WRITE_SCRIPT
 from inframatic.ops.packages import HOMEBREW_SCRIPT
 from inframatic.ops.system import parse_custom
-from inframatic.secrets import SecretReference
 
 from .fake_mac import FakeFile, FakeMac
 from .test_engine import apply, plan, records
@@ -430,7 +429,6 @@ roles = ["base"]
 
 [[time-machine-destination]]
 url = "smb://alice@nas.lan/orchard-backups"
-password = "keychain:orchard-backups/alice"
 root = true
 roles = ["server"]
 
@@ -441,28 +439,23 @@ roles = ["base"]
 """
 
 
-def test_backups_run_to_a_share_and_skip_a_folder(monkeypatch):
-    monkeypatch.setattr(SecretReference, "reveal", lambda self: "pear tart")
+def test_backups_run_on_their_own_and_skip_a_folder():
     mac = FakeMac()
     outcomes = plan(mac, BACKUPS, server())
     assert [(o.status, o.current) for o in outcomes] == [
         (Status.CHANGE, "off"),
-        (Status.CHANGE, "absent"),
+        (Status.BLOCKED, "absent"),
         (Status.CHANGE, "included"),
     ]
-    destination = outcomes[1].steps[0]
-    assert "pear tart" not in " ".join(destination.argv)
-    assert destination.secrets == ("pear tart",)
-    assert [o.status for o in apply(mac, BACKUPS, server())] == [Status.APPLIED] * 3
-    assert mac.backup_urls == ["smb://alice@nas.lan/orchard-backups"]
+    assert "System Settings" in outcomes[1].note
+    applied = apply(mac, BACKUPS, server())
+    assert [o.status for o in applied] == [
+        Status.APPLIED,
+        Status.BLOCKED,
+        Status.APPLIED,
+    ]
+    mac.backup_urls.append("smb://alice@nas.lan/orchard-backups")
     assert [o.status for o in plan(mac, BACKUPS, server())] == [Status.OK] * 3
-
-
-def test_a_destination_without_a_password_is_blocked():
-    text = BACKUPS.replace('password = "keychain:orchard-backups/alice"\n', "")
-    outcomes = plan(FakeMac(), text, server())
-    assert outcomes[1].status is Status.BLOCKED
-    assert "password reference" in outcomes[1].note
 
 
 @pytest.mark.parametrize(

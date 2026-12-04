@@ -352,9 +352,6 @@ class FakeMac(Target):
                 preferences = self.domains.setdefault(TIME_MACHINE, {})
                 preferences.setdefault("SkipPaths", []).append(path)
                 return ok()
-            case ("/usr/bin/tmutil", "setdestination", "-a", "-p", url) if input:
-                self.backup_urls.append(url)
-                return ok()
             case ("/usr/sbin/scutil", "--get", name):
                 if name not in self.names:
                     return CommandResult(argv, 1, f"{name}: not set\n", "")

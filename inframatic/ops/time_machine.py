@@ -8,7 +8,6 @@ roles = ["base"]
 
 [[time-machine-destination]]
 url = "smb://alice@nas.lan/orchard-backups"
-password = "keychain:orchard-backups/alice"
 root = true
 roles = ["server"]
 
@@ -23,21 +22,16 @@ preferences of Time Machine, read once per machine. Each change runs `tmutil`
 as root.
 
 A destination is a network share, found by its URL among the destinations of
-the machine: a change adds it next to the others. `tmutil` reads its password
-on stdin, which the password reference of the controller's keychain fills. A
-destination that names a person or a network belongs to a machine file of the
-inventory.
+the machine. A missing one is blocked: System Settings adds it with its
+password, where `tmutil setdestination` fails to save the password of a share
+(error `-50`). A destination that names a person or a network belongs to a
+machine file of the inventory.
 
 An exclusion is a fixed path, which `tmutil addexclusion -p` keeps in the
 `SkipPaths` of the preferences: it holds before the folder exists, unlike the
 exclusion that `tmutil` stores on the folder itself. On a host of virtual
 machines, exclude their disks: a backup of a running disk can damage it.
 
-```{todo}
-Run the change of a destination on a machine: `tmutil setdestination -p` must
-read the password on stdin when no terminal is attached, which no run has
-tested yet.
-```
 """
 
 from __future__ import annotations
@@ -48,7 +42,6 @@ from typing import Any, ClassVar, Final
 
 from ..engine.plan import Status, Step
 from ..engine.records import Record
-from ..secrets import SecretReference
 from .defaults import DEFAULTS
 
 TYPE_CHECKING = False
@@ -172,18 +165,11 @@ class TimeMachineDestinationRecord(_TimeMachineBase):
     url: str
     """The URL of the share, like `smb://alice@nas.lan/orchard-backups`."""
 
-    password: str | None = None
-    """The reference to the password of the share's account, like
-    `keychain:orchard-backups/alice`. Without it, a missing destination is
-    blocked."""
-
     def __post_init__(self) -> None:
         super().__post_init__()
         if not self.url.startswith(("smb://", "afp://")):
             msg = f"url {self.url!r} must be an smb:// or afp:// share."
             raise ValueError(msg)
-        if self.password is not None:
-            SecretReference.parse(self.password)
 
     @property
     def identity(self) -> tuple[Any, ...]:
@@ -194,28 +180,15 @@ class TimeMachineDestinationRecord(_TimeMachineBase):
         return f"time-machine-destination:{self.url}"
 
     def resolve(self, scope: Scope) -> Outcome:
-        key = ("time-machine-destination", self.url)
-        present = scope.facts.planned.get(key) or self.url in _state(scope).urls
-        if present:
+        if self.url in _state(scope).urls:
             return scope.outcome(self, Status.OK, current="present", desired="present")
-        if self.password is None:
-            return scope.outcome(
-                self,
-                Status.BLOCKED,
-                current="absent",
-                desired="present",
-                note="Add a password reference to the record, to add the destination.",
-            )
-        secret = SecretReference.parse(self.password).reveal()
-        scope.facts.planned[key] = True
-        step = Step(
-            (TMUTIL, "setdestination", "-a", "-p", self.url),
-            root=True,
-            input=f"{secret}\n",
-            secrets=(secret,),
-        )
         return scope.outcome(
-            self, Status.CHANGE, current="absent", desired="present", steps=(step,)
+            self,
+            Status.BLOCKED,
+            current="absent",
+            desired="present",
+            note="Add the share in System Settings > General > Time Machine, with its"
+            " password: tmutil setdestination does not save it.",
         )
 
 
