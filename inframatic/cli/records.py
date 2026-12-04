@@ -108,8 +108,9 @@ def learn(
 def lint_records(ctx: Context, scan: bool) -> None:
     """Report the records whose domain or key is wrong for this Mac.
 
-    The errors are the domains that differ from the bundle ID of their app, and
-    the records that conflict. The warnings are the keys that no scanned binary
+    The errors are the domains that differ from the bundle ID of their app, the
+    records of a sandboxed app without the full-disk-access gate, and the
+    records that conflict. The warnings are the keys that no scanned binary
     carries. Exit with 1 on an error.
     """
     scanner = None

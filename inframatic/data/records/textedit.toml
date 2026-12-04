@@ -4,6 +4,7 @@ domain = "com.apple.TextEdit"
 key = "RichText"
 value = 0
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 
 # Open and save files as UTF-8 in TextEdit
 [[defaults]]
@@ -11,12 +12,14 @@ domain = "com.apple.TextEdit"
 key = "PlainTextEncoding"
 value = 4
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 
 [[defaults]]
 domain = "com.apple.TextEdit"
 key = "PlainTextEncodingForWrite"
 value = 4
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 
 # Show All Devices
 [[defaults]]

@@ -13,6 +13,11 @@ macOS version that the records target:
   splits its keys between two names, and hides conflicts from the engine.
 - Two records that set the same key of the same domain, whatever the case of
   the domain, conflict.
+- macOS hides the domain of a sandboxed app, and one in a group container,
+  from a process without full disk access, which then reads it as empty. A
+  record of such a domain names the `full-disk-access` gate, so a run without
+  that access reports it blocked, not changed. An app is sandboxed when it has
+  a container in the home folder of the account that runs `lint-records`.
 """
 
 from __future__ import annotations
@@ -82,6 +87,13 @@ EXCLUDED_SUFFIXES: Final = (".map", ".atlas")
 STRINGS: Final = "/usr/bin/strings"
 """The `strings` of the Command Line Tools."""
 
+FULL_DISK_ACCESS: Final = "full-disk-access"
+"""The gate of the records that macOS hides without full disk access."""
+
+GROUP_CONTAINERS: Final = "{home}/Library/Group Containers/"
+"""The start of a domain in a group container, which macOS guards like the
+container of an app."""
+
 
 @dataclass(frozen=True)
 class Finding:
@@ -117,6 +129,12 @@ def installed_bundle_ids(globs: Sequence[str] = APP_GLOBS) -> set[str]:
             if isinstance(identifier, str):
                 found.add(identifier)
     return found
+
+
+def app_containers() -> set[str]:
+    """The bundle IDs of the apps that have a container in the home folder."""
+    folder = Path.home() / "Library" / "Containers"
+    return {entry.name for entry in folder.iterdir()} if folder.is_dir() else set()
 
 
 def collect_binaries(globs: Sequence[str] = BINARY_GLOBS) -> list[Path]:
@@ -171,12 +189,15 @@ def lint(
     *,
     scan: Callable[[set[str]], set[str]] | None = None,
     bundle_ids: set[str] | None = None,
+    containers: set[str] | None = None,
 ) -> list[Finding]:
     """The findings of the bundled records.
 
     :param scan: maps keys to those a system binary carries. `None` skips the
         check of dead keys.
     :param bundle_ids: the bundle IDs of the installed apps. `None` reads them.
+    :param containers: the bundle IDs of the apps with a container. `None` reads
+        them.
     """
     defaults = [record for record in records if isinstance(record, DefaultsRecord)]
     findings: list[Finding] = []
@@ -220,6 +241,20 @@ def lint(
                     f"The installed app names its domain {known}, not {domain}.",
                 )
             )
+
+    sandboxed = app_containers() if containers is None else containers
+    findings.extend(
+        Finding(
+            record.source,
+            record.id,
+            f"macOS hides this domain without full disk access: name the"
+            f" {FULL_DISK_ACCESS} gate.",
+        )
+        for record in defaults
+        if record.container is None
+        and FULL_DISK_ACCESS not in record.gates
+        and (record.domain in sandboxed or record.domain.startswith(GROUP_CONTAINERS))
+    )
 
     seen: dict[tuple[object, ...], DefaultsRecord] = {}
     for record in defaults:

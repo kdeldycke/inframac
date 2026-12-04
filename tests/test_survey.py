@@ -110,6 +110,7 @@ roles = ["owner"]
         records(text),
         scan=lambda keys: keys - {"TemperatureUnitPreference"},
         bundle_ids={"com.apple.Weather"},
+        containers=set(),
     )
     key = "TemperatureUnitPreference"
     assert sorted((finding.record, finding.problem) for finding in findings) == [
@@ -158,8 +159,42 @@ roles = ["owner"]
         asked.append(keys)
         return set()
 
-    assert lint(records(text), scan=scan, bundle_ids=set()) == []
+    assert lint(records(text), scan=scan, bundle_ids=set(), containers=set()) == []
     assert asked == [set()]
+
+
+def test_lint_asks_the_domains_of_sandboxed_apps_for_the_gate():
+    text = """
+[[defaults]]
+domain = "org.example.orchard"
+key = "Apples"
+value = 3
+roles = ["owner"]
+
+[[defaults]]
+domain = "org.example.orchard"
+key = "Pears"
+value = 5
+gates = ["full-disk-access"]
+roles = ["owner"]
+
+[[defaults]]
+domain = "{home}/Library/Group Containers/org.example.barn/hay"
+key = "Hay"
+value = 8
+roles = ["owner"]
+
+[[defaults]]
+domain = "org.example.meadow"
+key = "Grass"
+value = 1
+roles = ["owner"]
+"""
+    findings = lint(records(text), bundle_ids=set(), containers={"org.example.orchard"})
+    assert [finding.record for finding in findings] == [
+        "defaults:org.example.orchard:Apples",
+        "defaults:{home}/Library/Group Containers/org.example.barn/hay:Hay",
+    ]
 
 
 def test_every_kind_has_a_record_class():

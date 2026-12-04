@@ -110,6 +110,7 @@ domain = "com.apple.helpviewer"
 key = "DevMode"
 value = true
 roles = ["owner"]
+gates = ["full-disk-access"]
 
 # Reveal IP address, hostname, OS version, etc. when clicking the clock
 # in the login window

@@ -4,6 +4,7 @@ domain = "com.apple.iCal"
 key = "n days of week"
 value = 7
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Calendar"]
 
 # Start week on: 1 is Sunday, 2 is Monday.
@@ -12,6 +13,7 @@ domain = "com.apple.iCal"
 key = "first day of week"
 value = 2
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Calendar"]
 
 # Scroll in week view by:
@@ -23,6 +25,7 @@ domain = "com.apple.iCal"
 key = "scroll by weeks in week view"
 value = 1
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Calendar"]
 
 # Day starts at:
@@ -31,6 +34,7 @@ domain = "com.apple.iCal"
 key = "first minute of work hours"
 value = 480
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Calendar"]
 
 # Day ends at:
@@ -39,6 +43,7 @@ domain = "com.apple.iCal"
 key = "last minute of work hours"
 value = 1080
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Calendar"]
 
 # Show X hours at a time
@@ -47,6 +52,7 @@ domain = "com.apple.iCal"
 key = "number of hours displayed"
 value = 16
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Calendar"]
 
 # Turn on timezone support
@@ -55,6 +61,7 @@ domain = "com.apple.iCal"
 key = "TimeZone support enabled"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Calendar"]
 
 # Show events in year view
@@ -63,6 +70,7 @@ domain = "com.apple.iCal"
 key = "Show heat map in Year View"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Calendar"]
 
 # Show week numbers
@@ -71,6 +79,7 @@ domain = "com.apple.iCal"
 key = "Show Week Numbers"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Calendar"]
 
 # Ask before sending changes to events
@@ -79,4 +88,5 @@ domain = "com.apple.iCal"
 key = "WarnBeforeSendingInvitations"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Calendar"]

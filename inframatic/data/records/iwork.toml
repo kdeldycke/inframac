@@ -5,9 +5,11 @@ domain = "com.apple.Keynote"
 key = "FirstRunFlag"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 
 [[defaults]]
 domain = "com.apple.Numbers"
 key = "FirstRunFlag"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]

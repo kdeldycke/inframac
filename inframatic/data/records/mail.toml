@@ -4,6 +4,7 @@ domain = "com.apple.mail"
 key = "DisableInlineAttachmentViewing"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Mail"]
 
 # Disable automatic spell checking
@@ -12,6 +13,7 @@ domain = "com.apple.mail"
 key = "SpellCheckingBehavior"
 value = "NoSpellCheckingEnabled"
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Mail"]
 
 # Show To/Cc label in message list
@@ -20,6 +22,7 @@ domain = "com.apple.mail"
 key = "EnableToCcInMessageList"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Mail"]
 
 # Add the keyboard shortcut ⌘ + Enter to send an email in Mail.app
@@ -28,6 +31,7 @@ domain = "com.apple.mail"
 key = "NSUserKeyEquivalents"
 merge = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Mail"]
 
 [defaults.value]
@@ -39,6 +43,7 @@ domain = "com.apple.mail"
 key = "DraftsViewerAttributes"
 merge = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Mail"]
 
 [defaults.value]
