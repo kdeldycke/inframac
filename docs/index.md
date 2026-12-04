@@ -75,7 +75,7 @@ roles = ["base"]
 
 ## Roles
 
-Machine roles apply once per machine: `base`, `desktop` and `server`, which include `base`, and `ci`, which includes `server`. Account roles apply once per account: `owner`, `admin` and `guest`.
+Machine roles apply once per machine: `base`, `desktop` and `server`, which include `base`, and `ci`, which includes `server`. Account roles apply once per account: `owner`, `admin` and `guest`. A record that names both kinds applies to those accounts on those machines only, like the empty Dock of the `admin` account on a `server`.
 
 ## Records
 
