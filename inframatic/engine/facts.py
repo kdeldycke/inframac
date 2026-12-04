@@ -358,3 +358,25 @@ class Facts:
             raise LookupError(msg)
 
         return self.value(("home", account), read)
+
+    def uid(self, account: str) -> int:
+        """The user ID of `account` on the machine, from the directory service.
+
+        :raises LookupError: when the machine knows no such account.
+        """
+
+        def read() -> int:
+            result = self.target.run([
+                "/usr/bin/dscl",
+                ".",
+                "-read",
+                f"/Users/{account}",
+                "UniqueID",
+            ])
+            prefix = "UniqueID:"
+            if result.ok and result.stdout.startswith(prefix):
+                return int(result.stdout[len(prefix) :].strip())
+            msg = f"{self.target.name}: no account {account!r}."
+            raise LookupError(msg)
+
+        return self.value(("uid", account), read)

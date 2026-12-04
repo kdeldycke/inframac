@@ -222,10 +222,15 @@ class FakeMac(Target):
                 self.files[path].owner = owner or self.files[path].owner
                 self.files[path].group = group or self.files[path].group
                 return ok()
-            case ("/bin/launchctl", "print-disabled", "system"):
+            case ("/bin/launchctl", "print-disabled", domain):
+                # A service of the system goes by its label, one of a GUI
+                # session by its whole target, like `gui/501/{label}`.
+                prefix = "" if domain == "system" else f"{domain}/"
                 lines = [
-                    f'\t\t"{label}" => {"disabled" if off else "enabled"}'
+                    f'\t\t"{label.removeprefix(prefix)}" => '
+                    f"{'disabled' if off else 'enabled'}"
                     for label, off in self.disabled.items()
+                    if (label.startswith(prefix) if prefix else "/" not in label)
                 ]
                 return ok("disabled services = {\n" + "\n".join(lines) + "\n}\n")
             case ("/bin/launchctl", "print", service):
@@ -275,6 +280,8 @@ class FakeMac(Target):
                 return ok("".join(f"{kind}\n" for kind in sorted(self.signed_in)))
             case ("/usr/bin/dscl", ".", "-read", user_path, "NFSHomeDirectory"):
                 return ok(f"NFSHomeDirectory: /Users/{user_path.rsplit('/', 1)[-1]}\n")
+            case ("/usr/bin/dscl", ".", "-read", _, "UniqueID"):
+                return ok("UniqueID: 501\n")
             case ("/usr/bin/defaults", "export", domain, "-"):
                 stored = self.domains.get(self._domain(domain, home), {})
                 return ok(plistlib.dumps(stored).decode("UTF-8"))

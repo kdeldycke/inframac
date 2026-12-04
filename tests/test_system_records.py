@@ -42,6 +42,16 @@ enabled = true
 roles = ["server"]
 """
 
+SERVICE = """
+[[service]]
+label = "org.example.weather"
+enabled = {enabled}
+roles = {roles}
+"""
+
+ADMIN = Account("alice", ("admin",))
+"""The account of the connection to the fake machine, as an admin."""
+
 POWER = """
 [[power]]
 supply = "ac"
@@ -150,6 +160,33 @@ def test_remote_login_stays_on_over_a_connection_it_carries():
     outcomes = plan(mac, SERVICES.format(enabled="false"), server())
     assert outcomes[0].status is Status.BLOCKED
     assert "at the machine" in outcomes[0].note
+
+
+def test_a_service_of_an_account_turns_off_in_its_session():
+    mac = FakeMac(loaded={"gui/501/org.example.weather"})
+    text = SERVICE.format(enabled="false", roles='["server", "admin"]')
+    outcomes = apply(mac, text, server(ADMIN))
+    assert [(outcome.record.id, outcome.status) for outcome in outcomes] == [
+        ("service:org.example.weather", Status.APPLIED)
+    ]
+    assert mac.disabled["gui/501/org.example.weather"] is True
+    assert "gui/501/org.example.weather" not in mac.loaded
+
+
+def test_a_service_of_the_system_turns_on_as_root():
+    mac = FakeMac(disabled={"org.example.weather": True})
+    text = SERVICE.format(enabled="true", roles='["server"]')
+    assert [outcome.status for outcome in apply(mac, text, server())] == [
+        Status.APPLIED
+    ]
+    assert mac.disabled["org.example.weather"] is False
+    assert [call.root for call in mac.calls if "enable" in call.argv] == [True]
+
+
+def test_a_disabled_service_is_in_sync():
+    mac = FakeMac(disabled={"gui/501/org.example.weather": True})
+    text = SERVICE.format(enabled="false", roles='["server", "admin"]')
+    assert plan(mac, text, server(ADMIN))[0].status is Status.OK
 
 
 def test_power_settings_skip_a_missing_battery():

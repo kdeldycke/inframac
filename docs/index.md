@@ -101,6 +101,7 @@ roles = ["owner"]
 | `sweep`                    | A folder that holds no entry whose name matches a pattern, walked on its own volume.              |
 | `no-acl`                   | A folder whose tree holds no access control list, like data restored from Time Machine.           |
 | `remote-access`            | Remote Login or Screen Sharing, on or off.                                                        |
+| `service`                  | A launchd service of the system or of an account, on or off: disabled, then stopped.              |
 | `machine-name`             | One name of the machine, which defaults to its name in the inventory.                             |
 | `authorization`            | A right of the authorization database: a rule by name, or keys of its definition.                 |
 | `power`                    | One `pmset` setting, for the charger, the battery, or both.                                       |

@@ -47,6 +47,7 @@ from ..ops.paths import (
     SweepRecord,
 )
 from ..ops.remote_access import RemoteAccessRecord
+from ..ops.services import ServiceRecord
 from ..ops.system import AuthorizationRecord, MachineNameRecord, PowerRecord
 from ..ops.time_machine import (
     TimeMachineDestinationRecord,
@@ -81,6 +82,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         SweepRecord,
         NoAclRecord,
         RemoteAccessRecord,
+        ServiceRecord,
         MachineNameRecord,
         AuthorizationRecord,
         PowerRecord,
