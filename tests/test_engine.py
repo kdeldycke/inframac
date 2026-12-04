@@ -7,8 +7,9 @@ from dataclasses import replace
 import pytest
 
 from inframatic.engine.facts import Facts
-from inframatic.engine.plan import Status, plan_machine
+from inframatic.engine.plan import Outcome, Status, plan_machine
 from inframatic.engine.records import RecordError, load_records
+from inframatic.engine.report import REPORT_ORDER, table_rows
 from inframatic.engine.run import (
     RECORD_KINDS,
     RunOptions,
@@ -553,3 +554,25 @@ def test_a_root_change_tests_a_new_connection(problem, errors):
     ]
     assert [note for note in notes if any(error in note for error in errors)] == notes
     assert len(notes) == len(errors)
+
+
+def test_report_lists_each_record_with_the_ones_to_act_on_last() -> None:
+    outcomes = [
+        Outcome(None, "lisbon", None, Status.ERROR),
+        Outcome(None, "oslo", None, Status.OK),
+        Outcome(None, "porto", None, Status.CHANGE),
+        Outcome(None, "quito", None, Status.SKIPPED),
+        Outcome(None, "rome", None, Status.OK),
+    ]
+    rows = [(row[0], row[3]) for row in table_rows(outcomes)]
+    assert rows == [
+        ("quito", "skipped"),
+        ("oslo", "ok"),
+        ("rome", "ok"),
+        ("porto", "change"),
+        ("lisbon", "error"),
+    ]
+
+
+def test_report_order_holds_each_status_once() -> None:
+    assert sorted(REPORT_ORDER) == sorted(Status)

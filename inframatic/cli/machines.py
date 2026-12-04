@@ -20,7 +20,6 @@ from .main import (
     machines_for,
     only_option,
     role_option,
-    show_all_option,
     subcommand,
     timeout_option,
 )
@@ -55,9 +54,9 @@ def _sudo_rule() -> tuple[str, str, str, str]:
     raise LookupError(msg)
 
 
-def _report(ctx: Context, outcomes: list[Outcome], *, show_all: bool) -> None:
+def _report(ctx: Context, outcomes: list[Outcome]) -> None:
     """Print the table of outcomes and their summary."""
-    rows = table_rows(outcomes, show_all=show_all)
+    rows = table_rows(outcomes)
     if rows:
         ctx.print_table(rows, HEADERS)
     echo(summary(outcomes), err=True)
@@ -66,9 +65,8 @@ def _report(ctx: Context, outcomes: list[Outcome], *, show_all: bool) -> None:
 @subcommand(short_help="Prepare a machine whose Remote Login is on.")
 @argument("host")
 @timeout_option
-@show_all_option
 @pass_context
-def bootstrap(ctx: Context, host: str, timeout: float, show_all: bool) -> None:
+def bootstrap(ctx: Context, host: str, timeout: float) -> None:
     """Prepare HOST for the other commands, then apply its first records.
 
     Remote Login must be on. The first connection pins the host key of the
@@ -93,7 +91,7 @@ def bootstrap(ctx: Context, host: str, timeout: float, show_all: bool) -> None:
     outcomes = run_machines(
         [machine], RunOptions(apply=True, only=BOOTSTRAP_RECORDS, timeout=timeout)
     )
-    _report(ctx, outcomes, show_all=show_all)
+    _report(ctx, outcomes)
     if any(outcome.status in FAILURES for outcome in outcomes):
         ctx.exit(1)
 
@@ -123,7 +121,6 @@ def bootstrap(ctx: Context, host: str, timeout: float, show_all: bool) -> None:
     show_default=True,
     help="Run the changes that need root, or skip them and list them.",
 )
-@show_all_option
 @pass_context
 def apply(
     ctx: Context,
@@ -134,7 +131,6 @@ def apply(
     timeout: float,
     stop_on_error: bool,
     sudo: bool,
-    show_all: bool,
 ) -> None:
     """Apply the roles of each machine, then read each change back.
 
@@ -156,7 +152,7 @@ def apply(
             sudo=sudo,
         ),
     )
-    _report(ctx, outcomes, show_all=show_all)
+    _report(ctx, outcomes)
     if any(outcome.status in FAILURES for outcome in outcomes):
         ctx.exit(1)
 
@@ -166,7 +162,6 @@ def apply(
 @only_option
 @role_option
 @timeout_option
-@show_all_option
 @pass_context
 def check(
     ctx: Context,
@@ -174,7 +169,6 @@ def check(
     only: tuple[str, ...],
     roles: tuple[str, ...],
     timeout: float,
-    show_all: bool,
 ) -> None:
     """Compare each machine with its records, and change nothing.
 
@@ -189,7 +183,7 @@ def check(
     outcomes = run_machines(
         machines, RunOptions(apply=False, only=only, roles=roles, timeout=timeout)
     )
-    _report(ctx, outcomes, show_all=show_all)
+    _report(ctx, outcomes)
     if any(outcome.status in DRIFT for outcome in outcomes):
         ctx.exit(1)
 

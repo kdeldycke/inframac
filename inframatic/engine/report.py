@@ -33,8 +33,17 @@ HEADERS: Final = (
 )
 """The columns of the report."""
 
-QUIET_STATUSES: Final = frozenset({Status.OK, Status.SKIPPED})
-"""The statuses the report leaves out, unless asked for all of them."""
+REPORT_ORDER: Final = (
+    Status.SKIPPED,
+    Status.OK,
+    Status.APPLIED,
+    Status.BLOCKED,
+    Status.CHANGE,
+    Status.FAILED,
+    Status.ERROR,
+)
+"""The order of the statuses in the table: the records to act on come last,
+next to the summary."""
 
 
 def log_folder() -> Path:
@@ -42,10 +51,11 @@ def log_folder() -> Path:
     return Path.home() / "Library" / "Logs" / "inframatic"
 
 
-def table_rows(
-    outcomes: Sequence[Outcome], *, show_all: bool = False
-) -> list[list[str]]:
-    """The rows of the report, one per outcome."""
+def table_rows(outcomes: Sequence[Outcome]) -> list[list[str]]:
+    """The rows of the report, one per outcome, in the order of `REPORT_ORDER`.
+
+    The sort keeps the order of the run within each status.
+    """
     return [
         [
             outcome.machine,
@@ -56,8 +66,9 @@ def table_rows(
             outcome.desired,
             outcome.note,
         ]
-        for outcome in outcomes
-        if show_all or outcome.status not in QUIET_STATUSES
+        for outcome in sorted(
+            outcomes, key=lambda each: REPORT_ORDER.index(each.status)
+        )
     ]
 
 

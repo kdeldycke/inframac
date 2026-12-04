@@ -134,10 +134,3 @@ timeout_option = option(
     show_default=True,
     help="Seconds before a command on a machine is stopped.",
 )
-
-show_all_option = option(
-    "--all",
-    "show_all",
-    is_flag=True,
-    help="List the records in sync and the skipped ones too.",
-)
