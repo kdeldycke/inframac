@@ -4,6 +4,7 @@ domain = "com.apple.Safari"
 key = "UniversalSearchEnabled"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -11,6 +12,7 @@ domain = "com.apple.Safari"
 key = "SuppressSearchSuggestions"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Configure DuckDuckGo as main search engine
@@ -19,6 +21,7 @@ domain = "com.apple.Safari"
 key = "SearchProviderIdentifier"
 value = "com.duckduckgo"
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -33,6 +36,7 @@ domain = "com.apple.Safari"
 key = "WebKitPreferences.tabFocusesLinks"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Show the full URL in the address bar (note: this still hides the scheme)
@@ -41,6 +45,7 @@ domain = "com.apple.Safari"
 key = "ShowFullURLInSmartSearchField"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 mscp = "os_safari_show_full_website_address_enable"
 restart = ["Safari"]
 
@@ -53,6 +58,7 @@ domain = "com.apple.Safari"
 key = "AlwaysRestoreSessionAtLaunch"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -60,6 +66,7 @@ domain = "com.apple.Safari"
 key = "OpenPrivateWindowWhenNotRestoringSessionAtLaunch"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Setup new window and tab behavior
@@ -72,6 +79,7 @@ domain = "com.apple.Safari"
 key = "NewTabBehavior"
 value = 4
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -79,6 +87,7 @@ domain = "com.apple.Safari"
 key = "NewWindowBehavior"
 value = 4
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Open pages in tabs instead of windows:
@@ -90,6 +99,7 @@ domain = "com.apple.Safari"
 key = "TabCreationPolicy"
 value = 2
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Set tab bar visibility
@@ -98,6 +108,7 @@ domain = "com.apple.Safari"
 key = "AlwaysShowTabBar"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # cmd+click opens a link in a new tab
@@ -106,6 +117,7 @@ domain = "com.apple.Safari"
 key = "CommandClickMakesTabs"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # When a new tab or window opens, make it active
@@ -114,6 +126,7 @@ domain = "com.apple.Safari"
 key = "OpenNewTabsInFront"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Use cmd+1 through cmd+9 to switch tabs
@@ -122,6 +135,7 @@ domain = "com.apple.Safari"
 key = "Command1Through9SwitchesTabs"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Set Safari’s home page to `about:blank` for faster loading
@@ -130,6 +144,7 @@ domain = "com.apple.Safari"
 key = "HomePage"
 value = ""
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Save downloaded files to
@@ -138,6 +153,7 @@ domain = "com.apple.Safari"
 key = "DownloadsPath"
 value = "~/Downloads"
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Prevent Safari from opening ‘safe’ files automatically after downloading
@@ -146,6 +162,7 @@ domain = "com.apple.Safari"
 key = "AutoOpenSafeDownloads"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 mscp = "os_safari_open_safe_downloads_disable"
 restart = ["Safari"]
 
@@ -157,6 +174,7 @@ domain = "com.apple.Safari"
 key = "SavePanelFileFormat"
 value = 0
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Hide Safari’s bookmarks bar by default
@@ -165,6 +183,7 @@ domain = "com.apple.Safari"
 key = "ShowFavoritesBar"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -172,6 +191,7 @@ domain = "com.apple.Safari"
 key = "ShowFavoritesBar-v2"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Show status bar
@@ -180,6 +200,7 @@ domain = "com.apple.Safari"
 key = "ShowStatusBar"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -187,6 +208,7 @@ domain = "com.apple.Safari"
 key = "ShowOverlayStatusBar"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 mscp = "os_safari_show_status_bar_enabled"
 restart = ["Safari"]
 
@@ -195,6 +217,7 @@ domain = "com.apple.Safari"
 key = "ShowStatusBarInFullScreen"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Always show toolbar in full screen
@@ -203,6 +226,7 @@ domain = "com.apple.Safari"
 key = "AutoShowToolbarInFullScreen"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Compact tab bar, with these toolbar buttons: back, the tabs, downloads, website
@@ -213,6 +237,7 @@ domain = "com.apple.Safari"
 key = "ShowStandaloneTabBar"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Compact tab bar, with these toolbar buttons: back, the tabs, website settings,
@@ -225,6 +250,7 @@ domain = "com.apple.Safari"
 key = "NSToolbar Configuration BrowserToolbarIdentifier-v6"
 merge = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [defaults.value]
@@ -239,6 +265,7 @@ restart = ["Safari"]
 domain = "com.apple.Safari"
 key = "ExtensionsToolbarConfiguration BrowserToolbarIdentifier"
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [defaults.value]
@@ -250,6 +277,7 @@ domain = "com.apple.Safari"
 key = "ShowFavoritesUnderSmartSearchField"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Start page: the Reading List, Favorites and iCloud Tabs over a background
@@ -263,6 +291,7 @@ domain = "com.apple.Safari"
 key = "ShowBackgroundImageInFavorites"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -270,6 +299,7 @@ domain = "com.apple.Safari"
 key = "StartPageSections"
 encoding = "binary-plist"
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [defaults.value]
@@ -311,6 +341,7 @@ domain = "com.apple.Safari"
 key = "ShowSidebarInNewWindows"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Show Safari’s sidebar in Top Sites
@@ -319,6 +350,7 @@ domain = "com.apple.Safari"
 key = "ShowSidebarInTopSites"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # The view of the sidebar has no record: the Safari of macOS 27 stores it as an
@@ -331,6 +363,7 @@ domain = "com.apple.Safari"
 key = "PreloadTopHit"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Make Safari’s search banners default to Contains instead of Starts With
@@ -339,6 +372,7 @@ domain = "com.apple.Safari"
 key = "FindOnPageMatchesWordStartsOnly"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Save article for offline reading automatically.
@@ -347,6 +381,7 @@ domain = "com.apple.Safari"
 key = "ReadingListSaveArticlesOfflineAutomatically"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Enable the Develop menu and the Web Inspector in Safari.
@@ -362,6 +397,7 @@ domain = "com.apple.Safari"
 key = "IncludeDevelopMenu"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -369,6 +405,7 @@ domain = "com.apple.Safari"
 key = "WebKitDeveloperExtrasEnabledPreferenceKey"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -383,6 +420,7 @@ domain = "com.apple.Safari"
 key = "IncludeInternalDebugMenu"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Set default encoding
@@ -391,6 +429,7 @@ domain = "com.apple.Safari"
 key = "WebKitDefaultTextEncodingName"
 value = "utf-8"
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -398,6 +437,7 @@ domain = "com.apple.Safari"
 key = "WebKitPreferences.defaultTextEncodingName"
 value = "utf-8"
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Enable continuous spellchecking
@@ -406,6 +446,7 @@ domain = "com.apple.Safari"
 key = "WebContinuousSpellCheckingEnabled"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Disable auto-correct
@@ -414,6 +455,7 @@ domain = "com.apple.Safari"
 key = "WebAutomaticSpellingCorrectionEnabled"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Disable AutoFill
@@ -422,6 +464,7 @@ domain = "com.apple.Safari"
 key = "AutoFillPasswords"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # `System Settings` writes this one when `AutoFill from` > `Passwords` goes off.
@@ -430,6 +473,7 @@ domain = "com.apple.Safari"
 key = "AutoFillFromiCloudKeychain"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -437,6 +481,7 @@ domain = "com.apple.Safari"
 key = "AutoFillFromAddressBook"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -444,6 +489,7 @@ domain = "com.apple.Safari"
 key = "AutoFillCreditCardData"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -451,6 +497,7 @@ domain = "com.apple.Safari"
 key = "AutoFillMiscellaneousForms"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Warn about fraudulent websites
@@ -459,6 +506,7 @@ domain = "com.apple.Safari"
 key = "WarnAboutFraudulentWebsites"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 mscp = "os_safari_warn_fraudulent_website_enable"
 restart = ["Safari"]
 
@@ -468,6 +516,7 @@ domain = "com.apple.Safari"
 key = "WebKitJavaScriptCanOpenWindowsAutomatically"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -475,6 +524,7 @@ domain = "com.apple.Safari"
 key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2JavaScriptCanOpenWindowsAutomatically"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Disable auto-playing video
@@ -483,6 +533,7 @@ domain = "com.apple.Safari"
 key = "WebKitMediaPlaybackAllowsInline"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -490,6 +541,7 @@ domain = "com.apple.Safari"
 key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2AllowsInlineMediaPlayback"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Enable extensions
@@ -498,6 +550,7 @@ domain = "com.apple.Safari"
 key = "ExtensionsEnabled"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Cookies and website data:
@@ -510,6 +563,7 @@ domain = "com.apple.Safari"
 key = "BlockStoragePolicy"
 value = 2
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 mscp = "os_safari_prevent_cross-site_tracking_enable"
 restart = ["Safari"]
 
@@ -518,6 +572,7 @@ domain = "com.apple.Safari"
 key = "WebKitStorageBlockingPolicy"
 value = 1
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 mscp = "os_safari_prevent_cross-site_tracking_enable"
 restart = ["Safari"]
 
@@ -526,6 +581,7 @@ domain = "com.apple.Safari"
 key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2StorageBlockingPolicy"
 value = 1
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Prevent cross-site tracking, completing the legacy pair above with the
@@ -535,6 +591,7 @@ domain = "com.apple.Safari"
 key = "WebKitPreferences.storageBlockingPolicy"
 value = 1
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 mscp = "os_safari_prevent_cross-site_tracking_enable"
 restart = ["Safari"]
 
@@ -545,6 +602,7 @@ domain = "com.apple.Safari"
 key = "WebKitPreferences.privateClickMeasurementEnabled"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 mscp = "os_safari_advertising_privacy_protection_enable"
 restart = ["Safari"]
 
@@ -554,6 +612,7 @@ domain = "com.apple.Safari"
 key = "CanPromptForPushNotifications"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Remove downloads list items
@@ -565,6 +624,7 @@ domain = "com.apple.Safari"
 key = "DownloadsClearingPolicy"
 value = 2
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Clear history:
@@ -579,6 +639,7 @@ domain = "com.apple.Safari"
 key = "HistoryAgeInDaysLimit"
 value = 14
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Don't allow apple pay checking.
@@ -587,6 +648,7 @@ domain = "com.apple.Safari"
 key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2ApplePayCapabilityDisclosureAllowed"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Disable website specific search.
@@ -595,6 +657,7 @@ domain = "com.apple.Safari"
 key = "WebsiteSpecificSearchEnabled"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Never use font sizes smaller than
@@ -603,6 +666,7 @@ domain = "com.apple.Safari"
 key = "WebKitMinimumFontSize"
 value = 9
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -610,6 +674,7 @@ domain = "com.apple.Safari"
 key = "WebKitPreferences.minimumFontSize"
 value = 9
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Print headers and footers
@@ -618,6 +683,7 @@ domain = "com.apple.Safari"
 key = "PrintHeadersAndFooters"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Print backgrounds
@@ -626,6 +692,7 @@ domain = "com.apple.Safari"
 key = "WebKitShouldPrintBackgroundsPreferenceKey"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]
 
 [[defaults]]
@@ -633,4 +700,5 @@ domain = "com.apple.Safari"
 key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2ShouldPrintBackgrounds"
 value = false
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 restart = ["Safari"]

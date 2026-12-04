@@ -12,6 +12,7 @@ from inframatic.engine.plan import Status
 from inframatic.engine.records import RecordError, load_records, macos_matches
 from inframatic.engine.run import RECORD_KINDS, bundled_records, bundled_roles
 from inframatic.ops.defaults import (
+    DefaultsRecord,
     decode,
     encode,
     holds_value,
@@ -236,6 +237,16 @@ def test_bundled_records_have_unique_identities():
             f"{record.source} repeats {seen[record.identity]}"
         )
         seen[record.identity] = record.source
+
+
+def test_the_full_disk_access_gate_covers_whole_domains():
+    """macOS hides a sandboxed domain whole, so each of its records needs the gate."""
+    gated: dict[tuple[str | None, str], set[bool]] = {}
+    for record in bundled_records():
+        if isinstance(record, DefaultsRecord):
+            key = (record.container, record.domain)
+            gated.setdefault(key, set()).add("full-disk-access" in record.gates)
+    assert [key for key, flags in gated.items() if len(flags) > 1] == []
 
 
 def test_every_bundled_package_file_has_a_record():

@@ -6,6 +6,7 @@ domain = "com.utmapp.UTM"
 key = "NoQuitConfirmation"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 
 # Send the sound of QEMU guests to CoreAudio, which is output only. With the
 # default SPICE backend, UTM opens the host microphone whenever a guest opens
@@ -22,6 +23,7 @@ domain = "com.utmapp.UTM"
 key = "QEMUSoundBackend"
 value = 2
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 
 # Give a clone new MAC addresses. A clone otherwise keeps the MAC of its
 # source, so the two cannot run at the same time, and `~/.ssh/utm-host.py`,
@@ -31,3 +33,4 @@ domain = "com.utmapp.UTM"
 key = "IsRegenerateMACOnClone"
 value = true
 roles = ["desktop", "owner"]
+gates = ["full-disk-access"]

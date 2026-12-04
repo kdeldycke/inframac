@@ -27,8 +27,11 @@ A launchd agent can run `check --table-format json` once a day. For the privacy 
 | `login-item`                                                    | Automation of System Events |
 | `container`, and the `defaults` records that name a `container` | Data of other apps          |
 | All, when the inventory is in a folder that a cloud app syncs   | Files of that app           |
+| The `defaults` records of a sandboxed app, like Safari          | Full disk access            |
 
 To run without the first two, leave these records out: `--skip 'login-item:*' --skip 'container:*'`, plus `--skip 'defaults:{container}/*'` for each container that a `defaults` record names. Check them from your own terminal instead.
+
+macOS hides the preferences of a sandboxed app from a process without full disk access, and asks nothing. So the records of such an app name the `full-disk-access` gate: a run without that access reports them blocked, not changed.
 
 Each run of `apply` and `check` prints a table of every record, then the count of each status. Long values and notes wrap to the width of the terminal. The records that drift, fail or wait on a step done by hand come last, next to the count. Each run also writes its full log to `~/Library/Logs/inframatic/`.
 
