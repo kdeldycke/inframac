@@ -6,10 +6,10 @@ flowchart LR
     end
 
     requests(["`requests`"])
+    jinja2(["`jinja2`"])
     pygments(["`pygments`"])
     beautifulsoup4(["`beautifulsoup4`"])
     cloup(["`cloup`"])
-    jinja2(["`jinja2`"])
     markdown_it_py(["`markdown-it-py`"])
     accessible_pygments(["`accessible-pygments`"])
     click_0(["`click`"])
@@ -18,6 +18,7 @@ flowchart LR
     mdit_py_plugins(["`mdit-py-plugins`"])
     packaging(["`packaging`"])
     pluggy(["`pluggy`"])
+    pyyaml(["`pyyaml`"])
     sphinx_basic_ng(["`sphinx-basic-ng`"])
     tabulate(["`tabulate`"])
     typing_extensions(["`typing-extensions`"])
@@ -37,7 +38,6 @@ flowchart LR
     markupsafe(["`markupsafe`"])
     mdurl(["`mdurl`"])
     psutil(["`psutil`"])
-    pyyaml(["`pyyaml`"])
     roman_numerals(["`roman-numerals`"])
     snowballstemmer(["`snowballstemmer`"])
     soupsieve(["`soupsieve`"])
@@ -53,6 +53,7 @@ flowchart LR
         sphinx{{"`sphinx >=9`"}}
         myst_parser{{"`myst-parser >=5`"}}
         furo{{"`furo >=2025.12.19`"}}
+        sphinxcontrib_mermaid{{"`sphinxcontrib-mermaid >=2`"}}
     end
 
     subgraph grp_test [--group test]
@@ -63,8 +64,8 @@ flowchart LR
 
     inframatic ==>|" >=10.5 "| click_extra
     sphinx --> requests
-    sphinx --> pygments
     sphinx --> jinja2
+    sphinx --> pygments
     sphinx --> colorama
     sphinx --> docutils
     sphinx --> packaging
@@ -107,15 +108,18 @@ flowchart LR
     pytest_xdist --> pytest
     pytest_xdist --> execnet
     pytest_xdist --> psutil
+    sphinxcontrib_mermaid --> sphinx
+    sphinxcontrib_mermaid --> jinja2
+    sphinxcontrib_mermaid --> pyyaml
     requests --> certifi
     requests --> charset_normalizer
     requests --> idna
     requests --> urllib3
+    jinja2 --> markupsafe
     beautifulsoup4 --> typing_extensions
     beautifulsoup4 --> soupsieve
     cloup --> click_0
     cloup --> typing_extensions
-    jinja2 --> markupsafe
     markdown_it_py --> mdurl
     accessible_pygments --> pygments
     mdit_py_plugins --> markdown_it_py
@@ -169,6 +173,7 @@ flowchart LR
     click sphinxcontrib_devhelp "https://pypi.org/project/sphinxcontrib-devhelp/" _blank
     click sphinxcontrib_htmlhelp "https://pypi.org/project/sphinxcontrib-htmlhelp/" _blank
     click sphinxcontrib_jsmath "https://pypi.org/project/sphinxcontrib-jsmath/" _blank
+    click sphinxcontrib_mermaid "https://pypi.org/project/sphinxcontrib-mermaid/" _blank
     click sphinxcontrib_qthelp "https://pypi.org/project/sphinxcontrib-qthelp/" _blank
     click sphinxcontrib_serializinghtml "https://pypi.org/project/sphinxcontrib-serializinghtml/" _blank
     click tabulate "https://pypi.org/project/tabulate/" _blank
@@ -185,6 +190,7 @@ flowchart LR
     style pytest_cov stroke-width:3px
     style pytest_xdist stroke-width:3px
     style sphinx stroke-width:3px
+    style sphinxcontrib_mermaid stroke-width:3px
 
     style primary-deps fill:#1565C020,stroke:#42A5F5
     style grp_docs fill:#546E7A20,stroke:#90A4AE
