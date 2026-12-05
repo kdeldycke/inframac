@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import os
 import tomllib
 from datetime import UTC, datetime
 
 import pytest
 
-from inframatic.engine.lint import lint
+from inframatic.engine.lint import collect_binaries, lint
 from inframatic.engine.run import RECORD_KINDS, bundled_roles
 from inframatic.ops import survey
 from inframatic.ops.defaults import ABSENT
@@ -224,6 +225,21 @@ roles = ["owner"]
         "defaults:org.example.orchard:Apples",
         "defaults:{home}/Library/Group Containers/org.example.barn/hay:Hay",
     ]
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="Root reads every file.")
+def test_collect_binaries_leaves_out_a_file_it_cannot_read(tmp_path):
+    """A folder without the search permission lists its files, but nobody reads them."""
+    for folder in ("open", "locked"):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "orchard").write_bytes(b"apples")
+    locked = tmp_path / "locked"
+    locked.chmod(0o600)
+    try:
+        binaries = collect_binaries([str(tmp_path / "*" / "*")])
+    finally:
+        locked.chmod(0o700)
+    assert binaries == [tmp_path / "open" / "orchard"]
 
 
 def test_every_kind_has_a_record_class():

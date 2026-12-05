@@ -142,15 +142,23 @@ def app_containers() -> set[str]:
 
 
 def collect_binaries(globs: Sequence[str] = BINARY_GLOBS) -> list[Path]:
-    """The binaries to scan, without empty files and cache layout files."""
+    """The binaries to scan, without empty files and cache layout files.
+
+    A binary that macOS keeps from being read, like `/usr/sbin/weakpass_edit`,
+    is left out: before Python 3.14, `Path.is_file()` raises `PermissionError`
+    on it.
+    """
     found = set()
     for pattern in globs:
         for hit in glob.glob(pattern):
             path = Path(hit)
             if path.suffix in EXCLUDED_SUFFIXES:
                 continue
-            if path.is_file() and path.stat().st_size:
-                found.add(path)
+            try:
+                if path.is_file() and path.stat().st_size:
+                    found.add(path)
+            except OSError:
+                continue
     return sorted(found)
 
 
