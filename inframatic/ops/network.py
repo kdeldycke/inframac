@@ -373,8 +373,10 @@ class NetworkServiceRecord(Record):
                     note=f"{service.name} has no Wi-Fi radio: wifi-power names the"
                     " service of a Wi-Fi device.",
                 )
-            current = scope.facts.planned.get(
-                ("network", service.device, "wifi-power"), match.group(1)
+            current = str(
+                scope.facts.planned.get(
+                    ("network", service.device, "wifi-power"), match.group(1)
+                )
             )
             if current == wanted:
                 continue
