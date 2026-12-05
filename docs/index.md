@@ -11,6 +11,12 @@ tutorials/ci
 ```
 
 ```{toctree}
+:caption: Reference
+:maxdepth: 1
+design
+```
+
+```{toctree}
 :hidden:
 todolist
 ```

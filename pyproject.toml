@@ -47,6 +47,9 @@ docs = [
   # Sphinx 9.0 is the oldest release the lock installs: it runs on Python 3.11,
   # where 9.1 needs Python 3.12.
   "sphinx>=9",
+  # sphinxcontrib-mermaid 2.0.0 redraws each diagram when furo switches between
+  # its light and dark themes: below it, the design page keeps the first one.
+  "sphinxcontrib-mermaid>=2",
 ]
 
 [tool.uv]

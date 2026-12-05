@@ -21,7 +21,11 @@ author = ", ".join(a["name"] for a in toml_config["project"]["authors"])
 # with a slash.
 html_baseurl = toml_config["project"]["urls"]["Documentation"].rstrip("/") + "/"
 
-extensions = ["myst_parser", "sphinx.ext.todo"]
+extensions = ["myst_parser", "sphinx.ext.todo", "sphinxcontrib.mermaid"]
+
+# Render a ```mermaid``` fence as a diagram, without the curly braces of a
+# directive.
+myst_fence_as_directive = ["mermaid"]
 
 # A `{todo}` admonition shows where it stands, and on the to-do list page.
 todo_include_todos = True
