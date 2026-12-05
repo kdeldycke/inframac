@@ -1,5 +1,5 @@
 name = "Developer tools, Rosetta and virtualization"
-does = "Xcode helpers, Rosetta, and the helpers of virtual machines."
+does = "Xcode helpers, the Network Link Conditioner, Rosetta and its notices about Intel apps, and the helpers of virtual machines."
 cost = "Developer tools, Intel apps under Rosetta and the virtual machine helpers stop."
 
 [daemon."com.apple.AppleQEMUGuestAgent"]
@@ -26,6 +26,16 @@ added = "27.2.1"
 [daemon."com.apple.dt.fetchsymbolsd"]
 program = "/usr/libexec/dtfetchsymbolsd"
 starts = ["on request"]
+added = "27.2.1"
+
+[daemon."com.apple.ecosystemd"]
+program = "/System/Library/PrivateFrameworks/Ecosystem.framework/Support/ecosystemd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.nlcd"]
+program = "/usr/libexec/nlcd"
+starts = ["on demand"]
 added = "27.2.1"
 
 [daemon."com.apple.oahd"]
@@ -77,6 +87,11 @@ added = "27.2.1"
 program = "/System/Library/CoreServices/PreviewShellMac.app/Contents/MacOS/PreviewShellMac"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.ecosystemagent"]
+program = "/System/Library/PrivateFrameworks/Ecosystem.framework/Support/ecosystemagent"
+starts = ["on demand"]
 added = "27.2.1"
 
 [agent."com.apple.gputoolsserviced"]

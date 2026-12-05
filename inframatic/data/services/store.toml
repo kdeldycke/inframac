@@ -1,5 +1,5 @@
 name = "Apple Account, App Store and purchases"
-does = "Apple Account and Internet Accounts sign-in, the App Store, FairPlay DRM, in-app purchases, and the ads and promotions of Apple."
+does = "Apple Account and Internet Accounts sign-in, the App Store, FairPlay DRM, in-app purchases, the removal of apps, and the ads and promotions of Apple, like AppleCare offers."
 cost = "Account sign-in, the App Store and the apps it protects with FairPlay stop."
 
 [daemon."com.apple.adid"]
@@ -62,6 +62,11 @@ first-seen = "27.2.1"
 
 [daemon."com.apple.storereceiptinstaller"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/ReceiptInstaller"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.uninstalld"]
+program = "/System/Library/PrivateFrameworks/Uninstall.framework/Resources/uninstalld"
 starts = ["on demand"]
 added = "27.2.1"
 
@@ -186,6 +191,12 @@ first-seen = "27.2.1"
 program = "/System/Library/PrivateFrameworks/JetCore.framework/Support/jetpackassetd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.ndoagent"]
+program = "/System/Library/PrivateFrameworks/NewDeviceOutreach.framework/ndoagent"
+starts = ["on an event", "on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"
 

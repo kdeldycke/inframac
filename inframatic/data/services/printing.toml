@@ -1,9 +1,14 @@
 name = "Printing and scanning"
-does = "The print system (CUPS) and Image Capture for scanners and cameras."
+does = "The print system (CUPS) with its LPD server, and Image Capture for scanners and cameras."
 cost = "The Mac can no longer print or scan."
 
 [daemon."com.apple.printtool.daemon"]
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/PrintCore.framework/Versions/A/printtool"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."org.cups.cups-lpd"]
+program = "/usr/libexec/cups/daemon/cups-lpd"
 starts = ["on demand"]
 added = "27.2.1"
 

@@ -173,6 +173,12 @@ added = "27.2.1"
 first-seen = "27.2.1"
 role = "The application firewall."
 
+[daemon."com.apple.alwaysonexclavesd"]
+program = "/usr/libexec/alwaysonexclavesd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+role = "Starts the exclaves that stay on: isolated parts of the system."
+
 [daemon."com.apple.apfsd"]
 program = "/usr/libexec/apfsd"
 starts = ["on an event"]
@@ -425,6 +431,12 @@ added = "27.2.1"
 first-seen = "27.2.1"
 role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
 
+[daemon."com.apple.inboxupdaterd"]
+program = "/usr/libexec/inboxupdaterd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+role = "Updates the version of macOS that the Mac left the factory with."
+
 [daemon."com.apple.installd"]
 program = "/System/Library/PrivateFrameworks/PackageKit.framework/Resources/installd"
 starts = ["on demand"]
@@ -438,6 +450,12 @@ starts = ["at load", "on an event"]
 sessions = ["System"]
 added = "27.2.1"
 role = "Loads the calibration of the display at startup."
+
+[daemon."com.apple.kcgend"]
+program = "/usr/libexec/kcgend"
+starts = ["at load"]
+added = "27.2.1"
+role = "Builds the collection of third-party kernel extensions, in its own boot environment."
 
 [daemon."com.apple.kernelmanager_helper"]
 program = "/usr/libexec/kernelmanager_helper"
@@ -520,6 +538,13 @@ added = "27.2.1"
 first-seen = "27.2.1"
 role = "DNS lookups and Bonjour."
 
+[daemon."com.apple.memory-maintenance"]
+program = "/usr/libexec/mmaintenanced"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Tunes the virtual memory and the prewarming of the system."
+
 [daemon."com.apple.mobile.keybagd"]
 program = "/usr/libexec/keybagd"
 starts = ["at load", "on an event", "on demand"]
@@ -527,12 +552,26 @@ added = "27.2.1"
 first-seen = "27.2.1"
 role = "Keybags and keys of FileVault and data protection."
 
+[daemon."com.apple.mobile.obliteration"]
+program = "/usr/libexec/mobile_obliterator"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Erases the Mac, for Erase All Content and Settings."
+
 [daemon."com.apple.mobile.softwareupdated"]
 program = "/System/Library/PrivateFrameworks/MobileSoftwareUpdate.framework/Support/softwareupdated"
 starts = ["at load", "on an event", "on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"
 role = "Software Update."
+
+[daemon."com.apple.mobile.usermanagerd"]
+program = "/usr/libexec/usermanagerd"
+starts = ["at load", "on demand"]
+sessions = ["System"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Manages the accounts and their key bags (UserManagement)."
 
 [daemon."com.apple.mobileactivationd"]
 program = "/usr/libexec/mobileactivationd"
@@ -613,6 +652,12 @@ starts = ["on demand"]
 added = "27.2.1"
 role = "The packet filter."
 
+[daemon."com.apple.postupgraded"]
+program = "/System/Installation/CDIS/postupgraded"
+starts = ["at load"]
+added = "27.2.1"
+role = "Finishes the install of a macOS update after its restart."
+
 [daemon."com.apple.powerd"]
 program = "/System/Library/CoreServices/powerd.bundle/powerd"
 starts = ["kept alive", "on demand"]
@@ -626,6 +671,13 @@ starts = ["on an event"]
 added = "27.2.1"
 first-seen = "27.2.1"
 role = "Seeds the random number generator."
+
+[daemon."com.apple.remoted"]
+program = "/usr/libexec/remoted"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Connects to coprocessors and attached devices over RemoteXPC."
 
 [daemon."com.apple.runningboardd"]
 program = "/usr/libexec/runningboardd"
@@ -813,12 +865,24 @@ starts = ["on an event"]
 added = "27.2.1"
 role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
 
+[daemon."com.apple.warmd"]
+program = "/usr/libexec/warmd"
+starts = ["at load", "kept alive", "on demand"]
+added = "27.2.1"
+role = "Warms the file cache at startup and at login."
+
 [daemon."com.apple.watchdogd"]
 program = "/usr/libexec/watchdogd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"
 role = "Restarts the Mac when the system hangs."
+
+[daemon."com.apple.xartstorageremoted"]
+program = "/usr/libexec/xartstorageremoted"
+starts = ["kept alive", "on an event"]
+added = "27.2.1"
+role = "Anti-replay storage (xART) of the T2 chip."
 
 [daemon."com.apple.xpc.roleaccountd"]
 program = "/usr/libexec/xpcroleaccountd"
@@ -918,6 +982,20 @@ sessions = ["Aqua"]
 added = "27.2.1"
 first-seen = "27.2.1"
 role = "Starts services on system events, like a network change."
+
+[agent."com.apple.UserEventAgent-CryptexContainer"]
+program = "/usr/libexec/UserEventAgent"
+starts = ["kept alive", "on demand"]
+sessions = ["CryptexContainer"]
+added = "27.2.1"
+role = "Schedules the background activities of the cryptex session."
+
+[agent."com.apple.UserEventAgent-LoginWindow"]
+program = "/usr/libexec/UserEventAgent"
+starts = ["kept alive"]
+sessions = ["LoginWindow"]
+added = "27.2.1"
+role = "Runs the event plugins of the login window."
 
 [agent."com.apple.XProtect.agent.scan"]
 program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacOS/XProtect"
@@ -1186,6 +1264,21 @@ added = "27.2.1"
 first-seen = "27.2.1"
 role = "Sets up the sandbox of each app."
 
+[agent."com.apple.security.DiskUnmountWatcher"]
+program = "/System/Library/PrivateFrameworks/KerberosHelper/Helpers/DiskUnmountWatcher"
+starts = ["on an event"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Kerberos helper that watches for volumes that go away."
+
+[agent."com.apple.security.KeychainStasher"]
+program = "/usr/libexec/KeychainStasher"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+role = "Keeps the key of the login keychain over the restart of an update."
+
 [agent."com.apple.security.agent"]
 program = "/System/Library/Frameworks/Security.framework/Versions/A/MachServices/SecurityAgent.bundle/Contents/MacOS/SecurityAgent"
 starts = ["on demand"]
@@ -1212,6 +1305,20 @@ sessions = ["Aqua", "Background", "CryptexContainer", "LoginWindow"]
 added = "27.2.1"
 first-seen = "27.2.1"
 role = "Checks certificates and their trust."
+
+[agent."com.apple.usermanagerhelper"]
+program = "/usr/libexec/usermanagerhelper"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+role = "Helper of `usermanagerd` in the background session."
+
+[agent."com.apple.warmd_agent"]
+program = "/usr/libexec/warmd_agent"
+starts = ["on an event"]
+sessions = ["Aqua"]
+added = "27.2.1"
+role = "Tells `warmd` that a session is about to end."
 
 [agent."com.apple.xpc.loginitemregisterd"]
 program = "/usr/libexec/loginitemregisterd"

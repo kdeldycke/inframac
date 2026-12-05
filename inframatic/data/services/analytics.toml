@@ -1,6 +1,6 @@
 name = "Analytics, diagnostics and telemetry"
-does = "Collects crash, hang, power, network and usage reports for Apple, and runs the experiments of Apple (Trial)."
-cost = "Local crash and hang reports, the power logs and the experiments stop. The system log (`logd`) is in the core family."
+does = "Collects crash, hang, panic, power, network and usage reports for Apple, shows the notices of Feedback Assistant, and runs the experiments of Apple (Trial)."
+cost = "Local crash, hang and panic reports, the power logs and the experiments stop. The system log (`logd`) is in the core family."
 
 [daemon."com.apple.CrashReporterSupportHelper"]
 program = "/System/Library/CoreServices/CrashReporterSupportHelper"
@@ -21,6 +21,11 @@ added = "27.2.1"
 [daemon."com.apple.DumpPanic.Accessory"]
 program = "/usr/libexec/DumpPanic"
 starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.DumpPanicRecoveryOS"]
+program = "/usr/libexec/DumpPanicRecoveryOS"
+starts = ["at load", "kept alive"]
 added = "27.2.1"
 
 [daemon."com.apple.IOAccelMemoryInfoCollector"]
@@ -152,6 +157,11 @@ program = "/System/Library/PrivateFrameworks/EcosystemAnalytics.framework/Suppor
 starts = ["on an event", "on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"
+
+[daemon."com.apple.ionodecache"]
+program = "/System/Library/CoreServices/ionodecache"
+starts = ["at load", "on an event"]
+added = "27.2.1"
 
 [daemon."com.apple.libsqlite3.dbtelemetryd"]
 program = "/usr/libexec/dbtelemetryd"
@@ -334,6 +344,12 @@ first-seen = "27.2.1"
 program = "/usr/libexec/enhancedloggingd"
 starts = ["on demand"]
 added = "27.2.1"
+
+[agent."com.apple.feedbackd"]
+program = "/usr/libexec/feedbackd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
 
 [agent."com.apple.geoanalyticsd"]
 program = "/System/Library/PrivateFrameworks/GeoAnalytics.framework/geoanalyticsd"

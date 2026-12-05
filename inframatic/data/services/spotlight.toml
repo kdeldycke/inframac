@@ -58,6 +58,11 @@ starts = ["at load", "kept alive", "on an event"]
 added = "27.2.1"
 first-seen = "27.2.1"
 
+[agent."com.apple.Spotlight"]
+program = "/System/Library/CoreServices/Spotlight.app/Contents/MacOS/Spotlight"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+
 [agent."com.apple.biomesyncd"]
 program = "/usr/libexec/biomesyncd"
 starts = ["on an event", "on demand"]
@@ -85,6 +90,13 @@ added = "27.2.1"
 [agent."com.apple.duetexpertd"]
 program = "/usr/libexec/duetexpertd"
 starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.filederivatived"]
+program = "/System/Library/PrivateFrameworks/FileDerivatives.framework/Support/filederivatived"
+starts = ["on demand"]
+sessions = ["Background", "Aqua"]
 added = "27.2.1"
 first-seen = "27.2.1"
 

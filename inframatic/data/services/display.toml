@@ -1,6 +1,6 @@
-name = "Display, battery and power"
-does = "Display brightness and Night Shift, battery and charging notices, the Touch Bar, and UPS monitoring."
-cost = "The brightness stops adapting and the battery notices stop."
+name = "Display, graphics, battery and power"
+does = "Display brightness and Night Shift, display modes, burn-in compensation and attention awareness, the Touch Bar, external GPUs and the Metal caches of apps, battery predictions and charging notices, power modes, App Nap, and UPS monitoring."
+cost = "The brightness stops adapting, the battery notices, optimized charging and power modes stop, and an external GPU cannot be ejected safely."
 
 [daemon."com.apple.PowerUIAgent"]
 program = "/usr/libexec/PowerUIAgent"
@@ -8,9 +8,36 @@ starts = ["on an event", "on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"
 
+[daemon."com.apple.SafeEjectGPUStartupDaemon"]
+program = "/System/Library/CoreServices/Menu Extras/SafeEjectGPUExtra.menu/Contents/MacOS/SafeEjectGPUStartupDaemon"
+starts = ["on an event"]
+added = "27.2.1"
+
+[daemon."com.apple.attentionawarenessd"]
+program = "/usr/libexec/attentionawarenessd"
+starts = ["on demand"]
+added = "27.2.1"
+
 [daemon."com.apple.corebrightnessd"]
 program = "/usr/libexec/corebrightnessd"
 starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.displaypolicyd"]
+program = "/usr/libexec/displaypolicyd"
+starts = ["at load", "kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.eoshostd"]
+program = "/usr/libexec/eoshostd"
+starts = ["on an event"]
+added = "27.2.1"
+
+[daemon."com.apple.iomfb_bics_daemon"]
+program = "/usr/libexec/IOMFB_bics_daemon"
+starts = ["at load", "on an event", "on demand"]
+sessions = ["System"]
 added = "27.2.1"
 first-seen = "27.2.1"
 
@@ -19,10 +46,22 @@ program = "/usr/libexec/ioupsd"
 starts = ["on an event"]
 added = "27.2.1"
 
+[daemon."com.apple.ospredictiond"]
+program = "/usr/libexec/ospredictiond"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
 [daemon."com.apple.powerd.swd"]
 program = "/System/Library/CoreServices/powerd.bundle/swd"
 starts = ["kept alive"]
 added = "27.2.1"
+
+[daemon."com.apple.powerexperienced"]
+program = "/usr/libexec/powerexperienced"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
 
 [daemon."com.apple.touchbarserver"]
 program = "/usr/libexec/TouchBarServer"
@@ -31,6 +70,22 @@ added = "27.2.1"
 
 [daemon."com.apple.usbpowerd"]
 program = "/usr/libexec/usbpowerd"
+starts = ["on an event"]
+added = "27.2.1"
+
+[agent."com.apple.MTLAssetUpgraderD"]
+program = "/usr/libexec/MTLAssetUpgraderD"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.ReportGPURestart"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/ReportGPURestart"
+starts = ["on request"]
+added = "27.2.1"
+
+[agent."com.apple.SafeEjectGPUAgent"]
+program = "/System/Library/CoreServices/Menu Extras/SafeEjectGPUExtra.menu/Contents/MacOS/SafeEjectGPUAgent"
 starts = ["on an event"]
 added = "27.2.1"
 
@@ -44,6 +99,11 @@ added = "27.2.1"
 program = "/System/Library/CoreServices/accessorysensormgrd"
 starts = ["on demand"]
 sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.appsleep"]
+program = "/usr/sbin/appsleepd"
+starts = ["on demand"]
 added = "27.2.1"
 
 [agent."com.apple.controlstrip"]

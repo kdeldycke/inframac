@@ -1,6 +1,11 @@
 name = "VPN, sharing and network extras"
-does = "Network Extension VPNs and filters, captive portal checks, Internet Sharing, the SMB, NFS and NetBIOS servers, and the mail server."
-cost = "Built-in VPNs, captive portal checks, Internet Sharing and file sharing stop."
+does = "Network Extension VPNs and filters, captive portal checks, Internet Sharing, the SMB, NFS and NetBIOS servers, remote Apple Events, and the mail server."
+cost = "Built-in VPNs, captive portal checks, Internet Sharing, file sharing and remote Apple Events stop."
+
+[daemon."com.apple.AEServer"]
+program = "/System/Library/Frameworks/CoreServices.framework/Frameworks/AE.framework/Versions/A/Support/AEServer"
+starts = ["on demand"]
+added = "27.2.1"
 
 [daemon."com.apple.Kerberos.kadmind"]
 program = "/System/Library/PrivateFrameworks/Heimdal.framework/Helpers/kadmind"
@@ -17,6 +22,11 @@ program = "/usr/libexec/InternetSharing"
 starts = ["on demand"]
 added = "27.2.1"
 
+[daemon."com.apple.bootpd"]
+program = "/usr/libexec/bootpd"
+starts = ["on demand"]
+added = "27.2.1"
+
 [daemon."com.apple.captiveagent"]
 program = "/usr/libexec/captiveagent"
 starts = ["on demand"]
@@ -24,6 +34,16 @@ added = "27.2.1"
 
 [daemon."com.apple.cfnetwork.cfnetworkagent"]
 program = "/System/Library/Frameworks/CFNetwork.framework/Versions/A/Support/CFNetworkAgent"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.dhcp6d"]
+program = "/usr/libexec/dhcp6d"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.ftp-proxy"]
+program = "/usr/libexec/ftp-proxy"
 starts = ["on demand"]
 added = "27.2.1"
 
@@ -117,6 +137,11 @@ added = "27.2.1"
 [daemon."com.apple.smb.preferences"]
 program = "/usr/libexec/smb-sync-preferences"
 starts = ["at load", "on an event"]
+added = "27.2.1"
+
+[daemon."com.apple.smbd"]
+program = "/usr/sbin/smbd"
+starts = ["on demand"]
 added = "27.2.1"
 
 [daemon."com.apple.srp-mdns-proxy"]

@@ -1,5 +1,5 @@
 name = "Bluetooth, AirDrop, AirPlay and accessories"
-does = "Bluetooth, AirDrop and its peer-to-peer Wi-Fi, AirPlay, Nearby Interaction, and the firmware updates of accessories."
+does = "Bluetooth, AirDrop and its peer-to-peer Wi-Fi, AirPlay and the routing of media to nearby devices, Nearby Interaction, the sensors of AirPods, and the firmware updates of accessories."
 cost = "Bluetooth devices, AirDrop and AirPlay stop: only wired keyboards and mice work at the console."
 
 [daemon."com.apple.AirPlayXPCHelper"]
@@ -114,6 +114,18 @@ added = "27.2.1"
 program = "/System/Library/CoreServices/BluetoothSetupAssistant.app/Contents/MacOS/BluetoothSetupAssistant"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.intelligentroutingd"]
+program = "/usr/libexec/intelligentroutingd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.sensingpredictd"]
+program = "/usr/libexec/sensingpredictd"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
 added = "27.2.1"
 
 [agent."com.apple.sharingd"]

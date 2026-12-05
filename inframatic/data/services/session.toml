@@ -1,5 +1,5 @@
 name = "Session apps (Finder, Dock, Control Center, menu bar)"
-does = "Finder, the Dock, the menu bar and Control Center, Stage Manager, Quick Look, and the apps open in a session."
+does = "Finder, the Dock, the menu bar and Control Center with its status indicators, Stage Manager, Quick Look, the Script menu and Folder Actions, the system interface of iPhone and iPad apps, and the apps open in a session."
 cost = "A Screen Sharing session loses its desktop, Dock or menu bar, and launchd can restart Finder, the Dock and the menu bar when they exit."
 
 [daemon."com.apple.DesktopServicesHelper"]
@@ -20,6 +20,12 @@ first-seen = "27.2.1"
 
 [daemon."com.apple.sysmond"]
 program = "/usr/libexec/sysmond"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.systemstatusd"]
+program = "/System/Library/PrivateFrameworks/SystemStatusServer.framework/Support/systemstatusd"
 starts = ["on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"
@@ -47,6 +53,11 @@ starts = ["kept alive"]
 added = "27.2.1"
 first-seen = "27.2.1"
 
+[agent."com.apple.FolderActionsDispatcher"]
+program = "/System/Library/CoreServices/FolderActionsDispatcher.app/Contents/MacOS/FolderActionsDispatcher"
+starts = ["at load", "kept alive", "on demand"]
+added = "27.2.1"
+
 [agent."com.apple.MenuBarAgent"]
 program = "/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent"
 starts = ["at load", "kept alive", "on demand"]
@@ -58,6 +69,12 @@ first-seen = "27.2.1"
 program = "/System/Library/CoreServices/OSDUIHelper.app/Contents/MacOS/OSDUIHelper"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.ScriptMenuApp"]
+program = "/System/Library/CoreServices/Script Menu.app/Contents/MacOS/Script Menu"
+starts = ["at load", "kept alive"]
+sessions = ["Aqua"]
 added = "27.2.1"
 
 [agent."com.apple.ServicesUIAgent"]
@@ -85,6 +102,12 @@ starts = ["kept alive", "on an event", "on demand"]
 sessions = ["Aqua"]
 added = "27.2.1"
 first-seen = "27.2.1"
+
+[agent."com.apple.controlcenter.PreloginSystemBannerRenderer"]
+program = "/System/Library/CoreServices/PreloginSystemBannerRenderer.app/Contents/MacOS/PreloginSystemBannerRenderer"
+starts = ["at load", "kept alive", "on demand"]
+sessions = ["LoginWindow"]
+added = "27.2.1"
 
 [agent."com.apple.coreservices.sharedfilelistd"]
 program = "/System/Library/CoreServices/sharedfilelistd"
@@ -135,5 +158,12 @@ added = "27.2.1"
 program = "/System/Library/CoreServices/talagentd"
 starts = ["on a schedule", "on demand"]
 sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.uikitsystemapp"]
+program = "/System/Library/CoreServices/UIKitSystem.app/Contents/MacOS/UIKitSystem"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Aqua"]
 added = "27.2.1"
 first-seen = "27.2.1"

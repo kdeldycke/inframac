@@ -1,5 +1,5 @@
 name = "iCloud, CloudKit and sync"
-does = "iCloud Drive, CloudKit, iCloud Keychain, iCloud Private Relay, and the iCloud sync of settings and app data."
+does = "iCloud Drive, CloudKit and the apps that sync through it, iCloud Keychain, iCloud Private Relay and the other features of iCloud+, and the iCloud sync of settings and app data."
 cost = "All iCloud sync stops, and so can the updates of XProtect, which `xprotect check` reads from iCloud."
 
 [daemon."com.apple.cloudd"]
@@ -21,6 +21,12 @@ added = "27.2.1"
 [agent."com.apple.EscrowSecurityAlert"]
 program = "/System/Library/CoreServices/EscrowSecurityAlert.app/Contents/MacOS/EscrowSecurityAlert"
 starts = ["on an event"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.FeatureAccessAgent"]
+program = "/System/Library/PrivateFrameworks/CloudSubscriptionFeatures.framework/FeatureAccessAgent"
+starts = ["on an event", "on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"
 
@@ -70,6 +76,11 @@ first-seen = "27.2.1"
 [agent."com.apple.cloudsettingssyncagent"]
 program = "/System/Library/CoreServices/CloudSettingsSyncAgent"
 starts = ["on an event"]
+added = "27.2.1"
+
+[agent."com.apple.coredatad"]
+program = "/usr/libexec/coredatad"
+starts = ["on demand"]
 added = "27.2.1"
 
 [agent."com.apple.iCloudNotificationAgent"]

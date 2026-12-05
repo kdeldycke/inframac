@@ -1,5 +1,5 @@
 name = "Messages, FaceTime, phone and Continuity"
-does = "Messages, FaceTime, calls through an iPhone, Memoji and stickers, Handoff, Universal Control, and the identity service (IDS) under them."
+does = "Messages, FaceTime, calls through an iPhone, Memoji and stickers, Handoff, Universal Control, the companion link to an iPhone or a watch, Communication Safety, the names of businesses, Contact Key Verification, and the identity service (IDS) under them."
 cost = "Messages, FaceTime, calls, Handoff and Universal Control stop. All of them need an Apple Account."
 
 [daemon."com.apple.rapportd"]
@@ -37,6 +37,12 @@ starts = ["on an event", "on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"
 
+[agent."com.apple.businessservicesd"]
+program = "/System/Library/PrivateFrameworks/BusinessChatService.framework/businessservicesd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
 [agent."com.apple.callhistoryd"]
 program = "/System/Library/PrivateFrameworks/CallHistory.framework/Support/callhistoryd"
 starts = ["on demand"]
@@ -59,6 +65,17 @@ program = "/System/Library/PrivateFrameworks/CommunicationsFilter.framework/CMFS
 starts = ["on an event", "on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"
+
+[agent."com.apple.communicationtrustd"]
+program = "/System/Library/PrivateFrameworks/CommunicationTrust.framework/Support/communicationtrustd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.companiond"]
+program = "/usr/libexec/companiond"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
 
 [agent."com.apple.coreservices.UASharedPasteboardProgressUI"]
 program = "/System/Library/PrivateFrameworks/UserActivity.framework/Agents/UASharedPasteboardProgressUI.app/Contents/MacOS/UASharedPasteboardProgressUI"
@@ -151,6 +168,12 @@ first-seen = "27.2.1"
 
 [agent."com.apple.stickersd"]
 program = "/System/Library/PrivateFrameworks/Stickers.framework/Support/stickersd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.swtransparencyd"]
+program = "/usr/libexec/swtransparencyd"
 starts = ["on an event", "on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"

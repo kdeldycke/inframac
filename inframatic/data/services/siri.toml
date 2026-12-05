@@ -167,6 +167,27 @@ starts = ["on an event", "on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"
 
+[agent."com.apple.textcomposerd"]
+program = "/usr/libexec/textcomposerd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.textcontextd"]
+program = "/usr/libexec/textcontextd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.textunderstandingd"]
+program = "/usr/libexec/textunderstandingd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.toolkitd"]
+program = "/usr/libexec/toolkitd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
 [agent."com.apple.visualintelligenced"]
 program = "/System/Library/PrivateFrameworks/VisualIntelligenceServices.framework/visualintelligenced"
 starts = ["on an event", "on demand"]

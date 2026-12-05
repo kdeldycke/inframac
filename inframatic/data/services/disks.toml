@@ -1,5 +1,5 @@
 name = "Disks and file systems"
-does = "Disk Utility, user-space file systems (FSKit), automounts, document versions and storage management."
+does = "Disk Utility, user-space file systems (FSKit), SCSI devices, Xsan, automounts, document versions and storage management."
 cost = "Disk Utility, FSKit volumes, automounts and document versions stop. The disk images of Time Machine are in the core family."
 
 [daemon."com.apple.asr"]
@@ -71,6 +71,11 @@ starts = ["at load", "kept alive", "on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"
 
+[daemon."com.apple.scsid"]
+program = "/usr/libexec/scsid"
+starts = ["at load", "on demand"]
+added = "27.2.1"
+
 [daemon."com.apple.startupdiskhelper"]
 program = "/usr/libexec/startupdiskhelper"
 starts = ["on demand"]
@@ -99,6 +104,11 @@ added = "27.2.1"
 
 [daemon."com.apple.vsdbutil"]
 program = "/usr/sbin/vsdbutil"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.xsan"]
+program = "/System/Library/Filesystems/acfs.fs/Contents/bin/xsand"
 starts = ["kept alive"]
 added = "27.2.1"
 

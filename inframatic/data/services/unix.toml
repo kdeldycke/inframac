@@ -1,0 +1,88 @@
+name = "UNIX and directory servers"
+does = "The UNIX services that macOS ships turned off: the Apache web server, TFTP, SNMP, talk and UUCP, the login on a serial console, the server of kernel core dumps, `at` jobs, the `locate` database, the BSM audit, the SNTP client, and the LDAP, password, proxy and certificate servers of Open Directory."
+cost = "None while they stay off: each one starts only once an administrator turns it on."
+
+[daemon."com.apple.PasswordService"]
+program = "/usr/sbin/PasswordService"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.atrun"]
+program = "/usr/libexec/atrun"
+starts = ["every 30 s"]
+added = "27.2.1"
+
+[daemon."com.apple.auditd"]
+program = "/usr/sbin/auditd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.getty"]
+program = "/usr/libexec/getty"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.kdumpd"]
+program = "/usr/libexec/kdumpd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.locate"]
+program = "/usr/libexec/locate.updatedb"
+starts = ["kept alive", "on a schedule"]
+added = "27.2.1"
+
+[daemon."com.apple.ntalkd"]
+program = "/usr/libexec/ntalkd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.odproxyd"]
+program = "/usr/libexec/odproxyd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.sntpd"]
+program = "/usr/sbin/sntpd"
+starts = ["at load", "kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.tftpd"]
+program = "/usr/libexec/tftpd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.uucp"]
+program = "/usr/sbin/uucico"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.xscertadmin"]
+program = "/usr/sbin/xscertadmin"
+starts = ["every 3600 s"]
+added = "27.2.1"
+
+[daemon."com.apple.xscertd"]
+program = "/usr/libexec/xscertd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.xscertd-helper"]
+program = "/usr/libexec/xscertd-helper"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."org.apache.httpd"]
+program = "/usr/sbin/httpd-wrapper"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[daemon."org.net-snmp.snmpd"]
+program = "/usr/sbin/snmpd"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[daemon."org.openldap.slapd"]
+program = "/usr/libexec/slapd"
+starts = ["kept alive"]
+added = "27.2.1"

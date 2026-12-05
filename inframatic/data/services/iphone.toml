@@ -1,5 +1,5 @@
-name = "iPhone, iPad, migration and Setup Assistant"
-does = "An iPhone or iPad on USB and its pairing, Migration Assistant, device recovery, and the helpers of Setup Assistant."
+name = "iPhone, iPad, Vision Pro, migration and Setup Assistant"
+does = "An iPhone or iPad on USB and its pairing, the placeholders of iPhone apps, Mac Virtual Display and spatial previews on Apple Vision Pro, Migration Assistant, device recovery, and the helpers of Setup Assistant."
 cost = "The Mac cannot sync with or recover an iPhone or iPad, or migrate data, and the helpers of Setup Assistant stop."
 
 [daemon."com.apple.RemotePairTool"]
@@ -64,6 +64,12 @@ program = "/System/Library/PrivateFrameworks/AMPDevices.framework/Versions/A/Sup
 starts = ["on demand"]
 added = "27.2.1"
 
+[agent."com.apple.appplaceholdersyncd"]
+program = "/System/Library/CoreServices/appplaceholdersyncd"
+starts = ["at load", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
 [agent."com.apple.installandsetup.migrationhelper.user"]
 program = "/System/Library/PrivateFrameworks/SystemMigrationNetwork.framework/Resources/migrationhelper"
 starts = ["on an event", "on demand"]
@@ -98,4 +104,14 @@ first-seen = "27.2.1"
 [agent."com.apple.mobiledeviceupdater"]
 program = "/System/Library/PrivateFrameworks/MobileDevice.framework/Resources/MobileDeviceUpdater.app/Contents/MacOS/MobileDeviceUpdater"
 starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.remotecompositorclientd"]
+program = "/usr/libexec/remotecompositorclientd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.remotespatialpreviewd"]
+program = "/usr/libexec/spatialpreviewd"
+starts = ["on demand"]
 added = "27.2.1"

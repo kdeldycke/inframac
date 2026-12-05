@@ -34,6 +34,12 @@ program = "/System/Cryptexes/App/usr/libexec/SafariNotificationAgent"
 starts = ["on an event", "on demand"]
 added = "27.2.1"
 
+[agent."com.apple.guidedbrowsingd"]
+program = "/System/Cryptexes/App/usr/libexec/guidedbrowsingd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
 [agent."com.apple.webinspectord"]
 program = "/System/Cryptexes/App/usr/libexec/webinspectord"
 starts = ["on demand"]

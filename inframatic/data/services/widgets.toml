@@ -1,5 +1,5 @@
 name = "Notifications and widgets"
-does = "Notification Center, Focus, widgets, Live Activities, Tips, and the push notifications of Apple (`apsd`)."
+does = "Notification Center, Focus, the widgets of the Mac and of an iPhone, Live Activities, Tips, and the push notifications of Apple (`apsd`)."
 cost = "No notification or widget shows in a session, and iCloud, FaceTime and device management get no push."
 
 [daemon."com.apple.UserNotificationCenter"]
@@ -22,6 +22,12 @@ first-seen = "27.2.1"
 [agent."com.apple.UserNotificationCenterAgent"]
 program = "/System/Library/CoreServices/UserNotificationCenter.app/Contents/MacOS/UserNotificationCenter"
 starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.UserNotificationCenterAgent-LoginWindow"]
+program = "/System/Library/CoreServices/UserNotificationCenter.app/Contents/MacOS/UserNotificationCenter"
+starts = ["kept alive", "on demand"]
+sessions = ["LoginWindow"]
 added = "27.2.1"
 
 [agent."com.apple.chronod"]
@@ -47,6 +53,12 @@ first-seen = "27.2.1"
 [agent."com.apple.notificationcenterui.agent"]
 program = "/System/Library/CoreServices/NotificationCenter.app/Contents/MacOS/NotificationCenter"
 starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.replicatord"]
+program = "/System/Library/PrivateFrameworks/ReplicatorCore.framework/Support/replicatord"
+starts = ["kept alive", "on an event", "on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"
 

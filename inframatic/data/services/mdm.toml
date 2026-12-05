@@ -1,5 +1,5 @@
 name = "Device management and Classroom"
-does = "Device management (MDM and declarative configuration), the single sign-on of companies, and Classroom."
+does = "Device management (MDM and declarative configuration), the escrow of FileVault recovery keys, Lights Out Management, the single sign-on of companies, and Classroom."
 cost = "The Mac cannot enroll in device management or use company sign-on."
 
 [daemon."com.apple.AppSSOAgent.login"]
@@ -54,6 +54,11 @@ program = "/usr/libexec/teslad"
 starts = ["on demand"]
 added = "27.2.1"
 
+[daemon."com.apple.lightsoutmanagementd"]
+program = "/usr/libexec/lightsoutmanagementd"
+starts = ["at load", "kept alive", "on demand"]
+added = "27.2.1"
+
 [daemon."com.apple.managedappdistributiond"]
 program = "/System/Library/Frameworks/ManagedAppDistribution.framework/Support/managedappdistributiond"
 starts = ["on an event", "on demand"]
@@ -75,6 +80,11 @@ program = "/System/Library/PrivateFrameworks/RemoteManagement.framework/remotema
 starts = ["on an event", "on demand"]
 added = "27.2.1"
 first-seen = "27.2.1"
+
+[daemon."com.apple.security.FDERecoveryAgent"]
+program = "/usr/libexec/FDERecoveryAgent"
+starts = ["at load"]
+added = "27.2.1"
 
 [agent."com.apple.AppSSOAgent"]
 program = "/System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSOAgent.app/Contents/MacOS/AppSSOAgent"
