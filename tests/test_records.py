@@ -8,8 +8,14 @@ from importlib.resources import files
 
 import pytest
 
+from inframatic.engine.lint import overlap
 from inframatic.engine.plan import Status
-from inframatic.engine.records import RecordError, load_records, macos_matches
+from inframatic.engine.records import (
+    Record,
+    RecordError,
+    load_records,
+    macos_matches,
+)
 from inframatic.engine.run import RECORD_KINDS, bundled_records, bundled_roles
 from inframatic.ops.defaults import (
     DefaultsRecord,
@@ -230,13 +236,16 @@ def test_bundled_records_load():
         roles.expand(record.roles)
 
 
-def test_bundled_records_have_unique_identities():
-    seen = {}
+def test_no_account_holds_two_bundled_records_of_one_identity():
+    """Records that set the same thing apply to roles that never meet."""
+    roles = bundled_roles()
+    seen: dict[tuple[object, ...], list[Record]] = {}
     for record in bundled_records():
-        assert record.identity not in seen, (
-            f"{record.source} repeats {seen[record.identity]}"
-        )
-        seen[record.identity] = record.source
+        for other in seen.get(record.identity, []):
+            assert not overlap(other, record, roles), (
+                f"{record.source} repeats {other.source}"
+            )
+        seen.setdefault(record.identity, []).append(record)
 
 
 def test_the_full_disk_access_gate_covers_whole_domains():

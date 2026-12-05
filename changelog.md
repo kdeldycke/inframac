@@ -11,7 +11,7 @@
 - Add the `--skip PATTERN` option to `apply` and `check`, which leaves out the records whose ID matches the glob.
 - Block the `defaults` records of sandboxed apps, like Safari, in a run without full disk access, where macOS hides their values.
 - Add the records of the weekly ClamAV scan and of the Proton VPN relaunch at login: each a script, and the LaunchAgent that starts it.
-- Empty the Dock and hide the desktop widgets of the admin account on servers.
+- Empty the Dock, hide the desktop widgets and turn off the screen saver of the admin account on servers.
 - Stop servers at the login window after the FileVault unlock, so that no session of their account runs.
 - Add the `service` record kind, which turns a launchd service of the system or of an account on or off.
 - Add the `sysctl` record kind, which sets a kernel setting now and at each startup, like the share of memory that the GPU can wire.
@@ -19,6 +19,7 @@
 - Turn off 17 background services of consumer features, like Siri and the analysis of photos, for the admin account of servers.
 - Turn off 51 system daemons of consumer features on servers, like Find My, the camera, audio and Bluetooth.
 - Report, in `lint-records`, each record of a sandboxed app that lacks the `full-disk-access` gate.
+- Report two records of one key as a conflict in `lint-records` only when one account of one machine holds both, like a desktop and a server value.
 - Add records for 443 macOS settings, with their roles and mSCP rules, and for the base packages, which mpm installs with a cooldown.
 - Add the `merge` key of `defaults` records, which sets only the keys of a dictionary that the record names, like those of a toolbar.
 - Add the `once`, `encoding` and `suffix-of` keys of `defaults` records: a value set only where none exists, a JSON or property list blob, and per-account keys.

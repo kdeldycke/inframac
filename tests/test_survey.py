@@ -5,6 +5,8 @@ from __future__ import annotations
 import tomllib
 from datetime import UTC, datetime
 
+import pytest
+
 from inframatic.engine.lint import lint
 from inframatic.engine.run import RECORD_KINDS, bundled_roles
 from inframatic.ops import survey
@@ -161,6 +163,33 @@ roles = ["owner"]
 
     assert lint(records(text), scan=scan, bundle_ids=set(), containers=set()) == []
     assert asked == [set()]
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "conflict"),
+    [
+        (["owner"], ["owner"], True),
+        (["desktop", "owner"], ["server", "owner"], False),
+        (["server", "owner"], ["ci", "owner"], True),
+        (["server", "owner"], ["server", "admin"], False),
+        (["desktop"], ["owner"], True),
+        (["base"], ["server", "admin"], True),
+    ],
+)
+def test_lint_conflicts_only_where_one_account_holds_both(first, second, conflict):
+    text = "".join(
+        f"""
+[[defaults]]
+domain = "com.apple.screensaver"
+current-host = true
+key = "idleTime"
+value = {value}
+roles = {roles}
+"""
+        for value, roles in ((600, first), (0, second))
+    ).replace("'", '"')
+    findings = lint(records(text), bundle_ids=set(), containers=set())
+    assert bool(findings) is conflict
 
 
 def test_lint_asks_the_domains_of_sandboxed_apps_for_the_gate():

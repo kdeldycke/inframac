@@ -12,7 +12,9 @@ macOS version that the records target:
 - A domain that differs only in case from the bundle ID of an installed app
   splits its keys between two names, and hides conflicts from the engine.
 - Two records that set the same key of the same domain, whatever the case of
-  the domain, conflict.
+  the domain, conflict when one account of one machine can hold both. A
+  machine holds one machine role and an account one account role, each with the
+  roles it includes: a record of desktops and a record of servers never meet.
 - macOS hides the domain of a sandboxed app, and one in a group container,
   from a process without full disk access, which then reads it as empty. A
   record of such a domain names the `full-disk-access` gate, so a run without
@@ -32,11 +34,13 @@ from pathlib import Path
 from typing import Final
 
 from ..ops.defaults import DefaultsRecord
+from .run import bundled_roles
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
+    from .plan import Roles
     from .records import Record
 
 
@@ -184,12 +188,37 @@ def scan_keys(keys: set[str], binaries: Sequence[Path]) -> set[str]:
     return carried
 
 
+def overlap(first: Record, second: Record, roles: Roles) -> bool:
+    """Whether one account of one machine can hold both records.
+
+    On each axis, a record that names no role applies to every role. A machine
+    holds one machine role, and an account one account role, each with the
+    roles it includes: the records meet when one such role brings a role of each.
+    """
+    for axis in ("machine", "account"):
+        named = [
+            {role for role in record.roles if roles.axes.get(role) == axis}
+            for record in (first, second)
+        ]
+        if not all(named):
+            continue
+        held = (
+            roles.expand([role])
+            for role, role_axis in roles.axes.items()
+            if role_axis == axis
+        )
+        if not any(all(own & roles_held for own in named) for roles_held in held):
+            return False
+    return True
+
+
 def lint(
     records: Sequence[Record],
     *,
     scan: Callable[[set[str]], set[str]] | None = None,
     bundle_ids: set[str] | None = None,
     containers: set[str] | None = None,
+    roles: Roles | None = None,
 ) -> list[Finding]:
     """The findings of the bundled records.
 
@@ -198,6 +227,7 @@ def lint(
     :param bundle_ids: the bundle IDs of the installed apps. `None` reads them.
     :param containers: the bundle IDs of the apps with a container. `None` reads
         them.
+    :param roles: the roles the records name. `None` reads the bundled ones.
     """
     defaults = [record for record in records if isinstance(record, DefaultsRecord)]
     findings: list[Finding] = []
@@ -256,7 +286,9 @@ def lint(
         and (record.domain in sandboxed or record.domain.startswith(GROUP_CONTAINERS))
     )
 
-    seen: dict[tuple[object, ...], DefaultsRecord] = {}
+    if roles is None:
+        roles = bundled_roles()
+    seen: dict[tuple[object, ...], list[DefaultsRecord]] = {}
     for record in defaults:
         identity = (
             (record.container or "").lower(),
@@ -264,9 +296,12 @@ def lint(
             record.current_host,
             record.key_name,
         )
-        other = seen.setdefault(identity, record)
-        if other is not record:
-            findings.append(
-                Finding(record.source, record.id, f"Conflicts with {other.source}.")
-            )
+        earlier = seen.setdefault(identity, [])
+        for other in earlier:
+            if overlap(other, record, roles):
+                findings.append(
+                    Finding(record.source, record.id, f"Conflicts with {other.source}.")
+                )
+                break
+        earlier.append(record)
     return findings

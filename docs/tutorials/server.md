@@ -62,7 +62,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 | Network    | Tailscale, from its Homebrew formula, logged in to its tailnet.                                                                 |
 | Accounts   | A private home folder for each guest.                                                                                           |
 | Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                       |
-| Desktop    | An empty Dock and no widgets for the `admin` account, for a Screen Sharing session.                                             |
+| Desktop    | An empty Dock, no widgets and no screen saver for the `admin` account, for a Screen Sharing session.                            |
 | Background | 68 services of consumer features, like Siri, Find My, the camera, audio and Bluetooth. They stay on while SIP is on: see below. |
 
 The `base` role, which `server` includes, adds the names of the machine, the packages and the security settings. Time Machine and the settings that name a person, a device or a network go in the machine file.

@@ -5,5 +5,24 @@ domain = "com.apple.screensaver"
 current-host = true
 key = "idleTime"
 value = 600
-roles = ["owner", "admin", "guest"]
+roles = ["desktop", "owner", "admin", "guest"]
 mscp = "system_settings_screensaver_timeout_enforce"
+
+# The people who log in to a server keep the same rule.
+# (mSCP: system_settings_screensaver_timeout_enforce)
+[[defaults]]
+domain = "com.apple.screensaver"
+current-host = true
+key = "idleTime"
+value = 600
+roles = ["server", "owner", "guest"]
+mscp = "system_settings_screensaver_timeout_enforce"
+
+# No screen saver for the admin account of a server: a Screen Sharing session
+# needs none, and the screen of a server stays off.
+[[defaults]]
+domain = "com.apple.screensaver"
+current-host = true
+key = "idleTime"
+value = 0
+roles = ["server", "admin"]
