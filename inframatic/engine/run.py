@@ -38,7 +38,12 @@ from ..ops.files import FileRecord, JsonRecord
 from ..ops.filevault import FileVaultUserRecord
 from ..ops.keychain import KeychainRecord
 from ..ops.login_items import LoginItemRecord
-from ..ops.network import NetworkOrderRecord, NetworkServiceRecord, TailscaleRecord
+from ..ops.network import (
+    NetworkOrderRecord,
+    NetworkServiceRecord,
+    TailscaleRecord,
+    TailscaleServeRecord,
+)
 from ..ops.packages import (
     CommandLineToolsRecord,
     FormulaRecord,
@@ -104,6 +109,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         NetworkServiceRecord,
         NetworkOrderRecord,
         TailscaleRecord,
+        TailscaleServeRecord,
         KeychainRecord,
         ContainerRecord,
         DefaultsRecord,

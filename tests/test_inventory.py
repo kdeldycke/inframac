@@ -110,3 +110,38 @@ def test_load_inventory_refuses(tmp_path, files, message):
 def test_load_inventory_needs_a_folder(tmp_path):
     with pytest.raises(InventoryError, match="No inventory folder"):
         load_inventory(tmp_path / "missing")
+
+
+PAGE_FILE = (
+    'host = "orchard-mac"\n\n'
+    '[[file]]\npath = "/Library/WebServer/Documents/recipes.html"\n'
+    'source = "../recipes.html"\nroot = true\nroles = ["server"]\n'
+)
+
+
+def test_a_file_record_reads_its_source_beside_the_inventory(tmp_path):
+    (tmp_path / "recipes.html").write_text("<p>Soup</p>\n", encoding="UTF-8")
+    folder = tmp_path / "inventory"
+    folder.mkdir()
+    (folder / "orchard.toml").write_text(PAGE_FILE, encoding="UTF-8")
+    (table,) = load_inventory(folder)["orchard"].records["file"]
+    assert table == {
+        "path": "/Library/WebServer/Documents/recipes.html",
+        "content": "<p>Soup</p>\n",
+        "root": True,
+        "roles": ["server"],
+    }
+
+
+@pytest.mark.parametrize(
+    ("text", "folder", "message"),
+    [
+        (PAGE_FILE, False, "needs the folder of the machine file"),
+        (PAGE_FILE, True, "the source ../recipes.html does not read"),
+        (PAGE_FILE.replace("source =", 'content = "x"\nsource ='), True, "not both"),
+        (PAGE_FILE.replace('"../recipes.html"', "1"), True, "source is a path"),
+    ],
+)
+def test_parse_machine_refuses_a_bad_source(tmp_path, text, folder, message):
+    with pytest.raises(InventoryError, match=message):
+        parse_machine("orchard", text, tmp_path if folder else None)

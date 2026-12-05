@@ -185,6 +185,9 @@ class FakeMac(Target):
     """The configuration profiles of the system: the UUID of each, by identifier."""
     tailnet: str | None = None
     """The `BackendState` of `tailscaled`, or `None` when it does not answer."""
+    serve: dict = field(default_factory=dict)
+    """The serve configuration of `tailscaled`, as `tailscale serve status --json`
+    prints it."""
     backup_urls: list[str] = field(default_factory=list)
     """The URLs of the network destinations of Time Machine."""
     users: dict[str, bool] | None = None
@@ -507,6 +510,19 @@ class FakeMac(Target):
                 if self.tailnet is None:
                     return failure
                 return ok(json.dumps({"BackendState": self.tailnet}))
+            case ("/opt/homebrew/bin/tailscale", "serve", "status", "--json"):
+                if self.tailnet is None:
+                    return failure
+                return ok(json.dumps(self.serve))
+            case ("/opt/homebrew/bin/tailscale", "serve", "--bg", "--yes", http, path):
+                if not root or self.tailnet is None:
+                    return failure
+                port = http.removeprefix("--http=")
+                self.serve.setdefault("TCP", {})[port] = {"HTTP": True}
+                self.serve.setdefault("Web", {})[
+                    f"orchard-mac.example.ts.net:{port}"
+                ] = {"Handlers": {"/": {"Path": path}}}
+                return ok()
             case ("/usr/bin/tmutil", "destinationinfo", "-X"):
                 destinations = [
                     {"Kind": "Network", "URL": url} for url in self.backup_urls

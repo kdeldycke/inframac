@@ -46,6 +46,22 @@ value = "Found this Mac? Call the bakery."
 root = true
 roles = ["base"]
 ```
+
+A `file` record of a machine file can take its content from a file of the
+controller with `source`, a path relative to the folder of the machine file. The
+content of that file then replaces the key, placeholders included, so `check`
+reports the machine as drifted when the file of the controller changes.
+
+```{code-block} toml
+[[file]]
+path = "/Library/WebServer/Documents/recipes.html"
+source = "../recipes.html"
+mode = "644"
+owner = "root"
+group = "wheel"
+root = true
+roles = ["server"]
+```
 """
 
 from __future__ import annotations
@@ -141,11 +157,13 @@ def _strings(value: object, where: str) -> tuple[str, ...]:
     return tuple(value)
 
 
-def parse_machine(name: str, text: str) -> Machine:
+def parse_machine(name: str, text: str, folder: Path | None = None) -> Machine:
     """Read the TOML of one machine.
 
-    :raises InventoryError: on a TOML error, an unknown or missing key, or an
-        unknown transport.
+    :param folder: the folder of the machine file, which the `source` of a `file`
+        record is relative to.
+    :raises InventoryError: on a TOML error, an unknown or missing key, an
+        unknown transport, or a `source` that does not read.
     """
     try:
         document = tomllib.loads(text)
@@ -163,6 +181,11 @@ def parse_machine(name: str, text: str) -> Machine:
     if unknown:
         msg = f"{name}: unknown keys {', '.join(unknown)}."
         raise InventoryError(msg)
+    if "file" in records:
+        records["file"] = [
+            _read_source(f"{name}: file {index}", table, folder)
+            for index, table in enumerate(records["file"], start=1)
+        ]
     transport = document.get("transport", "ssh")
     if transport not in TRANSPORTS:
         msg = f"{name}: transport must be one of {', '.join(sorted(TRANSPORTS))}."
@@ -208,6 +231,36 @@ def parse_machine(name: str, text: str) -> Machine:
         unlock=_unlock(name, document.get("unlock")),
         records=records,
     )
+
+
+def _read_source(
+    where: str, table: dict[str, Any], folder: Path | None
+) -> dict[str, Any]:
+    """A `file` table, with the content of its `source` in place of the key.
+
+    :raises InventoryError: on a table with both a content and a source, or a
+        source that does not read as UTF-8 text.
+    """
+    if "source" not in table:
+        return table
+    source = table["source"]
+    if not isinstance(source, str):
+        msg = f"{where}: source is a path, relative to the folder of the machine file."
+        raise InventoryError(msg)
+    if "content" in table:
+        msg = f"{where} takes a content or a source, not both."
+        raise InventoryError(msg)
+    if folder is None:
+        msg = f"{where}: a source needs the folder of the machine file."
+        raise InventoryError(msg)
+    try:
+        content = (folder / source).read_text(encoding="UTF-8")
+    except (OSError, UnicodeDecodeError) as ex:
+        msg = f"{where}: the source {source} does not read: {ex}"
+        raise InventoryError(msg) from None
+    return {key: value for key, value in table.items() if key != "source"} | {
+        "content": content
+    }
 
 
 def _secret(where: str, value: object) -> SecretReference | None:
@@ -259,7 +312,9 @@ def load_inventory(folder: Path) -> dict[str, Machine]:
         msg = f"No inventory folder at {folder}."
         raise InventoryError(msg)
     machines = {
-        path.stem: parse_machine(path.stem, path.read_text(encoding="UTF-8"))
+        path.stem: parse_machine(
+            path.stem, path.read_text(encoding="UTF-8"), path.parent
+        )
         for path in sorted(folder.glob("*.toml"))
     }
     if not machines:

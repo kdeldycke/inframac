@@ -52,6 +52,23 @@ service, which runs before any login, and checks that the node is logged in to
 its tailnet. The login stays a step by hand: it opens a page of the tailnet's
 identity provider, and a tailnet with Tailnet Lock needs a signing node to sign
 the new node.
+
+```{code-block} toml
+[[tailscale-serve]]
+path = "/Library/WebServer/Documents/recipes.html"
+port = 80
+root = true
+roles = ["server"]
+```
+
+A `tailscale-serve` record has `tailscaled` serve a file or a folder of the
+machine to the tailnet, over plain HTTP on `port`, with `tailscale serve --bg`.
+`tailscaled` keeps the configuration across restarts, and listens on the
+tailnet only: the local network and the internet never reach the page. The
+policy of the tailnet decides which nodes reach the port. HTTPS needs the
+certificates of the tailnet, which publish the name of the machine in the
+public Certificate Transparency logs. The record waits until `tailscaled`
+answers, so the node runs a `tailscale` record first.
 """
 
 from __future__ import annotations
@@ -535,4 +552,98 @@ class TailscaleRecord(Record):
             current=state or "unknown",
             desired="logged in",
             note=TAILSCALE_LOGIN,
+        )
+
+
+SERVE_STATUS: Final = (TAILSCALE, "serve", "status", "--json")
+"""The serve configuration of `tailscaled`, as JSON: `{}` when it serves nothing."""
+
+SERVE_HANDLERS: Final = ("Path", "Proxy", "Text")
+"""The keys of a handler of the serve configuration: a file or a folder, a local
+server, or a text."""
+
+
+def served(config: dict[str, Any], port: int) -> str | None:
+    """What a serve configuration serves over HTTP at the root of `port`.
+
+    :return: the path, the URL or the text of the handler of `/`, or `None` when
+        the port serves nothing over HTTP.
+    """
+    if not config.get("TCP", {}).get(str(port), {}).get("HTTP"):
+        return None
+    for host_port, web in config.get("Web", {}).items():
+        if host_port.rpartition(":")[2] != str(port):
+            continue
+        handler = web.get("Handlers", {}).get("/", {})
+        for key in SERVE_HANDLERS:
+            if handler.get(key):
+                return str(handler[key])
+    return None
+
+
+@dataclass(frozen=True, kw_only=True)
+class TailscaleServeRecord(Record):
+    """A file or a folder that `tailscaled` serves to the tailnet over HTTP."""
+
+    kind: ClassVar[str] = "tailscale-serve"
+
+    path: str
+    """The absolute path of the file or the folder to serve."""
+
+    port: int = 80
+    """The HTTP port of the node on the tailnet."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not self.root:
+            msg = "tailscale serve runs as root: add root = true."
+            raise ValueError(msg)
+        if (
+            not self.path.startswith("/")
+            or ".." in self.path.split("/")
+            or self.path.rstrip("/") == ""
+        ):
+            msg = f"refuses the path {self.path!r}: give an absolute path, not /."
+            raise ValueError(msg)
+        if (
+            not isinstance(self.port, int)
+            or isinstance(self.port, bool)
+            or not 0 < self.port < 65536
+        ):
+            msg = f"port {self.port!r} is not a TCP port."
+            raise ValueError(msg)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("tailscale-serve", self.port)
+
+    @property
+    def id(self) -> str:
+        return f"tailscale-serve:{self.port}"
+
+    def resolve(self, scope: Scope) -> Outcome:
+        result = scope.target.run(SERVE_STATUS)
+        try:
+            config = json.loads(result.stdout) if result.ok else None
+        except ValueError:
+            config = None
+        if not isinstance(config, dict):
+            return scope.outcome(
+                self,
+                Status.BLOCKED,
+                current="unknown",
+                desired=self.path,
+                note="tailscaled does not answer: apply the tailscale record first,"
+                " then run again.",
+            )
+        current = served(config, self.port)
+        if current == self.path:
+            return scope.outcome(self, Status.OK, current=current, desired=self.path)
+        argv = (TAILSCALE, "serve", "--bg", "--yes", f"--http={self.port}", self.path)
+        return scope.outcome(
+            self,
+            Status.CHANGE,
+            current=current or "off",
+            desired=self.path,
+            steps=(Step(argv, root=True),),
         )

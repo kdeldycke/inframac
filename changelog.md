@@ -18,6 +18,8 @@
 - Add the `service` record kind, which turns a launchd service of the system or of an account on or off.
 - Add the `sysctl` record kind, which sets a kernel setting now and at each startup, like the share of memory that the GPU can wire.
 - Add the `favorite-server` record kind, which adds a server to the Connect to Server window of Finder, like the share that Time Machine backs up to.
+- Add the `tailscale-serve` record kind, which serves a file or a folder of the machine to its tailnet over HTTP.
+- Let a `file` record of a machine file take its content from a file of the controller, with the `source` key.
 - Add the `profile` record kind, which checks a configuration profile of the system and waits for someone to install it at the screen.
 - Skip the setup panes at the first login of a new account on servers, once their configuration profile is installed.
 - Add tutorials for a server, a single-user Mac and a CI machine, and compare a server with SIP on and off.

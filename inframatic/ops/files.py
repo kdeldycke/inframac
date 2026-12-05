@@ -22,7 +22,8 @@ the machine lacks is created first, by the account that writes the file.
 `path` can name `{home}`, the home folder of the account, and `content` can name
 `{home}` and `{account}`, the account itself. In `validate`, `{path}` stands for
 the temporary file. A record without `content` sets only the mode and the owner
-of a file or a folder.
+of a file or a folder. In a machine file of the inventory, `source` takes the
+content from a file of the controller: see {mod}`inframatic.inventory`.
 
 The engine refuses a path that is not absolute, that holds `..`, or that is the
 root folder, and it never writes through a symbolic link.

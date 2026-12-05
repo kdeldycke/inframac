@@ -120,7 +120,7 @@ roles = ["owner"]
 | `homebrew`                 | Homebrew, from the installer package of a pinned release, checked against its SHA-256.                                                 |
 | `formula`                  | One Homebrew formula, like mpm.                                                                                                        |
 | `packages`                 | The packages of an mpm file, installed with a cooldown on their release age.                                                           |
-| `file`                     | The content, mode and owner of a file, written through a checked temporary file.                                                       |
+| `file`                     | The content, mode and owner of a file, written through a checked temporary file. A machine file can name a `source` on the controller. |
 | `line`                     | A line that a file holds, appended after a final newline.                                                                              |
 | `link`                     | A symbolic link to a path, or to the one match of a pattern, replaced in one rename.                                                   |
 | `sweep`                    | A folder that holds no entry whose name matches a pattern, walked on its own volume.                                                   |
@@ -138,6 +138,7 @@ roles = ["owner"]
 | `network-service`          | Whether services are on, their DNS servers, search domains and routes, and the power of Wi-Fi, found by name or MAC address.           |
 | `network-order`            | The order of the network services.                                                                                                     |
 | `tailscale`                | The `tailscaled` system service of the Homebrew formula, logged in to its tailnet.                                                     |
+| `tailscale-serve`          | A file or a folder that `tailscaled` serves to the tailnet over HTTP.                                                                  |
 | `keychain`                 | A generic password of the login keychain, from the keychain of the controller.                                                         |
 | `container`                | The container of a sandboxed app: the app opens once in the background, then quits.                                                    |
 | `defaults`                 | One key of a preferences domain, or of a domain inside an app container.                                                               |
