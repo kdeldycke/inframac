@@ -37,7 +37,12 @@ XPROTECT: Final = "/usr/bin/xprotect"
 UPDATE_SERVICES: Final = ("com.apple.cloudd", "com.apple.mobileassetd")
 """The system daemons that the service records of a server stop, and that the
 updates need: XProtect gets its data through CloudKit, and macOS its assets
-through `mobileassetd`."""
+through `mobileassetd`.
+
+On macOS 27.2.1 with SIP off and both daemons stopped, `softwareupdate --list`
+works, while `xprotect check` fails with `XProtectUpdateError Code=11`, and
+works again with `cloudd` alone. `mobileassetd` stays in the list for the
+installs, which no pending update could test."""
 
 INSTALL_TIMEOUT: Final = 4 * 3600.0
 """Seconds before an install stops: a macOS update downloads and prepares
