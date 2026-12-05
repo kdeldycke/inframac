@@ -86,31 +86,65 @@ Set it to the memory of the Mac minus what macOS uses at the login window, plus 
 
 ## SIP on or off
 
-The server role turns off 68 background services of macOS. launchd keeps them off only while System Integrity Protection is off. With SIP on, it loads them at each startup whatever their override, and their records report blocked, which a drift check does not count as a change. Whether to run a server with SIP on is a policy choice.
+The server role turns off 68 background services of macOS. launchd keeps them off only while System Integrity Protection is off. With SIP on, it loads them at each startup whatever their override, and their records report blocked, which a drift check does not count as a change. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
 
-On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1, at the login window:
+On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1:
 
-| At the login window     |  SIP on | SIP off |
-| :---------------------- | ------: | ------: |
-| Memory in use           |  4.1 GB |  3.4 GB |
-| Memory of all processes | 2.24 GB | 1.56 GB |
-| Processes               |     227 |     159 |
-| The 68 service records  | blocked |     off |
+|                                                                                 |    SIP on     |       SIP off       |
+| :------------------------------------------------------------------------------ | :-----------: | :-----------------: |
+| Memory in use, at the login window                                              |    4.1 GB     |       3.4 GB        |
+| Memory of all processes, at the login window                                    |    2.24 GB    |       1.56 GB       |
+| Processes, at the login window                                                  |      227      |         159         |
+| Memory of the processes of the account, in a session                            |    5.8 GB     |       4.2 GB        |
+| The 68 services stay off                                                        |      ❌       |         ✅          |
+| Startup security                                                                | Full Security | Permissive Security |
+| The Mac starts only a macOS that Apple signed                                   |      ✅       |         ❌          |
+| The Mac loads only the kernel extensions of macOS                               |      ✅       |         ❌          |
+| Root cannot change the protected files of macOS, like the rules of XProtect     |      ✅       |         ❌          |
+| Root cannot attach a debugger to the processes of macOS, like the window server |      ✅       |         ❌          |
+| The system volume stays sealed                                                  |      ✅       |         ✅          |
+| SSH, Screen Sharing, Tailscale and `softwareupdate --list` work                 |      ✅       |         ✅          |
 
-In a session, like through Screen Sharing, the processes of the account took 5.8 GB with SIP on, and 4.2 GB with SIP off.
+Each change of SIP takes recoveryOS, at the Mac itself: no command changes it over SSH. Turning SIP back on resets the overrides: the services start again at the next startup.
 
-### What you gain with SIP off
+### Risk by kind of server
 
-- About 0.7 GB of memory at the login window, and about 1.6 GB more in a session: 51 daemons of the system and 17 agents of the session stay off.
-- 68 fewer processes at the login window.
+SIP limits what root can do. It does not keep an account from becoming root, and with SIP on, root already reads the files of every account, apart from the folders that need a privacy permission, like Documents. SIP off adds two things to a compromise:
 
-### What you lose with SIP off
+- Root can attach to the processes of macOS, like the window server, which draws the screen and receives the keystrokes of every session.
+- Root can change the rules of XProtect, and the Mac loads any kernel extension, so a compromise is harder to find.
 
-- The startup security of the Mac drops to Permissive Security: the Mac can start an operating system that Apple did not sign, and load any kernel extension.
-- Software that runs as root can attach to the processes of macOS, change the protected settings of the startup, and turn off the services of macOS. A compromise of the root account reaches further.
-- Each change of SIP takes recoveryOS, at the Mac itself: no command changes it over SSH.
+So the risk of SIP off depends on who can become root, and on whose sessions root can then watch. On a server, the `sudo` rule gives root, with no password, to each process of the account that the controller connects as.
 
-The system volume stays sealed either way, and Software Update keeps working. Turning SIP back on resets the overrides: the services start again at the next startup.
+#### Several people log in
+
+Keep SIP on. Each administrator becomes root with their password, so a stolen password or a malicious app in the session of any administrator gives root. With SIP off, the attacker then watches what the other people type and see. Each person who reads mail or browses the web on the server adds a way in.
+
+SIP off fits only when each person trusts each administrator, and nobody uses the server as a desktop.
+
+#### Other people log in with standard accounts
+
+Every Mac has an administrator: here, only the account of the operator. SIP off is acceptable under two conditions:
+
+- Each person trusts the operator, who reads their files as root with SIP on or off.
+- The Mac installs each security update when Apple releases it.
+
+A standard account cannot turn SIP off: recoveryOS asks for the password of an administrator. To become root, the account needs a flaw of macOS that raises its privileges. Apple fixes such flaws in its security updates, so the risk lasts while a known flaw stays open. With SIP off, that flaw also opens the sessions of the other people.
+
+Keep SIP on when the accounts run code from people outside the team, like the jobs of a CI machine.
+
+#### One administrator serves the network
+
+SIP off is acceptable here: no other person has a session to watch. A client reaches only the services, like an HTTP server or a vLLM server, and a flaw in a service gives the client the account that runs it. An attacker who gets root from there reads the models and keys of the services, and stays through a LaunchDaemon, with SIP on or off: after such a compromise, erase the Mac in both cases. SIP off only makes the compromise harder to find.
+
+Keep these conditions:
+
+- Run each service as a standard account of its own. A service that runs as the administrator gives root to whoever takes it over, through the `sudo` rule.
+- Let the services answer only on the tailnet, or check a key from each client.
+- Run no browser, mail client or app from the internet in the session of the administrator.
+- Install each security update when Apple releases it.
+
+The gain is about 0.7 GB at the login window, about 2% of a Mac of 32 GB.
 
 ### Turn SIP off or on
 
