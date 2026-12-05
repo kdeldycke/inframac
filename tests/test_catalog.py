@@ -118,6 +118,17 @@ def test_an_older_scan_moves_added_back_and_keeps_the_newer_program():
     assert catalog.find("agent", "org.example.tides")[1].removed is None
 
 
+def test_an_older_scan_marks_its_new_services_gone_from_the_newer_scans():
+    catalog, changes = merge(weather_catalog(), Survey("26.4", "25E100", [PLIST_RADAR]))
+    entry = catalog.find("agent", "org.example.radar")[1]
+    assert (entry.added, entry.removed) == ("26.4", "27.2")
+    detail = "shipped by 26.4, gone from 27.2"
+    assert ["new", "agent", "org.example.radar", detail] in changes
+    # A version between the two ships it too: it left at 27.2 all the same.
+    catalog, _ = merge(catalog, Survey("26.9", "25H1", [PLIST_RADAR]))
+    assert catalog.find("agent", "org.example.radar")[1].removed == "27.2"
+
+
 def test_a_survey_of_what_runs_sets_first_seen():
     scan = Survey(
         "27.2",

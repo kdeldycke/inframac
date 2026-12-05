@@ -314,10 +314,12 @@ def write_catalog(catalog: Catalog, folder: Path) -> list[Path]:
 def merge(catalog: Catalog, survey: Survey) -> tuple[Catalog, list[list[str]]]:
     """The catalog with what a survey found, and a row per change.
 
-    A service that the catalog lacks goes to the family {data}`OTHER`.
-    A service of the catalog that the version of the survey no longer ships
-    gets that version as `removed`, once it was added before. With processes,
-    the survey also sets the `first-seen` of each service that runs.
+    A service that the catalog lacks goes to the family {data}`OTHER`. No scan
+    of the catalog found it, so it gets as `removed` the oldest version scanned
+    after the survey, if any. A service of the catalog that the version of the
+    survey no longer ships gets that version as `removed`, once it was added
+    before. With processes, the survey also sets the `first-seen` of each
+    service that runs.
 
     :return: the new catalog, and rows of change, kind, label and detail.
     """
@@ -333,13 +335,16 @@ def merge(catalog: Catalog, survey: Survey) -> tuple[Catalog, list[list[str]]]:
             "Unknown until a family names them.",
         )
     shipped = {(plist.kind, plist.label): plist for plist in survey.plists}
+    later = [scan for scan in catalog.scans if version_key(scan) > key]
+    gone = min(later, key=version_key) if later else None
     for (kind, label), plist in sorted(shipped.items()):
         found = catalog.find(kind, label)
         if found is None:
             catalog.families[OTHER].entries[kind, label] = Entry(
-                kind, label, plist.program, plist.starts, plist.sessions, version
+                kind, label, plist.program, plist.starts, plist.sessions, version, gone
             )
-            changes.append(["new", kind, label, f"shipped by {version}"])
+            detail = f"shipped by {version}" + (f", gone from {gone}" if gone else "")
+            changes.append(["new", kind, label, detail])
             continue
         family, entry = found
         updated = entry
