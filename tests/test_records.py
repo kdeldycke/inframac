@@ -288,6 +288,23 @@ def test_the_bundled_scripts_pass_the_syntax_check_of_their_shell(shell):
         assert result.returncode == 0, f"{record.source}: {result.stderr}"
 
 
+@pytest.mark.parametrize(
+    ("first", "second", "expected"),
+    [
+        # A daemon and an agent of one label live in separate launchd domains.
+        (["server"], ["server", "admin", "guest"], False),
+        (["server"], ["server"], True),
+        (["server", "admin"], ["server", "guest"], False),
+        (["server", "admin"], ["admin"], True),
+    ],
+)
+def test_service_records_of_one_label_meet_in_one_domain(first, second, expected):
+    record = '[[service]]\nlabel = "com.example.weatherd"\nenabled = false\n'
+    text = "".join(f"{record}roles = {roles}\n" for roles in (first, second))
+    one, two = load_records([("weather.toml", text)], RECORD_KINDS)
+    assert overlap(one, two, bundled_roles()) is expected
+
+
 def test_the_full_disk_access_gate_covers_whole_domains():
     """macOS hides a sandboxed domain whole, so each of its records needs the gate."""
     gated: dict[tuple[str | None, str], set[bool]] = {}

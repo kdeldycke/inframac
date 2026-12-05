@@ -184,6 +184,17 @@ def test_a_service_of_an_account_turns_off_in_its_session():
     assert "gui/501/org.example.weather" not in mac.loaded
 
 
+def test_a_background_service_of_an_account_stops_in_its_user_domain():
+    mac = FakeMac(loaded={"user/501/org.example.weather"})
+    text = SERVICE.format(enabled="false", roles='["server", "admin"]')
+    assert [outcome.status for outcome in apply(mac, text, server(ADMIN))] == [
+        Status.APPLIED
+    ]
+    assert "user/501/org.example.weather" not in mac.loaded
+    bootouts = [call.argv[-1] for call in mac.calls if "bootout" in call.argv]
+    assert bootouts == ["user/501/org.example.weather"]
+
+
 def test_a_service_of_an_account_without_a_session_turns_off_its_override():
     mac = FakeMac()
     text = SERVICE.format(enabled="false", roles='["server", "admin"]')

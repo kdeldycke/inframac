@@ -10,8 +10,10 @@ roles = ["server", "admin"]
 A record that names an account role acts for each of those accounts. launchd
 keeps the overrides of an account in its `user` domain, which exists even when
 the account has no session, and runs its agents in its `gui` domain, which a
-session opens. A record of machine roles only acts in the `system` domain, as
-root. The facts are the overrides of `launchctl print-disabled`, and whether
+session opens, or in that `user` domain for an agent that runs in the
+background too, like `contactsd`. A record of machine roles only acts in the
+`system` domain, as root. The facts are the overrides of `launchctl
+print-disabled`, and whether
 each service is loaded: a service is off when it is disabled and not loaded.
 
 A change to off disables the service, then stops it: launchd then starts it
@@ -34,7 +36,7 @@ from .remote_access import DISABLED_RE, DISABLED_WORDS, LAUNCHCTL, NOT_LOADED
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Mapping, Sequence
 
     from ..engine.plan import Outcome, Scope
 
@@ -59,16 +61,17 @@ then finds it loaded. The script ends with status 0 either way: the read-back
 judges."""
 
 
-def _domains(scope: Scope) -> tuple[str, str]:
-    """The domain of the overrides of the scope, then the domain its services run in.
+def _domains(scope: Scope) -> tuple[str, tuple[str, ...]]:
+    """The domain of the overrides of the scope, then the domains its services run in.
 
-    For an account, the `user` domain holds the overrides even without a session,
-    and the `gui` domain of its session runs the services.
+    For an account, the `user` domain holds the overrides even without a session.
+    The `gui` domain of its session runs its agents, and the `user` domain those
+    that run in the background too, like `contactsd`.
     """
     if scope.account is None:
-        return "system", "system"
+        return "system", ("system",)
     uid = scope.facts.uid(scope.account)
-    return f"user/{uid}", f"gui/{uid}"
+    return f"user/{uid}", (f"gui/{uid}", f"user/{uid}")
 
 
 def _account(scope: Scope, domain: str) -> str | None:
@@ -91,26 +94,30 @@ def _disabled(scope: Scope, domain: str) -> dict[str, bool | None]:
     return scope.facts.value(("service", domain), read)
 
 
-def _read_loaded(scope: Scope, domain: str, labels: Sequence[str]) -> None:
-    """Read whether each service of `labels` is loaded in `domain`, in one batch."""
+def _read_loaded(scope: Scope, domains: Sequence[str], labels: Sequence[str]) -> None:
+    """Read whether each service of `labels` is loaded in each of `domains`.
+
+    The domains of one scope all run as the same account: one batch reads them.
+    """
     missing = [
-        label
+        (domain, label)
+        for domain in domains
         for label in labels
         if not scope.facts.known(("service-loaded", domain, label))
     ]
     if not missing:
         return
     results = scope.target.run_batch(
-        [(LAUNCHCTL, "print", f"{domain}/{label}") for label in missing],
-        account=_account(scope, domain),
+        [(LAUNCHCTL, "print", f"{domain}/{label}") for domain, label in missing],
+        account=_account(scope, domains[0]),
     )
-    for label, result in zip(missing, results, strict=True):
+    for (domain, label), result in zip(missing, results, strict=True):
         scope.facts.store(("service-loaded", domain, label), result.ok)
 
 
 def _loaded(scope: Scope, domain: str, label: str) -> bool:
     """Whether the service of `label` is loaded in `domain`."""
-    _read_loaded(scope, domain, [label])
+    _read_loaded(scope, [domain], [label])
     return bool(scope.facts.value(("service-loaded", domain, label), bool))
 
 
@@ -126,6 +133,15 @@ class ServiceRecord(Record):
     enabled: bool
     """Whether launchd may start the service."""
 
+    def held_by_accounts(self, axes: Mapping[str, str]) -> bool:
+        """Whether the record names an account role, and so acts on agents.
+
+        A record of machine roles acts on the `system` domain, which no account
+        holds, so a label that is both a daemon and an agent takes a record of
+        each.
+        """
+        return any(axes.get(role) == "account" for role in self.roles)
+
     @property
     def identity(self) -> tuple[Any, ...]:
         return ("service", self.label)
@@ -137,18 +153,21 @@ class ServiceRecord(Record):
     @classmethod
     def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
         """Read the overrides and the loaded services in one round trip each."""
-        overrides, runtime = _domains(scope)
+        overrides, runtimes = _domains(scope)
         _disabled(scope, overrides)
         _read_loaded(
             scope,
-            runtime,
+            runtimes,
             [record.label for record in records if isinstance(record, ServiceRecord)],
         )
 
     def resolve(self, scope: Scope) -> Outcome:
-        overrides, runtime = _domains(scope)
+        overrides, runtimes = _domains(scope)
         target = f"{overrides}/{self.label}"
-        loaded = _loaded(scope, runtime, self.label)
+        loaded_in = [
+            domain for domain in runtimes if _loaded(scope, domain, self.label)
+        ]
+        loaded = bool(loaded_in)
         planned = scope.facts.planned.get(("service", target))
         if planned is not None:
             shown = "on" if planned else "off"
@@ -179,8 +198,8 @@ class ServiceRecord(Record):
             )
         else:
             steps = (Step((LAUNCHCTL, "disable", target), root=root, account=account),)
-            if loaded:
-                # A service that runs stops now, in the domain that runs it.
+            for runtime in loaded_in:
+                # A service that runs stops now, in each domain that runs it.
                 running = f"{runtime}/{self.label}"
                 steps += (
                     Step(

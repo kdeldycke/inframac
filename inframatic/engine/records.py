@@ -107,6 +107,18 @@ class Record:
         """The name of the record in reports, and for `--only`."""
         raise NotImplementedError
 
+    def held_by_accounts(self, axes: Mapping[str, str]) -> bool:
+        """Whether the accounts of a machine hold the record.
+
+        A record of machine roles sets the state of each account too, like the
+        preferences of the account that connects. A kind that acts on the
+        machine alone, like the launchd domain of the system, says so, and the
+        records of its accounts then never meet it.
+
+        :param axes: the axis of each role, `machine` or `account`.
+        """
+        return True
+
     @classmethod
     def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
         """Read the state that `records` need in as few round trips as possible.

@@ -202,7 +202,11 @@ def overlap(first: Record, second: Record, roles: Roles) -> bool:
     On each axis, a record that names no role applies to every role. A machine
     holds one machine role, and an account one account role, each with the
     roles it includes: the records meet when one such role brings a role of each.
+    A record that only the machine holds never meets one of its accounts.
     """
+    by_accounts = {record.held_by_accounts(roles.axes) for record in (first, second)}
+    if len(by_accounts) > 1:
+        return False
     for axis in ("machine", "account"):
         named = [
             {role for role in record.roles if roles.axes.get(role) == axis}
