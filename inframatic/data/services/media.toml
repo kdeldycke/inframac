@@ -10,175 +10,175 @@ added = "27.2.1"
 [daemon."com.apple.appleh13camerad"]
 program = "/usr/sbin/appleh13camerad"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.appleh16camerad"]
 program = "/usr/sbin/appleh16camerad"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.audio.AudioComponentRegistrar"]
 program = "/System/Library/Frameworks/AudioToolbox.framework/AudioComponentRegistrar"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.audio.coreaudiod"]
 program = "/usr/sbin/coreaudiod"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.audio.isolated.historicalaudiod"]
 program = "/usr/libexec/historicalaudiod"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.audio.isolated.micactivityd"]
 program = "/usr/libexec/micactivityd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.audio.systemsoundserverd"]
 program = "/usr/sbin/systemsoundserverd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.audiomxd"]
 program = "/usr/libexec/audiomxd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.avbdeviced"]
 program = "/usr/sbin/avbdeviced"
 starts = ["kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.cameracaptured"]
 program = "/usr/libexec/cameracaptured"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.cameraispd"]
 program = "/usr/libexec/cameraispd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "27.0.1"
 
 [daemon."com.apple.cameraispdarwinsimd"]
 program = "/usr/libexec/cameraispdarwinsimd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "27.0.1"
 
 [daemon."com.apple.clocksyncd"]
 program = "/usr/libexec/clocksyncd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "27.0.1"
 first-seen = "27.2.1"
 
 [daemon."com.apple.cmio.VDCAssistant"]
 program = "/System/Library/Frameworks/CoreMediaIO.framework/Resources/VDC.plugin/Contents/Resources/VDCAssistant"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.cmio.iOSScreenCaptureAssistant"]
 program = "/System/Library/Frameworks/CoreMediaIO.framework/Resources/iOSScreenCapture.plugin/Contents/Resources/iOSScreenCaptureAssistant"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.cmio.registerassistantservice"]
 program = "/System/Library/Frameworks/CoreMediaIO.framework/Versions/A/Resources/com.apple.cmio.registerassistantservice"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.cmio.uvcassistantextension"]
 program = "/System/Library/Frameworks/CoreMediaIO.framework/Versions/A/Resources/UVCAssistant.systemextension/Contents/MacOS/UVCAssistant"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.cmio.videodriverkithostextension"]
 program = "/usr/libexec/com.apple.cmio.videodriverkithostextension.systemextension/Contents/MacOS/com.apple.cmio.videodriverkithostextension"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.corercd"]
 program = "/usr/libexec/corercd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.dvdplayback.setregion"]
 program = "/usr/bin/setregion"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.mediaremoted"]
 program = "/System/Library/PrivateFrameworks/MediaRemote.framework/Support/mediaremoted"
 starts = ["kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.relatived"]
 program = "/usr/libexec/relatived"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.usbaudiod"]
 program = "/System/Library/Audio/Plug-Ins/usbaudio.bundle/Contents/MacOS/usbaudiod"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.MENotificationService"]
 program = "/System/Library/Frameworks/MediaExtension.framework/Versions/A/Helpers/MENotificationAgent"
 starts = ["on an event"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.PIPAgent"]
 program = "/System/Library/CoreServices/PIPAgent.app/Contents/MacOS/PIPAgent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.audio.AudioComponentRegistrar"]
 program = "/System/Library/Frameworks/AudioToolbox.framework/AudioComponentRegistrar"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.cmio.ContinuityCaptureAgent"]
 program = "/usr/libexec/ContinuityCaptureAgent"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.cmio.LaunchCMIOUserExtensionsAgent"]
 program = "/usr/bin/true"
 starts = ["on an event"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.mediaremoteagent"]
 program = "/System/Library/PrivateFrameworks/MediaRemote.framework/Support/mediaremoteagent"
 starts = ["kept alive", "on an event"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.midiserver"]
 program = "/System/Library/Frameworks/CoreMIDI.framework/MIDIServer"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.nowplayingtouchui"]
 program = "/System/Library/CoreServices/NowPlayingTouchUI.app/Contents/MacOS/NowPlayingTouchUI"
 starts = ["kept alive", "on an event"]
 sessions = ["Aqua", "LoginWindow"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.rcd"]
 program = "/System/Library/CoreServices/rcd.app/Contents/MacOS/rcd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"

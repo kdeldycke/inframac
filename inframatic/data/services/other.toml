@@ -5,65 +5,257 @@ cost = "Unknown until a family names them."
 [daemon."com.apple.CSCSupportd"]
 program = "/usr/libexec/CSCSupportd"
 starts = ["at load"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.IFCStart"]
 program = "/usr/libexec/ifcstart"
 starts = ["at load"]
-added = "27.2.1"
+added = "15.8.2"
+
+[daemon."com.apple.ManagedClient.cloudconfigurationd"]
+program = "/usr/libexec/cloudconfigurationd"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "26.7.2"
+
+[daemon."com.apple.ODSAgent"]
+program = "/System/Library/CoreServices/ODSAgent.app/Contents/MacOS/ODSAgent"
+starts = ["kept alive"]
+added = "15.8.2"
+removed = "26.7.2"
+
+[daemon."com.apple.afpfs_afpLoad"]
+program = "/System/Library/Filesystems/AppleShare/afpLoad"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.0.1"
+
+[daemon."com.apple.afpfs_checkafp"]
+program = "/System/Library/Filesystems/AppleShare/check_afp.app/Contents/MacOS/check_afp"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.0.1"
+
+[daemon."com.apple.airport.wps"]
+program = "/usr/libexec/wps"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "26.7.2"
+
+[daemon."com.apple.aonsensed"]
+program = "/usr/libexec/aonsensed"
+starts = ["at load", "kept alive", "on demand"]
+added = "15.8.2"
+removed = "26.7.2"
+
+[daemon."com.apple.awdd"]
+program = "/System/Library/PrivateFrameworks/WirelessDiagnostics.framework/Support/awdd"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+removed = "26.7.2"
+
+[daemon."com.apple.bosreporter"]
+program = "/System/Library/PrivateFrameworks/BridgeOSInstallReporting.framework/Resources/bosreporter"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.0.1"
+
+[daemon."com.apple.boswatcher"]
+program = "/System/Library/PrivateFrameworks/BridgeOSInstallReporting.framework/Resources/boswatcher"
+starts = ["on an event"]
+added = "15.8.2"
+removed = "27.0.1"
 
 [daemon."com.apple.centaurid"]
 program = "/usr/libexec/centaurid"
 starts = ["kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "26.7.2"
+
+[daemon."com.apple.cmio.AVCAssistant"]
+program = "/System/Library/Frameworks/CoreMediaIO.framework/Resources/AVC.plugin/Contents/Resources/AVCAssistant"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "26.7.2"
+
+[daemon."com.apple.cmio.IIDCVideoAssistant"]
+program = "/System/Library/Frameworks/CoreMediaIO.framework/Resources/IIDC.plugin/Contents/Resources/IIDCVideoAssistant"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "26.7.2"
 
 [daemon."com.apple.datastored"]
 program = "/usr/libexec/datastored"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
+
+[daemon."com.apple.dpdkswitchd"]
+program = "/usr/libexec/dpdkswitchd"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "26.7.2"
+
+[daemon."com.apple.dspluginhelperd"]
+program = "/usr/libexec/dspluginhelperd"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.0.1"
+
+[daemon."com.apple.firmwaresyncd"]
+program = "/usr/libexec/firmwaresyncd"
+starts = ["at load"]
+added = "15.8.2"
+removed = "27.0.1"
+
+[daemon."com.apple.gkreport"]
+program = "/usr/libexec/gkreport"
+starts = ["on a schedule"]
+added = "15.8.2"
+removed = "27.0.1"
+
+[daemon."com.apple.idleassetsd"]
+program = "/System/Library/PrivateFrameworks/TVIdleServices.framework/idleassetsd"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+removed = "26.7.2"
 
 [daemon."com.apple.kcproxy"]
 program = "/usr/libexec/kcproxy"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.lskdd"]
 program = "/System/Library/PrivateFrameworks/CoreLSKD.framework/Versions/A/lskdd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
+
+[daemon."com.apple.noticeboard.state"]
+program = "/System/Library/PrivateFrameworks/Noticeboard.framework/Versions/A/Resources/nbstated"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.0.1"
 
 [daemon."com.apple.online-auth-agent.xpc"]
 program = "/usr/libexec/online-auth-agent"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
+
+[daemon."com.apple.rpmuxd"]
+program = "/usr/libexec/rpmuxd"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.2.1"
+
+[daemon."com.apple.softwareupdate_firstrun_tasks"]
+program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/softwareupdate_firstrun_tasks"
+starts = ["kept alive"]
+added = "15.8.2"
+removed = "26.7.2"
+
+[daemon."com.apple.thermald"]
+program = "/usr/libexec/thermald"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+removed = "27.0.1"
+
+[daemon."com.apple.timesync.audioclocksyncd"]
+program = "/usr/libexec/audioclocksyncd"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.0.1"
+
+[daemon."com.apple.ucupdate.plist"]
+program = "/usr/libexec/ucupdate"
+starts = ["at load"]
+added = "15.8.2"
+removed = "27.0.1"
+
+[daemon."com.apple.usbd"]
+program = "/usr/libexec/usbd"
+starts = ["on an event"]
+added = "15.8.2"
+removed = "26.7.2"
+
+[daemon."com.apple.xpc.uscwoap"]
+program = "/bin/bash"
+starts = ["on request"]
+added = "15.8.2"
+removed = "27.2.1"
+
+[agent."com.apple.AirPortBaseStationAgent"]
+program = "/System/Library/CoreServices/AirPort Base Station Agent.app/Contents/MacOS/AirPort Base Station Agent"
+starts = ["on an event"]
+sessions = ["Aqua"]
+added = "15.8.2"
+removed = "27.0.1"
+
+[agent."com.apple.USBAgent"]
+program = "/usr/libexec/USBAgent"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "26.7.2"
 
 [agent."com.apple.arkitd"]
 program = "/usr/libexec/arkitd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "26.7.2"
 
 [agent."com.apple.csuseragent"]
 program = "/System/Library/CoreServices/CSUserAgent"
 starts = ["on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
+
+[agent."com.apple.cvmsCompAgent3425AMD_x86_64"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3425AMD/CVMCompiler"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "15.8.2"
+removed = "27.0.1"
+
+[agent."com.apple.cvmsCompAgent3425AMD_x86_64_1"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3425AMD/CVMCompiler"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "15.8.2"
+removed = "27.0.1"
 
 [agent."com.apple.frauddefensed"]
 program = "/usr/libexec/frauddefensed"
 starts = ["on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.nexusd"]
 program = "/usr/libexec/nexusd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
+
+[agent."com.apple.noticeboard.agent"]
+program = "/System/Library/PrivateFrameworks/Noticeboard.framework/Versions/A/Resources/nbagent.app/Contents/MacOS/nbagent"
+starts = ["on an event", "on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "15.8.2"
+removed = "27.0.1"
+
+[agent."com.apple.previewsd"]
+program = "/System/Library/PrivateFrameworks/PreviewsOSSupport.framework/Support/previewsd"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "15.8.2"
+removed = "26.7.2"
+
+[agent."com.apple.previewshellmacapp"]
+program = "/System/Library/PrivateFrameworks/PreviewsOSSupport.framework/Versions/A/XPCServices/PreviewShellMac.xpc/Contents/MacOS/PreviewShellMac"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "15.8.2"
+removed = "26.7.2"
 
 [agent."com.apple.xpc.otherbsd"]
 program = "/usr/libexec/otherbsd"
 starts = ["on a path"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"

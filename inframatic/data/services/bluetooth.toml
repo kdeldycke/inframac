@@ -5,137 +5,137 @@ cost = "Bluetooth devices, AirDrop and AirPlay stop: only wired keyboards and mi
 [daemon."com.apple.AirPlayXPCHelper"]
 program = "/usr/libexec/AirPlayXPCHelper"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.BTServer.le"]
 program = "/usr/sbin/BTLEServer"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.BlueTool"]
 program = "/usr/sbin/BlueTool"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.BluetoothUIService"]
 program = "/System/Library/CoreServices/BluetoothUIService.app/BluetoothUIService"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.accessoryd"]
 program = "/System/Library/PrivateFrameworks/CoreAccessories.framework/Support/accessoryd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.accessoryupdaterd"]
 program = "/System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Support/accessoryupdaterd"
 starts = ["at load", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.bluetoothd"]
 program = "/usr/sbin/bluetoothd"
 starts = ["at load", "kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.nearbyd"]
 program = "/usr/libexec/nearbyd"
 starts = ["kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.uarpassetmanagerd"]
 program = "/usr/libexec/uarpassetmanagerd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.uarpd"]
 program = "/usr/libexec/uarpd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.uarphidd"]
 program = "/usr/libexec/uarphidd"
 starts = ["on an event"]
-added = "27.2.1"
+added = "26.7.2"
 
 [daemon."com.apple.wifip2pd"]
 program = "/usr/libexec/wifip2pd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.AirPlayUIAgent"]
 program = "/System/Library/CoreServices/AirPlayUIAgent.app/Contents/MacOS/AirPlayUIAgent"
 starts = ["at load", "kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.BTServer.cloudpairing"]
 program = "/System/Library/CoreServices/audioaccessoryd"
 starts = ["at load", "kept alive", "on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.BTServer.le.agent"]
 program = "/usr/sbin/BTLEServerAgent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.MobileAccessoryUpdater.fudHelperAgent"]
 program = "/System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Support/fudHelperAgent"
 starts = ["on an event"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.bluetoothUIServer"]
 program = "/System/Library/CoreServices/BluetoothUIServer.app/Contents/MacOS/BluetoothUIServer"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.bluetoothaudiod"]
 program = "/usr/sbin/bluetoothaudiod"
 starts = ["on demand"]
-added = "27.2.1"
+added = "26.7.2"
 
 [agent."com.apple.bluetoothuserd"]
 program = "/usr/libexec/bluetoothuserd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.btsa"]
 program = "/System/Library/CoreServices/BluetoothSetupAssistant.app/Contents/MacOS/BluetoothSetupAssistant"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.intelligentroutingd"]
 program = "/usr/libexec/intelligentroutingd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.sensingpredictd"]
 program = "/usr/libexec/sensingpredictd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "27.0.1"
 
 [agent."com.apple.sharingd"]
 program = "/usr/libexec/sharingd"
 starts = ["at load", "kept alive", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.uarppersonalizationd"]
 program = "/usr/libexec/uarppersonalizationd"
 starts = ["on an event"]
-added = "27.2.1"
+added = "15.8.2"

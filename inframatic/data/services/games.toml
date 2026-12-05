@@ -5,32 +5,32 @@ cost = "Game controllers, Game Center and Game Mode stop."
 [daemon."com.apple.GameController.gamecontrollerd"]
 program = "/usr/libexec/gamecontrollerd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.gamepolicyd"]
 program = "/usr/libexec/gamepolicyd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.GameController.gamecontrolleragentd"]
 program = "/usr/libexec/gamecontrolleragentd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.GamePolicyAgent"]
 program = "/usr/libexec/GamePolicyAgent"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.gamed"]
 program = "/usr/libexec/gamed"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.gamesaved"]
 program = "/usr/libexec/gamesaved"
 starts = ["on demand"]
-added = "27.2.1"
+added = "26.7.2"

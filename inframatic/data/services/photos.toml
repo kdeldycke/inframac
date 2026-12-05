@@ -5,28 +5,28 @@ cost = "Photos, Visual Look Up and Live Text stop working."
 [agent."com.apple.cloudphotod"]
 program = "/System/Library/PrivateFrameworks/CloudPhotoLibrary.framework/Versions/A/Support//cloudphotod"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.mediaanalysisd"]
 program = "/System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.mediastream.mstreamd"]
 program = "/System/Library/PrivateFrameworks/MediaStream.framework/Versions/A/Support/mstreamd"
 starts = ["kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.photoanalysisd"]
 program = "/System/Library/PrivateFrameworks/PhotoAnalysis.framework/Versions/A/Support/photoanalysisd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.photolibraryd"]
 program = "/System/Library/PrivateFrameworks/PhotoLibraryServices.framework/Versions/A/Support/photolibraryd"
 starts = ["kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"

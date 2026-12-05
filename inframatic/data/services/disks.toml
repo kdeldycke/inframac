@@ -5,156 +5,156 @@ cost = "Disk Utility, FSKit volumes, automounts and document versions stop. The 
 [daemon."com.apple.asr"]
 program = "/usr/sbin/asr"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.autofsd"]
 program = "/usr/libexec/autofsd"
 starts = ["kept alive"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.automountd"]
 program = "/usr/libexec/automountd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.corestorage.corestoraged"]
 program = "/usr/libexec/corestoraged"
 starts = ["on an event"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.corestorage.corestoragehelperd"]
 program = "/usr/libexec/corestoragehelperd"
 starts = ["kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.diskmanagementstartup"]
 program = "/usr/libexec/diskmanagementstartup"
 starts = ["kept alive", "on an event"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.filesystems.doubleagentd"]
 program = "/System/Library/PrivateFrameworks/DoubleAgent.framework/doubleagentd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.filesystems.fskitd"]
 program = "/usr/libexec/fskitd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.filesystems.userfs_helper"]
 program = "/System/Library/PrivateFrameworks/UserFS.framework/Resources/userfs_helper"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.filesystems.userfsd"]
 program = "/System/Library/PrivateFrameworks/UserFS.framework/userfsd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.fskit.fskit_helper"]
 program = "/usr/libexec/fskit_helper"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.nand_task_scheduler"]
 program = "/usr/libexec/NANDTaskScheduler"
 starts = ["on an event"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.revisiond"]
 program = "/System/Library/PrivateFrameworks/GenerationalStorage.framework/Versions/A/Support/revisiond"
 starts = ["at load", "kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.scsid"]
 program = "/usr/libexec/scsid"
 starts = ["at load", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.startupdiskhelper"]
 program = "/usr/libexec/startupdiskhelper"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.storage.spinandd"]
 program = "/usr/libexec/spinandd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "27.0.1"
 
 [daemon."com.apple.storagede.helper"]
 program = "/usr/libexec/StorageDEHelper"
 starts = ["on demand"]
-added = "27.2.1"
+added = "26.7.2"
 
 [daemon."com.apple.storagekitd"]
 program = "/usr/libexec/storagekitd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.unmountassistant.sysagent"]
 program = "/System/Library/CoreServices/UnmountAssistantAgent.app/Contents/Resources/UASysAgent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.vsdbutil"]
 program = "/usr/sbin/vsdbutil"
 starts = ["kept alive"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.xsan"]
 program = "/System/Library/Filesystems/acfs.fs/Contents/bin/xsand"
 starts = ["kept alive"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.DiskArbitrationAgent"]
 program = "/System/Library/Frameworks/DiskArbitration.framework/Versions/A/Support/DiskArbitrationAgent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.NVMeAgent"]
 program = "/usr/libexec/NVMeAgent"
 starts = ["on an event"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.STMUIHelper"]
 program = "/System/Library/PrivateFrameworks/StorageManagement.framework/Resources/STMUIHelper.app/Contents/MacOS/STMUIHelper"
 starts = ["on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.StorageManagement.Service"]
 program = "/System/Library/PrivateFrameworks/StorageManagement.framework/PlugIns/StorageManagementService"
 starts = ["on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.apfsuseragent"]
 program = "/System/Library/CoreServices/APFSUserAgent"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.diskspaced"]
 program = "/System/Library/PrivateFrameworks/StorageManagement.framework/Resources/diskspaced"
 starts = ["on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.fskit.fskit_agent"]
 program = "/usr/libexec/fskit_agent"
 starts = ["on demand"]
 sessions = ["Background", "Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.unmountassistant.useragent"]
 program = "/System/Library/CoreServices/UnmountAssistantAgent.app/Contents/MacOS/UnmountAssistantAgent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"

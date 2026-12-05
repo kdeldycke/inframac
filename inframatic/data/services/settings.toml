@@ -5,20 +5,20 @@ cost = "System Settings and the settings actions of Shortcuts and Spotlight stop
 [daemon."com.apple.erasecontentsettingshelperd"]
 program = "/System/Library/PrivateFrameworks/DeauthorizationKit.framework/Versions/A/Resources/erasecontentsettingshelperd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.preferences.timezone.admintool"]
 program = "/System/Library/PreferencePanes/DateAndTime.prefPane/Contents/Resources/TimeZone.prefPane/Contents/Resources/TimeZoneAdminTool"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.preference.displays.MirrorDisplays"]
 program = "/System/Library/PreferencePanes/Displays.prefPane/Contents/Resources/MirrorDisplays.app/Contents/MacOS/MirrorDisplays"
 starts = ["on an event"]
 sessions = ["LoginWindow", "Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.systemsettingsagent"]
 program = "/System/Applications/System Settings.app/Contents/Resources/systemsettingsagent"
 starts = ["at load", "on an event"]
-added = "27.2.1"
+added = "15.8.2"

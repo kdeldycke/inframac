@@ -5,224 +5,224 @@ cost = "Spotlight search and Siri Suggestions stop, and Spotlight no longer find
 [daemon."com.apple.biomed"]
 program = "/System/Library/PrivateFrameworks/BiomeStreams.framework/Support/biomed"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.contextstored"]
 program = "/System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.coreduetd"]
 program = "/usr/libexec/coreduetd"
 starts = ["at load", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.metadata.mds"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds"
 starts = ["at load", "kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.metadata.mds.index"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.metadata.mds.index.readonly"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
 starts = ["on demand"]
-added = "27.2.1"
+added = "26.7.2"
 
 [daemon."com.apple.metadata.mds.scan"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdsync"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.metadata.mds.spindump"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.BiomeAgent"]
 program = "/System/Library/PrivateFrameworks/BiomeStreams.framework/Support/BiomeAgent"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ContextStoreAgent"]
 program = "/System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/ContextStoreAgent"
 starts = ["at load", "kept alive", "on an event"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.Spotlight"]
 program = "/System/Library/CoreServices/Spotlight.app/Contents/MacOS/Spotlight"
 starts = ["kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.biomesyncd"]
 program = "/usr/libexec/biomesyncd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.coreimportd"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/coreimportd"
 starts = ["on demand"]
 sessions = ["Background"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.corespotlightd"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/corespotlightd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.corespotlightservice"]
 program = "/System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlightService"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.duetexpertd"]
 program = "/usr/libexec/duetexpertd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.filederivatived"]
 program = "/System/Library/PrivateFrameworks/FileDerivatives.framework/Support/filederivatived"
 starts = ["on demand"]
 sessions = ["Background", "Aqua"]
-added = "27.2.1"
+added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.hybridsearchd"]
 program = "/usr/libexec/hybridsearchd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.knowledge-agent"]
 program = "/usr/libexec/knowledge-agent"
 starts = ["at load", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.managedcorespotlightd"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/managedcorespotlightd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.mdworker.application"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"
 starts = ["on demand"]
 sessions = ["Background"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.mdworker.mail"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"
 starts = ["on demand"]
 sessions = ["Background"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.mdworker.shared"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"
 starts = ["on demand"]
 sessions = ["Background"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.mdworker.single.arm64"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker"
 starts = ["on demand"]
 sessions = ["Background"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.mdworker.single.x86_64"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker"
 starts = ["on demand"]
 sessions = ["Background"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.mdworker.sizing"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker"
 starts = ["on demand"]
 sessions = ["Background"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.metadata.mdbulkimport"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdbulkimport"
 starts = ["on demand"]
 sessions = ["Background"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.metadata.mdflagwriter"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdflagwriter"
 starts = ["on demand"]
 sessions = ["Background"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.metadata.mdwrite"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdwrite"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.parsecd"]
 program = "/System/Library/PrivateFrameworks/CoreParsec.framework/parsecd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.proactived"]
 program = "/usr/libexec/proactived"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.proactiveeventtrackerd"]
 program = "/usr/libexec/proactiveeventtrackerd"
 starts = ["on an event"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.reversetemplated"]
 program = "/System/Library/PrivateFrameworks/CoreSuggestions.framework/Versions/A/Support/reversetemplated"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.searchtoold"]
 program = "/System/Library/PrivateFrameworks/OmniSearch.framework/Versions/A/searchtoold"
 starts = ["on demand"]
-added = "27.2.1"
+added = "26.7.2"
 
 [agent."com.apple.spotlightknowledged"]
 program = "/System/Library/Frameworks/CoreSpotlight.framework/spotlightknowledged"
 starts = ["on an event"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.spotlightknowledged.importer"]
 program = "/usr/libexec/spotlightknowledged.importer"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.spotlightknowledged.updater"]
 program = "/usr/libexec/spotlightknowledged.updater"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.suggestd"]
 program = "/System/Library/PrivateFrameworks/CoreSuggestions.framework/Versions/A/Support/suggestd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.synapse.contentlinkingd"]
 program = "/System/Library/PrivateFrameworks/Synapse.framework/Support/contentlinkingd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"

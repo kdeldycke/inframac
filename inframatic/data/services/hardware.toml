@@ -5,53 +5,53 @@ cost = "Port, slot and memory notices stop, a new accessory that waits for appro
 [daemon."com.apple.corerepaird"]
 program = "/usr/libexec/corerepaird"
 starts = ["at load", "on demand"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.deviceinterfaced"]
 program = "/Library/Apple/System/Library/PrivateFrameworks/DeviceInterface.framework/Support/deviceinterfaced"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.multiversed"]
 program = "/usr/libexec/multiversed"
 starts = ["kept alive", "on an event"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.retimerd"]
 program = "/usr/libexec/retimerd"
 starts = ["on an event"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.tracd"]
 program = "/usr/libexec/tracd"
 starts = ["kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.ExpansionSlotNotification"]
 program = "/System/Library/CoreServices/ExpansionSlotNotification"
 starts = ["at load", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.IOUIAgent"]
 program = "/System/Library/CoreServices/IOUIAgent.app/Contents/MacOS/IOUIAgent"
 starts = ["on an event"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.MemorySlotNotification"]
 program = "/System/Library/CoreServices/MemorySlotNotification"
 starts = ["at load", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.mobilerepaird"]
 program = "/usr/libexec/mobilerepaird"
 starts = ["at load", "on an event", "on demand"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.usbnotificationagent"]
 program = "/usr/libexec/usbnotificationagent"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "26.7.2"

@@ -5,191 +5,191 @@ cost = "Siri, Shortcuts and Apple Intelligence stop."
 [daemon."com.apple.corespeechd_system"]
 program = "/System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd_system"
 starts = ["at load", "kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.eligibilityd"]
 program = "/usr/libexec/eligibilityd"
 starts = ["kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.modelcatalogd"]
 program = "/System/Library/PrivateFrameworks/ModelCatalogRuntime.framework/Versions/A/modelcatalogd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.modelmanagerd"]
 program = "/usr/libexec/modelmanagerd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.GenerativeFunctions.agentstored"]
 program = "/System/Library/PrivateFrameworks/AgentSessionKitRuntime.framework/Versions/A/agentstored"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.ModelCatalogAgent"]
 program = "/System/Library/PrivateFrameworks/ModelCatalogRuntime.framework/Versions/A/ModelCatalogAgent"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.Siri.agent"]
 program = "/System/Library/CoreServices/Siri.app/Contents/MacOS/Siri"
 starts = ["kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.SiriTTSTrainingAgent"]
 program = "/System/Library/PrivateFrameworks/SiriTTSTraining.framework/SiriTTSTrainingAgent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.assistant_cdmd"]
 program = "/System/Library/PrivateFrameworks/ContinuousDialogManagerService.framework/assistant_cdmd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.assistant_service"]
 program = "/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/Support/assistant_service"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.assistantd"]
 program = "/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/Support/assistantd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.campo"]
 program = "/System/Applications/Siri AI.app/Contents/MacOS/Siri AI"
 starts = ["at load", "kept alive", "on demand"]
-added = "27.2.1"
+added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.corespeechd"]
 program = "/System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd"
 starts = ["at load", "kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.generativeexperiencesd"]
 program = "/System/Library/PrivateFrameworks/GenerativeExperiencesRuntime.framework/Versions/A/generativeexperiencesd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.imageplaygroundd"]
 program = "/System/Library/PrivateFrameworks/SuggestedImage.framework/Support/imageplaygroundd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.intelligencecontextd"]
 program = "/System/Library/PrivateFrameworks/IntelligenceFlowContextRuntime.framework/Versions/A/intelligencecontextd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.intelligenceflowd"]
 program = "/System/Library/PrivateFrameworks/IntelligenceFlowRuntime.framework/Versions/A/intelligenceflowd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.intelligenceplatformd"]
 program = "/System/Library/PrivateFrameworks/IntelligencePlatformCore.framework/Versions/A/intelligenceplatformd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.intelligencetasksd"]
 program = "/System/Library/PrivateFrameworks/IntelligenceTasksEngine.framework/Support/intelligencetasksd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.knowledgeconstructiond"]
 program = "/System/Library/PrivateFrameworks/IntelligencePlatformCore.framework/Versions/A/knowledgeconstructiond"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.linkd"]
 program = "/usr/libexec/linkd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.privatecloudcomputed"]
 program = "/System/Library/PrivateFrameworks/PrivateCloudCompute.framework/privatecloudcomputed.app/Contents/MacOS/privatecloudcomputed"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.siriactionsd"]
 program = "/System/Library/PrivateFrameworks/VoiceShortcuts.framework/Versions/A/Support/siriactionsd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.siriappintentsd"]
 program = "/System/Library/PrivateFrameworks/SiriAppIntentsRuntime.framework/siriappintentsd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.siriinferenced"]
 program = "/System/Library/PrivateFrameworks/SiriInference.framework/Versions/A/siriinferenced"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.siriknowledged"]
 program = "/usr/libexec/siriknowledged"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.sirittsd"]
 program = "/System/Library/PrivateFrameworks/SiriTTSService.framework/sirittsd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.speechmaintenanced"]
 program = "/System/Library/PrivateFrameworks/CoreEmbeddedSpeechRecognition.framework/speechmaintenanced"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.textcomposerd"]
 program = "/usr/libexec/textcomposerd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "26.7.2"
 
 [agent."com.apple.textcontextd"]
 program = "/usr/libexec/textcontextd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "27.0.1"
 
 [agent."com.apple.textunderstandingd"]
 program = "/usr/libexec/textunderstandingd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.toolkitd"]
 program = "/usr/libexec/toolkitd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "26.7.2"
 
 [agent."com.apple.visualintelligenced"]
 program = "/System/Library/PrivateFrameworks/VisualIntelligenceServices.framework/visualintelligenced"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "27.0.1"
 first-seen = "27.2.1"

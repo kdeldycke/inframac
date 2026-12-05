@@ -1,2 +1,2 @@
 # The versions of macOS that a scan of the services read.
-versions = ["27.2.1"]
+versions = ["15.8.2", "26.7.2", "27.0.1", "27.2.1"]

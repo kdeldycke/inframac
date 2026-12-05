@@ -5,198 +5,198 @@ cost = "Messages, FaceTime, calls, Handoff and Universal Control stop. All of th
 [daemon."com.apple.rapportd"]
 program = "/usr/libexec/rapportd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.CallHistoryPluginHelper"]
 program = "/System/Library/PrivateFrameworks/CallHistory.framework/Support/CallHistoryPluginHelper"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.CallHistorySyncHelper"]
 program = "/System/Library/PrivateFrameworks/CallHistory.framework/Support/CallHistorySyncHelper"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.CommCenter"]
 program = "/System/Library/Frameworks/CoreTelephony.framework/Support/CommCenter"
 starts = ["kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.RapportUIAgent"]
 program = "/System/Library/CoreServices/RapportUIAgent.app/Contents/MacOS/RapportUIAgent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.avatarsd"]
 program = "/System/Library/PrivateFrameworks/AvatarPersistence.framework/Support/avatarsd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.businessservicesd"]
 program = "/System/Library/PrivateFrameworks/BusinessChatService.framework/businessservicesd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.callhistoryd"]
 program = "/System/Library/PrivateFrameworks/CallHistory.framework/Support/callhistoryd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "26.7.2"
 
 [agent."com.apple.callintelligenced"]
 program = "/System/Library/PrivateFrameworks/CallIntelligence.framework/callintelligenced"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.callverificationd"]
 program = "/usr/libexec/callverificationd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.cmfsyncagent"]
 program = "/System/Library/PrivateFrameworks/CommunicationsFilter.framework/CMFSyncAgent"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.communicationtrustd"]
 program = "/System/Library/PrivateFrameworks/CommunicationTrust.framework/Support/communicationtrustd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.companiond"]
 program = "/usr/libexec/companiond"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.coreservices.UASharedPasteboardProgressUI"]
 program = "/System/Library/PrivateFrameworks/UserActivity.framework/Agents/UASharedPasteboardProgressUI.app/Contents/MacOS/UASharedPasteboardProgressUI"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.coreservices.useractivityd"]
 program = "/System/Library/PrivateFrameworks/UserActivity.framework/Agents/useractivityd"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ensemble"]
 program = "/System/Library/CoreServices/UniversalControl.app/Contents/MacOS/UniversalControl"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.facetimemessagestored"]
 program = "/System/Library/PrivateFrameworks/FaceTimeMessageStore.framework/facetimemessagestored"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.identityservicesd"]
 program = "/System/Library/PrivateFrameworks/IDS.framework/identityservicesd.app/Contents/MacOS/identityservicesd"
 starts = ["kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.idsfoundation.IDSRemoteURLConnectionAgent"]
 program = "/System/Library/PrivateFrameworks/IDSFoundation.framework/IDSRemoteURLConnectionAgent.app/Contents/MacOS/IDSRemoteURLConnectionAgent"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.imagent"]
 program = "/System/Library/PrivateFrameworks/IMCore.framework/imagent.app/Contents/MacOS/imagent"
 starts = ["kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.imautomatichistorydeletionagent"]
 program = "/System/Library/PrivateFrameworks/IMDPersistence.framework/IMAutomaticHistoryDeletionAgent.app/Contents/MacOS/IMAutomaticHistoryDeletionAgent"
 starts = ["on an event"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.imcore.imtransferagent"]
 program = "/System/Library/PrivateFrameworks/IMTransferServices.framework/IMTransferAgent.app/Contents/MacOS/IMTransferAgent"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.mediacontinuityd"]
 program = "/usr/libexec/mediacontinuityd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "26.7.2"
 
 [agent."com.apple.messagesescrowd"]
 program = "/System/Library/PrivateFrameworks/MessagesEscrow.framework/Daemon/messagesescrowd.xpc/Contents/MacOS/messagesescrowd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "27.0.1"
 
 [agent."com.apple.rapportd"]
 program = "/usr/libexec/rapportd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.securemessagingagent"]
 program = "/System/Library/PrivateFrameworks/SecureMessaging.framework/SecureMessagingAgent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "26.7.2"
 
 [agent."com.apple.sidecar-display-agent"]
 program = "/usr/libexec/SidecarDisplayAgent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.sidecar-relay"]
 program = "/usr/libexec/SidecarRelay"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.sociallayerd"]
 program = "/System/Library/PrivateFrameworks/SocialLayer.framework/sociallayerd.app/Contents/MacOS/sociallayerd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.stickersd"]
 program = "/System/Library/PrivateFrameworks/Stickers.framework/Support/stickersd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.swtransparencyd"]
 program = "/usr/libexec/swtransparencyd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.telephonyutilities.callservicesd"]
 program = "/System/Library/PrivateFrameworks/TelephonyUtilities.framework/callservicesd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.transparencyStaticKey"]
 program = "/usr/libexec/transparencyStaticKey"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.transparencyd"]
 program = "/usr/libexec/transparencyd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.videoconference.camera"]
 program = "/usr/libexec/avconferenced"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"

@@ -5,102 +5,102 @@ cost = "A Screen Sharing session loses its desktop, Dock or menu bar, and launch
 [daemon."com.apple.DesktopServicesHelper"]
 program = "/System/Library/PrivateFrameworks/DesktopServicesPriv.framework/Resources/DesktopServicesHelper"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.DesktopServicesScriptingHelper"]
 program = "/System/Library/PrivateFrameworks/DesktopServicesPriv.framework/Resources/DesktopServicesScriptingHelper"
 starts = ["on demand"]
-added = "27.2.1"
+added = "27.0.1"
 
 [daemon."com.apple.coreservices.sharedfilelistd"]
 program = "/System/Library/CoreServices/sharedfilelistd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.sysmond"]
 program = "/usr/libexec/sysmond"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.systemstatusd"]
 program = "/System/Library/PrivateFrameworks/SystemStatusServer.framework/Support/systemstatusd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.AquaAppearanceHelper"]
 program = "/System/Library/PrivateFrameworks/SkyLight.framework//Versions/A/Resources/AquaAppearanceHelper.app/Contents/MacOS/AquaAppearanceHelper"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.Dock.agent"]
 program = "/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"
 starts = ["kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.FilesystemUI"]
 program = "/System/Library/CoreServices/KernelEventAgent.bundle/Contents/Resources/FileSystemUIAgent.app/Contents/MacOS/FileSystemUIAgent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.Finder"]
 program = "/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder"
 starts = ["kept alive"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.FolderActionsDispatcher"]
 program = "/System/Library/CoreServices/FolderActionsDispatcher.app/Contents/MacOS/FolderActionsDispatcher"
 starts = ["at load", "kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.MenuBarAgent"]
 program = "/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent"
 starts = ["at load", "kept alive", "on demand"]
 sessions = ["LoginWindow", "Aqua"]
-added = "27.2.1"
+added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.OSDUIHelper"]
 program = "/System/Library/CoreServices/OSDUIHelper.app/Contents/MacOS/OSDUIHelper"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.ScriptMenuApp"]
 program = "/System/Library/CoreServices/Script Menu.app/Contents/MacOS/Script Menu"
 starts = ["at load", "kept alive"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.ServicesUIAgent"]
 program = "/System/Library/CoreServices/ServicesUIAgent"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.SystemUIServer.agent"]
 program = "/System/Library/CoreServices/SystemUIServer.app/Contents/MacOS/SystemUIServer"
 starts = ["kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.WindowManager.agent"]
 program = "/System/Library/CoreServices/WindowManager.app/Contents/MacOS/WindowManager"
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.controlcenter"]
 program = "/System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter"
 starts = ["kept alive", "on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.controlcenter.PreloginSystemBannerRenderer"]
@@ -112,58 +112,58 @@ added = "27.2.1"
 [agent."com.apple.coreservices.sharedfilelistd"]
 program = "/System/Library/CoreServices/sharedfilelistd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.helpd"]
 program = "/System/Library/PrivateFrameworks/HelpData.framework/Versions/A/Resources/helpd"
 starts = ["on a path", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.pbs"]
 program = "/System/Library/CoreServices/pbs"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.quicklook"]
 program = "/System/Library/Frameworks/QuickLook.framework/Resources/quicklookd.app/Contents/MacOS/quicklookd"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.quicklook.ThumbnailsAgent"]
 program = "/System/Library/Frameworks/QuickLookThumbnailing.framework/Support/com.apple.quicklook.ThumbnailsAgent"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.quicklook.ui.helper"]
 program = "/System/Library/Frameworks/Quartz.framework/Frameworks/QuickLookUI.framework/Resources/QuickLookUIHelper.app/Contents/MacOS/QuickLookUIHelper"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.screencaptureui.agent"]
 program = "/System/Library/CoreServices/screencaptureui.app/Contents/MacOS/screencaptureui"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.systemprofiler"]
 program = "/System/Applications/Utilities/System Information.app/Contents/MacOS/System Information"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.talagent"]
 program = "/System/Library/CoreServices/talagentd"
 starts = ["on a schedule", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.uikitsystemapp"]
 program = "/System/Library/CoreServices/UIKitSystem.app/Contents/MacOS/UIKitSystem"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"

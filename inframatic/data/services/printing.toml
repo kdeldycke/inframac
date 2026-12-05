@@ -5,35 +5,35 @@ cost = "The Mac can no longer print or scan."
 [daemon."com.apple.printtool.daemon"]
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/PrintCore.framework/Versions/A/printtool"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."org.cups.cups-lpd"]
 program = "/usr/libexec/cups/daemon/cups-lpd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."org.cups.cupsd"]
 program = "/usr/sbin/cupsd"
 starts = ["kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.icdd"]
 program = "/System/Library/Image Capture/Support/icdd"
 starts = ["at load", "kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.printtool.agent"]
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/PrintCore.framework/Versions/A/printtool"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.printuitool.agent"]
 program = "/System/Library/PrivateFrameworks/PrintingPrivate.framework/Versions/A/PrintUITool"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.ptpcamerad"]
 program = "/usr/libexec/ptpcamerad"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"

@@ -5,77 +5,77 @@ cost = "These apps and their widgets get no data, and the alarms of Clock stop."
 [daemon."com.apple.griddatad"]
 program = "/usr/libexec/griddatad"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.threadradiod"]
 program = "/System/Library/PrivateFrameworks/CoreThreadRadio.framework/threadradiod"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.Maps.mapspushd"]
 program = "/System/Library/CoreServices/mapspushd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.Maps.mapssyncd"]
 program = "/System/Library/PrivateFrameworks/MapsSync.framework/mapssyncd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ThreadCommissionerService"]
 program = "/System/Library/PrivateFrameworks/CoreThreadCommissionerService.framework/CoreThreadCommissionerServiced"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.homed"]
 program = "/System/Library/PrivateFrameworks/HomeKitDaemon.framework/Support/homed"
 starts = ["kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.homeenergyd"]
 program = "/System/iOSSupport/System/Library/PrivateFrameworks/HomeEnergyDaemon.framework/Support/homeenergyd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.homeeventsd"]
 program = "/System/Library/PrivateFrameworks/HomeKitEvents.framework/Support/homeeventsd"
 starts = ["kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.maps.destinationd"]
 program = "/System/Library/CoreServices/destinationd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.mobiletimerd"]
 program = "/System/Library/PrivateFrameworks/MobileTimer.framework/Executables/mobiletimerd"
 starts = ["at load", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.navd"]
 program = "/System/Library/CoreServices/navd"
 starts = ["kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.newsd"]
 program = "/System/Library/PrivateFrameworks/NewsDaemon.framework/newsd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.sportsd"]
 program = "/usr/libexec/sportsd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.weatherd"]
 program = "/System/Library/PrivateFrameworks/WeatherDaemon.framework/weatherd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"

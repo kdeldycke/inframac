@@ -5,84 +5,84 @@ cost = "Input sources, spelling, dictionary lookups and translation stop in a se
 [daemon."com.apple.DataDetectorsSourceAccess"]
 program = "/usr/libexec/DataDetectorsSourceAccess"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.fontmover"]
 program = "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Support/fontmover"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.handwritingd"]
 program = "/usr/libexec/handwritingd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.ATS.FontValidator"]
 program = "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Support/FontValidator"
 starts = ["on demand"]
 sessions = ["Aqua", "CryptexContainer"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.DataDetectorsLocalSources"]
 program = "/usr/libexec/DataDetectorsLocalSources"
 starts = ["on an event"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.FontRegistryUIAgent"]
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/FontRegistryUIAgent.app/Contents/MacOS/FontRegistryUIAgent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.TextInputMenuAgent"]
 program = "/System/Library/CoreServices/TextInputMenuAgent.app/Contents/MacOS/TextInputMenuAgent"
 starts = ["at load", "kept alive", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.TextInputSwitcher"]
 program = "/System/Library/CoreServices/TextInputSwitcher.app/Contents/MacOS/TextInputSwitcher"
 starts = ["on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.applespell"]
 program = "/System/Library/Services/AppleSpell.service/Contents/MacOS/AppleSpell"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.imklaunchagent"]
 program = "/System/Library/Frameworks/InputMethodKit.framework/Resources/imklaunchagent"
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.keyboardservicesd"]
 program = "/usr/libexec/keyboardservicesd"
 starts = ["on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.localizationswitcherd"]
 program = "/System/Library/PrivateFrameworks/IntlPreferences.framework/Support/localizationswitcherd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.naturallanguaged"]
 program = "/usr/libexec/naturallanguaged"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.translationd"]
 program = "/System/Library/Frameworks/Translation.framework/translationd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"

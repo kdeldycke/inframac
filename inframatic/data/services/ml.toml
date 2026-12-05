@@ -5,29 +5,29 @@ cost = "Features that use the Neural Engine, like photo analysis, Live Text and 
 [daemon."com.apple.aned"]
 program = "/usr/libexec/aned"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.aneuserd"]
 program = "/usr/libexec/aneuserd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ciphermld"]
 program = "/usr/libexec/ciphermld"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.mlhostd"]
 program = "/usr/libexec/mlhostd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.mlruntimed"]
 program = "/usr/libexec/mlruntimed"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"

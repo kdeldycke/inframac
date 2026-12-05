@@ -5,53 +5,53 @@ cost = "Safari loses its Safe Browsing warnings, its sync and its web notificati
 [agent."com.apple.Safari.History"]
 program = "/System/Cryptexes/App/usr/libexec/com.apple.Safari.History"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.Safari.SafeBrowsing.Service"]
 program = "/System/Library/PrivateFrameworks/SafariSafeBrowsing.framework/com.apple.Safari.SafeBrowsing.Service"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.SafariBookmarksSyncAgent"]
 program = "/System/Cryptexes/App/usr/libexec/SafariBookmarksSyncAgent"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.SafariHistoryServiceAgent"]
 program = "/System/Cryptexes/App/usr/libexec/SafariHistoryServiceAgent"
 starts = ["kept alive"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.SafariLaunchAgent"]
 program = "/System/Cryptexes/App/usr/libexec/SafariLaunchAgent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.SafariNotificationAgent"]
 program = "/System/Cryptexes/App/usr/libexec/SafariNotificationAgent"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.guidedbrowsingd"]
 program = "/System/Cryptexes/App/usr/libexec/guidedbrowsingd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.webinspectord"]
 program = "/System/Cryptexes/App/usr/libexec/webinspectord"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.webkit.webpushd"]
 program = "/System/Cryptexes/App/usr/libexec/webpushd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.webprivacyd"]
 program = "/System/Library/PrivateFrameworks/WebPrivacy.framework/webprivacyd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"

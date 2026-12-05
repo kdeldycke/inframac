@@ -5,77 +5,77 @@ cost = "No notification or widget shows in a session, and iCloud, FaceTime and d
 [daemon."com.apple.UserNotificationCenter"]
 program = "/System/Library/CoreServices/uncd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.apsd"]
 program = "/System/Library/PrivateFrameworks/ApplePushService.framework/apsd"
 starts = ["at load", "kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.StatusKitAgent"]
 program = "/System/Library/PrivateFrameworks/StatusKit.framework/StatusKitAgent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.UserNotificationCenterAgent"]
 program = "/System/Library/CoreServices/UserNotificationCenter.app/Contents/MacOS/UserNotificationCenter"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.UserNotificationCenterAgent-LoginWindow"]
 program = "/System/Library/CoreServices/UserNotificationCenter.app/Contents/MacOS/UserNotificationCenter"
 starts = ["kept alive", "on demand"]
 sessions = ["LoginWindow"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.chronod"]
 program = "/System/Library/PrivateFrameworks/ChronoCore.framework/Support/chronod"
 starts = ["kept alive", "on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.donotdisturbd"]
 program = "/System/Library/PrivateFrameworks/DoNotDisturbServer.framework/Support/donotdisturbd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.liveactivitiesd"]
 program = "/System/Library/PrivateFrameworks/SessionCore.framework/Support/liveactivitiesd"
 starts = ["kept alive", "on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.notificationcenterui.agent"]
 program = "/System/Library/CoreServices/NotificationCenter.app/Contents/MacOS/NotificationCenter"
 starts = ["kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.replicatord"]
 program = "/System/Library/PrivateFrameworks/ReplicatorCore.framework/Support/replicatord"
 starts = ["kept alive", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.tipsd"]
 program = "/usr/libexec/tipsd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.usernoted"]
 program = "/usr/sbin/usernoted"
 starts = ["at load", "kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.usernotificationsd"]
 program = "/System/Library/PrivateFrameworks/UserNotificationsCore.framework/Support/usernotificationsd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"

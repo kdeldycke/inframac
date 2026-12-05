@@ -5,234 +5,234 @@ cost = "Account sign-in, the App Store and the apps it protects with FairPlay st
 [daemon."com.apple.adid"]
 program = "/System/Library/PrivateFrameworks/CoreADI.framework/adid"
 starts = ["kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.akd"]
 program = "/System/Library/PrivateFrameworks/AuthKit.framework/Versions/A/Support/akd"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.appinstalld"]
 program = "/System/Library/PrivateFrameworks/MobileInstallation.framework/Support/appinstalld"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.appstored"]
 program = "/System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstored"
 starts = ["at load", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.fairplayd"]
 program = "/System/Library/PrivateFrameworks/CoreFP.framework/Versions/A/fairplayd"
 starts = ["kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.fairplaydeviceidentityd"]
 program = "/usr/libexec/fairplaydeviceidentityd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.fpassetmanagerd"]
 program = "/usr/libexec/fpassetmanagerd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "27.0.1"
 first-seen = "27.2.1"
 
 [daemon."com.apple.installcoordination_proxy"]
 program = "/System/Library/PrivateFrameworks/InstallCoordination.framework/Support/installcoordination_proxy"
 starts = ["on request"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.installcoordinationd"]
 program = "/System/Library/PrivateFrameworks/InstallCoordination.framework/Support/installcoordinationd"
 starts = ["kept alive", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.misagent"]
 program = "/usr/libexec/misagent"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.storereceiptinstaller"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/ReceiptInstaller"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [daemon."com.apple.uninstalld"]
 program = "/System/Library/PrivateFrameworks/Uninstall.framework/Resources/uninstalld"
 starts = ["on demand"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.FollowUpUI"]
 program = "/System/Library/PrivateFrameworks/CoreFollowUp.framework/Versions/A/Resources/FollowUpUI.app/Contents/MacOS/FollowUpUI"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.UserPictureSyncAgent"]
 program = "/System/Library/CoreServices/UserPictureSyncAgent"
 starts = ["on an event"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.accountsd"]
 program = "/System/Library/Frameworks/Accounts.framework/Versions/A/Support/accountsd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ak.auth.authKitUIMacService"]
 program = "/System/Library/PrivateFrameworks/AuthKitUI.framework/Versions/A/Resources/AuthKitUIMacService.app/Contents/MacOS/AuthKitUIMacService"
 starts = ["on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "27.0.1"
 
 [agent."com.apple.akd"]
 program = "/System/Library/PrivateFrameworks/AuthKit.framework/Versions/A/Support/akd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.amsaccountsd"]
 program = "/System/Library/PrivateFrameworks/AppleMediaServices.framework/Resources/amsaccountsd"
 starts = ["at load", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.amsengagementd"]
 program = "/System/Library/PrivateFrameworks/AppleMediaServicesUI.framework/amsengagementd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.amsondevicestoraged"]
 program = "/System/Library/PrivateFrameworks/OnDeviceStorage.framework/Support/amsondevicestoraged"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ap.adprivacyd"]
 program = "/usr/libexec/adprivacyd"
 starts = ["every 259200 s", "on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ap.promotedcontentd"]
 program = "/usr/libexec/promotedcontentd"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.appleaccountd"]
 program = "/usr/libexec/appleaccountd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.appleaccounttransparencyd"]
 program = "/System/Library/PrivateFrameworks/AppleAccountTransparency.framework/Versions/A/Resources/appleaccounttransparencyd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.appleidsetupd"]
 program = "/usr/libexec/appleidsetupd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.appstoreagent"]
 program = "/System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstoreagent"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.appstorecomponentsd"]
 program = "/System/Library/PrivateFrameworks/AppStoreComponents.framework/Support/appstorecomponentsd"
 starts = ["on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.commerce"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/commerce"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.devicecheckd"]
 program = "/System/Library/PrivateFrameworks/DeviceCheckInternal.framework/devicecheckd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.followupd"]
 program = "/System/Library/PrivateFrameworks/CoreFollowUp.framework/Versions/A/Support/followupd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.jetpackassetd"]
 program = "/System/Library/PrivateFrameworks/JetCore.framework/Support/jetpackassetd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ndoagent"]
 program = "/System/Library/PrivateFrameworks/NewDeviceOutreach.framework/ndoagent"
 starts = ["on an event", "on demand"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.storeaccountd"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storeaccountd"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.storeassetd"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storeassetd"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.storedownloadd"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storedownloadd"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.storekitagent"]
 program = "/System/Library/Frameworks/StoreKit.framework/Support/storekitagent"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.storelegacy"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storelegacy"
 starts = ["on an event", "on demand"]
 sessions = ["LoginWindow", "Aqua"]
-added = "27.2.1"
+added = "15.8.2"
 
 [agent."com.apple.storeuid"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storeuid.app/Contents/MacOS/storeuid"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
-added = "27.2.1"
+added = "15.8.2"
