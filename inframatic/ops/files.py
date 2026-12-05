@@ -16,7 +16,8 @@ The fact of a file is its type, mode, owner and group from `stat`, and its
 content, read in one round trip for every file of a scope. A change writes the
 content to a temporary file in the same folder, sets its mode and owner, runs
 the `validate` command on it, then renames it over the file. A failed check
-leaves the file as it was, and no reader ever sees half a file.
+leaves the file as it was, and no reader ever sees half a file. A folder that
+the machine lacks is created first, by the account that writes the file.
 
 `path` can name `{home}`, the home folder of the account, and `content` can name
 `{home}` and `{account}`, the account itself. In `validate`, `{path}` stands for
@@ -86,6 +87,8 @@ WRITE_SCRIPT: Final = """\
 set -eu
 tmp=$1 path=$2 mode=$3 owners=$4
 shift 4
+folder=${tmp%/*}
+if [ -n "$folder" ]; then /bin/mkdir -p "$folder"; fi
 trap '/bin/rm -f "$tmp"' EXIT
 set -C
 /bin/cat > "$tmp"
@@ -97,9 +100,10 @@ if [ "$#" -gt 0 ]; then "$@"; fi
 trap - EXIT
 """
 """Write stdin to a new temporary file, set its mode and owner, check it, then
-rename it over the file. Arguments: the temporary file, the file, the mode, the
-owner and group as `chown` takes them, then the command that checks the
-temporary file."""
+rename it over the file. A missing folder comes first, owned by the account
+that writes, like `~/.local/bin` in a new account. Arguments: the temporary
+file, the file, the mode, the owner and group as `chown` takes them, then the
+command that checks the temporary file."""
 
 MODE_RE: Final = re.compile(r"^[0-7]{3,4}$")
 

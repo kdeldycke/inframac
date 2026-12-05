@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import stat
 import subprocess
+import sys
 
 import pytest
 
 from inframatic.engine.plan import Status
 from inframatic.engine.records import RecordError
 from inframatic.inventory import Account, Machine
-from inframatic.ops.defaults import parse_export
+from inframatic.ops.defaults import KEEP_MODE_SCRIPT, parse_export
 from inframatic.ops.files import WRITE_SCRIPT
 from inframatic.ops.packages import HOMEBREW_SCRIPT
 from inframatic.ops.system import parse_custom
@@ -260,6 +261,19 @@ def test_power_settings_skip_a_missing_battery():
     assert mac.power["AC Power"]["sleep"] == "0"
 
 
+def test_power_settings_skip_a_setting_the_machine_lacks():
+    """A virtual machine lists no wake for network access, and keeps none."""
+    womp = POWER.replace('"sleep"', '"womp"').replace("value = 0", "value = 1")
+    mac = FakeMac(power={"AC Power": {"sleep": "1"}})
+    outcomes = apply(mac, womp, server())
+    assert [(outcome.record.id, outcome.status) for outcome in outcomes] == [
+        ("power:ac:womp", Status.SKIPPED),
+        ("power:battery:womp", Status.SKIPPED),
+    ]
+    assert "No womp setting" in outcomes[0].note
+    assert mac.power == {"AC Power": {"sleep": "1"}}
+
+
 def test_parse_custom_keeps_names_with_spaces():
     output = "AC Power:\n Sleep On Power Button 1\n sleep                0\n"
     assert parse_custom(output) == {
@@ -280,10 +294,10 @@ def test_parse_export_reads_past_control_characters():
     }
 
 
-def _write(tmp_path, *check: str, content: str = "Lisbon\n"):
+def _write(tmp_path, *check: str, content: str = "Lisbon\n", folder=None):
     """Run the write script of the file records in a real shell."""
-    target = tmp_path / "cities.txt"
-    temporary = tmp_path / ".cities.txt.inframatic-test"
+    target = (folder or tmp_path) / "cities.txt"
+    temporary = (folder or tmp_path) / ".cities.txt.inframatic-test"
     return (
         target,
         temporary,
@@ -314,6 +328,37 @@ def test_the_write_script_replaces_the_file(tmp_path):
     assert target.read_text(encoding="UTF-8") == "Lisbon\n"
     assert stat.S_IMODE(target.stat().st_mode) == 0o600
     assert not temporary.exists()
+
+
+def test_the_write_script_creates_a_missing_folder(tmp_path):
+    """A new account has no `~/.local/bin` yet."""
+    target, temporary, result = _write(tmp_path, folder=tmp_path / "atlas" / "maps")
+    assert result.returncode == 0, result.stderr
+    assert target.read_text(encoding="UTF-8") == "Lisbon\n"
+    assert not temporary.exists()
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="Runs the stat of macOS.")
+def test_the_keep_mode_script_gives_a_rewritten_file_its_mode_back(tmp_path):
+    """`defaults` rewrites the file of a path as 600 when it writes as root."""
+    rewrite = 'umask 077; /bin/cp "$1" "$1.new"; /bin/mv -f "$1.new" "$1"'
+    modes = []
+    for wrapper in ((), ("/bin/sh", "-c", KEEP_MODE_SCRIPT, "inframatic")):
+        history = tmp_path / f"History-{len(wrapper)}.plist"
+        history.write_text("<plist/>\n", encoding="UTF-8")
+        history.chmod(0o664)
+        prefix = (*wrapper, str(history)) if wrapper else ()
+        result = subprocess.run(
+            [*prefix, "/bin/sh", "-c", rewrite, "inframatic", str(history)],
+            capture_output=True,
+            text=True,
+            encoding="UTF-8",
+            check=False,
+        )
+        assert result.returncode == 0, result.stderr
+        modes.append(stat.S_IMODE(history.stat().st_mode))
+    # Without the script, the rewrite leaves 600: the control.
+    assert modes == [0o600, 0o664]
 
 
 def test_the_write_script_keeps_the_file_on_a_failed_check(tmp_path):

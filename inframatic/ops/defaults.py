@@ -32,7 +32,11 @@ account, like its user name: the suffix that at least two of the keys it names
 share in the domain. The record is blocked until the app holds such keys.
 
 `domain` can also be the path of a preferences file, which can start with
-`{home}`.
+`{home}`. The domain of a record with `root = true` is such a path. The account
+of the connection reads it, and `defaults` can rewrite the file of a path as
+`600 root:wheel`, which that account cannot read, like the analytics settings
+in `/Library/Application Support/CrashReporter/`. So a write as root keeps the
+mode, owner and group that the file had.
 
 `value-file` names a property list of `inframatic/data/values/` that holds the
 value, for a value that TOML cannot hold, like the binary data of a Terminal
@@ -77,6 +81,25 @@ DEFAULTS: Final = "/usr/bin/defaults"
 """The `defaults` command of the system."""
 
 PGREP: Final = "/usr/bin/pgrep"
+
+KEEP_MODE_SCRIPT: Final = """\
+set -eu
+file=$1
+shift
+mode= owners=
+if [ -f "$file" ]; then
+  mode=$(/usr/bin/stat -f %Lp "$file")
+  owners=$(/usr/bin/stat -f %Su:%Sg "$file")
+fi
+"$@"
+if [ -n "$mode" ]; then
+  /bin/chmod "$mode" "$file"
+  /usr/sbin/chown "$owners" "$file"
+fi
+"""
+"""Run a command that rewrites a file, then give the file back the mode, owner
+and group it had. Arguments: the file, then the command. A file that did not
+exist keeps the mode the command gave it."""
 
 HOME_PLACEHOLDER: Final = "{home}"
 """Stands for the home folder of the account in a string value."""
@@ -418,6 +441,13 @@ class DefaultsRecord(Record):
         if len(self.suffix_of) == 1:
             msg = "suffix-of needs at least two keys, which share the suffix."
             raise ValueError(msg)
+        if self.root and not self.domain.startswith("/"):
+            msg = (
+                "root = true needs the path of the file as domain, like"
+                " /Library/Preferences/com.apple.loginwindow: as root, a domain"
+                " name is a domain of root."
+            )
+            raise ValueError(msg)
         if HOME_PLACEHOLDER in self.domain and (
             self.container or not self.domain.startswith(HOME_PLACEHOLDER)
         ):
@@ -551,6 +581,9 @@ class DefaultsRecord(Record):
                 argv = (DEFAULTS, *host, "delete", address, key)
             else:
                 argv = (DEFAULTS, *host, "write", address, key, *typed_value(written))
+            if self.root:
+                plist = address if address.endswith(".plist") else f"{address}.plist"
+                argv = ("/bin/sh", "-c", KEEP_MODE_SCRIPT, "inframatic", plist, *argv)
             steps.append(Step(argv, root=self.root, account=account))
         current_text = ", ".join(dict.fromkeys(shown))
         if not steps:

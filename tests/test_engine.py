@@ -19,6 +19,7 @@ from inframatic.engine.run import (
     run_machines,
 )
 from inframatic.inventory import Account, Machine
+from inframatic.ops.defaults import KEEP_MODE_SCRIPT
 
 from .fake_mac import FakeMac
 
@@ -576,6 +577,30 @@ def test_a_root_change_tests_a_new_connection(problem, errors):
     ]
     assert [note for note in notes if any(error in note for error in errors)] == notes
     assert len(notes) == len(errors)
+
+
+def test_a_root_write_keeps_the_mode_of_its_file():
+    mac = FakeMac()
+    (outcome,) = apply(mac, ROOT_RECORD)
+    assert outcome.status is Status.APPLIED
+    (write,) = [call for call in mac.calls if call.argv[:2] == ("/bin/sh", "-c")]
+    assert write.root
+    assert write.argv[2:] == (
+        KEEP_MODE_SCRIPT,
+        "inframatic",
+        "/Library/Preferences/org.example.weather.plist",
+        "/usr/bin/defaults",
+        "write",
+        "/Library/Preferences/org.example.weather",
+        "Unit",
+        "-string",
+        "celsius",
+    )
+
+
+def test_a_root_record_names_the_path_of_its_file():
+    with pytest.raises(RecordError, match="root = true needs the path"):
+        records(ROOT_RECORD.replace("/Library/Preferences/", ""))
 
 
 def test_report_lists_each_record_with_the_ones_to_act_on_last() -> None:

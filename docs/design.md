@@ -57,4 +57,4 @@ Each group of the diagram calls these commands, by their absolute path:
 2. Keep the records of the roles of each machine and of each of its accounts.
 3. Read the facts of each machine, in one round trip.
 4. Resolve each record: ok, change, blocked on a step done by hand, skipped, or error. `check` stops here.
-5. `apply` runs the steps of each change, then resolves the changed records again: applied, or failed.
+5. `apply` runs the steps of each change, then resolves the changed records again: applied, blocked on a step done by hand, or failed.

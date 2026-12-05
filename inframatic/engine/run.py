@@ -10,7 +10,8 @@ their account and need no stdin run as one script, in one round trip. After the
 steps, the processes that the records name restart, then the engine forgets
 every fact, reads the state again and resolves each applied record: a change
 whose state differs from its record fails, whatever the exit code of its
-commands said.
+commands said. A change that leaves its record blocked on a step done by hand,
+like a node that waits for its login, reports blocked, with that step.
 
 After a change as root, like a hardening rule, the engine opens a new connection
 to the machine: a change that refuses new connections fails the run while the
@@ -318,6 +319,11 @@ def read_back(
         if again is not None and again.status is Status.OK:
             outcome.status = Status.APPLIED
             outcome.current = again.current
+            continue
+        if again is not None and again.status is Status.BLOCKED:
+            outcome.status = Status.BLOCKED
+            outcome.current = again.current
+            outcome.note = f"The change ran. {again.note}"
             continue
         outcome.status = Status.FAILED
         current = again.current if again else "unknown"

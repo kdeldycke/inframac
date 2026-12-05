@@ -124,8 +124,9 @@ def test_tailscaled_starts_then_waits_for_its_login():
     outcomes = apply(mac, TAILSCALE, server())
     assert [(o.record.kind, o.status) for o in outcomes] == [
         ("formula", Status.APPLIED),
-        ("tailscale", Status.FAILED),
+        ("tailscale", Status.BLOCKED),
     ]
+    assert outcomes[1].note.startswith("The change ran. ")
     assert "sudo tailscale up" in outcomes[1].note
     mac.tailnet = "Running"
     assert [o.status for o in plan(mac, TAILSCALE, server())] == [Status.OK] * 2

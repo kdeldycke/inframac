@@ -52,3 +52,8 @@
 - Open a new connection after a change as root on a remote machine, and fail the run when the change refuses new connections.
 - Add the `bootstrap` command, which pins the host key of a new machine, installs the controller's key and the `sudo` rule with the account's password, then the key-only `sshd` file and the names.
 - Add the `closed` key of `defaults` records, which waits for a process that writes its domain back from memory, like the daemon of a device driver.
+- Refuse a `defaults` record with `root = true` whose domain is not the path of a file.
+- Report a change that ends blocked on a step done by hand, like the login of a Tailscale node, as blocked, not failed.
+- Skip a `power` record whose setting the Mac lacks, like the wake for network access of a virtual machine.
+- Create the missing folder of a `file` or `json` record, like `~/.local/bin` in a new account.
+- Keep the mode, owner and group of a file that a `defaults` record writes as root, so that the account of the connection can read it back.

@@ -124,7 +124,7 @@ roles = ["owner"]
 | `machine-name`             | One name of the machine, which defaults to its name in the inventory.                                                                  |
 | `authorization`            | A right of the authorization database: a rule by name, or keys of its definition.                                                      |
 | `profile`                  | A configuration profile of the system: a missing one waits for someone to install it at the screen.                                    |
-| `power`                    | One `pmset` setting, for the charger, the battery, or both.                                                                            |
+| `power`                    | One `pmset` setting that the Mac has, for the charger, the battery, or both.                                                           |
 | `sysctl`                   | A kernel setting, set now with `sysctl -w`, and at each startup by a LaunchDaemon.                                                     |
 | `time-machine`             | Whether Time Machine backs up on its own.                                                                                              |
 | `time-machine-destination` | A network share that Time Machine backs up to: a missing one waits for System Settings to add it.                                      |

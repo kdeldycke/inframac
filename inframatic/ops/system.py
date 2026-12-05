@@ -39,8 +39,11 @@ roles = ["server"]
 ```
 
 `supply` is `ac` for the charger, `battery`, or `all` for both. The fact is the
-output of `pmset -g custom`, read once per machine. A Mac without a battery has
-no battery settings: there, a `battery` record is skipped.
+output of `pmset -g custom`, read once per machine, which lists each setting
+that the Mac has, with its value. A Mac without a battery has no battery
+settings: there, a `battery` record is skipped. So is a setting that the list
+leaves out, like `womp` in a virtual machine: `pmset` accepts the change, and
+the setting stays unset.
 """
 
 from __future__ import annotations
@@ -181,18 +184,26 @@ class PowerRecord(Record):
                 Status.SKIPPED,
                 note=f"No {' or '.join(names)} settings on this machine.",
             )
+        listed = [name for name in present if self.setting in sections[name]]
+        if not listed:
+            return scope.outcome(
+                self,
+                Status.SKIPPED,
+                note=f"No {self.setting} setting on this machine: `pmset -g custom`"
+                " does not list it.",
+            )
         planned = scope.facts.planned.get(("power", self.setting))
         values = {
-            name: planned.get(name, sections[name].get(self.setting))
+            name: planned.get(name, sections[name][self.setting])
             if planned
-            else sections[name].get(self.setting)
-            for name in present
+            else sections[name][self.setting]
+            for name in listed
         }
-        current = ", ".join(sorted({value or "unset" for value in values.values()}))
+        current = ", ".join(sorted(values.values()))
         if all(value == desired for value in values.values()):
             return scope.outcome(self, Status.OK, current=current, desired=desired)
         scope.facts.planned.setdefault(("power", self.setting), {}).update(
-            dict.fromkeys(present, desired)
+            dict.fromkeys(listed, desired)
         )
         return scope.outcome(
             self,

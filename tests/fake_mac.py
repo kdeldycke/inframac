@@ -17,6 +17,7 @@ from typing import Any
 
 from inframatic.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
 from inframatic.ops import favorite_servers
+from inframatic.ops.defaults import KEEP_MODE_SCRIPT
 from inframatic.ops.files import STAT_FORMAT, WRITE_SCRIPT
 from inframatic.ops.keychain import DIGEST_SCRIPT, digest
 from inframatic.ops.login_items import ADD_SCRIPT, READ_SCRIPT
@@ -233,6 +234,10 @@ class FakeMac(Target):
         if answer is not None:
             return answer
         match argv:
+            case ("/bin/sh", "-c", script, "inframatic", _, *command) if (
+                script == KEEP_MODE_SCRIPT
+            ):
+                return self._answer(tuple(command), root, account, input)
             case ("/bin/sh", "-c", script, "inframatic") if (
                 script == COMMAND_LINE_TOOLS_SCRIPT
             ):
