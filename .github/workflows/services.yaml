@@ -1,0 +1,59 @@
+---
+name: 🧭 Services
+"on":
+  workflow_dispatch:
+  schedule:
+    # Each week, so that the catalog learns each version of macOS that GitHub hosts.
+    - cron: "41 6 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Supply-chain cooldown, as in the other workflows: see tests.yaml.
+env:
+  NPM_CONFIG_MIN_RELEASE_AGE: 7
+  UV_EXCLUDE_NEWER: "1 week"
+
+jobs:
+  # This workflow belongs to this repository: repomatic does not generate it.
+
+  scan:
+    # Compare the services that each hosted version of macOS ships with the catalog of
+    # inframatic/data/services/. The changes go to the job summary, and the scan to an
+    # artifact, which `inframatic lint-services --load` merges into the catalog. A change
+    # never fails the job: the catalog follows macOS, one scan at a time.
+    name: 🧭 Scan ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-14
+          - macos-15
+          - macos-26
+          - xcode-27
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.9"
+      - name: Install project
+        run: uv --no-progress sync --frozen
+      - name: Scan the services
+        env:
+          OS: ${{ matrix.os }}
+        run: >
+          uv --no-progress run --frozen -- inframatic --table-format github lint-services
+          --save "scan-${OS}.json" >> "${GITHUB_STEP_SUMMARY}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan-${{ matrix.os }}
+          path: scan-${{ matrix.os }}.json

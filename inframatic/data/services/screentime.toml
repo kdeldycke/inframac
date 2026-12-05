@@ -1,0 +1,74 @@
+name = "Screen Time and family"
+does = "Screen Time with its usage tracking, limits and app categories, Family Sharing, and Ask to Buy."
+cost = "Screen Time reports and limits, and Family Sharing, stop."
+
+[daemon."com.apple.familycontrols"]
+program = "/System/Library/PrivateFrameworks/FamilyControls.framework/Resources/parentalcontrolsd"
+starts = ["on a path", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.AskPermissionUI"]
+program = "/System/Library/PrivateFrameworks/AskPermission.framework/Versions/A/Resources/AskPermissionUI.app/Contents/MacOS/AskPermissionUI"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.FamilyControlsAgent"]
+program = "/System/Library/Frameworks/FamilyControls.framework/Versions/A/FamilyControlsAgent"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.ManagedSettingsAgent"]
+program = "/System/Library/Frameworks/ManagedSettings.framework/Versions/A/ManagedSettingsAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.ScreenTimeAgent"]
+program = "/System/Library/PrivateFrameworks/ScreenTimeCore.framework/Versions/A/ScreenTimeAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.ScreenTimeSettingsAgent"]
+program = "/System/Library/PrivateFrameworks/ScreenTimeSettingsFoundation.framework/Versions/A/ScreenTimeSettingsAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.UsageTrackingAgent"]
+program = "/System/Library/PrivateFrameworks/UsageTracking.framework/Versions/A/UsageTrackingAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.askpermissiond"]
+program = "/System/Library/PrivateFrameworks/AskPermission.framework/Versions/A/Resources/askpermissiond"
+starts = ["at load", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.familycircled"]
+program = "/System/Library/PrivateFrameworks/FamilyCircle.framework/Versions/A/Resources/familycircled"
+starts = ["on an event", "on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.familycontrols.useragent"]
+program = "/System/Library/PrivateFrameworks/FamilyControls.framework/Resources/ParentalControls.app/Contents/MacOS/ParentalControls"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.familynotificationd"]
+program = "/System/Library/PrivateFrameworks/FamilyNotification.framework/familynotificationd"
+starts = ["on an event", "on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.parentalcontrols.check"]
+program = "/System/Library/PrivateFrameworks/FamilyControls.framework/Resources/pcdCheck"
+starts = ["at load"]
+added = "27.2.1"

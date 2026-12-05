@@ -1,0 +1,97 @@
+name = "Location and Find My"
+does = "Location Services, significant locations, the country code, map data for apps, and Find My."
+cost = "Location, the time zone by location and Find My stop."
+
+[daemon."com.apple.countryd"]
+program = "/usr/libexec/countryd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.findmy.findmybeaconingd"]
+program = "/usr/libexec/findmybeaconingd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.findmymacd"]
+program = "/System/Library/PrivateFrameworks/FindMyMac.framework/Resources/FindMyMacd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.findmymacmessenger"]
+program = "/System/Library/PrivateFrameworks/FindMyMac.framework/Resources/FindMyMacMessenger.app/Contents/MacOS/FindMyMacMessenger"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.icloud.findmydeviced"]
+program = "/usr/libexec/findmydeviced"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.icloud.searchpartyd"]
+program = "/usr/libexec/searchpartyd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.locationd"]
+program = "/usr/libexec/locationd"
+starts = ["kept alive", "every 86400 s", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.CoreLocationAgent"]
+program = "/System/Library/CoreServices/CoreLocationAgent.app/Contents/MacOS/CoreLocationAgent"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.findmy.findmylocateagent"]
+program = "/usr/libexec/findmylocateagent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.findmymacmessenger"]
+program = "/System/Library/PrivateFrameworks/FindMyMac.framework/Resources/FindMyMacMessenger.app/Contents/MacOS/FindMyMacMessenger"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.geodMachServiceBridge"]
+program = "/System/Library/PrivateFrameworks/GeoServices.framework/geodMachServiceBridge"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.icloud.findmydeviced.findmydevice-user-agent"]
+program = "/usr/libexec/findmydevice-user-agent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.icloud.searchpartyuseragent"]
+program = "/usr/libexec/searchpartyuseragent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.locationaccessstored"]
+program = "/usr/libexec/locationaccessstored"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.milod"]
+program = "/usr/libexec/milod"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.routined"]
+program = "/usr/libexec/routined"
+starts = ["at load", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"

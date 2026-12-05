@@ -1,0 +1,37 @@
+name = "Wi-Fi"
+does = "The Wi-Fi daemon, driver, menu and assets, and the radio coexistence manager."
+cost = "Wi-Fi stops for good: the Mac needs another network, like Ethernet."
+
+[daemon."com.apple.WirelessRadioManager"]
+program = "/usr/sbin/WirelessRadioManagerd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.airportd"]
+program = "/usr/libexec/airportd"
+starts = ["kept alive", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.eapolcfg_auth"]
+program = "/System/Library/PrivateFrameworks/EAP8021X.framework/Resources/eapolcfg_auth"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.wifiFirmwareLoader"]
+program = "/usr/libexec/wifiFirmwareLoader"
+starts = ["at load", "kept alive", "on an event"]
+added = "27.2.1"
+
+[daemon."com.apple.wifivelocityd"]
+program = "/usr/libexec/wifivelocityd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.wifi.WiFiAgent"]
+program = "/System/Library/CoreServices/WiFiAgent.app/Contents/MacOS/WiFiAgent"
+starts = ["kept alive", "on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+first-seen = "27.2.1"

@@ -1,0 +1,97 @@
+name = "Developer tools, Rosetta and virtualization"
+does = "Xcode helpers, Rosetta, and the helpers of virtual machines."
+cost = "Developer tools, Intel apps under Rosetta and the virtual machine helpers stop."
+
+[daemon."com.apple.AppleQEMUGuestAgent"]
+program = "/usr/libexec/AppleQEMUGuestAgent"
+starts = ["kept alive", "on an event"]
+added = "27.2.1"
+
+[daemon."com.apple.Virtualization.AppleVirtualPlatformHIDBridge"]
+program = "/usr/libexec/AppleVirtualPlatformHIDBridge"
+starts = ["on an event"]
+added = "27.2.1"
+
+[daemon."com.apple.accessoryaccessd"]
+program = "/System/Library/Frameworks/AccessoryAccess.framework/Resources/accessoryaccessd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.dt.automationmode-writer"]
+program = "/System/Library/PrivateFrameworks/AutomationMode.framework/automationmode-writer"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.dt.fetchsymbolsd"]
+program = "/usr/libexec/dtfetchsymbolsd"
+starts = ["on request"]
+added = "27.2.1"
+
+[daemon."com.apple.oahd"]
+program = "/usr/libexec/rosetta/oahd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.oahd-root-helper"]
+program = "/usr/libexec/rosetta/oahd-root-helper"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.swiftuitracingsupport.xpc"]
+program = "/usr/libexec/swiftuitraced"
+starts = ["on demand"]
+sessions = ["System"]
+added = "27.2.1"
+
+[daemon."com.apple.testmanagerd.remote"]
+program = "/usr/libexec/testmanagerd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.accessoryaccess.uiagent"]
+program = "/System/Library/Frameworks/AccessoryAccess.framework/Resources/Virtual Machine Accessories.app/Contents/MacOS/Virtual Machine Accessories"
+starts = ["on an event"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.dt.AutomationModeUI"]
+program = "/System/Library/PrivateFrameworks/AutomationMode.framework/AutomationModeUI.app/Contents/MacOS/AutomationModeUI"
+starts = ["kept alive"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.dt.CommandLineTools.installondemand"]
+program = "/System/Library/CoreServices/Install Command Line Developer Tools.app/Contents/MacOS/Install Command Line Developer Tools"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.dt.previewsd"]
+program = "/System/Library/PrivateFrameworks/PreviewsOSSupport.framework/Support/previewsd"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.dt.previewsviewservice"]
+program = "/System/Library/CoreServices/PreviewShellMac.app/Contents/MacOS/PreviewShellMac"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.gputoolsserviced"]
+program = "/usr/libexec/gputoolsserviced"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.previewshellapp"]
+program = "/System/Library/CoreServices/PreviewShell.app/Contents/MacOS/PreviewShell"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.testmanagerd"]
+program = "/usr/libexec/testmanagerd"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"

@@ -1,0 +1,79 @@
+name = "Music, TV, Podcasts and Books"
+does = "The libraries, artwork and cloud services of Music, TV, Podcasts, Books, Voice Memos and Shazam."
+cost = "These apps lose their library and their sync."
+
+[daemon."com.apple.musicd"]
+program = "/System/Library/Frameworks/MusicKit.framework/Support/musicd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.AMPArtworkAgent"]
+program = "/System/Library/PrivateFrameworks/AMPLibrary.framework/Versions/A/Support/AMPArtworkAgent"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.AMPLibraryAgent"]
+program = "/System/Library/PrivateFrameworks/AMPLibrary.framework/Versions/A/Support/AMPLibraryAgent"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.AMPSystemPlayerAgent"]
+program = "/System/Library/Frameworks/iTunesLibrary.framework/Versions/A/Support/AMPSystemPlayerAgent"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.amp.mediasharingd"]
+program = "/System/Library/PrivateFrameworks/AMPSharing.framework/Versions/A/Support/mediasharingd"
+starts = ["at load", "kept alive", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.bookassetd"]
+program = "/System/Library/PrivateFrameworks/BookLibraryCore.framework/Support/bookassetd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.bookdatastored"]
+program = "/System/Library/PrivateFrameworks/BookDataStore.framework/Support/bookdatastored"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.itunescloudd"]
+program = "/System/Library/PrivateFrameworks/iTunesCloud.framework/Support/itunescloudd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.shazamd"]
+program = "/System/Library/Frameworks/ShazamKit.framework/shazamd"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.shazameventsd"]
+program = "/System/Library/PrivateFrameworks/ShazamEvents.framework/shazameventsd"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.tvremoted"]
+program = "/usr/libexec/tvremoted"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.videosubscriptionsd"]
+program = "/usr/libexec/videosubscriptionsd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.voicememod"]
+program = "/System/iOSSupport/System/Library/PrivateFrameworks/VoiceMemos.framework/Support/voicememod"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.watchlistd"]
+program = "/System/Library/PrivateFrameworks/WatchListKit.framework/Support/watchlistd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"

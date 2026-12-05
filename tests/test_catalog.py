@@ -1,0 +1,222 @@
+"""The catalog of the services of macOS, and the launchd survey that feeds it."""
+
+from __future__ import annotations
+
+import pytest
+
+from inframatic.catalog import (
+    OTHER,
+    Catalog,
+    CatalogError,
+    Entry,
+    Family,
+    default_folder,
+    dump_family,
+    load_catalog,
+    merge,
+    off_for,
+    parse_family,
+    render_page,
+    running,
+)
+from inframatic.engine.run import bundled_records
+from inframatic.ops.launchd import (
+    Plist,
+    Process,
+    Survey,
+    dump_scan,
+    load_scan,
+    parse_services,
+    parse_survey,
+    starts_of,
+)
+
+
+def test_every_service_record_names_a_service_of_the_catalog():
+    """A record of machine roles acts on a daemon, one of account roles on an agent."""
+    catalog = load_catalog()
+    missing = [key for key in off_for(bundled_records()) if catalog.find(*key) is None]
+    assert missing == []
+
+
+def test_each_file_of_the_catalog_is_in_its_written_form():
+    """`--update` rewrites the files: a hand edit must not differ from that form."""
+    for path in sorted(default_folder().glob("*.toml")):
+        if path.name == "scans.toml":
+            continue
+        text = path.read_text(encoding="UTF-8")
+        assert dump_family(parse_family(path.stem, text)) == text, path.name
+
+
+def test_a_service_in_two_families_is_refused(tmp_path):
+    for name in ("orchard", "harvest"):
+        (tmp_path / f"{name}.toml").write_text(
+            f'name = "{name}"\ndoes = "x"\ncost = "y"\n\n'
+            '[daemon."org.example.weatherd"]\nadded = "27.2.1"\n',
+            encoding="UTF-8",
+        )
+    with pytest.raises(CatalogError, match=r"org\.example\.weatherd is in"):
+        load_catalog(tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ('name = "x"\ndoes = "x"\ncost = "x"\ncolor = "red"\n', "unknown keys color"),
+        ('name = "x"\ndoes = "x"\n', "needs cost"),
+        (
+            'name = "x"\ndoes = "x"\ncost = "x"\n[agent."a"]\nadded = "soon"\n',
+            "must be a version",
+        ),
+    ],
+)
+def test_bad_catalog_files(text, message):
+    with pytest.raises(CatalogError, match=message):
+        parse_family("orchard", text)
+
+
+PLIST_WEATHER = Plist(
+    "daemon", "org.example.weatherd", "/usr/libexec/weatherd", ("on demand",)
+)
+PLIST_RADAR = Plist("agent", "org.example.radar", "/usr/libexec/radar", ("at load",))
+
+
+def weather_catalog() -> Catalog:
+    family = Family("weather", "Weather", "Forecasts.", "No forecast.")
+    family.entries["daemon", "org.example.weatherd"] = Entry(
+        "daemon",
+        "org.example.weatherd",
+        "/usr/libexec/weatherd",
+        ("on demand",),
+        added="27.2",
+    )
+    family.entries["agent", "org.example.tides"] = Entry(
+        "agent", "org.example.tides", "/usr/libexec/tides", ("on demand",), added="27.2"
+    )
+    return Catalog({"weather": family}, ["27.2"])
+
+
+def test_merge_adds_new_services_to_other_and_marks_the_ones_gone():
+    scan = Survey("27.3", "26D50", [PLIST_WEATHER, PLIST_RADAR])
+    catalog, changes = merge(weather_catalog(), scan)
+    assert [change[:3] for change in changes] == [
+        ["new", "agent", "org.example.radar"],
+        ["removed", "agent", "org.example.tides"],
+    ]
+    assert catalog.families[OTHER].entries["agent", "org.example.radar"].added == "27.3"
+    assert catalog.find("agent", "org.example.tides")[1].removed == "27.3"
+    assert catalog.scans == ["27.2", "27.3"]
+
+
+def test_an_older_scan_moves_added_back_and_keeps_the_newer_program():
+    older = Plist("daemon", "org.example.weatherd", "/usr/sbin/weatherd", ("at load",))
+    catalog, changes = merge(weather_catalog(), Survey("26.4", "25E100", [older]))
+    entry = catalog.find("daemon", "org.example.weatherd")[1]
+    assert (entry.added, entry.program) == ("26.4", "/usr/libexec/weatherd")
+    assert ["added", "daemon", "org.example.weatherd", "27.2 -> 26.4"] in changes
+    # An older version lacked the tides: that says nothing of when they left.
+    assert catalog.find("agent", "org.example.tides")[1].removed is None
+
+
+def test_a_survey_of_what_runs_sets_first_seen():
+    scan = Survey(
+        "27.2",
+        "26C1",
+        [PLIST_WEATHER],
+        domains={"system": {88: "org.example.weatherd"}},
+    )
+    catalog, changes = merge(weather_catalog(), scan)
+    assert catalog.find("daemon", "org.example.weatherd")[1].first_seen == "27.2"
+    assert ["seen", "daemon", "org.example.weatherd", "runs on 27.2"] in changes
+
+
+def test_running_merges_the_instances_of_an_app_and_counts_each_process_once():
+    scan = Survey(
+        "27.2",
+        "26C1",
+        domains={
+            "system": {88: "org.example.weatherd"},
+            "gui/501": {
+                90: "application.org.example.Atlas.1234.5678",
+                91: "application.org.example.Atlas.1234.9999",
+            },
+            "user/501": {90: "application.org.example.Atlas.1234.5678"},
+        },
+        processes=[
+            Process(88, 0, 2048, "w"),
+            Process(90, 501, 1024, "a"),
+            Process(91, 501, 1024, "a"),
+        ],
+        accounts={501: "alice"},
+    )
+    rows = {item.label: item for item in running(weather_catalog(), scan)}
+    assert rows["org.example.weatherd"].family == "Weather"
+    atlas = rows["application.org.example.Atlas"]
+    assert (atlas.family, atlas.runs_for, atlas.rss_kb) == ("Apps", {"alice"}, 2048)
+
+
+def test_render_page_names_the_roles_that_turn_a_service_off():
+    from inframatic.engine.records import load_records  # noqa: PLC0415
+    from inframatic.engine.run import RECORD_KINDS  # noqa: PLC0415
+
+    records = load_records(
+        [
+            (
+                "test.toml",
+                (
+                    '[[service]]\nlabel = "org.example.weatherd"\nenabled = false\n'
+                    'roles = ["server"]\n'
+                ),
+            )
+        ],
+        RECORD_KINDS,
+    )
+    page = render_page(weather_catalog(), records)
+    row = (
+        "| `org.example.weatherd` | daemon | on demand | 27.2 or earlier |  | server |"
+    )
+    assert row in page
+
+
+def test_starts_of_reads_each_trigger():
+    plist = {
+        "RunAtLoad": True,
+        "KeepAlive": {"SuccessfulExit": False},
+        "StartInterval": 60,
+    }
+    assert starts_of(plist) == ("at load", "kept alive", "every 60 s")
+    assert starts_of({"MachServices": {"org.example.weather": True}}) == ("on demand",)
+    assert starts_of({}) == ("on request",)
+
+
+def test_parse_services_reads_the_padded_rows_of_launchctl_print():
+    text = (
+        "system = {\n\tservices = {\n"
+        "\t\t     375      -     \torg.example.weatherd\n"
+        "\t\t       0      -     \torg.example.tides\n"
+        "\t}\n}\n"
+    )
+    assert parse_services(text) == {375: "org.example.weatherd"}
+
+
+def test_parse_survey_splits_the_parts_of_the_script():
+    marker = "@@inframatic-test"
+    output = (
+        f"{marker} version\n27.2.1\n26B131\n"
+        f"{marker} plist /System/Library/LaunchAgents/org.example.radar.plist\n"
+        '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict>'
+        "<key>Label</key><string>org.example.radar</string>"
+        "<key>Program</key><string>/usr/libexec/radar</string>"
+        "<key>RunAtLoad</key><true/></dict></plist>\n"
+        f"{marker} accounts\nalice 501\n_www 70\n"
+        f"{marker} processes\n  12   501  2048 /usr/libexec/radar\n"
+    )
+    scan = parse_survey(output, marker)
+    assert (scan.version, scan.build, scan.accounts) == (
+        "27.2.1",
+        "26B131",
+        {501: "alice", 70: "_www"},
+    )
+    assert scan.plists == [PLIST_RADAR]
+    assert scan.processes == [Process(12, 501, 2048, "/usr/libexec/radar")]
+    assert load_scan(dump_scan(scan)).plists == [PLIST_RADAR]

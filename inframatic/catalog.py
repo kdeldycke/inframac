@@ -1,0 +1,522 @@
+"""The catalog of the services of macOS, and the versions of macOS that ship them.
+
+It says what each service does and what starts it.
+
+The catalog is data, in `inframatic/data/services/`: one TOML file per family of
+services, like Siri or iCloud. A file holds the name of its family, what the
+family does and what turning it off costs, then one table per service, keyed by
+its kind and its launchd label:
+
+```{code-block} toml
+name = "iCloud, CloudKit and sync"
+does = "Syncs iCloud Drive, the CloudKit containers of the apps, and the keychain."
+cost = "iCloud, the sync of the apps and the CloudKit updates of XProtect stop."
+
+[daemon."com.apple.cloudd"]
+program = "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cloudd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+```
+
+A `daemon` runs once for the machine, an `agent` in the session of each
+account, so a label can be both. `starts` and `sessions` come from the property
+list of the service. `added` is the oldest version of macOS that a scan found
+the service on, and `removed` the first version that a scan found it gone from:
+`scans.toml` lists each version scanned, so an `added` equal to the oldest one
+only bounds the version that brought the service. `first-seen` is the first
+version on which a survey saw the service run.
+
+The choices of the roles, like the services that a server turns off, stay in
+the records: the page of the catalog reads them from there.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import tomllib
+from copy import deepcopy
+from dataclasses import dataclass, field, replace
+from importlib.resources import files
+from pathlib import Path
+from typing import Any, Final
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
+
+    from .engine.records import Record
+    from .ops.launchd import Survey
+
+
+KINDS: Final = ("daemon", "agent")
+"""The kinds of services, in the order of the files."""
+
+SCANS_FILE: Final = "scans.toml"
+"""The file of the catalog that lists the versions of macOS scanned."""
+
+OTHER: Final = "other"
+"""The family of the services that no family names yet."""
+
+FAMILY_KEYS: Final = frozenset({"name", "does", "cost", *KINDS})
+
+ENTRY_KEYS: Final = frozenset({
+    "program",
+    "starts",
+    "sessions",
+    "added",
+    "removed",
+    "first-seen",
+    "role",
+})
+
+VERSION_RE: Final = re.compile(r"^\d+(\.\d+){0,2}$")
+
+
+class CatalogError(ValueError):
+    """A catalog file that does not load."""
+
+
+def version_key(version: str) -> tuple[int, ...]:
+    """`27.2` as `(27, 2, 0)`, for comparisons."""
+    parts = tuple(int(part) for part in version.split("."))
+    return parts + (0,) * (3 - len(parts))
+
+
+@dataclass
+class Entry:
+    """A service of macOS."""
+
+    kind: str
+    """`daemon` or `agent`."""
+
+    label: str
+
+    program: str = ""
+
+    starts: tuple[str, ...] = ()
+    """What starts the service, like `at load` or `on demand`."""
+
+    sessions: tuple[str, ...] = ()
+    """The sessions an agent loads in, like `Aqua`."""
+
+    added: str | None = None
+    """The oldest version of macOS that a scan found the service on."""
+
+    removed: str | None = None
+    """The first version of macOS that a scan found the service gone from."""
+
+    first_seen: str | None = None
+    """The first version of macOS on which a survey saw the service run."""
+
+    role: str | None = None
+    """What the service does."""
+
+
+@dataclass
+class Family:
+    """A family of services, from one file of the catalog."""
+
+    key: str
+    """The name of the file, without its extension."""
+
+    name: str
+    does: str
+    """What the family does."""
+
+    cost: str
+    """What turning the family off costs."""
+
+    entries: dict[tuple[str, str], Entry] = field(default_factory=dict)
+    """The services of the family, by kind and label."""
+
+
+@dataclass
+class Catalog:
+    """Every family of services, and the versions of macOS scanned."""
+
+    families: dict[str, Family]
+    scans: list[str] = field(default_factory=list)
+
+    def find(self, kind: str, label: str) -> tuple[Family, Entry] | None:
+        """The family and the entry of a service, if the catalog holds it."""
+        for family in self.families.values():
+            entry = family.entries.get((kind, label))
+            if entry is not None:
+                return family, entry
+        return None
+
+    def family_of(self, label: str) -> Family | None:
+        """The family of a label, whatever its kind."""
+        for kind in KINDS:
+            found = self.find(kind, label)
+            if found:
+                return found[0]
+        return None
+
+
+def default_folder() -> Path:
+    """The folder of the catalog in the package."""
+    return Path(str(files("inframatic") / "data" / "services"))
+
+
+def _strings(value: Any, where: str) -> tuple[str, ...]:
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        msg = f"{where} must be an array of strings."
+        raise CatalogError(msg)
+    return tuple(value)
+
+
+def _version(value: Any, where: str) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or not VERSION_RE.match(value):
+        msg = f"{where} must be a version of macOS, like 27.2.1."
+        raise CatalogError(msg)
+    return value
+
+
+def parse_family(key: str, text: str) -> Family:
+    """Read one file of the catalog.
+
+    :raises CatalogError: on a TOML error, an unknown key, or a bad value.
+    """
+    try:
+        document = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as ex:
+        msg = f"{key}.toml: {ex}"
+        raise CatalogError(msg) from None
+    unknown = sorted(set(document) - FAMILY_KEYS)
+    if unknown:
+        msg = f"{key}.toml: unknown keys {', '.join(unknown)}."
+        raise CatalogError(msg)
+    for name in ("name", "does", "cost"):
+        if not isinstance(document.get(name), str):
+            msg = f"{key}.toml needs {name}, a string."
+            raise CatalogError(msg)
+    family = Family(key, document["name"], document["does"], document["cost"])
+    for kind in KINDS:
+        for label, table in document.get(kind, {}).items():
+            where = f"{key}.toml: {kind} {label}"
+            unknown = sorted(set(table) - ENTRY_KEYS)
+            if unknown:
+                msg = f"{where}: unknown keys {', '.join(unknown)}."
+                raise CatalogError(msg)
+            family.entries[kind, label] = Entry(
+                kind,
+                label,
+                str(table.get("program", "")),
+                _strings(table.get("starts", []), f"{where}: starts"),
+                _strings(table.get("sessions", []), f"{where}: sessions"),
+                _version(table.get("added"), f"{where}: added"),
+                _version(table.get("removed"), f"{where}: removed"),
+                _version(table.get("first-seen"), f"{where}: first-seen"),
+                table.get("role"),
+            )
+    return family
+
+
+def load_catalog(folder: Path | None = None) -> Catalog:
+    """Read every file of the catalog.
+
+    :raises CatalogError: on a file that does not load, or a service that two
+        families hold.
+    """
+    folder = folder or default_folder()
+    families = {}
+    owners: dict[tuple[str, str], str] = {}
+    for path in sorted(folder.glob("*.toml")):
+        if path.name == SCANS_FILE:
+            continue
+        family = parse_family(path.stem, path.read_text(encoding="UTF-8"))
+        for key in family.entries:
+            if key in owners:
+                msg = f"{key[0]} {key[1]} is in {owners[key]}.toml and {path.name}."
+                raise CatalogError(msg)
+            owners[key] = path.stem
+        families[family.key] = family
+    scans: list[str] = []
+    scans_path = folder / SCANS_FILE
+    if scans_path.exists():
+        document = tomllib.loads(scans_path.read_text(encoding="UTF-8"))
+        scans = [
+            str(_version(version, f"{SCANS_FILE}: versions"))
+            for version in document.get("versions", [])
+        ]
+    return Catalog(families, scans)
+
+
+def _string(text: str) -> str:
+    """A TOML basic string: JSON escapes are valid TOML escapes."""
+    return json.dumps(text, ensure_ascii=False)
+
+
+def _array(values: Sequence[str]) -> str:
+    return "[" + ", ".join(_string(value) for value in values) + "]"
+
+
+def dump_family(family: Family) -> str:
+    """The text of the file of a family, with its services in label order."""
+    lines = [
+        f"name = {_string(family.name)}",
+        f"does = {_string(family.does)}",
+        f"cost = {_string(family.cost)}",
+    ]
+    for kind in KINDS:
+        for (entry_kind, label), entry in sorted(family.entries.items()):
+            if entry_kind != kind:
+                continue
+            lines.extend(("", f"[{kind}.{_string(label)}]"))
+            if entry.program:
+                lines.append(f"program = {_string(entry.program)}")
+            if entry.starts:
+                lines.append(f"starts = {_array(entry.starts)}")
+            if entry.sessions:
+                lines.append(f"sessions = {_array(entry.sessions)}")
+            for key, value in (
+                ("added", entry.added),
+                ("removed", entry.removed),
+                ("first-seen", entry.first_seen),
+                ("role", entry.role),
+            ):
+                if value is not None:
+                    lines.append(f"{key} = {_string(value)}")
+    return "\n".join(lines) + "\n"
+
+
+def dump_scans(scans: Sequence[str]) -> str:
+    """The text of the file of the versions scanned."""
+    return (
+        "# The versions of macOS that a scan of the services read.\n"
+        f"versions = {_array(scans)}\n"
+    )
+
+
+def write_catalog(catalog: Catalog, folder: Path) -> list[Path]:
+    """Write each file of the catalog whose text changed.
+
+    :return: the files written.
+    """
+    written = []
+    texts = {
+        f"{key}.toml": dump_family(family) for key, family in catalog.families.items()
+    }
+    texts[SCANS_FILE] = dump_scans(catalog.scans)
+    for name, text in sorted(texts.items()):
+        path = folder / name
+        if not path.exists() or path.read_text(encoding="UTF-8") != text:
+            path.write_text(text, encoding="UTF-8")
+            written.append(path)
+    return written
+
+
+def merge(catalog: Catalog, survey: Survey) -> tuple[Catalog, list[list[str]]]:
+    """The catalog with what a survey found, and a row per change.
+
+    A service that the catalog lacks goes to the family {data}`OTHER`.
+    A service of the catalog that the version of the survey no longer ships
+    gets that version as `removed`, once it was added before. With processes,
+    the survey also sets the `first-seen` of each service that runs.
+
+    :return: the new catalog, and rows of change, kind, label and detail.
+    """
+    catalog = deepcopy(catalog)
+    version = survey.version
+    key = version_key(version)
+    changes: list[list[str]] = []
+    if OTHER not in catalog.families:
+        catalog.families[OTHER] = Family(
+            OTHER,
+            "Other",
+            "Services that no family names yet.",
+            "Unknown until a family names them.",
+        )
+    shipped = {(plist.kind, plist.label): plist for plist in survey.plists}
+    for (kind, label), plist in sorted(shipped.items()):
+        found = catalog.find(kind, label)
+        if found is None:
+            catalog.families[OTHER].entries[kind, label] = Entry(
+                kind, label, plist.program, plist.starts, plist.sessions, version
+            )
+            changes.append(["new", kind, label, f"shipped by {version}"])
+            continue
+        family, entry = found
+        updated = entry
+        if not entry.added or key < version_key(entry.added):
+            updated = replace(updated, added=version)
+            changes.append(["added", kind, label, f"{entry.added} -> {version}"])
+        if entry.removed and key >= version_key(entry.removed):
+            updated = replace(updated, removed=None)
+            changes.append(["back", kind, label, f"shipped again by {version}"])
+        if (plist.program, plist.starts, plist.sessions) != (
+            entry.program,
+            entry.starts,
+            entry.sessions,
+        ) and (not catalog.scans or key >= max(map(version_key, catalog.scans))):
+            updated = replace(
+                updated,
+                program=plist.program,
+                starts=plist.starts,
+                sessions=plist.sessions,
+            )
+            changes.append(["changed", kind, label, f"as of {version}"])
+        family.entries[kind, label] = updated
+    for family in catalog.families.values():
+        for (kind, label), entry in family.entries.items():
+            if (kind, label) in shipped or not entry.added:
+                continue
+            if key > version_key(entry.added) and (
+                entry.removed is None or key < version_key(entry.removed)
+            ):
+                family.entries[kind, label] = replace(entry, removed=version)
+                changes.append(["removed", kind, label, f"gone from {version}"])
+    for label in survey.running:
+        for kind in KINDS:
+            found = catalog.find(kind, label)
+            if found is None:
+                continue
+            family, entry = found
+            if entry.first_seen is None or key < version_key(entry.first_seen):
+                family.entries[kind, label] = replace(entry, first_seen=version)
+                changes.append(["seen", kind, label, f"runs on {version}"])
+    if version not in catalog.scans:
+        catalog.scans = sorted({*catalog.scans, version}, key=version_key)
+    return catalog, changes
+
+
+def off_for(records: Iterable[Record]) -> dict[tuple[str, str], list[str]]:
+    """The roles whose `service` records turn each service off, by kind and label.
+
+    A record of machine roles only acts on a daemon, and one that names an
+    account role on an agent.
+    """
+    from .engine.run import bundled_roles  # noqa: PLC0415
+    from .ops.services import ServiceRecord  # noqa: PLC0415
+
+    axes = bundled_roles().axes
+    found: dict[tuple[str, str], list[str]] = {}
+    for record in records:
+        if isinstance(record, ServiceRecord) and not record.enabled:
+            account = any(axes.get(role) == "account" for role in record.roles)
+            kind = "agent" if account else "daemon"
+            found.setdefault((kind, record.label), []).append(" ".join(record.roles))
+    return found
+
+
+def _added(entry: Entry, oldest: str | None) -> str:
+    """When macOS shipped a service, for the page."""
+    if entry.added is None:
+        text = ""
+    elif entry.added == oldest:
+        text = f"{entry.added} or earlier"
+    else:
+        text = entry.added
+    if entry.removed:
+        text += f", removed in {entry.removed}"
+    return text
+
+
+def _cell(text: str) -> str:
+    return text.replace("|", "\\|")
+
+
+def render_page(catalog: Catalog, records: Iterable[Record]) -> str:
+    """The tables of the page of the catalog, one per family, in Markdown."""
+    off = off_for(records)
+    oldest = min(catalog.scans, key=version_key) if catalog.scans else None
+    order = sorted(
+        catalog.families.values(), key=lambda family: (family.key == OTHER, family.name)
+    )
+    lines: list[str] = []
+    for family in order:
+        if not family.entries:
+            continue
+        lines.extend((
+            f"## {family.name}",
+            "",
+            f"{family.does} {family.cost}",
+            "",
+            "| Service | Kind | Starts | Added | First seen | Off for | Role |",
+            "| :------ | :--- | :----- | :---- | :--------- | :------ | :--- |",
+        ))
+        for (kind, label), entry in sorted(
+            family.entries.items(), key=lambda kv: kv[0][1]
+        ):
+            lines.append(
+                "| "
+                + " | ".join(
+                    _cell(cell)
+                    for cell in (
+                        f"`{label}`",
+                        kind,
+                        ", ".join(entry.starts),
+                        _added(entry, oldest),
+                        entry.first_seen or "",
+                        "; ".join(off.get((kind, label), [])),
+                        entry.role or "",
+                    )
+                )
+                + " |"
+            )
+        lines.append("")
+    return "\n".join(lines)
+
+
+INSTANCE_RE: Final = re.compile(
+    r"\.(?:\d+\.\d+|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})$"
+)
+"""The suffix that launchd adds to the label of an app or of a session, like the
+process numbers of `application.com.apple.Notes.1234.5678`."""
+
+APP_PREFIX: Final = "application."
+"""The start of the label of an app that runs."""
+
+
+@dataclass
+class Running:
+    """A service that runs, in one or more domains."""
+
+    kind: str
+    label: str
+    family: str
+    """The name of its family, `Apps` for an app, or `Not in the catalog`."""
+
+    runs_for: set[str] = field(default_factory=set)
+    """`system`, or the accounts whose sessions run it."""
+
+    pids: set[int] = field(default_factory=set)
+
+    rss_kb: int = 0
+    """The resident memory of its processes, in KiB."""
+
+
+def running(catalog: Catalog, survey: Survey) -> list[Running]:
+    """Each service that runs on the machine of `survey`, with its family and memory.
+
+    The instances of an app or of a session count as one service.
+    """
+    memory = {process.pid: process.rss_kb for process in survey.processes}
+    found: dict[tuple[str, str], Running] = {}
+    for domain, services in survey.domains.items():
+        kind = "daemon" if domain == "system" else "agent"
+        if domain == "system":
+            who = "system"
+        else:
+            uid = int(domain.rsplit("/", 1)[-1])
+            who = survey.accounts.get(uid, str(uid))
+        for pid, raw in services.items():
+            label = INSTANCE_RE.sub("", raw)
+            item = found.get((kind, label))
+            if item is None:
+                if label.startswith(APP_PREFIX):
+                    family = "Apps"
+                else:
+                    entry = catalog.find(kind, label)
+                    family = entry[0].name if entry else "Not in the catalog"
+                item = found[kind, label] = Running(kind, label, family)
+            item.runs_for.add(who)
+            if pid not in item.pids:
+                item.pids.add(pid)
+                item.rss_kb += memory.get(pid, 0)
+    return sorted(found.values(), key=lambda item: (item.family, -item.rss_kb))

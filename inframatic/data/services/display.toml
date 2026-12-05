@@ -1,0 +1,70 @@
+name = "Display, battery and power"
+does = "Display brightness and Night Shift, battery and charging notices, the Touch Bar, and UPS monitoring."
+cost = "The brightness stops adapting and the battery notices stop."
+
+[daemon."com.apple.PowerUIAgent"]
+program = "/usr/libexec/PowerUIAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.corebrightnessd"]
+program = "/usr/libexec/corebrightnessd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.ioupsd"]
+program = "/usr/libexec/ioupsd"
+starts = ["on an event"]
+added = "27.2.1"
+
+[daemon."com.apple.powerd.swd"]
+program = "/System/Library/CoreServices/powerd.bundle/swd"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.touchbarserver"]
+program = "/usr/libexec/TouchBarServer"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.usbpowerd"]
+program = "/usr/libexec/usbpowerd"
+starts = ["on an event"]
+added = "27.2.1"
+
+[agent."com.apple.SpacesTouchBarAgent.app"]
+program = "/System/Library/CoreServices/SpacesTouchBarAgent.app/Contents/MacOS/SpacesTouchBarAgent"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.accessorysensormgrd"]
+program = "/System/Library/CoreServices/accessorysensormgrd"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.controlstrip"]
+program = "/System/Library/CoreServices/ControlStrip.app/Contents/MacOS/ControlStrip"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.menuextra.battery.helper"]
+program = "/System/Library/CoreServices/Menu Extras/Battery.menu/Contents/Resources/bmehelper"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.powerchime"]
+program = "/System/Library/CoreServices/PowerChime.app/Contents/MacOS/PowerChime"
+starts = ["on an event"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.thermaltrap"]
+program = "/System/Library/CoreServices/ThermalTrap.app/Contents/MacOS/ThermalTrap"
+starts = ["kept alive", "on an event"]
+added = "27.2.1"

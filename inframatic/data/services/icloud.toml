@@ -1,0 +1,138 @@
+name = "iCloud, CloudKit and sync"
+does = "iCloud Drive, CloudKit, iCloud Keychain, iCloud Private Relay, and the iCloud sync of settings and app data."
+cost = "All iCloud sync stops, and so can the updates of XProtect, which `xprotect check` reads from iCloud."
+
+[daemon."com.apple.cloudd"]
+program = "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cloudd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.AOSHeartbeat"]
+program = "/System/Library/PrivateFrameworks/AOSKit.framework/Helpers/AOSHeartbeat.app/Contents/MacOS/AOSHeartbeat"
+starts = ["on an event"]
+added = "27.2.1"
+
+[agent."com.apple.AOSPushRelay"]
+program = "/System/Library/PrivateFrameworks/AOSKit.framework/Helpers/AOSPushRelay.app/Contents/MacOS/AOSPushRelay"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.EscrowSecurityAlert"]
+program = "/System/Library/CoreServices/EscrowSecurityAlert.app/Contents/MacOS/EscrowSecurityAlert"
+starts = ["on an event"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.FileProvider"]
+program = "/System/Library/PrivateFrameworks/FileProvider.framework/Support/fileproviderd"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.SecureBackupDaemon"]
+program = "/System/Library/PrivateFrameworks/CloudServices.framework/Helpers/com.apple.sbd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.bird"]
+program = "/System/Library/PrivateFrameworks/iCloudDriveCore.framework/Versions/A/Support/bird"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.cdpd"]
+program = "/System/Library/PrivateFrameworks/CoreCDP.framework/Versions/A/Resources/cdpd"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.ckdiscretionaryd"]
+program = "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/ckdiscretionaryd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.cksharingmanagementd"]
+program = "/System/Library/PrivateFrameworks/CKSharingManagementDaemon.framework/Support/cksharingmanagementd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.cloudd"]
+program = "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cloudd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.cloudsettingssyncagent"]
+program = "/System/Library/CoreServices/CloudSettingsSyncAgent"
+starts = ["on an event"]
+added = "27.2.1"
+
+[agent."com.apple.iCloudNotificationAgent"]
+program = "/System/Library/PrivateFrameworks/iCloudNotification.framework/iCloudNotificationAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.iCloudUserNotificationsd"]
+program = "/System/Library/PrivateFrameworks/AOSAccounts.framework/Versions/A/Resources/iCloudUserNotificationsd.app/Contents/MacOS/iCloudUserNotificationsd"
+starts = ["on an event", "on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.icloudmailagent"]
+program = "/usr/libexec/icloudmailagent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.icloudwebd"]
+program = "/usr/libexec/icloudwebd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.networkserviceproxy"]
+program = "/usr/libexec/networkserviceproxy"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.protectedcloudstorage.protectedcloudkeysyncing"]
+program = "/System/Library/PrivateFrameworks/ProtectedCloudStorage.framework/Helpers/ProtectedCloudKeySyncing"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.security.cloudkeychainproxy3"]
+program = "/System/Library/Frameworks/Security.framework/Versions/A/Resources/CloudKeychainProxy.bundle/Contents/MacOS/CloudKeychainProxy"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.security.keychain-circle-notification"]
+program = "/System/Library/CoreServices/Keychain Circle Notification.app/Contents/MacOS/Keychain Circle Notification"
+starts = ["on an event"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.syncdefaultsd"]
+program = "/System/Library/PrivateFrameworks/SyncedDefaults.framework/Support/syncdefaultsd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.syncservices.SyncServer"]
+program = "/System/Library/Frameworks/SyncServices.framework/Versions/Current/Resources/SyncServer.app/Contents/MacOS/SyncServer"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.syncservices.uihandler"]
+program = "/System/Library/PrivateFrameworks/SyncServicesUI.framework/Versions/Current/Resources/syncuid.app/Contents/MacOS/syncuid"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"

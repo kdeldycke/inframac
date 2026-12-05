@@ -1,0 +1,621 @@
+name = "Other"
+does = "Services that no family names yet."
+cost = "Unknown until a family names them."
+
+[daemon."com.apple.AEServer"]
+program = "/System/Library/Frameworks/CoreServices.framework/Frameworks/AE.framework/Versions/A/Support/AEServer"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.CSCSupportd"]
+program = "/usr/libexec/CSCSupportd"
+starts = ["at load"]
+added = "27.2.1"
+
+[daemon."com.apple.DumpPanicRecoveryOS"]
+program = "/usr/libexec/DumpPanicRecoveryOS"
+starts = ["at load", "kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.IFCStart"]
+program = "/usr/libexec/ifcstart"
+starts = ["at load"]
+added = "27.2.1"
+
+[daemon."com.apple.PasswordService"]
+program = "/usr/sbin/PasswordService"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.SafeEjectGPUStartupDaemon"]
+program = "/System/Library/CoreServices/Menu Extras/SafeEjectGPUExtra.menu/Contents/MacOS/SafeEjectGPUStartupDaemon"
+starts = ["on an event"]
+added = "27.2.1"
+
+[daemon."com.apple.alwaysonexclavesd"]
+program = "/usr/libexec/alwaysonexclavesd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.atrun"]
+program = "/usr/libexec/atrun"
+starts = ["every 30 s"]
+added = "27.2.1"
+
+[daemon."com.apple.attentionawarenessd"]
+program = "/usr/libexec/attentionawarenessd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.auditd"]
+program = "/usr/sbin/auditd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.bootpd"]
+program = "/usr/libexec/bootpd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.cameraispdarwinsimd"]
+program = "/usr/libexec/cameraispdarwinsimd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.centaurid"]
+program = "/usr/libexec/centaurid"
+starts = ["kept alive", "on an event", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.clocksyncd"]
+program = "/usr/libexec/clocksyncd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.corerepaird"]
+program = "/usr/libexec/corerepaird"
+starts = ["at load", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.datastored"]
+program = "/usr/libexec/datastored"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.deviceinterfaced"]
+program = "/Library/Apple/System/Library/PrivateFrameworks/DeviceInterface.framework/Support/deviceinterfaced"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.dhcp6d"]
+program = "/usr/libexec/dhcp6d"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.displaypolicyd"]
+program = "/usr/libexec/displaypolicyd"
+starts = ["at load", "kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.ecosystemd"]
+program = "/System/Library/PrivateFrameworks/Ecosystem.framework/Support/ecosystemd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.eoshostd"]
+program = "/usr/libexec/eoshostd"
+starts = ["on an event"]
+added = "27.2.1"
+
+[daemon."com.apple.ftp-proxy"]
+program = "/usr/libexec/ftp-proxy"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.getty"]
+program = "/usr/libexec/getty"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.inboxupdaterd"]
+program = "/usr/libexec/inboxupdaterd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.iomfb_bics_daemon"]
+program = "/usr/libexec/IOMFB_bics_daemon"
+starts = ["at load", "on an event", "on demand"]
+sessions = ["System"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.ionodecache"]
+program = "/System/Library/CoreServices/ionodecache"
+starts = ["at load", "on an event"]
+added = "27.2.1"
+
+[daemon."com.apple.kcgend"]
+program = "/usr/libexec/kcgend"
+starts = ["at load"]
+added = "27.2.1"
+
+[daemon."com.apple.kcproxy"]
+program = "/usr/libexec/kcproxy"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.kdumpd"]
+program = "/usr/libexec/kdumpd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.lightsoutmanagementd"]
+program = "/usr/libexec/lightsoutmanagementd"
+starts = ["at load", "kept alive", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.locate"]
+program = "/usr/libexec/locate.updatedb"
+starts = ["kept alive", "on a schedule"]
+added = "27.2.1"
+
+[daemon."com.apple.lskdd"]
+program = "/System/Library/PrivateFrameworks/CoreLSKD.framework/Versions/A/lskdd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.memory-maintenance"]
+program = "/usr/libexec/mmaintenanced"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.mobile.obliteration"]
+program = "/usr/libexec/mobile_obliterator"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.mobile.usermanagerd"]
+program = "/usr/libexec/usermanagerd"
+starts = ["at load", "on demand"]
+sessions = ["System"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.multiversed"]
+program = "/usr/libexec/multiversed"
+starts = ["kept alive", "on an event"]
+added = "27.2.1"
+
+[daemon."com.apple.nlcd"]
+program = "/usr/libexec/nlcd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.ntalkd"]
+program = "/usr/libexec/ntalkd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.odproxyd"]
+program = "/usr/libexec/odproxyd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.online-auth-agent.xpc"]
+program = "/usr/libexec/online-auth-agent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.ospredictiond"]
+program = "/usr/libexec/ospredictiond"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.postupgraded"]
+program = "/System/Installation/CDIS/postupgraded"
+starts = ["at load"]
+added = "27.2.1"
+
+[daemon."com.apple.powerexperienced"]
+program = "/usr/libexec/powerexperienced"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.relatived"]
+program = "/usr/libexec/relatived"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.remoted"]
+program = "/usr/libexec/remoted"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.retimerd"]
+program = "/usr/libexec/retimerd"
+starts = ["on an event"]
+added = "27.2.1"
+
+[daemon."com.apple.scsid"]
+program = "/usr/libexec/scsid"
+starts = ["at load", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.security.FDERecoveryAgent"]
+program = "/usr/libexec/FDERecoveryAgent"
+starts = ["at load"]
+added = "27.2.1"
+
+[daemon."com.apple.smbd"]
+program = "/usr/sbin/smbd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.sntpd"]
+program = "/usr/sbin/sntpd"
+starts = ["at load", "kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.systemstatusd"]
+program = "/System/Library/PrivateFrameworks/SystemStatusServer.framework/Support/systemstatusd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.tftpd"]
+program = "/usr/libexec/tftpd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.tracd"]
+program = "/usr/libexec/tracd"
+starts = ["kept alive", "on an event", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.uninstalld"]
+program = "/System/Library/PrivateFrameworks/Uninstall.framework/Resources/uninstalld"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.uucp"]
+program = "/usr/sbin/uucico"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.warmd"]
+program = "/usr/libexec/warmd"
+starts = ["at load", "kept alive", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.xartstorageremoted"]
+program = "/usr/libexec/xartstorageremoted"
+starts = ["kept alive", "on an event"]
+added = "27.2.1"
+
+[daemon."com.apple.xsan"]
+program = "/System/Library/Filesystems/acfs.fs/Contents/bin/xsand"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[daemon."com.apple.xscertadmin"]
+program = "/usr/sbin/xscertadmin"
+starts = ["every 3600 s"]
+added = "27.2.1"
+
+[daemon."com.apple.xscertd"]
+program = "/usr/libexec/xscertd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.xscertd-helper"]
+program = "/usr/libexec/xscertd-helper"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."org.apache.httpd"]
+program = "/usr/sbin/httpd-wrapper"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[daemon."org.cups.cups-lpd"]
+program = "/usr/libexec/cups/daemon/cups-lpd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."org.net-snmp.snmpd"]
+program = "/usr/sbin/snmpd"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[daemon."org.openldap.slapd"]
+program = "/usr/libexec/slapd"
+starts = ["kept alive"]
+added = "27.2.1"
+
+[agent."com.apple.ExpansionSlotNotification"]
+program = "/System/Library/CoreServices/ExpansionSlotNotification"
+starts = ["at load", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.FeatureAccessAgent"]
+program = "/System/Library/PrivateFrameworks/CloudSubscriptionFeatures.framework/FeatureAccessAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.FolderActionsDispatcher"]
+program = "/System/Library/CoreServices/FolderActionsDispatcher.app/Contents/MacOS/FolderActionsDispatcher"
+starts = ["at load", "kept alive", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.IOUIAgent"]
+program = "/System/Library/CoreServices/IOUIAgent.app/Contents/MacOS/IOUIAgent"
+starts = ["on an event"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.MTLAssetUpgraderD"]
+program = "/usr/libexec/MTLAssetUpgraderD"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.MemorySlotNotification"]
+program = "/System/Library/CoreServices/MemorySlotNotification"
+starts = ["at load", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.ReportGPURestart"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/ReportGPURestart"
+starts = ["on request"]
+added = "27.2.1"
+
+[agent."com.apple.SafeEjectGPUAgent"]
+program = "/System/Library/CoreServices/Menu Extras/SafeEjectGPUExtra.menu/Contents/MacOS/SafeEjectGPUAgent"
+starts = ["on an event"]
+added = "27.2.1"
+
+[agent."com.apple.ScriptMenuApp"]
+program = "/System/Library/CoreServices/Script Menu.app/Contents/MacOS/Script Menu"
+starts = ["at load", "kept alive"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.Spotlight"]
+program = "/System/Library/CoreServices/Spotlight.app/Contents/MacOS/Spotlight"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.UserEventAgent-CryptexContainer"]
+program = "/usr/libexec/UserEventAgent"
+starts = ["kept alive", "on demand"]
+sessions = ["CryptexContainer"]
+added = "27.2.1"
+
+[agent."com.apple.UserEventAgent-LoginWindow"]
+program = "/usr/libexec/UserEventAgent"
+starts = ["kept alive"]
+sessions = ["LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.UserNotificationCenterAgent-LoginWindow"]
+program = "/System/Library/CoreServices/UserNotificationCenter.app/Contents/MacOS/UserNotificationCenter"
+starts = ["kept alive", "on demand"]
+sessions = ["LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.appplaceholdersyncd"]
+program = "/System/Library/CoreServices/appplaceholdersyncd"
+starts = ["at load", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.appsleep"]
+program = "/usr/sbin/appsleepd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.arkitd"]
+program = "/usr/libexec/arkitd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.asktod"]
+program = "/usr/libexec/asktod"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.businessservicesd"]
+program = "/System/Library/PrivateFrameworks/BusinessChatService.framework/businessservicesd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.communicationtrustd"]
+program = "/System/Library/PrivateFrameworks/CommunicationTrust.framework/Support/communicationtrustd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.companiond"]
+program = "/usr/libexec/companiond"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.controlcenter.PreloginSystemBannerRenderer"]
+program = "/System/Library/CoreServices/PreloginSystemBannerRenderer.app/Contents/MacOS/PreloginSystemBannerRenderer"
+starts = ["at load", "kept alive", "on demand"]
+sessions = ["LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.coredatad"]
+program = "/usr/libexec/coredatad"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.csuseragent"]
+program = "/System/Library/CoreServices/CSUserAgent"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.ecosystemagent"]
+program = "/System/Library/PrivateFrameworks/Ecosystem.framework/Support/ecosystemagent"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.feedbackd"]
+program = "/usr/libexec/feedbackd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.filederivatived"]
+program = "/System/Library/PrivateFrameworks/FileDerivatives.framework/Support/filederivatived"
+starts = ["on demand"]
+sessions = ["Background", "Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.frauddefensed"]
+program = "/usr/libexec/frauddefensed"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.guidedbrowsingd"]
+program = "/System/Cryptexes/App/usr/libexec/guidedbrowsingd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.intelligentroutingd"]
+program = "/usr/libexec/intelligentroutingd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.lockoutagent"]
+program = "/System/Library/CoreServices/lockoutagent"
+starts = ["on an event"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.mobilerepaird"]
+program = "/usr/libexec/mobilerepaird"
+starts = ["at load", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.ndoagent"]
+program = "/System/Library/PrivateFrameworks/NewDeviceOutreach.framework/ndoagent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.nexusd"]
+program = "/usr/libexec/nexusd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.remotecompositorclientd"]
+program = "/usr/libexec/remotecompositorclientd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.remotespatialpreviewd"]
+program = "/usr/libexec/spatialpreviewd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.replicatord"]
+program = "/System/Library/PrivateFrameworks/ReplicatorCore.framework/Support/replicatord"
+starts = ["kept alive", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.security.DiskUnmountWatcher"]
+program = "/System/Library/PrivateFrameworks/KerberosHelper/Helpers/DiskUnmountWatcher"
+starts = ["on an event"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.security.KeychainStasher"]
+program = "/usr/libexec/KeychainStasher"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+
+[agent."com.apple.sensingpredictd"]
+program = "/usr/libexec/sensingpredictd"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.swtransparencyd"]
+program = "/usr/libexec/swtransparencyd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.textcomposerd"]
+program = "/usr/libexec/textcomposerd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.textcontextd"]
+program = "/usr/libexec/textcontextd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.textunderstandingd"]
+program = "/usr/libexec/textunderstandingd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.toolkitd"]
+program = "/usr/libexec/toolkitd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.uikitsystemapp"]
+program = "/System/Library/CoreServices/UIKitSystem.app/Contents/MacOS/UIKitSystem"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.usbnotificationagent"]
+program = "/usr/libexec/usbnotificationagent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.usermanagerhelper"]
+program = "/usr/libexec/usermanagerhelper"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+
+[agent."com.apple.warmd_agent"]
+program = "/usr/libexec/warmd_agent"
+starts = ["on an event"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.xpc.otherbsd"]
+program = "/usr/libexec/otherbsd"
+starts = ["on a path"]
+sessions = ["Aqua"]
+added = "27.2.1"

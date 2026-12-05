@@ -1,0 +1,135 @@
+name = "Accessibility and speech"
+does = "Accessibility features, speech recognition, and speech synthesis with its voices."
+cost = "VoiceOver, Zoom, Live Captions, spoken content and dictation stop, also for a Screen Sharing user."
+
+[agent."com.apple.AccessibilityVisualsAgent"]
+program = "/System/Library/PrivateFrameworks/AccessibilitySupport.framework/Versions/A/Resources/AccessibilityVisualsAgent.app/Contents/MacOS/AccessibilityVisualsAgent"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.AssistiveControl"]
+program = "/System/Library/Input Methods/Assistive Control.app/Contents/MacOS/Assistive Control"
+starts = ["on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.DictationIM"]
+program = "/System/Library/Input Methods/DictationIM.app/Contents/MacOS/DictationIM"
+starts = ["on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.DwellControl"]
+program = "/System/Library/CoreServices/Dwell Control.app/Contents/MacOS/Dwell Control"
+starts = ["on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.KeyboardAccessAgent"]
+program = "/System/Library/CoreServices/KeyboardAccessAgent.app/Contents/MacOS/KeyboardAccessAgent"
+starts = ["on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.ScreenReaderUIServer"]
+program = "/System/Library/PrivateFrameworks/ScreenReader.framework/Resources/ScreenReaderUIServer.app/Contents/MacOS/ScreenReaderUIServer"
+starts = ["on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.VoiceOver"]
+program = "/System/Library/CoreServices/VoiceOver.app/Contents/MacOS/VoiceOver"
+starts = ["on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.accessibility.AXVisualSupportAgent"]
+program = "/System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/A/Resources/AXVisualSupportAgent.app/Contents/MacOS/AXVisualSupportAgent"
+starts = ["on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.accessibility.LiveTranscriptionAgent"]
+program = "/System/Library/PrivateFrameworks/AccessibilitySharedSupport.framework/Versions/A/Resources/Live Captions.app/Contents/MacOS/Live Captions"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.accessibility.MotionTrackingAgent"]
+program = "/System/Library/PrivateFrameworks/AccessibilitySharedSupport.framework/Versions/Current/Support/MotionTrackingAgent"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.accessibility.axassetsd"]
+program = "/System/Library/PrivateFrameworks/AXAssetLoader.framework/Support/axassetsd"
+starts = ["at load", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.accessibility.dfrhud"]
+program = "/System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/A/Resources/DFRHUD.app/Contents/MacOS/DFRHUD"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.accessibility.heard"]
+program = "/System/Library/PrivateFrameworks/HearingCore.framework/heard"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.scrod"]
+program = "/System/Library/PrivateFrameworks/ScreenReader.framework/Frameworks/ScreenReaderOutput.framework/Resources/scrod"
+starts = ["on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.speech.speechdatainstallerd"]
+program = "/System/Library/PrivateFrameworks/SpeechObjects.framework/Versions/A/SpeechDataInstallerd.app/Contents/MacOS/SpeechDataInstallerd"
+starts = ["on a schedule", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.speech.speechsynthesisd.arm64"]
+program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/SpeechSynthesis.framework/Resources/com.apple.speech.speechsynthesisd"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Background"]
+added = "27.2.1"
+
+[agent."com.apple.speech.speechsynthesisd.x86_64"]
+program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/SpeechSynthesis.framework/Resources/com.apple.speech.speechsynthesisd"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Background"]
+added = "27.2.1"
+
+[agent."com.apple.speech.synthesisserver"]
+program = "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/System Speech.app/Contents/MacOS/System Speech"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.universalaccessAuthWarn"]
+program = "/System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/A/Resources/universalAccessAuthWarn.app/Contents/MacOS/universalAccessAuthWarn"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.universalaccesscontrol"]
+program = "/System/Library/CoreServices/UniversalAccessControl.app/Contents/MacOS/UniversalAccessControl"
+starts = ["on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+
+[agent."com.apple.universalaccessd"]
+program = "/usr/sbin/universalaccessd"
+starts = ["at load", "on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.voicebankingd"]
+program = "/System/Library/PrivateFrameworks/TextToSpeechVoiceBankingSupport.framework/Support/voicebankingd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"

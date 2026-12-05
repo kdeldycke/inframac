@@ -1,0 +1,159 @@
+name = "Device management and Classroom"
+does = "Device management (MDM and declarative configuration), the single sign-on of companies, and Classroom."
+cost = "The Mac cannot enroll in device management or use company sign-on."
+
+[daemon."com.apple.AppSSOAgent.login"]
+program = "/System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSOAgent.app/Contents/MacOS/AppSSOAgent"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.AppSSODaemon"]
+program = "/System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSODaemon"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.ManagedClient"]
+program = "/System/Library/CoreServices/ManagedClient.app/Contents/MacOS/ManagedClient"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.ManagedClient.enroll"]
+program = "/System/Library/CoreServices/ManagedClient.app/Contents/MacOS/ManagedClient"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.ManagedClient.mechanism"]
+program = "/System/Library/CoreServices/ManagedClient.app/Contents/MacOS/ManagedClient"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.ManagedClient.startup"]
+program = "/System/Library/CoreServices/ManagedClient.app/Contents/MacOS/ManagedClient"
+starts = ["at load", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.deviceconfigurationd"]
+program = "/System/Library/PrivateFrameworks/DeviceConfiguration.framework/Versions/A/deviceconfigurationd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.devicemanagementclient.managedappsd"]
+program = "/usr/libexec/managedappsd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.devicemanagementclient.managedeventsd"]
+program = "/usr/libexec/managedeventsd"
+starts = ["kept alive", "on a path", "on an event", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.devicemanagementclient.teslad"]
+program = "/usr/libexec/teslad"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.managedappdistributiond"]
+program = "/System/Library/Frameworks/ManagedAppDistribution.framework/Support/managedappdistributiond"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.mdmclient.daemon"]
+program = "/usr/libexec/mdmclient"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.mdmclient.daemon.runatboot"]
+program = "/usr/libexec/mdmclient"
+starts = ["at load"]
+added = "27.2.1"
+
+[daemon."com.apple.remotemanagementd"]
+program = "/System/Library/PrivateFrameworks/RemoteManagement.framework/remotemanagementd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.AppSSOAgent"]
+program = "/System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSOAgent.app/Contents/MacOS/AppSSOAgent"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.DeviceConfigurationAgent"]
+program = "/System/Library/PrivateFrameworks/DeviceConfiguration.framework/Versions/A/DeviceConfigurationAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.ManagedClientAgent.agent"]
+program = "/System/Library/CoreServices/ManagedClient.app/Contents/Resources/ManagedClientAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.ManagedClientAgent.enrollagent"]
+program = "/System/Library/CoreServices/ManagedClient.app/Contents/Resources/ManagedClientAgent"
+starts = ["every 7200 s"]
+added = "27.2.1"
+
+[agent."com.apple.PlatformSSOUIAgent"]
+program = "/System/Library/PrivateFrameworks/PlatformSSO.framework/Support/PlatformSSOUIAgent.app/Contents/MacOS/PlatformSSOUIAgent"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.RemoteManagementAgent"]
+program = "/System/Library/PrivateFrameworks/RemoteManagement.framework/RemoteManagementAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.assessmentagent"]
+program = "/usr/libexec/assessmentagent"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.devicemanagementclient.ManagedAppsAgent"]
+program = "/usr/libexec/managedappsd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.devicemanagementclient.alertagent"]
+program = "/System/Library/CoreServices/DeviceManagementClient/LaunchPolicyAlertAgent.app/Contents/MacOS/LaunchPolicyAlertAgent"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.dmd"]
+program = "/usr/libexec/dmd"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.managedappdistributionagent"]
+program = "/System/Library/Frameworks/ManagedAppDistribution.framework/Support/managedappdistributionagent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.mdmclient.agent"]
+program = "/usr/libexec/mdmclient"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.progressd"]
+program = "/System/Library/Frameworks/ClassKit.framework/Versions/A/progressd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.studentd"]
+program = "/usr/libexec/studentd"
+starts = ["kept alive", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"

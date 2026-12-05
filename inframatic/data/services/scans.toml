@@ -1,0 +1,2 @@
+# The versions of macOS that a scan of the services read.
+versions = ["27.2.1"]

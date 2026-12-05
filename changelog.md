@@ -63,3 +63,6 @@
 - Add the `full-name` key of the accounts of a machine file, the name that the login window shows.
 - Turn off the automatic download and install of updates on servers, whose owner installs them by hand.
 - Add the `update` command, which lists the updates that a machine can install, and installs them with `--install`.
+- Add a catalog of the 922 services of macOS 27.2.1 in 36 families, with what starts each one, and its page in the docs.
+- Add the `services` command, which lists the services that run on a machine by family, with their memory.
+- Add the `lint-services` command, which compares the services of a Mac with the catalog, and a weekly scan of the macOS runners.

@@ -1,0 +1,16 @@
+name = "Wallpaper"
+does = "Draws the desktop picture, with the aerial, dynamic and gradient wallpapers."
+cost = "The desktop of a session shows no picture."
+
+[daemon."com.apple.wallpaper.export"]
+program = "/usr/libexec/wallpaperexportd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.wallpaper.agent"]
+program = "/System/Library/CoreServices/WallpaperAgent.app/Contents/MacOS/WallpaperAgent"
+starts = ["kept alive", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"

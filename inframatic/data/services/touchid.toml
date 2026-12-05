@@ -1,0 +1,15 @@
+name = "Touch ID and Lockdown Mode"
+does = "The Touch ID sensor and Lockdown Mode."
+cost = "Touch ID stops, and Lockdown Mode cannot turn on."
+
+[daemon."com.apple.biometrickitd"]
+program = "/usr/libexec/biometrickitd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.lockdownmoded"]
+program = "/System/Library/PrivateFrameworks/LockdownMode.framework/Versions/A/XPCServices/lockdownmoded"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"

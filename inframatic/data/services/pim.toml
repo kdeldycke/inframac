@@ -1,0 +1,93 @@
+name = "Calendar, Contacts, Reminders, Mail, Notes"
+does = "The databases and account sync of Calendar, Contacts, Reminders, Mail and Notes, and the recent contacts that other apps suggest."
+cost = "These apps stop, and other apps lose access to contacts and events."
+
+[agent."com.apple.AddressBook.AssistantService"]
+program = "/System/Library/Frameworks/AddressBook.framework/Versions/A/Helpers/ABAssistantService.app/Contents/MacOS/ABAssistantService"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.AddressBook.SourceSync"]
+program = "/System/Library/Frameworks/AddressBook.framework/Versions/A/Helpers/AddressBookSourceSync.app/Contents/MacOS/AddressBookSourceSync"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.AddressBook.abd"]
+program = "/System/Library/Frameworks/AddressBook.framework/Versions/A/Helpers/AddressBookManager.app/Contents/MacOS/AddressBookManager"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.LinkedNotesUIService"]
+program = "/System/Library/Frameworks/PaperKit.framework/Contents/LinkedNotesUIService.app/Contents/MacOS/LinkedNotesUIService"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.calaccessd"]
+program = "/System/Library/PrivateFrameworks/CalendarDaemon.framework/Support/calaccessd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.calendar.CalendarAgentBookmarkMigrationService"]
+program = "/System/Library/PrivateFrameworks/CalendarMigration.framework/Resources/CalendarAgentBookmarkMigrationService"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.contacts.donation-agent"]
+program = "/System/Library/PrivateFrameworks/ContactsDonation.framework/Versions/A/Support/contactsdonationagent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.contacts.postersyncd"]
+program = "/System/Library/Frameworks/Contacts.framework/Support/postersyncd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.contactsd"]
+program = "/System/Library/Frameworks/Contacts.framework/Support/contactsd"
+starts = ["on an event", "on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.dataaccess.dataaccessd"]
+program = "/System/Library/PrivateFrameworks/DataAccess.framework/Support/dataaccessd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.email.maild"]
+program = "/System/Library/PrivateFrameworks/EmailDaemon.framework/Versions/A/maild"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.exchange.exchangesyncd"]
+program = "/System/Library/PrivateFrameworks/ExchangeSync.framework/Versions/Current/exchangesyncd"
+starts = ["kept alive", "on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.notes.exchangenotesd"]
+program = "/System/Library/PrivateFrameworks/ExchangeNotes.framework/Versions/Current/exchangenotesd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.peopled"]
+program = "/System/Library/PrivateFrameworks/People.framework/peopled"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.recentsd"]
+program = "/System/Library/PrivateFrameworks/CoreRecents.framework/Versions/A/Support/recentsd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.remindd"]
+program = "/usr/libexec/remindd"
+starts = ["at load", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"

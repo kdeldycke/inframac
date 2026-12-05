@@ -1,0 +1,118 @@
+name = "Software updates and assets"
+does = "Downloads of system assets, like fonts, dictionaries, voices and models, content caching, the background assets of apps, the beta program and time zone data."
+cost = "The assets that macOS downloads on demand stop arriving. Software Update itself is in the core family."
+
+[daemon."com.apple.AssetCache.builtin"]
+program = "/usr/libexec/AssetCache/AssetCache"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.AssetCacheLocatorService"]
+program = "/System/Library/PrivateFrameworks/AssetCacheServices.framework/Versions/A/XPCServices/AssetCacheLocatorService.xpc/Contents/MacOS/AssetCacheLocatorService"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.AssetCacheManagerService"]
+program = "/System/Library/PrivateFrameworks/AssetCacheServicesExtensions.framework/XPCServices/AssetCacheManagerService.xpc/Contents/MacOS/AssetCacheManagerService"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.AssetCacheTetheratorService"]
+program = "/System/Library/PrivateFrameworks/AssetCacheServicesExtensions.framework/XPCServices/AssetCacheTetheratorService.xpc/Contents/MacOS/AssetCacheTetheratorService"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.InstallerProgress"]
+program = "/System/Library/CoreServices/Installer Progress.app/Contents/MacOS/Installer Progress"
+starts = ["at load", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.assetsubscriptiond"]
+program = "/usr/libexec/assetsubscriptiond"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.betaenrollmentd"]
+program = "/usr/libexec/betaenrollmentd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.bridgeOSUpdateProxy"]
+program = "/System/Library/PrivateFrameworks/BridgeOSSoftwareUpdate.framework/Support/bosUpdateProxy"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.mobile.NRDUpdated"]
+program = "/usr/libexec/NRDUpdated"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.mobileassetd"]
+program = "/usr/libexec/mobileassetd"
+starts = ["kept alive", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.timezoneupdates.tzd"]
+program = "/usr/libexec/tzd"
+starts = ["kept alive", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.tzlinkd"]
+program = "/usr/libexec/tzlinkd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.AssetCache.agent"]
+program = "/usr/libexec/AssetCacheAgent/AssetCacheAgent"
+starts = ["on an event"]
+added = "27.2.1"
+
+[agent."com.apple.AssetCacheLocatorService"]
+program = "/System/Library/PrivateFrameworks/AssetCacheServices.framework/Versions/A/XPCServices/AssetCacheLocatorService.xpc/Contents/MacOS/AssetCacheLocatorService"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.PackageUIKit.InstallStatus"]
+program = "/System/Library/CoreServices/Install in Progress.app/Contents/MacOS/Install in Progress"
+starts = ["on an event"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.SoftwareUpdateNotificationManager"]
+program = "/System/Library/PrivateFrameworks/SoftwareUpdate.framework/Resources/SoftwareUpdateNotificationManager.app/Contents/MacOS/SoftwareUpdateNotificationManager"
+starts = ["on an event", "on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.backgroundassets.user"]
+program = "/usr/libexec/backgroundassets.user"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.betaenrollmentagent"]
+program = "/usr/libexec/betaenrollmentagent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.languageassetd"]
+program = "/usr/libexec/languageassetd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+
+[agent."com.apple.timezoneupdates.tznotify"]
+program = "/usr/libexec/tznotify"
+starts = ["on an event", "on demand"]
+added = "27.2.1"

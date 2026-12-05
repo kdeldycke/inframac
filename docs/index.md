@@ -14,6 +14,7 @@ tutorials/ci
 :caption: Reference
 :maxdepth: 1
 design
+services
 ```
 
 ```{toctree}
@@ -34,6 +35,8 @@ todolist
 | `inframatic update HOST`     | Lists the updates that a machine can install, and installs them with `--install`, for a server that updates by hand.                                                                             |
 | `inframatic capture HOST`    | Lists the keys of the domains that the records name, which no record names or whose value differs, on a reference machine.                                                                       |
 | `inframatic learn HOST`      | Exports the domains, waits for a change made by hand, then prints the keys that it set as records.                                                                                               |
+| `inframatic services HOST`   | Lists each service that runs on a machine, by family of the catalog of services, with its memory. `--update` adds the services that the catalog lacks.                                           |
+| `inframatic lint-services`   | Compares the services that this Mac ships with the catalog. `--save` and `--load` carry a scan of another version of macOS.                                                                      |
 | `inframatic lint-records`    | Checks the records against this Mac: domains that differ from the bundle ID of their app, conflicts, sandboxed domains without the `full-disk-access` gate, and keys no binary carries.          |
 
 `check` never writes, so a scheduled drift run cannot change a machine, even with a wrong flag. `apply` and `check` take `--only PATTERN` and `--skip PATTERN`, globs on the record IDs, and `--role ROLE` to run part of the records.

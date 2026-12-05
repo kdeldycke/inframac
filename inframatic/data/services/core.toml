@@ -1,0 +1,1234 @@
+name = "Core of macOS"
+does = "What macOS needs to start, log in, keep its network, serve SSH and Screen Sharing, back up, install updates, check software, and draw the login window and each session."
+cost = "Turning one off can stop the Mac from starting, from letting anyone log in, or from serving its network."
+
+[daemon."com.apple.AppleCredentialManagerDaemon"]
+program = "/System/Library/PrivateFrameworks/AppleCredentialManager.framework/AppleCredentialManagerDaemon"
+starts = ["at load", "on an event"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Credentials of the Secure Enclave."
+
+[daemon."com.apple.ContainerMigrationService"]
+program = "/usr/libexec/ContainerMigrationService"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Manages the data containers of sandboxed apps."
+
+[daemon."com.apple.CoreAuthentication.daemon"]
+program = "/System/Library/Frameworks/LocalAuthentication.framework/Support/coreauthd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Authentication prompts of apps (LocalAuthentication)."
+
+[daemon."com.apple.CryptoTokenKit.ahp"]
+program = "/System/Library/Frameworks/CryptoTokenKit.framework/ctkahp.bundle/Contents/MacOS/ctkahp"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+
+[daemon."com.apple.FileCoordination"]
+program = "/usr/sbin/filecoordinationd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Coordinates file access between processes."
+
+[daemon."com.apple.GSSCred"]
+program = "/System/Library/Frameworks/GSS.framework/Helpers/GSSCred"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Kerberos and NTLM credentials of network logins, like SMB."
+
+[daemon."com.apple.Kerberos.digest-service"]
+program = "/System/Library/PrivateFrameworks/Heimdal.framework/Helpers/digest-service"
+starts = ["on demand"]
+added = "27.2.1"
+role = "The local Kerberos realm, which Screen Sharing and file sharing can use."
+
+[daemon."com.apple.Kerberos.kcm"]
+program = "/System/Library/PrivateFrameworks/Heimdal.framework/Helpers/kcm"
+starts = ["on demand"]
+added = "27.2.1"
+role = "The local Kerberos realm, which Screen Sharing and file sharing can use."
+
+[daemon."com.apple.Kerberos.kdc"]
+program = "/System/Library/PrivateFrameworks/Heimdal.framework/Helpers/kdc"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "The local Kerberos realm, which Screen Sharing and file sharing can use."
+
+[daemon."com.apple.KernelEventAgent"]
+program = "/usr/sbin/KernelEventAgent"
+starts = ["kept alive"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Kernel alerts, like a full disk or a lost network volume."
+
+[daemon."com.apple.LocalAuthentication.UIAgent"]
+program = "/System/Library/Frameworks/LocalAuthentication.framework/Support/coreautha.bundle/Contents/MacOS/coreautha"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Authentication prompts of apps (LocalAuthentication)."
+
+[daemon."com.apple.LocalAuthentication.userauthd"]
+program = "/System/Library/Frameworks/LocalAuthentication.framework/Support/userauthd"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Authentication prompts of apps (LocalAuthentication)."
+
+[daemon."com.apple.MRTd"]
+program = "/Library/Apple/System/Library/CoreServices/MRT.app/Contents/MacOS/MRT"
+starts = ["at load", "kept alive"]
+added = "27.2.1"
+role = "XProtect and malware removal checks."
+
+[daemon."com.apple.MobileFileIntegrity"]
+program = "/usr/libexec/amfid"
+starts = ["at load", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Checks the code signature of every program."
+
+[daemon."com.apple.RFBEventHelper"]
+program = "/System/Library/CoreServices/RFBEventHelper.bundle/Contents/MacOS/RFBEventHelperd"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Passes the input of a Screen Sharing client to the session."
+
+[daemon."com.apple.RemoteDesktop.PrivilegeProxy"]
+program = "/System/Library/CoreServices/RemoteManagement/AppleVNCServer.bundle/Contents/Support/VNCPrivilegeProxy"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Remote Management, which shares the VNC server with Screen Sharing."
+
+[daemon."com.apple.SCHelper"]
+program = "/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/Helpers/SCHelper"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Network configuration and the store of system settings."
+
+[daemon."com.apple.TrustEvaluationAgent.system"]
+program = "/System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Resources/trustevaluationagent"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Certificate trust settings."
+
+[daemon."com.apple.UpdateSettings"]
+program = "/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/UpdateSettingsTool"
+starts = ["at load"]
+added = "27.2.1"
+role = "Software Update."
+
+[daemon."com.apple.UserEventAgent-System"]
+program = "/usr/libexec/UserEventAgent"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Starts services on system events, like a network change."
+
+[daemon."com.apple.ValidUpdater"]
+program = "/usr/libexec/ValidUpdater"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Updates the list of revoked certificates."
+
+[daemon."com.apple.WindowServer"]
+program = "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Draws the login window and every session, Screen Sharing included."
+
+[daemon."com.apple.XProtect.daemon.scan"]
+program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacOS/XProtect"
+starts = ["on an event"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "XProtect and malware removal checks."
+
+[daemon."com.apple.XProtect.daemon.scan.startup"]
+program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacOS/XProtect"
+starts = ["at load"]
+added = "27.2.1"
+role = "XProtect and malware removal checks."
+
+[daemon."com.apple.XprotectFramework.PluginService"]
+program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/XPCServices/XProtectPluginService.xpc/Contents/MacOS/XProtectPluginService"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "XProtect and malware removal checks."
+
+[daemon."com.apple.alf"]
+program = "/usr/libexec/ApplicationFirewall/socketfilterfw"
+starts = ["kept alive", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "The application firewall."
+
+[daemon."com.apple.apfsd"]
+program = "/usr/libexec/apfsd"
+starts = ["on an event"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "APFS file system tasks."
+
+[daemon."com.apple.applekeystored"]
+program = "/usr/libexec/applekeystored"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Keybags and keys of FileVault and data protection."
+
+[daemon."com.apple.aslmanager"]
+program = "/usr/sbin/aslmanager"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Writes and rotates the system log."
+
+[daemon."com.apple.backgroundtaskmanagementd"]
+program = "/System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Resources/backgroundtaskmanagementd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Tracks login items and third-party daemons, like tailscaled."
+
+[daemon."com.apple.backupd"]
+program = "/System/Library/CoreServices/TimeMachine/backupd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Time Machine backups to the NAS."
+
+[daemon."com.apple.backupd-helper"]
+program = "/System/Library/CoreServices/TimeMachine/backupd-helper"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Time Machine backups to the NAS."
+
+[daemon."com.apple.bootinstalld"]
+program = "/usr/libexec/bootinstalld"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Part of Software Update installs."
+
+[daemon."com.apple.bsd.dirhelper"]
+program = "/usr/libexec/dirhelper"
+starts = ["on a schedule", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Creates and cleans the temporary folders."
+
+[daemon."com.apple.cfprefsd.xpc.daemon"]
+program = "/usr/sbin/cfprefsd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Reads and writes the preferences of the system and of each account."
+
+[daemon."com.apple.colorsync.displayservices"]
+program = "/usr/libexec/colorsync.displayservices"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Color profiles of the displays."
+
+[daemon."com.apple.colorsyncd"]
+program = "/usr/libexec/colorsyncd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Color profiles of the displays."
+
+[daemon."com.apple.configd"]
+program = "/usr/libexec/configd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Network configuration and the store of system settings."
+
+[daemon."com.apple.configureLocalKDC"]
+program = "/usr/libexec/configureLocalKDC"
+starts = ["kept alive"]
+added = "27.2.1"
+role = "The local Kerberos realm, which Screen Sharing and file sharing can use."
+
+[daemon."com.apple.containermanagerd.system"]
+program = "/usr/libexec/containermanagerd_system"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Manages the data containers of sandboxed apps."
+
+[daemon."com.apple.corekdld"]
+program = "/System/Library/PrivateFrameworks/CoreKDL.framework/Support/corekdld"
+starts = ["on an event"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Loads kernel extensions and drivers."
+
+[daemon."com.apple.coreservices.appleevents"]
+program = "/System/Library/CoreServices/appleeventsd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Passes Apple Events between apps and scripts."
+
+[daemon."com.apple.coreservices.launchservicesd"]
+program = "/System/Library/CoreServices/launchservicesd"
+starts = ["at load", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Finds and opens apps and documents (Launch Services)."
+
+[daemon."com.apple.coreservicesd"]
+program = "/System/Library/CoreServices/coreservicesd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Finds and opens apps and documents (Launch Services)."
+
+[daemon."com.apple.ctkd"]
+program = "/System/Library/Frameworks/CryptoTokenKit.framework/ctkd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+
+[daemon."com.apple.cvmsServ"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMServer"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Compiles the OpenGL shaders of apps."
+
+[daemon."com.apple.dasd"]
+program = "/usr/libexec/dasd"
+starts = ["at load", "kept alive", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Schedules the background tasks of the system."
+
+[daemon."com.apple.deleted_helper"]
+program = "/System/Library/PrivateFrameworks/CacheDelete.framework/deleted_helper"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Frees purgeable space, like old local snapshots, when the disk fills up."
+
+[daemon."com.apple.diskarbitrationd"]
+program = "/usr/libexec/diskarbitrationd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Mounts disks and volumes."
+
+[daemon."com.apple.diskimagesiod"]
+program = "/usr/libexec/diskimagesiod"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Mounts disk images, like the backup image on the Time Machine NAS."
+
+[daemon."com.apple.diskimagesiod.ram"]
+program = "/usr/libexec/diskimagesiod"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Mounts disk images, like the backup image on the Time Machine NAS."
+
+[daemon."com.apple.diskimagesiod.spb"]
+program = "/usr/libexec/diskimagesiod"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Mounts disk images, like the backup image on the Time Machine NAS."
+
+[daemon."com.apple.diskimagespawner"]
+program = "/usr/libexec/diskimagespawner"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Mounts disk images, like the backup image on the Time Machine NAS."
+
+[daemon."com.apple.distnoted.xpc.daemon"]
+program = "/usr/sbin/distnoted"
+starts = ["kept alive", "on demand"]
+sessions = ["#IfFeatureFlagEnabled", "#Then"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Passes notifications between the processes of each account."
+
+[daemon."com.apple.dynamic_pager"]
+program = "/sbin/dynamic_pager"
+starts = ["kept alive"]
+added = "27.2.1"
+role = "Manages the swap files."
+
+[daemon."com.apple.efilogin-helper"]
+program = "/System/Library/PrivateFrameworks/EFILogin.framework/Resources/efilogin-helper"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Prepares the FileVault login at startup."
+
+[daemon."com.apple.endpointsecurity.endpointsecurityd"]
+program = "/usr/libexec/endpointsecurityd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Endpoint Security events for security tools."
+
+[daemon."com.apple.fseventsd"]
+program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd"
+starts = ["at load", "kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "File system events, which Time Machine reads to find changes."
+
+[daemon."com.apple.hdiejectd"]
+program = "/System/Library/PrivateFrameworks/DiskImages.framework/Resources/hdiejectd"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Mounts disk images, like the backup image on the Time Machine NAS."
+
+[daemon."com.apple.hidd"]
+program = "/usr/libexec/hidd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Keyboard and mouse input."
+
+[daemon."com.apple.iconservices.iconservicesagent"]
+program = "/System/Library/CoreServices/iconservicesagent"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Draws app and file icons."
+
+[daemon."com.apple.iconservices.iconservicesd"]
+program = "/System/Library/CoreServices/iconservicesd"
+starts = ["at load", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Draws app and file icons."
+
+[daemon."com.apple.ifdreader"]
+program = "/System/Library/CryptoTokenKit/com.apple.ifdreader.slotd/Contents/MacOS/com.apple.ifdreader"
+starts = ["kept alive", "on an event"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+
+[daemon."com.apple.installd"]
+program = "/System/Library/PrivateFrameworks/PackageKit.framework/Resources/installd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Installs packages and system updates."
+
+[daemon."com.apple.iomfb_fdr_loader"]
+program = "/usr/bin/IOMFB_FDR_Loader"
+starts = ["at load", "on an event"]
+sessions = ["System"]
+added = "27.2.1"
+role = "Loads the calibration of the display at startup."
+
+[daemon."com.apple.kernelmanager_helper"]
+program = "/usr/libexec/kernelmanager_helper"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Loads kernel extensions and drivers."
+
+[daemon."com.apple.kernelmanagerd"]
+program = "/usr/libexec/kernelmanagerd"
+starts = ["at load", "on a path", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Loads kernel extensions and drivers."
+
+[daemon."com.apple.kuncd"]
+program = "/usr/libexec/kuncd"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Kernel alerts, like a full disk or a lost network volume."
+
+[daemon."com.apple.liquiddetectiond"]
+program = "/System/Library/CoreServices/liquiddetectiond.app/liquiddetectiond"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Checks the ports for liquid, a hardware safety check."
+
+[daemon."com.apple.logd"]
+program = "/usr/libexec/logd"
+starts = ["at load", "kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Writes and rotates the system log."
+
+[daemon."com.apple.logd_helper"]
+program = "/usr/libexec/logd_helper"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Writes and rotates the system log."
+
+[daemon."com.apple.logd_reporter"]
+program = "/usr/libexec/logd_reporter"
+starts = ["on an event"]
+added = "27.2.1"
+role = "Writes and rotates the system log."
+
+[daemon."com.apple.logind"]
+program = "/System/Library/CoreServices/logind"
+starts = ["at load", "kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Tracks the login sessions."
+
+[daemon."com.apple.loginwindow"]
+program = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"
+starts = ["on demand"]
+added = "27.2.1"
+role = "The login window, and the session of each account that is logged in."
+
+[daemon."com.apple.lsd"]
+program = "/usr/libexec/lsd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Finds and opens apps and documents (Launch Services)."
+
+[daemon."com.apple.mDNSResponder.reloaded"]
+program = "/usr/sbin/mDNSResponder"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "DNS lookups and Bonjour."
+
+[daemon."com.apple.mDNSResponderHelper.reloaded"]
+program = "/usr/sbin/mDNSResponderHelper"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "DNS lookups and Bonjour."
+
+[daemon."com.apple.mobile.keybagd"]
+program = "/usr/libexec/keybagd"
+starts = ["at load", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Keybags and keys of FileVault and data protection."
+
+[daemon."com.apple.mobile.softwareupdated"]
+program = "/System/Library/PrivateFrameworks/MobileSoftwareUpdate.framework/Support/softwareupdated"
+starts = ["at load", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Software Update."
+
+[daemon."com.apple.mobileactivationd"]
+program = "/usr/libexec/mobileactivationd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Activation of the Mac with Apple."
+
+[daemon."com.apple.mobilegestalt.xpc"]
+program = "/usr/libexec/MobileGestaltHelper"
+starts = ["on demand"]
+sessions = ["#IfFeatureFlagEnabled", "#Then"]
+added = "27.2.1"
+role = "Answers questions about the hardware for other services."
+
+[daemon."com.apple.netauth.sys.auth"]
+program = "/System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthSysAgent"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Mounts network shares, like the Time Machine NAS."
+
+[daemon."com.apple.netauth.sys.gui"]
+program = "/System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthAgent"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Mounts network shares, like the Time Machine NAS."
+
+[daemon."com.apple.newsyslog"]
+program = "/usr/sbin/newsyslog"
+starts = ["on a schedule"]
+added = "27.2.1"
+role = "Writes and rotates the system log."
+
+[daemon."com.apple.notifyd"]
+program = "/usr/sbin/notifyd"
+starts = ["on demand"]
+sessions = ["System"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Passes notifications between system processes."
+
+[daemon."com.apple.nsurlsessiond_privileged"]
+program = "/usr/libexec/nsurlsessiond"
+starts = ["on a path", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Background downloads of the system and apps."
+
+[daemon."com.apple.ocspd"]
+program = "/usr/sbin/ocspd"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Checks certificates and their trust."
+
+[daemon."com.apple.opendirectoryd"]
+program = "/usr/libexec/opendirectoryd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Accounts, groups and the password check of every login, SSH included."
+
+[daemon."com.apple.peakpowermanagerd"]
+program = "/usr/libexec/peakpowermanagerd"
+starts = ["at load", "every 1800 s", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Peak power limits of the battery."
+
+[daemon."com.apple.pfctl"]
+program = "/sbin/pfctl"
+starts = ["at load"]
+added = "27.2.1"
+role = "The packet filter."
+
+[daemon."com.apple.pfd"]
+program = "/usr/libexec/pfd"
+starts = ["on demand"]
+added = "27.2.1"
+role = "The packet filter."
+
+[daemon."com.apple.powerd"]
+program = "/System/Library/CoreServices/powerd.bundle/powerd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Power and sleep settings, like the wake for network access."
+
+[daemon."com.apple.prngseedd"]
+program = "/usr/libexec/seputil"
+starts = ["on an event"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Seeds the random number generator."
+
+[daemon."com.apple.runningboardd"]
+program = "/usr/libexec/runningboardd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Manages the life cycle of apps and daemons."
+
+[daemon."com.apple.sandboxd"]
+program = "/usr/libexec/sandboxd"
+starts = ["at load", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Part of the app sandbox."
+
+[daemon."com.apple.screensharing"]
+program = "/System/Library/CoreServices/RemoteManagement/screensharingd.bundle/Contents/MacOS/screensharingd"
+starts = ["on demand"]
+added = "27.2.1"
+role = "The Screen Sharing server."
+
+[daemon."com.apple.secinitd"]
+program = "/usr/libexec/secinitd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Sets up the sandbox of each app."
+
+[daemon."com.apple.security.agent.login"]
+program = "/System/Library/Frameworks/Security.framework/Versions/A/MachServices/SecurityAgent.bundle/Contents/MacOS/SecurityAgent"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Draws the password prompts of the login window and of admin actions."
+
+[daemon."com.apple.security.authhost"]
+program = "/System/Library/Frameworks/Security.framework/Versions/A/MachServices/authorizationhost.bundle/Contents/MacOS/authorizationhost"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Draws the password prompts of the login window and of admin actions."
+
+[daemon."com.apple.security.authtrampoline"]
+program = "/System/Library/Frameworks/Security.framework/authtrampoline"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Draws the password prompts of the login window and of admin actions."
+
+[daemon."com.apple.security.cryptexd"]
+program = "/usr/libexec/cryptexd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Mounts the cryptexes of Safari and of security responses."
+
+[daemon."com.apple.security.syspolicy"]
+program = "/usr/libexec/syspolicyd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Gatekeeper and notarization checks."
+
+[daemon."com.apple.security.xprotectd"]
+program = "/usr/libexec/xprotectd"
+starts = ["at load", "kept alive"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "XProtect and malware removal checks."
+
+[daemon."com.apple.securityd"]
+program = "/usr/sbin/securityd"
+starts = ["at load", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Keychain and authorization (securityd)."
+
+[daemon."com.apple.securityd.system"]
+program = "/usr/libexec/securityd_system"
+starts = ["on demand"]
+sessions = ["System"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Keychain and authorization (securityd)."
+
+[daemon."com.apple.sessionlogoutd"]
+program = "/System/Library/CoreServices/sessionlogoutd"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Logs sessions out."
+
+[daemon."com.apple.softwareupdated"]
+program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/softwareupdated"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Software Update."
+
+[daemon."com.apple.suhelperd"]
+program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/suhelperd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Software Update."
+
+[daemon."com.apple.sysextd"]
+program = "/System/Library/Frameworks/SystemExtensions.framework/Versions/A/Helpers/sysextd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Loads system and driver extensions."
+
+[daemon."com.apple.syslogd"]
+program = "/usr/sbin/syslogd"
+starts = ["kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Writes and rotates the system log."
+
+[daemon."com.apple.system_installd"]
+program = "/System/Library/PrivateFrameworks/PackageKit.framework/Resources/system_installd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Installs packages and system updates."
+
+[daemon."com.apple.systemkeychain"]
+program = "/usr/sbin/systemkeychain"
+starts = ["on demand"]
+added = "27.2.1"
+role = "The system keychain."
+
+[daemon."com.apple.taskgated"]
+program = "/usr/libexec/taskgated"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Checks which tools can inspect other processes."
+
+[daemon."com.apple.taskgated-helper"]
+program = "/usr/libexec/taskgated-helper"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Checks which tools can inspect other processes."
+
+[daemon."com.apple.tccd.system"]
+program = "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Privacy permissions (TCC), like the screen recording right of Screen Sharing."
+
+[daemon."com.apple.thermalmonitord"]
+program = "/usr/libexec/thermalmonitord"
+starts = ["kept alive", "on an event"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Thermal limits of the hardware."
+
+[daemon."com.apple.timed"]
+program = "/usr/libexec/timed"
+starts = ["at load", "kept alive", "every 3600 s", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Sets the clock over the network (NTP)."
+
+[daemon."com.apple.tmp_cleaner"]
+program = "/usr/libexec/tmp_cleaner"
+starts = ["on a schedule"]
+added = "27.2.1"
+role = "Creates and cleans the temporary folders."
+
+[daemon."com.apple.trustd"]
+program = "/usr/libexec/trustd"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Checks certificates and their trust."
+
+[daemon."com.apple.trustdFileHelper"]
+program = "/usr/libexec/trustdFileHelper"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Checks certificates and their trust."
+
+[daemon."com.apple.usbsmartcardreaderd"]
+program = "/System/Library/CryptoTokenKit/usbsmartcardreaderd.slotd/Contents/MacOS/usbsmartcardreaderd"
+starts = ["on an event"]
+added = "27.2.1"
+role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+
+[daemon."com.apple.watchdogd"]
+program = "/usr/libexec/watchdogd"
+starts = ["kept alive", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Restarts the Mac when the system hangs."
+
+[daemon."com.apple.xpc.roleaccountd"]
+program = "/usr/libexec/xpcroleaccountd"
+starts = ["on demand"]
+sessions = ["System"]
+added = "27.2.1"
+role = "Runs the services of the system role accounts."
+
+[daemon."com.apple.xpc.smd"]
+program = "/usr/libexec/smd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Registers privileged helpers and login items."
+
+[daemon."com.openssh.sshd"]
+program = "/usr/libexec/sshd-keygen-wrapper"
+starts = ["on demand"]
+added = "27.2.1"
+role = "SSH logins."
+
+[daemon."com.vix.cron"]
+program = "/usr/sbin/cron"
+starts = ["kept alive", "on a path"]
+added = "27.2.1"
+role = "Runs the jobs of crontabs."
+
+[agent."com.apple.ContainerMigrationService"]
+program = "/usr/libexec/ContainerMigrationService"
+starts = ["on demand"]
+sessions = ["Background", "CryptexContainer"]
+added = "27.2.1"
+role = "Manages the data containers of sandboxed apps."
+
+[agent."com.apple.CoreAuthentication.agent"]
+program = "/System/Library/Frameworks/LocalAuthentication.framework/Support/coreauthd"
+starts = ["on demand"]
+sessions = ["Aqua", "LoginWindow", "Background", "CryptexContainer"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Authentication prompts of apps (LocalAuthentication)."
+
+[agent."com.apple.CryptoTokenKit.ahp.agent"]
+program = "/System/Library/Frameworks/CryptoTokenKit.framework/ctkahp.bundle/Contents/MacOS/ctkahp"
+starts = ["on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+
+[agent."com.apple.FontWorker"]
+program = "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Support/fontworker"
+starts = ["on demand"]
+sessions = ["Aqua", "CryptexContainer"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Helps fontd with fonts."
+
+[agent."com.apple.LocalAuthentication.UIAgent"]
+program = "/System/Library/Frameworks/LocalAuthentication.framework/Support/coreautha.bundle/Contents/MacOS/coreautha"
+starts = ["on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Authentication prompts of apps (LocalAuthentication)."
+
+[agent."com.apple.MRTa"]
+program = "/Library/Apple/System/Library/CoreServices/MRT.app/Contents/MacOS/MRT"
+starts = ["at load", "on an event"]
+added = "27.2.1"
+role = "XProtect and malware removal checks."
+
+[agent."com.apple.RemoteDesktop.agent"]
+program = "/System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/MacOS/ARDAgent"
+starts = ["kept alive", "on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+role = "Remote Management, which shares the VNC server with Screen Sharing."
+
+[agent."com.apple.TMHelperAgent"]
+program = "/System/Library/CoreServices/TimeMachine/TMHelperAgent.app/Contents/MacOS/TMHelperAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+role = "Time Machine prompts in a session."
+
+[agent."com.apple.TrustEvaluationAgent"]
+program = "/System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Resources/trustevaluationagent"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+role = "Certificate trust settings."
+
+[agent."com.apple.UserEventAgent-Aqua"]
+program = "/usr/libexec/UserEventAgent"
+starts = ["kept alive", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Starts services on system events, like a network change."
+
+[agent."com.apple.XProtect.agent.scan"]
+program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacOS/XProtect"
+starts = ["on an event"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "XProtect and malware removal checks."
+
+[agent."com.apple.XProtect.agent.scan.startup"]
+program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacOS/XProtect"
+starts = ["at load"]
+added = "27.2.1"
+role = "XProtect and malware removal checks."
+
+[agent."com.apple.XprotectFramework.PluginService"]
+program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/XPCServices/XProtectPluginService.xpc/Contents/MacOS/XProtectPluginService"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "XProtect and malware removal checks."
+
+[agent."com.apple.alf.useragent"]
+program = "/usr/libexec/ApplicationFirewall/Firewall"
+starts = ["on demand"]
+added = "27.2.1"
+role = "The application firewall."
+
+[agent."com.apple.backgroundtaskmanagement.agent"]
+program = "/System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Support/BackgroundTaskManagementAgent.app/Contents/MacOS/BackgroundTaskManagementAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+role = "Tracks login items and third-party daemons, like tailscaled."
+
+[agent."com.apple.cache_delete"]
+program = "/System/Library/PrivateFrameworks/CacheDelete.framework/deleted"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Frees purgeable space, like old local snapshots, when the disk fills up."
+
+[agent."com.apple.cfprefsd.xpc.agent"]
+program = "/usr/sbin/cfprefsd"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Reads and writes the preferences of the system and of each account."
+
+[agent."com.apple.colorsync.useragent"]
+program = "/System/Library/Frameworks/ColorSync.framework/Support/colorsync.useragent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Color profiles of the displays."
+
+[agent."com.apple.containermanagerd"]
+program = "/usr/libexec/containermanagerd"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Manages the data containers of sandboxed apps."
+
+[agent."com.apple.coreservices.uiagent"]
+program = "/System/Library/CoreServices/CoreServicesUIAgent.app/Contents/MacOS/CoreServicesUIAgent"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Draws the Gatekeeper prompts in a session."
+
+[agent."com.apple.ctkbind"]
+program = "/System/Library/Frameworks/CryptoTokenKit.framework/ctkbind.app/Contents/MacOS/ctkbind"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+
+[agent."com.apple.ctkd"]
+program = "/System/Library/Frameworks/CryptoTokenKit.framework/ctkd"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua", "LoginWindow", "Background"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+
+[agent."com.apple.cvmsCompAgent3600_arm64"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3600/CVMCompiler"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+role = "Compiles the OpenGL shaders of apps."
+
+[agent."com.apple.cvmsCompAgent3600_arm64_1"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3600/CVMCompiler"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+role = "Compiles the OpenGL shaders of apps."
+
+[agent."com.apple.cvmsCompAgent3600_x86_64"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3600/CVMCompiler"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+role = "Compiles the OpenGL shaders of apps."
+
+[agent."com.apple.cvmsCompAgent3600_x86_64_1"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3600/CVMCompiler"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+role = "Compiles the OpenGL shaders of apps."
+
+[agent."com.apple.cvmsCompAgent_arm64"]
+program = "/System/Library/Frameworks/OpenGLES.framework/CVMCompiler"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Compiles the OpenGL shaders of apps."
+
+[agent."com.apple.cvmsCompAgent_arm64_1"]
+program = "/System/Library/Frameworks/OpenGLES.framework/CVMCompiler"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Compiles the OpenGL shaders of apps."
+
+[agent."com.apple.cvmsCompAgent_x86_64"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMCompiler"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+role = "Compiles the OpenGL shaders of apps."
+
+[agent."com.apple.cvmsCompAgent_x86_64_1"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMCompiler"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+role = "Compiles the OpenGL shaders of apps."
+
+[agent."com.apple.distnoted.xpc.agent"]
+program = "/usr/sbin/distnoted"
+starts = ["kept alive", "on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Passes notifications between the processes of each account."
+
+[agent."com.apple.filevaultd"]
+program = "/usr/libexec/filevaultd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "FileVault: the encryption of the disk, and its unlock at startup."
+
+[agent."com.apple.iconservices.iconservicesagent"]
+program = "/System/Library/CoreServices/iconservicesagent"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Draws app and file icons."
+
+[agent."com.apple.installd.user"]
+program = "/System/Library/PrivateFrameworks/PackageKit.framework/Resources/installd"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Installs packages and system updates."
+
+[agent."com.apple.installerauthagent"]
+program = "/System/Library/PrivateFrameworks/IASUtilities.framework/Versions/A/Resources/installerauthagent"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+role = "Installs packages and system updates."
+
+[agent."com.apple.lsd"]
+program = "/usr/libexec/lsd"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Finds and opens apps and documents (Launch Services)."
+
+[agent."com.apple.netauth.user.auth"]
+program = "/System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthSysAgent"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+role = "Mounts network shares, like the Time Machine NAS."
+
+[agent."com.apple.netauth.user.gui"]
+program = "/System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthAgent"
+starts = ["on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+role = "Mounts network shares, like the Time Machine NAS."
+
+[agent."com.apple.nsurlsessiond"]
+program = "/usr/libexec/nsurlsessiond"
+starts = ["on a path", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Background downloads of the system and apps."
+
+[agent."com.apple.pboard"]
+program = "/usr/libexec/pboard"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Copy and paste, which Screen Sharing passes between Macs."
+
+[agent."com.apple.pluginkit.pkd"]
+program = "/usr/libexec/pkd"
+starts = ["on demand"]
+sessions = ["Background", "LoginWindow"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Finds and starts app extensions."
+
+[agent."com.apple.replayd"]
+program = "/usr/libexec/replayd"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Screen capture in a session; Screen Sharing may use it."
+
+[agent."com.apple.scopedbookmarksagent.xpc"]
+program = "/System/Library/CoreServices/ScopedBookmarkAgent"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Keeps the file access that sandboxed apps got."
+
+[agent."com.apple.screensharing.MessagesAgent"]
+program = "/System/Library/CoreServices/RemoteManagement/AppleVNCServer.bundle/Contents/MacOS/AppleVNCServer"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Part of Screen Sharing in a session."
+
+[agent."com.apple.screensharing.agent"]
+program = "/System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/MacOS/ScreensharingAgent"
+starts = ["on a path", "on an event", "on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+role = "Part of Screen Sharing in a session."
+
+[agent."com.apple.screensharing.menuextra"]
+program = "/System/Library/CoreServices/RemoteManagement/SSMenuAgent.app/Contents/MacOS/SSMenuAgent"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+role = "Part of Screen Sharing in a session."
+
+[agent."com.apple.secd"]
+program = "/usr/libexec/secd"
+starts = ["on an event", "on demand"]
+sessions = ["Background", "CryptexContainer"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Keychain items of apps and of the system."
+
+[agent."com.apple.secinitd"]
+program = "/usr/libexec/secinitd"
+starts = ["on demand"]
+sessions = ["Background", "CryptexContainer"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Sets up the sandbox of each app."
+
+[agent."com.apple.security.agent"]
+program = "/System/Library/Frameworks/Security.framework/Versions/A/MachServices/SecurityAgent.bundle/Contents/MacOS/SecurityAgent"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Draws the password prompts of the login window and of admin actions."
+
+[agent."com.apple.ssinvitationagent"]
+program = "/System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSInvitationAgent.app/Contents/MacOS/SSInvitationAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+role = "Part of Screen Sharing in a session."
+
+[agent."com.apple.tccd"]
+program = "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
+starts = ["on a path", "on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Privacy permissions (TCC), like the screen recording right of Screen Sharing."
+
+[agent."com.apple.trustd.agent"]
+program = "/usr/libexec/trustd"
+starts = ["on demand"]
+sessions = ["Aqua", "Background", "CryptexContainer", "LoginWindow"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Checks certificates and their trust."
+
+[agent."com.apple.xpc.loginitemregisterd"]
+program = "/usr/libexec/loginitemregisterd"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Registers the login items of apps."
+
+[agent."com.apple.xtyped"]
+program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd"
+starts = ["on demand"]
+sessions = ["Aqua", "CryptexContainer"]
+added = "27.2.1"
+first-seen = "27.2.1"
+role = "Serves fonts to every app that draws text (fontd)."
+
+[agent."com.openssh.ssh-agent"]
+program = "/usr/bin/ssh-agent"
+starts = ["on demand"]
+added = "27.2.1"
+role = "Keeps the keys of outgoing SSH in a session."

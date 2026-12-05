@@ -1,0 +1,101 @@
+name = "iPhone, iPad, migration and Setup Assistant"
+does = "An iPhone or iPad on USB and its pairing, Migration Assistant, device recovery, and the helpers of Setup Assistant."
+cost = "The Mac cannot sync with or recover an iPhone or iPad, or migrate data, and the helpers of Setup Assistant stop."
+
+[daemon."com.apple.RemotePairTool"]
+program = "/System/Library/CoreServices/RemotePairTool"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.devicerecoveryd"]
+program = "/System/Library/PrivateFrameworks/DeviceRecovery.framework/Support/devicerecoveryd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.dt.RemotePairingDataVaultHelper"]
+program = "/Library/Apple/System/Library/PrivateFrameworks/RemotePairing.framework/Versions/A/Resources/bin/RemotePairingDataVaultHelper"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.installandsetup.systemmigrationd"]
+program = "/System/Library/PrivateFrameworks/SystemMigration.framework/Resources/systemmigrationd"
+starts = ["on a path", "on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.mbsystemadministration"]
+program = "/System/Library/CoreServices/Setup Assistant.app/Contents/Resources/mbsystemadministration"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.mbusertrampoline"]
+program = "/System/Library/CoreServices/Setup Assistant.app/Contents/Resources/mbusertrampoline"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.mobile.notification_proxy"]
+program = "/usr/libexec/notification_proxy"
+starts = ["on request"]
+added = "27.2.1"
+
+[daemon."com.apple.mobile.storage_mounter"]
+program = "/usr/libexec/MobileStorageMounter"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.mobile.storage_mounter_proxy"]
+program = "/usr/libexec/mobile_storage_proxy"
+starts = ["on demand"]
+added = "27.2.1"
+
+[daemon."com.apple.usbmuxd"]
+program = "/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/Resources/usbmuxd"
+starts = ["at load", "kept alive", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.AMPDeviceDiscoveryAgent"]
+program = "/System/Library/PrivateFrameworks/AMPDevices.framework/Versions/A/Support/AMPDeviceDiscoveryAgent"
+starts = ["on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.AMPDevicesAgent"]
+program = "/System/Library/PrivateFrameworks/AMPDevices.framework/Versions/A/Support/AMPDevicesAgent"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.installandsetup.migrationhelper.user"]
+program = "/System/Library/PrivateFrameworks/SystemMigrationNetwork.framework/Resources/migrationhelper"
+starts = ["on an event", "on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+
+[agent."com.apple.mbbackgrounduseragent"]
+program = "/System/Library/CoreServices/Setup Assistant.app/Contents/Resources/mbbackgrounduseragent"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+
+[agent."com.apple.mbfloagent"]
+program = "/System/Library/CoreServices/Setup Assistant.app/Contents/Resources/mbfloagent"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.mbproximityhelper"]
+program = "/System/Library/CoreServices/Setup Assistant.app/Contents/Resources/mbproximityhelper.app/Contents/MacOS/mbproximityhelper"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+
+[agent."com.apple.mbuseragent"]
+program = "/System/Library/CoreServices/Setup Assistant.app/Contents/Resources/mbuseragent"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.mobiledeviceupdater"]
+program = "/System/Library/PrivateFrameworks/MobileDevice.framework/Resources/MobileDeviceUpdater.app/Contents/MacOS/MobileDeviceUpdater"
+starts = ["on an event", "on demand"]
+added = "27.2.1"

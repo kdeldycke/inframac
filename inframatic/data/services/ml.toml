@@ -1,0 +1,33 @@
+name = "Neural Engine and machine learning"
+does = "Compiles and runs the machine learning models of other services on the Neural Engine."
+cost = "Features that use the Neural Engine, like photo analysis, Live Text and Apple Intelligence, can no longer use it."
+
+[daemon."com.apple.aned"]
+program = "/usr/libexec/aned"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.aneuserd"]
+program = "/usr/libexec/aneuserd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.ciphermld"]
+program = "/usr/libexec/ciphermld"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.mlhostd"]
+program = "/usr/libexec/mlhostd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.mlruntimed"]
+program = "/usr/libexec/mlruntimed"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"

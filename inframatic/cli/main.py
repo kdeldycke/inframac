@@ -61,6 +61,12 @@ COMMANDS: dict[str, LazySubcommand] = {
     "lint-records": LazySubcommand(
         "inframatic.cli.records.lint_records", section=_section_records
     ),
+    "services": LazySubcommand(
+        "inframatic.cli.records.services", section=_section_records
+    ),
+    "lint-services": LazySubcommand(
+        "inframatic.cli.records.lint_services", section=_section_records
+    ),
 }
 """Every command, keyed by name, with the import path of its object."""
 

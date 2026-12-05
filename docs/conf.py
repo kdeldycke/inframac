@@ -5,6 +5,9 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
+from inframatic.catalog import load_catalog, render_page
+from inframatic.engine.run import bundled_records
+
 project_path = Path(__file__).parent.parent.resolve()
 
 # Read the project metadata from the one file that declares it.
@@ -39,3 +42,14 @@ html_title = project
 
 # Copied verbatim to the root of the build: see the comment in `404.html`.
 html_extra_path = ["404.html"]
+
+
+def _catalog_tables(app, docname: str, source: list[str]) -> None:
+    """Append the tables of the catalog of services to its page."""
+    if docname == "services":
+        source[0] += "\n" + render_page(load_catalog(), bundled_records())
+
+
+def setup(app) -> None:
+    """Render the catalog of services from its data, at each build."""
+    app.connect("source-read", _catalog_tables)

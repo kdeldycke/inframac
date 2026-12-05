@@ -1,0 +1,69 @@
+name = "Wallet, Apple Pay and passwords"
+does = "Wallet, Apple Pay, NFC and the Secure Element, Apple Card data, and the AutoFill of passwords and passkeys."
+cost = "Apple Pay, Wallet and the AutoFill of passwords and passkeys stop."
+
+[daemon."com.apple.nfcd"]
+program = "/usr/libexec/nfcd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.seld"]
+program = "/usr/libexec/seld"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.AuthenticationServicesCore.AuthenticationServicesAgent"]
+program = "/System/Cryptexes/App/usr/libexec/AuthenticationServicesAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.AutoFillPanel"]
+program = "/System/Library/PrivateFrameworks/AutoFillUI.framework/Contents/AutoFillPanelService.app/Contents/MacOS/AutoFillPanelService"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.Safari.PasswordBreachAgent"]
+program = "/System/Cryptexes/App/usr/libexec/PasswordBreachAgent"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.coreidvd"]
+program = "/usr/libexec/coreidvd"
+starts = ["on demand"]
+added = "27.2.1"
+
+[agent."com.apple.financed"]
+program = "/System/Library/Frameworks/FinanceKit.framework/financed"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.keychainsharingmessagingd"]
+program = "/usr/libexec/keychainsharingmessagingd"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "27.2.1"
+
+[agent."com.apple.passd"]
+program = "/System/Library/PrivateFrameworks/PassKitCore.framework/passd"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.seserviced"]
+program = "/usr/libexec/seserviced"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua"]
+added = "27.2.1"
+first-seen = "27.2.1"
+
+[agent."com.apple.swcd"]
+program = "/usr/libexec/swcd"
+starts = ["on an event", "on demand"]
+added = "27.2.1"
+first-seen = "27.2.1"
