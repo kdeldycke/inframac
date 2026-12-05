@@ -91,6 +91,11 @@ default.extend-ignore-identifiers-re = [
   "^AirplayRecieverEnabled$",
   # Messages names this key after iMessage: "Enabled" then "iMessage".
   "^automaticEmojiSubstitutionEnablediMessage$",
+  # The catalog of services copies the labels and programs of macOS as they are,
+  # like the `abd` agent of Contacts, `CSCSupportd` and `replayd`.
+  "^abd$",
+  "^CSCSupportd$",
+  "^replayd$",
 ]
 # Check hidden files and directories too, which typos skips by default: the
 # `.github/` workflows and the `.claude/` agents and skills live there.
