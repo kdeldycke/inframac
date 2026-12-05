@@ -61,6 +61,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 | Power      | No sleep and no disk sleep on the charger, and a wake for network access.                                                                             |
 | Network    | Tailscale, from its Homebrew formula, logged in to its tailnet. No Wi-Fi and no Thunderbolt Bridge: only Ethernet.                                    |
 | Accounts   | The accounts of the machine file, created when missing, a private home folder for each guest, and no setup panes at the first login of a new account. |
+| Updates    | No automatic download or install of macOS, of its security responses, of its data files or of the apps.                                               |
 | Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                                             |
 | Desktop    | An empty Dock, no widgets and no screen saver for the `admin` account, for a Screen Sharing session.                                                  |
 | Background | 68 services of consumer features, like Siri, Find My, the camera, audio and Bluetooth. They stay on while SIP is on: see below.                       |

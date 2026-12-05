@@ -16,6 +16,10 @@ roles = ["desktop", "owner"]
 # writes to com.apple.SoftwareUpdate are ignored. AutomaticCheckEnabled (mSCP:
 # system_settings_software_update_enforce) has no record: macOS 27 deletes it
 # after a restart or an update, and checks for updates without it.
+#
+# A desktop installs its updates by itself, as the mSCP rules want. A server
+# installs none: its owner reviews the pending updates, then installs them by
+# hand with `inframatic update`, every week or month, when the downtime suits.
 
 # Download newly available updates in background
 # (mSCP: system_settings_software_update_download_enforce)
@@ -24,8 +28,15 @@ domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "AutomaticDownload"
 value = true
 root = true
-roles = ["base"]
+roles = ["desktop"]
 mscp = "system_settings_software_update_download_enforce"
+
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "AutomaticDownload"
+value = false
+root = true
+roles = ["server"]
 
 # Install security responses and system data files (mSCP:
 # system_settings_critical_update_install_enforce / os_config_data_install_enforce)
@@ -34,15 +45,29 @@ domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "CriticalUpdateInstall"
 value = true
 root = true
-roles = ["base"]
+roles = ["desktop"]
+
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "CriticalUpdateInstall"
+value = false
+root = true
+roles = ["server"]
 
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "ConfigDataInstall"
 value = true
 root = true
-roles = ["base"]
+roles = ["desktop"]
 mscp = "os_config_data_install_enforce"
+
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "ConfigDataInstall"
+value = false
+root = true
+roles = ["server"]
 
 # Install macOS updates automatically
 # (mSCP: system_settings_install_macos_updates_enforce)
@@ -54,21 +79,42 @@ root = true
 roles = ["desktop"]
 mscp = "system_settings_install_macos_updates_enforce"
 
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "AutomaticallyInstallMacOSUpdates"
+value = false
+root = true
+roles = ["server"]
+
 # Turn on App Store app auto-update (mSCP: os_software_update_app_update_enforce)
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "AutomaticallyInstallAppUpdates"
 value = true
 root = true
-roles = ["base"]
+roles = ["desktop"]
 mscp = "system_settings_software_update_app_update_enforce"
+
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "AutomaticallyInstallAppUpdates"
+value = false
+root = true
+roles = ["server"]
 
 [[defaults]]
 domain = "/Library/Preferences/com.apple.commerce"
 key = "AutoUpdate"
 value = true
 root = true
-roles = ["base"]
+roles = ["desktop"]
+
+[[defaults]]
+domain = "/Library/Preferences/com.apple.commerce"
+key = "AutoUpdate"
+value = false
+root = true
+roles = ["server"]
 
 # Turn off video autoplay.
 [[defaults]]

@@ -61,3 +61,4 @@
 - Turn off the Wi-Fi and Thunderbolt Bridge services and the Wi-Fi radio of servers, so that no account joins a nearby network.
 - Add the `account` record kind, which creates each account of the machine file that the Mac lacks, then applies its records in the same run.
 - Add the `full-name` key of the accounts of a machine file, the name that the login window shows.
+- Turn off the automatic download and install of updates on servers, whose owner installs them by hand.
