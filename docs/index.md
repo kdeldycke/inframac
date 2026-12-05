@@ -130,6 +130,7 @@ roles = ["owner"]
 | `defaults`                 | One key of a preferences domain, or of a domain inside an app container.                                                               |
 | `json`                     | Keys of a JSON file, set without touching the others.                                                                                  |
 | `login-item`               | An app that opens when the account logs in.                                                                                            |
+| `favorite-server`          | A server in the Connect to Server window of Finder: a missing one waits for the account to log in at the screen.                       |
 | `checkout`                 | A git checkout that a run must leave as it found it.                                                                                   |
 
 The kinds run in that order: the Command Line Tools, Homebrew and mpm come before the packages they install, the files of the system go in before the services that read them, the first launch of an app creates its container, then the settings go in. Every record takes these keys:

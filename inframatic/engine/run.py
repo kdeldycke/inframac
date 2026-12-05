@@ -29,6 +29,7 @@ from click_extra import run_jobs
 
 from ..ops.containers import ContainerRecord
 from ..ops.defaults import DefaultsRecord
+from ..ops.favorite_servers import FavoriteServerRecord
 from ..ops.files import FileRecord, JsonRecord
 from ..ops.keychain import KeychainRecord
 from ..ops.login_items import LoginItemRecord
@@ -99,6 +100,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         DefaultsRecord,
         JsonRecord,
         LoginItemRecord,
+        FavoriteServerRecord,
         CheckoutRecord,
     )
 }

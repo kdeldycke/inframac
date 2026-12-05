@@ -13,8 +13,10 @@ import posixpath
 import shlex
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
+from typing import Any
 
 from inframatic.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
+from inframatic.ops import favorite_servers
 from inframatic.ops.files import STAT_FORMAT, WRITE_SCRIPT
 from inframatic.ops.keychain import DIGEST_SCRIPT, digest
 from inframatic.ops.login_items import ADD_SCRIPT, READ_SCRIPT
@@ -52,6 +54,55 @@ class FakeFile:
     owner: str = "root"
     group: str = "wheel"
     kind: str = "Regular File"
+
+
+FAVORITE_SERVERS = "com.apple.LSSharedFileList.FavoriteServers.sfl4"
+
+
+def favorite_servers_archive(names: list[str]) -> str:
+    """A list of favorite servers, archived the way `sharedfilelistd` does, as XML."""
+    objects: list[Any] = ["$null"]
+
+    def ref(value: Any) -> dict[str, int]:
+        objects.append(value)
+        return {"CF$UID": len(objects) - 1}
+
+    dictionary = ref({
+        "$classes": ["NSDictionary", "NSObject"],
+        "$classname": "NSDictionary",
+    })
+    array = ref({"$classes": ["NSArray", "NSObject"], "$classname": "NSArray"})
+
+    def table(pairs: dict[str, dict[str, int]]) -> dict[str, int]:
+        return ref({
+            "$class": dictionary,
+            "NS.keys": [ref(key) for key in pairs],
+            "NS.objects": list(pairs.values()),
+        })
+
+    items = [
+        table({
+            "visibility": ref(0),
+            "CustomItemProperties": table({}),
+            "Name": ref(name),
+            "Bookmark": ref(b"book"),
+            "uuid": ref(f"6F1C9E52-3B8A-4D27-9C5E-{index:012X}"),
+        })
+        for index, name in enumerate(names)
+    ]
+    root = table({
+        "items": ref({"$class": array, "NS.objects": items}),
+        "properties": table({
+            "com.apple.LSSharedFileList.ForceTemplateIcons": ref(False)
+        }),
+    })
+    archive = {
+        "$archiver": "NSKeyedArchiver",
+        "$objects": objects,
+        "$top": {"root": root},
+        "$version": 100000,
+    }
+    return plistlib.dumps(archive, fmt=plistlib.FMT_XML).decode()
 
 
 @dataclass
@@ -104,6 +155,8 @@ class FakeMac(Target):
     """Generic passwords, by service and account."""
     login_items: list[str] = field(default_factory=list)
     """The paths of the login items."""
+    favorite_servers: list[str] | None = None
+    """The names of the favorite servers of Finder, or `None` before the list exists."""
     automation: bool = True
     """Whether the commands may control System Events."""
     running: set[str] = field(default_factory=set)
@@ -487,6 +540,29 @@ class FakeMac(Target):
                 script == ADD_SCRIPT
             ):
                 self.login_items.append(app)
+                return ok()
+            case ("/bin/test", "-f", path) if path.endswith(FAVORITE_SERVERS):
+                if self.favorite_servers is None:
+                    return CommandResult(argv, 1, "", "")
+                return ok()
+            case (favorite_servers.PLUTIL, "-convert", "xml1", "-o", "-", path) if (
+                path.endswith(FAVORITE_SERVERS) and self.favorite_servers is not None
+            ):
+                return ok(favorite_servers_archive(self.favorite_servers))
+            case (
+                favorite_servers.LAUNCHCTL,
+                "asuser",
+                _,
+                favorite_servers.SUDO,
+                "-H",
+                "-u",
+                _,
+                favorite_servers.XCRUN,
+                "swift",
+                "-",
+                url,
+            ) if input == favorite_servers.ADD_SCRIPT:
+                self.favorite_servers = [*(self.favorite_servers or []), url]
                 return ok()
             case ("/usr/bin/stat", "-f", "%Lp", path) if path in self.files:
                 return ok(f"{self.files[path].mode}\n")

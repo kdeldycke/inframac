@@ -1,4 +1,7 @@
-"""Keychain, login item, JSON, ACL and checkout records, on a Mac in memory."""
+"""Keychain, login item, favorite server, JSON, ACL and checkout records.
+
+Each runs on a Mac in memory.
+"""
 
 from __future__ import annotations
 
@@ -74,6 +77,51 @@ def test_a_login_item_is_added_once():
 )
 def test_a_login_item_waits_for_its_app_and_the_permission(mac, note):
     outcomes = plan(mac, LOGIN_ITEM)
+    assert outcomes[0].status is Status.BLOCKED
+    assert note in outcomes[0].note
+
+
+FAVORITE_SERVER = """
+[[favorite-server]]
+url = "smb://alice@orchard-nas.local"
+roles = ["owner"]
+"""
+
+
+def test_a_favorite_server_is_added_once():
+    mac = FakeMac(command_line_tools=True)
+    assert [outcome.status for outcome in apply(mac, FAVORITE_SERVER)] == [
+        Status.APPLIED
+    ]
+    assert mac.favorite_servers == ["smb://alice@orchard-nas.local"]
+    assert [outcome.status for outcome in plan(mac, FAVORITE_SERVER)] == [Status.OK]
+
+
+def test_favorite_servers_read_the_list_once():
+    text = FAVORITE_SERVER + FAVORITE_SERVER.replace("orchard-nas", "pantry-nas")
+    mac = FakeMac(
+        command_line_tools=True, favorite_servers=["smb://alice@pantry-nas.local/"]
+    )
+    outcomes = plan(mac, text)
+    assert [outcome.status for outcome in outcomes] == [Status.CHANGE, Status.OK]
+    reads = [call for call in mac.calls if call.argv[0] == "/usr/bin/plutil"]
+    assert len(reads) == 1
+
+
+def test_a_listed_favorite_server_needs_no_session():
+    mac = FakeMac(console="root", favorite_servers=["smb://alice@orchard-nas.local"])
+    assert [outcome.status for outcome in plan(mac, FAVORITE_SERVER)] == [Status.OK]
+
+
+@pytest.mark.parametrize(
+    ("mac", "note"),
+    [
+        (FakeMac(command_line_tools=False), "xcode-select --install"),
+        (FakeMac(command_line_tools=True, console="root"), "at the screen"),
+    ],
+)
+def test_a_favorite_server_waits_for_the_tools_and_the_session(mac, note):
+    outcomes = plan(mac, FAVORITE_SERVER)
     assert outcomes[0].status is Status.BLOCKED
     assert note in outcomes[0].note
 
