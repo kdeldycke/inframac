@@ -241,23 +241,35 @@ regex = true
 search = "date-released: \\d{{4}}-\\d{{2}}-\\d{{2}}"
 replace = "date-released: {utcnow:%Y-%m-%d}"
 
+[tool.actionlint]
+# actionlint checks each `runs-on:` label against the hosted runners it knew at its
+# release, and knows none of these three yet. This list replaces the bundled one of
+# repomatic, so it repeats its two labels. Drop a label once actionlint knows it.
+self-hosted-runner.labels = [ "ubuntu-26.04", "ubuntu-26.04-arm", "xcode-27" ]
+
 [tool.repomatic]
 # The Docs workflow uploads the Sphinx site to the Cloudflare Pages project
 # named after the repository, which serves it at the Documentation URL.
 site.deploy = "cloudflare-pages"
 # Any Sphinx warning fails the build before it can publish.
 sphinx.fail-on-warning = true
+# The records target macOS 27, which GitHub hosts only under the label of its
+# Xcode 27 image, outside the axes that repomatic curates. Listed here, the job
+# that names it stays there: move it to `macos-27` by hand once GitHub hosts it.
+sync-runner-images.ignore = [ "xcode-27" ]
 # inframatic drives macOS. Most of its suite runs against an in-memory Mac, which
 # the Linux runners cover fastest, and macOS adds the real `defaults` round trip.
 # Windows has no /bin/sh for the scripts of the records, and Intel Macs are out
 # of scope: Homebrew lives in /opt/homebrew on Apple silicon alone.
 test-matrix.remove.os = [ "macos-26-intel", "windows-11-arm", "windows-2025" ]
+# The macOS cell runs on macOS 27, like the `deploy` job of tests.yaml.
+test-matrix.replace.os = { macos-26 = "xcode-27" }
 # The floor and the prerelease run on the fastest runner alone. ubuntu-26.04
 # keeps one cell, since the jobs outside the matrix run on it. Add a cell back
 # once a failure shows that it would have caught what its twins did not.
 test-matrix.exclude = [
-  { os = "macos-26", python-version = "3.11" },
-  { os = "macos-26", python-version = "3.16" },
+  { os = "xcode-27", python-version = "3.11" },
+  { os = "xcode-27", python-version = "3.16" },
   { os = "ubuntu-26.04", python-version = "3.11" },
   { os = "ubuntu-26.04", python-version = "3.16" },
 ]
