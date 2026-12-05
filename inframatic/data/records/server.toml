@@ -15,6 +15,21 @@ validate = ["/usr/sbin/sshd", "-t", "-f", "{path}"]
 root = true
 roles = ["server"]
 
+# An SSH session with no traffic for 2 hours closes, like an idle GUI session
+# below. A command that prints nothing for that long loses its session too.
+[[file]]
+path = "/etc/ssh/sshd_config.d/020-idle-sessions.conf"
+content = """
+# Close an SSH session with no traffic for 2 hours.
+ChannelTimeout session=2h
+"""
+mode = "644"
+owner = "root"
+group = "wheel"
+validate = ["/usr/sbin/sshd", "-t", "-f", "{path}"]
+root = true
+roles = ["server"]
+
 # The account that the controller connects as runs `sudo` with no password: an
 # agent cannot type one.
 [[file]]
@@ -145,6 +160,127 @@ key = "DisableFDEAutoLogin"
 value = true
 root = true
 roles = ["server"]
+
+# Each GUI session idle for 2 hours ends, of any account, administrators
+# included: an idle session holds gigabytes of memory, and an open session is a
+# risk. The built-in automatic logout watches only the session at the screen,
+# and an app with unsaved work stops it. SSH sessions are no GUI session. launchd
+# loads the LaunchDaemon at the next restart.
+[[file]]
+path = "/Library/Application Support/inframatic/idle-logout"
+mode = "755"
+owner = "root"
+group = "wheel"
+validate = ["/bin/sh", "-n", "{path}"]
+root = true
+roles = ["server"]
+content = '''
+#!/bin/sh
+# End each GUI session idle for longer than a limit, of any account, with
+# `launchctl bootout gui/UID`. The LaunchDaemon inframatic.idle-logout runs it
+# every 10 minutes.
+#
+# Usage: idle-logout [-n] [LIMIT]
+#   -n     Print each session with its idle time, and end none.
+#   LIMIT  The idle time that ends a session, in seconds: 7200 by default.
+#
+# The session at the screen is idle since the last input of a keyboard or a
+# mouse (HIDIdleTime). A session in the background is idle since this script
+# first saw it there, which its state file records until the next restart. A
+# Screen Sharing connection counts as input in every session: the script cannot
+# tell which session it drives.
+set -u
+dry=0
+while getopts n flag; do
+    case $flag in
+    n) dry=1 ;;
+    *) exit 2 ;;
+    esac
+done
+shift $((OPTIND - 1))
+limit=${1:-7200}
+state=/var/run/inframatic-idle-logout
+now=$(/bin/date +%s)
+console=$(/usr/bin/stat -f %u /dev/console)
+idle=$(/usr/sbin/ioreg -c IOHIDSystem -d 4 |
+    /usr/bin/awk '/HIDIdleTime/ {print int($NF / 1000000000); exit}')
+idle=${idle:-0}
+shared=0
+if [ -f "$state" ]; then
+    shared=$(/usr/bin/awk '$1 == "screen-sharing" {print $2}' "$state")
+    shared=${shared:-0}
+fi
+if /usr/bin/pgrep -x screensharingd >/dev/null; then
+    shared=$now
+fi
+next="screen-sharing $shared"
+sessions=$(/bin/ps -axo uid=,comm= |
+    /usr/bin/awk '$1 >= 500 && $2 ~ /\/loginwindow$/ {print $1}' | /usr/bin/sort -u)
+for uid in $sessions; do
+    since=$now
+    if [ "$uid" = "$console" ]; then
+        quiet=$idle
+    else
+        if [ -f "$state" ]; then
+            since=$(/usr/bin/awk -v uid="$uid" '$1 == uid {print $2}' "$state")
+            since=${since:-$now}
+        fi
+        quiet=$((now - since))
+    fi
+    if [ $((now - shared)) -lt "$quiet" ]; then
+        quiet=$((now - shared))
+    fi
+    name=$(/usr/bin/id -un "$uid")
+    if [ "$quiet" -lt "$limit" ]; then
+        if [ "$dry" = 1 ]; then
+            echo "$name: idle for $quiet seconds, kept."
+        fi
+        if [ "$uid" != "$console" ]; then
+            next="$next
+$uid $since"
+        fi
+    elif [ "$dry" = 1 ]; then
+        echo "$name: idle for $quiet seconds, would end."
+    else
+        /usr/bin/logger -t inframatic.idle-logout \
+            "Ending the session of $name, idle for $quiet seconds."
+        /bin/launchctl bootout "gui/$uid" ||
+            /usr/bin/logger -t inframatic.idle-logout \
+                "The session of $name did not end."
+    fi
+done
+if [ "$dry" = 0 ]; then
+    printf '%s\n' "$next" >"$state.new" && /bin/mv -f "$state.new" "$state"
+fi
+'''
+
+[[file]]
+path = "/Library/LaunchDaemons/inframatic.idle-logout.plist"
+mode = "644"
+owner = "root"
+group = "wheel"
+validate = ["/usr/bin/plutil", "-lint", "{path}"]
+root = true
+roles = ["server"]
+content = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>inframatic.idle-logout</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Library/Application Support/inframatic/idle-logout</string>
+        <string>7200</string>
+    </array>
+    <key>StartInterval</key>
+    <integer>600</integer>
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>
+'''
 
 # Background services of consumer features, which a server never uses, in the
 # session of its admin account and of each guest. On the stand-in, under macOS

@@ -64,6 +64,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 | Updates    | No automatic download or install of macOS, of its security responses, of its data files or of the apps: see below.                                                                  |
 | Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                                                                           |
 | Desktop    | An empty Dock and no widgets for the `admin` account and the guests, and no screen saver for the `admin` account. No app reopens at login.                                          |
+| Sessions   | Each GUI session idle for 2 hours ends, of any account, and an SSH session with no traffic for 2 hours closes: see below.                                                           |
 | Background | 68 services of consumer features, like Siri, Find My, the camera, audio and Bluetooth, for the system, the `admin` account and the guests. They stay on while SIP is on: see below. |
 
 The `base` role, which `server` includes, adds the names of the machine, the packages and the security settings. Time Machine and the settings that name a person, a device or a network go in the machine file.
@@ -82,6 +83,22 @@ The service records of a server stop daemons that the updates need, like `cloudd
 ## At the console
 
 With FileVault on, the first screen after a restart unlocks the disk, and looks like the login window. A server then stops at the real login window, instead of logging the account in: at the console, log in twice. The agents of a session, like Siri's, start only when someone logs in, through Screen Sharing for example.
+
+## Idle sessions
+
+Every 10 minutes, the LaunchDaemon `inframatic.idle-logout` ends each GUI session idle for 2 hours, of any account, administrators included, with `launchctl bootout gui/UID`. The work that its apps did not save is lost. launchd loads the LaunchDaemon at the next restart.
+
+- The session at the screen is idle since the last input of its keyboard or mouse.
+- A session in the background, behind the one at the screen, is idle since the daemon first saw it there.
+- A Screen Sharing connection counts as input in every session, since the daemon cannot tell which session it drives.
+
+To see what the daemon would do now, run its script with `-n`:
+
+```shell-session
+$ sudo '/Library/Application Support/inframatic/idle-logout' -n
+```
+
+An SSH session closes after 2 hours with no traffic. A command that prints nothing for that long loses its session too.
 
 ## New accounts
 

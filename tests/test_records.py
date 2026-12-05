@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import plistlib
+import subprocess
 from datetime import UTC, datetime
 from importlib.resources import files
+from pathlib import Path
 
 import pytest
 
@@ -248,6 +250,30 @@ def test_no_account_holds_two_bundled_records_of_one_identity():
                 f"{record.source} repeats {other.source}"
             )
         seen.setdefault(record.identity, []).append(record)
+
+
+@pytest.mark.parametrize("shell", ["/bin/sh", "/bin/zsh"])
+def test_the_bundled_scripts_pass_the_syntax_check_of_their_shell(shell):
+    """A script that a `file` record writes parses before any machine runs it."""
+    scripts = [
+        record
+        for record in bundled_records()
+        if isinstance(record, FileRecord)
+        and (record.content or "").startswith(f"#!{shell}\n")
+    ]
+    assert scripts
+    if not Path(shell).exists():
+        pytest.skip(f"{shell} is missing on this machine.")
+    for record in scripts:
+        result = subprocess.run(
+            [shell, "-n"],
+            input=record.content,
+            capture_output=True,
+            text=True,
+            encoding="UTF-8",
+            check=False,
+        )
+        assert result.returncode == 0, f"{record.source}: {result.stderr}"
 
 
 def test_the_full_disk_access_gate_covers_whole_domains():
