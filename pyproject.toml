@@ -7,6 +7,7 @@ requires = [ "uv-build>=0.8" ]
 name = "inframatic"
 version = "0.1.0.dev0"
 description = "Set up macOS machines and accounts from records, then check them for drift"
+readme = "readme.md"
 authors = [ { name = "Kevin Deldycke", email = "kevin@deldycke.com" } ]
 # Python versions and their status: https://devguide.python.org/versions/
 requires-python = ">=3.11"
