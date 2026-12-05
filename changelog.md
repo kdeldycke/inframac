@@ -16,6 +16,8 @@
 - Add the `service` record kind, which turns a launchd service of the system or of an account on or off.
 - Add the `sysctl` record kind, which sets a kernel setting now and at each startup, like the share of memory that the GPU can wire.
 - Add the `favorite-server` record kind, which adds a server to the Connect to Server window of Finder, like the share that Time Machine backs up to.
+- Add the `profile` record kind, which checks a configuration profile of the system and waits for someone to install it at the screen.
+- Skip the setup panes at the first login of a new account on servers, once their configuration profile is installed.
 - Add tutorials for a server, a single-user Mac and a CI machine, and compare a server with SIP on and off.
 - Turn off 17 background services of consumer features, like Siri and the analysis of photos, for the admin account of servers.
 - Turn off 51 system daemons of consumer features on servers, like Find My, the camera, audio and Bluetooth.
@@ -25,6 +27,7 @@
 - Add the `merge` key of `defaults` records, which sets only the keys of a dictionary that the record names, like those of a toolbar.
 - Add the `once`, `encoding` and `suffix-of` keys of `defaults` records: a value set only where none exists, a JSON or property list blob, and per-account keys.
 - Accept a preferences file path that starts with `{home}` as the `domain` of a `defaults` record, like a file in a group container.
+- Accept `{macos-version}` in a string value of a `defaults` record, for the version of macOS on the machine.
 - Add the `file`, `remote-access` and `power` records, and the `server` role: key-only SSH, a `sudo` rule, Screen Sharing and no sleep.
 - Add the `command-line-tools`, `homebrew` and `formula` records: each Mac gets the Command Line Tools, a pinned Homebrew release and mpm before its packages.
 - Add the `reboot` and `unlock` commands, which unlock FileVault over SSH with a password from the controller's keychain.

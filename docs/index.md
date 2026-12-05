@@ -117,6 +117,7 @@ roles = ["owner"]
 | `service`                  | A launchd service of the system or of an account, on or off: disabled, then stopped. A service of macOS stays blocked while SIP is on. |
 | `machine-name`             | One name of the machine, which defaults to its name in the inventory.                                                                  |
 | `authorization`            | A right of the authorization database: a rule by name, or keys of its definition.                                                      |
+| `profile`                  | A configuration profile of the system: a missing one waits for someone to install it at the screen.                                    |
 | `power`                    | One `pmset` setting, for the charger, the battery, or both.                                                                            |
 | `sysctl`                   | A kernel setting, set now with `sysctl -w`, and at each startup by a LaunchDaemon.                                                     |
 | `time-machine`             | Whether Time Machine backs up on its own.                                                                                              |

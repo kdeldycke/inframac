@@ -26,7 +26,9 @@ from inframatic.ops.defaults import (
     same_value,
     typed_value,
 )
+from inframatic.ops.files import FileRecord
 from inframatic.ops.packages import PackagesRecord, package_file
+from inframatic.ops.profiles import ProfileRecord
 
 from .fake_mac import FakeMac
 from .test_engine import plan
@@ -273,6 +275,25 @@ def test_every_bundled_package_file_has_a_record():
     assert named == bundled
     for name in named:
         assert package_file(name)
+
+
+def test_each_bundled_profile_names_the_profile_of_its_file():
+    """A profile record checks the identifier and UUID of the profile it opens."""
+    contents = {
+        record.path: record.content
+        for record in bundled_records()
+        if isinstance(record, FileRecord) and record.content
+    }
+    profiles = [
+        record for record in bundled_records() if isinstance(record, ProfileRecord)
+    ]
+    assert profiles
+    for record in profiles:
+        profile = plistlib.loads(contents[record.path].encode("UTF-8"))
+        assert (profile["PayloadIdentifier"], profile["PayloadUUID"]) == (
+            record.identifier,
+            record.uuid,
+        )
 
 
 def test_a_change_waits_for_the_daemon_that_writes_the_domain_back():

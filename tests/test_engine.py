@@ -142,6 +142,28 @@ def test_a_merge_keeps_the_keys_that_the_record_does_not_name():
     ]
 
 
+VERSION_KEY = """
+[[defaults]]
+domain = "org.example.weather"
+key = "LastSeenVersion"
+value = "{macos-version}"
+once = true
+roles = ["owner"]
+"""
+
+
+def test_a_value_can_name_the_version_of_macos():
+    mac = FakeMac(version="27.2.1")
+    assert [outcome.status for outcome in apply(mac, VERSION_KEY)] == [Status.APPLIED]
+    assert mac.domains["org.example.weather"] == {"LastSeenVersion": "27.2.1"}
+
+
+def test_a_value_that_names_an_unknown_version_of_macos_fails():
+    (outcome,) = plan(FakeMac(version=""), VERSION_KEY)
+    assert outcome.status is Status.ERROR
+    assert "sw_vers" in outcome.note
+
+
 def test_once_sets_only_what_the_domain_lacks():
     text = """
 [[defaults]]

@@ -60,7 +60,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 | Access     | SSH with keys only, the `sudo` rule of the account that the controller connects as, Remote Login and Screen Sharing.            |
 | Power      | No sleep and no disk sleep on the charger, and a wake for network access.                                                       |
 | Network    | Tailscale, from its Homebrew formula, logged in to its tailnet.                                                                 |
-| Accounts   | A private home folder for each guest.                                                                                           |
+| Accounts   | A private home folder for each guest, and no setup panes at the first login of a new account.                                   |
 | Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                       |
 | Desktop    | An empty Dock, no widgets and no screen saver for the `admin` account, for a Screen Sharing session.                            |
 | Background | 68 services of consumer features, like Siri, Find My, the camera, audio and Bluetooth. They stay on while SIP is on: see below. |
@@ -70,6 +70,20 @@ The `base` role, which `server` includes, adds the names of the machine, the pac
 ## At the console
 
 With FileVault on, the first screen after a restart unlocks the disk, and looks like the login window. A server then stops at the real login window, instead of logging the account in: at the console, log in twice. The agents of a session, like Siri's, start only when someone logs in, through Screen Sharing for example.
+
+## New accounts
+
+At the first login of each new account, macOS shows setup panes, like Apple Account, Siri and Screen Time. A configuration profile skips them, and macOS installs a profile only at the screen. The server role puts the profile on the Mac, and `check` reports its `profile` record blocked until you install it:
+
+1. Log in to the admin account, at the screen or through Screen Sharing, then open the profile:
+
+   ```shell-session
+   $ open '/Library/Application Support/Setup panes of new accounts.mobileconfig'
+   ```
+
+2. In System Settings > General > Device Management, double-click the profile, then click Install.
+
+No profile skips the Age Range pane: a `defaults` record of each account does. So add a new account to the machine file and apply the records before its first login.
 
 ## Memory for a language model
 

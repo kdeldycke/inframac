@@ -1,0 +1,98 @@
+# The panes that macOS shows at the first login of each new account, like Apple
+# Account, Accessibility and Siri, then a welcome screen. For a new account,
+# macOS shows Apple Account whatever the keys of the account hold. The Setup
+# Assistant payload of a configuration profile skips these panes through its
+# `SkipSetupItems`, which holds the 25 skip keys that Apple documents for macOS.
+# macOS installs a profile only at the screen: the file record puts it on the
+# Mac, and the profile record stays blocked until someone installs it. A new
+# version of the profile takes a new `PayloadUUID`, in both records.
+# https://github.com/apple/device-management/blob/09f249a06e7e/other/skipkeys.yaml
+[[file]]
+path = "/Library/Application Support/Setup panes of new accounts.mobileconfig"
+mode = "644"
+owner = "root"
+group = "wheel"
+validate = ["/usr/bin/plutil", "-lint", "{path}"]
+root = true
+roles = ["server"]
+content = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>PayloadDisplayName</key>
+    <string>Setup panes of new accounts</string>
+    <key>PayloadDescription</key>
+    <string>Skips the setup panes at the first login of each new account.</string>
+    <key>PayloadIdentifier</key>
+    <string>com.kdeldycke.setup-assistant</string>
+    <key>PayloadScope</key>
+    <string>System</string>
+    <key>PayloadType</key>
+    <string>Configuration</string>
+    <key>PayloadUUID</key>
+    <string>63F46437-F000-49EA-AEE1-C805DFD21897</string>
+    <key>PayloadVersion</key>
+    <integer>1</integer>
+    <key>PayloadContent</key>
+    <array>
+        <dict>
+            <key>PayloadDisplayName</key>
+            <string>Setup Assistant</string>
+            <key>PayloadIdentifier</key>
+            <string>com.kdeldycke.setup-assistant.skip</string>
+            <key>PayloadType</key>
+            <string>com.apple.SetupAssistant.managed</string>
+            <key>PayloadUUID</key>
+            <string>0E781972-458D-4D0B-A230-2AA553847B80</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>SkipSetupItems</key>
+            <array>
+                <string>Accessibility</string>
+                <string>Appearance</string>
+                <string>AppleID</string>
+                <string>AppStore</string>
+                <string>Biometric</string>
+                <string>Diagnostics</string>
+                <string>EnableLockdownMode</string>
+                <string>FileVault</string>
+                <string>iCloudDiagnostics</string>
+                <string>iCloudStorage</string>
+                <string>Intelligence</string>
+                <string>LiquidGlass</string>
+                <string>Location</string>
+                <string>Passcode</string>
+                <string>Payment</string>
+                <string>Privacy</string>
+                <string>Restore</string>
+                <string>ScreenTime</string>
+                <string>Siri</string>
+                <string>SoftwareUpdate</string>
+                <string>TermsOfAddress</string>
+                <string>TOS</string>
+                <string>UnlockWithWatch</string>
+                <string>UpdateCompleted</string>
+                <string>Welcome</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>
+'''
+
+[[profile]]
+identifier = "com.kdeldycke.setup-assistant"
+uuid = "63F46437-F000-49EA-AEE1-C805DFD21897"
+path = "/Library/Application Support/Setup panes of new accounts.mobileconfig"
+roles = ["server"]
+
+# No skip key covers the Age Range pane: an account skips it once it holds the
+# version of macOS that last showed it. Apply the records to a new account before
+# its first login.
+[[defaults]]
+domain = "com.apple.SetupAssistant"
+key = "LastSeenAgeRangeSelectionProductVersion"
+value = "{macos-version}"
+once = true
+roles = ["server", "owner", "admin", "guest"]

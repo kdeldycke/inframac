@@ -1,0 +1,125 @@
+"""Profile records: a configuration profile of the system, installed by hand.
+
+```{code-block} toml
+[[profile]]
+identifier = "org.example.orchard"
+uuid = "5D3A6F1C-2B47-4E8A-9C0D-7E1F2A3B4C5D"
+path = "/Library/Application Support/Orchard.mobileconfig"
+roles = ["server"]
+```
+
+macOS installs a configuration profile only at the screen, in System Settings >
+General > Device Management: the `profiles` command lists the profiles of the
+system, but no longer installs one. So the record never changes the Mac. It
+reads the profiles of the system as root, and stays blocked until someone opens
+the profile at `path` and installs it. A `file` record puts the profile there.
+
+`uuid` is the `PayloadUUID` of the profile. A new version of a profile takes a
+new one, so the record tells the version it names from another one that the Mac
+holds.
+"""
+
+from __future__ import annotations
+
+import plistlib
+import re
+from dataclasses import dataclass
+from typing import Any, ClassVar, Final
+
+from ..engine.plan import Status
+from ..engine.records import Record
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from ..engine.plan import Outcome, Scope
+
+
+PROFILES: Final = "/usr/bin/profiles"
+
+SHOW: Final = (PROFILES, "show", "-output", "stdout-xml")
+"""List the profiles as a property list. Only root sees those of the system."""
+
+UUID_RE: Final = re.compile(
+    r"^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$"
+)
+
+
+def installed_profiles(output: str) -> dict[str, str]:
+    """The UUID of each profile of the system, by identifier.
+
+    :param output: what `profiles show -output stdout-xml` prints to root.
+        Output that is no property list, like a sentence, holds no profile.
+    :raises ValueError: when the output is a property list that does not load.
+    """
+    if not output.lstrip().startswith("<"):
+        return {}
+    listing = plistlib.loads(output.encode())
+    return {
+        profile["ProfileIdentifier"]: profile.get("ProfileUUID", "")
+        for profile in listing.get("_computerlevel", [])
+    }
+
+
+@dataclass(frozen=True, kw_only=True)
+class ProfileRecord(Record):
+    """A configuration profile of the system, installed by hand at the screen."""
+
+    kind: ClassVar[str] = "profile"
+
+    identifier: str
+    """The `PayloadIdentifier` of the profile, like `org.example.orchard`."""
+
+    uuid: str
+    """The `PayloadUUID` of the profile, which changes with each version."""
+
+    path: str
+    """Where a `file` record puts the profile on the Mac, to open it from there."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not UUID_RE.match(self.uuid):
+            msg = f"uuid {self.uuid!r} must be an uppercase UUID."
+            raise ValueError(msg)
+        if not self.path.startswith("/"):
+            msg = f"path {self.path!r} must be absolute."
+            raise ValueError(msg)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("profile", self.identifier)
+
+    @property
+    def id(self) -> str:
+        return f"profile:{self.identifier}"
+
+    def resolve(self, scope: Scope) -> Outcome:
+        result = scope.facts.value(
+            ("profiles",), lambda: scope.target.run(SHOW, root=True)
+        )
+        if not result.ok:
+            return scope.outcome(
+                self,
+                Status.ERROR,
+                note=f"profiles show failed: {result.stderr.strip()}",
+            )
+        try:
+            installed = installed_profiles(result.stdout)
+        except ValueError as ex:
+            return scope.outcome(
+                self, Status.ERROR, note=f"profiles show printed no list: {ex}"
+            )
+        found = installed.get(self.identifier)
+        if found == self.uuid:
+            return scope.outcome(
+                self, Status.OK, current="installed", desired="installed"
+            )
+        return scope.outcome(
+            self,
+            Status.BLOCKED,
+            current="absent" if found is None else "another version",
+            desired="installed",
+            note=(
+                f"Open {self.path}, then install it in System Settings > General >"
+                " Device Management."
+            ),
+        )

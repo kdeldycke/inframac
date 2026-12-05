@@ -47,6 +47,7 @@ from ..ops.paths import (
     NoAclRecord,
     SweepRecord,
 )
+from ..ops.profiles import ProfileRecord
 from ..ops.remote_access import RemoteAccessRecord
 from ..ops.services import ServiceRecord
 from ..ops.sysctl import SysctlRecord
@@ -87,6 +88,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         ServiceRecord,
         MachineNameRecord,
         AuthorizationRecord,
+        ProfileRecord,
         PowerRecord,
         SysctlRecord,
         TimeMachineRecord,

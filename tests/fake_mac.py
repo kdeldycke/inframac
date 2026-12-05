@@ -59,6 +59,17 @@ class FakeFile:
 FAVORITE_SERVERS = "com.apple.LSSharedFileList.FavoriteServers.sfl4"
 
 
+def profiles_listing(profiles: dict[str, str]) -> str:
+    """The profiles of the system, as `profiles show -output stdout-xml` lists them."""
+    levels = {
+        "_computerlevel": [
+            {"ProfileIdentifier": identifier, "ProfileUUID": uuid}
+            for identifier, uuid in profiles.items()
+        ]
+    }
+    return plistlib.dumps(levels if profiles else {}).decode("UTF-8")
+
+
 def favorite_servers_archive(names: list[str]) -> str:
     """A list of favorite servers, archived the way `sharedfilelistd` does, as XML."""
     objects: list[Any] = ["$null"]
@@ -169,6 +180,8 @@ class FakeMac(Target):
     """The names that `scutil` holds, like `ComputerName`."""
     rights: dict[str, dict] = field(default_factory=dict)
     """The definitions of the authorization database, by right."""
+    profiles: dict[str, str] = field(default_factory=dict)
+    """The configuration profiles of the system: the UUID of each, by identifier."""
     tailnet: str | None = None
     """The `BackendState` of `tailscaled`, or `None` when it does not answer."""
     backup_urls: list[str] = field(default_factory=list)
@@ -406,6 +419,8 @@ class FakeMac(Target):
                 else:
                     self.rights[right] = plistlib.loads((input or "").encode("UTF-8"))
                 return ok("YES (0)\n")
+            case ("/usr/bin/profiles", "show", "-output", "stdout-xml"):
+                return ok(profiles_listing(self.profiles if root else {}))
             case (program, "services", "start", "tailscale") if program == BREW:
                 self.loaded.add("sh.brew.tailscale")
                 self.tailnet = self.tailnet or "NeedsLogin"

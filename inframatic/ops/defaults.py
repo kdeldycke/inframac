@@ -13,7 +13,8 @@ The fact of a domain is the output of `defaults export {domain} -`, read for
 every domain of a scope in one round trip and compared key by key. A key is
 written with the `defaults` type flag of its TOML type, and an array or a table
 as a property list. A string value can name `{home}`, the home folder of the
-account on the machine: a `~` stays as written, for the apps that store it.
+account on the machine, and `{macos-version}`, the version of macOS there, like
+`27.2.1`. A `~` stays as written, for the apps that store it.
 
 With `merge = true`, a table sets only the keys it names: the other keys of the
 dictionary in the domain stay as they are, like the keys that Finder and Safari
@@ -79,6 +80,9 @@ PGREP: Final = "/usr/bin/pgrep"
 
 HOME_PLACEHOLDER: Final = "{home}"
 """Stands for the home folder of the account in a string value."""
+
+MACOS_VERSION_PLACEHOLDER: Final = "{macos-version}"
+"""Stands for the version of macOS on the machine in a string value."""
 
 NOT_IN_XML: Final = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 """The characters that XML 1.0 forbids, even as character references."""
@@ -151,15 +155,28 @@ def _utc(moment: datetime) -> datetime:
     return moment.astimezone(UTC).replace(tzinfo=None)
 
 
-def _with_home(value: Any, home: str) -> Any:
-    """`value` with each `{home}` of its strings replaced by `home`."""
+def _expanded(value: Any, placeholders: dict[str, str]) -> Any:
+    """`value` with each placeholder of its strings replaced by its text."""
     if isinstance(value, str):
-        return value.replace(HOME_PLACEHOLDER, home)
+        for placeholder, text in placeholders.items():
+            value = value.replace(placeholder, text)
+        return value
     if isinstance(value, list):
-        return [_with_home(item, home) for item in value]
+        return [_expanded(item, placeholders) for item in value]
     if isinstance(value, dict):
-        return {key: _with_home(item, home) for key, item in value.items()}
+        return {key: _expanded(item, placeholders) for key, item in value.items()}
     return value
+
+
+def _names(value: Any, placeholder: str) -> bool:
+    """Whether a string of `value` names `placeholder`."""
+    if isinstance(value, str):
+        return placeholder in value
+    if isinstance(value, list):
+        return any(_names(item, placeholder) for item in value)
+    if isinstance(value, dict):
+        return any(_names(item, placeholder) for item in value.values())
+    return False
 
 
 def running(scope: Scope, names: Sequence[str], account: str | None) -> list[str]:
@@ -491,7 +508,15 @@ class DefaultsRecord(Record):
             )
         address = self.address(scope)
         fact_key = self._fact_key(scope, address)
-        desired = ABSENT if self.absent else _with_home(self.value, scope.home)
+        placeholders = {HOME_PLACEHOLDER: scope.home}
+        if _names(self.value, MACOS_VERSION_PLACEHOLDER):
+            version = scope.facts.basics().get("macos-version")
+            if not version:
+                return scope.outcome(
+                    self, Status.ERROR, note="sw_vers did not tell the macOS version."
+                )
+            placeholders[MACOS_VERSION_PLACEHOLDER] = version
+        desired = ABSENT if self.absent else _expanded(self.value, placeholders)
         if self.container and not container_ready(scope, self.container, planned=False):
             # The container comes from a change planned before this record: the
             # domain is empty until it runs.

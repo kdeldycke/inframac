@@ -1,4 +1,4 @@
-"""Keychain, login item, favorite server, JSON, ACL and checkout records.
+"""Keychain, login item, favorite server, profile, JSON, ACL and checkout records.
 
 Each runs on a Mac in memory.
 """
@@ -10,6 +10,7 @@ import json
 import pytest
 
 from inframatic.engine.plan import Status
+from inframatic.ops.profiles import installed_profiles
 from inframatic.secrets import SecretReference
 
 from .fake_mac import FakeFile, FakeMac
@@ -124,6 +125,55 @@ def test_a_favorite_server_waits_for_the_tools_and_the_session(mac, note):
     outcomes = plan(mac, FAVORITE_SERVER)
     assert outcomes[0].status is Status.BLOCKED
     assert note in outcomes[0].note
+
+
+PROFILE = """
+[[profile]]
+identifier = "org.example.orchard"
+uuid = "5D3A6F1C-2B47-4E8A-9C0D-7E1F2A3B4C5D"
+path = "/Library/Application Support/Orchard.mobileconfig"
+roles = ["desktop"]
+"""
+
+
+@pytest.mark.parametrize(
+    ("installed", "status", "current"),
+    [
+        ({}, Status.BLOCKED, "absent"),
+        (
+            {"org.example.orchard": "0E8B2C4D-6F1A-4B3C-8D5E-9A7B1C2D3E4F"},
+            Status.BLOCKED,
+            "another version",
+        ),
+        (
+            {"org.example.orchard": "5D3A6F1C-2B47-4E8A-9C0D-7E1F2A3B4C5D"},
+            Status.OK,
+            "installed",
+        ),
+    ],
+)
+def test_a_profile_waits_to_be_installed_at_the_screen(installed, status, current):
+    mac = FakeMac(profiles=installed)
+    (outcome,) = plan(mac, PROFILE)
+    assert (outcome.status, outcome.current, outcome.steps) == (status, current, ())
+    if status is Status.BLOCKED:
+        assert "/Library/Application Support/Orchard.mobileconfig" in outcome.note
+
+
+def test_profiles_are_read_once_as_root():
+    text = PROFILE + PROFILE.replace("orchard", "pantry")
+    mac = FakeMac(
+        profiles={"org.example.pantry": "5D3A6F1C-2B47-4E8A-9C0D-7E1F2A3B4C5D"}
+    )
+    outcomes = plan(mac, text)
+    assert [outcome.status for outcome in outcomes] == [Status.BLOCKED, Status.OK]
+    reads = [call.root for call in mac.calls if call.argv[0] == "/usr/bin/profiles"]
+    assert reads == [True]
+
+
+def test_a_listing_that_is_no_property_list_holds_no_profile():
+    sentence = "There are no configuration profiles installed in the system domain\n"
+    assert installed_profiles(sentence) == {}
 
 
 JSON = """
