@@ -66,3 +66,6 @@
 - Add a catalog of the 922 services of macOS 27.2.1 in 36 families, with what starts each one, and its page in the docs.
 - Add the `services` command, which lists the services that run on a machine by family, with their memory.
 - Add the `lint-services` command, which compares the services of a Mac with the catalog, and a weekly scan of the macOS runners.
+- Make the home folder of the admin account of servers private, as those of the guests.
+- Turn off the background services of consumer features in each guest session of a server too.
+- Stop servers from reopening at login the apps left open at the last logout.
