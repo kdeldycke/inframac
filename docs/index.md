@@ -129,7 +129,7 @@ roles = ["owner"]
 | `time-machine`             | Whether Time Machine backs up on its own.                                                                                              |
 | `time-machine-destination` | A network share that Time Machine backs up to: a missing one waits for System Settings to add it.                                      |
 | `time-machine-exclusion`   | A fixed path that backups leave out, even before it exists.                                                                            |
-| `network-service`          | The DNS servers, search domains and routes of services, found by name or MAC address.                                                  |
+| `network-service`          | Whether services are on, their DNS servers, search domains and routes, and the power of Wi-Fi, found by name or MAC address.           |
 | `network-order`            | The order of the network services.                                                                                                     |
 | `tailscale`                | The `tailscaled` system service of the Homebrew formula, logged in to its tailnet.                                                     |
 | `keychain`                 | A generic password of the login keychain, from the keychain of the controller.                                                         |

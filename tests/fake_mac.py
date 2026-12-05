@@ -610,17 +610,44 @@ class FakeMac(Target):
             return CommandResult(argv, 0, output, "")
 
         by_name = {service["name"]: service for service in self.services}
+        by_device = {service["device"]: service for service in self.services}
         match argv:
             case ("/usr/sbin/networksetup", "-listnetworkserviceorder"):
                 return ok(
                     "An asterisk (*) denotes that a network service is disabled.\n"
                     + "".join(
-                        f"({number}) {service['name']}\n"
+                        f"({number if service.get('enabled', True) else '*'})"
+                        f" {service['name']}\n"
                         f"(Hardware Port: {service['name']},"
                         f" Device: {service['device']})\n\n"
                         for number, service in enumerate(self.services, 1)
                     )
                 )
+            case (
+                "/usr/sbin/networksetup",
+                "-setnetworkserviceenabled",
+                name,
+                state,
+            ) if name in by_name:
+                by_name[name]["enabled"] = state == "on"
+                return ok()
+            case ("/usr/sbin/networksetup", "-getairportpower", device):
+                power = by_device.get(device, {}).get("power")
+                if power is None:
+                    return CommandResult(
+                        argv, 10, f"{device} is not a Wi-Fi interface.\n", ""
+                    )
+                return ok(f"Wi-Fi Power ({device}): {power}\n")
+            case ("/usr/sbin/networksetup", "-setairportpower", device, state) if (
+                by_device.get(device, {}).get("power") is not None
+            ):
+                by_device[device]["power"] = state.capitalize()
+                return ok()
+            case ("/usr/sbin/ipconfig", "getifaddr", device):
+                address = by_device.get(device, {}).get("address")
+                if address is None:
+                    return CommandResult(argv, 1, "", "")
+                return ok(f"{address}\n")
             case ("/usr/sbin/networksetup", "-listallhardwareports"):
                 return ok(
                     "".join(

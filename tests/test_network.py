@@ -78,6 +78,7 @@ roles = ["base"]
         ("mac = 'kitchen'\ndns-servers = []", "must read like"),
         ("service = 'x'", "sets dns-servers"),
         ("service = 'x'\nroutes = [['198.51.100.0']]", "a destination, a mask"),
+        ("service = 'x'\nenabled = false", "add root = true"),
     ],
 )
 def test_bad_network_service_records(text, message):
@@ -106,6 +107,43 @@ roles = ["base"]
         "Wi-Fi",
         "Recipes VPN",
     ]
+
+
+WIFI_OFF = """
+[[network-service]]
+service = "Wi-Fi"
+enabled = false
+wifi-power = false
+root = true
+roles = ["server"]
+"""
+
+
+def test_a_server_turns_its_wifi_off():
+    mac = mac_with_services()
+    mac.services[0]["power"] = "On"
+    mac.services[1]["address"] = "192.0.2.10"
+    outcomes = apply(mac, WIFI_OFF, server())
+    assert [outcome.status for outcome in outcomes] == [Status.APPLIED]
+    assert (mac.services[0]["enabled"], mac.services[0]["power"]) == (False, "Off")
+    assert [outcome.status for outcome in plan(mac, WIFI_OFF, server())] == [Status.OK]
+
+
+def test_the_last_service_with_an_address_stays_on():
+    mac = mac_with_services()
+    mac.services[0].update(power="On", address="192.0.2.11")
+    (outcome,) = plan(mac, WIFI_OFF, server())
+    assert outcome.status is Status.BLOCKED
+    assert "lose its network" in outcome.note
+    assert not outcome.steps
+
+
+def test_wifi_power_needs_a_wifi_radio():
+    mac = mac_with_services()
+    mac.services[0]["address"] = "192.0.2.11"
+    (outcome,) = plan(mac, WIFI_OFF.replace('"Wi-Fi"', '"USB LAN"'), server())
+    assert outcome.status is Status.ERROR
+    assert "USB LAN has no Wi-Fi radio" in outcome.note
 
 
 TAILSCALE = """

@@ -20,6 +20,22 @@ adapter takes the name of the port it plugs into. An empty list clears a
 setting, so that the service takes what the network hands out. The routes of a
 service go in one command, since `-setadditionalroutes` replaces the whole list.
 
+```{code-block} toml
+[[network-service]]
+service = "Wi-Fi"
+enabled = false
+wifi-power = false
+root = true
+roles = ["server"]
+```
+
+`enabled` turns services on or off: a standard account cannot turn one back on,
+so it joins no nearby network. `wifi-power` powers the Wi-Fi radio of the
+services on or off, which also stops AirDrop's link: a standard account can
+power it back on. A record never turns off the last service that holds an
+address, since the machine would lose its network, and the connection that the
+run goes through with it.
+
 A `network-order` record puts the services that match its patterns first, in
 the order of the patterns, and keeps the others in their current order. macOS
 moves down that list only when a service loses its link or its address, not
@@ -60,11 +76,17 @@ if TYPE_CHECKING:
 NETWORKSETUP: Final = "/usr/sbin/networksetup"
 
 ORDER_RE: Final = re.compile(
-    r"^\((?:\d+|\*)\) (?P<service>.+)\n"
+    r"^\((?P<number>\d+|\*)\) (?P<service>.+)\n"
     r"\(Hardware Port: .*?, Device: (?P<device>\S*)\)$",
     re.MULTILINE,
 )
-"""A service and its device in `networksetup -listnetworkserviceorder`."""
+"""A service and its device in `networksetup -listnetworkserviceorder`, which
+numbers a service that is on, and marks one that is off with `*`."""
+
+IPCONFIG: Final = "/usr/sbin/ipconfig"
+
+WIFI_POWER_RE: Final = re.compile(r"^Wi-Fi Power \(\S+\): (On|Off)$", re.MULTILINE)
+"""The answer of `networksetup -getairportpower` for a Wi-Fi device."""
 
 PORT_RE: Final = re.compile(
     r"^Hardware Port: .*\nDevice: (?P<device>\S+)\nEthernet Address: (?P<mac>\S+)$",
@@ -85,6 +107,8 @@ class Service:
     name: str
     device: str
     mac: str | None
+    enabled: bool = True
+    """Whether the service is on."""
 
 
 def services(scope: Scope) -> list[Service]:
@@ -103,7 +127,12 @@ def services(scope: Scope) -> list[Service]:
             for match in PORT_RE.finditer(ports.stdout)
         }
         return [
-            Service(match["service"], match["device"], macs.get(match["device"]))
+            Service(
+                match["service"],
+                match["device"],
+                macs.get(match["device"]),
+                enabled=match["number"] != "*",
+            )
             for match in ORDER_RE.finditer(order.stdout)
         ]
 
@@ -139,6 +168,12 @@ class NetworkServiceRecord(Record):
     routes: tuple[tuple[str, ...], ...] | None = None
     """The additional routes, each a destination, a mask and a gateway."""
 
+    enabled: bool | None = None
+    """Whether the services are on."""
+
+    wifi_power: bool | None = None
+    """Whether the Wi-Fi radio of the services is powered."""
+
     def __post_init__(self) -> None:
         super().__post_init__()
         if (self.service is None) == (self.mac is None):
@@ -151,8 +186,16 @@ class NetworkServiceRecord(Record):
             self.dns_servers is None
             and self.search_domains is None
             and self.routes is None
+            and self.enabled is None
+            and self.wifi_power is None
         ):
-            msg = "a network-service record sets dns-servers, search-domains or routes."
+            msg = (
+                "a network-service record sets dns-servers, search-domains, routes,"
+                " enabled or wifi-power."
+            )
+            raise ValueError(msg)
+        if (self.enabled is not None or self.wifi_power is not None) and not self.root:
+            msg = "enabled and wifi-power change the network as root: add root = true."
             raise ValueError(msg)
         if self.routes is not None:
             object.__setattr__(
@@ -185,6 +228,16 @@ class NetworkServiceRecord(Record):
                 Status.SKIPPED,
                 note=f"No network service matches {self.service or self.mac}.",
             )
+        steps: list[Step] = []
+        currents: list[str] = []
+        if self.enabled is not None:
+            blocked = self._switch(scope, selected, steps, currents)
+            if blocked is not None:
+                return blocked
+        if self.wifi_power is not None:
+            error = self._power(scope, selected, steps, currents)
+            if error is not None:
+                return error
         settings: list[tuple[str, tuple[str, ...]]] = []
         if self.dns_servers is not None:
             settings.append(("dnsservers", tuple(self.dns_servers)))
@@ -198,9 +251,7 @@ class NetworkServiceRecord(Record):
             for service in selected
             for flag, _ in settings
         ]
-        results = iter(scope.target.run_batch(queries))
-        steps: list[Step] = []
-        currents: list[str] = []
+        results = iter(scope.target.run_batch(queries) if queries else [])
         for service in selected:
             for flag, desired in settings:
                 current = _values(next(results).stdout)
@@ -239,10 +290,117 @@ class NetworkServiceRecord(Record):
             steps=tuple(steps),
         )
 
+    def _switch(
+        self,
+        scope: Scope,
+        selected: Sequence[Service],
+        steps: list[Step],
+        currents: list[str],
+    ) -> Outcome | None:
+        """Plan the services on or off, or block the last one with an address."""
+        wanted = bool(self.enabled)
+        changing = []
+        for service in selected:
+            current = scope.facts.planned.get(
+                ("network", service.name, "enabled"), service.enabled
+            )
+            if current != wanted:
+                changing.append(service)
+        if not changing:
+            return None
+        if not wanted:
+            names = {service.name for service in changing}
+            others = [
+                service
+                for service in services(scope)
+                if service.name not in names
+                and scope.facts.planned.get(
+                    ("network", service.name, "enabled"), service.enabled
+                )
+                and service.device
+            ]
+            addresses = (
+                scope.target.run_batch([
+                    (IPCONFIG, "getifaddr", service.device) for service in others
+                ])
+                if others
+                else []
+            )
+            if not any(result.ok for result in addresses):
+                return scope.outcome(
+                    self,
+                    Status.BLOCKED,
+                    current=", ".join(f"{name}: on" for name in sorted(names)),
+                    desired=_describe(self),
+                    note="No other network service holds an address: the machine"
+                    " would lose its network. Connect it to another network, like"
+                    " Ethernet, first.",
+                )
+        for service in changing:
+            scope.facts.planned[("network", service.name, "enabled")] = wanted
+            currents.append(f"{service.name}: {'off' if wanted else 'on'}")
+            steps.append(
+                Step(
+                    (
+                        NETWORKSETUP,
+                        "-setnetworkserviceenabled",
+                        service.name,
+                        "on" if wanted else "off",
+                    ),
+                    root=self.root,
+                )
+            )
+        return None
+
+    def _power(
+        self,
+        scope: Scope,
+        selected: Sequence[Service],
+        steps: list[Step],
+        currents: list[str],
+    ) -> Outcome | None:
+        """Plan the power of the Wi-Fi radios, or refuse a service without one."""
+        wanted = "On" if self.wifi_power else "Off"
+        results = scope.target.run_batch([
+            (NETWORKSETUP, "-getairportpower", service.device) for service in selected
+        ])
+        for service, result in zip(selected, results, strict=True):
+            match = WIFI_POWER_RE.search(result.stdout) if result.ok else None
+            if match is None:
+                return scope.outcome(
+                    self,
+                    Status.ERROR,
+                    note=f"{service.name} has no Wi-Fi radio: wifi-power names the"
+                    " service of a Wi-Fi device.",
+                )
+            current = scope.facts.planned.get(
+                ("network", service.device, "wifi-power"), match.group(1)
+            )
+            if current == wanted:
+                continue
+            scope.facts.planned[("network", service.device, "wifi-power")] = wanted
+            currents.append(f"{service.name}: Wi-Fi power {current.lower()}")
+            steps.append(
+                Step(
+                    (
+                        NETWORKSETUP,
+                        "-setairportpower",
+                        service.device,
+                        wanted.lower(),
+                    ),
+                    root=self.root,
+                )
+            )
+        return None
+
 
 def _describe(record: NetworkServiceRecord) -> str:
     """The settings of a record, for the report."""
     parts = []
+    if record.enabled is not None:
+        parts.append("on" if record.enabled else "off")
+    if record.wifi_power is not None:
+        parts.append(f"Wi-Fi power {'on' if record.wifi_power else 'off'}")
     if record.dns_servers is not None:
         parts.append(f"dns {' '.join(record.dns_servers) or 'from the network'}")
     if record.search_domains is not None:

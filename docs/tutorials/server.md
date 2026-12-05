@@ -59,7 +59,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 | :--------- | :------------------------------------------------------------------------------------------------------------------------------ |
 | Access     | SSH with keys only, the `sudo` rule of the account that the controller connects as, Remote Login and Screen Sharing.            |
 | Power      | No sleep and no disk sleep on the charger, and a wake for network access.                                                       |
-| Network    | Tailscale, from its Homebrew formula, logged in to its tailnet.                                                                 |
+| Network    | Tailscale, from its Homebrew formula, logged in to its tailnet. No Wi-Fi and no Thunderbolt Bridge: only Ethernet.              |
 | Accounts   | A private home folder for each guest, and no setup panes at the first login of a new account.                                   |
 | Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                       |
 | Desktop    | An empty Dock, no widgets and no screen saver for the `admin` account, for a Screen Sharing session.                            |

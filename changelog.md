@@ -57,3 +57,5 @@
 - Skip a `power` record whose setting the Mac lacks, like the wake for network access of a virtual machine.
 - Create the missing folder of a `file` or `json` record, like `~/.local/bin` in a new account.
 - Keep the mode, owner and group of a file that a `defaults` record writes as root, so that the account of the connection can read it back.
+- Add the `enabled` and `wifi-power` keys of `network-service` records, which turn a service or a Wi-Fi radio on or off.
+- Turn off the Wi-Fi and Thunderbolt Bridge services and the Wi-Fi radio of servers, so that no account joins a nearby network.

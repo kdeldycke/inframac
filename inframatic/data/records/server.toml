@@ -75,6 +75,23 @@ roles = ["server"]
 root = true
 roles = ["server"]
 
+# A server reaches its network through Ethernet only. With the Wi-Fi service
+# off, a standard account cannot join a nearby network, and with the radio off,
+# AirDrop's link stops too. The Thunderbolt Bridge links two Macs by a cable.
+[[network-service]]
+service = "Wi-Fi"
+enabled = false
+wifi-power = false
+root = true
+roles = ["server"]
+mscp = "system_settings_wifi_disable"
+
+[[network-service]]
+service = "Thunderbolt Bridge"
+enabled = false
+root = true
+roles = ["server"]
+
 # A server shows no app in the Dock of its admin account: it runs headless, and
 # a Screen Sharing session finds an app with Spotlight. Finder, the Downloads
 # stack and the Trash stay.
