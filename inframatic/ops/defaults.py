@@ -18,7 +18,23 @@ account on the machine, and `{macos-version}`, the version of macOS there, like
 
 With `merge = true`, a table sets only the keys it names: the other keys of the
 dictionary in the domain stay as they are, like the keys that Finder and Safari
-add to the configuration of a toolbar.
+add to the configuration of a toolbar. An array keeps as many items as the
+value, and each of its tables merges the same way, like a tile of the Dock, to
+which the Dock adds keys of its own.
+
+`item` picks one table of an array by some of its keys, and merges the value
+into it, like the notification settings of one app among all apps:
+
+```{code-block} toml
+[[defaults]]
+domain = "org.example.pantry"
+key = "Shelves"
+item = { name = "Spices" }
+value = { full = false }
+roles = ["owner"]
+```
+
+A record whose `item` matches no table is in sync: it has nothing to set.
 
 With `once = true`, the record sets a key only where the domain holds none, then
 leaves it to the app, like the position of an item that the user drags.
@@ -160,15 +176,34 @@ def holds_value(current: Any, desired: Any) -> bool:
     """Whether a value read from a domain holds each key that `desired` names.
 
     A dictionary nested in `desired` compares the same way, and the keys that
-    `desired` does not name are ignored. Any other value compares with
-    {func}`same_value`, so a list must match whole.
+    `desired` does not name are ignored. A list must hold as many items as
+    `desired`, each compared the same way, like the tiles of the Dock, to which
+    the Dock adds keys of its own. Any other value compares with
+    {func}`same_value`.
     """
     if isinstance(current, dict) and isinstance(desired, dict):
         return all(
             key in current and holds_value(current[key], value)
             for key, value in desired.items()
         )
+    if isinstance(current, (list, tuple)) and isinstance(desired, (list, tuple)):
+        return len(current) == len(desired) and all(
+            holds_value(old, new) for old, new in zip(current, desired, strict=True)
+        )
     return same_value(current, desired)
+
+
+def merge_items(current: list[Any], desired: list[Any]) -> list[Any]:
+    """Merge each table of `desired` into the item of `current` at its place.
+
+    An array of another length goes whole.
+    """
+    if len(current) != len(desired):
+        return list(desired)
+    return [
+        deep_merge(old, new) if isinstance(old, dict) and isinstance(new, dict) else new
+        for old, new in zip(current, desired, strict=True)
+    ]
 
 
 def _utc(moment: datetime) -> datetime:
@@ -202,10 +237,18 @@ def _names(value: Any, placeholder: str) -> bool:
     return False
 
 
-def running(scope: Scope, names: Sequence[str], account: str | None) -> list[str]:
-    """The processes of `names` that run as `account`, in one round trip."""
+def running(
+    scope: Scope, names: Sequence[str], account: str | None, *, user: str | None
+) -> list[str]:
+    """The processes of `names` that run as `user`, in one round trip.
+
+    `pgrep` lists the processes of every account: `-u` keeps those of `user`,
+    so the session of another account blocks nothing. A record of the system,
+    with no `user`, counts every process. `account` runs `pgrep`.
+    """
+    owner = ("-u", user) if user else ()
     results = scope.target.run_batch(
-        [(PGREP, "-x", name) for name in names], account=account
+        [(PGREP, "-x", *owner, name) for name in names], account=account
     )
     return [name for name, result in zip(names, results, strict=True) if result.ok]
 
@@ -378,11 +421,17 @@ class DefaultsRecord(Record):
     """Delete the key instead of setting it."""
 
     merge: bool = False
-    """Compare and write only the keys of `value`, a table.
+    """Compare and write only the keys of `value`, a table or an array.
 
     The keys of the dictionary that `value` does not name keep the value that
-    the domain holds. A nested table merges the same way.
+    the domain holds. A nested table merges the same way. An array keeps as many
+    items as `value`, and each of its tables merges the same way.
     """
+
+    item: dict[str, Any] | None = None
+    """The keys that pick one table of the array that `key` holds, like the
+    bundle ID of an app. The record merges `value` into that table, and is in
+    sync when no table matches: it has nothing to set."""
 
     once: bool = False
     """Set the value only where the domain holds none, then leave it to the app.
@@ -426,8 +475,16 @@ class DefaultsRecord(Record):
             raise ValueError(msg)
         if self.value is not None:
             _check_type(self.value)
-        if self.merge and not isinstance(self.value, dict):
-            msg = "merge = true needs a table as value."
+        if self.merge and not isinstance(self.value, (dict, list)):
+            msg = "merge = true needs a table or an array as value."
+            raise ValueError(msg)
+        if self.item is not None and (
+            not isinstance(self.item, dict)
+            or not self.item
+            or not isinstance(self.value, dict)
+            or self.encoding is not None
+        ):
+            msg = "item needs a table of keys, and a table as value to merge."
             raise ValueError(msg)
         if self.encoding is not None and self.encoding not in ENCODINGS:
             msg = f"encoding {self.encoding!r} is not one of {', '.join(ENCODINGS)}."
@@ -471,13 +528,19 @@ class DefaultsRecord(Record):
             self.domain,
             self.current_host,
             self.key_name,
+            json.dumps(self.item, sort_keys=True) if self.item else None,
         )
 
     @property
     def id(self) -> str:
         host = "@current-host" if self.current_host else ""
         where = f"{self.container}/" if self.container else ""
-        return f"defaults:{where}{self.domain}{host}:{self.key_name}"
+        picked = (
+            "[" + ",".join(f"{key}={value}" for key, value in self.item.items()) + "]"
+            if self.item
+            else ""
+        )
+        return f"defaults:{where}{self.domain}{host}:{self.key_name}{picked}"
 
     def address(self, scope: Scope) -> str:
         """The domain as `defaults` takes it: a name, or a path."""
@@ -590,14 +653,15 @@ class DefaultsRecord(Record):
             return scope.outcome(
                 self, Status.OK, current=current_text, desired=show(desired)
             )
-        names = running(scope, self.closed, account) if self.closed else []
+        user = None if self.root else scope.account or scope.connection_account
+        names = running(scope, self.closed, account, user=user) if self.closed else []
         if names:
             return scope.outcome(
                 self,
                 Status.BLOCKED,
                 current=current_text,
                 desired=show(desired),
-                note=f"Stop {', '.join(names)}: it writes {self.domain} back itself.",
+                note=f"Stop {', '.join(names)}: it writes {address} back itself.",
             )
         scope.facts.planned.update(changes)
         logging.debug(
@@ -638,6 +702,8 @@ class DefaultsRecord(Record):
         """
         if desired is ABSENT:
             return current is ABSENT, ABSENT, current
+        if self.item is not None:
+            return self._compare_item(current, desired)
         if current is ABSENT:
             written = encode(desired, self.encoding) if self.encoding else desired
             return False, written, current
@@ -662,4 +728,23 @@ class DefaultsRecord(Record):
                 }
                 return not missing, deep_merge(current, missing), part
             return holds_value(current, desired), deep_merge(current, desired), part
+        if self.merge and isinstance(current, list) and isinstance(desired, list):
+            if self.once:
+                return True, current, current
+            return holds_value(current, desired), merge_items(current, desired), current
         return same_value(current, desired), desired, current
+
+    def _compare_item(self, current: Any, desired: Any) -> tuple[bool, Any, Any]:
+        """Compare the table of the array `current` that `item` picks."""
+        assert self.item is not None
+        if isinstance(current, list):
+            for index, table in enumerate(current):
+                if isinstance(table, dict) and holds_value(table, self.item):
+                    part = {key: table[key] for key in desired if key in table}
+                    written = [
+                        *current[:index],
+                        deep_merge(table, desired),
+                        *current[index + 1 :],
+                    ]
+                    return holds_value(table, desired), written, part
+        return True, current, ABSENT

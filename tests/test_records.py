@@ -66,7 +66,15 @@ KEY = "[[defaults]]\ndomain = 'a'\nkey = 'b'\n"
         ),
         (
             KEY + "value = 1\nroles = ['owner']\nmerge = true",
-            "merge = true needs a table",
+            "merge = true needs a table or an array",
+        ),
+        (
+            KEY + "value = 1\nroles = ['owner']\nitem = { name = 'Spices' }",
+            "item needs a table of keys",
+        ),
+        (
+            KEY + "value = { full = false }\nroles = ['owner']\nitem = {}",
+            "item needs a table of keys",
         ),
         (
             KEY + "value = 1\nroles = ['owner']\nencoding = 'yaml'",
@@ -190,6 +198,10 @@ def test_same_value(current, desired, expected):
         ({"Days": 5}, {"Days": True}, False),
         ({"Map": {"Zoom": 2, "Pin": "Lisbon"}}, {"Map": {"Zoom": 2}}, True),
         ({"Cities": ["Lisbon", "Oslo"]}, {"Cities": ["Lisbon"]}, False),
+        ([{"City": "Oslo", "Zoom": 2}], [{"City": "Oslo"}], True),
+        ([{"City": "Oslo"}], [{"City": "Oslo", "Zoom": 2}], False),
+        ([{"City": "Oslo"}, {"City": "Lisbon"}], [{"City": "Oslo"}], False),
+        (["Oslo", "Lisbon"], ["Lisbon", "Oslo"], False),
         ("sunny", {"Days": 5}, False),
     ],
 )
@@ -336,5 +348,9 @@ roles = ["owner"]
     assert outcome.status is Status.BLOCKED
     assert outcome.note == "Stop MouseDaemon: it writes org.example.mouse back itself."
     mac.running.clear()
+    (outcome,) = plan(mac, text)
+    assert outcome.status is Status.CHANGE
+    # The daemon of another account writes another domain: it blocks nothing.
+    mac.running_as["bob"] = {"MouseDaemon"}
     (outcome,) = plan(mac, text)
     assert outcome.status is Status.CHANGE

@@ -172,7 +172,9 @@ class FakeMac(Target):
     automation: bool = True
     """Whether the commands may control System Events."""
     running: set[str] = field(default_factory=set)
-    """The names of the processes that run."""
+    """The names of the processes that run, for every account."""
+    running_as: dict[str, set[str]] = field(default_factory=dict)
+    """The names of the processes that run as one account, by account."""
     acls: dict[str, int] = field(default_factory=dict)
     """The number of ACL entries of each folder."""
     git_status: dict[str, list[str]] = field(default_factory=dict)
@@ -680,7 +682,13 @@ class FakeMac(Target):
             case ("/usr/bin/stat", "-f", "%Lp", path) if path in self.files:
                 return ok(f"{self.files[path].mode}\n")
             case ("/usr/bin/pgrep", "-x", name):
-                return ok() if name in self.running else CommandResult(argv, 1, "", "")
+                found = name in self.running or any(
+                    name in names for names in self.running_as.values()
+                )
+                return ok() if found else CommandResult(argv, 1, "", "")
+            case ("/usr/bin/pgrep", "-x", "-u", user, name):
+                found = name in self.running or name in self.running_as.get(user, set())
+                return ok() if found else CommandResult(argv, 1, "", "")
             case ("/bin/ls", "-lde", path) if path in self.folders:
                 entries = "".join(
                     f" {n}: group:everyone deny write\n"

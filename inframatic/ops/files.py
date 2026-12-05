@@ -440,7 +440,8 @@ class JsonRecord(Record):
                 self, Status.OK, current=show(part), desired=show(self.values)
             )
         if self.closed:
-            names = running(scope, self.closed, account)
+            user = None if self.root else scope.account or scope.connection_account
+            names = running(scope, self.closed, account, user=user)
             if names:
                 return scope.outcome(
                     self,

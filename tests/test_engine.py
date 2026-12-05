@@ -143,6 +143,72 @@ def test_a_merge_keeps_the_keys_that_the_record_does_not_name():
     ]
 
 
+TILES = """
+[[defaults]]
+domain = "org.example.dock"
+key = "tiles"
+value = [{ kind = "app", data = { url = "file:///Applications/Recipes.app/" } }]
+merge = true
+roles = ["owner"]
+"""
+
+
+def test_a_merged_array_keeps_the_keys_that_the_app_adds_to_its_tables():
+    mac = FakeMac(domains={"org.example.dock": {"tiles": []}})
+    assert [outcome.status for outcome in apply(mac, TILES)] == [Status.APPLIED]
+    tiles = mac.domains["org.example.dock"]["tiles"]
+    assert tiles == [
+        {"kind": "app", "data": {"url": "file:///Applications/Recipes.app/"}}
+    ]
+    # The app adds an ID and a label to the tile it loads.
+    tiles[0]["id"] = 42
+    tiles[0]["data"]["label"] = "Recipes"
+    assert [outcome.status for outcome in plan(mac, TILES)] == [Status.OK]
+    # A second tile makes the array longer: the record sets it again.
+    tiles.append({"kind": "app"})
+    assert [outcome.status for outcome in plan(mac, TILES)] == [Status.CHANGE]
+
+
+SHELF = """
+[[defaults]]
+domain = "org.example.pantry"
+key = "Shelves"
+item = { name = "Spices" }
+value = { full = false }
+roles = ["owner"]
+"""
+
+
+def test_an_item_merges_the_value_into_the_table_that_it_picks():
+    shelves = [
+        {"name": "Flour", "full": True},
+        {"name": "Spices", "full": True, "jars": 12},
+    ]
+    mac = FakeMac(domains={"org.example.pantry": {"Shelves": shelves}})
+    (outcome,) = plan(mac, SHELF)
+    assert (outcome.record.id, outcome.status, outcome.current, outcome.desired) == (
+        "defaults:org.example.pantry:Shelves[name=Spices]",
+        Status.CHANGE,
+        '{"full": true}',
+        '{"full": false}',
+    )
+    assert [outcome.status for outcome in apply(mac, SHELF)] == [Status.APPLIED]
+    assert mac.domains["org.example.pantry"]["Shelves"] == [
+        {"name": "Flour", "full": True},
+        {"name": "Spices", "full": False, "jars": 12},
+    ]
+    assert [outcome.status for outcome in plan(mac, SHELF)] == [Status.OK]
+
+
+@pytest.mark.parametrize(
+    "domain", [{}, {"Shelves": [{"name": "Flour"}]}, {"Shelves": "Flour"}]
+)
+def test_an_item_that_no_table_matches_is_in_sync(domain):
+    mac = FakeMac(domains={"org.example.pantry": domain})
+    (outcome,) = plan(mac, SHELF)
+    assert (outcome.status, outcome.current) == (Status.OK, "(absent)")
+
+
 VERSION_KEY = """
 [[defaults]]
 domain = "org.example.weather"
