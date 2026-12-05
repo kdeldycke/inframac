@@ -63,7 +63,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 | Accounts   | The accounts of the machine file, created when missing, a private home folder for each account, no guest in FileVault, and no setup panes at the first login of a new account.      |
 | Updates    | No automatic download or install of macOS, of its security responses, of its data files or of the apps: see below.                                                                  |
 | Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                                                                           |
-| Desktop    | An empty Dock, no widgets and no screen saver for the `admin` account, for a Screen Sharing session. No app reopens at login.                                                       |
+| Desktop    | An empty Dock and no widgets for the `admin` account and the guests, and no screen saver for the `admin` account. No app reopens at login.                                          |
 | Background | 68 services of consumer features, like Siri, Find My, the camera, audio and Bluetooth, for the system, the `admin` account and the guests. They stay on while SIP is on: see below. |
 
 The `base` role, which `server` includes, adds the names of the machine, the packages and the security settings. Time Machine and the settings that name a person, a device or a network go in the machine file.
@@ -141,7 +141,7 @@ A guest logs in to a standard account. The `account` record creates each account
    $ inframatic apply orchard-mac --role guest
    ```
 
-The new account gets no secure token, so it cannot unlock FileVault at startup. No record deletes an account. To delete one and its home folder, remove it from the machine file, then run:
+A guest logs in at the screen only: keep Remote Login and Screen Sharing for the administrators, in System Settings > General > Sharing. The new account gets no secure token, so it cannot unlock FileVault at startup. No record deletes an account. To delete one and its home folder, remove it from the machine file, then run:
 
 ```shell-session
 $ ssh orchard-mac sudo sysadminctl -deleteUser bob

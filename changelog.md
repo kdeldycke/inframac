@@ -70,3 +70,4 @@
 - Turn off the background services of consumer features in each guest session of a server too.
 - Stop servers from reopening at login the apps left open at the last logout.
 - Add the `filevault-user` record kind, and take the guests of servers out of FileVault, so that only an administrator unlocks the disk.
+- Empty the Dock and hide the desktop widgets of the guests of servers too.

@@ -101,15 +101,15 @@ enabled = false
 root = true
 roles = ["server"]
 
-# A server shows no app in the Dock of its admin account: it runs headless, and
-# a Screen Sharing session finds an app with Spotlight. Finder, the Downloads
-# stack and the Trash stay.
+# A server shows no app in the Dock of its admin account and of its guests: it
+# runs headless, and a session finds an app with Spotlight. Finder, the
+# Downloads stack and the Trash stay.
 [[defaults]]
 domain = "com.apple.dock"
 key = "persistent-apps"
 value = []
 restart = ["Dock"]
-roles = ["server", "admin"]
+roles = ["server", "admin", "guest"]
 
 # No widget on the desktop of a server, alone or in Stage Manager. Each widget
 # keeps its extension running, like the weather of a city.
@@ -118,14 +118,14 @@ domain = "com.apple.WindowManager"
 key = "StandardHideWidgets"
 value = true
 restart = ["WindowManager"]
-roles = ["server", "admin"]
+roles = ["server", "admin", "guest"]
 
 [[defaults]]
 domain = "com.apple.WindowManager"
 key = "StageManagerHideWidgets"
 value = true
 restart = ["WindowManager"]
-roles = ["server", "admin"]
+roles = ["server", "admin", "guest"]
 
 # No app opens again at the next login: macOS reopens the apps left open at a
 # logout, like System Settings, which then hold memory in a session nobody uses.
