@@ -69,3 +69,4 @@
 - Make the home folder of the admin account of servers private, as those of the guests.
 - Turn off the background services of consumer features in each guest session of a server too.
 - Stop servers from reopening at login the apps left open at the last logout.
+- Add the `filevault-user` record kind, and take the guests of servers out of FileVault, so that only an administrator unlocks the disk.

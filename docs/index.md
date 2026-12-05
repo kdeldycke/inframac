@@ -115,6 +115,7 @@ roles = ["owner"]
 | Kind                       | What it sets                                                                                                                           |
 | :------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
 | `account`                  | An account of the machine file, of the kind its roles give: a missing one is created with its password.                                |
+| `filevault-user`           | An account that unlocks FileVault at startup: a record takes one out, never in.                                                        |
 | `command-line-tools`       | The newest Command Line Tools that `softwareupdate` offers.                                                                            |
 | `homebrew`                 | Homebrew, from the installer package of a pinned release, checked against its SHA-256.                                                 |
 | `formula`                  | One Homebrew formula, like mpm.                                                                                                        |

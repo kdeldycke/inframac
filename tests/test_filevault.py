@@ -6,7 +6,9 @@ import stat
 
 import pytest
 
-from inframatic.inventory import InventoryError, parse_machine
+from inframatic.engine.plan import Status
+from inframatic.engine.records import RecordError
+from inframatic.inventory import Account, InventoryError, Machine, parse_machine
 from inframatic.ops.filevault import (
     FileVaultError,
     State,
@@ -18,6 +20,7 @@ from inframatic.ops.filevault import (
 from inframatic.secrets import SecretReference, askpass_program
 
 from .fake_mac import FakeMac
+from .test_engine import apply, plan, records
 
 MACHINE = """
 roles = ["server"]
@@ -153,3 +156,52 @@ def test_restart_runs_shutdown_as_root_then_unlocks():
 )
 def test_classify_tells_the_two_sshd_apart(methods, key_login, expected):
     assert classify(methods, lambda: key_login) is expected
+
+
+FILEVAULT_OFF = """
+[[filevault-user]]
+enabled = false
+when = ["filevault"]
+root = true
+roles = ["server", "guest"]
+"""
+
+
+def guests(*names: str) -> Machine:
+    return Machine(
+        name="orchard",
+        roles=("server",),
+        transport="ssh",
+        host="orchard",
+        accounts=(
+            Account("alice", ("admin",)),
+            *(Account(name, ("guest",)) for name in names),
+        ),
+    )
+
+
+def test_a_guest_leaves_filevault_and_the_admin_stays():
+    mac = FakeMac(filevault_users=["alice", "bob", "carol"])
+    outcomes = apply(mac, FILEVAULT_OFF, guests("bob", "carol"))
+    assert [(o.account, o.status) for o in outcomes] == [
+        ("bob", Status.APPLIED),
+        ("carol", Status.APPLIED),
+    ]
+    assert mac.filevault_users == ["alice"]
+
+
+def test_the_last_account_of_filevault_stays():
+    mac = FakeMac(filevault_users=["bob"])
+    (outcome,) = plan(mac, FILEVAULT_OFF, guests("bob"))
+    assert outcome.status is Status.BLOCKED
+    assert "the only account that unlocks FileVault" in outcome.note
+
+
+def test_a_machine_without_filevault_skips_the_record():
+    (outcome,) = plan(FakeMac(), FILEVAULT_OFF, guests("bob"))
+    assert outcome.status is Status.SKIPPED
+
+
+def test_a_record_cannot_add_an_account_to_filevault():
+    with pytest.raises(RecordError, match="only takes an account out"):
+        records(FILEVAULT_OFF.replace("enabled = false", "enabled = true"))

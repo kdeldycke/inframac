@@ -1,4 +1,4 @@
-"""FileVault: restart a machine, then unlock its volume over SSH.
+"""FileVault: restart a machine, unlock its volume over SSH, and its accounts.
 
 macOS 26 and later run an `sshd` before FileVault unlocks the volume (see
 `man apple_ssh_and_filevault`). A password login there unlocks it, then the Mac
@@ -25,10 +25,12 @@ import subprocess
 import time
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Final
+from typing import Any, ClassVar, Final
 
 from click_extra import format_cli_prompt, run_cli
 
+from ..engine.plan import Status, Step
+from ..engine.records import Record
 from ..secrets import askpass_program
 from ..transport.base import TransportError
 from ..transport.ssh import SSH
@@ -37,6 +39,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from ..engine.plan import Outcome, Scope
     from ..inventory import Machine
     from ..transport.base import Target
 
@@ -306,3 +309,102 @@ def come_back(
         msg = f"{machine.name}: still running {timeouts.stop:.0f}s after the restart."
         raise FileVaultError(msg)
     unlock(machine, timeouts, probe, login)
+
+
+FDESETUP: Final = "/usr/bin/fdesetup"
+
+_FILEVAULT_USERS_KEY: Final = ("filevault-users",)
+
+
+def _filevault_users(scope: Scope) -> list[str] | None:
+    """The accounts that unlock FileVault at startup, from `fdesetup list`."""
+
+    def read() -> list[str] | None:
+        result = scope.target.run((FDESETUP, "list"), root=True)
+        if not result.ok:
+            return None
+        return [line.split(",", 1)[0] for line in result.stdout.splitlines() if line]
+
+    planned = scope.facts.planned.get(_FILEVAULT_USERS_KEY)
+    return (
+        planned
+        if planned is not None
+        else scope.facts.value(_FILEVAULT_USERS_KEY, read)
+    )
+
+
+@dataclass(frozen=True, kw_only=True)
+class FileVaultUserRecord(Record):
+    """Whether an account unlocks FileVault at startup.
+
+    ```{code-block} toml
+    [[filevault-user]]
+    enabled = false
+    when = ["filevault"]
+    root = true
+    roles = ["server", "guest"]
+    ```
+
+    A record takes the accounts of its roles out of FileVault, with `fdesetup
+    remove`: they log in once an account of FileVault unlocked the disk. It
+    never adds one, which needs the password of the account at the screen, and
+    it never takes out the last account of FileVault.
+    """
+
+    kind: ClassVar[str] = "filevault-user"
+
+    enabled: bool
+    """Whether the account unlocks FileVault. Only `false` applies."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if self.enabled:
+            msg = (
+                "a record only takes an account out of FileVault: adding one needs"
+                " its password, at the screen."
+            )
+            raise ValueError(msg)
+        if not self.root:
+            msg = "fdesetup runs as root: add root = true."
+            raise ValueError(msg)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("filevault-user",)
+
+    @property
+    def id(self) -> str:
+        return "filevault-user:off"
+
+    def resolve(self, scope: Scope) -> Outcome:
+        name = scope.account
+        if name is None:
+            return scope.outcome(
+                self, Status.ERROR, note="A filevault-user record names account roles."
+            )
+        users = _filevault_users(scope)
+        if users is None:
+            return scope.outcome(
+                self, Status.ERROR, note="fdesetup list did not tell the accounts."
+            )
+        if name not in users:
+            return scope.outcome(self, Status.OK, current="off", desired="off")
+        if len(users) == 1:
+            return scope.outcome(
+                self,
+                Status.BLOCKED,
+                current="on",
+                desired="off",
+                note=f"{name} is the only account that unlocks FileVault: add"
+                " another one in System Settings > Users & Groups first.",
+            )
+        scope.facts.planned[_FILEVAULT_USERS_KEY] = [
+            user for user in users if user != name
+        ]
+        return scope.outcome(
+            self,
+            Status.CHANGE,
+            current="on",
+            desired="off",
+            steps=(Step((FDESETUP, "remove", "-user", name), root=True),),
+        )

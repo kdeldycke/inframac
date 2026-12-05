@@ -35,6 +35,7 @@ from ..ops.containers import ContainerRecord
 from ..ops.defaults import DefaultsRecord
 from ..ops.favorite_servers import FavoriteServerRecord
 from ..ops.files import FileRecord, JsonRecord
+from ..ops.filevault import FileVaultUserRecord
 from ..ops.keychain import KeychainRecord
 from ..ops.login_items import LoginItemRecord
 from ..ops.network import NetworkOrderRecord, NetworkServiceRecord, TailscaleRecord
@@ -80,6 +81,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
     record_type.kind: record_type
     for record_type in (
         AccountRecord,
+        FileVaultUserRecord,
         CommandLineToolsRecord,
         HomebrewRecord,
         FormulaRecord,

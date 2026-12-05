@@ -199,6 +199,8 @@ class FakeMac(Target):
     """The installed version of XProtect, then the version that iCloud offers."""
     installs: list[tuple[tuple[str, ...], str | None]] = field(default_factory=list)
     """The argv and the stdin of each `softwareupdate --install`."""
+    filevault_users: list[str] = field(default_factory=list)
+    """The accounts that unlock FileVault at startup. FileVault is on when one does."""
     ignore_writes: bool = False
     calls: list[Call] = field(default_factory=list)
     round_trips: int = 0
@@ -349,6 +351,15 @@ class FakeMac(Target):
             case ("/usr/sbin/softwareupdate", "--install", "--all", *_):
                 self.installs.append((argv, input))
                 self.software = []
+                return ok()
+            case ("/usr/bin/fdesetup", "isactive") if self.filevault_users:
+                return ok("true\n")
+            case ("/usr/bin/fdesetup", "list"):
+                return ok(
+                    "".join(f"{name},UUID-{name}\n" for name in self.filevault_users)
+                )
+            case ("/usr/bin/fdesetup", "remove", "-user", name):
+                self.filevault_users.remove(name)
                 return ok()
             case ("/usr/bin/xprotect", "version"):
                 return ok(f"Version: {self.xprotect[0]} Installed: 2026-12-04\n")

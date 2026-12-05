@@ -65,6 +65,14 @@ mode = "700"
 root = true
 roles = ["server", "admin", "guest"]
 
+# No guest unlocks FileVault at startup: a guest logs in once an administrator
+# unlocked the disk, at the screen or over SSH.
+[[filevault-user]]
+enabled = false
+when = ["filevault"]
+root = true
+roles = ["server", "guest"]
+
 # Tailscale reaches the server from outside, through the open-source tailscaled
 # of the formula: it runs before any login, and the server restarts and unlocks
 # FileVault over SSH with no login at its screen.
