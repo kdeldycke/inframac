@@ -156,16 +156,23 @@ key = "NSAutomaticSpellingCorrectionEnabled"
 value = false
 roles = ["owner"]
 
-# Play user interface sound effects
+# No sound from the system for any account: no interface sound effects, no
+# feedback when the volume changes, and alerts at a volume of zero for the
+# accounts of other people.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.sound.uiaudio.enabled"
 value = 0
-roles = ["owner"]
+roles = ["owner", "admin", "guest"]
 
-# Play feedback when volume is changed
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.sound.beep.feedback"
 value = 0
-roles = ["owner"]
+roles = ["owner", "admin", "guest"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "com.apple.sound.beep.volume"
+value = 0.0
+roles = ["admin", "guest"]

@@ -12,6 +12,8 @@
 - Block the `defaults` records of sandboxed apps, like Safari, in a run without full disk access, where macOS hides their values.
 - Add the records of the weekly ClamAV scan and of the Proton VPN relaunch at login: each a script, and the LaunchAgent that starts it.
 - Empty the Dock, hide the desktop widgets and turn off the screen saver of the admin account on servers.
+- Save the screenshots and screen recordings of every account to its Downloads folder, not to its Desktop.
+- Turn off the interface sounds and the volume feedback of every account, and silence the alerts of the admin and guest accounts.
 - Stop servers at the login window after the FileVault unlock, so that no session of their account runs.
 - Add the `service` record kind, which turns a launchd service of the system or of an account on or off.
 - Add the `sysctl` record kind, which sets a kernel setting now and at each startup, like the share of memory that the GPU can wire.
