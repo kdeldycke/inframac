@@ -75,6 +75,18 @@ if insert(list, last, label, nil, url as CFURL, nil, nil) == nil {
 A server already in the list keeps its place.
 """
 
+WAIT_SCRIPT: Final = (
+    "for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do"
+    ' /usr/bin/plutil -convert xml1 -o - "$1" 2>/dev/null |'
+    ' /usr/bin/grep -q -F "$2" && exit 0; /bin/sleep 0.5; done'
+)
+"""Wait up to 10 seconds for the archive at `$1` to name the server `$2`.
+
+`sharedfilelistd` writes the archive a moment after the insert returns, and a
+read-back then finds the server absent (macOS 27.2.1). The script ends with
+status 0 either way: the read-back judges.
+"""
+
 COMMAND_LINE_TOOLS: Final = CHECKS["command-line-tools"]
 """The check of the Command Line Tools, which hold `swift`.
 
@@ -199,6 +211,13 @@ class FavoriteServerRecord(Record):
             root=True,
             input=ADD_SCRIPT,
         )
+        wait = Step(
+            ("/bin/sh", "-c", WAIT_SCRIPT, "inframatic", path, self.url), root=True
+        )
         return scope.outcome(
-            self, Status.CHANGE, current="absent", desired="present", steps=(step,)
+            self,
+            Status.CHANGE,
+            current="absent",
+            desired="present",
+            steps=(step, wait),
         )

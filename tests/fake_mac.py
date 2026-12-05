@@ -673,6 +673,10 @@ class FakeMac(Target):
             ) if input == favorite_servers.ADD_SCRIPT:
                 self.favorite_servers = [*(self.favorite_servers or []), url]
                 return ok()
+            case ("/bin/sh", "-c", script, "inframatic", _, _) if (
+                script == favorite_servers.WAIT_SCRIPT
+            ):
+                return ok()
             case ("/usr/bin/stat", "-f", "%Lp", path) if path in self.files:
                 return ok(f"{self.files[path].mode}\n")
             case ("/usr/bin/pgrep", "-x", name):

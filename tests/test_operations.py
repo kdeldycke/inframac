@@ -10,6 +10,7 @@ import json
 import pytest
 
 from inframatic.engine.plan import Status
+from inframatic.ops import favorite_servers
 from inframatic.ops.profiles import installed_profiles
 from inframatic.secrets import SecretReference
 
@@ -91,6 +92,10 @@ roles = ["owner"]
 
 def test_a_favorite_server_is_added_once():
     mac = FakeMac(command_line_tools=True)
+    (outcome,) = plan(mac, FAVORITE_SERVER)
+    # sharedfilelistd writes its archive after the insert: the read-back waits.
+    assert outcome.steps[1].argv[2] == favorite_servers.WAIT_SCRIPT
+    assert outcome.steps[1].argv[-1] == "smb://alice@orchard-nas.local"
     assert [outcome.status for outcome in apply(mac, FAVORITE_SERVER)] == [
         Status.APPLIED
     ]
