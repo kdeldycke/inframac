@@ -286,6 +286,20 @@ def restart(
         if not result.ok:
             msg = f"{machine.name}: the restart failed: {result.stdout}{result.stderr}"
             raise FileVaultError(msg)
+    come_back(machine, timeouts, probe, login)
+
+
+def come_back(
+    machine: Machine,
+    timeouts: Timeouts = Timeouts(),
+    probe: Callable[[Machine], State] = probe,
+    login: Callable[[Machine], None] = unlock_login,
+) -> None:
+    """Wait for a machine that restarts to stop, unlock it, then wait for macOS.
+
+    :raises FileVaultError: when the machine does not stop, or when the unlock
+        fails.
+    """
     if not wait_for(
         machine, {State.DOWN, State.LOCKED}, timeouts.stop, timeouts.interval, probe
     ):

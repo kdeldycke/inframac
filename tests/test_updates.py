@@ -1,0 +1,126 @@
+"""Updates by hand, against a Mac in memory."""
+
+from __future__ import annotations
+
+import pytest
+
+from inframatic.inventory import Account, Machine, Unlock
+from inframatic.ops import updates
+from inframatic.secrets import SecretReference
+
+from .fake_mac import FakeMac
+
+LISTING = [
+    "Software Update found the following new or updated software:\n",
+    "* Label: macOS Orchard 27.3-26D50\n",
+    (
+        "\tTitle: macOS Orchard 27.3, Version: 27.3, Size: 3504562KiB, Recommended:"
+        " YES, Action: restart, \n"
+    ),
+    "* Label: Command Line Tools for Xcode-27.3\n",
+    (
+        "\tTitle: Command Line Tools for Xcode, Version: 27.3, Size: 853459KiB,"
+        " Recommended: YES, \n"
+    ),
+]
+
+
+def test_parse_list_reads_each_update_and_its_restart():
+    assert updates.parse_list("".join(LISTING)) == [
+        updates.Update("macOS", "macOS Orchard 27.3-26D50", "27.3", restart=True),
+        updates.Update(
+            "macOS", "Command Line Tools for Xcode-27.3", "27.3", restart=False
+        ),
+    ]
+    assert updates.parse_list("No new software available.\n") == []
+
+
+@pytest.mark.parametrize(
+    ("versions", "expected"),
+    [((5377, 5378), "5378"), ((5378, 5378), None), ((5379, 5378), None)],
+)
+def test_parse_xprotect_offers_only_a_newer_version(versions, expected):
+    installed, available = versions
+    update = updates.parse_xprotect(
+        f"Version: {installed} Installed: 2026-12-04\n",
+        f"Current update: date: 2026-11-20 version: {available}\n",
+    )
+    assert (update.version if update else None) == expected
+
+
+def test_a_run_wakes_the_daemons_that_are_off_then_turns_them_off_again():
+    mac = FakeMac(disabled={"com.apple.cloudd": True, "com.apple.mobileassetd": False})
+    mac.loaded = {"com.apple.mobileassetd"}
+    asleep = updates.asleep(mac)
+    assert asleep == ["com.apple.cloudd"]
+    updates.wake(mac, asleep)
+    assert "com.apple.cloudd" in mac.loaded
+    assert mac.disabled["com.apple.cloudd"] is False
+    updates.rest(mac, asleep)
+    assert "com.apple.cloudd" not in mac.loaded
+    assert mac.disabled["com.apple.cloudd"] is True
+
+
+def test_install_updates_xprotect_then_macos_with_the_password_on_stdin():
+    mac = FakeMac(software=LISTING, xprotect=(5377, 5378))
+    found = updates.pending(mac)
+    assert [update.kind for update in found] == ["macOS", "macOS", "XProtect"]
+    updates.install(mac, found, "alice", "pear-tart-42")
+    assert mac.xprotect == (5378, 5378)
+    ((argv, stdin),) = mac.installs
+    assert argv[1:] == (
+        "--install",
+        "--all",
+        "--restart",
+        "--user",
+        "alice",
+        "--stdinpass",
+    )
+    assert stdin == "pear-tart-42\n"
+    assert updates.pending(mac) == []
+
+
+def test_an_update_without_a_restart_needs_no_password():
+    mac = FakeMac(software=LISTING[:1] + LISTING[3:])
+    updates.install(mac, updates.pending(mac), "alice", None)
+    ((argv, stdin),) = mac.installs
+    assert argv[1:] == ("--install", "--all")
+    assert stdin is None
+
+
+def test_an_update_that_restarts_needs_a_password():
+    mac = FakeMac(software=LISTING)
+    with pytest.raises(ValueError, match="Name the password of alice"):
+        updates.install(mac, updates.pending(mac), "alice", None)
+    assert not mac.installs
+
+
+@pytest.mark.parametrize(
+    ("accounts", "unlock", "service"),
+    [
+        (
+            (Account("alice", ("admin",), SecretReference("orchard-alice")),),
+            None,
+            "orchard-alice",
+        ),
+        (
+            (Account("alice", ("admin",)),),
+            Unlock("orchard-unlock", SecretReference("orchard-fv")),
+            "orchard-fv",
+        ),
+    ],
+)
+def test_the_owner_password_comes_from_the_account_or_the_unlock_table(
+    monkeypatch, accounts, unlock, service
+):
+    monkeypatch.setattr(SecretReference, "reveal", lambda reference: reference.service)
+    machine = Machine("orchard", ("server",), "ssh", "orchard", accounts, unlock)
+    assert updates.owner_password(machine, "alice") == service
+
+
+def test_the_owner_password_must_be_named():
+    machine = Machine(
+        "orchard", ("server",), "ssh", "orchard", (Account("alice", ("admin",)),)
+    )
+    with pytest.raises(LookupError, match="Name the password of alice"):
+        updates.owner_password(machine, "alice")

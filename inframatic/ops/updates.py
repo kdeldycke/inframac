@@ -1,0 +1,250 @@
+"""Updates by hand: list the pending updates of a machine, then install them.
+
+A server installs no update by itself: the `server` role turns off the automatic
+download and install of macOS, of its security responses, of its data files and
+of the apps. Its owner runs `inframatic update` every week or month instead,
+after a review of what is pending, which leaves time to assess the risk and to
+plan the downtime, and holds each update back like a cooldown.
+
+The service records of a server stop daemons that the updates need, like
+`cloudd`, through which XProtect gets its data. A run starts those of
+{data}`UPDATE_SERVICES` that are off, lists or installs the updates, then turns
+them off again. An update that restarts the machine ends with the unlock of
+FileVault over SSH, as `reboot` does, and the daemons go off once macOS runs.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Final
+
+from .filevault import Timeouts
+from .remote_access import DISABLED_RE, DISABLED_WORDS, LAUNCHCTL
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from ..inventory import Machine
+    from ..transport.base import CommandResult, Target
+
+
+SOFTWAREUPDATE: Final = "/usr/sbin/softwareupdate"
+
+XPROTECT: Final = "/usr/bin/xprotect"
+
+UPDATE_SERVICES: Final = ("com.apple.cloudd", "com.apple.mobileassetd")
+"""The system daemons that the service records of a server stop, and that the
+updates need: XProtect gets its data through CloudKit, and macOS its assets
+through `mobileassetd`."""
+
+INSTALL_TIMEOUT: Final = 4 * 3600.0
+"""Seconds before an install stops: a macOS update downloads and prepares
+gigabytes."""
+
+RESTART_TIMEOUTS: Final = Timeouts(stop=900.0, locked=3600.0, running=1200.0)
+"""The waits after an update that restarts the machine, which installs before
+the `sshd` of the unlock answers."""
+
+LABEL_RE: Final = re.compile(r"^\* Label: (?P<label>.+)$", re.MULTILINE)
+"""An update in the output of `softwareupdate --list`."""
+
+DETAILS_RE: Final = re.compile(r"^\tTitle: (?P<details>.+)$", re.MULTILINE)
+"""The line under the label of an update, with its title, version and action."""
+
+XPROTECT_INSTALLED_RE: Final = re.compile(r"^Version: (\d+)", re.MULTILINE)
+"""The installed version that `xprotect version` prints."""
+
+XPROTECT_AVAILABLE_RE: Final = re.compile(r"version: (\d+)")
+"""The version of the update that `xprotect check` offers."""
+
+
+@dataclass(frozen=True)
+class Update:
+    """An update that a machine can install."""
+
+    kind: str
+    """`macOS` for what `softwareupdate` installs, or `XProtect`."""
+
+    name: str
+    """The label that `softwareupdate` takes, or `XProtect`."""
+
+    version: str
+
+    restart: bool
+    """Whether the install restarts the machine."""
+
+
+def parse_list(output: str) -> list[Update]:
+    """The updates that `softwareupdate --list` printed."""
+    updates = []
+    labels = list(LABEL_RE.finditer(output))
+    for index, match in enumerate(labels):
+        end = labels[index + 1].start() if index + 1 < len(labels) else len(output)
+        details = DETAILS_RE.search(output, match.end(), end)
+        fields = {}
+        if details:
+            for part in details["details"].split(","):
+                key, _, value = part.strip().partition(": ")
+                fields[key] = value
+        updates.append(
+            Update(
+                "macOS",
+                match["label"].strip(),
+                fields.get("Version", ""),
+                fields.get("Action") == "restart",
+            )
+        )
+    return updates
+
+
+def parse_xprotect(version: str, check: str) -> Update | None:
+    """The XProtect update that `xprotect check` offers over the installed one."""
+    installed = XPROTECT_INSTALLED_RE.search(version)
+    available = XPROTECT_AVAILABLE_RE.search(check)
+    if installed is None or available is None:
+        return None
+    if int(available.group(1)) <= int(installed.group(1)):
+        return None
+    return Update("XProtect", "XProtect", available.group(1), restart=False)
+
+
+def asleep(target: Target) -> list[str]:
+    """The daemons of {data}`UPDATE_SERVICES` that are off: disabled, not loaded."""
+    disabled, *loaded = target.run_batch(
+        [
+            (LAUNCHCTL, "print-disabled", "system"),
+            *((LAUNCHCTL, "print", f"system/{label}") for label in UPDATE_SERVICES),
+        ],
+        root=True,
+    )
+    overrides = {
+        label: DISABLED_WORDS.get(word.lower())
+        for label, word in DISABLED_RE.findall(disabled.stdout)
+    }
+    return [
+        label
+        for label, result in zip(UPDATE_SERVICES, loaded, strict=True)
+        if overrides.get(label) and not result.ok
+    ]
+
+
+def wake(target: Target, labels: Sequence[str]) -> None:
+    """Enable and load the daemons of `labels` for the run."""
+    if labels:
+        target.run_batch(
+            [
+                argv
+                for label in labels
+                for argv in (
+                    (LAUNCHCTL, "enable", f"system/{label}"),
+                    (
+                        LAUNCHCTL,
+                        "bootstrap",
+                        "system",
+                        f"/System/Library/LaunchDaemons/{label}.plist",
+                    ),
+                )
+            ],
+            root=True,
+        )
+
+
+def rest(target: Target, labels: Sequence[str]) -> None:
+    """Disable and stop the daemons of `labels` again, as their records want."""
+    if labels:
+        target.run_batch(
+            [
+                argv
+                for label in labels
+                for argv in (
+                    (LAUNCHCTL, "disable", f"system/{label}"),
+                    (LAUNCHCTL, "bootout", f"system/{label}"),
+                )
+            ],
+            root=True,
+        )
+
+
+def pending(target: Target) -> list[Update]:
+    """The updates that the machine can install now, in one round trip.
+
+    :raises LookupError: when `softwareupdate` cannot list them.
+    """
+    listing, version, check = target.run_batch(
+        [
+            (SOFTWAREUPDATE, "--list"),
+            (XPROTECT, "version"),
+            (XPROTECT, "check"),
+        ],
+        root=True,
+    )
+    if not listing.ok:
+        msg = f"softwareupdate --list failed: {listing.stdout.strip()[-300:]}"
+        raise LookupError(msg)
+    updates = parse_list(listing.stdout)
+    xprotect = parse_xprotect(version.stdout, check.stdout)
+    return [*updates, xprotect] if xprotect else updates
+
+
+def owner_password(machine: Machine, account: str) -> str:
+    """The password of `account`, a volume owner, from the keychain of the controller.
+
+    It comes from the account in the machine file, or else from its `unlock`
+    table.
+
+    :raises LookupError: when the machine file names no password, or the
+        keychain holds none.
+    """
+    reference = next(
+        (entry.password for entry in machine.accounts if entry.name == account),
+        None,
+    ) or (machine.unlock.password if machine.unlock else None)
+    if reference is None:
+        msg = (
+            f"Name the password of {account} in the machine file: an update that"
+            " restarts the Mac needs it."
+        )
+        raise LookupError(msg)
+    return reference.reveal()
+
+
+def install(
+    target: Target, updates: Sequence[Update], account: str, password: str | None
+) -> list[CommandResult]:
+    """Install `updates`: XProtect first, then the rest with `softwareupdate`.
+
+    An update that restarts the machine needs the password of a volume owner on
+    Apple silicon, on the stdin of `softwareupdate`, and the machine restarts
+    once the install ends.
+
+    :raises ValueError: when an update restarts the machine and `password` is
+        `None`.
+    """
+    results = []
+    if any(update.kind == "XProtect" for update in updates):
+        results.append(target.run((XPROTECT, "update"), root=True))
+    macos = [update for update in updates if update.kind == "macOS"]
+    if not macos:
+        return results
+    restarts = any(update.restart for update in macos)
+    if restarts and password is None:
+        msg = (
+            f"Name the password of {account} in the machine file: an update that"
+            " restarts the Mac needs it."
+        )
+        raise ValueError(msg)
+    argv: tuple[str, ...] = (SOFTWAREUPDATE, "--install", "--all")
+    if restarts:
+        argv += ("--restart", "--user", account, "--stdinpass")
+    results.append(
+        target.run(
+            argv,
+            root=True,
+            input=f"{password}\n" if restarts else None,
+            timeout=INSTALL_TIMEOUT,
+            secrets=(password,) if password else (),
+        )
+    )
+    return results

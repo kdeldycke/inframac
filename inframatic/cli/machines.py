@@ -1,8 +1,9 @@
-"""Commands that act on machines: bootstrap, apply, check, facts, reboot, unlock."""
+"""Commands that act on machines: bootstrap, apply, check, facts and updates."""
 
 from __future__ import annotations
 
 import logging
+import shlex
 import shutil
 from contextlib import contextmanager
 from typing import Final
@@ -13,8 +14,14 @@ from ..engine.facts import Facts
 from ..engine.plan import DRIFT, FAILURES
 from ..engine.report import HEADERS, open_log, summary, table_rows
 from ..engine.run import RunOptions, bundled_records, make_target, run_machines
+from ..ops import updates
 from ..ops.files import FileRecord
-from ..ops.filevault import FileVaultError, restart, unlock as unlock_machine
+from ..ops.filevault import (
+    FileVaultError,
+    come_back,
+    restart,
+    unlock as unlock_machine,
+)
 from ..ops.remote_access import SUDO_RULE_PATH, BootstrapError, prepare
 from ..transport.base import TransportError
 from .main import (
@@ -273,3 +280,78 @@ def unlock(ctx: Context, host: str) -> None:
         echo(str(ex), err=True)
         ctx.exit(1)
     echo(f"{machine.name}: running.", err=True)
+
+
+@subcommand(short_help="List the pending updates of a machine, or install them.")
+@argument("host")
+@option(
+    "--install",
+    is_flag=True,
+    help="Install the pending updates. An update that restarts the machine ends"
+    " with the unlock of FileVault over SSH, as reboot does.",
+)
+@timeout_option
+@pass_context
+def update(ctx: Context, host: str, install: bool, timeout: float) -> None:
+    """List the updates that HOST can install, and install them with --install.
+
+    A server installs no update by itself: review what is pending, then install
+    it when the downtime suits. The run starts the daemons that the updates need
+    and the records of the machine stop, then turns them off again. Exit with 1
+    when an update fails.
+    """
+    (machine,) = machines_for(ctx, [host])
+    target = make_target(machine, timeout)
+    restarts = False
+    try:
+        with target:
+            asleep = updates.asleep(target)
+            updates.wake(target, asleep)
+            try:
+                found = updates.pending(target)
+                rows = [
+                    [
+                        item.kind,
+                        item.name,
+                        item.version,
+                        "yes" if item.restart else "no",
+                    ]
+                    for item in found
+                ]
+                if found:
+                    ctx.print_table(rows, ("Kind", "Update", "Version", "Restart"))
+                else:
+                    echo(f"{machine.name}: no update pending.", err=True)
+                if found and install:
+                    account = Facts(target).basics().get("whoami") or ""
+                    restarts = any(item.restart for item in found)
+                    password = (
+                        updates.owner_password(machine, account) if restarts else None
+                    )
+                    try:
+                        results = updates.install(target, found, account, password)
+                    except TransportError:
+                        if not restarts:
+                            raise
+                        # The connection drops when the machine restarts.
+                        results = []
+                    failed = [result for result in results if not result.ok]
+                    if failed and not restarts:
+                        for result in failed:
+                            echo(
+                                f"{shlex.join(result.argv)}: {result.stdout}", err=True
+                            )
+                        ctx.exit(1)
+            finally:
+                if not restarts:
+                    updates.rest(target, asleep)
+        if restarts:
+            echo(f"{machine.name}: restarts to install the update.", err=True)
+            come_back(machine, updates.RESTART_TIMEOUTS)
+            with make_target(machine, timeout) as again:
+                updates.rest(again, asleep)
+    except (LookupError, ValueError, FileVaultError, TransportError) as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    if install and found:
+        echo(f"{machine.name}: updated.", err=True)

@@ -61,12 +61,23 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 | Power      | No sleep and no disk sleep on the charger, and a wake for network access.                                                                             |
 | Network    | Tailscale, from its Homebrew formula, logged in to its tailnet. No Wi-Fi and no Thunderbolt Bridge: only Ethernet.                                    |
 | Accounts   | The accounts of the machine file, created when missing, a private home folder for each guest, and no setup panes at the first login of a new account. |
-| Updates    | No automatic download or install of macOS, of its security responses, of its data files or of the apps.                                               |
+| Updates    | No automatic download or install of macOS, of its security responses, of its data files or of the apps: see below.                                    |
 | Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                                             |
 | Desktop    | An empty Dock, no widgets and no screen saver for the `admin` account, for a Screen Sharing session.                                                  |
 | Background | 68 services of consumer features, like Siri, Find My, the camera, audio and Bluetooth. They stay on while SIP is on: see below.                       |
 
 The `base` role, which `server` includes, adds the names of the machine, the packages and the security settings. Time Machine and the settings that name a person, a device or a network go in the machine file.
+
+## Updates by hand
+
+A server installs no update by itself. Every week or month, review what is pending, then install it when the downtime suits:
+
+```shell-session
+$ inframatic update orchard-mac
+$ inframatic update orchard-mac --install
+```
+
+The service records of a server stop daemons that the updates need, like `cloudd`, through which XProtect gets its data. `update` starts them for the run, then turns them off again. An update that restarts the Mac takes the password of the account on stdin, then ends with the unlock of FileVault over SSH, as `reboot` does.
 
 ## At the console
 

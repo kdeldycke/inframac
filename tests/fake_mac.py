@@ -192,6 +192,13 @@ class FakeMac(Target):
     `None` answers that every account exists."""
     created: dict[str, tuple[str, str | None]] = field(default_factory=dict)
     """The full name and the stdin of each account that `sysadminctl` created."""
+    software: list[str] = field(default_factory=list)
+    """The update lines that `softwareupdate --list` prints, each a label line and
+    a details line."""
+    xprotect: tuple[int, int] = (5377, 5377)
+    """The installed version of XProtect, then the version that iCloud offers."""
+    installs: list[tuple[tuple[str, ...], str | None]] = field(default_factory=list)
+    """The argv and the stdin of each `softwareupdate --install`."""
     ignore_writes: bool = False
     calls: list[Call] = field(default_factory=list)
     round_trips: int = 0
@@ -328,7 +335,29 @@ class FakeMac(Target):
                 self.disabled[service.removeprefix("system/")] = verb == "disable"
                 return ok()
             case ("/bin/launchctl", "bootstrap", "system", plist):
-                self.loaded.add(PLIST_LABELS[plist])
+                self.loaded.add(
+                    PLIST_LABELS.get(
+                        plist, posixpath.basename(plist).removesuffix(".plist")
+                    )
+                )
+                return ok()
+            case ("/usr/sbin/softwareupdate", "--list"):
+                listing = "".join(self.software) or "No new software available.\n"
+                return ok(
+                    f"Software Update Tool\n\nFinding available software\n{listing}"
+                )
+            case ("/usr/sbin/softwareupdate", "--install", "--all", *_):
+                self.installs.append((argv, input))
+                self.software = []
+                return ok()
+            case ("/usr/bin/xprotect", "version"):
+                return ok(f"Version: {self.xprotect[0]} Installed: 2026-12-04\n")
+            case ("/usr/bin/xprotect", "check"):
+                return ok(
+                    f"Current update: date: 2026-11-20 version: {self.xprotect[1]}\n"
+                )
+            case ("/usr/bin/xprotect", "update"):
+                self.xprotect = (self.xprotect[1], self.xprotect[1])
                 return ok()
             case ("/bin/launchctl", "bootout", service):
                 self.loaded.discard(service.removeprefix("system/"))
