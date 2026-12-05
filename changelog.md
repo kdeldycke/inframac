@@ -18,6 +18,7 @@
 - Add the `service` record kind, which turns a launchd service of the system or of an account on or off.
 - Add the `sysctl` record kind, which sets a kernel setting now and at each startup, like the share of memory that the GPU can wire.
 - Add the `favorite-server` record kind, which adds a server to the Connect to Server window of Finder, like the share that Time Machine backs up to.
+- Give the admin account and the guests of servers a black wallpaper.
 - End each GUI session of a server idle for 2 hours, of any account, and close its SSH sessions with no traffic for 2 hours.
 - Add the `tailscale-serve` record kind, which serves a file or a folder of the machine to its tailnet over HTTP.
 - Let a `file` record of a machine file take its content from a file of the controller, with the `source` key.

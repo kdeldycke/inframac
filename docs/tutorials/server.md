@@ -63,7 +63,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 | Accounts   | The accounts of the machine file, created when missing, a private home folder for each account, no guest in FileVault, and no setup panes at the first login of a new account.      |
 | Updates    | No automatic download or install of macOS, of its security responses, of its data files or of the apps: see below.                                                                  |
 | Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                                                                           |
-| Desktop    | An empty Dock and no widgets for the `admin` account and the guests, and no screen saver for the `admin` account. No app reopens at login.                                          |
+| Desktop    | A black wallpaper, an empty Dock and no widgets for the `admin` account and the guests, and no screen saver for the `admin` account. No app reopens at login.                       |
 | Sessions   | Each GUI session idle for 2 hours ends, of any account, and an SSH session with no traffic for 2 hours closes: see below.                                                           |
 | Background | 68 services of consumer features, like Siri, Find My, the camera, audio and Bluetooth, for the system, the `admin` account and the guests. They stay on while SIP is on: see below. |
 

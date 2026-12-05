@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Linked</key>
+	<dict>
+		<key>Content</key>
+		<dict>
+			<key>Choices</key>
+			<array>
+				<dict>
+					<key>Configuration</key>
+					<data>
+					YnBsaXN0MDDSAQICA1R0eXBlW3N5c3RlbUNv
+					bG9y0QQFVWJsYWNr0AgNEh4hJwAAAAAAAAEB
+					AAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAo
+					</data>
+					<key>Files</key>
+					<array/>
+					<key>Provider</key>
+					<string>com.apple.wallpaper.choice.color</string>
+				</dict>
+			</array>
+			<key>EncodedOptionValues</key>
+			<data>
+			YnBsaXN0MDDRAQJWdmFsdWVz0AgLEgAAAAAAAAEBAAAAAAAAAAMA
+			AAAAAAAAAAAAAAAAAAAT
+			</data>
+			<key>Shuffle</key>
+			<string>$null</string>
+		</dict>
+	</dict>
+	<key>Type</key>
+	<string>linked</string>
+</dict>
+</plist>
