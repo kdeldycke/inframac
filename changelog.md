@@ -77,3 +77,4 @@
 - Add the `filevault-user` record kind, and take the guests of servers out of FileVault, so that only an administrator unlocks the disk.
 - Show only System Settings in the Dock and hide the desktop widgets of the guests of servers too.
 - Turn off the notifications of Tips for the admin account and the guests of servers.
+- Turn off the services of Wallet, location and Find My, Messages, FaceTime and Continuity, Contacts and the other personal data apps, and Home on servers.

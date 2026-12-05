@@ -706,3 +706,423 @@ roles = ["server"]
 label = "com.apple.accessoryd"
 enabled = false
 roles = ["server"]
+
+# Wallet, Apple Pay and the AutoFill of passwords and passkeys: a server holds no
+# card, and signs in to no site.
+[[service]]
+label = "com.apple.AuthenticationServicesCore.AuthenticationServicesAgent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.AutoFillPanel"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.Safari.PasswordBreachAgent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.coreidvd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.financed"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.keychainsharingmessagingd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.seserviced"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.swcd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+# Find My and the location agents: `locationd` is off above, and a server stays
+# where it is.
+[[service]]
+label = "com.apple.countryd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.findmymacd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.findmymacmessenger"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.CoreLocationAgent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.findmy.findmylocateagent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.findmymacmessenger"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.geodMachServiceBridge"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.icloud.findmydeviced.findmydevice-user-agent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.locationaccessstored"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.milod"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.routined"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+# Messages, FaceTime, calls and SMS, and Continuity, like Handoff, Universal
+# Control and Sidecar: a server signs in to no Apple Account.
+[[service]]
+label = "com.apple.rapportd"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.CallHistoryPluginHelper"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.CallHistorySyncHelper"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.CommCenter"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.RapportUIAgent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.avatarsd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.businessservicesd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.callhistoryd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.callintelligenced"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.callverificationd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.cmfsyncagent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.communicationtrustd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.companiond"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.coreservices.UASharedPasteboardProgressUI"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.coreservices.useractivityd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.ensemble"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.facetimemessagestored"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.identityservicesd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.idsfoundation.IDSRemoteURLConnectionAgent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.imagent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.imautomatichistorydeletionagent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.imcore.imtransferagent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.mediacontinuityd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.messagesescrowd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.rapportd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.securemessagingagent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.sidecar-display-agent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.sidecar-relay"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.sociallayerd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.stickersd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.swtransparencyd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.telephonyutilities.callservicesd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.transparencyStaticKey"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.transparencyd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.videoconference.camera"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+# Contacts, Calendar, Mail, Notes and Reminders, and their sync: a server keeps
+# no personal data.
+[[service]]
+label = "com.apple.AddressBook.AssistantService"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.AddressBook.SourceSync"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.AddressBook.abd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.LinkedNotesUIService"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.calaccessd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.calendar.CalendarAgentBookmarkMigrationService"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.contacts.donation-agent"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.contacts.postersyncd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.contactsd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.dataaccess.dataaccessd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.email.maild"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.exchange.exchangesyncd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.notes.exchangenotesd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.peopled"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.recentsd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.remindd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+# Home and the Thread radio of Matter devices, Maps, News, Weather, Stocks and
+# Clock.
+[[service]]
+label = "com.apple.griddatad"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.threadradiod"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.Maps.mapspushd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.Maps.mapssyncd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.ThreadCommissionerService"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.homeeventsd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.maps.destinationd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.mobiletimerd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.navd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.newsd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.sportsd"
+enabled = false
+roles = ["server", "admin", "guest"]
+
+[[service]]
+label = "com.apple.weatherd"
+enabled = false
+roles = ["server", "admin", "guest"]

@@ -55,17 +55,17 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 
 ## What the server role sets
 
-| Area       | Records                                                                                                                                                                                              |
-| :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Access     | SSH with keys only, the `sudo` rule of the account that the controller connects as, Remote Login and Screen Sharing.                                                                                 |
-| Power      | No sleep and no disk sleep on the charger, and a wake for network access.                                                                                                                            |
-| Network    | Tailscale, from its Homebrew formula, logged in to its tailnet. No Wi-Fi and no Thunderbolt Bridge: only Ethernet.                                                                                   |
-| Accounts   | The accounts of the machine file, created when missing, a private home folder for each account, no guest in FileVault, and no setup panes at the first login of a new account.                       |
-| Updates    | No automatic download or install of macOS, of its security responses, of its data files or of the apps: see below.                                                                                   |
-| Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                                                                                            |
-| Desktop    | A black wallpaper, only System Settings in the Dock and no widgets for the `admin` account and the guests, and no screen saver for `admin`. No app reopens at login, and Tips posts no notification. |
-| Sessions   | Each GUI session idle for 2 hours ends, of any account, and an SSH session with no traffic for 2 hours closes: see below.                                                                            |
-| Background | 68 services of consumer features, like Siri, Find My, the camera, audio and Bluetooth, for the system, the `admin` account and the guests. They stay on while SIP is on: see below.                  |
+| Area       | Records                                                                                                                                                                                                                |
+| :--------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Access     | SSH with keys only, the `sudo` rule of the account that the controller connects as, Remote Login and Screen Sharing.                                                                                                   |
+| Power      | No sleep and no disk sleep on the charger, and a wake for network access.                                                                                                                                              |
+| Network    | Tailscale, from its Homebrew formula, logged in to its tailnet. No Wi-Fi and no Thunderbolt Bridge: only Ethernet.                                                                                                     |
+| Accounts   | The accounts of the machine file, created when missing, a private home folder for each account, no guest in FileVault, and no setup panes at the first login of a new account.                                         |
+| Updates    | No automatic download or install of macOS, of its security responses, of its data files or of the apps: see below.                                                                                                     |
+| Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                                                                                                              |
+| Desktop    | A black wallpaper, only System Settings in the Dock and no widgets for the `admin` account and the guests, and no screen saver for `admin`. No app reopens at login, and Tips posts no notification.                   |
+| Sessions   | Each GUI session idle for 2 hours ends, of any account, and an SSH session with no traffic for 2 hours closes: see below.                                                                                              |
+| Background | 150 services of consumer features, like Siri, Wallet, Find My, Messages, Contacts, Home, the camera, audio and Bluetooth, for the system, the `admin` account and the guests. They stay on while SIP is on: see below. |
 
 The `base` role, which `server` includes, adds the names of the machine, the packages and the security settings. Time Machine and the settings that name a person, a device or a network go in the machine file.
 
@@ -179,9 +179,9 @@ Set it to the memory of the Mac minus what macOS uses at the login window, plus 
 
 ## SIP on or off
 
-The server role turns off 68 background services of macOS. launchd keeps them off only while System Integrity Protection is off. With SIP on, it loads them at each startup whatever their override, and their records report blocked, which a drift check does not count as a change. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
+The server role turns off 150 background services of macOS 27.2.1. launchd keeps them off only while System Integrity Protection is off. With SIP on, it loads them at each startup whatever their override, and their records report blocked, which a drift check does not count as a change. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
 
-On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1:
+On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1, with 68 of these services off:
 
 |                                                                                 |    SIP on     |       SIP off       |
 | :------------------------------------------------------------------------------ | :-----------: | :-----------------: |
@@ -189,7 +189,7 @@ On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1:
 | Memory of all processes, at the login window                                    |    2.24 GB    |       1.56 GB       |
 | Processes, at the login window                                                  |      227      |         159         |
 | Memory of the processes of the account, in a session                            |    5.8 GB     |       4.2 GB        |
-| The 68 services stay off                                                        |      ❌       |         ✅          |
+| The services stay off                                                           |      ❌       |         ✅          |
 | Startup security                                                                | Full Security | Permissive Security |
 | The Mac starts only a macOS that Apple signed                                   |      ✅       |         ❌          |
 | The Mac loads only the kernel extensions of macOS                               |      ✅       |         ❌          |
