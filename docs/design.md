@@ -11,18 +11,18 @@ flowchart TB
     end
     cli["inframatic<br/>plan, apply, read back"]
     subgraph controller["On the controller"]
-        ssh["Transport<br/>ssh"]
-        secrets["Secrets<br/>security"]
+        ssh["Transport<br/><code class='literal'>ssh</code>"]
+        secrets["Secrets<br/><code class='literal'>security</code>"]
     end
     subgraph mac["On each Mac"]
-        root["Root<br/>sudo -n"]
-        facts["Facts<br/>sw_vers, fdesetup, csrutil, dscl"]
-        preferences["Preferences<br/>defaults, plutil"]
-        services["Services<br/>launchctl"]
-        settings["Settings<br/>pmset, sysctl, scutil, networksetup"]
-        packages["Packages<br/>softwareupdate, installer, brew, mpm"]
-        files["Files<br/>sh, cat, stat, chmod, chown"]
-        session["Apps and session<br/>osascript, open, xcrun swift"]
+        root["Root<br/><code class='literal'>sudo#nbsp;-n</code>"]
+        facts["Facts<br/><code class='literal'>sw_vers</code>, <code class='literal'>fdesetup</code>, <code class='literal'>csrutil</code>, <code class='literal'>dscl</code>"]
+        preferences["Preferences<br/><code class='literal'>defaults</code>, <code class='literal'>plutil</code>"]
+        services["Services<br/><code class='literal'>launchctl</code>"]
+        settings["Settings<br/><code class='literal'>pmset</code>, <code class='literal'>sysctl</code>, <code class='literal'>scutil</code>, <code class='literal'>networksetup</code>"]
+        packages["Packages<br/><code class='literal'>softwareupdate</code>, <code class='literal'>installer</code>, <code class='literal'>brew</code>, <code class='literal'>mpm</code>"]
+        files["Files<br/><code class='literal'>sh</code>, <code class='literal'>cat</code>, <code class='literal'>stat</code>, <code class='literal'>chmod</code>, <code class='literal'>chown</code>"]
+        session["Apps and session<br/><code class='literal'>osascript</code>, <code class='literal'>open</code>, <code class='literal'>xcrun#nbsp;swift</code>"]
         %% Invisible links set the groups in two rows of four.
         root ~~~ facts ~~~ preferences ~~~ services
         settings ~~~ packages ~~~ files ~~~ session
