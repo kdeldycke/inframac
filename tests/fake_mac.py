@@ -187,6 +187,11 @@ class FakeMac(Target):
     """The `BackendState` of `tailscaled`, or `None` when it does not answer."""
     backup_urls: list[str] = field(default_factory=list)
     """The URLs of the network destinations of Time Machine."""
+    users: dict[str, bool] | None = None
+    """The accounts of the machine, each mapped to whether it is an administrator.
+    `None` answers that every account exists."""
+    created: dict[str, tuple[str, str | None]] = field(default_factory=dict)
+    """The full name and the stdin of each account that `sysadminctl` created."""
     ignore_writes: bool = False
     calls: list[Call] = field(default_factory=list)
     round_trips: int = 0
@@ -366,10 +371,38 @@ class FakeMac(Target):
                 query == ACTIVE_ACCOUNTS_QUERY
             ):
                 return ok("".join(f"{kind}\n" for kind in sorted(self.signed_in)))
+            case ("/usr/bin/dscl", ".", "-read", user_path, _) if (
+                self.users is not None
+                and user_path.rsplit("/", 1)[-1] not in self.users
+            ):
+                return failure
             case ("/usr/bin/dscl", ".", "-read", user_path, "NFSHomeDirectory"):
                 return ok(f"NFSHomeDirectory: /Users/{user_path.rsplit('/', 1)[-1]}\n")
             case ("/usr/bin/dscl", ".", "-read", _, "UniqueID"):
                 return ok("UniqueID: 501\n")
+            case (
+                "/usr/bin/dsmemberutil",
+                "checkmembership",
+                "-U",
+                name,
+                "-G",
+                "admin",
+            ):
+                admin = self.users is None or self.users.get(name, False)
+                return ok(f"user is {'' if admin else 'not '}a member of the group\n")
+            case (
+                "/usr/sbin/sysadminctl",
+                "-addUser",
+                name,
+                "-fullName",
+                full_name,
+                "-password",
+                "-",
+                *admin,
+            ):
+                self.users = {**(self.users or {}), name: admin == ["-admin"]}
+                self.created[name] = (full_name, input)
+                return ok()
             case ("/usr/bin/defaults", "export", domain, "-"):
                 stored = self.domains.get(self._domain(domain, home), {})
                 return ok(plistlib.dumps(stored).decode("UTF-8"))

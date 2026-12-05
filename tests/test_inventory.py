@@ -24,6 +24,15 @@ def test_parse_machine():
     assert machine.accounts == (Account("alice", ("admin",)),)
 
 
+def test_parse_machine_reads_the_full_name_of_an_account():
+    machine = parse_machine(
+        "orchard",
+        'host = "orchard-mac"\n\n[[accounts]]\nname = "bob"\n'
+        'roles = ["guest"]\nfull-name = "Bob Apple"\n',
+    )
+    assert machine.accounts[0].full_name == "Bob Apple"
+
+
 @pytest.mark.parametrize(
     ("text", "message"),
     [
@@ -33,6 +42,7 @@ def test_parse_machine():
         ('host = "x"\ncolor = "red"', "unknown keys color"),
         ('host = "x"\nroles = "server"', "must be an array of strings"),
         ('host = "x"\n[[accounts]]\nroles = []', "needs a name"),
+        ('host = "x"\n[[accounts]]\nname = "a"\nfull-name = 1', "full-name is a"),
         (
             'host = "x"\n[[accounts]]\nname = "a"\n[[accounts]]\nname = "a"',
             "appears twice",

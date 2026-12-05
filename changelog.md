@@ -59,3 +59,5 @@
 - Keep the mode, owner and group of a file that a `defaults` record writes as root, so that the account of the connection can read it back.
 - Add the `enabled` and `wifi-power` keys of `network-service` records, which turn a service or a Wi-Fi radio on or off.
 - Turn off the Wi-Fi and Thunderbolt Bridge services and the Wi-Fi radio of servers, so that no account joins a nearby network.
+- Add the `account` record kind, which creates each account of the machine file that the Mac lacks, then applies its records in the same run.
+- Add the `full-name` key of the accounts of a machine file, the name that the login window shows.

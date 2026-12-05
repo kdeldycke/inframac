@@ -44,6 +44,11 @@ class Record:
     kind: ClassVar[str]
     """The top-level key of the record files that holds this kind."""
 
+    opens_scope: ClassVar[bool] = False
+    """Whether the record creates the scope that other records act on, like an
+    account. `apply` runs the changes of such records first, then plans the
+    other records again, against the scope they created."""
+
     source: str
     """Where the record comes from, like `finder.toml#3`, for messages."""
 

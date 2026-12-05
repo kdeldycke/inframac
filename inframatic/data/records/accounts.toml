@@ -1,0 +1,15 @@
+# Each account of a machine file exists on the machine. A missing one is created
+# with the password that its machine file names in the keychain of the
+# controller. The owner and the admin accounts are administrators.
+[[account]]
+admin = true
+root = true
+roles = ["owner", "admin"]
+
+# A guest is a standard account, which cannot change the settings of the
+# machine. A created guest gets no secure token: it cannot unlock FileVault at
+# startup.
+[[account]]
+admin = false
+root = true
+roles = ["guest"]

@@ -77,7 +77,7 @@ password = "keychain:orchard-mac-alice"
 
 `host` is a `Host` alias of the controller's SSH configuration: the transport runs `/usr/bin/ssh`, which applies that configuration as written. `transport = "local"` marks the controller itself.
 
-The `password` of an account names its password in the controller's login keychain. `bootstrap` types it for the first connection and the first `sudo`, through `SSH_ASKPASS` and the stdin of `sudo -S`: the password never enters a command line or a log.
+The `password` of an account names its password in the controller's login keychain. `bootstrap` types it for the first connection and the first `sudo`, through `SSH_ASKPASS` and the stdin of `sudo -S`: the password never enters a command line or a log. An `account` record creates a missing account with it, on the stdin of `sysadminctl`, and with its `full-name`, the name that the login window shows.
 
 The `unlock` table serves `reboot` and `unlock`. macOS 26 and later run an `sshd` before FileVault unlocks the volume, and a password login there unlocks it (`man apple_ssh_and_filevault`). `host` is the SSH alias of that `sshd`, which takes passwords only. `password` names the password of its account in the controller's login keychain, as `keychain:SERVICE` or `keychain:SERVICE/ACCOUNT`: `ssh` reads it through `SSH_ASKPASS`, so the password never enters a command line or a log.
 
@@ -110,6 +110,7 @@ roles = ["owner"]
 
 | Kind                       | What it sets                                                                                                                           |
 | :------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
+| `account`                  | An account of the machine file, of the kind its roles give: a missing one is created with its password.                                |
 | `command-line-tools`       | The newest Command Line Tools that `softwareupdate` offers.                                                                            |
 | `homebrew`                 | Homebrew, from the installer package of a pinned release, checked against its SHA-256.                                                 |
 | `formula`                  | One Homebrew formula, like mpm.                                                                                                        |
@@ -140,7 +141,7 @@ roles = ["owner"]
 | `favorite-server`          | A server in the Connect to Server window of Finder: a missing one waits for the account to log in at the screen.                       |
 | `checkout`                 | A git checkout that a run must leave as it found it.                                                                                   |
 
-The kinds run in that order: the Command Line Tools, Homebrew and mpm come before the packages they install, the files of the system go in before the services that read them, the first launch of an app creates its container, then the settings go in. Every record takes these keys:
+The kinds run in that order: the accounts come first, then the Command Line Tools, Homebrew and mpm before the packages they install, the files of the system go in before the services that read them, the first launch of an app creates its container, then the settings go in. Every record takes these keys:
 
 | Key     | Meaning                                                                                     |
 | :------ | :------------------------------------------------------------------------------------------ |

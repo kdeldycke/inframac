@@ -134,6 +134,10 @@ class Scope:
     account: str | None
     """The account the record applies to. `None` for a machine-wide record."""
 
+    inventory: Machine | None = None
+    """The machine file, for the records that read it, like the password of an
+    account."""
+
     @property
     def connection_account(self) -> str | None:
         """The account the commands run as by default."""
@@ -297,7 +301,7 @@ def plan_machine(
     for record in records:
         for account in roles.scopes(record, machine):
             if account not in scopes:
-                scopes[account] = Scope(machine.name, target, facts, account)
+                scopes[account] = Scope(machine.name, target, facts, account, machine)
             pairs.append((record, scopes[account]))
 
     owners: dict[tuple[object, ...], list[Record]] = defaultdict(list)
@@ -334,7 +338,22 @@ def plan_machine(
 
 
 def resolve(record: Record, scope: Scope) -> Outcome:
-    """Check the range, conditions and gates of `record`, then resolve it."""
+    """Check the range, conditions and gates of `record`, then resolve it.
+
+    A record of an account that the plan creates, which a record that opens its
+    scope marks under `("account", name)` in the planned facts, waits for it.
+    """
+    if (
+        scope.account is not None
+        and not record.opens_scope
+        and scope.facts.planned.get(("account", scope.account))
+    ):
+        return scope.outcome(
+            record,
+            Status.BLOCKED,
+            note=f"Waits for the account {scope.account}, which this run creates"
+            " first.",
+        )
     basics = scope.facts.basics()
     if record.macos:
         version = basics.get("macos-version")

@@ -5,7 +5,9 @@ connection to a Secretive key is a signing request, and Secretive queues a
 second request behind the prompt of the first. Then it plans, and applies, the
 machines in parallel.
 
-An apply runs the steps of each change in plan order. Neighbor steps that share
+An apply runs the changes that create an account first, then plans again, so
+the records of a new account apply in the same run. Then it runs the steps of
+each change in plan order. Neighbor steps that share
 their account and need no stdin run as one script, in one round trip. After the
 steps, the processes that the records name restart, then the engine forgets
 every fact, reads the state again and resolves each applied record: a change
@@ -28,6 +30,7 @@ from typing import Final
 
 from click_extra import run_jobs
 
+from ..ops.accounts import AccountRecord
 from ..ops.containers import ContainerRecord
 from ..ops.defaults import DefaultsRecord
 from ..ops.favorite_servers import FavoriteServerRecord
@@ -76,6 +79,7 @@ if TYPE_CHECKING:
 RECORD_KINDS: Final[dict[str, type[Record]]] = {
     record_type.kind: record_type
     for record_type in (
+        AccountRecord,
         CommandLineToolsRecord,
         HomebrewRecord,
         FormulaRecord,
@@ -109,11 +113,11 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
 }
 """The record class of each kind, by the top-level key of the record files.
 
-The order is the order the kinds run in: the Command Line Tools, Homebrew and
-mpm come before the packages they install, the files of the system go in before
-the services that read them, a first launch creates the containers of the apps,
-then the settings go in. The login items come once their apps hold their
-settings, and the checks of the checkouts come last.
+The order is the order the kinds run in: the accounts come first, then the
+Command Line Tools, Homebrew and mpm before the packages they install, the files
+of the system go in before the services that read them, a first launch creates
+the containers of the apps, then the settings go in. The login items come once
+their apps hold their settings, and the checks of the checkouts come last.
 """
 
 
@@ -331,6 +335,44 @@ def read_back(
         outcome.note = f"Read back {current}, not {outcome.desired}.{detail}"
 
 
+def open_scopes(
+    machine: Machine,
+    target: Target,
+    facts: Facts,
+    records: Sequence[Record],
+    roles: Roles,
+    outcomes: list[Outcome],
+    changes: list[Outcome],
+    options: RunOptions,
+) -> tuple[list[Outcome], list[Outcome]]:
+    """Apply the changes that create a scope, like an account, then plan again.
+
+    The records of a new account wait for it in the first plan. Once it exists,
+    the second plan resolves them against it, so they apply in the same run.
+
+    :return: the outcomes and the changes left to apply.
+    """
+    first = [
+        outcome
+        for outcome in changes
+        if outcome.record is not None and outcome.record.opens_scope
+    ]
+    if not first:
+        return outcomes, changes
+    execute(target, first, stop_on_error=options.stop_on_error)
+    created = [outcome for outcome in first if outcome.status is Status.CHANGE]
+    if created:
+        read_back(machine, target, facts, created, roles)
+    facts.forget()
+    done = {(id(outcome.record), outcome.account): outcome for outcome in first}
+    outcomes = [
+        done.get((id(outcome.record), outcome.account), outcome)
+        for outcome in plan_machine(machine, target, facts, records, roles)
+    ]
+    changes = [outcome for outcome in outcomes if outcome.status is Status.CHANGE]
+    return outcomes, changes
+
+
 def run_machine(
     machine: Machine,
     target: Target,
@@ -368,6 +410,9 @@ def run_machine(
             changes = [
                 outcome for outcome in changes if outcome.status is Status.CHANGE
             ]
+        outcomes, changes = open_scopes(
+            machine, target, facts, records, roles, outcomes, changes, options
+        )
         execute(target, changes, stop_on_error=options.stop_on_error)
         applied = [outcome for outcome in changes if outcome.status is Status.CHANGE]
         restart(target, applied, facts.basics().get("whoami"))
@@ -388,7 +433,7 @@ def run_machine(
                 )
         for outcome in outcomes:
             if outcome.record is not None:
-                scope = Scope(machine.name, target, facts, outcome.account)
+                scope = Scope(machine.name, target, facts, outcome.account, machine)
                 outcome.record.after_run(scope, outcome)
     except TransportError as ex:
         return [Outcome(None, machine.name, None, Status.ERROR, note=str(ex))]

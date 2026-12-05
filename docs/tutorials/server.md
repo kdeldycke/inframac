@@ -55,15 +55,15 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 
 ## What the server role sets
 
-| Area       | Records                                                                                                                         |
-| :--------- | :------------------------------------------------------------------------------------------------------------------------------ |
-| Access     | SSH with keys only, the `sudo` rule of the account that the controller connects as, Remote Login and Screen Sharing.            |
-| Power      | No sleep and no disk sleep on the charger, and a wake for network access.                                                       |
-| Network    | Tailscale, from its Homebrew formula, logged in to its tailnet. No Wi-Fi and no Thunderbolt Bridge: only Ethernet.              |
-| Accounts   | A private home folder for each guest, and no setup panes at the first login of a new account.                                   |
-| Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                       |
-| Desktop    | An empty Dock, no widgets and no screen saver for the `admin` account, for a Screen Sharing session.                            |
-| Background | 68 services of consumer features, like Siri, Find My, the camera, audio and Bluetooth. They stay on while SIP is on: see below. |
+| Area       | Records                                                                                                                                               |
+| :--------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Access     | SSH with keys only, the `sudo` rule of the account that the controller connects as, Remote Login and Screen Sharing.                                  |
+| Power      | No sleep and no disk sleep on the charger, and a wake for network access.                                                                             |
+| Network    | Tailscale, from its Homebrew formula, logged in to its tailnet. No Wi-Fi and no Thunderbolt Bridge: only Ethernet.                                    |
+| Accounts   | The accounts of the machine file, created when missing, a private home folder for each guest, and no setup panes at the first login of a new account. |
+| Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                                             |
+| Desktop    | An empty Dock, no widgets and no screen saver for the `admin` account, for a Screen Sharing session.                                                  |
+| Background | 68 services of consumer features, like Siri, Find My, the camera, audio and Bluetooth. They stay on while SIP is on: see below.                       |
 
 The `base` role, which `server` includes, adds the names of the machine, the packages and the security settings. Time Machine and the settings that name a person, a device or a network go in the machine file.
 
@@ -102,6 +102,38 @@ The profile then shows under Device:
 ![The installed profile, with its one setting.](../assets/profile-5-installed.png)
 
 No profile skips the Age Range pane: a `defaults` record of each account does. So add a new account to the machine file and apply the records before its first login.
+
+## Guest accounts
+
+A guest logs in to a standard account. The `account` record creates each account of the machine file that the Mac lacks:
+
+1. Add the account to the machine file:
+
+   ```toml
+   [[accounts]]
+   name = "bob"
+   full-name = "Bob Apple"
+   roles = ["guest"]
+   password = "keychain:orchard-mac-bob"
+   ```
+
+2. Put its password in the login keychain of the controller:
+
+   ```shell-session
+   $ security add-generic-password -U -a "$USER" -s orchard-mac-bob -w
+   ```
+
+3. Apply the records of the guests. The run creates the account, then applies its records, before its first login:
+
+   ```shell-session
+   $ inframatic apply orchard-mac --role guest
+   ```
+
+The new account gets no secure token, so it cannot unlock FileVault at startup. No record deletes an account. To delete one and its home folder, remove it from the machine file, then run:
+
+```shell-session
+$ ssh orchard-mac sudo sysadminctl -deleteUser bob
+```
 
 ## Memory for a language model
 

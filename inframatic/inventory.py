@@ -26,7 +26,8 @@ itself, which needs no `host`.
 
 The `password` of an account is the reference to its password, which
 `bootstrap` types for the first connection, before the machine knows the key of
-the controller, and for the first `sudo`.
+the controller, and for the first `sudo`. An `account` record creates a missing
+account with it, and with its `full-name`, the name that the login window shows.
 
 The `unlock` table serves `reboot` and `unlock`: `host` is the alias of the
 `sshd` that runs before FileVault unlocks the volume, and `password` the
@@ -84,7 +85,11 @@ class Account:
     """The account roles, like `owner` or `admin`."""
 
     password: SecretReference | None = None
-    """Where the password of the account lives, for `bootstrap`."""
+    """Where the password of the account lives, for `bootstrap` and for the
+    `account` record that creates it."""
+
+    full_name: str | None = None
+    """The name that the login window shows. The short name when absent."""
 
 
 @dataclass(frozen=True)
@@ -172,18 +177,22 @@ def parse_machine(name: str, text: str) -> Machine:
     accounts = []
     for index, table in enumerate(document.get("accounts", []), start=1):
         where = f"{name}: account {index}"
-        unknown = sorted(set(table) - {"name", "roles", "password"})
+        unknown = sorted(set(table) - {"name", "roles", "password", "full-name"})
         if unknown:
             msg = f"{where}: unknown keys {', '.join(unknown)}."
             raise InventoryError(msg)
         if not isinstance(table.get("name"), str):
             msg = f"{where} needs a name."
             raise InventoryError(msg)
+        if not isinstance(table.get("full-name", ""), str):
+            msg = f"{where}: full-name is a string."
+            raise InventoryError(msg)
         accounts.append(
             Account(
                 table["name"],
                 _strings(table.get("roles", []), where),
                 _secret(where, table.get("password")),
+                table.get("full-name"),
             )
         )
     names = [account.name for account in accounts]
