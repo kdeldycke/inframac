@@ -11,7 +11,7 @@
 - Add the `--skip PATTERN` option to `apply` and `check`, which leaves out the records whose ID matches the glob.
 - Block the `defaults` records of sandboxed apps, like Safari, in a run without full disk access, where macOS hides their values.
 - Add the records of the weekly ClamAV scan and of the Proton VPN relaunch at login: each a script, and the LaunchAgent that starts it.
-- Empty the Dock, hide the desktop widgets and turn off the screen saver of the admin account on servers.
+- Show only System Settings in the Dock, hide the desktop widgets and turn off the screen saver of the admin account on servers.
 - Save the screenshots and screen recordings of every account to its Downloads folder, not to its Desktop.
 - Turn off the interface sounds and the volume feedback of every account, and silence the alerts of the admin and guest accounts.
 - Stop servers at the login window after the FileVault unlock, so that no session of their account runs.
@@ -75,4 +75,5 @@
 - Turn off the background services of consumer features in each guest session of a server too.
 - Stop servers from reopening at login the apps left open at the last logout.
 - Add the `filevault-user` record kind, and take the guests of servers out of FileVault, so that only an administrator unlocks the disk.
-- Empty the Dock and hide the desktop widgets of the guests of servers too.
+- Show only System Settings in the Dock and hide the desktop widgets of the guests of servers too.
+- Turn off the notifications of Tips for the admin account and the guests of servers.

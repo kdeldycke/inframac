@@ -116,13 +116,17 @@ enabled = false
 root = true
 roles = ["server"]
 
-# A server shows no app in the Dock of its admin account and of its guests: it
-# runs headless, and a session finds an app with Spotlight. Finder, the
-# Downloads stack and the Trash stay.
+# A server shows one app in the Dock of its admin account and of its guests,
+# System Settings: it runs headless, and a session finds any other app with
+# Spotlight. Finder, the Downloads stack and the Trash stay. The Dock adds keys
+# of its own to each tile, like an ID, which `merge` leaves alone.
 [[defaults]]
 domain = "com.apple.dock"
 key = "persistent-apps"
-value = []
+value = [
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/System%20Settings.app/", _CFURLStringType = 15 } } },
+]
+merge = true
 restart = ["Dock"]
 roles = ["server", "admin", "guest"]
 
@@ -366,6 +370,19 @@ roles = ["server", "admin", "guest"]
 [[service]]
 label = "com.apple.tipsd"
 enabled = false
+roles = ["server", "admin", "guest"]
+
+# Tips posts no notification either, like one that `tipsd` scheduled before it
+# stopped: Notification Center shows a scheduled one without it. The flags are
+# what System Settings > Notifications > Tips stores with Allow notifications
+# off, on macOS 27.2.1. `usernoted` keeps the settings in memory and writes them
+# back, so the change waits for the end of the session.
+[[defaults]]
+domain = "{home}/Library/Group Containers/group.com.apple.usernoted/Library/Preferences/group.com.apple.usernoted"
+key = "apps"
+item = { bundle-id = "com.apple.tips" }
+value = { flags = 294125584 }
+closed = ["usernoted"]
 roles = ["server", "admin", "guest"]
 
 # The widgets: none shows on a server.
