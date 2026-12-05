@@ -150,12 +150,14 @@ roles = ["server", "admin", "guest"]
 # picture or a moving landscape that WallpaperAgent renders. The value is what
 # WallpaperAgent of macOS 27.2.1 stores for the color Black of System Settings >
 # Wallpaper. With `merge`, the dates that it stamps at each use do not drift.
+# WallpaperAgent keeps the store in memory and writes it back when it stops, so
+# the change waits for the end of the session.
 [[defaults]]
 domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"
 key = "AllSpacesAndDisplays"
 value-file = "wallpaper-black.plist"
 merge = true
-restart = ["WallpaperAgent"]
+closed = ["WallpaperAgent"]
 roles = ["server", "admin", "guest"]
 
 [[defaults]]
@@ -163,7 +165,7 @@ domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.pli
 key = "SystemDefault"
 value-file = "wallpaper-black.plist"
 merge = true
-restart = ["WallpaperAgent"]
+closed = ["WallpaperAgent"]
 roles = ["server", "admin", "guest"]
 
 # No app opens again at the next login: macOS reopens the apps left open at a
