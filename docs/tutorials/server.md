@@ -81,7 +81,25 @@ At the first login of each new account, macOS shows setup panes, like Apple Acco
    $ open '/Library/Application Support/Setup panes of new accounts.mobileconfig'
    ```
 
-2. In System Settings > General > Device Management, double-click the profile, then click Install.
+2. In System Settings > General > Device Management, double-click the profile under Downloaded.
+
+   ![The profile under Downloaded, not installed yet.](../assets/profile-1-downloaded.png)
+
+3. Click Install.
+
+   ![The details of the profile, with its Setup Assistant setting.](../assets/profile-2-review.png)
+
+4. macOS does not know the author of the profile: click Install again.
+
+   ![The question about the author of the profile.](../assets/profile-3-unknown-author.png)
+
+5. Use Touch ID, or click Use Password and type the password of the admin account.
+
+   ![The request for administrator access.](../assets/profile-4-administrator.png)
+
+The profile then shows under Device:
+
+![The installed profile, with its one setting.](../assets/profile-5-installed.png)
 
 No profile skips the Age Range pane: a `defaults` record of each account does. So add a new account to the machine file and apply the records before its first login.
 
