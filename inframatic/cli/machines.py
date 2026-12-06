@@ -3,17 +3,27 @@
 from __future__ import annotations
 
 import logging
+import pwd
+import re
 import shlex
 import shutil
+import socket
 from contextlib import contextmanager
 from typing import Final
 
-from click_extra import argument, echo, option, pass_context
+from click_extra import UsageError, argument, echo, option, pass_context, prompt
 
 from ..engine.facts import Facts
 from ..engine.plan import DRIFT, FAILURES
 from ..engine.report import HEADERS, open_log, summary, table_rows
-from ..engine.run import RunOptions, bundled_records, make_target, run_machines
+from ..engine.run import (
+    RunOptions,
+    bundled_records,
+    bundled_roles,
+    make_target,
+    run_machines,
+)
+from ..inventory import Account, Machine
 from ..ops import updates
 from ..ops.files import FileRecord
 from ..ops.filevault import (
@@ -23,9 +33,12 @@ from ..ops.filevault import (
     unlock as unlock_machine,
 )
 from ..ops.remote_access import SUDO_RULE_PATH, BootstrapError, prepare
+from ..secrets import TypedSecret
 from ..transport.base import TransportError
 from .main import (
+    account_option,
     hosts_argument,
+    machine_role_option,
     machines_for,
     only_option,
     role_option,
@@ -36,7 +49,7 @@ from .main import (
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Generator, Sequence
 
     from click_extra import Context
 
@@ -49,6 +62,13 @@ BOOTSTRAP_RECORDS: Final = (
     "machine-name:*",
 )
 """The records that `bootstrap` applies once the machine knows the controller."""
+
+ACCOUNT_NAME_RE: Final = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*$")
+"""The short name of an account of `--account`."""
+
+THIS_MAC_SKIP: Final = ("machine-name:*",)
+"""The records that a run on this Mac without the inventory leaves out. No
+inventory names the Mac, so it keeps the names it has."""
 
 
 def _sudo_rule() -> tuple[str, str, str, str]:
@@ -81,6 +101,95 @@ def _terminal_width(ctx: Context) -> Generator[None, None, None]:
         yield
     finally:
         ctx.max_content_width = previous
+
+
+def _exists(account: str) -> bool:
+    """Whether this Mac has `account`."""
+    try:
+        pwd.getpwnam(account)
+    except KeyError:
+        return False
+    return True
+
+
+def _this_mac(
+    ctx: Context,
+    machine_roles: tuple[str, ...],
+    accounts: tuple[str, ...],
+    *,
+    ask: bool,
+) -> Machine:
+    """This Mac, with the roles and the accounts of the command line.
+
+    :param ask: ask for the password of each account that the Mac lacks, at a
+        hidden prompt, for the `account` record that creates it.
+    :raises UsageError: on a role of the other axis, or a malformed account.
+    """
+    roles = bundled_roles()
+
+    def known(axis: str) -> str:
+        return ", ".join(role for role, of in roles.axes.items() if of == axis)
+
+    for role in machine_roles:
+        if roles.axes.get(role) != "machine":
+            msg = f"--machine-role {role}: not one of {known('machine')}."
+            raise UsageError(msg, ctx=ctx)
+    parsed: dict[str, str] = {}
+    for value in accounts:
+        name, _, role = value.partition("=")
+        if not ACCOUNT_NAME_RE.match(name) or not role:
+            msg = f"--account {value}: write NAME=ROLE, like alice=admin."
+            raise UsageError(msg, ctx=ctx)
+        if roles.axes.get(role) != "account":
+            msg = f"--account {value}: {role} is not one of {known('account')}."
+            raise UsageError(msg, ctx=ctx)
+        if name in parsed:
+            msg = f"--account {name} appears twice."
+            raise UsageError(msg, ctx=ctx)
+        parsed[name] = role
+    members = []
+    for name, role in parsed.items():
+        typed = None
+        if ask and not _exists(name):
+            typed = prompt(
+                f"Password of the new account {name}",
+                hide_input=True,
+                confirmation_prompt=True,
+                err=True,
+            )
+        members.append(Account(name, (role,), TypedSecret(name, typed)))
+    return Machine(
+        name=socket.gethostname().split(".")[0],
+        roles=machine_roles,
+        transport="local",
+        accounts=tuple(members),
+        skip=THIS_MAC_SKIP,
+    )
+
+
+def _machines(
+    ctx: Context,
+    hosts: tuple[str, ...],
+    machine_roles: tuple[str, ...],
+    accounts: tuple[str, ...],
+    *,
+    ask: bool,
+) -> Sequence[Machine]:
+    """The machines of the inventory that `hosts` select, or this Mac alone.
+
+    :param ask: ask for the password of each account that this Mac lacks.
+    :raises UsageError: on `--account` without `--machine-role`, or on a HOST
+        with it.
+    """
+    if not machine_roles:
+        if accounts:
+            msg = "--account needs --machine-role."
+            raise UsageError(msg, ctx=ctx)
+        return machines_for(ctx, hosts)
+    if hosts:
+        msg = "--machine-role runs on this Mac: give no HOST."
+        raise UsageError(msg, ctx=ctx)
+    return [_this_mac(ctx, machine_roles, accounts, ask=ask)]
 
 
 def _report(ctx: Context, outcomes: list[Outcome]) -> None:
@@ -136,6 +245,8 @@ def bootstrap(ctx: Context, host: str, timeout: float) -> None:
         " changes that the records before it plan."
     ),
 )
+@machine_role_option
+@account_option
 @only_option
 @skip_option
 @role_option
@@ -157,6 +268,8 @@ def apply(
     ctx: Context,
     hosts: tuple[str, ...],
     dry_run: bool,
+    machine_roles: tuple[str, ...],
+    accounts: tuple[str, ...],
     only: tuple[str, ...],
     skip: tuple[str, ...],
     roles: tuple[str, ...],
@@ -166,10 +279,12 @@ def apply(
 ) -> None:
     """Apply the roles of each machine, then read each change back.
 
-    Without HOST, apply every machine of the inventory. Exit with 1 when a
-    change fails or a record cannot be planned.
+    Without HOST, apply every machine of the inventory. With --machine-role,
+    apply the roles to this Mac instead, and to the accounts of --account: a
+    missing account is created with the password typed at the prompt. Exit
+    with 1 when a change fails or a record cannot be planned.
     """
-    machines = machines_for(ctx, hosts)
+    machines = _machines(ctx, hosts, machine_roles, accounts, ask=not dry_run)
     log_path, close_log = open_log("apply")
     ctx.call_on_close(close_log)
     logging.info(f"Log of this run: {log_path}")
@@ -192,6 +307,8 @@ def apply(
 
 @subcommand(short_help="Report the drift of each machine, and never write.")
 @hosts_argument
+@machine_role_option
+@account_option
 @only_option
 @skip_option
 @role_option
@@ -200,6 +317,8 @@ def apply(
 def check(
     ctx: Context,
     hosts: tuple[str, ...],
+    machine_roles: tuple[str, ...],
+    accounts: tuple[str, ...],
     only: tuple[str, ...],
     skip: tuple[str, ...],
     roles: tuple[str, ...],
@@ -207,11 +326,11 @@ def check(
 ) -> None:
     """Compare each machine with its records, and change nothing.
 
-    Without HOST, check every machine of the inventory. Exit with 1 when a
-    record drifts or cannot be planned. A blocked record does not count as
-    drift: it waits on a step done by hand.
+    Without HOST, check every machine of the inventory, or this Mac with
+    --machine-role. Exit with 1 when a record drifts or cannot be planned. A
+    blocked record does not count as drift: it waits on a step done by hand.
     """
-    machines = machines_for(ctx, hosts)
+    machines = _machines(ctx, hosts, machine_roles, accounts, ask=False)
     log_path, close_log = open_log("check")
     ctx.call_on_close(close_log)
     logging.info(f"Log of this run: {log_path}")

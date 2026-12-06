@@ -10,9 +10,10 @@ roles = ["guest"]
 An `account` record applies to each account of the machine file that holds one
 of its roles. A missing account is created with `sysadminctl`, with the
 password that the `password` of its machine file names in the keychain of the
-controller, on stdin. `sysadminctl` then gives it no secure token: the account
-cannot unlock FileVault at startup, nor install macOS updates. `full-name` in
-the machine file sets the name that the login window shows.
+controller, or that `apply --account` asks for, on stdin. `sysadminctl` then
+gives it no secure token: the account cannot unlock FileVault at startup, nor
+install macOS updates. `full-name` in the machine file sets the name that the
+login window shows.
 
 `apply` creates the missing accounts first, then plans the other records again,
 so the records of a new account apply in the same run, before its first login.
@@ -143,7 +144,7 @@ class AccountRecord(Record):
                 Status.BLOCKED,
                 current="absent",
                 desired=self.wanted,
-                note=f"{ex} Add the password of {name} there.",
+                note=str(ex),
             )
         # The other records of the account wait for it: see `plan.resolve()`.
         scope.facts.planned[("account", name)] = True

@@ -9,6 +9,10 @@ SSH password, {func}`askpass_program` writes a program that `ssh` runs to read
 the password from the keychain itself, so the value does not pass through
 inframatic at all. The first read can show a dialog of the keychain on the
 controller, which asks to let `security` use the item.
+
+`apply --account` takes the password of an account that the Mac lacks from a
+hidden prompt instead, as a {class}`TypedSecret` that lives in memory for one
+run.
 """
 
 from __future__ import annotations
@@ -18,7 +22,7 @@ import shlex
 import subprocess
 import tempfile
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
@@ -86,13 +90,37 @@ class SecretReference:
             check=False,
         )
         if result.returncode:
-            msg = f"The keychain of the controller holds no {self}."
+            msg = f"The keychain of the controller holds no {self}: add it there."
             raise LookupError(msg)
         return result.stdout.removesuffix("\n")
 
     def __str__(self) -> str:
         suffix = f"/{self.account}" if self.account else ""
         return f"keychain:{self.service}{suffix}"
+
+
+@dataclass(frozen=True)
+class TypedSecret:
+    """The password of a new account, typed at a hidden prompt of `apply`."""
+
+    account: str
+    """The account that the password is for."""
+
+    value: str | None = field(default=None, repr=False)
+    """The password. `None` in a run that asks for none, like `check`."""
+
+    def reveal(self) -> str:
+        """The password.
+
+        :raises LookupError: in a run that asked for no password.
+        """
+        if self.value is None:
+            msg = f"apply asks for the password of {self.account}, then creates it."
+            raise LookupError(msg)
+        return self.value
+
+    def __str__(self) -> str:
+        return f"the password typed for {self.account}"
 
 
 @contextmanager

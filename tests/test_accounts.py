@@ -6,7 +6,7 @@ import pytest
 
 from inframatic.engine.plan import Status
 from inframatic.inventory import Account, Machine
-from inframatic.secrets import SecretReference
+from inframatic.secrets import SecretReference, TypedSecret
 
 from .fake_mac import FakeMac
 from .test_engine import apply, plan
@@ -32,7 +32,7 @@ roles = ["guest"]
 PASSWORD = SecretReference("orchard-mac-bob")
 
 
-def orchard(password: SecretReference | None = PASSWORD) -> Machine:
+def orchard(password: SecretReference | TypedSecret | None = PASSWORD) -> Machine:
     return Machine(
         name="orchard-mac",
         roles=("server",),
@@ -81,6 +81,23 @@ def test_a_missing_account_needs_its_password_in_the_machine_file():
     outcomes = plan(FakeMac(users={"alice": True}), ACCOUNTS, orchard(password=None))
     assert (outcomes[1].status, outcomes[1].current) == (Status.BLOCKED, "absent")
     assert "Name the password of bob" in outcomes[1].note
+
+
+def test_a_missing_account_takes_the_password_typed_at_the_prompt():
+    mac = FakeMac(users={"alice": True})
+    outcomes = apply(mac, ACCOUNTS, orchard(TypedSecret("bob", "plum-jam-7")))
+    assert outcomes[1].status is Status.APPLIED
+    assert mac.created == {"bob": ("Bob Apple", "plum-jam-7\n")}
+
+
+def test_a_run_that_asked_for_no_password_blocks_a_missing_account():
+    outcomes = plan(
+        FakeMac(users={"alice": True}), ACCOUNTS, orchard(TypedSecret("bob"))
+    )
+    assert (outcomes[1].status, outcomes[1].note) == (
+        Status.BLOCKED,
+        "apply asks for the password of bob, then creates it.",
+    )
 
 
 def test_an_account_of_the_other_kind_is_blocked():

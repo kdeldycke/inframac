@@ -143,6 +143,28 @@ role_option = option(
     help="Keep only the records of this role. Repeat to add one.",
 )
 
+machine_role_option = option(
+    "--machine-role",
+    "machine_roles",
+    multiple=True,
+    metavar="ROLE",
+    help=(
+        "Run on this Mac with this machine role, like server, instead of a machine"
+        " of the inventory. Repeat to add one."
+    ),
+)
+
+account_option = option(
+    "--account",
+    "accounts",
+    multiple=True,
+    metavar="NAME=ROLE",
+    help=(
+        "An account of this Mac and its account role, like alice=admin, with"
+        " --machine-role. Repeat to add one."
+    ),
+)
+
 timeout_option = option(
     "--timeout",
     type=float,

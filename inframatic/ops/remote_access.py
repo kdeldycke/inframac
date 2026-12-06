@@ -34,7 +34,7 @@ from click_extra import run_cli
 
 from ..engine.plan import Status, Step
 from ..engine.records import Record
-from ..secrets import askpass_program
+from ..secrets import SecretReference, askpass_program
 from ..transport.ssh import SSH
 from .files import ACCOUNT_PLACEHOLDER
 
@@ -320,7 +320,7 @@ def prepare(
     if key_login():
         done.append("The key of the controller logs in.")
     else:
-        if account is None or account.password is None:
+        if account is None or not isinstance(account.password, SecretReference):
             msg = (
                 f"{machine.name}: the inventory gives no password for {account_name},"
                 " the account of the connection."

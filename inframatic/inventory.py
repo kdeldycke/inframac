@@ -81,7 +81,7 @@ import tomllib
 from dataclasses import dataclass, field
 from typing import Any, Final
 
-from .secrets import SecretReference
+from .secrets import SecretReference, TypedSecret
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -118,7 +118,7 @@ class Account:
     roles: tuple[str, ...]
     """The account roles, like `owner` or `admin`."""
 
-    password: SecretReference | None = None
+    password: SecretReference | TypedSecret | None = None
     """Where the password of the account lives, for `bootstrap` and for the
     `account` record that creates it."""
 
