@@ -31,7 +31,7 @@ $ inframatic apply --machine-role server --account alice=admin
 
 `apply` asks for the password of `alice` and creates the account. Then it strips the Mac down to a server:
 
-- no sleep on the charger, and no automatic updates;
+- no sleep on the charger, the display off after 1 minute, and no automatic updates;
 - SSH with keys only, and `sudo` with no password for the account that runs inframatic;
 - a black desktop, with System Settings and the utilities of an administrator in the Dock, like Terminal and Activity Monitor;
 - Wi-Fi off: connect the Mac by Ethernet first;

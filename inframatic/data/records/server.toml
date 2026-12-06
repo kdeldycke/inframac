@@ -72,6 +72,14 @@ setting = "womp"
 value = 1
 roles = ["server"]
 
+# Turn the display off after 1 minute without input, on any power supply: a
+# server runs headless, and a session idle for 2 hours ends only then.
+[[power]]
+supply = "all"
+setting = "displaysleep"
+value = 1
+roles = ["server"]
+
 # The home folder of each account of a server is private: no other account
 # lists it, the admin's included.
 [[file]]
