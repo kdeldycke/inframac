@@ -53,11 +53,15 @@ scripts.inframatic = "inframatic.__main__:main"
 
 [dependency-groups]
 test = [
-  # pytest 9.0 is the first release that reads the native [tool.pytest] table:
-  # below it, the suite runs with none of its options and markers.
-  "pytest>=9",
-  "pytest-cov",
-  "pytest-xdist[psutil]",
+  # pytest 9.0.3 fixes CVE-2025-71176: the base folder of `tmp_path`, which the
+  # suite uses, followed symlinks.
+  "pytest>=9.0.3",
+  # pytest-cov 4.1.0 added the JSON report that tests.yaml writes with
+  # `--cov-report=json:`: 4.0 stops on an invalid choice.
+  "pytest-cov>=4.1",
+  # pytest-xdist 2.5.0 added `--dist=loadgroup`, which the `addopts` of
+  # [tool.pytest] pass: 2.4 stops on an invalid choice.
+  "pytest-xdist[psutil]>=2.5",
 ]
 docs = [
   # click-extra 10.2.0 is the first release that reads `click_extra_release_anchors`,
@@ -67,22 +71,22 @@ docs = [
   # extra-platforms 3.2.0 added `is_github_ci()`, which the `build-finished` hook
   # of docs/conf.py calls.
   "extra-platforms>=3.2",
-  # furo 2025.12.19 is the first release that accepts Sphinx 9 (`sphinx<10`):
-  # 2025.9.25 caps it below 9.
-  "furo>=2025.12.19",
+  # furo 2024.8.6 is the first release that accepts Sphinx 8 (`sphinx<9`):
+  # 2024.7.18 caps it below 8.
+  "furo>=2024.8.6",
   # myst-parser 5.2 added the "docutils" heading slug preset that docs/conf.py
   # sets: 5.1 reads it as an import path and fails the build.
   "myst-parser>=5.2",
-  # Sphinx 9.0 is the oldest release the lock installs: it runs on Python 3.11,
-  # where 9.1 needs Python 3.12.
-  "sphinx>=9",
+  # myst-parser 5.2, the floor above, requires Sphinx 8.0: no lower floor can
+  # install beside it.
+  "sphinx>=8",
   # sphinx-copybutton 0.5.1 excludes the `.gp` prompt class by default, so the
   # prompt pattern of docs/conf.py finds no prompt and a copy keeps the output
   # lines. 0.5.2 dropped that default.
   "sphinx-copybutton>=0.5.2",
-  # sphinx-design 0.7.0 is the first release that accepts Sphinx 9 (`sphinx<10`):
-  # 0.6.1 caps it below 9.
-  "sphinx-design>=0.7",
+  # sphinx-design 0.6.1 is the first release that accepts Sphinx 8 (`sphinx<9`):
+  # 0.6.0 caps it below 8.
+  "sphinx-design>=0.6.1",
   # sphinxcontrib-mermaid 2.0.0 redraws each diagram when furo switches between
   # its light and dark themes: below it, the design page keeps the first one.
   "sphinxcontrib-mermaid>=2",

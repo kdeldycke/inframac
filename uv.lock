@@ -526,18 +526,18 @@ requires-dist = [{ name = "click-extra", specifier = ">=10.5" }]
 docs = [
     { name = "click-extra", extras = ["sphinx"], specifier = ">=10.2" },
     { name = "extra-platforms", specifier = ">=3.2" },
-    { name = "furo", specifier = ">=2025.12.19" },
+    { name = "furo", specifier = ">=2024.8.6" },
     { name = "myst-parser", specifier = ">=5.2" },
-    { name = "sphinx", specifier = ">=9" },
+    { name = "sphinx", specifier = ">=8" },
     { name = "sphinx-copybutton", specifier = ">=0.5.2" },
-    { name = "sphinx-design", specifier = ">=0.7" },
+    { name = "sphinx-design", specifier = ">=0.6.1" },
     { name = "sphinxcontrib-mermaid", specifier = ">=2" },
     { name = "sphinxext-opengraph", specifier = ">=0.11" },
 ]
 test = [
-    { name = "pytest", specifier = ">=9" },
-    { name = "pytest-cov" },
-    { name = "pytest-xdist", extras = ["psutil"] },
+    { name = "pytest", specifier = ">=9.0.3" },
+    { name = "pytest-cov", specifier = ">=4.1" },
+    { name = "pytest-xdist", extras = ["psutil"], specifier = ">=2.5" },
 ]
 
 [[package]]
