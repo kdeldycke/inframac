@@ -60,18 +60,36 @@ test = [
   "pytest-xdist[psutil]",
 ]
 docs = [
+  # click-extra 10.2.0 is the first release that reads `click_extra_release_anchors`,
+  # which docs/conf.py sets: below it, each release of the changelog page keeps a
+  # positional `#idN` anchor.
+  "click-extra[sphinx]>=10.2",
+  # extra-platforms 3.2.0 added `is_github_ci()`, which the `build-finished` hook
+  # of docs/conf.py calls.
+  "extra-platforms>=3.2",
   # furo 2025.12.19 is the first release that accepts Sphinx 9 (`sphinx<10`):
   # 2025.9.25 caps it below 9.
   "furo>=2025.12.19",
-  # myst-parser 5.0.0 is the first release that accepts Sphinx 9 (`sphinx<10`):
-  # 4.0.1 caps it below 9.
-  "myst-parser>=5",
+  # myst-parser 5.2 added the "docutils" heading slug preset that docs/conf.py
+  # sets: 5.1 reads it as an import path and fails the build.
+  "myst-parser>=5.2",
   # Sphinx 9.0 is the oldest release the lock installs: it runs on Python 3.11,
   # where 9.1 needs Python 3.12.
   "sphinx>=9",
+  # sphinx-copybutton 0.5.1 excludes the `.gp` prompt class by default, so the
+  # prompt pattern of docs/conf.py finds no prompt and a copy keeps the output
+  # lines. 0.5.2 dropped that default.
+  "sphinx-copybutton>=0.5.2",
+  # sphinx-design 0.7.0 is the first release that accepts Sphinx 9 (`sphinx<10`):
+  # 0.6.1 caps it below 9.
+  "sphinx-design>=0.7",
   # sphinxcontrib-mermaid 2.0.0 redraws each diagram when furo switches between
   # its light and dark themes: below it, the design page keeps the first one.
   "sphinxcontrib-mermaid>=2",
+  # sphinxext-opengraph 0.11.0 escapes the reserved HTML characters of
+  # `og:description`: below it, a `<` or a `&` near the top of a page breaks the
+  # head of its HTML.
+  "sphinxext-opengraph>=0.11",
 ]
 
 [tool.uv]

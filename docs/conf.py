@@ -5,13 +5,11 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
-from sphinx.errors import ExtensionError
+from extra_platforms import is_github_ci
 
-from inframatic.catalog import load_catalog, render_page
-from inframatic.engine.run import bundled_records, bundled_roles
-
-ROLES_TABLE = "% The table of the roles, from docs/conf.py."
-"""The line of `index.md` that the table of the records by role replaces."""
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from sphinx.application import Sphinx
 
 project_path = Path(__file__).parent.parent.resolve()
 
@@ -24,26 +22,80 @@ project = toml_config["project"]["name"]
 version = release = toml_config["project"]["version"]
 author = ", ".join(a["name"] for a in toml_config["project"]["authors"])
 
+# GitHub account that owns the repository, for the URLs below.
+github_user = "kdeldycke"
+
 # Canonical origin of the published site. Sphinx joins each page path onto it
 # verbatim to build the `<link rel="canonical">` of the page, so it must end
 # with a slash.
 html_baseurl = toml_config["project"]["urls"]["Documentation"].rstrip("/") + "/"
 
-extensions = ["myst_parser", "sphinx.ext.todo", "sphinxcontrib.mermaid"]
+extensions = [
+    "sphinx.ext.todo",
+    # Adds a copy button to code blocks.
+    "sphinx_copybutton",
+    # Draws the octicon of each page title.
+    "sphinx_design",
+    "sphinxext.opengraph",
+    "myst_parser",
+    "click_extra.sphinx",
+    "sphinxcontrib.mermaid",
+]
+
+# Render the GitHub alerts of the readme and of the changelog, like
+# `> [!NOTE]`, as admonitions.
+myst_enable_extensions = ["alert"]
 
 # Render a ```mermaid``` fence as a diagram, without the curly braces of a
 # directive.
 myst_fence_as_directive = ["mermaid"]
 
+# Register every heading as a cross-reference target, so that the build
+# resolves each `[text](page.md#anchor)` link. The `docutils` preset gives each
+# anchor the ID that docutils gives its section, which the published page
+# carries.
+myst_heading_anchors = 6
+myst_heading_slug_func = "docutils"
+
+# Zoom and pan in a diagram, like the dependency graph of the packaging page.
+mermaid_d3_zoom = True
+
+# Run the `{click:tree}` and `{python:render}` blocks of the CLI, configuration
+# and services pages. click-extra turns them off by default, because they run
+# Python at build time.
+click_extra_enable_exec_directives = True
+
+# Anchor each release of the changelog on its version, like `#v1-4-2`, in place
+# of a positional `#idN`.
+click_extra_release_anchors = True
+
 # A `{todo}` admonition shows where it stands, and on the to-do list page.
 todo_include_todos = True
 
-# Anchors for the headings down to the third level, so that a link can point at
-# a section of another page.
-myst_heading_anchors = 3
+exclude_patterns = ["_build", "_linkcheck", "html", "Thumbs.db", ".DS_Store"]
+
+# Report each cross-reference that resolves to nothing.
+nitpicky = True
 
 html_theme = "furo"
 html_title = project
+html_theme_options = {
+    # The "Edit this page" link of each page.
+    "source_repository": f"https://github.com/{github_user}/{project}",
+    "source_branch": "main",
+    "source_directory": "docs/",
+}
+
+# Footer.
+html_last_updated_fmt = "%Y-%m-%d"
+copyright = f"{author} and contributors"
+html_show_sphinx = False
+
+# Publish no copy of the source documents under `_sources/`: no page links to
+# it. `html_copy_source` gates the files and `html_show_sourcelink` the link, so
+# a theme that reads only the second offers no link to files that are gone.
+html_copy_source = False
+html_show_sourcelink = False
 
 # Copied verbatim to the root of the build: see the comment in `404.html`.
 html_extra_path = ["404.html"]
@@ -55,31 +107,40 @@ linkcheck_anchors_ignore_for_url = [r"https://github\.com/"]
 # Retry a host that times out before reporting its links as broken.
 linkcheck_retries = 3
 
+# sphinxext.opengraph builds the absolute URLs of the social cards from this
+# origin.
+ogp_site_url = html_baseurl
 
-def _roles_table() -> str:
-    """The number of records that each pair of roles applies, as a table."""
-    columns, rows = bundled_roles().matrix(bundled_records())
-    lines = [
-        "| Records for | " + " | ".join(f"`{role}` machine" for role in columns) + " |",
-        "| :-- | " + " | ".join("--:" for _ in columns) + " |",
-    ]
-    for scope, counts in rows.items():
-        label = "The machine" if scope is None else f"Each `{scope}` account"
-        lines.append(f"| {label} | " + " | ".join(map(str, counts)) + " |")
-    return "\n".join(lines)
+# Copy only the commands of a session block, without their prompt: `$ ` for a
+# shell, `>>> ` and `... ` for Python. A block with no prompt is copied whole.
+copybutton_prompt_text = r"\$ |>>> |\.\.\. "
+copybutton_prompt_is_regexp = True
+# Also copy the line after a trailing backslash, which continues the command.
+copybutton_line_continuation_character = "\\"
 
 
-def _generated_tables(app, docname: str, source: list[str]) -> None:
-    """Add the tables that the data of the package holds to their pages."""
-    if docname == "services":
-        source[0] += "\n" + render_page(load_catalog(), bundled_records())
-    elif docname == "index":
-        if ROLES_TABLE not in source[0]:
-            msg = f"index.md has no line {ROLES_TABLE!r} for the table of the roles."
-            raise ExtensionError(msg)
-        source[0] = source[0].replace(ROLES_TABLE, _roles_table())
+def prune_build_artifacts(app: Sphinx, exception: Exception | None) -> None:
+    """Delete what Sphinx leaves in the output tree that is not content.
+
+    Sphinx creates `_sources/` even when `html_copy_source` is off, and leaves
+    it empty: an empty one is deleted. The `.buildinfo` and `.buildinfo.bak`
+    markers record the configuration of the build, and `wrangler pages deploy`
+    uploads dot files. They are deleted in a GitHub Actions build alone, which
+    starts from an empty tree and is the one deployed. A local build keeps them:
+    an incremental build that lacks `.buildinfo` compares only the times of the
+    files, and misses a change of an HTML setting.
+    """
+    if exception:
+        return
+    outdir = Path(app.outdir)
+    if is_github_ci():
+        for marker in (".buildinfo", ".buildinfo.bak"):
+            (outdir / marker).unlink(missing_ok=True)
+    sources = outdir / "_sources"
+    if sources.is_dir() and not any(sources.iterdir()):
+        sources.rmdir()
 
 
-def setup(app) -> None:
-    """Render the tables of the roles and of the services, at each build."""
-    app.connect("source-read", _generated_tables)
+def setup(app: Sphinx) -> None:
+    """Delete the build artifacts once the build ends."""
+    app.connect("build-finished", prune_build_artifacts)

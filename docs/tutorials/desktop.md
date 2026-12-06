@@ -37,7 +37,7 @@ The `login-item` records control System Events. At their first run, macOS asks w
 
 ## Settings of your own
 
-A setting that names a person, a device or a network goes in the machine file, out of the public records: see [Inventory](../index.md#inventory).
+A setting that names a person, a device or a network goes in the machine file, out of the public records: see [Inventory](../configuration.md#inventory).
 
 To turn off a setting of the package, like the Dock that hides itself, list its record in the `skip` key of the machine file. A record of the machine file can then set the key to another value.
 
@@ -55,5 +55,5 @@ A LaunchAgent can run `check` each day and open an alert window when the Mac dri
 
 - Start the script itself, not a shell with the script inline: System Settings lists a background item under the name of the program that launchd starts.
 - Start it with a shell that no other agent of the Mac starts. macOS gives each permission to that program, so each other job that starts it gets the permission too.
-- Leave out, with `--skip`, the records that need a permission the agent lacks: see [Scheduled drift runs](../index.md#scheduled-drift-runs).
+- Leave out, with `--skip`, the records that need a permission the agent lacks: see [Scheduled drift runs](../cli.md#scheduled-drift-runs).
 - Open an alert window when `check` exits with a non-zero status: a report that only reaches a log file goes unread.

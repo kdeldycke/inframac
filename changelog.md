@@ -34,6 +34,8 @@
 - Start the readme with the one-line setup of a server and of a laptop, then the machine file that tunes each one.
 - Add a design page, with a diagram of the TOML files, the CLI and the commands that it calls on each Mac.
 - Count in the documentation the records that each machine role applies, to the machine and to each role of account.
+- Add a CLI page with the help screen of each command, and a configuration page for the inventory, the roles and the records.
+- Add the changelog and the dependency graph to the documentation, with edit links on each page and a copy button on each command.
 - Turn off 17 background services of consumer features, like Siri and the analysis of photos, for the admin account of servers.
 - Turn off 51 system daemons of consumer features on servers, like Find My, the camera, audio and Bluetooth.
 - Report, in `lint-records`, each record of a sandboxed app that lacks the `full-disk-access` gate.

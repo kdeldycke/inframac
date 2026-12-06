@@ -6,7 +6,7 @@ inframatic sets up macOS machines and accounts, then checks them for drift. One 
 
 ## Features
 
-- [Roles](https://inframatic.run/#roles) for machines (`desktop`, `server`, `ci`) and for accounts (`owner`, `admin`, `guest`), with bundled records for macOS settings, packages, services, files and login items.
+- [Roles](https://inframatic.run/configuration#roles) for machines (`desktop`, `server`, `ci`) and for accounts (`owner`, `admin`, `guest`), with bundled records for macOS settings, packages, services, files and login items.
 - `check` reports the drift of a machine and never writes, so a scheduled run cannot change it.
 - `apply` reads each change back. A record that waits on a step done by hand, like a profile that macOS installs only at the screen, reports blocked.
 - FileVault unlock over SSH after a restart, with the password from the keychain of the controller.
@@ -108,4 +108,4 @@ These are the two most common uses. inframatic also sets up:
 
 ## Documentation
 
-The [full documentation](https://inframatic.run) holds the [commands](https://inframatic.run/#commands), the [inventory](https://inframatic.run/#inventory), the [roles](https://inframatic.run/#roles) and the [kinds of records](https://inframatic.run/#records).
+The [full documentation](https://inframatic.run) holds the [commands](https://inframatic.run/cli), the [inventory](https://inframatic.run/configuration#inventory), the [roles](https://inframatic.run/configuration#roles) and the [kinds of records](https://inframatic.run/configuration#records).

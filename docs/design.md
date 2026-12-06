@@ -1,4 +1,4 @@
-# Design
+# {octicon}`light-bulb` Design
 
 inframatic reads records from TOML files, and compares each one with a Mac through the commands that macOS and the Command Line Tools ship. It installs no agent on the Mac: the controller runs each command through `ssh`, or itself for a local machine, then reads each change back.
 
@@ -125,6 +125,10 @@ Read a `password` reference from Proton Pass through `pass-cli`, beside the keyc
 
 ```{todo}
 At the first release with the CLI, restore the `test-package-install` job of `.github/workflows/tests.yaml`, from the one of repomatic: it installs the release from PyPI, where the `0.0.1` placeholder holds no CLI.
+```
+
+```{todo}
+At the first release, add an `install.md` page from the recipe of the `sphinx-docs` agent of repomatic: its binaries table, its Python compatibility matrix and its `gh attestation verify` section need a release to show.
 ```
 
 ```{todo}
