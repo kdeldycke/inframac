@@ -108,6 +108,18 @@ Run `learn` on the App Store domains while the owner toggles App Store > Setting
 ```
 
 ```{todo}
+Let the `time-machine-destination` record add a missing destination with `tmutil setdestination -p`, the password of the share from the keychain on stdin. On macOS 27.2.1, the command saved the password of a share typed at its prompt over SSH, where the dotfiles met error `-50`: test stdin first.
+```
+
+```{todo}
+Gate the `profile` records on Lockdown Mode being off: macOS installs no new profile while it is on.
+```
+
+```{todo}
+Map the values of `SidebarViewModeIdentifierV2` of Safari with `learn`, by hand, one view of the sidebar at a time, then add the record of that view.
+```
+
+```{todo}
 Read a `password` reference from Proton Pass through `pass-cli`, beside the keychain. Proton Pass CLI `2.8.0` gives an unattended run a [personal access token](https://github.com/protonpass/pass-cli/blob/2.8.0/docs/public/docs/commands/personal-access-token.md), which always expires.
 ```
 

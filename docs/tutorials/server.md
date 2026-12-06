@@ -74,6 +74,8 @@ From the command line, a standard account can power the Wi-Fi radio on again, bu
 - Turn off Spotlight indexing, with a record kind for `mdutil -i off`.
 - Turn off the startup chime (`nvram StartupMute`), and mute the output, which macOS keeps per device.
 - Before a firewall record joins the role, test whether `sshd` and Screen Sharing still take connections with the application firewall in stealth mode and `--setallowsigned off`.
+- Log a server in to the tailnet with an auth key from the keychain of the controller, so that the `tailscale` record needs no login page. With Tailnet Lock on, a signing node must sign the new node too.
+- On a server that hosts VMs, keep the folders of their disks out of Time Machine, like `~/.tart/vms` for Tart: a backup of running VM disks damaged two Linux guests.
 ```
 
 ## Updates by hand
