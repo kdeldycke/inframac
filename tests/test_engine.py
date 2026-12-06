@@ -7,7 +7,7 @@ from dataclasses import replace
 import pytest
 
 from inframatic.engine.facts import Facts
-from inframatic.engine.plan import Outcome, Status, plan_machine, select
+from inframatic.engine.plan import Outcome, Roles, Status, plan_machine, select
 from inframatic.engine.records import RecordError, load_records
 from inframatic.engine.report import REPORT_ORDER, table_rows
 from inframatic.engine.run import (
@@ -526,6 +526,59 @@ value = "celsius"
 roles = ["server", "owner"]
 """
     assert plan(FakeMac(), text) == []
+
+
+ORCHARD_ROLES = """
+[farm]
+axis = "machine"
+
+[orchard]
+axis = "machine"
+includes = ["farm"]
+
+[greenhouse]
+axis = "machine"
+includes = ["farm"]
+
+[gardener]
+axis = "account"
+
+[visitor]
+axis = "account"
+"""
+
+ORCHARD_RECORDS = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Unit"
+value = "celsius"
+roles = ["farm"]
+
+[[defaults]]
+domain = "org.example.weather"
+key = "Radar"
+value = true
+roles = ["orchard"]
+
+[[defaults]]
+domain = "org.example.recipes"
+key = "Servings"
+value = 4
+roles = ["gardener"]
+
+[[defaults]]
+domain = "org.example.recipes"
+key = "Pie"
+value = "apple"
+roles = ["orchard", "gardener"]
+"""
+
+
+def test_the_roles_matrix_counts_the_records_of_each_pair_of_roles():
+    """A role that each other machine role includes gets no column."""
+    columns, rows = Roles.load(ORCHARD_ROLES).matrix(records(ORCHARD_RECORDS))
+    assert columns == ["orchard", "greenhouse"]
+    assert rows == {None: [2, 1], "gardener": [2, 1], "visitor": [0, 0]}
 
 
 def test_a_plan_reads_the_machine_in_few_round_trips():

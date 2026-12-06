@@ -5,8 +5,13 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
+from sphinx.errors import ExtensionError
+
 from inframatic.catalog import load_catalog, render_page
-from inframatic.engine.run import bundled_records
+from inframatic.engine.run import bundled_records, bundled_roles
+
+ROLES_TABLE = "% The table of the roles, from docs/conf.py."
+"""The line of `index.md` that the table of the records by role replaces."""
 
 project_path = Path(__file__).parent.parent.resolve()
 
@@ -44,12 +49,30 @@ html_title = project
 html_extra_path = ["404.html"]
 
 
-def _catalog_tables(app, docname: str, source: list[str]) -> None:
-    """Append the tables of the catalog of services to its page."""
+def _roles_table() -> str:
+    """The number of records that each pair of roles applies, as a table."""
+    columns, rows = bundled_roles().matrix(bundled_records())
+    lines = [
+        "| Records for | " + " | ".join(f"`{role}` machine" for role in columns) + " |",
+        "| :-- | " + " | ".join("--:" for _ in columns) + " |",
+    ]
+    for scope, counts in rows.items():
+        label = "The machine" if scope is None else f"Each `{scope}` account"
+        lines.append(f"| {label} | " + " | ".join(map(str, counts)) + " |")
+    return "\n".join(lines)
+
+
+def _generated_tables(app, docname: str, source: list[str]) -> None:
+    """Add the tables that the data of the package holds to their pages."""
     if docname == "services":
         source[0] += "\n" + render_page(load_catalog(), bundled_records())
+    elif docname == "index":
+        if ROLES_TABLE not in source[0]:
+            msg = f"index.md has no line {ROLES_TABLE!r} for the table of the roles."
+            raise ExtensionError(msg)
+        source[0] = source[0].replace(ROLES_TABLE, _roles_table())
 
 
 def setup(app) -> None:
-    """Render the catalog of services from its data, at each build."""
-    app.connect("source-read", _catalog_tables)
+    """Render the tables of the roles and of the services, at each build."""
+    app.connect("source-read", _generated_tables)

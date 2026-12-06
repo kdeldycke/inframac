@@ -26,6 +26,7 @@
 - Skip the setup panes at the first login of a new account on servers, once their configuration profile is installed.
 - Add tutorials for a server, a single-user Mac and a CI machine, and compare a server with SIP on and off.
 - Add a design page, with a diagram of the TOML files, the CLI and the commands that it calls on each Mac.
+- Count in the documentation the records that each machine role applies, to the machine and to each role of account.
 - Turn off 17 background services of consumer features, like Siri and the analysis of photos, for the admin account of servers.
 - Turn off 51 system daemons of consumer features on servers, like Find My, the camera, audio and Bluetooth.
 - Report, in `lint-records`, each record of a sandboxed app that lacks the `full-disk-access` gate.

@@ -16,6 +16,7 @@ from enum import StrEnum
 from fnmatch import fnmatchcase
 from typing import Final
 
+from ..inventory import Account, Machine
 from .facts import CHECKS
 from .records import RecordError, macos_matches
 
@@ -23,7 +24,6 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
 
-    from ..inventory import Machine
     from ..transport.base import Target
     from .facts import Facts
     from .records import Record
@@ -259,6 +259,34 @@ class Roles:
             for account in machine.accounts
             if account_roles & self.expand(account.roles)
         ]
+
+    def matrix(
+        self, records: Sequence[Record]
+    ) -> tuple[list[str], dict[str | None, list[int]]]:
+        """The number of `records` that each machine role applies, by scope.
+
+        :return: the machine roles, but those that each other machine role
+            includes, like `base`, then one row of counts per scope: `None` for
+            the machine itself, then each account role, for one account of that
+            role.
+        """
+        machine_roles = [role for role, axis in self.axes.items() if axis == "machine"]
+        account_roles = [role for role, axis in self.axes.items() if axis == "account"]
+        columns = []
+        for role in machine_roles:
+            others = [other for other in machine_roles if other != role]
+            if not others or any(role not in self.expand([other]) for other in others):
+                columns.append(role)
+        rows: dict[str | None, list[int]] = {}
+        for scope in (None, *account_roles):
+            accounts = () if scope is None else (Account(scope, (scope,)),)
+            rows[scope] = []
+            for role in columns:
+                machine = Machine(role, (role,), "local", accounts=accounts)
+                rows[scope].append(
+                    sum(scope in self.scopes(record, machine) for record in records)
+                )
+        return columns, rows
 
 
 def select(

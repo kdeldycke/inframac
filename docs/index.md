@@ -100,6 +100,10 @@ roles = ["base"]
 
 Machine roles apply once per machine: `base`, `desktop` and `server`, which include `base`, and `ci`, which includes `server`. Account roles apply once per account: `owner`, `admin` and `guest`. A record that names both kinds applies to those accounts on those machines only, like the empty Dock of the `admin` account on a `server`.
 
+Pick the roles of a machine and of its accounts from this table:
+
+% The table of the roles, from docs/conf.py.
+
 ## Records
 
 A record holds one piece of desired state. The records ship with the package, in `inframatic/data/records/`:
