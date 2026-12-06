@@ -130,3 +130,7 @@ At the first release with the CLI, restore the `test-package-install` job of `.g
 ```{todo}
 Once a click-extra release sizes the `auto` columns of a table from the terminal ([kdeldycke/click-extra@13876ea](https://github.com/kdeldycke/click-extra/commit/13876ea037d08a67c6e3cc4bfe7cc93cda7da9b7)), delete `_terminal_width` from `inframatic/cli/machines.py`.
 ```
+
+```{todo}
+Once an mpm release after `8.3.1` keeps the comments of the file that `dump --update-version` edits, delete the sentence on them from the docstring of `inframatic/ops/packages.py`.
+```
