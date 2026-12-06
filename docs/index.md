@@ -125,6 +125,16 @@ A pattern that names no record of the package is an error, and the machine does 
 
 Machine roles apply once per machine: `base`, `desktop` and `server`, which include `base`, and `ci`, which includes `server`. Account roles apply once per account: `owner`, `admin` and `guest`. A record that names both kinds applies to those accounts on those machines only, like the empty Dock of the `admin` account on a `server`.
 
+| Role      | Axis    | For                                                                     |
+| :-------- | :------ | :---------------------------------------------------------------------- |
+| `base`    | machine | Every Mac: hardening, privacy, updates, Homebrew and the base packages. |
+| `desktop` | machine | The Mac that its owner uses every day.                                  |
+| `server`  | machine | A Mac that serves the network, headless.                                |
+| `ci`      | machine | A Mac that runs builds and tests.                                       |
+| `owner`   | account | The person who uses a desktop every day.                                |
+| `admin`   | account | The administrator of a server.                                          |
+| `guest`   | account | A standard account of a server, for a person who logs in at the screen. |
+
 Pick the roles of a machine and of its accounts from this table:
 
 % The table of the roles, from docs/conf.py.

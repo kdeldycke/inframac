@@ -60,3 +60,61 @@ Most of these commands ship with macOS, and its version and build stand for thei
 3. Read the facts of each machine, in one round trip.
 4. Resolve each record: ok, change, blocked on a step done by hand, skipped, or error. `check` stops here.
 5. `apply` runs the steps of each change, then resolves the changed records again: applied, blocked on a step done by hand, or failed.
+
+## Why an engine of its own
+
+inframatic runs its own engine on the `ssh` binary of the system, built on click-extra. pyinfra `3.11.2`, the closest tool, falls short of it, as its source shows with paramiko `5.1.0` against OpenSSH `10.6p2` on macOS:
+
+- Its transport is paramiko, not the `ssh` binary. A configuration with `CanonicalizeHostname yes` and no `CanonicalDomains` raises `KeyError: 'canonicaldomains'` at [the paramiko parser](https://github.com/paramiko/paramiko/blob/0e9ccb91e0f9a68f2587233d523ad7fe46e730fe/paramiko/config.py#L230-L241), which [paramiko/paramiko#2338](https://github.com/paramiko/paramiko/pull/2338) proposes to fix. With `CanonicalDomains`, paramiko replaces `HostName` with the canonical alias.
+- `StrictHostKeyChecking yes` never applies, since [pyinfra passes its own `accept-new`](https://github.com/pyinfra-dev/pyinfra/blob/57489ec6cede20e1ea4c1f0994bf57d8c32d7c90/src/pyinfra/connectors/sshuserclient/client.py#L155-L164). It ignores `HostKeyAlias`, and skips the `@revoked` lines of `known_hosts`.
+- [Its configuration parser](https://github.com/pyinfra-dev/pyinfra/blob/57489ec6cede20e1ea4c1f0994bf57d8c32d7c90/src/pyinfra/connectors/sshuserclient/config.py#L65-L125) ignores `IdentitiesOnly`, so paramiko offers each key of the agent, and each offer is one signing request to a key of the Secure Enclave. It also ignores `KexAlgorithms`, `HostKeyAlgorithms`, `Ciphers` and `ControlMaster`, and `Match exec` always fails.
+- `--dry` checks each operation against the state before any of them runs, so a change that depends on an earlier one goes unreported.
+- An upload writes its target in place, so a failed transfer leaves a truncated file, and a `sudo` password goes into the command string.
+- Its macOS support is brew, `launchctl` start and stop, `sw_vers` and `chflags`.
+- It is 21,064 lines of code, pulls 34 packages, gevent, paramiko, cryptography and pydantic among them, and its CLI patches the whole process with gevent.
+
+So the engine of inframatic:
+
+- runs the system `ssh`, which applies the SSH configuration as written;
+- chains its dry run, so that each record sees the changes that the records before it plan;
+- writes each file to a temporary path on the machine, then renames it;
+- keeps secrets off the command lines, and masks them in the command lines that it logs;
+- reads back each write, so that a second run reports no change.
+
+## Other tools
+
+| Tool                                                            | What fits                                                                                                                                                                                                             | What does not                                                                                                                                                                                                                         |
+| :-------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ansible (ansible-core `2.22.1`)                                 | The `osx_defaults`, brew, mas and launchd modules, and a check mode.                                                                                                                                                  | YAML, no diff mode, and Python 3.9 or later on each machine, which a new Mac has only after the Command Line Tools.                                                                                                                   |
+| nix-darwin and home-manager                                     | Typed defaults, launchd, and rollback.                                                                                                                                                                                | [Never deletes a defaults key](https://github.com/nix-darwin/nix-darwin/blob/1722c669c27ac41528d73e4933f4bbede026f34b/modules/system/defaults-write.nix#L9) that the configuration drops, and activates as root for one primary user. |
+| chezmoi `2.74.2`                                                | Templates per machine, [Proton Pass](https://github.com/twpayne/chezmoi/blob/v2.74.2/assets/chezmoi.io/docs/user-guide/password-managers/proton-pass.md) since `2.69.0`, and `verify`, which exits with `1` on drift. | Files only, with no model of defaults. `chezmoi ssh` runs on the machine, so each machine needs its own login to the password manager.                                                                                                |
+| dotdrop, yadm, dotbot, Stow, rcm, dotter, rotz, comtrya, mackup | File links and templates.                                                                                                                                                                                             | No remote runs. comtrya writes defaults without reading them back.                                                                                                                                                                    |
+| Apple Business, with ADE and an MDM                             | The only way to skip Setup Assistant on hardware, and to grant privacy permissions ahead (PPPC).                                                                                                                      | An organization to verify, and Lockdown Mode blocks new enrollments.                                                                                                                                                                  |
+
+mpm is the only tool here with a [cooldown](https://mpm.run/cooldown.html) on the age of a package, for uv, pip, npm and others. brew and cask cannot enforce one ([Homebrew/brew#21129](https://github.com/Homebrew/brew/issues/21129)), so the `packages` records install them without it.
+
+## Open work
+
+```{todo}
+Generate a baseline per machine role from the mSCP rules of `release_27.1`, with its `--check` and `--fix` script, in place of the rules that the records copy by hand.
+```
+
+```{todo}
+A `tcc` record kind: test each privacy permission with the action that it protects, open its pane of System Settings, wait, then test again. macOS 27 keeps apps from the TCC database ([release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes)), so test first whether a permission written with `sqlite3`, with SIP off, still works.
+```
+
+```{todo}
+Run `learn` on the App Store domains while the owner toggles App Store > Settings > Automatic Updates, then keep or delete the `AutomaticallyInstallAppUpdates` records: the App Store of macOS 27.2.1 reads `AutomaticAppUpdates` payloads, and the Software Update dialog has no App Store toggle.
+```
+
+```{todo}
+Read a `password` reference from Proton Pass through `pass-cli`, beside the keychain. Proton Pass CLI `2.8.0` gives an unattended run a [personal access token](https://github.com/protonpass/pass-cli/blob/2.8.0/docs/public/docs/commands/personal-access-token.md), which always expires.
+```
+
+```{todo}
+At the first release with the CLI, restore the `test-package-install` job of `.github/workflows/tests.yaml`, from the one of repomatic: it installs the release from PyPI, where the `0.0.1` placeholder holds no CLI.
+```
+
+```{todo}
+Once a click-extra release sizes the `auto` columns of a table from the terminal ([kdeldycke/click-extra@13876ea](https://github.com/kdeldycke/click-extra/commit/13876ea037d08a67c6e3cc4bfe7cc93cda7da9b7)), delete `_terminal_width` from `inframatic/cli/machines.py`.
+```

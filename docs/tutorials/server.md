@@ -67,6 +67,15 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 
 The `base` role, which `server` includes, adds the names of the machine, the packages and the security settings. Time Machine and the settings that name a person, a device or a network go in the machine file.
 
+From the command line, a standard account can power the Wi-Fi radio on again, but not the Wi-Fi service: `networksetup` answers `Command requires admin privileges`.
+
+```{todo}
+- Check whether a standard account in a Screen Sharing session can turn Wi-Fi back on, from Control Center and from System Settings. Then turn Bluetooth off, if a standard account cannot turn it back on.
+- Turn off Spotlight indexing, with a record kind for `mdutil -i off`.
+- Turn off the startup chime (`nvram StartupMute`), and mute the output, which macOS keeps per device.
+- Before a firewall record joins the role, test whether `sshd` and Screen Sharing still take connections with the application firewall in stealth mode and `--setallowsigned off`.
+```
+
 ## Updates by hand
 
 A server installs no update by itself. Every week or month, review what is pending, then install it when the downtime suits:
@@ -77,6 +86,10 @@ $ inframatic update orchard-mac --install
 ```
 
 The service records of a server stop daemons that the updates need, like `cloudd`, through which XProtect gets its data. `update` starts them for the run, then turns them off again. An update that restarts the Mac takes the password of the account on stdin, then ends with the unlock of FileVault over SSH, as `reboot` does.
+
+```{todo}
+Run `update --install` on a server with a pending update that restarts it: no install has run yet, since nothing was pending.
+```
 
 ## At the console
 
@@ -156,7 +169,7 @@ A guest logs in to a standard account. The `account` record creates each account
    $ inframatic apply orchard-mac --role guest
    ```
 
-A guest logs in at the screen only: keep Remote Login and Screen Sharing for the administrators, in System Settings > General > Sharing. The new account gets no secure token, so it cannot unlock FileVault at startup. No record deletes an account. To delete one and its home folder, remove it from the machine file, then run:
+A guest logs in at the screen only: keep Remote Login and Screen Sharing for the administrators, in System Settings > General > Sharing. The processes of a guest reach the tailnet as the server does: limit what the server reaches in the policy of the tailnet. The new account gets no [secure token](https://support.apple.com/guide/deployment/use-secure-and-bootstrap-tokens-dep24dbdcf9e/web), so it cannot unlock FileVault at startup. No record deletes an account. To delete one and its home folder, remove it from the machine file, then run:
 
 ```shell-session
 $ ssh orchard-mac sudo sysadminctl -deleteUser bob
