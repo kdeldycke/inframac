@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" role="img" aria-label="inframatic">
+  <style>
+    .switch-on { fill: #10B981; }
+    .knob-on { fill: #FFFFFF; }
+    .switch-off { fill: #475569; }
+    .knob-off { fill: #CBD5E1; }
+    .title { fill: #1E293B; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif; font-weight: 700; font-size: 26px; }
+  </style>
+  <g transform="translate(37.6,18.8) scale(2.4)">
+    <rect class="switch-on" width="52" height="20" rx="10"/>
+    <circle class="knob-on" cx="42" cy="10" r="7"/>
+    <rect class="switch-off" y="26" width="52" height="20" rx="10"/>
+    <circle class="knob-off" cx="10" cy="36" r="7"/>
+  </g>
+  <text class="title" x="100" y="190" text-anchor="middle">inframatic</text>
+</svg>

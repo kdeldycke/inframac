@@ -74,12 +74,27 @@ todo_include_todos = True
 
 exclude_patterns = ["_build", "_linkcheck", "html", "Thumbs.db", ".DS_Store"]
 
+suppress_warnings = [
+    # Example: "Document headings start at H2, not H1"
+    # Explanation: readme.md opens on its banner, which carries the name, so its
+    # headings start at H2, like the readme of each sibling project.
+    # docs/index.md includes it as it is.
+    "myst.header",
+]
+
 # Report each cross-reference that resolves to nothing.
 nitpicky = True
 
 html_theme = "furo"
 html_title = project
+html_favicon = "assets/favicon.svg"
 html_theme_options = {
+    # Sidebar logo: Furo swaps this pair, the light and dark exports of the
+    # square logo, with its own theme toggle. It looks for both under _static/.
+    "light_logo": "logo-square-light.png",
+    "dark_logo": "logo-square-dark.png",
+    # The square logo carries the name already.
+    "sidebar_hide_name": True,
     # The "Edit this page" link of each page.
     "source_repository": f"https://github.com/{github_user}/{project}",
     "source_branch": "main",
@@ -97,6 +112,17 @@ html_show_sphinx = False
 html_copy_source = False
 html_show_sourcelink = False
 
+# Each file is listed alone, so that it lands at the root of _static/: Furo
+# looks for the logo pair there, and the social card reaches the site only
+# through this entry. Listing docs/assets/ whole would copy each screenshot too.
+html_static_path = [
+    "_static",
+    "assets/banner-social-light.png",
+    "assets/logo-square-dark.png",
+    "assets/logo-square-light.png",
+]
+html_css_files = ["custom.css"]
+
 # Copied verbatim to the root of the build: see the comment in `404.html`.
 html_extra_path = ["404.html"]
 
@@ -110,6 +136,8 @@ linkcheck_retries = 3
 # sphinxext.opengraph builds the absolute URLs of the social cards from this
 # origin.
 ogp_site_url = html_baseurl
+# The social card, served by the site itself from its html_static_path entry.
+ogp_image = "_static/banner-social-light.png"
 
 # Copy only the commands of a session block, without their prompt: `$ ` for a
 # shell, `>>> ` and `... ` for Python. A block with no prompt is copied whole.

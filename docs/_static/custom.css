@@ -1,0 +1,4 @@
+/* Hide the readme banner on the home page: the sidebar shows the logo. */
+article p[align="center"]:has(img[alt="inframatic"]) {
+    display: none;
+}

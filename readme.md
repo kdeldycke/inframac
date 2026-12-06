@@ -1,4 +1,12 @@
-# inframatic
+<p align="center">
+  <a href="https://inframatic.run">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kdeldycke/inframatic/main/docs/assets/logo-banner-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kdeldycke/inframatic/main/docs/assets/logo-banner-light.png">
+      <img src="https://raw.githubusercontent.com/kdeldycke/inframatic/main/docs/assets/logo-banner-light.png" alt="inframatic">
+    </picture>
+  </a>
+</p>
 
 [![Unittests status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframatic/tests.yaml?branch=main&label=%F0%9F%94%AC%20Tests)](https://github.com/kdeldycke/inframatic/actions/workflows/tests.yaml?query=branch%3Amain) [![Documentation status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframatic/docs.yaml?branch=main&label=%F0%9F%93%9A%20Docs)](https://github.com/kdeldycke/inframatic/actions/workflows/docs.yaml?query=branch%3Amain)
 
