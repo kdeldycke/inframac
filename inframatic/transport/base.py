@@ -90,8 +90,7 @@ def mask_secrets(text: str, secrets: Iterable[str]) -> str:
     upstream = getattr(click_extra, "mask_secrets", None)
     if upstream is not None:
         return upstream(text, secrets)
-    # XXX: click-extra 10.5.0 keeps this masking private. Drop the fallback once
-    # the floor reaches the release that makes `mask_secrets()` public.
+    # click-extra 10.5.0 keeps this masking private.
     fragments = execution._secret_fragments(secrets)
     return execution._mask_secrets(text, fragments)
 

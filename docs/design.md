@@ -136,5 +136,9 @@ Once a click-extra release sizes the `auto` columns of a table from the terminal
 ```
 
 ```{todo}
+Once a click-extra release exports `mask_secrets()` ([kdeldycke/click-extra@c174bb7](https://github.com/kdeldycke/click-extra/commit/c174bb745107c557354904625ee9d068119d7fe0)), raise the `click-extra` floor to it, and use it in place of the `mask_secrets()` of `inframatic/transport/base.py`, which calls private functions of click-extra.
+```
+
+```{todo}
 Once an mpm release after `8.3.1` keeps the comments of the file that `dump --update-version` edits, delete the sentence on them from the docstring of `inframatic/ops/packages.py`.
 ```
