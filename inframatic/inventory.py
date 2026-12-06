@@ -47,6 +47,17 @@ root = true
 roles = ["base"]
 ```
 
+`skip` lists the records of the package that this machine leaves out, as glob
+patterns of their IDs, like the `--skip` option of `apply` and `check`. A record
+left out changes nothing: the machine keeps the value it has. A record of the
+machine file can then set the same key, without a conflict. A pattern that names
+no record of the package is an error, which stops the run of the machine, so
+that a typo does not go unseen.
+
+```{code-block} toml
+skip = ["defaults:com.apple.dock:autohide"]
+```
+
 A `file` record of a machine file can take its content from a file of the
 controller with `source`, a path relative to the folder of the machine file. The
 content of that file then replaces the key, placeholders included, so `check`
@@ -81,7 +92,14 @@ if TYPE_CHECKING:
 TRANSPORTS: Final = frozenset({"local", "ssh"})
 """How the controller reaches a machine."""
 
-MACHINE_KEYS: Final = frozenset({"roles", "transport", "host", "accounts", "unlock"})
+MACHINE_KEYS: Final = frozenset({
+    "roles",
+    "transport",
+    "host",
+    "accounts",
+    "unlock",
+    "skip",
+})
 """The keys of a machine file that describe the machine. Each other key holds
 records."""
 
@@ -129,6 +147,9 @@ class Machine:
 
     unlock: Unlock | None = None
     """How to unlock FileVault over SSH, after a restart."""
+
+    skip: tuple[str, ...] = ()
+    """Glob patterns of the IDs of the records that this machine leaves out."""
 
     records: dict[str, list[dict[str, Any]]] = field(default_factory=dict, hash=False)
     """The record tables of the machine file, by kind, which apply to this
@@ -229,6 +250,7 @@ def parse_machine(name: str, text: str, folder: Path | None = None) -> Machine:
         host=host,
         accounts=tuple(accounts),
         unlock=_unlock(name, document.get("unlock")),
+        skip=_strings(document.get("skip", []), f"{name}: skip"),
         records=records,
     )
 

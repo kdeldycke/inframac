@@ -145,12 +145,16 @@ def bundled_records() -> list[Record]:
 
 
 def machine_records(machine: Machine) -> list[Record]:
-    """The records of the package, with the record tables of the machine file.
+    """The records of the package that the machine keeps, and of its machine file.
 
-    :raises RecordError: when a table of the machine file does not load.
+    :raises RecordError: when a table of the machine file does not load, or a
+        pattern of its `skip` names no record of the package.
     """
     return load_records(
-        bundled_files(), RECORD_KINDS, [(f"{machine.name}.toml", machine.records)]
+        bundled_files(),
+        RECORD_KINDS,
+        [(f"{machine.name}.toml", machine.records)],
+        skip=machine.skip,
     )
 
 

@@ -9,6 +9,7 @@
 - List every record in the table of `apply`, `bootstrap` and `check`, with the records that drift, fail or wait on a step done by hand last.
 - Wrap the long values and notes of the report table to the width of the terminal.
 - Add the `--skip PATTERN` option to `apply` and `check`, which leaves out the records whose ID matches the glob.
+- Add the `skip` key of machine files, which leaves out records of the package, so that a record of the machine file can set the same key.
 - Block the `defaults` records of sandboxed apps, like Safari, in a run without full disk access, where macOS hides their values.
 - Add the records of the weekly ClamAV scan and of the Proton VPN relaunch at login: each a script, and the LaunchAgent that starts it.
 - Show only System Settings in the Dock, hide the desktop widgets and turn off the screen saver of the admin account on servers.

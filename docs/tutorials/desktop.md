@@ -38,6 +38,8 @@ The `login-item` records control System Events. At their first run, macOS asks w
 
 A setting that names a person, a device or a network goes in the machine file, out of the public records: see [Inventory](../index.md#inventory).
 
+To turn off a setting of the package, like the Dock that hides itself, list its record in the `skip` key of the machine file. A record of the machine file can then set the key to another value.
+
 To find the key that a setting writes, let `learn` watch its domain, change the setting by hand, then press a key:
 
 ```shell-session

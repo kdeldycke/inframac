@@ -96,6 +96,21 @@ root = true
 roles = ["base"]
 ```
 
+`skip` leaves out records of the package, by glob patterns of the IDs that the Record column of the report shows, like `--skip`. The machine then keeps the value it has, or takes the value of a record of the machine file for the same key. Here, the Dock of the `owner` account goes back to the default of macOS, which shows it at all times:
+
+```toml
+skip = ["defaults:com.apple.dock:autohide"]
+
+[[defaults]]
+domain = "com.apple.dock"
+key = "autohide"
+absent = true
+roles = ["owner"]
+restart = ["Dock"]
+```
+
+A pattern that names no record of the package is an error, and the machine does not run.
+
 ## Roles
 
 Machine roles apply once per machine: `base`, `desktop` and `server`, which include `base`, and `ci`, which includes `server`. Account roles apply once per account: `owner`, `admin` and `guest`. A record that names both kinds applies to those accounts on those machines only, like the empty Dock of the `admin` account on a `server`.

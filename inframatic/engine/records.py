@@ -162,6 +162,7 @@ def load_records(
     files: Iterable[tuple[str, str]],
     kinds: Mapping[str, type[Record]],
     documents: Iterable[tuple[str, Mapping[str, Any]]] = (),
+    skip: Sequence[str] = (),
 ) -> list[Record]:
     """Load the records of TOML files, in the order they run.
 
@@ -175,8 +176,11 @@ def load_records(
         order the kinds run.
     :param documents: `(name, document)` pairs of TOML already parsed, like the
         record tables of a machine of the inventory. They come after `files`.
-    :raises RecordError: on a TOML error, an unknown kind or key, or a missing
-        key.
+    :param skip: glob patterns of the IDs of the records of `files` to leave
+        out, after the order of `after`. The records of `documents` stay, so a
+        machine file can set a key in place of the package.
+    :raises RecordError: on a TOML error, an unknown kind or key, a missing
+        key, or a pattern of `skip` that names no record of `files`.
     """
     records: list[Record] = []
     for name, text in files:
@@ -186,10 +190,18 @@ def load_records(
             msg = f"{name}: {ex}"
             raise RecordError(msg) from None
         records.extend(_document_records(name, parsed, kinds))
+    left_out: set[int] = set()
+    for pattern in skip:
+        matches = {id(record) for record in records if fnmatchcase(record.id, pattern)}
+        if not matches:
+            msg = f"skip {pattern!r} names no record."
+            raise RecordError(msg)
+        left_out |= matches
     for name, document in documents:
         records.extend(_document_records(name, document, kinds))
     rank = {kind: position for position, kind in enumerate(kinds)}
-    return _follow(sorted(records, key=lambda record: rank[record.kind]))
+    ordered = _follow(sorted(records, key=lambda record: rank[record.kind]))
+    return [record for record in ordered if id(record) not in left_out]
 
 
 def _document_records(

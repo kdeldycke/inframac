@@ -133,6 +133,43 @@ def test_load_records_keeps_the_order_and_names_each_source():
     ]
 
 
+GARDEN = (
+    "[[defaults]]\ndomain = 'org.example.weather'\nkey = 'Unit'\n"
+    "value = 'celsius'\nroles = ['owner']\n"
+    "[[defaults]]\ndomain = 'org.example.weather'\nkey = 'Radar'\nvalue = true\n"
+    "roles = ['owner']\nafter = ['defaults:org.example.weather:Unit']\n"
+)
+
+
+def test_load_records_skips_records_of_the_files_only():
+    """A document sets the key of a record that `skip` leaves out, in its place."""
+    unit = {
+        "domain": "org.example.weather",
+        "key": "Unit",
+        "value": "fahrenheit",
+        "roles": ["owner"],
+    }
+    records = load_records(
+        [("garden.toml", GARDEN)],
+        RECORD_KINDS,
+        [("orchard.toml", {"defaults": [unit]})],
+        skip=["defaults:org.example.weather:Unit"],
+    )
+    assert [(record.source, record.id) for record in records] == [
+        ("orchard.toml#defaults1", "defaults:org.example.weather:Unit"),
+        ("garden.toml#defaults2", "defaults:org.example.weather:Radar"),
+    ]
+
+
+def test_load_records_refuses_a_skip_that_names_no_record():
+    with pytest.raises(RecordError, match="names no record"):
+        load_records(
+            [("garden.toml", GARDEN)],
+            RECORD_KINDS,
+            skip=["defaults:org.example.recipes:"],
+        )
+
+
 @pytest.mark.parametrize(
     ("version", "spec", "expected"),
     [

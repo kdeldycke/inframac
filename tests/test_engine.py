@@ -581,6 +581,12 @@ def test_the_roles_matrix_counts_the_records_of_each_pair_of_roles():
     assert rows == {None: [2, 1], "gardener": [2, 1], "visitor": [0, 0]}
 
 
+def test_a_machine_leaves_out_the_records_of_the_package_it_skips():
+    kept = machine_records(replace(machine(), skip=("machine-name:*",)))
+    assert kept
+    assert [record for record in kept if record.kind == "machine-name"] == []
+
+
 def test_a_plan_reads_the_machine_in_few_round_trips():
     """The basic facts, the domains and the containers each take one round trip."""
     mac = FakeMac()
