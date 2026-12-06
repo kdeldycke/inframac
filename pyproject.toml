@@ -8,6 +8,28 @@ name = "inframatic"
 version = "0.1.0.dev0"
 description = "Set up macOS machines and accounts from records, then check them for drift"
 readme = "readme.md"
+keywords = [
+  "configuration-drift",
+  "configuration-management",
+  "defaults-write",
+  "filevault",
+  "homelab-automation",
+  "launchctl",
+  "mac-bootstrap",
+  "mac-setup",
+  "macadmins",
+  "macos",
+  "macos-configuration",
+  "macos-debloat",
+  "macos-defaults",
+  "macos-hardening",
+  "macos-provisioning",
+  "macos-security",
+  "macos-server",
+  "macos-settings",
+  "macos-setup",
+  "mscp",
+]
 authors = [ { name = "Kevin Deldycke", email = "kevin@deldycke.com" } ]
 # Python versions and their status: https://devguide.python.org/versions/
 requires-python = ">=3.11"
