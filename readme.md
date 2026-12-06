@@ -6,7 +6,7 @@ inframatic sets up macOS machines and accounts, then checks them for drift. One 
 
 ## Features
 
-- Roles for machines (`desktop`, `server`, `ci`) and for accounts (`owner`, `admin`, `guest`), with bundled records for macOS settings, packages, services, files and login items.
+- [Roles](https://inframatic.run/#roles) for machines (`desktop`, `server`, `ci`) and for accounts (`owner`, `admin`, `guest`), with bundled records for macOS settings, packages, services, files and login items.
 - `check` reports the drift of a machine and never writes, so a scheduled run cannot change it.
 - `apply` reads each change back. A record that waits on a step done by hand, like a profile that macOS installs only at the screen, reports blocked.
 - FileVault unlock over SSH after a restart, with the password from the keychain of the controller.
@@ -15,41 +15,94 @@ inframatic sets up macOS machines and accounts, then checks them for drift. One 
 
 ## Quick start
 
-1. inframatic has no release on PyPI yet. Install it from GitHub with [uv](https://docs.astral.sh/uv/):
+inframatic has no release on PyPI yet. Install it from GitHub with [uv](https://docs.astral.sh/uv/):
 
-   ```shell-session
-   $ uv tool install git+https://github.com/kdeldycke/inframatic
-   ```
+```shell-session
+$ uv tool install git+https://github.com/kdeldycke/inframatic
+```
 
-2. Describe this Mac in an inventory folder, like `~/inventory/orchard-mac.toml`, with the name of your account:
+### A Mac used as a server
 
-   ```toml
-   roles = ["desktop"]
-   transport = "local"
+To create your administrator account on a server, run this on the Mac, in the account that Setup Assistant created:
 
-   [[accounts]]
-   name = "alice"
-   roles = ["owner"]
-   ```
+```shell-session
+$ inframatic apply --machine-role server --account alice=admin
+```
 
-3. Compare the Mac with its records. `check` changes nothing:
+`apply` asks for the password of `alice` and creates the account. Then it strips the Mac down to a server:
 
-   ```shell-session
-   $ inframatic --inventory ~/inventory check orchard-mac
-   ```
+- no sleep on the charger, and no automatic updates;
+- SSH with keys only, and `sudo` with no password for the account that runs inframatic;
+- a black desktop, with only System Settings in the Dock;
+- Wi-Fi off: connect the Mac by Ethernet first;
+- the services of Siri, Wallet, Find My, Messages and Home off, once SIP is off.
 
-4. Print the plan, then apply it. `--only` and `--skip` take globs on the record IDs, to apply part of the records:
+Add `--dry-run` to print the plan first. The [server tutorial](https://inframatic.run/tutorials/server#what-the-server-role-sets) lists every change.
 
-   ```shell-session
-   $ inframatic --inventory ~/inventory apply --dry-run orchard-mac
-   $ inframatic --inventory ~/inventory apply orchard-mac
-   ```
+For more control, describe the Mac in a machine file of an inventory folder, like `~/inventory/orchard-mac.toml`, whose name the Mac then takes. Its records add to those of the roles, like a larger share of memory for the GPU, to run a language model on a Mac of 64 GB:
 
-To set up a Mac over SSH, follow the [server tutorial](https://inframatic.run/tutorials/server).
+```toml
+roles = ["server"]
+transport = "local"
+
+[[accounts]]
+name = "alice"
+roles = ["admin"]
+
+[[sysctl]]
+name = "iogpu.wired_limit_mb"
+value = 59392
+roles = ["server"]
+```
+
+```shell-session
+$ inframatic --inventory ~/inventory apply orchard-mac
+```
+
+### A single-user laptop
+
+To tune the laptop that you use every day, run this in your own account, here `alice`:
+
+```shell-session
+$ inframatic apply --machine-role desktop --account alice=owner
+```
+
+`apply` installs the Command Line Tools, Homebrew and a few packages, then sets more than 400 settings of macOS and of its apps, like Finder, the Dock and Safari. It also removes the DNS servers set by hand. Add `--dry-run` to print the plan first, and see the [desktop tutorial](https://inframatic.run/tutorials/desktop) for the permissions that the terminal needs.
+
+These settings are opinionated. To turn one off, describe the laptop in a machine file, like `~/inventory/orchard-laptop.toml`, and list the ID of its record in `skip`. Here, the Dock goes back to the default of macOS, and stops hiding:
+
+```toml
+roles = ["desktop"]
+transport = "local"
+skip = ["defaults:com.apple.dock:autohide"]
+
+[[accounts]]
+name = "alice"
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.dock"
+key = "autohide"
+absent = true
+roles = ["owner"]
+restart = ["Dock"]
+```
+
+```shell-session
+$ inframatic --inventory ~/inventory apply orchard-laptop
+```
+
+## Other uses
+
+These are the two most common uses. inframatic also sets up:
+
+- a Mac mini, a Mac Studio or a MacBook on its charger, that your laptop reaches over SSH, and unlocks over SSH after each restart: see the [server tutorial](https://inframatic.run/tutorials/server);
+- a server that installs updates [only when you choose](https://inframatic.run/tutorials/server#updates-by-hand);
+- a server with [SIP off](https://inframatic.run/tutorials/server#sip-on-or-off), where 150 background services stay off and leave their memory to the work;
+- a Mac shared with [guest accounts](https://inframatic.run/tutorials/server#guest-accounts), whose sessions end after 2 hours idle;
+- a [CI machine](https://inframatic.run/tutorials/ci), for builds and tests;
+- a desktop that [checks itself for drift](https://inframatic.run/tutorials/desktop#a-daily-drift-check) each day.
 
 ## Documentation
 
-The [full documentation](https://inframatic.run) holds:
-
-- the [commands](https://inframatic.run/#commands), the [inventory](https://inframatic.run/#inventory) and the [kinds of records](https://inframatic.run/#records);
-- the tutorials for a [server](https://inframatic.run/tutorials/server), a [single-user Mac](https://inframatic.run/tutorials/desktop) and a [CI machine](https://inframatic.run/tutorials/ci).
+The [full documentation](https://inframatic.run) holds the [commands](https://inframatic.run/#commands), the [inventory](https://inframatic.run/#inventory), the [roles](https://inframatic.run/#roles) and the [kinds of records](https://inframatic.run/#records).
