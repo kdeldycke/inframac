@@ -15,10 +15,10 @@ inframatic sets up macOS machines and accounts, then checks them for drift. One 
 
 ## Quick start
 
-inframatic has no release on PyPI yet. Install it from GitHub with [uv](https://docs.astral.sh/uv/):
+Install inframatic with [uv](https://docs.astral.sh/uv/):
 
 ```shell-session
-$ uv tool install git+https://github.com/kdeldycke/inframatic
+$ uv tool install inframatic
 ```
 
 ### A Mac used as a server
