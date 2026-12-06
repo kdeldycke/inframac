@@ -48,6 +48,13 @@ html_title = project
 # Copied verbatim to the root of the build: see the comment in `404.html`.
 html_extra_path = ["404.html"]
 
+# GitHub renders the anchors of line ranges, readme sections and issue comments
+# with JavaScript, so the linkcheck builder cannot find them in the static HTML.
+# Skip the anchor checks of the whole host.
+linkcheck_anchors_ignore_for_url = [r"https://github\.com/"]
+# Retry a host that times out before reporting its links as broken.
+linkcheck_retries = 3
+
 
 def _roles_table() -> str:
     """The number of records that each pair of roles applies, as a table."""
