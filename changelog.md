@@ -14,7 +14,7 @@
 - Add the `versions` command, which prints the versions of inframatic and of the tools that it calls, and a bug report form that asks for them.
 - Block the `defaults` records of sandboxed apps, like Safari, in a run without full disk access, where macOS hides their values.
 - Add the records of the weekly ClamAV scan and of the Proton VPN relaunch at login: each a script, and the LaunchAgent that starts it.
-- Show only System Settings in the Dock, hide the desktop widgets and turn off the screen saver of the admin account on servers.
+- Show System Settings and the utilities of an administrator in the Dock, hide the desktop widgets and turn off the screen saver of the admin account on servers.
 - Save the screenshots and screen recordings of every account to its Downloads folder, not to its Desktop.
 - Turn off the interface sounds and the volume feedback of every account, and silence the alerts of the admin and guest accounts.
 - Stop servers at the login window after the FileVault unlock, so that no session of their account runs.

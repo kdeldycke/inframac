@@ -33,7 +33,7 @@ $ inframatic apply --machine-role server --account alice=admin
 
 - no sleep on the charger, and no automatic updates;
 - SSH with keys only, and `sudo` with no password for the account that runs inframatic;
-- a black desktop, with only System Settings in the Dock;
+- a black desktop, with System Settings and the utilities of an administrator in the Dock, like Terminal and Activity Monitor;
 - Wi-Fi off: connect the Mac by Ethernet first;
 - the services of Siri, Wallet, Find My, Messages and Home off, once SIP is off.
 

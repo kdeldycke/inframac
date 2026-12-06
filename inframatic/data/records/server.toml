@@ -116,10 +116,28 @@ enabled = false
 root = true
 roles = ["server"]
 
-# A server shows one app in the Dock of its admin account and of its guests,
-# System Settings: it runs headless, and a session finds any other app with
-# Spotlight. Finder, the Downloads stack and the Trash stay. The Dock adds keys
-# of its own to each tile, like an ID, which `merge` leaves alone.
+# The Dock of the admin account of a server holds the apps that set up, watch
+# and run the Mac: System Settings, Terminal, Activity Monitor, Console, System
+# Information, Disk Utility and Keychain Access. A session finds any other app
+# with Spotlight. Finder, the Downloads stack and the Trash stay. The Dock adds
+# keys of its own to each tile, like an ID, which `merge` leaves alone.
+[[defaults]]
+domain = "com.apple.dock"
+key = "persistent-apps"
+value = [
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/System%20Settings.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/Utilities/Terminal.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/Utilities/Activity%20Monitor.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/Utilities/Console.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/Utilities/System%20Information.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/Utilities/Disk%20Utility.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Library/CoreServices/Applications/Keychain%20Access.app/", _CFURLStringType = 15 } } },
+]
+merge = true
+restart = ["Dock"]
+roles = ["server", "admin"]
+
+# A guest of a server, who runs no administration, gets System Settings alone.
 [[defaults]]
 domain = "com.apple.dock"
 key = "persistent-apps"
@@ -128,7 +146,7 @@ value = [
 ]
 merge = true
 restart = ["Dock"]
-roles = ["server", "admin", "guest"]
+roles = ["server", "guest"]
 
 # No widget on the desktop of a server, alone or in Stage Manager. Each widget
 # keeps its extension running, like the weather of a city.
