@@ -89,3 +89,4 @@
 - Show only System Settings in the Dock and hide the desktop widgets of the guests of servers too.
 - Turn off the notifications of Tips for the admin account and the guests of servers.
 - Turn off the services of Wallet, location and Find My, Messages, FaceTime and Continuity, Contacts and the other personal data apps, and Home on servers.
+- Add a benchmark page that compares inframatic with 12 tools that set up or check Macs, with the evidence of each cell.

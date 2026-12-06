@@ -93,6 +93,8 @@ So the engine of inframatic:
 
 mpm is the only tool here with a [cooldown](https://mpm.run/cooldown.html) on the age of a package, for uv, pip, npm and others. brew and cask cannot enforce one ([Homebrew/brew#21129](https://github.com/Homebrew/brew/issues/21129)), so the `packages` records install them without it.
 
+The [benchmark](benchmark.md) grades inframatic and twelve other tools against each feature, with the evidence of each grade.
+
 ## Open work
 
 ```{todo}

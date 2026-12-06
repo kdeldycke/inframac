@@ -26,6 +26,13 @@ services
 ```
 
 ```{toctree}
+:caption: Comparisons
+:maxdepth: 1
+:hidden:
+benchmark
+```
+
+```{toctree}
 :caption: Project
 :maxdepth: 1
 :hidden:

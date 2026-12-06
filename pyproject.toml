@@ -300,6 +300,45 @@ replace = "date-released: {utcnow:%Y-%m-%d}"
 self-hosted-runner.labels = [ "ubuntu-26.04", "ubuntu-26.04-arm", "xcode-27" ]
 
 [tool.repomatic]
+# The star history of the benchmark page, in the order of its columns. The axis
+# is logarithmic: Ansible outweighs the smallest peers by three orders of
+# magnitude, and a linear axis draws them flat along the bottom edge.
+metrics.charts = [
+  { only = [
+    "inframatic",
+    "Ansible",
+    "chezmoi",
+    "Salt",
+    "Chef",
+    "Fleet",
+    "RemoveMacAI",
+    "pyinfra",
+    "nix-darwin",
+    "mSCP",
+    "Strap",
+    "mac-os-debloat",
+    "macos-defaults",
+  ], output = "./docs/assets/star-history-compared.svg", scale = "logarithmic", title = "GitHub star history of inframatic and its alternatives" },
+]
+# The palette of repomatic holds 12 hues, one short of the 13 subjects: the
+# last one takes the color of the text.
+metrics.colors.macos-defaults = [ "#1f2328", "#e6edf3" ]
+metrics.store = "./docs/assets/metrics.csv"
+# The projects that the columns of the benchmark page compare.
+metrics.subjects.Ansible = "ansible/ansible"
+metrics.subjects.Chef = "chef/chef"
+metrics.subjects.Fleet = "fleetdm/fleet"
+metrics.subjects.RemoveMacAI = "omlahore/RemoveMacAI"
+metrics.subjects.Salt = "saltstack/salt"
+metrics.subjects.Strap = "MikeMcQuaid/strap"
+metrics.subjects.chezmoi = "twpayne/chezmoi"
+metrics.subjects.inframatic = "kdeldycke/inframatic"
+metrics.subjects.mSCP = "usnistgov/macos_security"
+metrics.subjects.mac-os-debloat = "OleksandrKrupko/mac-os-debloat"
+metrics.subjects.macos-defaults = "dsully/macos-defaults"
+metrics.subjects.nix-darwin = "nix-darwin/nix-darwin"
+metrics.subjects.pyinfra = "pyinfra-dev/pyinfra"
+metrics.sync = true
 # The Docs workflow uploads the Sphinx site to the Cloudflare Pages project
 # named after the repository, which serves it at the Documentation URL.
 site.deploy = "cloudflare-pages"
