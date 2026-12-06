@@ -51,6 +51,8 @@ Each group of the diagram calls these commands, by their absolute path:
 
 `lint-records` also runs `strings` on the controller, to look for each key in the binaries of macOS.
 
+Most of these commands ship with macOS, and its version and build stand for theirs. `inframatic versions HOST` prints them, with the version of each tool that has one of its own, like `ssh`, `sudo`, Homebrew and mpm.
+
 ## A run
 
 1. Load the records and the roles of the package, then the inventory, whose machine files add records of their own.

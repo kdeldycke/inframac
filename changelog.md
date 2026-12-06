@@ -11,6 +11,7 @@
 - Add the `--skip PATTERN` option to `apply` and `check`, which leaves out the records whose ID matches the glob.
 - Add the `skip` key of machine files, which leaves out records of the package, so that a record of the machine file can set the same key.
 - Add the `--machine-role` and `--account` options to `apply` and `check`, which set up this Mac without an inventory.
+- Add the `versions` command, which prints the versions of inframatic and of the tools that it calls, and a bug report form that asks for them.
 - Block the `defaults` records of sandboxed apps, like Safari, in a run without full disk access, where macOS hides their values.
 - Add the records of the weekly ClamAV scan and of the Proton VPN relaunch at login: each a script, and the LaunchAgent that starts it.
 - Show only System Settings in the Dock, hide the desktop widgets and turn off the screen saver of the admin account on servers.

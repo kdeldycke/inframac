@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a bug in inframatic
+labels: ["🐛 bug"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Check first that the bug still happens with the latest release: `uv tool upgrade inframatic`.
+        This issue is public: in each field, replace the names of your machines, accounts and networks.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: The command that you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: The commands, and the records or the parts of the machine file that they read.
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: >
+        The output of `inframatic --table-format github versions HOST`, with the machine of the bug as HOST.
+        It holds no name, account or address.
+      placeholder: "| Tool | Controller | Machine |"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: >
+        The lines of the run's log, in `~/Library/Logs/inframatic/`, that show the bug. Add `--verbosity DEBUG`
+        to the command for more detail.
+      render: text

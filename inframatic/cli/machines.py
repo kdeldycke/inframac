@@ -11,7 +11,15 @@ import socket
 from contextlib import contextmanager
 from typing import Final
 
-from click_extra import UsageError, argument, echo, option, pass_context, prompt
+from click_extra import (
+    UsageError,
+    VersionOption,
+    argument,
+    echo,
+    option,
+    pass_context,
+    prompt,
+)
 
 from ..engine.facts import Facts
 from ..engine.plan import DRIFT, FAILURES
@@ -24,7 +32,7 @@ from ..engine.run import (
     run_machines,
 )
 from ..inventory import Account, Machine
-from ..ops import updates
+from ..ops import updates, versions as tool_versions
 from ..ops.files import FileRecord
 from ..ops.filevault import (
     FileVaultError,
@@ -35,6 +43,7 @@ from ..ops.filevault import (
 from ..ops.remote_access import SUDO_RULE_PATH, BootstrapError, prepare
 from ..secrets import TypedSecret
 from ..transport.base import TransportError
+from ..transport.local import LocalTarget
 from .main import (
     account_option,
     hosts_argument,
@@ -54,6 +63,7 @@ if TYPE_CHECKING:
     from click_extra import Context
 
     from ..engine.plan import Outcome
+    from ..transport.base import Target
 
 
 BOOTSTRAP_RECORDS: Final = (
@@ -474,3 +484,46 @@ def update(ctx: Context, host: str, install: bool, timeout: float) -> None:
         ctx.exit(1)
     if install and found:
         echo(f"{machine.name}: updated.", err=True)
+
+
+@subcommand(short_help="Print the versions of the tools that inframatic calls.")
+@argument("host", required=False)
+@timeout_option
+@pass_context
+def versions(ctx: Context, host: str | None, timeout: float) -> None:
+    """Print the versions of inframatic and of the tools that it calls.
+
+    The Controller column holds inframatic, Python, the dependencies of
+    inframatic and the tools of the controller. With HOST, the Machine column
+    holds the tools of that machine. The table holds no name, account or
+    address: paste it in a bug report, with --table-format github.
+    """
+    targets: list[tuple[str, Target]] = [
+        ("Controller", LocalTarget("controller", timeout=timeout))
+    ]
+    if host is not None:
+        (machine,) = machines_for(ctx, [host])
+        targets.append(("Machine", make_target(machine, timeout)))
+    readings = []
+    try:
+        for _, target in targets:
+            with target:
+                readings.append(tool_versions.read(target))
+    except TransportError as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    own = next(
+        (
+            param.version
+            for param in ctx.find_root().command.params
+            if isinstance(param, VersionOption) and param.version
+        ),
+        "?",
+    )
+    blank = [""] * (len(targets) - 1)
+    rows = [[name, value, *blank] for name, value in tool_versions.runtime(own)]
+    rows.extend(
+        [label, *(reading[label] for reading in readings)]
+        for label, _, _ in tool_versions.TOOLS
+    )
+    ctx.print_table(rows, ("Tool", *(title for title, _ in targets)))

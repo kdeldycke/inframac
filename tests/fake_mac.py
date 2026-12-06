@@ -206,6 +206,9 @@ class FakeMac(Target):
     """The argv and the stdin of each `softwareupdate --install`."""
     filevault_users: list[str] = field(default_factory=list)
     """The accounts that unlock FileVault at startup. FileVault is on when one does."""
+    outputs: dict[tuple[str, ...], tuple[int, str]] = field(default_factory=dict)
+    """The exit code and the output of each command that no other field models,
+    by argv."""
     ignore_writes: bool = False
     calls: list[Call] = field(default_factory=list)
     round_trips: int = 0
@@ -244,6 +247,9 @@ class FakeMac(Target):
             return CommandResult(argv, 0, output, "")
 
         failure = CommandResult(argv, 1, "", "")
+        if argv in self.outputs:
+            code, output = self.outputs[argv]
+            return CommandResult(argv, code, output, "")
         home = f"/Users/{account or self.user}"
         answer = (
             self._paths(argv, input)

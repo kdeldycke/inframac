@@ -54,6 +54,9 @@ COMMANDS: dict[str, LazySubcommand] = {
     "update": LazySubcommand(
         "inframatic.cli.machines.update", section=_section_machines
     ),
+    "versions": LazySubcommand(
+        "inframatic.cli.machines.versions", section=_section_machines
+    ),
     "capture": LazySubcommand(
         "inframatic.cli.records.capture", section=_section_records
     ),
