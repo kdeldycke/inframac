@@ -35,7 +35,10 @@ $ inframatic apply --machine-role server --account alice=admin
 - SSH with keys only, and `sudo` with no password for the account that runs inframatic;
 - a black desktop, with System Settings and the utilities of an administrator in the Dock, like Terminal and Activity Monitor;
 - Wi-Fi off: connect the Mac by Ethernet first;
-- the services of Siri, Wallet, Find My, Messages and Home off, once SIP is off.
+- the background services of Siri, Wallet, Find My, Messages and Home off.
+
+> [!NOTE]
+> The services stay off only while System Integrity Protection (SIP) is off. With SIP on, launchd starts them again at each startup, and their records report blocked. Turning SIP off takes recoveryOS, at the Mac, and is a choice of policy: see [SIP on or off](https://inframatic.run/tutorials/server#sip-on-or-off).
 
 Add `--dry-run` to print the plan first. The [server tutorial](https://inframatic.run/tutorials/server#what-the-server-role-sets) lists every change.
 
