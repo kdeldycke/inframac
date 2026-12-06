@@ -5,6 +5,7 @@ inframatic sets up macOS machines and accounts, then checks them for drift. One 
 ```{toctree}
 :caption: Tutorials
 :maxdepth: 1
+tutorials/bootstrap
 tutorials/server
 tutorials/desktop
 tutorials/ci

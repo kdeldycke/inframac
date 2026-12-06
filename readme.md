@@ -23,7 +23,7 @@ $ uv tool install inframatic
 
 ### A Mac used as a server
 
-To create your administrator account on a server, run this on the Mac, in the account that Setup Assistant created:
+To create your administrator account on a server, run this on the Mac, in the account that [Setup Assistant](https://inframatic.run/tutorials/bootstrap) created:
 
 ```shell-session
 $ inframatic apply --machine-role server --account alice=admin

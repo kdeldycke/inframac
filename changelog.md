@@ -28,6 +28,7 @@
 - Add the `profile` record kind, which checks a configuration profile of the system and waits for someone to install it at the screen.
 - Skip the setup panes at the first login of a new account on servers, once their configuration profile is installed.
 - Add tutorials for a server, a single-user Mac and a CI machine, and compare a server with SIP on and off.
+- Add a tutorial that takes a new Mac from Setup Assistant to the point where inframatic takes over.
 - Start the readme with the one-line setup of a server and of a laptop, then the machine file that tunes each one.
 - Add a design page, with a diagram of the TOML files, the CLI and the commands that it calls on each Mac.
 - Count in the documentation the records that each machine role applies, to the machine and to each role of account.

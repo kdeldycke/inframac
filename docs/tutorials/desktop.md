@@ -4,7 +4,8 @@ A single-user Mac is the controller itself: one owner uses it every day, and inf
 
 ## Before you start
 
-- inframatic on the Mac, and an inventory folder that the configuration file or `INFRAMATIC_INVENTORY` names.
+- A Mac out of Setup Assistant, with inframatic installed: see [Bootstrap a new Mac](bootstrap.md#a-mac-that-sets-itself-up).
+- An inventory folder on the Mac, that the configuration file or `INFRAMATIC_INVENTORY` names.
 - Full Disk Access for the terminal that runs inframatic, in System Settings > Privacy & Security > Full Disk Access. Without it, macOS hides the preferences of the sandboxed apps, like Safari, and their records report blocked.
 
 ## Steps

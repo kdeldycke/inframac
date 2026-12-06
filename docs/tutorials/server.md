@@ -4,10 +4,8 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 
 ## Before you start
 
-- A Mac with macOS 27, set up in Setup Assistant with an administrator account.
-- FileVault on. The Mac then starts locked, and inframatic unlocks it over SSH.
-- Remote Login on, in System Settings > General > Sharing.
-- On the controller: inframatic, an inventory folder that the configuration file or `INFRAMATIC_INVENTORY` names, and two `Host` aliases in its SSH configuration. The first reaches the Mac, the second the `sshd` that unlocks FileVault (`man apple_ssh_and_filevault`).
+- A Mac with macOS 27 and a controller, prepared as [Bootstrap a new Mac](bootstrap.md) says: an administrator account, FileVault and Remote Login on the Mac, an SSH key and two `Host` aliases on the controller. With FileVault on, the Mac starts locked, and inframatic unlocks it over SSH.
+- An inventory folder on the controller, that the configuration file or `INFRAMATIC_INVENTORY` names.
 
 ## Steps
 
