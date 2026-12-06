@@ -50,19 +50,19 @@ flowchart LR
     urllib3(["`urllib3`"])
 
     subgraph grp_docs [--group docs]
-        sphinx{{"`sphinx >=9`"}}
+        sphinx{{"`sphinx >=8`"}}
         myst_parser{{"`myst-parser >=5.2`"}}
-        furo{{"`furo >=2025.12.19`"}}
+        furo{{"`furo >=2024.8.6`"}}
         sphinxcontrib_mermaid{{"`sphinxcontrib-mermaid >=2`"}}
         sphinx_copybutton{{"`sphinx-copybutton >=0.5.2`"}}
-        sphinx_design{{"`sphinx-design >=0.7`"}}
+        sphinx_design{{"`sphinx-design >=0.6.1`"}}
         sphinxext_opengraph{{"`sphinxext-opengraph >=0.11`"}}
     end
 
     subgraph grp_test [--group test]
-        pytest{{"`pytest >=9`"}}
-        pytest_cov{{"`pytest-cov`"}}
-        pytest_xdist{{"`pytest-xdist`"}}
+        pytest{{"`pytest >=9.0.3`"}}
+        pytest_cov{{"`pytest-cov >=4.1`"}}
+        pytest_xdist{{"`pytest-xdist >=2.5`"}}
     end
 
     inframatic ==>|" >=10.5 "| click_extra
