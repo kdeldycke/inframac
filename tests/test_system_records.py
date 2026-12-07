@@ -8,6 +8,7 @@ import sys
 
 import pytest
 
+from inframatic.catalog import load_catalog
 from inframatic.engine.plan import Status
 from inframatic.engine.records import RecordError
 from inframatic.inventory import Account, Machine
@@ -16,6 +17,7 @@ from inframatic.ops.files import WRITE_SCRIPT
 from inframatic.ops.packages import HOMEBREW_SCRIPT
 from inframatic.ops.spotlight import parse_status
 from inframatic.ops.system import parse_custom
+from inframatic.ops.time_machine import AFP_REMOVED
 
 from .fake_mac import FakeFile, FakeMac
 from .test_engine import apply, plan, records
@@ -693,11 +695,7 @@ def test_backups_run_on_their_own_and_skip_a_folder():
         ("[[time-machine]]\nenabled = true", "add root = true"),
         (
             '[[time-machine-destination]]\nurl = "http://nas"\nroot = true',
-            "smb:// share",
-        ),
-        (
-            '[[time-machine-destination]]\nurl = "afp://nas/backups"\nroot = true',
-            "no AFP client",
+            "smb:// or afp://",
         ),
         ('[[time-machine-exclusion]]\npath = "Cache"\nroot = true', "absolute path"),
     ],
@@ -705,3 +703,34 @@ def test_backups_run_on_their_own_and_skip_a_folder():
 def test_time_machine_records_refuse_bad_tables(table, message):
     with pytest.raises(RecordError, match=message):
         records(f'{table}\nroles = ["base"]\n')
+
+
+AFP_BACKUPS = """
+[[time-machine-destination]]
+url = "afp://alice@nas.lan/orchard-backups"
+root = true
+roles = ["server"]
+"""
+
+
+@pytest.mark.parametrize(
+    ("version", "status", "note"),
+    [
+        ("26.7.2", Status.BLOCKED, "System Settings"),
+        ("27.0.1", Status.ERROR, "no AFP client"),
+        ("27.2.1", Status.ERROR, "no AFP client"),
+    ],
+)
+def test_an_afp_destination_needs_a_macos_with_an_afp_client(version, status, note):
+    (outcome,) = plan(FakeMac(version=version), AFP_BACKUPS, server())
+    assert outcome.status is status
+    assert note in outcome.note
+
+
+@pytest.mark.parametrize(
+    "label", ["com.apple.afpfs_afpLoad", "com.apple.afpfs_checkafp"]
+)
+def test_the_afp_cutoff_is_where_the_catalog_removes_the_afp_daemons(label):
+    found = load_catalog().find("daemon", label)
+    assert found is not None
+    assert found[1].removed == AFP_REMOVED

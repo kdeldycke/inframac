@@ -21,12 +21,12 @@ The fact is the property list of `tmutil destinationinfo -X`, and the
 preferences of Time Machine, read once per machine. Each change runs `tmutil`
 as root.
 
-A destination is an SMB share, found by its URL among the destinations of the
-machine. macOS 27.2.1 ships no AFP client: no `mount_afp`, and no AFP plugin of
-NetFS. A missing destination is blocked: System Settings adds it with its
-password, where `tmutil setdestination` fails to save the password of a share
-(error `-50`). A destination that names a person or a network belongs to a
-machine file of the inventory.
+A destination is an SMB or AFP share, found by its URL among the destinations
+of the machine. An AFP share is an error from {data}`AFP_REMOVED` on, where
+macOS ships no AFP client. A missing destination is blocked: System Settings
+adds it with its password, where `tmutil setdestination` fails to save the
+password of a share (error `-50`). A destination that names a person or a
+network belongs to a machine file of the inventory.
 
 An exclusion is a fixed path, which `tmutil addexclusion -p` keeps in the
 `SkipPaths` of the preferences: it holds before the folder exists, unlike the
@@ -42,7 +42,7 @@ from dataclasses import dataclass
 from typing import Any, ClassVar, Final
 
 from ..engine.plan import Status, Step
-from ..engine.records import Record
+from ..engine.records import Record, macos_matches
 from .defaults import DEFAULTS
 
 TYPE_CHECKING = False
@@ -51,6 +51,14 @@ if TYPE_CHECKING:
 
     from ..engine.plan import Outcome, Scope
 
+
+AFP_REMOVED: Final = "27.0.1"
+"""The first version of macOS with no AFP client.
+
+The catalog of services marks the AFP daemons, like `com.apple.afpfs_afpLoad`,
+removed from this version. macOS 27.2.1 has no `mount_afp` and no AFP plugin of
+NetFS either.
+"""
 
 TMUTIL: Final = "/usr/bin/tmutil"
 
@@ -168,11 +176,8 @@ class TimeMachineDestinationRecord(_TimeMachineBase):
 
     def __post_init__(self) -> None:
         super().__post_init__()
-        if not self.url.startswith("smb://"):
-            msg = (
-                f"url {self.url!r} must be an smb:// share:"
-                " macOS 27.2.1 has no AFP client."
-            )
+        if not self.url.startswith(("smb://", "afp://")):
+            msg = f"url {self.url!r} must be an smb:// or afp:// share."
             raise ValueError(msg)
 
     @property
@@ -184,6 +189,17 @@ class TimeMachineDestinationRecord(_TimeMachineBase):
         return f"time-machine-destination:{self.url}"
 
     def resolve(self, scope: Scope) -> Outcome:
+        if self.url.startswith("afp://"):
+            version = scope.facts.basics().get("macos-version")
+            if not version:
+                return scope.outcome(self, Status.ERROR, note="Unknown macOS version.")
+            if macos_matches(version, f">={AFP_REMOVED}"):
+                return scope.outcome(
+                    self,
+                    Status.ERROR,
+                    note=f"macOS {version} has no AFP client: back up to an"
+                    " smb:// share.",
+                )
         if self.url in _state(scope).urls:
             return scope.outcome(self, Status.OK, current="present", desired="present")
         return scope.outcome(
