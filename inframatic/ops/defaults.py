@@ -52,7 +52,9 @@ share in the domain. The record is blocked until the app holds such keys.
 of the connection reads it, and `defaults` can rewrite the file of a path as
 `600 root:wheel`, which that account cannot read, like the analytics settings
 in `/Library/Application Support/CrashReporter/`. So a write as root keeps the
-mode, owner and group that the file had.
+mode, owner and group that the file had. That account cannot enter the home
+folder of root either, where `defaults export` prints an empty domain, so a
+record refuses a domain under `/var/root`.
 
 `value-file` names a property list of `inframatic/data/values/` that holds the
 value, for a value that TOML cannot hold, like the binary data of a Terminal
@@ -128,6 +130,10 @@ NOT_IN_XML: Final = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 
 ENCODINGS: Final = ("binary-plist", "json")
 """How a `data` value can hold the value of a record."""
+
+ROOT_HOME: Final = ("/var/root/", "/private/var/root/")
+"""The home folder of root, which the account of the connection cannot enter:
+`defaults export` of a domain there prints an empty domain and exits 0."""
 
 SUFFIX_PLACEHOLDER: Final = "{suffix}"
 """Stands for the suffix of the key in the ID of a record with `suffix-of`."""
@@ -503,6 +509,13 @@ class DefaultsRecord(Record):
                 "root = true needs the path of the file as domain, like"
                 " /Library/Preferences/com.apple.loginwindow: as root, a domain"
                 " name is a domain of root."
+            )
+            raise ValueError(msg)
+        if self.domain.startswith(ROOT_HOME):
+            msg = (
+                "cannot read the home folder of root: the account of the"
+                " connection reads the domain, and defaults export prints an empty"
+                " domain there, so each key would read as absent."
             )
             raise ValueError(msg)
         if HOME_PLACEHOLDER in self.domain and (

@@ -98,6 +98,22 @@ KEY = "[[defaults]]\ndomain = 'a'\nkey = 'b'\n"
             "can only start a domain",
         ),
         (
+            (
+                "[[defaults]]"
+                "\ndomain = '/var/root/Library/Preferences/org.example.orchard'"
+                "\nkey = 'b'\nvalue = 1\nroot = true\nroles = ['base']"
+            ),
+            "cannot read the home folder of root",
+        ),
+        (
+            (
+                "[[defaults]]"
+                "\ndomain = '/private/var/root/Library/Preferences/org.example.orchard'"
+                "\nkey = 'b'\nabsent = true\nroot = true\nroles = ['base']"
+            ),
+            "cannot read the home folder of root",
+        ),
+        (
             "[[defaults]]\ndomain = 'a'\nkey = 'b'\nvalue = 1\nroles = []",
             "at least one role",
         ),
