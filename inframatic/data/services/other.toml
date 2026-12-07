@@ -3,6 +3,7 @@ does = "Services that no family names yet."
 cost = "Unknown until a family names them."
 
 [daemon."com.apple.CSCSupportd"]
+# macOS 26.5 turns it off by default: `launchctl print-disabled system` lists it as disabled.
 program = "/usr/libexec/CSCSupportd"
 starts = ["at load"]
 added = "15.8.2"
@@ -19,6 +20,7 @@ added = "15.8.2"
 removed = "26.7.2"
 
 [daemon."com.apple.ODSAgent"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/ODSAgent.app/Contents/MacOS/ODSAgent"
 starts = ["kept alive"]
 added = "15.8.2"
@@ -55,16 +57,20 @@ added = "15.8.2"
 removed = "26.7.2"
 
 [daemon."com.apple.bosreporter"]
+# Software Update needs it to install an update, with [`com.apple.bridgeOSUpdateProxy`](com.apple.bridgeOSUpdateProxy.md).
 program = "/System/Library/PrivateFrameworks/BridgeOSInstallReporting.framework/Resources/bosreporter"
 starts = ["on demand"]
 added = "15.8.2"
 removed = "27.0.1"
+role = "Reports the installs of bridgeOS."
 
 [daemon."com.apple.boswatcher"]
+# Software Update needs it to install an update, with [`com.apple.bridgeOSUpdateProxy`](com.apple.bridgeOSUpdateProxy.md).
 program = "/System/Library/PrivateFrameworks/BridgeOSInstallReporting.framework/Resources/boswatcher"
 starts = ["on an event"]
 added = "15.8.2"
 removed = "27.0.1"
+role = "Watches the installs of bridgeOS, for the updates of macOS."
 
 [daemon."com.apple.centaurid"]
 program = "/usr/libexec/centaurid"
@@ -124,6 +130,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.lskdd"]
+# On a server under macOS 27.2.1, with SIP on, it held 11 MB, for the system.
 program = "/System/Library/PrivateFrameworks/CoreLSKD.framework/Versions/A/lskdd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -152,6 +159,7 @@ program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/s
 starts = ["kept alive"]
 added = "15.8.2"
 removed = "26.7.2"
+role = "Runs the one-time tasks of Software Update at the first startup."
 
 [daemon."com.apple.thermald"]
 program = "/usr/libexec/thermald"
@@ -222,6 +230,7 @@ added = "15.8.2"
 removed = "27.0.1"
 
 [agent."com.apple.frauddefensed"]
+# On a server under macOS 27.2.1, with SIP on, it held 21 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/frauddefensed"
 starts = ["on demand"]
 sessions = ["Aqua"]

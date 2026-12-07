@@ -8,6 +8,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.AppSSODaemon"]
+# On a server under macOS 27.2.1, with SIP on, it held 29 MB, for the system.
 program = "/System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSODaemon"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -55,6 +56,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.lightsoutmanagementd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/lightsoutmanagementd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
@@ -71,6 +73,9 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.mdmclient.daemon.runatboot"]
+# macOS 26.5 turns it off by default: `launchctl print-disabled system` lists it as disabled.
+#
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/mdmclient"
 starts = ["at load"]
 added = "15.8.2"
@@ -82,11 +87,13 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.security.FDERecoveryAgent"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/FDERecoveryAgent"
 starts = ["at load"]
 added = "15.8.2"
 
 [agent."com.apple.AppSSOAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 33 MB, in the session of 1 account.
 program = "/System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSOAgent.app/Contents/MacOS/AppSSOAgent"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
@@ -94,6 +101,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.DeviceConfigurationAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 17 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/DeviceConfiguration.framework/Versions/A/DeviceConfigurationAgent"
 starts = ["on an event", "on demand"]
 added = "27.0.1"
@@ -105,6 +113,7 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.ManagedClientAgent.enrollagent"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/ManagedClient.app/Contents/Resources/ManagedClientAgent"
 starts = ["every 7200 s"]
 added = "15.8.2"
@@ -122,10 +131,12 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.assessmentagent"]
+# On a server under macOS 27.2.1, with SIP on, it held 16 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/assessmentagent"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The assessment mode of exams, for education."
 
 [agent."com.apple.devicemanagementclient.ManagedAppsAgent"]
 program = "/usr/libexec/managedappsd"
@@ -139,6 +150,7 @@ sessions = ["Aqua"]
 added = "27.0.1"
 
 [agent."com.apple.dmd"]
+# On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/dmd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
@@ -163,6 +175,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.studentd"]
+# On a server under macOS 27.2.1, with SIP on, it held 50 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/studentd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"

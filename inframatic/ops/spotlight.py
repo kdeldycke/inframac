@@ -13,8 +13,8 @@ off. The read takes `/`: after `mdutil -d`, the Data volume answers with an
 unknown state, where `/` says that indexing is disabled.
 
 A change runs `mdutil` as root, on every volume. Off is `mdutil -a -d`, which
-stops the indexing and the searches: mac-os-debloat found that `mdutil -a -i
-off` leaves the Data volume indexing on macOS 26. On is `mdutil -a -i on`, then
+stops the indexing and the searches: on macOS 26, `mdutil -a -i off` leaves
+the Data volume indexing. On is `mdutil -a -i on`, then
 `mdutil -a -E`, which rebuilds the index: an index turned back on with `-i on`
 alone stays in an unknown state, and the searches of Finder hang. The rebuild
 runs in the background for 10 to 30 minutes of CPU, and `mdutil -s` then says

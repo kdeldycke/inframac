@@ -21,8 +21,10 @@ added = "15.8.2"
 program = "/System/Library/Frameworks/PaperKit.framework/Contents/LinkedNotesUIService.app/Contents/MacOS/LinkedNotesUIService"
 starts = ["on demand"]
 added = "15.8.2"
+role = "Shows the backlinks of Notes."
 
 [agent."com.apple.calaccessd"]
+# On a server under macOS 27.2.1, with SIP on, it held 52 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CalendarDaemon.framework/Support/calaccessd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -34,17 +36,21 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.contacts.donation-agent"]
+# On a server under macOS 27.2.1, with SIP on, it held 22 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/ContactsDonation.framework/Versions/A/Support/contactsdonationagent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Feeds Contacts to Siri Suggestions."
 
 [agent."com.apple.contacts.postersyncd"]
 program = "/System/Library/Frameworks/Contacts.framework/Support/postersyncd"
 starts = ["on demand"]
 added = "26.7.2"
+role = "Syncs the contact posters."
 
 [agent."com.apple.contactsd"]
+# On a server under macOS 27.2.1, with SIP on, it held 131 MB, in the sessions of 3 accounts.
 program = "/System/Library/Frameworks/Contacts.framework/Support/contactsd"
 starts = ["on an event", "on demand"]
 sessions = ["Background"]
@@ -52,12 +58,15 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.dataaccess.dataaccessd"]
+# On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/DataAccess.framework/Support/dataaccessd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Syncs the Exchange, CardDAV and CalDAV accounts."
 
 [agent."com.apple.email.maild"]
+# On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/EmailDaemon.framework/Versions/A/maild"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -74,19 +83,23 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.peopled"]
+# On a server under macOS 27.2.1, with SIP on, it held 19 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/People.framework/peopled"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The actions on the people of Contacts, like a FaceTime call."
 
 [agent."com.apple.recentsd"]
+# On a server under macOS 27.2.1, with SIP on, it held 10 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CoreRecents.framework/Versions/A/Support/recentsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.remindd"]
+# On a server under macOS 27.2.1, with SIP on, it held 49 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/remindd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"

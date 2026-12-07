@@ -14,6 +14,7 @@ program = "/System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Indexes the media library."
 
 [agent."com.apple.mediastream.mstreamd"]
 program = "/System/Library/PrivateFrameworks/MediaStream.framework/Versions/A/Support/mstreamd"
@@ -21,12 +22,15 @@ starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.photoanalysisd"]
+# On a server under macOS 27.2.1, with SIP on, it held 81 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/PhotoAnalysis.framework/Versions/A/Support/photoanalysisd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Scans the faces, scenes and objects of Photos."
 
 [agent."com.apple.photolibraryd"]
+# On a server under macOS 27.2.1, with SIP on, it held 50 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/PhotoLibraryServices.framework/Versions/A/Support/photolibraryd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"

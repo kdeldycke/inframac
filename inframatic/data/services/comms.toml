@@ -3,10 +3,12 @@ does = "Messages, FaceTime, calls through an iPhone, Memoji and stickers, Handof
 cost = "Messages, FaceTime, calls, Handoff and Universal Control stop. All of them need an Apple Account."
 
 [daemon."com.apple.rapportd"]
+# It runs as a daemon and as an agent, and an override counts only in the domain that runs the service, so turning it off takes both.
 program = "/usr/libexec/rapportd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Device proximity and Continuity discovery."
 
 [agent."com.apple.CallHistoryPluginHelper"]
 program = "/System/Library/PrivateFrameworks/CallHistory.framework/Support/CallHistoryPluginHelper"
@@ -15,16 +17,19 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.CallHistorySyncHelper"]
+# On a server under macOS 27.2.1, with SIP on, it held 21 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CallHistory.framework/Support/CallHistorySyncHelper"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.CommCenter"]
+# On a server under macOS 27.2.1, with SIP on, it held 47 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/CoreTelephony.framework/Support/CommCenter"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Relays the cellular calls of an iPhone."
 
 [agent."com.apple.RapportUIAgent"]
 program = "/System/Library/CoreServices/RapportUIAgent.app/Contents/MacOS/RapportUIAgent"
@@ -32,6 +37,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.avatarsd"]
+# On a server under macOS 27.2.1, with SIP on, it held 55 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AvatarPersistence.framework/Support/avatarsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -42,6 +48,7 @@ program = "/System/Library/PrivateFrameworks/BusinessChatService.framework/busin
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Messages for Business."
 
 [agent."com.apple.callhistoryd"]
 program = "/System/Library/PrivateFrameworks/CallHistory.framework/Support/callhistoryd"
@@ -53,6 +60,7 @@ program = "/System/Library/PrivateFrameworks/CallIntelligence.framework/callinte
 starts = ["on an event", "on demand"]
 added = "26.7.2"
 first-seen = "27.2.1"
+role = "Summarizes calls with Apple Intelligence."
 
 [agent."com.apple.callverificationd"]
 program = "/usr/libexec/callverificationd"
@@ -61,12 +69,14 @@ added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.cmfsyncagent"]
+# On a server under macOS 27.2.1, with SIP on, it held 24 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CommunicationsFilter.framework/CMFSyncAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.communicationtrustd"]
+# On a server under macOS 27.2.1, with SIP on, it held 20 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CommunicationTrust.framework/Support/communicationtrustd"
 starts = ["on demand"]
 added = "26.7.2"
@@ -76,6 +86,7 @@ first-seen = "27.2.1"
 program = "/usr/libexec/companiond"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+role = "The link with a companion Apple Watch or iPhone."
 
 [agent."com.apple.coreservices.UASharedPasteboardProgressUI"]
 program = "/System/Library/PrivateFrameworks/UserActivity.framework/Agents/UASharedPasteboardProgressUI.app/Contents/MacOS/UASharedPasteboardProgressUI"
@@ -84,6 +95,7 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.coreservices.useractivityd"]
+# On a server under macOS 27.2.1, with SIP on, it held 15 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/UserActivity.framework/Agents/useractivityd"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
@@ -96,16 +108,21 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.facetimemessagestored"]
+# On a server under macOS 27.2.1, with SIP on, it held 10 MB, in the session of 1 account.
 program = "/System/Library/PrivateFrameworks/FaceTimeMessageStore.framework/facetimemessagestored"
 starts = ["on an event", "on demand"]
 added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.identityservicesd"]
+# Without it, iCloud and App Store requests time out in `log show`, on QUIC or UDP port 443, like a firewall block.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 91 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/IDS.framework/identityservicesd.app/Contents/MacOS/identityservicesd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The identity of the Apple Account for Messages and FaceTime."
 
 [agent."com.apple.idsfoundation.IDSRemoteURLConnectionAgent"]
 program = "/System/Library/PrivateFrameworks/IDSFoundation.framework/IDSRemoteURLConnectionAgent.app/Contents/MacOS/IDSRemoteURLConnectionAgent"
@@ -113,6 +130,7 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.imagent"]
+# On a server under macOS 27.2.1, with SIP on, it held 47 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/IMCore.framework/imagent.app/Contents/MacOS/imagent"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
@@ -133,6 +151,7 @@ added = "15.8.2"
 program = "/usr/libexec/mediacontinuityd"
 starts = ["on demand"]
 added = "26.7.2"
+role = "The media Continuity with an iPhone."
 
 [agent."com.apple.messagesescrowd"]
 program = "/System/Library/PrivateFrameworks/MessagesEscrow.framework/Daemon/messagesescrowd.xpc/Contents/MacOS/messagesescrowd"
@@ -140,10 +159,14 @@ starts = ["on demand"]
 added = "27.0.1"
 
 [agent."com.apple.rapportd"]
+# It runs as a daemon and as an agent, and an override counts only in the domain that runs the service, so turning it off takes both.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 43 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/rapportd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Device proximity and Continuity discovery."
 
 [agent."com.apple.securemessagingagent"]
 program = "/System/Library/PrivateFrameworks/SecureMessaging.framework/SecureMessagingAgent"
@@ -154,6 +177,7 @@ added = "26.7.2"
 program = "/usr/libexec/SidecarDisplayAgent"
 starts = ["on demand"]
 added = "15.8.2"
+role = "Sidecar: an iPad as a second display."
 
 [agent."com.apple.sidecar-relay"]
 program = "/usr/libexec/SidecarRelay"
@@ -167,22 +191,26 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.stickersd"]
+# On a server under macOS 27.2.1, with SIP on, it held 19 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/Stickers.framework/Support/stickersd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.swtransparencyd"]
+# On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/swtransparencyd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.telephonyutilities.callservicesd"]
+# On a server under macOS 27.2.1, with SIP on, it held 91 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/TelephonyUtilities.framework/callservicesd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Relays the phone calls of an iPhone."
 
 [agent."com.apple.transparencyStaticKey"]
 program = "/usr/libexec/transparencyStaticKey"
@@ -190,12 +218,14 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.transparencyd"]
+# On a server under macOS 27.2.1, with SIP on, it held 89 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/transparencyd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.videoconference.camera"]
+# On a server under macOS 27.2.1, with SIP on, it held 25 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/avconferenced"
 starts = ["on demand"]
 added = "15.8.2"

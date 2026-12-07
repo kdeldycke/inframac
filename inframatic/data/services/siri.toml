@@ -15,31 +15,43 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.modelcatalogd"]
+# On a server under macOS 27.2.1, with SIP on, it held 23 MB, for the system.
 program = "/System/Library/PrivateFrameworks/ModelCatalogRuntime.framework/Versions/A/modelcatalogd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The catalog of the models of Apple Intelligence."
 
 [daemon."com.apple.modelmanagerd"]
+# On a server under macOS 27.2.1, with SIP on, it held 29 MB, for the system.
 program = "/usr/libexec/modelmanagerd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Manages and downloads the models of Apple Intelligence."
 
 [agent."com.apple.GenerativeFunctions.agentstored"]
-# Siri AI, [`com.apple.campo`](com.apple.campo.md), retries this service at full CPU while it runs without it: see [OleksandrKrupko/mac-os-debloat#31](https://github.com/OleksandrKrupko/mac-os-debloat/issues/31). So it goes off in the same run as Siri AI.
+# Siri AI, [`com.apple.campo`](com.apple.campo.md), retries this service at full CPU while it runs without it. So it goes off in the same run as Siri AI.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 20 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AgentSessionKitRuntime.framework/Versions/A/agentstored"
 starts = ["on an event", "on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
+role = "Stores the agent sessions of Apple Intelligence."
 
 [agent."com.apple.ModelCatalogAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 19 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/ModelCatalogRuntime.framework/Versions/A/ModelCatalogAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The catalog of the models of Apple Intelligence, for the account."
 
 [agent."com.apple.Siri.agent"]
+# On macOS 26, the iCloud sign-in dialog calls its Mach services, even with Siri off: without it, the sign-in fails with `AKAnisetteError Code=-8025`.
+#
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/Siri.app/Contents/MacOS/Siri"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -48,26 +60,36 @@ added = "15.8.2"
 program = "/System/Library/PrivateFrameworks/SiriTTSTraining.framework/SiriTTSTrainingAgent"
 starts = ["on demand"]
 added = "15.8.2"
+role = "Trains the voice of Siri."
 
 [agent."com.apple.assistant_cdmd"]
+# On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/ContinuousDialogManagerService.framework/assistant_cdmd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The continuous dialog manager of Siri."
 
 [agent."com.apple.assistant_service"]
 program = "/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/Support/assistant_service"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+role = "Runs the requests of Siri."
 
 [agent."com.apple.assistantd"]
+# On a server under macOS 27.2.1, with SIP on, it held 59 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/Support/assistantd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The core of Siri."
 
 [agent."com.apple.campo"]
 # On macOS 27.2.1, Command-Space opens nothing while it is off. So it goes off with Spotlight, and in the same run as [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md) and [`com.apple.GenerativeFunctions.agentstored`](com.apple.GenerativeFunctions.agentstored.md): Siri AI retries them at full CPU while it runs without them.
+#
+# On macOS 27, the four-finger pinch that opens Apps needs it too. With the Spotlight index off, Command-Space still finds an app from its typed name, through Launch Services, and the empty panel lists no app.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 186 MB, in the sessions of 2 accounts.
 program = "/System/Applications/Siri AI.app/Contents/MacOS/Siri AI"
 starts = ["at load", "kept alive", "on demand"]
 added = "27.0.1"
@@ -75,98 +97,123 @@ first-seen = "27.2.1"
 role = "Siri AI, which also draws the Spotlight panel of Command-Space."
 
 [agent."com.apple.corespeechd"]
+# On a server under macOS 27.2.1, with SIP on, it held 61 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd"
 starts = ["at load", "kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The speech engine of Siri and dictation."
 
 [agent."com.apple.generativeexperiencesd"]
-# Siri AI, [`com.apple.campo`](com.apple.campo.md), retries this service at full CPU while it runs without it: see [OleksandrKrupko/mac-os-debloat#31](https://github.com/OleksandrKrupko/mac-os-debloat/issues/31). So it goes off in the same run as Siri AI.
+# Siri AI, [`com.apple.campo`](com.apple.campo.md), retries this service at full CPU while it runs without it. So it goes off in the same run as Siri AI.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 46 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/GenerativeExperiencesRuntime.framework/Versions/A/generativeexperiencesd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Writing Tools and generative AI, through `ExternalProviderService`."
 
 [agent."com.apple.imageplaygroundd"]
+# On a server under macOS 27.2.1, with SIP on, it held 12 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/SuggestedImage.framework/Support/imageplaygroundd"
 starts = ["on an event", "on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.intelligencecontextd"]
+# On a server under macOS 27.2.1, with SIP on, it held 28 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/IntelligenceFlowContextRuntime.framework/Versions/A/intelligencecontextd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.intelligenceflowd"]
+# On a server under macOS 27.2.1, with SIP on, it held 42 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/IntelligenceFlowRuntime.framework/Versions/A/intelligenceflowd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.intelligenceplatformd"]
+# On a server under macOS 27.2.1, with SIP on, it held 21 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/IntelligencePlatformCore.framework/Versions/A/intelligenceplatformd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.intelligencetasksd"]
+# On a server under macOS 27.2.1, with SIP on, it held 12 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/IntelligenceTasksEngine.framework/Support/intelligencetasksd"
 starts = ["on an event", "on demand"]
 added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.knowledgeconstructiond"]
+# On a server under macOS 27.2.1, with SIP on, it held 61 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/IntelligencePlatformCore.framework/Versions/A/knowledgeconstructiond"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.linkd"]
+# Without it, the app actions of Shortcuts stop.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 116 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/linkd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The runtime of App Intents: the app actions of Shortcuts, Siri and Spotlight."
 
 [agent."com.apple.privatecloudcomputed"]
+# On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/PrivateCloudCompute.framework/privatecloudcomputed.app/Contents/MacOS/privatecloudcomputed"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Private Cloud Compute, which runs requests of Apple Intelligence in the cloud."
 
 [agent."com.apple.siriactionsd"]
 # It also runs the Shortcuts app.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 634 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/VoiceShortcuts.framework/Versions/A/Support/siriactionsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Siri Shortcuts and Voice Shortcuts."
 
 [agent."com.apple.siriappintentsd"]
+# On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/SiriAppIntentsRuntime.framework/siriappintentsd"
 starts = ["on an event", "on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.siriinferenced"]
+# On a server under macOS 27.2.1, with SIP on, it held 78 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/SiriInference.framework/Versions/A/siriinferenced"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.siriknowledged"]
+# On a server under macOS 27.2.1, with SIP on, it held 50 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/siriknowledged"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.sirittsd"]
+# On a server under macOS 27.2.1, with SIP on, it held 213 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/SiriTTSService.framework/sirittsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.speechmaintenanced"]
+# On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CoreEmbeddedSpeechRecognition.framework/speechmaintenanced"
 starts = ["on an event", "on demand"]
 added = "27.0.1"
@@ -181,8 +228,10 @@ added = "26.7.2"
 program = "/usr/libexec/textcontextd"
 starts = ["on demand"]
 added = "27.0.1"
+role = "Personal context, for personalization."
 
 [agent."com.apple.textunderstandingd"]
+# On a server under macOS 27.2.1, with SIP on, it held 133 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/textunderstandingd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -198,3 +247,4 @@ program = "/System/Library/PrivateFrameworks/VisualIntelligenceServices.framewor
 starts = ["on an event", "on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
+role = "Visual Intelligence, on screenshots and the camera."

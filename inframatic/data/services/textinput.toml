@@ -36,6 +36,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.TextInputMenuAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 98 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/TextInputMenuAgent.app/Contents/MacOS/TextInputMenuAgent"
 starts = ["at load", "kept alive", "on demand"]
 sessions = ["Aqua"]
@@ -43,6 +44,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.TextInputSwitcher"]
+# On a server under macOS 27.2.1, with SIP on, it held 55 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/TextInputSwitcher.app/Contents/MacOS/TextInputSwitcher"
 starts = ["on demand"]
 sessions = ["Aqua"]
@@ -50,12 +52,14 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.applespell"]
+# On a server under macOS 27.2.1, with SIP on, it held 32 MB, in the session of 1 account.
 program = "/System/Library/Services/AppleSpell.service/Contents/MacOS/AppleSpell"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.imklaunchagent"]
+# On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/InputMethodKit.framework/Resources/imklaunchagent"
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
@@ -63,6 +67,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.keyboardservicesd"]
+# On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/keyboardservicesd"
 starts = ["on demand"]
 sessions = ["Aqua"]
@@ -70,19 +75,23 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.localizationswitcherd"]
+# On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/IntlPreferences.framework/Support/localizationswitcherd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.naturallanguaged"]
+# On a server under macOS 27.2.1, with SIP on, it held 38 MB, in the session of 1 account.
 program = "/usr/libexec/naturallanguaged"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.translationd"]
+# On a server under macOS 27.2.1, with SIP on, it held 25 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/Translation.framework/translationd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Translation, for the Translate app and Safari."

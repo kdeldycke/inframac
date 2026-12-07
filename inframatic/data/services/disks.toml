@@ -40,10 +40,12 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.filesystems.fskitd"]
+# On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/libexec/fskitd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "FSKit, for the file systems of other vendors."
 
 [daemon."com.apple.filesystems.userfs_helper"]
 program = "/System/Library/PrivateFrameworks/UserFS.framework/Resources/userfs_helper"
@@ -92,6 +94,7 @@ starts = ["on demand"]
 added = "26.7.2"
 
 [daemon."com.apple.storagekitd"]
+# On a server under macOS 27.2.1, with SIP on, it held 23 MB, for the system.
 program = "/usr/libexec/storagekitd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -108,6 +111,7 @@ starts = ["kept alive"]
 added = "15.8.2"
 
 [daemon."com.apple.xsan"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/Filesystems/acfs.fs/Contents/bin/xsand"
 starts = ["kept alive"]
 added = "15.8.2"
@@ -148,6 +152,7 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.fskit.fskit_agent"]
+# On a server under macOS 27.2.1, with SIP on, it held 25 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/fskit_agent"
 starts = ["on demand"]
 sessions = ["Background", "Aqua"]

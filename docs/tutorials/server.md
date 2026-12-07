@@ -92,6 +92,10 @@ The service records of a server stop daemons that the updates need, like `cloudd
 Run `update --install` on a server with a pending update that restarts it: no install has run yet, since nothing was pending.
 ```
 
+```{todo}
+Check that `inframatic update` brings the `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2` and `KextDenyList` assets while it runs `mobileassetd`: the trusted certificates, a revocation list and the kernel extensions that macOS refuses arrive through that daemon, which servers turn off.
+```
+
 ## At the console
 
 With FileVault on, the first screen after a restart unlocks the disk, and looks like the login window. A server then stops at the real login window, instead of logging the account in: at the console, log in twice. The agents of a session, like Siri's, start only when someone logs in, through Screen Sharing for example.

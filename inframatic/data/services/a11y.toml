@@ -3,6 +3,7 @@ does = "Accessibility features, speech recognition, and speech synthesis with it
 cost = "VoiceOver, Zoom, Live Captions, spoken content and dictation stop, also for a Screen Sharing user."
 
 [agent."com.apple.AccessibilityVisualsAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 72 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AccessibilitySupport.framework/Versions/A/Resources/AccessibilityVisualsAgent.app/Contents/MacOS/AccessibilityVisualsAgent"
 starts = ["on demand"]
 added = "15.8.2"
@@ -62,18 +63,24 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.accessibility.axassetsd"]
+# It downloads the voices of text to speech, and the models of image captions every 24 hours and of icon vision and Magnifier every 72 hours, for VoiceOver, Spoken Content and Live Speech.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 53 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AXAssetLoader.framework/Support/axassetsd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Downloads the voices and models of text to speech, VoiceOver and Magnifier."
 
 [agent."com.apple.accessibility.dfrhud"]
 program = "/System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/A/Resources/DFRHUD.app/Contents/MacOS/DFRHUD"
 starts = ["on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
+role = "The accessibility overlay of the Touch Bar."
 
 [agent."com.apple.accessibility.heard"]
+# On a server under macOS 27.2.1, with SIP on, it held 31 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/HearingCore.framework/heard"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -96,12 +103,14 @@ program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/S
 starts = ["on demand"]
 sessions = ["LoginWindow", "Background"]
 added = "15.8.2"
+role = "Text to speech, native on Apple silicon."
 
 [agent."com.apple.speech.speechsynthesisd.x86_64"]
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/SpeechSynthesis.framework/Resources/com.apple.speech.speechsynthesisd"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Background"]
 added = "15.8.2"
+role = "Text to speech, on Intel and under Rosetta."
 
 [agent."com.apple.speech.synthesisserver"]
 program = "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/System Speech.app/Contents/MacOS/System Speech"
@@ -123,6 +132,8 @@ added = "15.8.2"
 
 [agent."com.apple.universalaccessd"]
 # It carries the accessibility settings of the session, like the reduced transparency that the `admin` and `guest` accounts get. So no record turns it off.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 26 MB, in the sessions of 2 accounts.
 program = "/usr/sbin/universalaccessd"
 starts = ["at load", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
@@ -130,7 +141,9 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.voicebankingd"]
+# On a server under macOS 27.2.1, with SIP on, it held 15 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/TextToSpeechVoiceBankingSupport.framework/Support/voicebankingd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Creates a personal voice for Live Speech."

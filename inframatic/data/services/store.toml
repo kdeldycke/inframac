@@ -3,16 +3,24 @@ does = "Apple Account and Internet Accounts sign-in, the App Store, FairPlay DRM
 cost = "Account sign-in, the App Store and the apps it protects with FairPlay stop."
 
 [daemon."com.apple.adid"]
+# It is not an ad identifier: [`com.apple.akd`](com.apple.akd.md) reads its anisette data at each iCloud login. On macOS 26.6, an iCloud login fails without it, with `AKAnisetteError Code=-8025`.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 10 MB, for the system.
 program = "/System/Library/PrivateFrameworks/CoreADI.framework/adid"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Apple Device Identity: the anisette data of the iCloud logins."
 
 [daemon."com.apple.akd"]
+# Without it, iCloud and App Store requests time out in `log show`, on QUIC or UDP port 443, like a firewall block.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 28 MB, for the system and in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AuthKit.framework/Versions/A/Support/akd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "AuthKit: the logins of the Apple Account."
 
 [daemon."com.apple.appinstalld"]
 program = "/System/Library/PrivateFrameworks/MobileInstallation.framework/Support/appinstalld"
@@ -21,16 +29,19 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.appstored"]
+# On a server under macOS 27.2.1, with SIP on, it held 12 MB, for the system.
 program = "/System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstored"
 starts = ["at load", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.fairplayd"]
+# On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/System/Library/PrivateFrameworks/CoreFP.framework/Versions/A/fairplayd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "FairPlay, the DRM of Apple."
 
 [daemon."com.apple.fairplaydeviceidentityd"]
 program = "/usr/libexec/fairplaydeviceidentityd"
@@ -77,6 +88,7 @@ program = "/System/Library/PrivateFrameworks/CoreFollowUp.framework/Versions/A/R
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
+role = "Shows the follow-up prompts of the Apple Account, like its setup."
 
 [agent."com.apple.UserPictureSyncAgent"]
 program = "/System/Library/CoreServices/UserPictureSyncAgent"
@@ -86,6 +98,8 @@ first-seen = "27.2.1"
 
 [agent."com.apple.accountsd"]
 # Logins and code signing need it, so no record turns it off.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 43 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/Accounts.framework/Versions/A/Support/accountsd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
@@ -99,13 +113,16 @@ sessions = ["Aqua"]
 added = "27.0.1"
 
 [agent."com.apple.akd"]
+# Without it, iCloud and App Store requests time out in `log show`, on QUIC or UDP port 443, like a firewall block.
 program = "/System/Library/PrivateFrameworks/AuthKit.framework/Versions/A/Support/akd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "AuthKit: the logins of the Apple Account."
 
 [agent."com.apple.amsaccountsd"]
+# On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AppleMediaServices.framework/Resources/amsaccountsd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
@@ -125,20 +142,25 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Scans the storage of the device for the App Store."
 
 [agent."com.apple.ap.adprivacyd"]
+# On a server under macOS 27.2.1, with SIP on, it held 24 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/adprivacyd"
 starts = ["every 259200 s", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ap.promotedcontentd"]
+# On a server under macOS 27.2.1, with SIP on, it held 17 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/promotedcontentd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The promoted apps of the App Store."
 
 [agent."com.apple.appleaccountd"]
+# On a server under macOS 27.2.1, with SIP on, it held 59 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/appleaccountd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
@@ -159,6 +181,9 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.appstoreagent"]
+# Without it, iCloud and App Store requests time out in `log show`, on QUIC or UDP port 443, like a firewall block.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 55 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstoreagent"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
@@ -172,6 +197,7 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.commerce"]
+# On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/commerce"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
@@ -179,6 +205,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.devicecheckd"]
+# On a server under macOS 27.2.1, with SIP on, it held 15 MB, in the session of 1 account.
 program = "/System/Library/PrivateFrameworks/DeviceCheckInternal.framework/devicecheckd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
@@ -191,8 +218,10 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The follow-up prompts of the Apple Account, like its setup."
 
 [agent."com.apple.jetpackassetd"]
+# On a server under macOS 27.2.1, with SIP on, it held 15 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/JetCore.framework/Support/jetpackassetd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
@@ -204,6 +233,7 @@ program = "/System/Library/PrivateFrameworks/NewDeviceOutreach.framework/ndoagen
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The offers of AppleCare and of new devices."
 
 [agent."com.apple.storeaccountd"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storeaccountd"
@@ -229,6 +259,7 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "StoreKit: the purchases in apps."
 
 [agent."com.apple.storelegacy"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storelegacy"

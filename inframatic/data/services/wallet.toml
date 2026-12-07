@@ -30,6 +30,7 @@ program = "/System/Cryptexes/App/usr/libexec/PasswordBreachAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Checks the saved passwords against known leaks. It needs iCloud Keychain."
 
 [agent."com.apple.coreidvd"]
 program = "/usr/libexec/coreidvd"
@@ -37,10 +38,12 @@ starts = ["on demand"]
 added = "26.7.2"
 
 [agent."com.apple.financed"]
+# On a server under macOS 27.2.1, with SIP on, it held 45 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/FinanceKit.framework/financed"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The finance data of Wallet and Apple Card."
 
 [agent."com.apple.keychainsharingmessagingd"]
 program = "/usr/libexec/keychainsharingmessagingd"
@@ -49,6 +52,7 @@ sessions = ["Background"]
 added = "15.8.2"
 
 [agent."com.apple.passd"]
+# On a server under macOS 27.2.1, with SIP on, it held 52 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/PassKitCore.framework/passd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
@@ -63,6 +67,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.swcd"]
+# On a server under macOS 27.2.1, with SIP on, it held 31 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/swcd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

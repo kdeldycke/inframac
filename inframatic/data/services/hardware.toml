@@ -9,6 +9,7 @@ added = "26.7.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.deviceinterfaced"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/Library/Apple/System/Library/PrivateFrameworks/DeviceInterface.framework/Support/deviceinterfaced"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

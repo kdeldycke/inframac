@@ -8,16 +8,19 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.apsd"]
+# On a server under macOS 27.2.1, with SIP on, it held 85 MB, for the system.
 program = "/System/Library/PrivateFrameworks/ApplePushService.framework/apsd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.StatusKitAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 29 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/StatusKit.framework/StatusKitAgent"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Shares the Focus status with other people, like in Messages."
 
 [agent."com.apple.UserNotificationCenterAgent"]
 program = "/System/Library/CoreServices/UserNotificationCenter.app/Contents/MacOS/UserNotificationCenter"
@@ -31,19 +34,23 @@ sessions = ["LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.chronod"]
+# On a server under macOS 27.2.1, with SIP on, it held 96 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/ChronoCore.framework/Support/chronod"
 starts = ["kept alive", "on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Hosts the widgets, which Notification Center loads on demand."
 
 [agent."com.apple.donotdisturbd"]
+# On a server under macOS 27.2.1, with SIP on, it held 43 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/DoNotDisturbServer.framework/Support/donotdisturbd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.liveactivitiesd"]
+# On a server under macOS 27.2.1, with SIP on, it held 27 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/SessionCore.framework/Support/liveactivitiesd"
 starts = ["kept alive", "on an event", "on demand"]
 sessions = ["Aqua"]
@@ -51,30 +58,37 @@ added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.notificationcenterui.agent"]
+# On a server under macOS 27.2.1, with SIP on, it held 120 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/NotificationCenter.app/Contents/MacOS/NotificationCenter"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Notification Center, which shows the notifications."
 
 [agent."com.apple.replicatord"]
+# On a server under macOS 27.2.1, with SIP on, it held 29 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/ReplicatorCore.framework/Support/replicatord"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Syncs data with the paired devices, for the widgets, not for Time Machine."
 
 [agent."com.apple.tipsd"]
+# On a server under macOS 27.2.1, with SIP on, it held 29 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/tipsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.usernoted"]
+# On a server under macOS 27.2.1, with SIP on, it held 71 MB, in the sessions of 2 accounts.
 program = "/usr/sbin/usernoted"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.usernotificationsd"]
+# On a server under macOS 27.2.1, with SIP on, it held 28 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/UserNotificationsCore.framework/Support/usernotificationsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

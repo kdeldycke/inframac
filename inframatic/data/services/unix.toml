@@ -3,41 +3,49 @@ does = "The UNIX services that macOS ships turned off: the Apache web server, TF
 cost = "None while they stay off: each one starts only once an administrator turns it on."
 
 [daemon."com.apple.PasswordService"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/sbin/PasswordService"
 starts = ["kept alive"]
 added = "15.8.2"
 
 [daemon."com.apple.atrun"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/atrun"
 starts = ["every 30 s"]
 added = "15.8.2"
 
 [daemon."com.apple.auditd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/sbin/auditd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.getty"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/getty"
 starts = ["kept alive"]
 added = "15.8.2"
 
 [daemon."com.apple.kdumpd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/kdumpd"
 starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.locate"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/locate.updatedb"
 starts = ["kept alive", "on a schedule"]
 added = "15.8.2"
 
 [daemon."com.apple.ntalkd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/ntalkd"
 starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.odproxyd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/odproxyd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -48,41 +56,49 @@ starts = ["at load", "kept alive"]
 added = "15.8.2"
 
 [daemon."com.apple.tftpd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/tftpd"
 starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.uucp"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/sbin/uucico"
 starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.xscertadmin"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/sbin/xscertadmin"
 starts = ["every 3600 s"]
 added = "15.8.2"
 
 [daemon."com.apple.xscertd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/xscertd"
 starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.xscertd-helper"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/xscertd-helper"
 starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."org.apache.httpd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/sbin/httpd-wrapper"
 starts = ["kept alive"]
 added = "15.8.2"
 
 [daemon."org.net-snmp.snmpd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/sbin/snmpd"
 starts = ["kept alive"]
 added = "15.8.2"
 
 [daemon."org.openldap.slapd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/slapd"
 starts = ["kept alive"]
 added = "15.8.2"

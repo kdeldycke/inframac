@@ -8,16 +8,19 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."org.cups.cups-lpd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/cups/daemon/cups-lpd"
 starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."org.cups.cupsd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/sbin/cupsd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.icdd"]
+# On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
 program = "/System/Library/Image Capture/Support/icdd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"

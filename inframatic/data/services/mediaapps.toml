@@ -14,6 +14,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.AMPLibraryAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 12 MB, in the session of 1 account.
 program = "/System/Library/PrivateFrameworks/AMPLibrary.framework/Versions/A/Support/AMPLibraryAgent"
 starts = ["on demand"]
 added = "15.8.2"
@@ -40,18 +41,22 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.itunescloudd"]
+# On a server under macOS 27.2.1, with SIP on, it held 30 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/iTunesCloud.framework/Support/itunescloudd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Apple Music and iTunes Match in the cloud."
 
 [agent."com.apple.shazamd"]
 program = "/System/Library/Frameworks/ShazamKit.framework/shazamd"
 starts = ["on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
+role = "Recognizes music with Shazam, from Control Center."
 
 [agent."com.apple.shazameventsd"]
+# On a server under macOS 27.2.1, with SIP on, it held 26 MB, in the session of 1 account.
 program = "/System/Library/PrivateFrameworks/ShazamEvents.framework/shazameventsd"
 starts = ["on demand"]
 sessions = ["Aqua"]
@@ -62,6 +67,7 @@ first-seen = "27.2.1"
 program = "/usr/libexec/tvremoted"
 starts = ["on demand"]
 added = "27.0.1"
+role = "The remote control of an Apple TV."
 
 [agent."com.apple.videosubscriptionsd"]
 program = "/usr/libexec/videosubscriptionsd"

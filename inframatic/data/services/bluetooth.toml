@@ -30,22 +30,26 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.accessoryupdaterd"]
+# On a server under macOS 27.2.1, with SIP on, it held 12 MB, for the system.
 program = "/System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Support/accessoryupdaterd"
 starts = ["at load", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.bluetoothd"]
+# On a server under macOS 27.2.1, with SIP on, it held 27 MB, for the system.
 program = "/usr/sbin/bluetoothd"
 starts = ["at load", "kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.nearbyd"]
+# On a server under macOS 27.2.1, with SIP on, it held 14 MB, for the system.
 program = "/usr/libexec/nearbyd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Finds the nearby devices, for AirDrop and Handoff."
 
 [daemon."com.apple.uarpassetmanagerd"]
 program = "/usr/libexec/uarpassetmanagerd"
@@ -65,18 +69,22 @@ starts = ["on an event"]
 added = "26.7.2"
 
 [daemon."com.apple.wifip2pd"]
+# On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/libexec/wifip2pd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.AirPlayUIAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/AirPlayUIAgent.app/Contents/MacOS/AirPlayUIAgent"
 starts = ["at load", "kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The interface that sends AirPlay to another device, like an Apple TV."
 
 [agent."com.apple.BTServer.cloudpairing"]
+# On a server under macOS 27.2.1, with SIP on, it held 19 MB, in the session of 1 account.
 program = "/System/Library/CoreServices/audioaccessoryd"
 starts = ["at load", "kept alive", "on an event", "on demand"]
 sessions = ["Aqua"]
@@ -117,23 +125,30 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.intelligentroutingd"]
+# On a server under macOS 27.2.1, with SIP on, it held 20 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/intelligentroutingd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Suggests the audio and AirPlay output, in a one-tap route picker."
 
 [agent."com.apple.sensingpredictd"]
 program = "/usr/libexec/sensingpredictd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "27.0.1"
+role = "Predicts the discovery of audio accessories."
 
 [agent."com.apple.sharingd"]
+# A loop that killed it again and again broke the screenshots that go to the clipboard, through XPC time-outs.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 159 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/sharingd"
 starts = ["at load", "kept alive", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "AirDrop, Handoff and the share sheet."
 
 [agent."com.apple.uarppersonalizationd"]
 program = "/usr/libexec/uarppersonalizationd"

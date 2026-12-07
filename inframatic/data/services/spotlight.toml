@@ -3,33 +3,45 @@ does = "Spotlight indexing and search, and the Biome, context and suggestion sto
 cost = "Spotlight search and Siri Suggestions stop, and Spotlight no longer finds an app, in a Screen Sharing session too."
 
 [daemon."com.apple.biomed"]
+# On a server under macOS 27.2.1, with SIP on, it held 10 MB, for the system.
 program = "/System/Library/PrivateFrameworks/BiomeStreams.framework/Support/biomed"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The Biome event hub of the system."
 
 [daemon."com.apple.contextstored"]
+# On macOS 26, it can leak more than 30 GB of memory.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/contextstored"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.coreduetd"]
+# On a server under macOS 27.2.1, with SIP on, it held 14 MB, for the system.
 program = "/usr/libexec/coreduetd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Tracks the activity for proactive features."
 
 [daemon."com.apple.metadata.mds"]
+# `mdutil -a -d` stops the indexing, yet launchd keeps this daemon running. On macOS 26, turning it off with `launchctl` made a typed search of Command-Space find nothing, where macOS 27 still finds the app.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 132 MB, for the system.
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds"
 starts = ["at load", "kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The Spotlight server: without it, Spotlight indexes no new file."
 
 [daemon."com.apple.metadata.mds.index"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
 starts = ["on demand"]
 added = "15.8.2"
+role = "Helps the Spotlight server index: without it, Spotlight indexes no new file."
 
 [daemon."com.apple.metadata.mds.index.readonly"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
@@ -47,18 +59,23 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.BiomeAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 44 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/BiomeStreams.framework/Support/BiomeAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The Biome event hub of the account."
 
 [agent."com.apple.ContextStoreAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 32 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/ContextStoreAgent"
 starts = ["at load", "kept alive", "on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The context store agent of CoreDuet."
 
 [agent."com.apple.Spotlight"]
+# On macOS 27, the feature flag `IntelligenceFlow/Campo` disables this agent, and [`com.apple.campo`](com.apple.campo.md) draws the Spotlight panel instead.
 program = "/System/Library/CoreServices/Spotlight.app/Contents/MacOS/Spotlight"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -69,6 +86,7 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Syncs the Biome events across devices."
 
 [agent."com.apple.coreimportd"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/coreimportd"
@@ -77,10 +95,14 @@ sessions = ["Background"]
 added = "15.8.2"
 
 [agent."com.apple.corespotlightd"]
+# On macOS 26, turning it off with `launchctl` made a typed search of Command-Space find nothing, where macOS 27 still finds the app.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 448 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/corespotlightd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "CoreSpotlight, which indexes the content of apps."
 
 [agent."com.apple.corespotlightservice"]
 program = "/System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlightService"
@@ -88,12 +110,15 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.duetexpertd"]
+# On a server under macOS 27.2.1, with SIP on, it held 89 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/duetexpertd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The prediction engine of the suggestions."
 
 [agent."com.apple.filederivatived"]
+# On a server under macOS 27.2.1, with SIP on, it held 52 MB, in the sessions of 3 accounts.
 program = "/System/Library/PrivateFrameworks/FileDerivatives.framework/Support/filederivatived"
 starts = ["on demand"]
 sessions = ["Background", "Aqua"]
@@ -101,12 +126,15 @@ added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.hybridsearchd"]
+# On a server under macOS 27.2.1, with SIP on, it held 97 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/hybridsearchd"
 starts = ["on an event", "on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
+role = "Generative search: indexing and queries."
 
 [agent."com.apple.knowledge-agent"]
+# On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/knowledge-agent"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
@@ -154,6 +182,7 @@ sessions = ["Background"]
 added = "15.8.2"
 
 [agent."com.apple.metadata.mdbulkimport"]
+# On a server under macOS 27.2.1, with SIP on, it held 35 MB, in the sessions of 3 accounts.
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdbulkimport"
 starts = ["on demand"]
 sessions = ["Background"]
@@ -173,12 +202,15 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.parsecd"]
+# On a server under macOS 27.2.1, with SIP on, it held 35 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CoreParsec.framework/parsecd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The backend of the suggestions of Siri and Spotlight."
 
 [agent."com.apple.proactived"]
+# On a server under macOS 27.2.1, with SIP on, it held 26 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/proactived"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -204,6 +236,7 @@ added = "26.7.2"
 program = "/System/Library/Frameworks/CoreSpotlight.framework/spotlightknowledged"
 starts = ["on an event"]
 added = "15.8.2"
+role = "The semantic search of CoreSpotlight."
 
 [agent."com.apple.spotlightknowledged.importer"]
 program = "/usr/libexec/spotlightknowledged.importer"
@@ -211,18 +244,22 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.spotlightknowledged.updater"]
+# On a server under macOS 27.2.1, with SIP on, it held 277 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/spotlightknowledged.updater"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.suggestd"]
+# On a server under macOS 27.2.1, with SIP on, it held 49 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CoreSuggestions.framework/Versions/A/Support/suggestd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The backend of the smart suggestions of Spotlight."
 
 [agent."com.apple.synapse.contentlinkingd"]
 program = "/System/Library/PrivateFrameworks/Synapse.framework/Support/contentlinkingd"
 starts = ["on demand"]
 added = "15.8.2"
+role = "The content links between Notes and Safari, like backlinks."

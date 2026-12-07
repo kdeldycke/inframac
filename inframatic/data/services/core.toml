@@ -16,6 +16,7 @@ added = "15.8.2"
 role = "Manages the data containers of sandboxed apps."
 
 [daemon."com.apple.CoreAuthentication.daemon"]
+# On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/System/Library/Frameworks/LocalAuthentication.framework/Support/coreauthd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -56,6 +57,7 @@ added = "15.8.2"
 role = "The local Kerberos realm, which Screen Sharing and file sharing can use."
 
 [daemon."com.apple.Kerberos.kdc"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/PrivateFrameworks/Heimdal.framework/Helpers/kdc"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -126,6 +128,7 @@ added = "15.8.2"
 role = "Software Update."
 
 [daemon."com.apple.UserEventAgent-System"]
+# On a server under macOS 27.2.1, with SIP on, it held 20 MB, for the system.
 program = "/usr/libexec/UserEventAgent"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -140,6 +143,7 @@ first-seen = "27.2.1"
 role = "Updates the list of revoked certificates."
 
 [daemon."com.apple.WindowServer"]
+# On a server under macOS 27.2.1, with SIP on, it held 360 MB, for the system.
 program = "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
 starts = ["on demand"]
 added = "15.8.2"
@@ -160,6 +164,7 @@ added = "15.8.2"
 role = "XProtect and malware removal checks."
 
 [daemon."com.apple.XprotectFramework.PluginService"]
+# On a server under macOS 27.2.1, with SIP on, it held 30 MB, for the system and in the sessions of 2 accounts.
 program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/XPCServices/XProtectPluginService.xpc/Contents/MacOS/XProtectPluginService"
 starts = ["on demand"]
 added = "15.8.2"
@@ -201,6 +206,7 @@ first-seen = "27.2.1"
 role = "Writes and rotates the system log."
 
 [daemon."com.apple.backgroundtaskmanagementd"]
+# On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Resources/backgroundtaskmanagementd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -208,6 +214,7 @@ first-seen = "27.2.1"
 role = "Tracks login items and third-party daemons, like tailscaled."
 
 [daemon."com.apple.backupd"]
+# On a server under macOS 27.2.1, with SIP on, it held 129 MB, for the system.
 program = "/System/Library/CoreServices/TimeMachine/backupd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -236,6 +243,7 @@ first-seen = "27.2.1"
 role = "Creates and cleans the temporary folders."
 
 [daemon."com.apple.cfprefsd.xpc.daemon"]
+# On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/sbin/cfprefsd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -257,6 +265,7 @@ first-seen = "27.2.1"
 role = "Color profiles of the displays."
 
 [daemon."com.apple.configd"]
+# On a server under macOS 27.2.1, with SIP on, it held 10 MB, for the system.
 program = "/usr/libexec/configd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -291,6 +300,7 @@ first-seen = "27.2.1"
 role = "Passes Apple Events between apps and scripts."
 
 [daemon."com.apple.coreservices.launchservicesd"]
+# On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/System/Library/CoreServices/launchservicesd"
 starts = ["at load", "on demand"]
 added = "15.8.2"
@@ -298,6 +308,7 @@ first-seen = "27.2.1"
 role = "Finds and opens apps and documents (Launch Services)."
 
 [daemon."com.apple.coreservicesd"]
+# On a server under macOS 27.2.1, with SIP on, it held 24 MB, for the system.
 program = "/System/Library/CoreServices/coreservicesd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -305,6 +316,7 @@ first-seen = "27.2.1"
 role = "Finds and opens apps and documents (Launch Services)."
 
 [daemon."com.apple.ctkd"]
+# On a server under macOS 27.2.1, with SIP on, it held 34 MB, for the system and in the sessions of 3 accounts.
 program = "/System/Library/Frameworks/CryptoTokenKit.framework/ctkd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -319,6 +331,7 @@ first-seen = "27.2.1"
 role = "Compiles the OpenGL shaders of apps."
 
 [daemon."com.apple.dasd"]
+# On a server under macOS 27.2.1, with SIP on, it held 27 MB, for the system.
 program = "/usr/libexec/dasd"
 starts = ["at load", "kept alive", "on an event", "on demand"]
 added = "15.8.2"
@@ -391,6 +404,7 @@ first-seen = "27.2.1"
 role = "Endpoint Security events for security tools."
 
 [daemon."com.apple.fseventsd"]
+# On a server under macOS 27.2.1, with SIP on, it held 14 MB, for the system.
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
@@ -411,6 +425,7 @@ first-seen = "27.2.1"
 role = "Keyboard and mouse input."
 
 [daemon."com.apple.iconservices.iconservicesagent"]
+# On a server under macOS 27.2.1, with SIP on, it held 185 MB, for the system and in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/iconservicesagent"
 starts = ["on demand"]
 added = "15.8.2"
@@ -458,6 +473,7 @@ added = "15.8.2"
 role = "Builds the collection of third-party kernel extensions, in its own boot environment."
 
 [daemon."com.apple.kernelmanager_helper"]
+# On a server under macOS 27.2.1, with SIP on, it held 24 MB, for the system.
 program = "/usr/libexec/kernelmanager_helper"
 starts = ["on demand"]
 added = "15.8.2"
@@ -465,6 +481,7 @@ first-seen = "27.2.1"
 role = "Loads kernel extensions and drivers."
 
 [daemon."com.apple.kernelmanagerd"]
+# On a server under macOS 27.2.1, with SIP on, it held 21 MB, for the system.
 program = "/usr/libexec/kernelmanagerd"
 starts = ["at load", "on a path", "on demand"]
 added = "15.8.2"
@@ -485,6 +502,7 @@ first-seen = "27.2.1"
 role = "Checks the ports for liquid, a hardware safety check."
 
 [daemon."com.apple.logd"]
+# On a server under macOS 27.2.1, with SIP on, it held 90 MB, for the system.
 program = "/usr/libexec/logd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
@@ -518,6 +536,7 @@ added = "15.8.2"
 role = "The login window, and the session of each account that is logged in."
 
 [daemon."com.apple.lsd"]
+# On a server under macOS 27.2.1, with SIP on, it held 92 MB, for the system and in the sessions of 3 accounts.
 program = "/usr/libexec/lsd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -525,6 +544,7 @@ first-seen = "27.2.1"
 role = "Finds and opens apps and documents (Launch Services)."
 
 [daemon."com.apple.mDNSResponder.reloaded"]
+# On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/usr/sbin/mDNSResponder"
 starts = ["on demand"]
 added = "15.8.2"
@@ -574,6 +594,7 @@ first-seen = "27.2.1"
 role = "Manages the accounts and their key bags (UserManagement)."
 
 [daemon."com.apple.mobileactivationd"]
+# On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/libexec/mobileactivationd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -606,6 +627,7 @@ added = "15.8.2"
 role = "Writes and rotates the system log."
 
 [daemon."com.apple.notifyd"]
+# On a server under macOS 27.2.1, with SIP on, it held 11 MB, for the system.
 program = "/usr/sbin/notifyd"
 starts = ["on demand"]
 sessions = ["System"]
@@ -614,6 +636,7 @@ first-seen = "27.2.1"
 role = "Passes notifications between system processes."
 
 [daemon."com.apple.nsurlsessiond_privileged"]
+# On a server under macOS 27.2.1, with SIP on, it held 20 MB, for the system.
 program = "/usr/libexec/nsurlsessiond"
 starts = ["on a path", "on demand"]
 added = "15.8.2"
@@ -627,6 +650,7 @@ added = "15.8.2"
 role = "Checks certificates and their trust."
 
 [daemon."com.apple.opendirectoryd"]
+# On a server under macOS 27.2.1, with SIP on, it held 33 MB, for the system.
 program = "/usr/libexec/opendirectoryd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -680,6 +704,7 @@ first-seen = "27.2.1"
 role = "Connects to coprocessors and attached devices over RemoteXPC."
 
 [daemon."com.apple.runningboardd"]
+# On a server under macOS 27.2.1, with SIP on, it held 57 MB, for the system.
 program = "/usr/libexec/runningboardd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -694,12 +719,14 @@ first-seen = "27.2.1"
 role = "Part of the app sandbox."
 
 [daemon."com.apple.screensharing"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/RemoteManagement/screensharingd.bundle/Contents/MacOS/screensharingd"
 starts = ["on demand"]
 added = "15.8.2"
 role = "The Screen Sharing server."
 
 [daemon."com.apple.secinitd"]
+# On a server under macOS 27.2.1, with SIP on, it held 128 MB, for the system and in the sessions of 3 accounts.
 program = "/usr/libexec/secinitd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -732,6 +759,7 @@ first-seen = "27.2.1"
 role = "Mounts the cryptexes of Safari and of security responses."
 
 [daemon."com.apple.security.syspolicy"]
+# On a server under macOS 27.2.1, with SIP on, it held 61 MB, for the system.
 program = "/usr/libexec/syspolicyd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -746,6 +774,7 @@ first-seen = "27.2.1"
 role = "XProtect and malware removal checks."
 
 [daemon."com.apple.securityd"]
+# On a server under macOS 27.2.1, with SIP on, it held 15 MB, for the system.
 program = "/usr/sbin/securityd"
 starts = ["at load", "on demand"]
 added = "15.8.2"
@@ -767,6 +796,7 @@ added = "15.8.2"
 role = "Logs sessions out."
 
 [daemon."com.apple.softwareupdated"]
+# On a server under macOS 27.2.1, with SIP on, it held 71 MB, for the system.
 program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/softwareupdated"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -820,6 +850,7 @@ added = "15.8.2"
 role = "Checks which tools can inspect other processes."
 
 [daemon."com.apple.tccd.system"]
+# On a server under macOS 27.2.1, with SIP on, it held 19 MB, for the system.
 program = "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -847,6 +878,7 @@ added = "15.8.2"
 role = "Creates and cleans the temporary folders."
 
 [daemon."com.apple.trustd"]
+# On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/libexec/trustd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -899,6 +931,7 @@ first-seen = "27.2.1"
 role = "Registers privileged helpers and login items."
 
 [daemon."com.openssh.sshd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/sshd-keygen-wrapper"
 starts = ["on demand"]
 added = "15.8.2"
@@ -918,6 +951,7 @@ added = "15.8.2"
 role = "Manages the data containers of sandboxed apps."
 
 [agent."com.apple.CoreAuthentication.agent"]
+# On a server under macOS 27.2.1, with SIP on, it held 31 MB, in the sessions of 3 accounts.
 program = "/System/Library/Frameworks/LocalAuthentication.framework/Support/coreauthd"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow", "Background", "CryptexContainer"]
@@ -926,6 +960,7 @@ first-seen = "27.2.1"
 role = "Authentication prompts of apps (LocalAuthentication)."
 
 [agent."com.apple.CryptoTokenKit.ahp.agent"]
+# On a server under macOS 27.2.1, with SIP on, it held 16 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/CryptoTokenKit.framework/ctkahp.bundle/Contents/MacOS/ctkahp"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
@@ -934,6 +969,7 @@ first-seen = "27.2.1"
 role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
 
 [agent."com.apple.FontWorker"]
+# On a server under macOS 27.2.1, with SIP on, it held 37 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/ATS.framework/Versions/A/Support/fontworker"
 starts = ["on demand"]
 sessions = ["Aqua", "CryptexContainer"]
@@ -942,6 +978,7 @@ first-seen = "27.2.1"
 role = "Helps fontd with fonts."
 
 [agent."com.apple.LocalAuthentication.UIAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 26 MB, in the session of 1 account.
 program = "/System/Library/Frameworks/LocalAuthentication.framework/Support/coreautha.bundle/Contents/MacOS/coreautha"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
@@ -976,6 +1013,7 @@ added = "15.8.2"
 role = "Certificate trust settings."
 
 [agent."com.apple.UserEventAgent-Aqua"]
+# On a server under macOS 27.2.1, with SIP on, it held 36 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/UserEventAgent"
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua"]
@@ -998,6 +1036,7 @@ added = "15.8.2"
 role = "Runs the event plugins of the login window."
 
 [agent."com.apple.XProtect.agent.scan"]
+# On a server under macOS 27.2.1, with SIP on, it held 11 MB, in the sessions of 2 accounts.
 program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacOS/XProtect"
 starts = ["on an event"]
 added = "15.8.2"
@@ -1030,6 +1069,7 @@ added = "15.8.2"
 role = "Tracks login items and third-party daemons, like tailscaled."
 
 [agent."com.apple.cache_delete"]
+# On a server under macOS 27.2.1, with SIP on, it held 42 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CacheDelete.framework/deleted"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -1037,6 +1077,7 @@ first-seen = "27.2.1"
 role = "Frees purgeable space, like old local snapshots, when the disk fills up."
 
 [agent."com.apple.cfprefsd.xpc.agent"]
+# On a server under macOS 27.2.1, with SIP on, it held 30 MB, in the sessions of 3 accounts.
 program = "/usr/sbin/cfprefsd"
 starts = ["on demand"]
 sessions = ["Background"]
@@ -1052,6 +1093,7 @@ first-seen = "27.2.1"
 role = "Color profiles of the displays."
 
 [agent."com.apple.containermanagerd"]
+# On a server under macOS 27.2.1, with SIP on, it held 31 MB, in the sessions of 3 accounts.
 program = "/usr/libexec/containermanagerd"
 starts = ["on demand"]
 sessions = ["Background"]
@@ -1060,6 +1102,7 @@ first-seen = "27.2.1"
 role = "Manages the data containers of sandboxed apps."
 
 [agent."com.apple.coreservices.uiagent"]
+# On a server under macOS 27.2.1, with SIP on, it held 46 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/CoreServicesUIAgent.app/Contents/MacOS/CoreServicesUIAgent"
 starts = ["on demand"]
 added = "15.8.2"
@@ -1135,6 +1178,7 @@ added = "15.8.2"
 role = "Compiles the OpenGL shaders of apps."
 
 [agent."com.apple.distnoted.xpc.agent"]
+# On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 3 accounts.
 program = "/usr/sbin/distnoted"
 starts = ["kept alive", "on demand"]
 sessions = ["Background"]
@@ -1192,6 +1236,7 @@ added = "15.8.2"
 role = "Mounts network shares, like the Time Machine NAS."
 
 [agent."com.apple.nsurlsessiond"]
+# On a server under macOS 27.2.1, with SIP on, it held 34 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/nsurlsessiond"
 starts = ["on a path", "on demand"]
 added = "15.8.2"
@@ -1199,6 +1244,7 @@ first-seen = "27.2.1"
 role = "Background downloads of the system and apps."
 
 [agent."com.apple.pboard"]
+# On a server under macOS 27.2.1, with SIP on, it held 15 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/pboard"
 starts = ["on demand"]
 added = "15.8.2"
@@ -1206,6 +1252,7 @@ first-seen = "27.2.1"
 role = "Copy and paste, which Screen Sharing passes between Macs."
 
 [agent."com.apple.pluginkit.pkd"]
+# On a server under macOS 27.2.1, with SIP on, it held 56 MB, in the sessions of 3 accounts.
 program = "/usr/libexec/pkd"
 starts = ["on demand"]
 sessions = ["Background", "LoginWindow"]
@@ -1214,6 +1261,9 @@ first-seen = "27.2.1"
 role = "Finds and starts app extensions."
 
 [agent."com.apple.replayd"]
+# It serves ReplayKit and ScreenCaptureKit, for screenshots and screen recordings: a loop that killed it again and again broke them.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 36 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/replayd"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
@@ -1222,6 +1272,7 @@ first-seen = "27.2.1"
 role = "Screen capture in a session; Screen Sharing may use it."
 
 [agent."com.apple.scopedbookmarksagent.xpc"]
+# On a server under macOS 27.2.1, with SIP on, it held 19 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/ScopedBookmarkAgent"
 starts = ["on demand"]
 added = "15.8.2"
@@ -1249,6 +1300,7 @@ added = "15.8.2"
 role = "Part of Screen Sharing in a session."
 
 [agent."com.apple.secd"]
+# On a server under macOS 27.2.1, with SIP on, it held 76 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/secd"
 starts = ["on an event", "on demand"]
 sessions = ["Background", "CryptexContainer"]
@@ -1292,6 +1344,7 @@ added = "15.8.2"
 role = "Part of Screen Sharing in a session."
 
 [agent."com.apple.tccd"]
+# On a server under macOS 27.2.1, with SIP on, it held 41 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
 starts = ["on a path", "on an event", "on demand"]
 added = "15.8.2"
@@ -1299,6 +1352,7 @@ first-seen = "27.2.1"
 role = "Privacy permissions (TCC), like the screen recording right of Screen Sharing."
 
 [agent."com.apple.trustd.agent"]
+# On a server under macOS 27.2.1, with SIP on, it held 54 MB, in the sessions of 3 accounts.
 program = "/usr/libexec/trustd"
 starts = ["on demand"]
 sessions = ["Aqua", "Background", "CryptexContainer", "LoginWindow"]
@@ -1327,6 +1381,7 @@ added = "15.8.2"
 role = "Registers the login items of apps."
 
 [agent."com.apple.xtyped"]
+# On a server under macOS 27.2.1, with SIP on, it held 56 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd"
 starts = ["on demand"]
 sessions = ["Aqua", "CryptexContainer"]

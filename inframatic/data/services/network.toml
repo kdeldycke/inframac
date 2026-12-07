@@ -3,16 +3,19 @@ does = "Network Extension VPNs and filters, captive portal checks, Internet Shar
 cost = "Built-in VPNs, captive portal checks, Internet Sharing, file sharing and remote Apple Events stop."
 
 [daemon."com.apple.AEServer"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/Frameworks/CoreServices.framework/Frameworks/AE.framework/Versions/A/Support/AEServer"
 starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.Kerberos.kadmind"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/PrivateFrameworks/Heimdal.framework/Helpers/kadmind"
 starts = ["kept alive"]
 added = "15.8.2"
 
 [daemon."com.apple.Kerberos.kpasswdd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/PrivateFrameworks/Heimdal.framework/Helpers/kpasswdd"
 starts = ["kept alive"]
 added = "15.8.2"
@@ -23,6 +26,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.bootpd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/bootpd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -43,6 +47,7 @@ starts = ["kept alive"]
 added = "15.8.2"
 
 [daemon."com.apple.ftp-proxy"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/ftp-proxy"
 starts = ["on demand"]
 added = "15.8.2"
@@ -71,6 +76,7 @@ added = "15.8.2"
 program = "/usr/libexec/rpcsvchost"
 starts = ["on demand"]
 added = "15.8.2"
+role = "Spotlight searches over SMB."
 
 [daemon."com.apple.msrpc.netlogon"]
 program = "/usr/libexec/rpcsvchost"
@@ -88,6 +94,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.nehelper"]
+# On a server under macOS 27.2.1, with SIP on, it held 10 MB, for the system.
 program = "/usr/libexec/nehelper"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -100,6 +107,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.netbiosd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/sbin/netbiosd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -110,6 +118,7 @@ starts = ["at load", "on a path"]
 added = "15.8.2"
 
 [daemon."com.apple.nfsd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/sbin/nfsd"
 starts = ["kept alive"]
 added = "15.8.2"
@@ -140,6 +149,7 @@ starts = ["at load", "on an event"]
 added = "15.8.2"
 
 [daemon."com.apple.smbd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/sbin/smbd"
 starts = ["on demand"]
 added = "15.8.2"

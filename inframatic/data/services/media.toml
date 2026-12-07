@@ -19,16 +19,19 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.audio.AudioComponentRegistrar"]
+# On a server under macOS 27.2.1, with SIP on, it held 27 MB, for the system and in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/AudioToolbox.framework/AudioComponentRegistrar"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.audio.coreaudiod"]
+# On a server under macOS 27.2.1, with SIP on, it held 63 MB, for the system.
 program = "/usr/sbin/coreaudiod"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Core Audio, which plays and records every sound of the Mac."
 
 [daemon."com.apple.audio.isolated.historicalaudiod"]
 program = "/usr/libexec/historicalaudiod"
@@ -47,6 +50,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.audiomxd"]
+# On a server under macOS 27.2.1, with SIP on, it held 12 MB, for the system.
 program = "/usr/libexec/audiomxd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -90,6 +94,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.cmio.registerassistantservice"]
+# On a server under macOS 27.2.1, with SIP on, it held 15 MB, for the system.
 program = "/System/Library/Frameworks/CoreMediaIO.framework/Versions/A/Resources/com.apple.cmio.registerassistantservice"
 starts = ["on demand"]
 added = "15.8.2"
@@ -118,6 +123,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.mediaremoted"]
+# On a server under macOS 27.2.1, with SIP on, it held 11 MB, for the system.
 program = "/System/Library/PrivateFrameworks/MediaRemote.framework/Support/mediaremoted"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
@@ -150,10 +156,12 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.cmio.ContinuityCaptureAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/ContinuityCaptureAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Uses an iPhone as a webcam."
 
 [agent."com.apple.cmio.LaunchCMIOUserExtensionsAgent"]
 program = "/usr/bin/true"
@@ -178,6 +186,7 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.rcd"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/rcd.app/Contents/MacOS/rcd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]

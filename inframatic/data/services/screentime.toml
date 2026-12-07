@@ -21,34 +21,42 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ManagedSettingsAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 20 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/ManagedSettings.framework/Versions/A/ManagedSettingsAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Applies the app limits of Screen Time."
 
 [agent."com.apple.ScreenTimeAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 30 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/ScreenTimeCore.framework/Versions/A/ScreenTimeAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ScreenTimeSettingsAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 44 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/ScreenTimeSettingsFoundation.framework/Versions/A/ScreenTimeSettingsAgent"
 starts = ["on an event", "on demand"]
 added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.UsageTrackingAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 20 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/UsageTracking.framework/Versions/A/UsageTrackingAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Tracks the use of the device for Screen Time."
 
 [agent."com.apple.askpermissiond"]
+# On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AskPermission.framework/Versions/A/Resources/askpermissiond"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Ask to Buy: the purchase approvals of the children of a family."
 
 [agent."com.apple.asktod"]
 program = "/usr/libexec/asktod"
@@ -56,6 +64,7 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.familycircled"]
+# On a server under macOS 27.2.1, with SIP on, it held 25 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/FamilyCircle.framework/Versions/A/Resources/familycircled"
 starts = ["on an event", "on demand"]
 sessions = ["LoginWindow", "Aqua"]

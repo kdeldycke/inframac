@@ -9,12 +9,14 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.gamepolicyd"]
+# On a server under macOS 27.2.1, with SIP on, it held 17 MB, for the system.
 program = "/usr/libexec/gamepolicyd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.GameController.gamecontrolleragentd"]
+# On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/gamecontrolleragentd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

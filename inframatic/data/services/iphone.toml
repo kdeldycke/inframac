@@ -54,10 +54,12 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.AMPDeviceDiscoveryAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AMPDevices.framework/Versions/A/Support/AMPDeviceDiscoveryAgent"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Finds the devices of Music, not the Bluetooth of AirPods."
 
 [agent."com.apple.AMPDevicesAgent"]
 program = "/System/Library/PrivateFrameworks/AMPDevices.framework/Versions/A/Support/AMPDevicesAgent"
@@ -65,6 +67,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.appplaceholdersyncd"]
+# On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/appplaceholdersyncd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"

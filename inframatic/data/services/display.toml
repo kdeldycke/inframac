@@ -3,6 +3,7 @@ does = "Display brightness and Night Shift, display modes, burn-in compensation 
 cost = "The brightness stops adapting, the battery notices, optimized charging and power modes stop, and an external GPU cannot be ejected safely."
 
 [daemon."com.apple.PowerUIAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 12 MB, for the system.
 program = "/usr/libexec/PowerUIAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -20,6 +21,8 @@ added = "15.8.2"
 
 [daemon."com.apple.corebrightnessd"]
 # Servers turn it off, and with it the settings of the keyboard light. A LaunchDaemon of `server.toml` then turns the light off at each start and every 10 minutes.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/libexec/corebrightnessd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -48,10 +51,12 @@ starts = ["on an event"]
 added = "15.8.2"
 
 [daemon."com.apple.ospredictiond"]
+# On macOS 26, launchd started it again while its override stayed in place.
 program = "/usr/libexec/ospredictiond"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Predicts the behavior of the system."
 
 [daemon."com.apple.powerd.swd"]
 program = "/System/Library/CoreServices/powerd.bundle/swd"
@@ -81,6 +86,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ReportGPURestart"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/ReportGPURestart"
 starts = ["on request"]
 added = "15.8.2"
@@ -124,6 +130,7 @@ program = "/System/Library/CoreServices/PowerChime.app/Contents/MacOS/PowerChime
 starts = ["on an event"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
+role = "The chime of a laptop that starts charging."
 
 [agent."com.apple.thermaltrap"]
 program = "/System/Library/CoreServices/ThermalTrap.app/Contents/MacOS/ThermalTrap"

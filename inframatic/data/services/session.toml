@@ -13,6 +13,7 @@ starts = ["on demand"]
 added = "27.0.1"
 
 [daemon."com.apple.coreservices.sharedfilelistd"]
+# On a server under macOS 27.2.1, with SIP on, it held 69 MB, for the system and in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/sharedfilelistd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -31,12 +32,16 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.AquaAppearanceHelper"]
+# On a server under macOS 27.2.1, with SIP on, it held 23 MB, in the session of 1 account.
 program = "/System/Library/PrivateFrameworks/SkyLight.framework//Versions/A/Resources/AquaAppearanceHelper.app/Contents/MacOS/AquaAppearanceHelper"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.Dock.agent"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 80 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -48,17 +53,22 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.Finder"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 242 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder"
 starts = ["kept alive"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.FolderActionsDispatcher"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/FolderActionsDispatcher.app/Contents/MacOS/FolderActionsDispatcher"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.MenuBarAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 63 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent"
 starts = ["at load", "kept alive", "on demand"]
 sessions = ["LoginWindow", "Aqua"]
@@ -72,6 +82,7 @@ sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.ScriptMenuApp"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/Script Menu.app/Contents/MacOS/Script Menu"
 starts = ["at load", "kept alive"]
 sessions = ["Aqua"]
@@ -84,12 +95,14 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.SystemUIServer.agent"]
+# On a server under macOS 27.2.1, with SIP on, it held 64 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/SystemUIServer.app/Contents/MacOS/SystemUIServer"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.WindowManager.agent"]
+# On a server under macOS 27.2.1, with SIP on, it held 47 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/WindowManager.app/Contents/MacOS/WindowManager"
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua"]
@@ -97,6 +110,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.controlcenter"]
+# On a server under macOS 27.2.1, with SIP on, it held 147 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter"
 starts = ["kept alive", "on an event", "on demand"]
 sessions = ["Aqua"]
@@ -119,8 +133,10 @@ first-seen = "27.2.1"
 program = "/System/Library/PrivateFrameworks/HelpData.framework/Versions/A/Resources/helpd"
 starts = ["on a path", "on an event", "on demand"]
 added = "15.8.2"
+role = "Indexes the Help viewer."
 
 [agent."com.apple.pbs"]
+# On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/pbs"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
@@ -134,10 +150,12 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.quicklook.ThumbnailsAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/QuickLookThumbnailing.framework/Support/com.apple.quicklook.ThumbnailsAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Draws the Quick Look thumbnails of Finder."
 
 [agent."com.apple.quicklook.ui.helper"]
 program = "/System/Library/Frameworks/Quartz.framework/Frameworks/QuickLookUI.framework/Resources/QuickLookUIHelper.app/Contents/MacOS/QuickLookUIHelper"
@@ -155,13 +173,16 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.talagent"]
+# On a server under macOS 27.2.1, with SIP on, it held 50 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/talagentd"
 starts = ["on a schedule", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Reopens the apps and windows at login."
 
 [agent."com.apple.uikitsystemapp"]
+# On a server under macOS 27.2.1, with SIP on, it held 71 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/UIKitSystem.app/Contents/MacOS/UIKitSystem"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]

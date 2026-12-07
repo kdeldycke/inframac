@@ -12,6 +12,7 @@ first-seen = "27.2.1"
 program = "/System/Library/PrivateFrameworks/CoreThreadRadio.framework/threadradiod"
 starts = ["on demand"]
 added = "15.8.2"
+role = "The Thread radio of Matter and HomeKit."
 
 [agent."com.apple.Maps.mapspushd"]
 program = "/System/Library/CoreServices/mapspushd"
@@ -19,24 +20,29 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.Maps.mapssyncd"]
+# On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/MapsSync.framework/mapssyncd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ThreadCommissionerService"]
+# On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CoreThreadCommissionerService.framework/CoreThreadCommissionerServiced"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Adds Matter devices to a home."
 
 [agent."com.apple.homed"]
+# On a server under macOS 27.2.1, with SIP on, it held 126 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/HomeKitDaemon.framework/Support/homed"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.homeenergyd"]
+# On a server under macOS 27.2.1, with SIP on, it held 64 MB, in the sessions of 2 accounts.
 program = "/System/iOSSupport/System/Library/PrivateFrameworks/HomeEnergyDaemon.framework/Support/homeenergyd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -54,6 +60,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.mobiletimerd"]
+# On a server under macOS 27.2.1, with SIP on, it held 21 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/MobileTimer.framework/Executables/mobiletimerd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
@@ -63,6 +70,7 @@ first-seen = "27.2.1"
 program = "/System/Library/CoreServices/navd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
+role = "Predicts the time to leave and the commutes."
 
 [agent."com.apple.newsd"]
 program = "/System/Library/PrivateFrameworks/NewsDaemon.framework/newsd"
@@ -75,7 +83,9 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.weatherd"]
+# On a server under macOS 27.2.1, with SIP on, it held 22 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/WeatherDaemon.framework/weatherd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Weather data for the menu bar and the widgets."

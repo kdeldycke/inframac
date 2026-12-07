@@ -32,24 +32,30 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.icloud.searchpartyd"]
+# On a server under macOS 27.2.1, with SIP on, it held 20 MB, for the system.
 program = "/usr/libexec/searchpartyd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The daemon of Find My."
 
 [daemon."com.apple.locationd"]
+# On a server under macOS 27.2.1, with SIP on, it held 21 MB, for the system.
 program = "/usr/libexec/locationd"
 starts = ["kept alive", "every 86400 s", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.CoreLocationAgent"]
+# On a server under macOS 27.2.1, with SIP on, it held 59 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/CoreLocationAgent.app/Contents/MacOS/CoreLocationAgent"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The Core Location agent of the account: without it, Find My stops working."
 
 [agent."com.apple.findmy.findmylocateagent"]
+# On a server under macOS 27.2.1, with SIP on, it held 33 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/findmylocateagent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -68,12 +74,14 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.icloud.findmydeviced.findmydevice-user-agent"]
+# On a server under macOS 27.2.1, with SIP on, it held 28 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/findmydevice-user-agent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.icloud.searchpartyuseragent"]
+# On a server under macOS 27.2.1, with SIP on, it held 89 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/searchpartyuseragent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -85,13 +93,17 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.milod"]
+# On a server under macOS 27.2.1, with SIP on, it held 26 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/milod"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "MicroLocation: learns places and rooms, for suggestions by location."
 
 [agent."com.apple.routined"]
+# On a server under macOS 27.2.1, with SIP on, it held 55 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/routined"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Significant locations and reminders by location."

@@ -9,6 +9,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.AssetCacheLocatorService"]
+# On a server under macOS 27.2.1, with SIP on, it held 28 MB, for the system and in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AssetCacheServices.framework/Versions/A/XPCServices/AssetCacheLocatorService.xpc/Contents/MacOS/AssetCacheLocatorService"
 starts = ["on demand"]
 added = "15.8.2"
@@ -32,6 +33,9 @@ starts = ["at load", "on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.assetsubscriptiond"]
+# With [`com.apple.mobileassetd`](com.apple.mobileassetd.md), it downloads the models of Apple Intelligence, about 20 GB in `AssetsV2`.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 12 MB, for the system.
 program = "/usr/libexec/assetsubscriptiond"
 starts = ["on an event", "on demand"]
 added = "26.7.2"
@@ -44,9 +48,11 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.bridgeOSUpdateProxy"]
+# Without it, Software Update downloads an update and never installs it, with no error: on macOS 26.6, only `DDMPersistedErrorKey` grows. Apple silicon needs it too, not only the T2 chip. So no record turns it off.
 program = "/System/Library/PrivateFrameworks/BridgeOSSoftwareUpdate.framework/Support/bosUpdateProxy"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+role = "The firmware and update proxy of the T2 chip and of Apple silicon."
 
 [daemon."com.apple.mobile.NRDUpdated"]
 program = "/usr/libexec/NRDUpdated"
@@ -55,6 +61,10 @@ added = "15.8.2"
 
 [daemon."com.apple.mobileassetd"]
 # macOS gets its assets through it. `inframatic update` starts it for its run, then turns it off again.
+#
+# It also brings the `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2` and `KextDenyList` assets: the trusted certificates, a revocation list and the kernel extensions that macOS refuses.
+#
+# On a server under macOS 27.2.1, with SIP on, it held 197 MB, for the system.
 program = "/usr/libexec/mobileassetd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
@@ -89,13 +99,16 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.SoftwareUpdateNotificationManager"]
+# On a server under macOS 27.2.1, with SIP on, it held 49 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/SoftwareUpdate.framework/Resources/SoftwareUpdateNotificationManager.app/Contents/MacOS/SoftwareUpdateNotificationManager"
 starts = ["on an event", "on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Shows the notifications of pending updates."
 
 [agent."com.apple.backgroundassets.user"]
+# On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/backgroundassets.user"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
@@ -103,6 +116,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.betaenrollmentagent"]
+# On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/betaenrollmentagent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -112,6 +126,7 @@ first-seen = "27.2.1"
 program = "/usr/libexec/languageassetd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+role = "Downloads the language assets of Siri, dictation and translation."
 
 [agent."com.apple.timezoneupdates.tznotify"]
 program = "/usr/libexec/tznotify"

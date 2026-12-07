@@ -6,6 +6,7 @@ cost = "System Settings and the settings actions of Shortcuts and Spotlight stop
 program = "/System/Library/PrivateFrameworks/DeauthorizationKit.framework/Versions/A/Resources/erasecontentsettingshelperd"
 starts = ["on demand"]
 added = "15.8.2"
+role = "Erase All Content and Settings, for a factory reset."
 
 [daemon."com.apple.preferences.timezone.admintool"]
 program = "/System/Library/PreferencePanes/DateAndTime.prefPane/Contents/Resources/TimeZone.prefPane/Contents/Resources/TimeZoneAdminTool"
