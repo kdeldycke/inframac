@@ -81,7 +81,7 @@ restart = ["Dock"]
 [[defaults]]
 domain = "com.apple.dock"
 key = "launchanim"
-value = true
+value = false
 roles = ["owner"]
 restart = ["Dock"]
 
