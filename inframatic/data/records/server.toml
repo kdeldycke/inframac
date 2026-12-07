@@ -440,6 +440,7 @@ IOKIT.IOHIDDeviceSetReport.argtypes = [
     ctypes.c_long,
 ]
 
+
 def prop(device, key):
     """A string or integer property of the device, or None."""
     value = IOKIT.IOHIDDeviceGetProperty(
@@ -457,6 +458,7 @@ def prop(device, key):
         return buffer.value
     return None
 
+
 def lights():
     """The keyboard lights among the HID devices."""
     manager = IOKIT.IOHIDManagerCreate(None, 0)
@@ -473,6 +475,7 @@ def lights():
         and prop(device, b"Product") == PRODUCT
     ]
 
+
 def fail(message):
     """Print and log a failure, and give the exit status."""
     print(message, file=sys.stderr)
@@ -480,6 +483,7 @@ def fail(message):
         ["/usr/bin/logger", "-t", "inframatic.keyboard-light", message], check=False
     )
     return 1
+
 
 def main():
     args = sys.argv[1:]
@@ -512,6 +516,7 @@ def main():
         IOKIT.IOHIDDeviceClose(device, 0)
     print(f"Keyboard lights: {len(devices)}, {'unchanged' if dry else states[0]}.")
     return status
+
 
 if __name__ == "__main__":
     sys.exit(main())
