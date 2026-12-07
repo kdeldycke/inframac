@@ -21,6 +21,7 @@ tutorials/ci
 :hidden:
 cli
 configuration
+roles
 design
 services
 ```

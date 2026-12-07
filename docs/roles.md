@@ -1,0 +1,216 @@
+# {octicon}`people` Roles
+
+A role names how a machine or an account is used. Each record names the roles that apply it, and the policy below decides how far each role goes.
+
+## Policy
+
+inframatic turns off everything that a role does not need, on every machine and every account but the `owner` account of a `desktop`.
+
+A server, a CI machine, an `admin` account and a `guest` account serve other work, like a language model, a build, or a session now and then. There, a service or a feature that nobody uses takes memory and CPU from that work. A breakage there also shows fast, and stops no daily work. So their records turn off as much as they can, and each breakage leads to the next change:
+
+1. Something stops working on a server, or in an `admin` or `guest` session.
+2. The root cause names the item that a record turned off.
+3. That item goes back on, in the records, with the reason in a comment.
+
+The Spotlight panel went through this loop. The `server` role turned off `com.apple.campo`, and Command-Space then opened nothing: on macOS 27.2.1, that service draws the panel. It now stays on, and `services.toml` says why.
+
+The `owner` account of a `desktop` is the opposite. A feature that a record breaks there frustrates its person every day, and costs more than the memory that it frees. So the records keep the defaults of macOS for that account, and change a setting only for a reason of their own, like a preference or a rule of security.
+
+No role turns off these:
+
+| What                              | Like                                                                                                                                          |
+| :-------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
+| What the role exists for          | Remote access, the updates by hand, the FileVault unlock, the builds of CI and the work of a server. A server out of reach gives no feedback. |
+| What a root-cause search reads    | The system log, the crash, hang and panic reports, and `sysdiagnose`.                                                                         |
+| What fails without a visible sign | The charge limit of a laptop, the backups of Time Machine, the time zone data and the alerts of the system.                                   |
+
+With SIP on, launchd starts the services of macOS whatever their override, and their records report blocked: see [SIP on or off](tutorials/server.md#sip-on-or-off). On a Mac that keeps SIP on, like most desktops, the `admin` and `guest` accounts then keep their services and get the settings alone.
+
+## Inheritance
+
+Machine roles apply once per machine, and account roles once per account. A role brings the roles that it includes: `desktop` and `server` include `base`, and `ci` includes `server`.
+
+```mermaid
+flowchart LR
+    subgraph machine["Machine roles"]
+        ci["<b>ci</b><br/>builds and tests"]
+        server["<b>server</b><br/>serves the network"]
+        desktop["<b>desktop</b><br/>used every day"]
+        base["<b>base</b><br/>every Mac"]
+        ci -->|includes| server
+        server -->|includes| base
+        desktop -->|includes| base
+    end
+    subgraph account["Account roles"]
+        owner["<b>owner</b><br/>the everyday user"]
+        admin["<b>admin</b><br/>administration"]
+        guest["<b>guest</b><br/>now and then"]
+    end
+    machine ~~~ account
+```
+
+A record names machine roles, account roles, or both. A record of machine roles alone applies once per machine. A record of account roles alone applies to each account of those roles, on any machine. A record that names both applies to those accounts on those machines only, like the Dock of the `admin` account on a `server`.
+
+The policy of each pair of roles:
+
+| Policy for           | `desktop` machine    | `server` machine       | `ci` machine           |
+| :------------------- | :------------------- | :--------------------- | :--------------------- |
+| The machine          | Keeps the defaults   | Turns off the unused   | Turns off the unused   |
+| Each `owner` account | Keeps the defaults   | Use `admin` or `guest` | Use `admin` or `guest` |
+| Each `admin` account | Turns off the unused | Turns off the unused   | Turns off the unused   |
+| Each `guest` account | Turns off the unused | Turns off the unused   | Turns off the unused   |
+
+## Machine roles
+
+### `base`
+
+Every Mac gets `base`, through `desktop` or `server`: the names of the machine, the security settings, the opt-outs of analytics, the Command Line Tools, Homebrew and the base packages. Since each `desktop` includes it, its records keep to what an everyday Mac accepts.
+
+### `desktop`
+
+The Mac that its owner uses every day: a laptop or a workstation, with one person at its screen. It keeps the automatic updates and every service of macOS, and sets the preferences of the `owner` account. See [Set up a single-user Mac](tutorials/desktop.md).
+
+### `server`
+
+A Mac that serves the network, headless: a Mac mini, a Mac Studio, or a MacBook on its charger, that other machines reach over SSH. It turns off the daemons that its work does not need, Wi-Fi, sleep and the automatic updates, and keeps remote access and the updates by hand. See [Set up a server](tutorials/server.md).
+
+### `ci`
+
+A Mac that runs the builds and the tests of other projects. It includes `server`, and no record names `ci` yet. See [Set up a CI machine](tutorials/ci.md).
+
+## Account roles
+
+### `owner`
+
+The person who uses a `desktop` every day, whatever the privileges of the account. A single-user laptop gives its only account this role. Its records set the preferences of its apps, and keep every service of macOS. Give `owner` to the accounts of a `desktop` only, and pick `admin` or `guest` on other machines.
+
+### `admin`
+
+An account kept to administer the machine: the account that the controller connects as on a server, or the administrator of a desktop whose owner runs as a standard account. Its records turn off the services of its sessions, its widgets, animations and transparency, and give it a black wallpaper. On a server, its Dock holds the tools of an administrator.
+
+### `guest`
+
+A standard account, for a person who logs in now and then, at the screen or through Screen Sharing. It gets the same records as `admin` to turn things off. On a server, its Dock holds System Settings alone, and it cannot unlock FileVault at startup.
+
+## Records per role
+
+Pick the roles of a machine and of its accounts from this table:
+
+```{python:render}
+:mirror:
+from click_extra import TableFormat, render_table
+from inframatic.engine.run import bundled_records, bundled_roles
+
+roles = bundled_roles()
+records = bundled_records()
+columns, rows = roles.matrix(records)
+scopes = [
+    "The machine" if scope is None else f"Each `{scope}` account" for scope in rows
+]
+print(
+    render_table(
+        [[scope, *counts] for scope, counts in zip(scopes, rows.values())],
+        headers=["Records for", *(f"`{role}` machine" for role in columns)],
+        table_format=TableFormat.GITHUB,
+        colalign=("left", *("right" for _ in columns)),
+    )
+)
+```
+
+<!-- mirror -->
+
+| Records for          | `desktop` machine | `server` machine | `ci` machine |
+| :------------------- | ----------------: | ---------------: | -----------: |
+| The machine          |                45 |              235 |          235 |
+| Each `owner` account |               443 |              156 |          156 |
+| Each `admin` account |               386 |              389 |          389 |
+| Each `guest` account |               381 |              385 |          385 |
+
+<!-- mirror-end -->
+
+Each kind of record, by machine role:
+
+```{python:render}
+:mirror:
+kinds = sorted({record.kind for record in records})
+tables = {}
+parts = []
+for index, role in enumerate(columns):
+    table = []
+    for kind in kinds:
+        _, by_scope = roles.matrix([record for record in records if record.kind == kind])
+        cells = [counts[index] for counts in by_scope.values()]
+        if any(cells):
+            table.append([f"`{kind}`", *cells])
+    same = next((other for other, kept in tables.items() if kept == table), None)
+    tables[role] = table
+    if same:
+        parts.append(f"A `{role}` machine gets the records of a `{same}` machine.")
+        continue
+    parts.append(f"On a `{role}` machine:")
+    parts.append(
+        render_table(
+            table,
+            headers=["Kind", *scopes],
+            table_format=TableFormat.GITHUB,
+            colalign=("left", *("right" for _ in scopes)),
+        )
+    )
+print("\n\n".join(parts))
+```
+
+<!-- mirror -->
+
+On a `desktop` machine:
+
+| Kind                     | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
+| :----------------------- | ----------: | -------------------: | -------------------: | -------------------: |
+| `account`                |           0 |                    1 |                    1 |                    1 |
+| `authorization`          |           9 |                    0 |                    0 |                    0 |
+| `checkout`               |           0 |                    1 |                    0 |                    0 |
+| `command-line-tools`     |           1 |                    0 |                    0 |                    0 |
+| `container`              |           0 |                    2 |                    0 |                    0 |
+| `defaults`               |          24 |                  423 |                   35 |                   30 |
+| `file`                   |           0 |                    4 |                    0 |                    0 |
+| `formula`                |           1 |                    0 |                    0 |                    0 |
+| `homebrew`               |           1 |                    0 |                    0 |                    0 |
+| `json`                   |           0 |                    2 |                    0 |                    0 |
+| `link`                   |           0 |                    3 |                    0 |                    0 |
+| `login-item`             |           0 |                    7 |                    0 |                    0 |
+| `machine-name`           |           4 |                    0 |                    0 |                    0 |
+| `network-order`          |           1 |                    0 |                    0 |                    0 |
+| `network-service`        |           1 |                    0 |                    0 |                    0 |
+| `packages`               |           1 |                    0 |                    0 |                    0 |
+| `service`                |           0 |                    0 |                  350 |                  350 |
+| `time-machine`           |           1 |                    0 |                    0 |                    0 |
+| `time-machine-exclusion` |           1 |                    0 |                    0 |                    0 |
+
+On a `server` machine:
+
+| Kind                 | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
+| :------------------- | ----------: | -------------------: | -------------------: | -------------------: |
+| `account`            |           0 |                    1 |                    1 |                    1 |
+| `authorization`      |           9 |                    0 |                    0 |                    0 |
+| `checkout`           |           0 |                    1 |                    0 |                    0 |
+| `command-line-tools` |           1 |                    0 |                    0 |                    0 |
+| `defaults`           |          23 |                  151 |                   37 |                   32 |
+| `file`               |           8 |                    0 |                    1 |                    1 |
+| `filevault-user`     |           0 |                    0 |                    0 |                    1 |
+| `formula`            |           2 |                    0 |                    0 |                    0 |
+| `homebrew`           |           1 |                    0 |                    0 |                    0 |
+| `link`               |           0 |                    3 |                    0 |                    0 |
+| `machine-name`       |           4 |                    0 |                    0 |                    0 |
+| `network-service`    |           2 |                    0 |                    0 |                    0 |
+| `packages`           |           1 |                    0 |                    0 |                    0 |
+| `power`              |           4 |                    0 |                    0 |                    0 |
+| `profile`            |           1 |                    0 |                    0 |                    0 |
+| `remote-access`      |           2 |                    0 |                    0 |                    0 |
+| `service`            |         175 |                    0 |                  350 |                  350 |
+| `tailscale`          |           1 |                    0 |                    0 |                    0 |
+| `time-machine`       |           1 |                    0 |                    0 |                    0 |
+
+A `ci` machine gets the records of a `server` machine.
+
+<!-- mirror-end -->
+
+The [services page](services.md) names, for each service, the roles that turn it off.

@@ -14,7 +14,8 @@ inframatic sets up macOS machines and accounts, then checks them for drift. One 
 
 ## Features
 
-- [Roles](https://inframatic.run/configuration#roles) for machines (`desktop`, `server`, `ci`) and for accounts (`owner`, `admin`, `guest`), with bundled records for macOS settings, packages, services, files and login items.
+- [Roles](https://inframatic.run/roles) for machines (`desktop`, `server`, `ci`) and for accounts (`owner`, `admin`, `guest`), with bundled records for macOS settings, packages, services, files and login items.
+- Every role but the `owner` of a `desktop` turns off what it does not need, like 175 daemons on a server and 350 agents in each `admin` and `guest` account.
 - `check` reports the drift of a machine and never writes, so a scheduled run cannot change it.
 - `apply` reads each change back. A record that waits on a step done by hand, like a profile that macOS installs only at the screen, reports blocked.
 - FileVault unlock over SSH after a restart, with the password from the keychain of the controller.
@@ -43,7 +44,7 @@ $ inframatic apply --machine-role server --account alice=admin
 - SSH with keys only, and `sudo` with no password for the account that runs inframatic;
 - a black desktop, with System Settings and the utilities of an administrator in the Dock, like Terminal and Activity Monitor;
 - Wi-Fi off: connect the Mac by Ethernet first;
-- the background services of Siri, Wallet, Find My, Messages and Home off.
+- the background services that a server does not need off, like those of Siri, Wallet, Find My, Messages and Home.
 
 > [!NOTE]
 > The services stay off only while System Integrity Protection (SIP) is off. With SIP on, launchd starts them again at each startup, and their records report blocked. Turning SIP off takes recoveryOS, at the Mac, and is a choice of policy: see [SIP on or off](https://inframatic.run/tutorials/server#sip-on-or-off).
@@ -109,11 +110,11 @@ These are the two most common uses. inframatic also sets up:
 
 - a Mac mini, a Mac Studio or a MacBook on its charger, that your laptop reaches over SSH, and unlocks over SSH after each restart: see the [server tutorial](https://inframatic.run/tutorials/server);
 - a server that installs updates [only when you choose](https://inframatic.run/tutorials/server#updates-by-hand);
-- a server with [SIP off](https://inframatic.run/tutorials/server#sip-on-or-off), where 150 background services stay off and leave their memory to the work;
+- a server with [SIP off](https://inframatic.run/tutorials/server#sip-on-or-off), where 525 background services stay off and leave their memory to the work;
 - a Mac shared with [guest accounts](https://inframatic.run/tutorials/server#guest-accounts), whose sessions end after 2 hours idle;
 - a [CI machine](https://inframatic.run/tutorials/ci), for builds and tests;
 - a desktop that [checks itself for drift](https://inframatic.run/tutorials/desktop#a-daily-drift-check) each day.
 
 ## Documentation
 
-The [full documentation](https://inframatic.run) holds the [commands](https://inframatic.run/cli), the [inventory](https://inframatic.run/configuration#inventory), the [roles](https://inframatic.run/configuration#roles) and the [kinds of records](https://inframatic.run/configuration#records).
+The [full documentation](https://inframatic.run) holds the [commands](https://inframatic.run/cli), the [inventory](https://inframatic.run/configuration#inventory), the [roles](https://inframatic.run/roles) and the [kinds of records](https://inframatic.run/configuration#records).

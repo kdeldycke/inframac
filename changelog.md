@@ -35,8 +35,8 @@
 - Document why inframatic has an engine of its own, the tools it was compared with, what a CI image needs, and the open work.
 - Start the readme with the one-line setup of a server and of a laptop, then the machine file that tunes each one.
 - Add a design page, with a diagram of the TOML files, the CLI and the commands that it calls on each Mac.
-- Count in the documentation the records that each machine role applies, to the machine and to each role of account.
-- Add a CLI page with the help screen of each command, and a configuration page for the inventory, the roles and the records.
+- Add a roles page: the policy of each role, a diagram of their inheritance, and the records that each role applies, by kind.
+- Add a CLI page with the help screen of each command, and a configuration page for the inventory and the records.
 - Add the changelog and the dependency graph to the documentation, with edit links on each page and a copy button on each command.
 - Add a logo to the readme and the documentation, with a favicon and a card for social previews.
 - Turn off 175 daemons on servers and 350 agents in every `admin` and `guest` account: the services of macOS that they do not need.
