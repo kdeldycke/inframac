@@ -208,8 +208,9 @@ root = true
 roles = ["base"]
 
 # A 24-hour clock in each session, even one whose own locale has 12 hours, like
-# en_US. The login window ignores it, and the locale, the language and the menu
-# bar clock as well: its clock keeps 12 hours (macOS 27.2.1).
+# en_US. The login window ignores it, and the locale too, even with an
+# @hours=h23 tag and after a restart, the language and the menu bar clock: its
+# clock keeps 12 hours (macOS 27.2.1).
 [[defaults]]
 domain = "/Library/Preferences/.GlobalPreferences"
 key = "AppleICUForce24HourTime"
