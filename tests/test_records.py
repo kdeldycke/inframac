@@ -101,17 +101,17 @@ KEY = "[[defaults]]\ndomain = 'a'\nkey = 'b'\n"
             (
                 "[[defaults]]"
                 "\ndomain = '/var/root/Library/Preferences/org.example.orchard'"
-                "\nkey = 'b'\nvalue = 1\nroot = true\nroles = ['base']"
+                "\nkey = 'b'\nvalue = 1\nroles = ['base']"
             ),
-            "cannot read the home folder of root",
+            "home folder of root needs root = true",
         ),
         (
             (
                 "[[defaults]]"
                 "\ndomain = '/private/var/root/Library/Preferences/org.example.orchard'"
-                "\nkey = 'b'\nabsent = true\nroot = true\nroles = ['base']"
+                "\nkey = 'b'\nabsent = true\nroles = ['base']"
             ),
-            "cannot read the home folder of root",
+            "home folder of root needs root = true",
         ),
         (
             "[[defaults]]\ndomain = 'a'\nkey = 'b'\nvalue = 1\nroles = []",

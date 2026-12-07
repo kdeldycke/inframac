@@ -754,6 +754,18 @@ def test_a_root_write_keeps_the_mode_of_its_file():
     )
 
 
+def test_a_root_record_reads_its_domain_as_root():
+    mac = FakeMac()
+    apply(mac, ROOT_RECORD.replace("/Library/", "/var/root/Library/"))
+    reads = [
+        call.root
+        for call in mac.calls
+        if call.argv[:2] == ("/usr/bin/defaults", "export")
+    ]
+    assert reads
+    assert all(reads)
+
+
 def test_a_root_record_names_the_path_of_its_file():
     with pytest.raises(RecordError, match="root = true needs the path"):
         records(ROOT_RECORD.replace("/Library/Preferences/", ""))

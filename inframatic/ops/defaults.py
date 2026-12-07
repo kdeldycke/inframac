@@ -48,13 +48,13 @@ account, like its user name: the suffix that at least two of the keys it names
 share in the domain. The record is blocked until the app holds such keys.
 
 `domain` can also be the path of a preferences file, which can start with
-`{home}`. The domain of a record with `root = true` is such a path. The account
-of the connection reads it, and `defaults` can rewrite the file of a path as
-`600 root:wheel`, which that account cannot read, like the analytics settings
-in `/Library/Application Support/CrashReporter/`. So a write as root keeps the
-mode, owner and group that the file had. That account cannot enter the home
-folder of root either, where `defaults export` prints an empty domain, so a
-record refuses a domain under `/var/root`.
+`{home}`. The domain of a record with `root = true` is such a path, and root
+reads and writes it, like the preferences of root itself under `/var/root`.
+Another account reads a domain there as empty, so such a domain needs
+`root = true`. `defaults` can rewrite the file of a path as `600 root:wheel`,
+which the other accounts then cannot read, like the analytics settings in
+`/Library/Application Support/CrashReporter/`. So a write as root keeps the
+mode, owner and group that the file had.
 
 `value-file` names a property list of `inframatic/data/values/` that holds the
 value, for a value that TOML cannot hold, like the binary data of a Terminal
@@ -132,7 +132,7 @@ ENCODINGS: Final = ("binary-plist", "json")
 """How a `data` value can hold the value of a record."""
 
 ROOT_HOME: Final = ("/var/root/", "/private/var/root/")
-"""The home folder of root, which the account of the connection cannot enter:
+"""The home folder of root, which only root can enter: as another account,
 `defaults export` of a domain there prints an empty domain and exits 0."""
 
 SUFFIX_PLACEHOLDER: Final = "{suffix}"
@@ -511,11 +511,10 @@ class DefaultsRecord(Record):
                 " name is a domain of root."
             )
             raise ValueError(msg)
-        if self.domain.startswith(ROOT_HOME):
+        if self.domain.startswith(ROOT_HOME) and not self.root:
             msg = (
-                "cannot read the home folder of root: the account of the"
-                " connection reads the domain, and defaults export prints an empty"
-                " domain there, so each key would read as absent."
+                "a domain in the home folder of root needs root = true: another"
+                " account reads it as empty, so each key would read as absent."
             )
             raise ValueError(msg)
         if HOME_PLACEHOLDER in self.domain and (
@@ -568,27 +567,38 @@ class DefaultsRecord(Record):
         return (DEFAULTS, *host, "export", address, "-")
 
     def _fact_key(self, scope: Scope, address: str) -> tuple[Any, ...]:
-        return ("defaults", scope.account, address, self.current_host)
+        return ("defaults", scope.account, address, self.current_host, self.root)
 
     @classmethod
     def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
-        """Export each domain of `records` once, in one round trip."""
-        wanted: dict[tuple[Any, ...], tuple[str, ...]] = {}
-        for record in records:
-            assert isinstance(record, DefaultsRecord)
-            try:
-                address = record.address(scope)
-            except LookupError:
-                # resolve() reports the missing account.
+        """Export each domain of `records` once, in one round trip per account.
+
+        The records that write as root read as root, like file records: another
+        account cannot read the preferences of root.
+        """
+        for root in (False, True):
+            wanted: dict[tuple[Any, ...], tuple[str, ...]] = {}
+            for record in records:
+                assert isinstance(record, DefaultsRecord)
+                if record.root is not root:
+                    continue
+                try:
+                    address = record.address(scope)
+                except LookupError:
+                    # resolve() reports the missing account.
+                    continue
+                fact_key = record._fact_key(scope, address)
+                if not scope.facts.known(fact_key):
+                    wanted[fact_key] = record._export_argv(address)
+            if not wanted:
                 continue
-            fact_key = record._fact_key(scope, address)
-            if not scope.facts.known(fact_key):
-                wanted[fact_key] = record._export_argv(address)
-        if not wanted:
-            return
-        results = scope.target.run_batch(list(wanted.values()), account=scope.run_as)
-        for fact_key, result in zip(wanted, results, strict=True):
-            scope.facts.store(fact_key, result)
+            results = scope.target.run_batch(
+                list(wanted.values()),
+                root=root,
+                account=None if root else scope.run_as,
+            )
+            for fact_key, result in zip(wanted, results, strict=True):
+                scope.facts.store(fact_key, result)
 
     def read_domain(self, scope: Scope, address: str) -> dict[str, Any]:
         """The domain at `address`, from the cache that {meth}`prefetch` fills."""
@@ -596,7 +606,9 @@ class DefaultsRecord(Record):
         result = scope.facts.value(
             fact_key,
             lambda: scope.target.run_batch(
-                [self._export_argv(address)], account=scope.run_as
+                [self._export_argv(address)],
+                root=self.root,
+                account=None if self.root else scope.run_as,
             )[0],
         )
         if not result.ok:
