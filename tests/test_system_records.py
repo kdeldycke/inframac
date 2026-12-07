@@ -674,7 +674,11 @@ def test_backups_run_on_their_own_and_skip_a_folder():
         ("[[time-machine]]\nenabled = true", "add root = true"),
         (
             '[[time-machine-destination]]\nurl = "http://nas"\nroot = true',
-            "smb:// or afp://",
+            "smb:// share",
+        ),
+        (
+            '[[time-machine-destination]]\nurl = "afp://nas/backups"\nroot = true',
+            "no AFP client",
         ),
         ('[[time-machine-exclusion]]\npath = "Cache"\nroot = true', "absolute path"),
     ],

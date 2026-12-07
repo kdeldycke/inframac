@@ -21,8 +21,9 @@ The fact is the property list of `tmutil destinationinfo -X`, and the
 preferences of Time Machine, read once per machine. Each change runs `tmutil`
 as root.
 
-A destination is a network share, found by its URL among the destinations of
-the machine. A missing one is blocked: System Settings adds it with its
+A destination is an SMB share, found by its URL among the destinations of the
+machine. macOS 27.2.1 ships no AFP client: no `mount_afp`, and no AFP plugin of
+NetFS. A missing destination is blocked: System Settings adds it with its
 password, where `tmutil setdestination` fails to save the password of a share
 (error `-50`). A destination that names a person or a network belongs to a
 machine file of the inventory.
@@ -167,8 +168,11 @@ class TimeMachineDestinationRecord(_TimeMachineBase):
 
     def __post_init__(self) -> None:
         super().__post_init__()
-        if not self.url.startswith(("smb://", "afp://")):
-            msg = f"url {self.url!r} must be an smb:// or afp:// share."
+        if not self.url.startswith("smb://"):
+            msg = (
+                f"url {self.url!r} must be an smb:// share:"
+                " macOS 27.2.1 has no AFP client."
+            )
             raise ValueError(msg)
 
     @property
