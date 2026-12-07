@@ -144,3 +144,7 @@ Once a click-extra release exports `mask_secrets()` ([kdeldycke/click-extra@c174
 ```{todo}
 Once an mpm release after `8.3.1` keeps the comments of the file that `dump --update-version` edits, delete the sentence on them from the docstring of `inframatic/ops/packages.py`.
 ```
+
+```{todo}
+Apply the `service` records of the labels that `RemovableServices` lists, in `/System/Library/Sandbox/com.apple.xpc.launchd.rootless.plist`, while SIP is on: launchd keeps their overrides across restarts. Test first whether `launchctl bootout` stops such a service while SIP is on.
+```

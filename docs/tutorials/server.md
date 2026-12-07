@@ -195,7 +195,7 @@ Set it to the memory of the Mac minus what macOS uses at the login window, plus 
 
 ## SIP on or off
 
-Servers and their `admin` and `guest` accounts turn off 545 background services of macOS 27.2.1, and Spotlight. launchd keeps them off only while System Integrity Protection is off. With SIP on, it loads them at each startup whatever their override, and their records report blocked, which a drift check does not count as a change. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
+Servers and their `admin` and `guest` accounts turn off 545 background services of macOS 27.2.1, and Spotlight. launchd keeps them off only while System Integrity Protection is off. With SIP on, it loads them at each startup whatever their override, and their records report blocked, which a drift check does not count as a change. A kill does not keep a service off either: on macOS 26.5, launchd started 60 of 70 killed services again within 2 seconds, when another process called them. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
 
 On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1, with 68 of these services off:
 

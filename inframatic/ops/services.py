@@ -22,7 +22,11 @@ effect at the next login or restart.
 
 On macOS 27.2.1 with SIP on, launchd loads the services of macOS, whose labels
 start with `com.apple.`, whatever their override, and refuses to stop them. Such
-a record is blocked while SIP is on, and its manual step turns SIP off.
+a record is blocked while SIP is on, and its manual step turns SIP off. At each
+startup, launchd logs `Ignoring enabled state due to rootless restrictions` for
+each override that it drops. It keeps the overrides of the services that the
+`RemovableServices` of `/System/Library/Sandbox/com.apple.xpc.launchd.rootless.plist`
+lists, like `com.apple.smbd`, yet their records report blocked too.
 """
 
 from __future__ import annotations
