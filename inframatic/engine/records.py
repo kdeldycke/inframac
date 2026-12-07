@@ -70,7 +70,12 @@ class Record:
     record is blocked, and the report names the step to do by hand."""
 
     macos: str | None = None
-    """The macOS versions the record applies to, like `>=27.2.1` or `>=26,<27`."""
+    """The macOS versions the record applies to, like `>=27.2.1` or `>=26,<27`.
+
+    A check of a kind that depends on the version of macOS belongs in `resolve`,
+    against the `macos-version` fact: `__post_init__` runs when the inventory
+    loads, before any machine is known.
+    """
 
     mscp: str | None = None
     """The mSCP rule the record implements, if any."""
