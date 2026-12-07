@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import plistlib
 import subprocess
 from datetime import UTC, datetime
@@ -323,6 +324,20 @@ def test_the_bundled_scripts_pass_the_syntax_check_of_their_shell(shell):
             check=False,
         )
         assert result.returncode == 0, f"{record.source}: {result.stderr}"
+
+
+def test_the_bundled_python_scripts_parse_with_python_3_9():
+    """A Python script that a `file` record writes parses with the grammar of the
+    `/usr/bin/python3` of the Command Line Tools: Python 3.9 on macOS 27.2.1."""
+    scripts = [
+        record
+        for record in bundled_records()
+        if isinstance(record, FileRecord)
+        and (record.content or "").startswith("#!/usr/bin/python3")
+    ]
+    assert scripts
+    for record in scripts:
+        ast.parse(record.content, filename=str(record.source), feature_version=(3, 9))
 
 
 @pytest.mark.parametrize(

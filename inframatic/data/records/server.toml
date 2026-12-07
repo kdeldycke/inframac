@@ -639,6 +639,208 @@ label = "com.apple.PerfPowerServices"
 enabled = false
 roles = ["server"]
 
+# The keyboard light stays off. Servers turn corebrightnessd off, and with it the
+# settings of the keyboard light: this LaunchDaemon turns the light off at each
+# start and every 10 minutes.
+[[file]]
+path = "/Library/Application Support/inframatic/keyboard-light"
+mode = "755"
+owner = "root"
+group = "wheel"
+validate = [
+    "/usr/bin/python3",
+    "-I",
+    "-c",
+    "import ast, sys; ast.parse(open(sys.argv[1], 'rb').read())",
+    "{path}",
+]
+root = true
+roles = ["server"]
+content = '''
+#!/usr/bin/python3 -I
+"""Turn the backlight of the built-in keyboard off, or on.
+
+Usage: keyboard-light [-n] [off|on]
+  -n   Find the light and open it, and change nothing.
+  off  Turn the light off. The default.
+  on   Turn the light on, at half of its brightness.
+
+The LaunchDaemon inframatic.keyboard-light turns the light off at each start
+and every 10 minutes. When the light is missing, the script looks again every 5
+seconds, for a minute.
+
+The light is the HID device "Keyboard Backlight" (usage 0xFF00:0x0F). Its
+feature report 1 sets the brightness, from 100 to 14660, and a fade time in
+milliseconds. Its feature report 3 turns the light on (1) or off (0), with a
+fade time. The device answers no read of its reports.
+"""
+
+import ctypes
+import struct
+import subprocess
+import sys
+import time
+
+CF = ctypes.cdll.LoadLibrary(
+    "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+)
+IOKIT = ctypes.cdll.LoadLibrary("/System/Library/Frameworks/IOKit.framework/IOKit")
+
+REF = ctypes.c_void_p
+UTF8 = 0x08000100
+SINT32 = 3
+FEATURE = 2
+PRODUCT = b"Keyboard Backlight"
+USAGE = (0xFF00, 0x0F)
+REPORTS = {
+    "off": [struct.pack("<BBI", 3, 0, 0)],
+    "on": [struct.pack("<BII", 1, 7380, 0), struct.pack("<BBI", 3, 1, 0)],
+}
+
+CF.CFStringCreateWithCString.restype = REF
+CF.CFStringCreateWithCString.argtypes = [REF, ctypes.c_char_p, ctypes.c_uint32]
+CF.CFStringGetCString.restype = ctypes.c_bool
+CF.CFStringGetCString.argtypes = [REF, ctypes.c_char_p, ctypes.c_long, ctypes.c_uint32]
+CF.CFNumberGetValue.restype = ctypes.c_bool
+CF.CFNumberGetValue.argtypes = [REF, ctypes.c_long, ctypes.c_void_p]
+CF.CFGetTypeID.restype = ctypes.c_ulong
+CF.CFGetTypeID.argtypes = [REF]
+CF.CFStringGetTypeID.restype = ctypes.c_ulong
+CF.CFNumberGetTypeID.restype = ctypes.c_ulong
+CF.CFSetGetCount.restype = ctypes.c_long
+CF.CFSetGetCount.argtypes = [REF]
+CF.CFSetGetValues.argtypes = [REF, ctypes.POINTER(REF)]
+IOKIT.IOHIDManagerCreate.restype = REF
+IOKIT.IOHIDManagerCreate.argtypes = [REF, ctypes.c_uint32]
+IOKIT.IOHIDManagerSetDeviceMatching.argtypes = [REF, REF]
+IOKIT.IOHIDManagerCopyDevices.restype = REF
+IOKIT.IOHIDManagerCopyDevices.argtypes = [REF]
+IOKIT.IOHIDDeviceGetProperty.restype = REF
+IOKIT.IOHIDDeviceGetProperty.argtypes = [REF, REF]
+IOKIT.IOHIDDeviceOpen.restype = ctypes.c_int32
+IOKIT.IOHIDDeviceOpen.argtypes = [REF, ctypes.c_uint32]
+IOKIT.IOHIDDeviceClose.restype = ctypes.c_int32
+IOKIT.IOHIDDeviceClose.argtypes = [REF, ctypes.c_uint32]
+IOKIT.IOHIDDeviceSetReport.restype = ctypes.c_int32
+IOKIT.IOHIDDeviceSetReport.argtypes = [
+    REF,
+    ctypes.c_int,
+    ctypes.c_long,
+    ctypes.c_char_p,
+    ctypes.c_long,
+]
+
+
+def prop(device, key):
+    """A string or integer property of the device, or None."""
+    value = IOKIT.IOHIDDeviceGetProperty(
+        device, CF.CFStringCreateWithCString(None, key, UTF8)
+    )
+    if not value:
+        return None
+    if CF.CFGetTypeID(value) == CF.CFNumberGetTypeID():
+        number = ctypes.c_int32()
+        CF.CFNumberGetValue(value, SINT32, ctypes.byref(number))
+        return number.value
+    if CF.CFGetTypeID(value) == CF.CFStringGetTypeID():
+        buffer = ctypes.create_string_buffer(256)
+        CF.CFStringGetCString(value, buffer, len(buffer), UTF8)
+        return buffer.value
+    return None
+
+
+def lights():
+    """The keyboard lights among the HID devices."""
+    manager = IOKIT.IOHIDManagerCreate(None, 0)
+    IOKIT.IOHIDManagerSetDeviceMatching(manager, None)
+    found = IOKIT.IOHIDManagerCopyDevices(manager)
+    if not found:
+        return []
+    devices = (REF * CF.CFSetGetCount(found))()
+    CF.CFSetGetValues(found, devices)
+    return [
+        device
+        for device in devices
+        if (prop(device, b"PrimaryUsagePage"), prop(device, b"PrimaryUsage")) == USAGE
+        and prop(device, b"Product") == PRODUCT
+    ]
+
+
+def fail(message):
+    """Print and log a failure, and give the exit status."""
+    print(message, file=sys.stderr)
+    subprocess.run(
+        ["/usr/bin/logger", "-t", "inframatic.keyboard-light", message], check=False
+    )
+    return 1
+
+
+def main():
+    args = sys.argv[1:]
+    dry = "-n" in args
+    states = [arg for arg in args if arg != "-n"] or ["off"]
+    if len(states) > 1 or states[0] not in REPORTS:
+        print(__doc__.splitlines()[2], file=sys.stderr)
+        return 2
+    devices = lights()
+    for _ in range(12):
+        if devices:
+            break
+        time.sleep(5)
+        devices = lights()
+    if not devices:
+        return fail("Found no keyboard light.")
+    status = 0
+    for device in devices:
+        code = IOKIT.IOHIDDeviceOpen(device, 0)
+        if code:
+            status = fail(f"Could not open the keyboard light: error {code & 0xFFFFFFFF:#x}.")
+            continue
+        for report in [] if dry else REPORTS[states[0]]:
+            code = IOKIT.IOHIDDeviceSetReport(device, FEATURE, report[0], report, len(report))
+            if code:
+                status = fail(
+                    f"The keyboard light refused report {report[0]}:"
+                    f" error {code & 0xFFFFFFFF:#x}."
+                )
+        IOKIT.IOHIDDeviceClose(device, 0)
+    print(f"Keyboard lights: {len(devices)}, {'unchanged' if dry else states[0]}.")
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+'''
+
+[[file]]
+path = "/Library/LaunchDaemons/inframatic.keyboard-light.plist"
+mode = "644"
+owner = "root"
+group = "wheel"
+validate = ["/usr/bin/plutil", "-lint", "{path}"]
+root = true
+roles = ["server"]
+content = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>inframatic.keyboard-light</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Library/Application Support/inframatic/keyboard-light</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StartInterval</key>
+    <integer>600</integer>
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>
+'''
+
 # The eligibility of features, like Apple Intelligence by region, and the
 # statistics of the system.
 [[service]]
