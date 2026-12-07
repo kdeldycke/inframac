@@ -209,15 +209,6 @@ value = "en_150"
 root = true
 roles = ["base"]
 
-# The login window runs as root, and root's own AppleLocale comes before the
-# system-wide one: an en_US there gives the login window a 12-hour clock.
-[[defaults]]
-domain = "/var/root/Library/Preferences/.GlobalPreferences"
-key = "AppleLocale"
-absent = true
-root = true
-roles = ["base"]
-
 # One keyboard layout at the login window: ABC, which belongs to no country.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.HIToolbox"
