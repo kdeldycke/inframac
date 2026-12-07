@@ -210,7 +210,8 @@ roles = ["base"]
 # A 24-hour clock in each session, even one whose own locale has 12 hours, like
 # en_US. The login window ignores it, and the locale too, even with an
 # @hours=h23 tag and after a restart, the language and the menu bar clock: its
-# clock keeps 12 hours (macOS 27.2.1).
+# clock keeps 12 hours (macOS 27.2.1). So does the FileVault screen, even with
+# en-GB as the language in NVRAM.
 [[defaults]]
 domain = "/Library/Preferences/.GlobalPreferences"
 key = "AppleICUForce24HourTime"
