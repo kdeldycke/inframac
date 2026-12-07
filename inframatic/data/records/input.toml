@@ -188,3 +188,49 @@ key = "Active"
 value = false
 root = true
 roles = ["base"]
+
+# The language and formats of the login window, of root, and of each account
+# that sets none of its own: English, with the formats of English (Europe),
+# which belong to no country. Dates read like 7 Dec 2026, the clock has 24
+# hours, the units are metric, the week starts on Monday, and there is no
+# currency. The login window shows a 12-hour clock with a 12-hour locale, even
+# with AppleICUForce24HourTime set (macOS 27.2.1).
+[[defaults]]
+domain = "/Library/Preferences/.GlobalPreferences"
+key = "AppleLanguages"
+value = ["en"]
+root = true
+roles = ["base"]
+
+[[defaults]]
+domain = "/Library/Preferences/.GlobalPreferences"
+key = "AppleLocale"
+value = "en_150"
+root = true
+roles = ["base"]
+
+# One keyboard layout at the login window: ABC, which belongs to no country.
+[[defaults]]
+domain = "/Library/Preferences/com.apple.HIToolbox"
+key = "AppleEnabledInputSources"
+value = [
+    { InputSourceKind = "Keyboard Layout", "KeyboardLayout Name" = "ABC", "KeyboardLayout ID" = 252 },
+]
+root = true
+roles = ["base"]
+
+[[defaults]]
+domain = "/Library/Preferences/com.apple.HIToolbox"
+key = "AppleSelectedInputSources"
+value = [
+    { InputSourceKind = "Keyboard Layout", "KeyboardLayout Name" = "ABC", "KeyboardLayout ID" = 252 },
+]
+root = true
+roles = ["base"]
+
+[[defaults]]
+domain = "/Library/Preferences/com.apple.HIToolbox"
+key = "AppleCurrentKeyboardLayoutInputSourceID"
+value = "com.apple.keylayout.ABC"
+root = true
+roles = ["base"]

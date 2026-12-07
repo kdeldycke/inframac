@@ -73,15 +73,6 @@ absent = true
 root = true
 roles = ["desktop"]
 
-# A 24-hour clock before and at login. Those screens read the system-wide
-# settings, not mine, and the Preboot volume keeps a copy for the start-up one.
-[[defaults]]
-domain = "/Library/Preferences/.GlobalPreferences"
-key = "AppleICUForce24HourTime"
-value = true
-root = true
-roles = ["base"]
-
 # Disable Bonjour multicast advertisements (mSCP: os_bonjour_disable)
 [[defaults]]
 domain = "/Library/Preferences/com.apple.mDNSResponder"

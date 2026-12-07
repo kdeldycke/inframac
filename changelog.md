@@ -28,6 +28,7 @@
 - Let a `file` record of a machine file take its content from a file of the controller, with the `source` key.
 - Add the `profile` record kind, which checks a configuration profile of the system and waits for someone to install it at the screen.
 - Skip the setup panes at the first login of a new account on servers, once their configuration profile is installed.
+- Set the system language to English, its formats to English (Europe) and its keyboard layout to ABC, for the login window and the accounts with no settings of their own.
 - Add tutorials for a server, a single-user Mac and a CI machine, and compare a server with SIP on and off.
 - Add a tutorial that takes a new Mac from Setup Assistant to the point where inframatic takes over.
 - Document why inframatic has an engine of its own, the tools it was compared with, what a CI image needs, and the open work.
