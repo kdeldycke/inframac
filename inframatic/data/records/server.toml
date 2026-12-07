@@ -156,21 +156,22 @@ merge = true
 restart = ["Dock"]
 roles = ["server", "guest"]
 
-# No widget on the desktop of a server, alone or in Stage Manager. Each widget
-# keeps its extension running, like the weather of a city.
+# No widget on the desktop of an `admin` or `guest` account, on any machine,
+# alone or in Stage Manager. Each widget keeps its extension running, like the
+# weather of a city.
 [[defaults]]
 domain = "com.apple.WindowManager"
 key = "StandardHideWidgets"
 value = true
 restart = ["WindowManager"]
-roles = ["server", "admin", "guest"]
+roles = ["admin", "guest"]
 
 [[defaults]]
 domain = "com.apple.WindowManager"
 key = "StageManagerHideWidgets"
 value = true
 restart = ["WindowManager"]
-roles = ["server", "admin", "guest"]
+roles = ["admin", "guest"]
 
 # A black wallpaper, on every space and display and for new ones, instead of a
 # picture or a moving landscape that WallpaperAgent renders. The value is what
@@ -184,7 +185,7 @@ key = "AllSpacesAndDisplays"
 value-file = "wallpaper-black.plist"
 merge = true
 closed = ["WallpaperAgent"]
-roles = ["server", "admin", "guest"]
+roles = ["admin", "guest"]
 
 [[defaults]]
 domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"
@@ -192,7 +193,7 @@ key = "SystemDefault"
 value-file = "wallpaper-black.plist"
 merge = true
 closed = ["WallpaperAgent"]
-roles = ["server", "admin", "guest"]
+roles = ["admin", "guest"]
 
 # No app opens again at the next login: macOS reopens the apps left open at a
 # logout, like System Settings, which then hold memory in a session nobody uses.
@@ -200,11 +201,12 @@ roles = ["server", "admin", "guest"]
 domain = "com.apple.loginwindow"
 key = "TALLogoutSavesState"
 value = false
-roles = ["server", "admin", "guest"]
+roles = ["admin", "guest"]
 
 # A server stops at the login window after the FileVault unlock, instead of
-# logging its account in: the agents of a session, like those below, then start
-# only when someone logs in, like through Screen Sharing. SSH, Screen Sharing,
+# logging its account in: the agents of a session, like those of
+# `services.toml`, then start only when someone logs in, like through Screen
+# Sharing. SSH, Screen Sharing,
 # Time Machine and the tailscaled of Homebrew run without a session.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.loginwindow"
@@ -334,310 +336,18 @@ content = '''
 </plist>
 '''
 
-# Background services of consumer features, which a server never uses, in the
-# session of its admin account and of each guest. On the stand-in, under macOS
-# 27.2.1, they held 1.3 GB in the admin session.
-#
-# Siri is off, yet its voice (344 MB), its app (`campo`, 95 MB), its actions and
-# its helpers run. `siriactionsd` also runs the Shortcuts app.
-[[service]]
-label = "com.apple.sirittsd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.campo"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.siriactionsd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.siriinferenced"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.siriknowledged"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.assistantd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-# The knowledge graph of Apple Intelligence.
-[[service]]
-label = "com.apple.knowledgeconstructiond"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-# The analysis of photos and videos, for Photos, Visual Look Up and Live Text
-# (219 MB).
-[[service]]
-label = "com.apple.mediaanalysisd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.photoanalysisd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-# The promotions of the App Store and of Apple Music (151 MB).
-[[service]]
-label = "com.apple.amsengagementd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-# The tips of Tips, like its "What's new in macOS" notification.
-[[service]]
-label = "com.apple.tipsd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-# Tips posts no notification either, like one that `tipsd` scheduled before it
-# stopped: Notification Center shows a scheduled one without it. The flags are
-# what System Settings > Notifications > Tips stores with Allow notifications
-# off, on macOS 27.2.1. `usernoted` keeps the settings in memory and writes them
-# back, so the change waits for the end of the session.
+# Tips posts no notification, like one that `tipsd` scheduled before
+# `services.toml` stopped it: Notification Center shows a scheduled one without
+# it. The flags are what System Settings > Notifications > Tips stores with Allow
+# notifications off, on macOS 27.2.1. `usernoted` keeps the settings in memory
+# and writes them back, so the change waits for the end of the session.
 [[defaults]]
 domain = "{home}/Library/Group Containers/group.com.apple.usernoted/Library/Preferences/group.com.apple.usernoted"
 key = "apps"
 item = { bundle-id = "com.apple.tips" }
 value = { flags = 294125584 }
 closed = ["usernoted"]
-roles = ["server", "admin", "guest"]
-
-# The widgets: none shows on a server.
-[[service]]
-label = "com.apple.chronod"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-# Find My, which a machine with no Apple Account does not join.
-[[service]]
-label = "com.apple.icloud.searchpartyuseragent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-# Home, Wallet and the library of Music.
-[[service]]
-label = "com.apple.homed"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.homeenergyd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.passd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.AMPLibraryAgent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-# Daemons of consumer features in the system domain, which a server with no
-# Apple Account never uses. On the stand-in, under macOS 27.2.1, they held
-# 270 MB. Like the agents above, they stop only while SIP is off.
-#
-# Find My.
-[[service]]
-label = "com.apple.icloud.searchpartyd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.findmy.findmybeaconingd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.icloud.findmydeviced"
-enabled = false
-roles = ["server"]
-
-# Apple Pay and NFC.
-[[service]]
-label = "com.apple.nfcd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.seld"
-enabled = false
-roles = ["server"]
-
-# The camera.
-[[service]]
-label = "com.apple.cmio.registerassistantservice"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.cmio.uvcassistantextension"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.appleh13camerad"
-enabled = false
-roles = ["server"]
-
-# Games.
-[[service]]
-label = "com.apple.gamepolicyd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.GameController.gamecontrollerd"
-enabled = false
-roles = ["server"]
-
-# The submission of diagnostics, and the reports of calls and of Wi-Fi. launchd
-# loads `analyticsd` and `symptomsd-diag` at startup whatever their override,
-# even with SIP off, so they have no record.
-[[service]]
-label = "com.apple.SubmitDiagInfo"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.rtcreportingd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.wifianalyticsd"
-enabled = false
-roles = ["server"]
-
-# Screen Time.
-[[service]]
-label = "com.apple.familycontrols"
-enabled = false
-roles = ["server"]
-
-# Now Playing and AirPlay.
-[[service]]
-label = "com.apple.mediaremoted"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.AirPlayXPCHelper"
-enabled = false
-roles = ["server"]
-
-# The models of Apple Intelligence, and the experiments of Apple.
-[[service]]
-label = "com.apple.modelmanagerd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.modelcatalogd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.triald.system"
-enabled = false
-roles = ["server"]
-
-# An iPhone on USB, Migration Assistant, and Nearby Interaction.
-[[service]]
-label = "com.apple.usbmuxd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.installandsetup.systemmigrationd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.nearbyd"
-enabled = false
-roles = ["server"]
-
-# Push notifications, which serve iCloud, FaceTime and device management.
-[[service]]
-label = "com.apple.apsd"
-enabled = false
-roles = ["server"]
-
-# Location Services: a server keeps a fixed time zone.
-[[service]]
-label = "com.apple.locationd"
-enabled = false
-roles = ["server"]
-
-# The single sign-on of companies, the apps of device management, and the App
-# Store: a server installs its packages with mpm.
-[[service]]
-label = "com.apple.AppSSODaemon"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.managedappdistributiond"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.appstored"
-enabled = false
-roles = ["server"]
-
-# CloudKit, for iCloud.
-[[service]]
-label = "com.apple.cloudd"
-enabled = false
-roles = ["server"]
-
-# The peer-to-peer Wi-Fi of AirDrop, AirPlay and Sidecar.
-[[service]]
-label = "com.apple.wifip2pd"
-enabled = false
-roles = ["server"]
-
-# The firmware updates of accessories, like AirPods and keyboards.
-[[service]]
-label = "com.apple.uarpd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.uarpassetmanagerd"
-enabled = false
-roles = ["server"]
-
-# Touch ID, the brightness of displays, and the logs of power use.
-[[service]]
-label = "com.apple.biometrickitd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.corebrightnessd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.PerfPowerServices"
-enabled = false
-roles = ["server"]
+roles = ["admin", "guest"]
 
 # The keyboard light stays off. Servers turn corebrightnessd off, and with it the
 # settings of the keyboard light: this LaunchDaemon turns the light off at each
@@ -730,7 +440,6 @@ IOKIT.IOHIDDeviceSetReport.argtypes = [
     ctypes.c_long,
 ]
 
-
 def prop(device, key):
     """A string or integer property of the device, or None."""
     value = IOKIT.IOHIDDeviceGetProperty(
@@ -748,7 +457,6 @@ def prop(device, key):
         return buffer.value
     return None
 
-
 def lights():
     """The keyboard lights among the HID devices."""
     manager = IOKIT.IOHIDManagerCreate(None, 0)
@@ -765,7 +473,6 @@ def lights():
         and prop(device, b"Product") == PRODUCT
     ]
 
-
 def fail(message):
     """Print and log a failure, and give the exit status."""
     print(message, file=sys.stderr)
@@ -773,7 +480,6 @@ def fail(message):
         ["/usr/bin/logger", "-t", "inframatic.keyboard-light", message], check=False
     )
     return 1
-
 
 def main():
     args = sys.argv[1:]
@@ -807,7 +513,6 @@ def main():
     print(f"Keyboard lights: {len(devices)}, {'unchanged' if dry else states[0]}.")
     return status
 
-
 if __name__ == "__main__":
     sys.exit(main())
 '''
@@ -840,519 +545,3 @@ content = '''
 </dict>
 </plist>
 '''
-
-# The eligibility of features, like Apple Intelligence by region, and the
-# statistics of the system.
-[[service]]
-label = "com.apple.eligibilityd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.systemstats.analysis"
-enabled = false
-roles = ["server"]
-
-# The riskier daemons, which a headless server still does without. Audio: no
-# sound, and a Screen Sharing session has no audio either.
-[[service]]
-label = "com.apple.audio.coreaudiod"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.audiomxd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.audio.AudioComponentRegistrar"
-enabled = false
-roles = ["server"]
-
-# Bluetooth: only wired keyboards and mice work at the console.
-[[service]]
-label = "com.apple.bluetoothd"
-enabled = false
-roles = ["server"]
-
-# The downloads of assets, like fonts, dictionaries, voices and models.
-[[service]]
-label = "com.apple.mobileassetd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.assetsubscriptiond"
-enabled = false
-roles = ["server"]
-
-# FairPlay, the DRM of the App Store and of Apple TV.
-[[service]]
-label = "com.apple.fairplaydeviceidentityd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.adid"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.fpassetmanagerd"
-enabled = false
-roles = ["server"]
-
-# Content caching, and the names and domain logons of SMB.
-[[service]]
-label = "com.apple.AssetCache.builtin"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.netbiosd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.msrpc.netlogon"
-enabled = false
-roles = ["server"]
-
-# Biome and the context store, which feed suggestions, and accessories. launchd
-# loads `osanalyticshelper`, which processes crash reports, at startup whatever
-# its override, even with SIP off, so it has no record.
-[[service]]
-label = "com.apple.biomed"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.contextstored"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.accessoryd"
-enabled = false
-roles = ["server"]
-
-# Wallet, Apple Pay and the AutoFill of passwords and passkeys: a server holds no
-# card, and signs in to no site.
-[[service]]
-label = "com.apple.AuthenticationServicesCore.AuthenticationServicesAgent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.AutoFillPanel"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.Safari.PasswordBreachAgent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.coreidvd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.financed"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.keychainsharingmessagingd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.seserviced"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.swcd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-# Find My and the location agents: `locationd` is off above, and a server stays
-# where it is.
-[[service]]
-label = "com.apple.countryd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.findmymacd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.findmymacmessenger"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.CoreLocationAgent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.findmy.findmylocateagent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.findmymacmessenger"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.geodMachServiceBridge"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.icloud.findmydeviced.findmydevice-user-agent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.locationaccessstored"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.milod"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.routined"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-# Messages, FaceTime, calls and SMS, and Continuity, like Handoff, Universal
-# Control and Sidecar: a server signs in to no Apple Account.
-[[service]]
-label = "com.apple.rapportd"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.CallHistoryPluginHelper"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.CallHistorySyncHelper"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.CommCenter"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.RapportUIAgent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.avatarsd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.businessservicesd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.callhistoryd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.callintelligenced"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.callverificationd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.cmfsyncagent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.communicationtrustd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.companiond"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.coreservices.UASharedPasteboardProgressUI"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.coreservices.useractivityd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.ensemble"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.facetimemessagestored"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.identityservicesd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.idsfoundation.IDSRemoteURLConnectionAgent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.imagent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.imautomatichistorydeletionagent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.imcore.imtransferagent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.mediacontinuityd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.messagesescrowd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.rapportd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.securemessagingagent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.sidecar-display-agent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.sidecar-relay"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.sociallayerd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.stickersd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.swtransparencyd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.telephonyutilities.callservicesd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.transparencyStaticKey"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.transparencyd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.videoconference.camera"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-# Contacts, Calendar, Mail, Notes and Reminders, and their sync: a server keeps
-# no personal data.
-[[service]]
-label = "com.apple.AddressBook.AssistantService"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.AddressBook.SourceSync"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.AddressBook.abd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.LinkedNotesUIService"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.calaccessd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.calendar.CalendarAgentBookmarkMigrationService"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.contacts.donation-agent"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.contacts.postersyncd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.contactsd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.dataaccess.dataaccessd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.email.maild"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.exchange.exchangesyncd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.notes.exchangenotesd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.peopled"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.recentsd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.remindd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-# Home and the Thread radio of Matter devices, Maps, News, Weather, Stocks and
-# Clock.
-[[service]]
-label = "com.apple.griddatad"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.threadradiod"
-enabled = false
-roles = ["server"]
-
-[[service]]
-label = "com.apple.Maps.mapspushd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.Maps.mapssyncd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.ThreadCommissionerService"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.homeeventsd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.maps.destinationd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.mobiletimerd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.navd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.newsd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.sportsd"
-enabled = false
-roles = ["server", "admin", "guest"]
-
-[[service]]
-label = "com.apple.weatherd"
-enabled = false
-roles = ["server", "admin", "guest"]

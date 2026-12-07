@@ -14,14 +14,14 @@
 - Add the `versions` command, which prints the versions of inframatic and of the tools that it calls, and a bug report form that asks for them.
 - Block the `defaults` records of sandboxed apps, like Safari, in a run without full disk access, where macOS hides their values.
 - Add the records of the weekly ClamAV scan and of the Proton VPN relaunch at login: each a script, and the LaunchAgent that starts it.
-- Show System Settings and the utilities of an administrator in the Dock, hide the desktop widgets and turn off the screen saver of the admin account on servers.
+- Show System Settings and the utilities of an administrator in the Dock of the admin account on servers, with no screen saver.
 - Save the screenshots and screen recordings of every account to its Downloads folder, not to its Desktop.
 - Turn off the interface sounds and the volume feedback of every account, and silence the alerts of the admin and guest accounts.
 - Stop servers at the login window after the FileVault unlock, so that no session of their account runs.
 - Add the `service` record kind, which turns a launchd service of the system or of an account on or off.
 - Add the `sysctl` record kind, which sets a kernel setting now and at each startup, like the share of memory that the GPU can wire.
 - Add the `favorite-server` record kind, which adds a server to the Connect to Server window of Finder, like the share that Time Machine backs up to.
-- Give the admin account and the guests of servers a black wallpaper.
+- Give every `admin` and `guest` account a black wallpaper, no widgets, no animation, reduced transparency, and no app that reopens at login.
 - Turn the display of servers off after 1 minute without input.
 - End each GUI session of a server idle for 2 hours, of any account, and close its SSH sessions with no traffic for 2 hours.
 - Add the `tailscale-serve` record kind, which serves a file or a folder of the machine to its tailnet over HTTP.
@@ -39,8 +39,7 @@
 - Add a CLI page with the help screen of each command, and a configuration page for the inventory, the roles and the records.
 - Add the changelog and the dependency graph to the documentation, with edit links on each page and a copy button on each command.
 - Add a logo to the readme and the documentation, with a favicon and a card for social previews.
-- Turn off 17 background services of consumer features, like Siri and the analysis of photos, for the admin account of servers.
-- Turn off 51 system daemons of consumer features on servers, like Find My, the camera, audio and Bluetooth.
+- Turn off 175 daemons on servers and 350 agents in every `admin` and `guest` account: the services of macOS that they do not need.
 - Report, in `lint-records`, each record of a sandboxed app that lacks the `full-disk-access` gate.
 - Report two records of one key as a conflict in `lint-records` only when one account of one machine holds both, like a desktop and a server value.
 - Add records for 443 macOS settings, with their roles and mSCP rules, and for the base packages, which mpm installs with a cooldown.

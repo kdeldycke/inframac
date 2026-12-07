@@ -19,7 +19,7 @@ restart = ["Finder"]
 domain = "com.apple.finder"
 key = "DisableAllAnimations"
 value = true
-roles = ["owner"]
+roles = ["owner", "admin", "guest"]
 restart = ["Finder"]
 
 # Set ${HOME} as the default location for new Finder windows

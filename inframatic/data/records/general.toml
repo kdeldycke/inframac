@@ -31,7 +31,7 @@ roles = ["owner"]
 domain = "NSGlobalDomain"
 key = "NSUseAnimatedFocusRing"
 value = false
-roles = ["owner"]
+roles = ["owner", "admin", "guest"]
 
 # Adjust toolbar title rollover delay
 [[defaults]]
@@ -45,7 +45,35 @@ roles = ["owner"]
 domain = "NSGlobalDomain"
 key = "NSWindowResizeTime"
 value = 0.0010000000474974513
-roles = ["owner"]
+roles = ["owner", "admin", "guest"]
+
+# No window animations and no smooth scrolling for the `admin` and `guest`
+# accounts: less to draw, in a Screen Sharing session too.
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSAutomaticWindowAnimationsEnabled"
+value = false
+roles = ["admin", "guest"]
+
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSScrollAnimationEnabled"
+value = false
+roles = ["admin", "guest"]
+
+# Reduced motion and transparency for the `admin` and `guest` accounts: no blur
+# and no Liquid Glass for the GPU to draw.
+[[defaults]]
+domain = "com.apple.universalaccess"
+key = "reduceMotion"
+value = true
+roles = ["admin", "guest"]
+
+[[defaults]]
+domain = "com.apple.universalaccess"
+key = "reduceTransparency"
+value = true
+roles = ["admin", "guest"]
 
 # Ask to keep changes when closing documents
 [[defaults]]

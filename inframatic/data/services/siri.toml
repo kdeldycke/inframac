@@ -70,6 +70,7 @@ program = "/System/Applications/Siri AI.app/Contents/MacOS/Siri AI"
 starts = ["at load", "kept alive", "on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
+role = "Siri AI, which also draws the Spotlight panel of Command-Space."
 
 [agent."com.apple.corespeechd"]
 program = "/System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd"
