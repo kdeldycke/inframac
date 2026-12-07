@@ -2797,15 +2797,13 @@ enabled = false
 roles = ["admin", "guest"]
 
 # Wallpaper.
+# WallpaperAgent stays on: it writes its store back when it stops, so a run that
+# stops it leaves the black wallpaper of the `admin` and `guest` accounts to a
+# second run.
 [[service]]
 label = "com.apple.wallpaper.export"
 enabled = false
 roles = ["server"]
-
-[[service]]
-label = "com.apple.wallpaper.agent"
-enabled = false
-roles = ["admin", "guest"]
 
 # Wi-Fi.
 # `airportd` and the firmware loader stay on, since the `wifi-power` records of

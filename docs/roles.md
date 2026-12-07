@@ -123,8 +123,8 @@ print(
 | :------------------- | ----------------: | ---------------: | -----------: |
 | The machine          |                46 |              242 |          242 |
 | Each `owner` account |               443 |              156 |          156 |
-| Each `admin` account |               402 |              405 |          405 |
-| Each `guest` account |               397 |              401 |          401 |
+| Each `admin` account |               401 |              404 |          404 |
+| Each `guest` account |               396 |              400 |          400 |
 
 <!-- mirror-end -->
 
@@ -181,7 +181,7 @@ On a `desktop` machine:
 | `network-order`          |           1 |                    0 |                    0 |                    0 |
 | `network-service`        |           1 |                    0 |                    0 |                    0 |
 | `packages`               |           1 |                    0 |                    0 |                    0 |
-| `service`                |           0 |                    0 |                  366 |                  366 |
+| `service`                |           0 |                    0 |                  365 |                  365 |
 | `time-machine`           |           1 |                    0 |                    0 |                    0 |
 | `time-machine-exclusion` |           1 |                    0 |                    0 |                    0 |
 
@@ -205,7 +205,7 @@ On a `server` machine:
 | `power`              |           4 |                    0 |                    0 |                    0 |
 | `profile`            |           1 |                    0 |                    0 |                    0 |
 | `remote-access`      |           2 |                    0 |                    0 |                    0 |
-| `service`            |         180 |                    0 |                  366 |                  366 |
+| `service`            |         180 |                    0 |                  365 |                  365 |
 | `spotlight`          |           1 |                    0 |                    0 |                    0 |
 | `tailscale`          |           1 |                    0 |                    0 |                    0 |
 | `time-machine`       |           1 |                    0 |                    0 |                    0 |

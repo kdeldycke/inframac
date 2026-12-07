@@ -40,7 +40,7 @@
 - Add a CLI page with the help screen of each command, and a configuration page for the inventory and the records.
 - Add the changelog and the dependency graph to the documentation, with edit links on each page and a copy button on each command.
 - Add a logo to the readme and the documentation, with a favicon and a card for social previews.
-- Turn off 180 daemons on servers and 366 agents in every `admin` and `guest` account: the services of macOS that they do not need.
+- Turn off 180 daemons on servers and 365 agents in every `admin` and `guest` account: the services of macOS that they do not need.
 - Report, in `lint-records`, each record of a sandboxed app that lacks the `full-disk-access` gate.
 - Report two records of one key as a conflict in `lint-records` only when one account of one machine holds both, like a desktop and a server value.
 - Add records for 443 macOS settings, with their roles and mSCP rules, and for the base packages, which mpm installs with a cooldown.
