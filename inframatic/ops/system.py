@@ -1,4 +1,4 @@
-"""System records: the names of a machine, its rights and its power settings.
+"""System records: the names of a machine, its rights, its power and charging.
 
 ```{code-block} toml
 [[machine-name]]
@@ -44,10 +44,38 @@ that the Mac has, with its value. A Mac without a battery has no battery
 settings: there, a `battery` record is skipped. So is a setting that the list
 leaves out, like `womp` in a virtual machine: `pmset` accepts the change, and
 the setting stays unset.
+
+`pmset` lists the energy mode as `powermode` on a Mac with High Power Mode: `0`
+for Automatic, `1` for Low Power and `2` for High Power. On a Mac without it,
+`pmset` lists the same setting as `lowpowermode`, and a `powermode` record is
+skipped there.
+
+```{code-block} toml
+[[charging]]
+setting = "limit"
+value = 80
+roles = ["base"]
+```
+
+`setting` is `limit`, the percentage that the battery charges to, from 80 to
+100, where 100 turns the limit off, or `optimized`, whether optimized battery
+charging is on. PowerUIAgent holds both. The fact is its answer to the client
+of the private PowerUI framework, read once per machine by a JavaScript for
+Automation script. On macOS 27.2.1, that client reads and sets both without root
+and without an entitlement. PowerUIAgent answers a status for each feature: `0`
+is off, and any other status counts as on, since PowerUIAgent also lifts a
+limit until a date, then turns it back on by itself.
+
+A Mac without a battery has neither setting: there, the record is skipped. A
+PowerUIAgent that the client cannot reach answers that it supports neither, and
+the getters of the client then crash `osascript`. So the script asks for the
+support first, and a Mac with a battery whose PowerUIAgent answers no optimized
+charging is an error.
 """
 
 from __future__ import annotations
 
+import json
 import plistlib
 import re
 from dataclasses import dataclass
@@ -56,6 +84,7 @@ from typing import Any, ClassVar, Final
 from ..engine.plan import Status, Step
 from ..engine.records import Record
 from .defaults import DEFAULTS, holds_value, show
+from .login_items import OSASCRIPT
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -107,14 +136,128 @@ PLIST_RE: Final = re.compile(r"<\?xml.*?</plist>", re.DOTALL)
 """The property list in the output of `security authorizationdb read`, which
 prints `YES (0)` after it."""
 
+AC_POWER: Final = "AC Power"
+"""The section of `pmset -g custom` that holds the settings of the charger."""
+
+BATTERY_POWER: Final = "Battery Power"
+"""The section of `pmset -g custom` that holds the settings of the battery, which
+only a Mac with a battery lists."""
+
 SUPPLIES: Final[dict[str, tuple[tuple[str, ...], str]]] = {
-    "ac": (("AC Power",), "-c"),
-    "battery": (("Battery Power",), "-b"),
-    "all": (("AC Power", "Battery Power"), "-a"),
+    "ac": ((AC_POWER,), "-c"),
+    "battery": ((BATTERY_POWER,), "-b"),
+    "all": ((AC_POWER, BATTERY_POWER), "-a"),
 }
 """The sections of `pmset -g custom` that each supply reads, and its flag."""
 
 _FACT_KEY: Final = ("power",)
+
+CHARGING_SETTINGS: Final = {"limit": "charge limit", "optimized": "optimized charging"}
+"""The settings of a `charging` record, with the name of each in the notes."""
+
+CHARGE_LIMITS: Final = range(80, 101)
+"""The charge limits that System Settings offers, in percent."""
+
+NO_CHARGE_LIMIT: Final = 100
+"""A limit of 100% charges the battery full: the limit is off."""
+
+CHARGING_READ_SCRIPT: Final = """\
+ObjC.import("Foundation");
+function run() {
+  const state = {limit: {supported: null}, optimized: {supported: null}};
+  const bundle = $.NSBundle.bundleWithPath(
+    "/System/Library/PrivateFrameworks/PowerUI.framework"
+  );
+  const Client = !bundle.isNil() && bundle.load
+    ? $.NSClassFromString("PowerUISmartChargeClient")
+    : $();
+  if (Client.isNil()) return JSON.stringify(state);
+  const client = Client.alloc.initWithClientName($("inframatic"));
+  const ask = (call) => {
+    const error = Ref();
+    const value = Number(call(error));
+    if (error[0] && !error[0].isNil()) {
+      throw new Error(error[0].localizedDescription.js);
+    }
+    return value;
+  };
+  if (client.respondsToSelector("isMCLSupported")) {
+    state.limit = {supported: Boolean(client.isMCLSupported)};
+    if (state.limit.supported) {
+      state.limit.status = ask(error => client.isMCLCurrentlyEnabled(error));
+      state.limit.percent = ask(error => client.getMCLLimitWithError(error));
+    }
+  }
+  if (client.respondsToSelector("isOBCSupported")) {
+    state.optimized = {supported: Boolean(client.isOBCSupported)};
+    if (state.optimized.supported) {
+      state.optimized.status = ask(
+        error => client.isSmartChargingCurrentlyEnabled(error)
+      );
+    }
+  }
+  return JSON.stringify(state);
+}
+"""
+"""Print the charge limit and optimized charging as JSON.
+
+Each setting holds `supported`: `null` when this macOS has no client for it,
+then the `status` of the feature, and the limit in `percent`.
+"""
+
+CHARGING_WRITE_SCRIPT: Final = """\
+ObjC.import("Foundation");
+function run(argv) {
+  const [setting, value] = argv;
+  const percent = Number(value);
+  if (setting !== "limit" && setting !== "optimized") {
+    throw new Error(`Unknown setting ${setting}.`);
+  }
+  if (
+    setting === "limit"
+    && !(Number.isInteger(percent) && percent >= 80 && percent <= 100)
+  ) {
+    throw new Error(`A charge limit runs from 80 to 100, not ${value}.`);
+  }
+  if (setting === "optimized" && value !== "true" && value !== "false") {
+    throw new Error(`Optimized charging is true or false, not ${value}.`);
+  }
+  $.NSBundle.bundleWithPath(
+    "/System/Library/PrivateFrameworks/PowerUI.framework"
+  ).load;
+  const client = $.NSClassFromString("PowerUISmartChargeClient").alloc
+    .initWithClientName($("inframatic"));
+  const call = (name, invoke) => {
+    const error = Ref();
+    if (!invoke(error)) {
+      const reason = error[0] && !error[0].isNil()
+        ? error[0].localizedDescription.js
+        : "no reason given";
+      throw new Error(`${name} failed: ${reason}`);
+    }
+  };
+  if (setting === "optimized") {
+    if (value === "true") {
+      call("enableSmartCharging", error => client.enableSmartCharging(error));
+    } else {
+      call("disableSmartCharging", error => client.disableSmartCharging(error));
+    }
+  } else if (percent === 100) {
+    call("disableMCL", error => client.disableMCL(error));
+  } else {
+    call("enableMCL", error => client.enableMCL(error));
+    call("setMCLLimit", error => client.setMCLLimitError(percent, error));
+  }
+}
+"""
+"""Set the charge limit or optimized charging. Arguments: `limit` and a
+percentage from 80 to 100, or `optimized` and `true` or `false`.
+
+The script checks its arguments before it loads the client: System Settings
+offers no limit below 80.
+"""
+
+_CHARGING_KEY: Final = ("charging",)
 
 
 def parse_custom(output: str) -> dict[str, dict[str, str]]:
@@ -211,6 +354,159 @@ class PowerRecord(Record):
             current=current,
             desired=desired,
             steps=(Step((PMSET, flag, self.setting, desired), root=True),),
+        )
+
+
+def _read_charging(scope: Scope) -> dict[str, Any]:
+    """Ask PowerUIAgent for the charge limit and optimized charging.
+
+    :return: the answer of {data}`CHARGING_READ_SCRIPT`, or an `error` note.
+    """
+    result = scope.target.run_batch([
+        (OSASCRIPT, "-l", "JavaScript", "-e", CHARGING_READ_SCRIPT)
+    ])[0]
+    if not result.ok:
+        output = (result.stderr or result.stdout).strip()[:200]
+        return {
+            "error": f"The client of PowerUIAgent exited with {result.returncode}:"
+            f" {output}"
+        }
+    try:
+        state = json.loads(result.stdout)
+    except ValueError:
+        state = None
+    if not _charging_answer_holds(state):
+        return {
+            "error": f"Cannot read the answer of PowerUIAgent: {result.stdout[:200]}"
+        }
+    return state
+
+
+def _charging_answer_holds(state: Any) -> bool:
+    """Whether `state` has the shape of an answer of {data}`CHARGING_READ_SCRIPT`.
+
+    A supported setting holds its status, and the limit its percentage.
+    """
+    if not isinstance(state, dict):
+        return False
+    for setting in CHARGING_SETTINGS:
+        entry = state.get(setting)
+        if not isinstance(entry, dict) or entry.get("supported") not in {
+            None,
+            True,
+            False,
+        }:
+            return False
+        numbers = ("status", "percent") if setting == "limit" else ("status",)
+        if entry["supported"] and not all(
+            isinstance(entry.get(key), int) for key in numbers
+        ):
+            return False
+    return True
+
+
+@dataclass(frozen=True, kw_only=True)
+class ChargingRecord(Record):
+    """The charge limit of the battery, or its optimized charging."""
+
+    kind: ClassVar[str] = "charging"
+
+    setting: str
+    """`limit` or `optimized`."""
+
+    value: int | bool
+    """For `limit`, a percentage from 80 to 100, where 100 turns the limit off.
+    For `optimized`, whether optimized battery charging is on."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if self.setting not in CHARGING_SETTINGS:
+            names = ", ".join(CHARGING_SETTINGS)
+            msg = f"setting {self.setting!r} is not one of {names}."
+            raise ValueError(msg)
+        if self.setting == "limit" and (
+            isinstance(self.value, bool)
+            or not isinstance(self.value, int)
+            or self.value not in CHARGE_LIMITS
+        ):
+            msg = (
+                f"limit {self.value!r} is not a percentage from {CHARGE_LIMITS[0]}"
+                f" to {CHARGE_LIMITS[-1]}."
+            )
+            raise ValueError(msg)
+        if self.setting == "optimized" and not isinstance(self.value, bool):
+            msg = f"optimized takes true or false, not {self.value!r}."
+            raise ValueError(msg)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("charging", self.setting)
+
+    @property
+    def id(self) -> str:
+        return f"charging:{self.setting}"
+
+    @classmethod
+    def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
+        """Read the settings once per machine, on a Mac with a battery only."""
+        if BATTERY_POWER in scope.facts.value(_FACT_KEY, lambda: _read(scope)):
+            scope.facts.value(_CHARGING_KEY, lambda: _read_charging(scope))
+
+    def _shown(self, value: int | bool) -> str:
+        """A value of the setting, for the report."""
+        if self.setting == "limit":
+            return f"{value}%"
+        return "on" if value else "off"
+
+    def resolve(self, scope: Scope) -> Outcome:
+        name = CHARGING_SETTINGS[self.setting]
+        if BATTERY_POWER not in scope.facts.value(_FACT_KEY, lambda: _read(scope)):
+            return scope.outcome(
+                self, Status.SKIPPED, note="No battery on this machine."
+            )
+        state = scope.facts.value(_CHARGING_KEY, lambda: _read_charging(scope))
+        if "error" in state:
+            return scope.outcome(self, Status.ERROR, note=state["error"])
+        entry = state[self.setting]
+        if entry["supported"] is None:
+            return scope.outcome(
+                self, Status.SKIPPED, note=f"This macOS has no client for the {name}."
+            )
+        if state["optimized"]["supported"] is False:
+            return scope.outcome(
+                self,
+                Status.ERROR,
+                note="PowerUIAgent did not answer, or answered that a Mac with a"
+                " battery has no optimized charging.",
+            )
+        if not entry["supported"]:
+            return scope.outcome(
+                self, Status.SKIPPED, note=f"No {name} on this machine."
+            )
+        on = entry["status"] != 0
+        if self.setting == "limit":
+            current = self._shown(entry["percent"] if on else NO_CHARGE_LIMIT)
+            argument = str(self.value)
+        else:
+            current = self._shown(on)
+            argument = "true" if self.value else "false"
+        desired = self._shown(self.value)
+        if current == desired:
+            return scope.outcome(self, Status.OK, current=current, desired=desired)
+        step = Step(
+            (
+                OSASCRIPT,
+                "-l",
+                "JavaScript",
+                "-e",
+                CHARGING_WRITE_SCRIPT,
+                self.setting,
+                argument,
+            ),
+            account=scope.run_as,
+        )
+        return scope.outcome(
+            self, Status.CHANGE, current=current, desired=desired, steps=(step,)
         )
 
 

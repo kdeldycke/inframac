@@ -5,6 +5,7 @@ from __future__ import annotations
 import stat
 import subprocess
 import sys
+from importlib.resources import files
 
 import pytest
 
@@ -16,7 +17,7 @@ from inframatic.ops.defaults import KEEP_MODE_SCRIPT, parse_export
 from inframatic.ops.files import WRITE_SCRIPT
 from inframatic.ops.packages import HOMEBREW_SCRIPT
 from inframatic.ops.spotlight import parse_status
-from inframatic.ops.system import parse_custom
+from inframatic.ops.system import CHARGING_READ_SCRIPT, parse_custom
 from inframatic.ops.time_machine import AFP_REMOVED
 
 from .fake_mac import FakeFile, FakeMac
@@ -360,6 +361,181 @@ def test_power_settings_skip_a_setting_the_machine_lacks():
     ]
     assert "No womp setting" in outcomes[0].note
     assert mac.power == {"AC Power": {"sleep": "1"}}
+
+
+LAPTOP = {"AC Power": {"sleep": "0"}, "Battery Power": {"sleep": "5"}}
+"""The `pmset -g custom` sections of a Mac with a battery."""
+
+CHARGING = """
+[[charging]]
+setting = "limit"
+value = 80
+roles = ["base"]
+
+[[charging]]
+setting = "optimized"
+value = true
+roles = ["base"]
+"""
+
+
+def charging_reads(mac: FakeMac) -> int:
+    """The number of times the client of PowerUIAgent read the settings."""
+    return sum(CHARGING_READ_SCRIPT in call.argv for call in mac.calls)
+
+
+def test_charging_records_set_the_limit_and_optimized_charging():
+    mac = FakeMac(power=LAPTOP, charge_limit=100, optimized_charging=False)
+    outcomes = apply(mac, CHARGING, server())
+    assert [(outcome.record.id, outcome.status) for outcome in outcomes] == [
+        ("charging:limit", Status.APPLIED),
+        ("charging:optimized", Status.APPLIED),
+    ]
+    assert (mac.charge_limit, mac.optimized_charging) == (80, True)
+    assert [outcome.status for outcome in plan(mac, CHARGING, server())] == [
+        Status.OK,
+        Status.OK,
+    ]
+
+
+def test_charging_records_run_the_client_as_the_connection():
+    """PowerUIAgent takes the settings from any account, with no root."""
+    mac = FakeMac(power=LAPTOP, charge_limit=95, optimized_charging=True)
+    limit, optimized = plan(mac, CHARGING, server())
+    assert (limit.current, limit.desired) == ("95%", "80%")
+    (step,) = limit.steps
+    assert step.argv[-2:] == ("limit", "80")
+    assert (step.root, step.account) == (False, None)
+    assert optimized.status is Status.OK
+    assert charging_reads(mac) == 1
+
+
+def test_a_charge_limit_that_is_off_reads_as_100():
+    """PowerUIAgent keeps the last limit of a limit that is off: it does not count."""
+    mac = FakeMac(power=LAPTOP, charge_limit=100, optimized_charging=True)
+    (outcome,) = plan(mac, CHARGING.replace("value = 80", "value = 100"), server())[:1]
+    assert (outcome.status, outcome.current) == (Status.OK, "100%")
+
+
+def test_charging_records_skip_a_mac_without_a_battery():
+    mac = FakeMac(charge_limit=80, optimized_charging=True)
+    outcomes = plan(mac, CHARGING, server())
+    assert {(outcome.status, outcome.note) for outcome in outcomes} == {
+        (Status.SKIPPED, "No battery on this machine.")
+    }
+    assert charging_reads(mac) == 0
+
+
+@pytest.mark.parametrize(
+    ("fields", "statuses", "note"),
+    [
+        (
+            {"charge_limit": None, "optimized_charging": True},
+            [Status.SKIPPED, Status.OK],
+            "No charge limit on this machine.",
+        ),
+        (
+            {"charging_client": False},
+            [Status.SKIPPED, Status.SKIPPED],
+            "This macOS has no client for the charge limit.",
+        ),
+        (
+            {"charge_limit": None, "optimized_charging": None},
+            [Status.ERROR, Status.ERROR],
+            "PowerUIAgent did not answer",
+        ),
+    ],
+)
+def test_charging_records_tell_a_missing_feature_from_a_silent_agent(
+    fields, statuses, note
+):
+    """An agent out of reach answers no support at all, which a battery belies."""
+    mac = FakeMac(power=LAPTOP, **fields)
+    outcomes = plan(mac, CHARGING, server())
+    assert [outcome.status for outcome in outcomes] == statuses
+    assert outcomes[0].note.startswith(note)
+
+
+@pytest.mark.parametrize(
+    ("code", "output", "note"),
+    [
+        (139, "", "The client of PowerUIAgent exited with 139"),
+        (0, "{}", "Cannot read the answer of PowerUIAgent"),
+        (0, '{"limit": {"supported": true}, "optimized": {}}', "Cannot read"),
+    ],
+)
+def test_charging_records_report_a_client_that_fails(code, output, note):
+    """The getters of the client crash `osascript` when PowerUIAgent is out of reach."""
+    read = ("/usr/bin/osascript", "-l", "JavaScript", "-e", CHARGING_READ_SCRIPT)
+    mac = FakeMac(power=LAPTOP, outputs={read: (code, output)})
+    outcomes = plan(mac, CHARGING, server())
+    assert [outcome.status for outcome in outcomes] == [Status.ERROR, Status.ERROR]
+    assert outcomes[0].note.startswith(note)
+    assert charging_reads(mac) == 1
+
+
+@pytest.mark.parametrize(
+    ("table", "message"),
+    [
+        ('setting = "colour"\nvalue = 80', "is not one of limit, optimized"),
+        ('setting = "limit"\nvalue = 79', "not a percentage from 80 to 100"),
+        ('setting = "limit"\nvalue = 101', "not a percentage from 80 to 100"),
+        ('setting = "limit"\nvalue = 80.0', "not a percentage from 80 to 100"),
+        ('setting = "limit"\nvalue = true', "not a percentage from 80 to 100"),
+        ('setting = "optimized"\nvalue = 1', "takes true or false"),
+    ],
+)
+def test_a_charging_record_refuses_bad_tables(table, message):
+    with pytest.raises(RecordError, match=message):
+        records(f'[[charging]]\n{table}\nroles = ["base"]\n')
+
+
+@pytest.mark.parametrize(
+    ("target", "steps"),
+    [
+        (
+            server(),
+            [
+                ("/usr/bin/pmset", "-c", "powermode", "2"),
+                ("/usr/bin/pmset", "-b", "powermode", "0"),
+            ],
+        ),
+        (
+            Machine("lab", ("desktop",), "ssh", host="lab"),
+            [("/usr/bin/pmset", "-a", "powermode", "0")],
+        ),
+    ],
+)
+def test_the_bundled_energy_modes_of_a_laptop(target, steps):
+    """High Power on the charger of a server; Automatic elsewhere, on any role."""
+    mac = FakeMac(
+        power={"AC Power": {"powermode": "1"}, "Battery Power": {"powermode": "2"}},
+        charge_limit=80,
+        optimized_charging=True,
+    )
+    text = (files("inframatic") / "data" / "records" / "battery.toml").read_text(
+        encoding="UTF-8"
+    )
+    outcomes = plan(mac, text, target)
+    assert [step.argv for outcome in outcomes for step in outcome.steps] == steps
+    assert {
+        outcome.status for outcome in outcomes if outcome.record.kind == "charging"
+    } == {Status.OK}
+
+
+def test_powermode_records_skip_a_mac_without_high_power_mode():
+    """`pmset` lists the energy mode of such a Mac as `lowpowermode`."""
+    mac = FakeMac(power={"AC Power": {"lowpowermode": "0"}})
+    text = """
+[[power]]
+supply = "ac"
+setting = "powermode"
+value = 2
+roles = ["server"]
+"""
+    (outcome,) = plan(mac, text, server())
+    assert outcome.status is Status.SKIPPED
+    assert "No powermode setting" in outcome.note
 
 
 def test_parse_custom_keeps_names_with_spaces():

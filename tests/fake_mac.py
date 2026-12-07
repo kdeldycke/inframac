@@ -25,6 +25,7 @@ from inframatic.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SC
 from inframatic.ops.paths import APPEND_SCRIPT, GLOB_SCRIPT, LINK_SCRIPT
 from inframatic.ops.remote_access import SERVICES
 from inframatic.ops.services import ROOTLESS_PLIST, WAIT_SCRIPT
+from inframatic.ops.system import CHARGING_READ_SCRIPT, CHARGING_WRITE_SCRIPT
 from inframatic.ops.time_machine import PREFERENCES as TIME_MACHINE
 from inframatic.transport.base import CommandResult, Target, check_argv
 
@@ -154,6 +155,14 @@ class FakeMac(Target):
     )
     sysctls: dict[str, str] = field(default_factory=dict)
     """The kernel settings that `sysctl` reads and writes, by name."""
+    charge_limit: int | None = None
+    """The charge limit of the battery in percent, 100 when it is off. `None` for
+    a PowerUIAgent that supports no charge limit."""
+    optimized_charging: bool | None = None
+    """Whether optimized battery charging is on. `None` for a PowerUIAgent that
+    supports none, like one the client cannot reach."""
+    charging_client: bool = True
+    """Whether this macOS has the client of PowerUIAgent."""
     spotlight: bool | None = True
     """Whether Spotlight indexes the volumes. `None` stops `mds`, which then
     answers no `mdutil`."""
@@ -691,6 +700,24 @@ class FakeMac(Target):
             ):
                 self.login_items.append(app)
                 return ok()
+            case ("/usr/bin/osascript", "-l", "JavaScript", "-e", script) if (
+                script == CHARGING_READ_SCRIPT
+            ):
+                return ok(json.dumps(self._charging_answer()))
+            case (
+                "/usr/bin/osascript",
+                "-l",
+                "JavaScript",
+                "-e",
+                script,
+                setting,
+                value,
+            ) if script == CHARGING_WRITE_SCRIPT:
+                if setting == "limit":
+                    self.charge_limit = int(value)
+                else:
+                    self.optimized_charging = value == "true"
+                return ok()
             case ("/bin/test", "-f", path) if path.endswith(FAVORITE_SERVERS):
                 if self.favorite_servers is None:
                     return CommandResult(argv, 1, "", "")
@@ -820,6 +847,25 @@ class FakeMac(Target):
                 self.services = [by_name[name] for name in names]
                 return ok()
         return None
+
+    def _charging_answer(self) -> dict[str, dict[str, Any]]:
+        """What the client of PowerUIAgent answers.
+
+        A limit that is off answers status `0`, and the limit it held last.
+        """
+        if not self.charging_client:
+            return {"limit": {"supported": None}, "optimized": {"supported": None}}
+        limit: dict[str, Any] = {"supported": self.charge_limit is not None}
+        if self.charge_limit is not None:
+            off = self.charge_limit == 100
+            limit |= {
+                "status": 0 if off else 1,
+                "percent": 80 if off else self.charge_limit,
+            }
+        optimized: dict[str, Any] = {"supported": self.optimized_charging is not None}
+        if self.optimized_charging is not None:
+            optimized["status"] = int(self.optimized_charging)
+        return {"limit": limit, "optimized": optimized}
 
     @staticmethod
     def _domain(domain: str, home: str) -> str:

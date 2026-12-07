@@ -64,7 +64,7 @@ The policy of each pair of roles:
 
 ### 🧱 `base`
 
-Every Mac gets `base`, through `desktop` or `server`: the names of the machine, the security settings, the opt-outs of analytics, the Command Line Tools, Homebrew and the base packages. Since each `desktop` includes it, its records keep to what an everyday Mac accepts.
+Every Mac gets `base`, through `desktop` or `server`: the names of the machine, the security settings, the opt-outs of analytics, a charge limit of 80% with optimized battery charging, the Command Line Tools, Homebrew and the base packages. Since each `desktop` includes it, its records keep to what an everyday Mac accepts.
 
 ### 🖥️ `desktop`
 

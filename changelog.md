@@ -24,6 +24,9 @@
 - Add the `favorite-server` record kind, which adds a server to the Connect to Server window of Finder, like the share that Time Machine backs up to.
 - Give every `admin` and `guest` account a black wallpaper, no widgets, no animation, reduced transparency, and no app that reopens at login.
 - Turn the display of servers off after 1 minute without input.
+- Add the `charging` record kind, which sets the charge limit of the battery and turns optimized battery charging on or off.
+- Stop charging the battery of every Mac at 80%, with optimized battery charging on.
+- Set the energy mode of servers to High Power on the charger, and to Automatic on battery and on every desktop.
 - End each GUI session of a server idle for 2 hours, of any account, and close its SSH sessions with no traffic for 2 hours.
 - Add the `tailscale-serve` record kind, which serves a file or a folder of the machine to its tailnet over HTTP.
 - Let a `file` record of a machine file take its content from a file of the controller, with the `source` key.

@@ -1,0 +1,39 @@
+# Every Mac with a battery stops charging at 80%: a battery that stays full ages
+# faster. A desktop spends most of its life on its charger, and a server keeps
+# its battery as a UPS, which 80% still fills.
+[[charging]]
+setting = "limit"
+value = 80
+roles = ["base"]
+
+# Optimized battery charging stays on: the Mac learns its charging routine, and
+# waits to charge past 80% until it needs the battery.
+[[charging]]
+setting = "optimized"
+value = true
+roles = ["base"]
+
+# A desktop leaves the energy mode to macOS, on the charger and on battery. The
+# record undoes the High Power Mode of a laptop that served as a server for a
+# while. On a Mac without High Power Mode, `pmset` lists no `powermode`, and the
+# `powermode` records skip.
+[[power]]
+supply = "all"
+setting = "powermode"
+value = 0
+roles = ["desktop"]
+
+# A server runs in High Power Mode on its charger: the fans may run faster, so
+# that long, heavy work keeps its speed. On battery, which carries a server
+# through a power cut, the mode stays Automatic, so that the battery lasts.
+[[power]]
+supply = "ac"
+setting = "powermode"
+value = 2
+roles = ["server"]
+
+[[power]]
+supply = "battery"
+setting = "powermode"
+value = 0
+roles = ["server"]

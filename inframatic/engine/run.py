@@ -62,7 +62,12 @@ from ..ops.remote_access import RemoteAccessRecord
 from ..ops.services import ServiceRecord
 from ..ops.spotlight import SpotlightRecord
 from ..ops.sysctl import SysctlRecord
-from ..ops.system import AuthorizationRecord, MachineNameRecord, PowerRecord
+from ..ops.system import (
+    AuthorizationRecord,
+    ChargingRecord,
+    MachineNameRecord,
+    PowerRecord,
+)
 from ..ops.time_machine import (
     TimeMachineDestinationRecord,
     TimeMachineExclusionRecord,
@@ -104,6 +109,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         AuthorizationRecord,
         ProfileRecord,
         PowerRecord,
+        ChargingRecord,
         SysctlRecord,
         TimeMachineRecord,
         TimeMachineDestinationRecord,
