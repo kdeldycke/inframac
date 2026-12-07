@@ -396,7 +396,11 @@ class FakeMac(Target):
             case ("/usr/bin/mdutil", *_) if self.spotlight is None:
                 return CommandResult(argv, 1, "Spotlight server is disabled.\n", "")
             case ("/usr/bin/mdutil", "-s", volume):
-                state = "Indexing enabled. " if self.spotlight else "Indexing and searching disabled."
+                state = (
+                    "Indexing enabled. "
+                    if self.spotlight
+                    else "Indexing and searching disabled."
+                )
                 return ok(f"{volume}:\n\t{state}\n")
             case ("/usr/bin/mdutil", "-a", "-d"):
                 self.spotlight = False
