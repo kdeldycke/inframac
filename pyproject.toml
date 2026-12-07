@@ -385,3 +385,21 @@ test-matrix.exclude = [
   { os = "ubuntu-26.04", python-version = "3.11" },
   { os = "ubuntu-26.04", python-version = "3.16" },
 ]
+# The docs render the records, the roles and the catalog of services from the
+# TOML files of `inframatic/data/`, so a change there deploys the docs. This key
+# replaces the canonical list of repomatic, so it repeats that list first.
+workflow.paths."docs.yaml" = [
+  ".github/*.md",
+  ".github/workflows/docs.yaml",
+  "AGENTS.md",
+  "changelog.md",
+  "citation.cff",
+  "docs/**",
+  "license",
+  "pyproject.toml",
+  "readme.*.md",
+  "readme.md",
+  "uv.lock",
+  "**/*.py",
+  "inframatic/data/**",
+]
