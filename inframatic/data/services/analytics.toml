@@ -79,6 +79,9 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.analyticsd"]
+# ```{warning}
+# This daemon never stays off: launchd loads it at startup whatever its override, even with SIP off. inframatic cannot turn it off, so no record names it.
+# ```
 program = "/System/Library/PrivateFrameworks/CoreAnalytics.framework/Support/analyticsd"
 starts = ["on an event", "on demand"]
 sessions = ["#IfFeatureFlagEnabled", "#Then"]
@@ -181,6 +184,9 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.osanalytics.osanalyticshelper"]
+# ```{warning}
+# This daemon never stays off: launchd loads it at startup whatever its override, even with SIP off. inframatic cannot turn it off, so no record names it.
+# ```
 program = "/System/Library/CoreServices/osanalyticshelper"
 starts = ["on an event", "on demand"]
 sessions = ["#IfFeatureFlagEnabled", "#Then"]
@@ -193,6 +199,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.perfpowermetricd"]
+# The charge limit of a laptop stops working without this daemon and [`com.apple.powerlogHelperd`](com.apple.powerlogHelperd.md): see [OleksandrKrupko/mac-os-debloat#21](https://github.com/OleksandrKrupko/mac-os-debloat/issues/21). So no record turns it off.
 program = "/usr/libexec/perfpowermetricd"
 starts = ["on demand"]
 added = "26.7.2"
@@ -203,6 +210,7 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.powerlogHelperd"]
+# The charge limit of a laptop stops working without this daemon and [`com.apple.perfpowermetricd`](com.apple.perfpowermetricd.md): see [OleksandrKrupko/mac-os-debloat#21](https://github.com/OleksandrKrupko/mac-os-debloat/issues/21). So no record turns it off.
 program = "/usr/libexec/powerlogHelperd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -231,6 +239,9 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.symptomsd-diag"]
+# ```{warning}
+# This daemon never stays off: launchd loads it at startup whatever its override, even with SIP off. inframatic cannot turn it off, so no record names it.
+# ```
 program = "/usr/libexec/symptomsd-diag"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

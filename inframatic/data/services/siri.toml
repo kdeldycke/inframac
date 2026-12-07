@@ -27,6 +27,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.GenerativeFunctions.agentstored"]
+# Siri AI, [`com.apple.campo`](com.apple.campo.md), retries this service at full CPU while it runs without it: see [OleksandrKrupko/mac-os-debloat#31](https://github.com/OleksandrKrupko/mac-os-debloat/issues/31). So it goes off in the same run as Siri AI.
 program = "/System/Library/PrivateFrameworks/AgentSessionKitRuntime.framework/Versions/A/agentstored"
 starts = ["on an event", "on demand"]
 added = "27.0.1"
@@ -66,6 +67,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.campo"]
+# On macOS 27.2.1, Command-Space opens nothing while it is off. So it goes off with Spotlight, and in the same run as [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md) and [`com.apple.GenerativeFunctions.agentstored`](com.apple.GenerativeFunctions.agentstored.md): Siri AI retries them at full CPU while it runs without them.
 program = "/System/Applications/Siri AI.app/Contents/MacOS/Siri AI"
 starts = ["at load", "kept alive", "on demand"]
 added = "27.0.1"
@@ -79,6 +81,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.generativeexperiencesd"]
+# Siri AI, [`com.apple.campo`](com.apple.campo.md), retries this service at full CPU while it runs without it: see [OleksandrKrupko/mac-os-debloat#31](https://github.com/OleksandrKrupko/mac-os-debloat/issues/31). So it goes off in the same run as Siri AI.
 program = "/System/Library/PrivateFrameworks/GenerativeExperiencesRuntime.framework/Versions/A/generativeexperiencesd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -133,6 +136,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.siriactionsd"]
+# It also runs the Shortcuts app.
 program = "/System/Library/PrivateFrameworks/VoiceShortcuts.framework/Versions/A/Support/siriactionsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

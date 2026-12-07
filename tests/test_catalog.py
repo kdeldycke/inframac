@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import pytest
 
 from inframatic.catalog import (
+    OFF_MARK,
+    ON_MARK,
     OTHER,
+    SIP_CAUTION,
     Catalog,
     CatalogError,
     Entry,
@@ -18,8 +24,10 @@ from inframatic.catalog import (
     parse_family,
     render_page,
     running,
+    service_pages,
+    write_pages,
 )
-from inframatic.engine.run import bundled_records
+from inframatic.engine.run import bundled_records, bundled_roles
 from inframatic.ops.launchd import (
     Plist,
     Process,
@@ -30,6 +38,10 @@ from inframatic.ops.launchd import (
     parse_survey,
     starts_of,
 )
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from inframatic.engine.records import Record
 
 
 def test_every_service_record_names_a_service_of_the_catalog():
@@ -73,6 +85,68 @@ def test_a_service_in_two_families_is_refused(tmp_path):
 def test_bad_catalog_files(text, message):
     with pytest.raises(CatalogError, match=message):
         parse_family("orchard", text)
+
+
+NOTES_FAMILY = (
+    'name = "Weather"\ndoes = "Forecasts."\ncost = "No forecast."\n'
+    "\n"
+    '[daemon."org.example.weatherd"]\n'
+    "# Reads the barometer of the roof.\n"
+    "#\n"
+    "# ```{warning}\n"
+    "#   Never stays off.\n"
+    "# ```\n"
+    'program = "/usr/libexec/weatherd"\n'
+    'added = "27.2"\n'
+)
+
+
+def test_the_notes_of_a_service_survive_a_write():
+    family = parse_family("weather", NOTES_FAMILY)
+    assert family.entries["daemon", "org.example.weatherd"].notes == (
+        "Reads the barometer of the roof.\n\n```{warning}\n  Never stays off.\n```"
+    )
+    assert dump_family(family) == NOTES_FAMILY
+
+
+ORCHARD_TABLE = 'name = "x"\ndoes = "x"\ncost = "x"\n\n[agent."a"]\n'
+"""A file of the catalog up to the header of its one table, on line 5."""
+
+
+@pytest.mark.parametrize(
+    ("text", "line"),
+    [
+        ('# Forecasts.\nname = "x"\ndoes = "x"\ncost = "x"\n', 1),
+        (f'{ORCHARD_TABLE}added = "27.2"\n# Below a key.\n', 7),
+        (f'{ORCHARD_TABLE}\n# After a blank line.\nadded = "27.2"\n', 7),
+    ],
+)
+def test_a_comment_outside_the_notes_of_a_service_is_refused(text, line):
+    """The written form drops such a comment, so `--update` would lose it."""
+    with pytest.raises(CatalogError, match=rf"orchard\.toml, line {line}: a comment"):
+        parse_family("orchard", text)
+
+
+NOTES_LINK_RE = re.compile(r"\]\(([^)#\s]+\.md)(?:#[^)]*)?\)")
+"""The target of a relative link to a page, in Markdown."""
+
+
+def test_each_link_of_the_notes_names_a_page():
+    """A relative link of the notes starts from the folder of the page of a service."""
+    catalog = load_catalog()
+    labels = {
+        label for family in catalog.families.values() for _, label in family.entries
+    }
+    pages = Path(__file__).parents[1] / "docs" / "services"
+    broken = [
+        (label, target)
+        for family in catalog.families.values()
+        for (_, label), entry in family.entries.items()
+        for target in NOTES_LINK_RE.findall(entry.notes)
+        if target.removesuffix(".md") not in labels
+        and not (pages / target).resolve().is_file()
+    ]
+    assert broken == []
 
 
 PLIST_WEATHER = Plist(
@@ -166,27 +240,86 @@ def test_running_merges_the_instances_of_an_app_and_counts_each_process_once():
     assert (atlas.family, atlas.runs_for, atlas.rss_kb) == ("Apps", {"alice"}, 2048)
 
 
-def test_render_page_names_the_roles_that_turn_a_service_off():
+def service_records(*tables: tuple[str, bool, str]) -> list[Record]:
+    """A `service` record per label, `enabled` value and role."""
     from inframatic.engine.records import load_records  # noqa: PLC0415
     from inframatic.engine.run import RECORD_KINDS  # noqa: PLC0415
 
-    records = load_records(
-        [
-            (
-                "test.toml",
-                (
-                    '[[service]]\nlabel = "org.example.weatherd"\nenabled = false\n'
-                    'roles = ["server"]\n'
-                ),
-            )
-        ],
-        RECORD_KINDS,
+    text = "".join(
+        f'[[service]]\nlabel = "{label}"\nenabled = {str(enabled).lower()}\n'
+        f'roles = ["{role}"]\n\n'
+        for label, enabled, role in tables
+    )
+    return load_records([("test.toml", text)], RECORD_KINDS)
+
+
+def server_records(label: str) -> list[Record]:
+    """A record that turns the service of `label` off on servers."""
+    return service_records((label, False, "server"))
+
+
+def test_render_page_marks_the_roles_that_turn_a_service_on_or_off():
+    records = service_records(
+        ("org.example.weatherd", False, "server"), ("org.example.tides", True, "admin")
     )
     page = render_page(weather_catalog(), records)
-    row = (
-        "| `org.example.weatherd` | daemon | on demand | 27.2 or earlier |  | server |"
+    assert "(services-weather)=\n## Weather\n" in page
+    assert f"| Service | [{bundled_roles().emojis['base']}](roles.md#base) |" in page
+    # The columns follow roles.toml: base, desktop, server, ci, owner, admin and
+    # guest. `ci` includes `server`, so it gets the mark of its record too.
+    off = f"|  |  | {OFF_MARK} | {OFF_MARK} |  |  |  |"
+    assert f"| [`org.example.weatherd`](services/org.example.weatherd.md) {off}" in page
+    on = f"|  |  |  |  |  | {ON_MARK} |  |"
+    assert f"| [`org.example.tides`](services/org.example.tides.md) {on}" in page
+
+
+def test_the_page_of_a_service_merges_its_kinds_and_ends_on_its_notes():
+    catalog = weather_catalog()
+    family = catalog.families["weather"]
+    family.entries["daemon", "com.apple.weatherd"] = Entry(
+        "daemon",
+        "com.apple.weatherd",
+        "/usr/libexec/weatherd",
+        ("on demand",),
+        added="27.2",
+        role="Forecasts of the city.",
+        notes="Reads the barometer of the roof.",
     )
-    assert row in page
+    family.entries["agent", "com.apple.weatherd"] = Entry(
+        "agent", "com.apple.weatherd", "/usr/libexec/weatherd", ("at load",)
+    )
+    pages = service_pages(catalog, server_records("com.apple.weatherd"))
+    assert sorted(pages) == [
+        "com.apple.weatherd",
+        "org.example.tides",
+        "org.example.weatherd",
+    ]
+    page = pages["com.apple.weatherd"]
+    assert page.startswith(
+        "---\norphan: true\nedit-path: inframatic/data/services/weather.toml\n---\n\n"
+        "# {octicon}`server` com.apple.weatherd\n\nForecasts of the city.\n\n"
+        f"{SIP_CAUTION}\n\n```{{container}} service-facts\nKind\n: daemon and agent\n"
+    )
+    # A fact that both kinds share takes one definition, the others one per kind.
+    assert "\n\nFamily\n: {ref}`Weather <services-weather>`\n\n" in page
+    assert "\n\nStarts\n: daemon: on demand\n: agent: at load\n\n" in page
+    assert "\n\nOff for\n: daemon: `server`\n: agent: No role\n```\n\n" in page
+    assert page.endswith("\n\nReads the barometer of the roof.\n")
+    # SIP protects the services of macOS alone.
+    assert SIP_CAUTION not in pages["org.example.weatherd"]
+
+
+def test_write_pages_deletes_the_page_of_a_service_gone(tmp_path):
+    folder = tmp_path / "services"
+    pages = {"org.example.weatherd": "Sun.\n", "org.example.tides": "Moon.\n"}
+    assert write_pages(pages, folder) == [
+        folder / "org.example.tides.md",
+        folder / "org.example.weatherd.md",
+    ]
+    assert write_pages({"org.example.weatherd": "Sun.\n"}, folder) == [
+        folder / "org.example.tides.md"
+    ]
+    assert [path.name for path in folder.iterdir()] == ["org.example.weatherd.md"]
 
 
 def test_starts_of_reads_each_trigger():

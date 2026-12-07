@@ -122,6 +122,7 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.universalaccessd"]
+# It carries the accessibility settings of the session, like the reduced transparency that the `admin` and `guest` accounts get. So no record turns it off.
 program = "/usr/sbin/universalaccessd"
 starts = ["at load", "on demand"]
 sessions = ["Aqua", "LoginWindow"]

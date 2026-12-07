@@ -1,26 +1,34 @@
 # Roles on two axes. A machine role applies once per machine, an account role
-# once per account. A role brings the roles it includes.
+# once per account. A role brings the roles it includes. Its emoji names it in
+# the columns of the services page.
 
 [base]
 axis = "machine"
+emoji = "🧱"
 
 [desktop]
 axis = "machine"
 includes = ["base"]
+emoji = "🖥️"
 
 [server]
 axis = "machine"
 includes = ["base"]
+emoji = "🗄️"
 
 [ci]
 axis = "machine"
 includes = ["server"]
+emoji = "🏗️"
 
 [owner]
 axis = "account"
+emoji = "👤"
 
 [admin]
 axis = "account"
+emoji = "🔑"
 
 [guest]
 axis = "account"
+emoji = "🧳"

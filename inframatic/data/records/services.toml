@@ -7,11 +7,11 @@
 #
 # With SIP on, launchd starts the services of macOS whatever their override,
 # and these records report blocked.
+#
+# The notes of a service in the catalog, `inframatic/data/services/`, say how it
+# behaves, like why it keeps no record here.
 
 # Accessibility and speech.
-# `universalaccessd` stays on: it carries the accessibility settings of the
-# session, like the reduced transparency that the `admin` and `guest` accounts
-# get.
 [[service]]
 label = "com.apple.accessibility.axassetsd"
 enabled = false
@@ -120,12 +120,7 @@ roles = ["admin", "guest"]
 # Analytics, diagnostics and telemetry.
 # What a root-cause search reads stays on: the crash, hang, panic and memory
 # reports, `log stream` through `diagnosticd`, `sysdiagnose` and packet
-# captures. So do `perfpowermetricd` and `powerlogHelperd`, without which the
-# charge limit of a laptop stops working
-# (https://github.com/OleksandrKrupko/mac-os-debloat/issues/21), and
-# `powerdatad`. launchd loads `analyticsd`, `symptomsd-diag` and
-# `osanalyticshelper` at startup whatever their override, even with SIP off, so
-# they have no record.
+# captures. So do `perfpowermetricd`, `powerlogHelperd` and `powerdatad`.
 [[service]]
 label = "com.apple.appleseed.fbahelperd"
 enabled = false
@@ -372,10 +367,7 @@ enabled = false
 roles = ["admin", "guest"]
 
 # Apple Account, App Store and purchases.
-# A server installs its packages with mpm. `amsengagementd`, the promotions of
-# the App Store and of Apple Music, held 151 MB. `accountsd` stays on, as logins
-# and code signing need it, and so does `misagent`, which reads the provisioning
-# profiles of the apps that CI builds.
+# A server installs its packages with mpm.
 [[service]]
 label = "com.apple.adid"
 enabled = false
@@ -1098,9 +1090,7 @@ roles = ["admin", "guest"]
 # Display, graphics, battery and power.
 # What keeps a laptop on its charger healthy stays on: optimized charging, the
 # power modes, the predictions they read, and the UPS monitor. So do the display
-# policy, GPU restart reports, App Nap and the thermal monitor. The keyboard
-# light of a server, which `corebrightnessd` no longer sets, has a LaunchDaemon
-# in `server.toml`.
+# policy, GPU restart reports, App Nap and the thermal monitor.
 [[service]]
 label = "com.apple.attentionawarenessd"
 enabled = false
@@ -1264,8 +1254,6 @@ enabled = false
 roles = ["admin", "guest"]
 
 # iCloud, CloudKit and sync.
-# XProtect reads its data through CloudKit: `inframatic update` starts the
-# `cloudd` daemon for its run.
 [[service]]
 label = "com.apple.cloudd"
 enabled = false
@@ -1883,7 +1871,6 @@ enabled = false
 roles = ["admin", "guest"]
 
 # Photos and media analysis.
-# `mediaanalysisd` held 219 MB on a server under macOS 27.2.1.
 [[service]]
 label = "com.apple.cloudphotod"
 enabled = false
@@ -2069,11 +2056,6 @@ roles = ["admin", "guest"]
 
 # Siri and Apple Intelligence.
 # Siri is off, yet its voice (344 MB), its actions and its helpers run.
-# `siriactionsd` also runs the Shortcuts app. The Siri AI app (`campo`), which
-# draws the Spotlight panel of Command-Space on macOS 27.2.1, goes off with
-# Spotlight. So do `generativeexperiencesd` and `agentstored`, in the same run:
-# Siri AI retries them at full CPU while it runs without them
-# (https://github.com/OleksandrKrupko/mac-os-debloat/issues/31).
 [[service]]
 label = "com.apple.corespeechd_system"
 enabled = false
@@ -2241,8 +2223,7 @@ roles = ["admin", "guest"]
 
 # Software updates and assets.
 # `inframatic update` installs the updates by hand: the bridgeOS proxy, the
-# recoveryOS updates, the install progress and the time zone data stay on, and
-# the update starts `mobileassetd` for its run.
+# recoveryOS updates, the install progress and the time zone data stay on.
 [[service]]
 label = "com.apple.AssetCache.builtin"
 enabled = false
@@ -2797,9 +2778,6 @@ enabled = false
 roles = ["admin", "guest"]
 
 # Wallpaper.
-# WallpaperAgent stays on: it writes its store back when it stops, so a run that
-# stops it leaves the black wallpaper of the `admin` and `guest` accounts to a
-# second run.
 [[service]]
 label = "com.apple.wallpaper.export"
 enabled = false

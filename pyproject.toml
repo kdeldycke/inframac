@@ -300,6 +300,27 @@ replace = "date-released: {utcnow:%Y-%m-%d}"
 self-hosted-runner.labels = [ "ubuntu-26.04", "ubuntu-26.04-arm", "xcode-27" ]
 
 [tool.repomatic]
+# `docs/conf.py` writes the page of each service of the catalog into
+# `docs/services/` at each build. Setting this key replaces the default extra
+# content of repomatic, so the first blocks repeat that default.
+gitignore.extra-content = '''
+# Claude Code local files.
+.claude/scheduled_tasks.lock
+.claude/settings.local.json
+**/.claude/.cc-writes/
+
+# Agent skill scripts, which the virtualenv `[Ss]cripts` rule ignores.
+!**/skills/*/scripts/
+
+# Cloudflare wrangler local state.
+.wrangler/
+
+# Sphinx linkcheck output.
+docs/_linkcheck/
+
+# The pages of the services, which docs/conf.py writes at each build.
+docs/services/
+'''
 # The star history of the benchmark page, in the order of its columns. The axis
 # is logarithmic: Ansible outweighs the smallest peers by three orders of
 # magnitude, and a linear axis draws them flat along the bottom edge.

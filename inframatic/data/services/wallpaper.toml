@@ -9,6 +9,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.wallpaper.agent"]
+# It writes its store back when it stops: a run that stops it leaves the black wallpaper of the `admin` and `guest` accounts to a second run. So no record turns it off.
 program = "/System/Library/CoreServices/WallpaperAgent.app/Contents/MacOS/WallpaperAgent"
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua"]

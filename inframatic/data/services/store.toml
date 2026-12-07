@@ -55,10 +55,12 @@ starts = ["kept alive", "on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.misagent"]
+# The apps that CI builds need it, so no record turns it off.
 program = "/usr/libexec/misagent"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Reads the provisioning profiles of the apps."
 
 [daemon."com.apple.storereceiptinstaller"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/ReceiptInstaller"
@@ -83,6 +85,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.accountsd"]
+# Logins and code signing need it, so no record turns it off.
 program = "/System/Library/Frameworks/Accounts.framework/Versions/A/Support/accountsd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
@@ -109,10 +112,12 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.amsengagementd"]
+# It held 151 MB.
 program = "/System/Library/PrivateFrameworks/AppleMediaServicesUI.framework/amsengagementd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The promotions of the App Store and of Apple Music."
 
 [agent."com.apple.amsondevicestoraged"]
 program = "/System/Library/PrivateFrameworks/OnDeviceStorage.framework/Support/amsondevicestoraged"

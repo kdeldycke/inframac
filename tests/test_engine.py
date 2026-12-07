@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
@@ -579,6 +580,36 @@ def test_the_roles_matrix_counts_the_records_of_each_pair_of_roles():
     columns, rows = Roles.load(ORCHARD_ROLES).matrix(records(ORCHARD_RECORDS))
     assert columns == ["orchard", "greenhouse"]
     assert rows == {None: [2, 1], "gardener": [2, 1], "visitor": [0, 0]}
+
+
+def test_the_roles_that_apply_a_record_count_the_roles_that_include_another():
+    """A record of machine and account roles acts on the accounts alone."""
+    roles = Roles.load(ORCHARD_ROLES)
+    assert [roles.applying(record) for record in records(ORCHARD_RECORDS)] == [
+        ["farm", "orchard", "greenhouse"],
+        ["orchard"],
+        ["gardener"],
+        ["gardener"],
+    ]
+
+
+def test_the_roles_page_names_each_role_by_its_emoji():
+    """The headings and the diagram of the roles page agree with `roles.toml`."""
+    roles = bundled_roles()
+    assert set(roles.emojis) == set(roles.axes)
+    page = (Path(__file__).parents[1] / "docs" / "roles.md").read_text(encoding="UTF-8")
+    missing = [
+        role
+        for role, emoji in roles.emojis.items()
+        if f"\n### {emoji} `{role}`\n" not in page
+        or f'{role}["{emoji} <b>{role}</b>' not in page
+    ]
+    assert missing == []
+
+
+def test_an_emoji_that_is_not_a_string_is_refused():
+    with pytest.raises(RecordError, match="emoji of role 'farm' must be a string"):
+        Roles.load('[farm]\naxis = "machine"\nemoji = 7\n')
 
 
 def test_a_machine_leaves_out_the_records_of_the_package_it_skips():

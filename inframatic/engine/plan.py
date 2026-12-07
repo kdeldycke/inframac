@@ -186,7 +186,7 @@ class Scope:
 
 @dataclass(frozen=True)
 class Roles:
-    """The roles of `roles.toml`: their axis, and the roles each includes."""
+    """The roles of `roles.toml`: their axis, their includes and their emoji."""
 
     axes: dict[str, str]
     """`machine` or `account`, by role."""
@@ -194,16 +194,20 @@ class Roles:
     includes: dict[str, tuple[str, ...]] = field(default_factory=dict)
     """The roles each role brings with it."""
 
+    emojis: dict[str, str] = field(default_factory=dict)
+    """The emoji that names each role in the columns of the documentation."""
+
     @classmethod
     def load(cls, text: str) -> Roles:
         """Read `roles.toml`.
 
-        :raises RecordError: on an unknown axis or an included role that is not
-            defined.
+        :raises RecordError: on an unknown axis, an included role that is not
+            defined, or an emoji that is not a string.
         """
         document = tomllib.loads(text)
         axes: dict[str, str] = {}
         includes: dict[str, tuple[str, ...]] = {}
+        emojis: dict[str, str] = {}
         for name, table in document.items():
             axis = table.get("axis")
             if axis not in {"machine", "account"}:
@@ -211,6 +215,11 @@ class Roles:
                 raise RecordError(msg)
             axes[name] = axis
             includes[name] = tuple(table.get("includes", ()))
+            if "emoji" in table:
+                if not isinstance(table["emoji"], str):
+                    msg = f"roles.toml: the emoji of role {name!r} must be a string."
+                    raise RecordError(msg)
+                emojis[name] = table["emoji"]
         for name, included in includes.items():
             for other in included:
                 if axes.get(other) != axes[name]:
@@ -219,7 +228,7 @@ class Roles:
                         f" not a {axes[name]} role."
                     )
                     raise RecordError(msg)
-        return cls(axes, includes)
+        return cls(axes, includes, emojis)
 
     def expand(self, roles: Iterable[str]) -> set[str]:
         """`roles` with every role they include, at any depth.
@@ -259,6 +268,32 @@ class Roles:
             for account in machine.accounts
             if account_roles & self.expand(account.roles)
         ]
+
+    def applying(self, record: Record) -> list[str]:
+        """The roles that apply `record`, in the order of `roles.toml`.
+
+        A machine role applies a record that acts on the machine itself. An
+        account role applies a record that acts on an account of that role, on a
+        machine of any role. Both count the roles that they include, like `ci`
+        the records of `server`.
+        """
+        machine_roles = [role for role, axis in self.axes.items() if axis == "machine"]
+        found = []
+        for role, axis in self.axes.items():
+            if axis == "machine":
+                applies = None in self.scopes(record, Machine(role, (role,), "local"))
+            else:
+                accounts = (Account(role, (role,)),)
+                applies = any(
+                    role
+                    in self.scopes(
+                        record, Machine(host, (host,), "local", accounts=accounts)
+                    )
+                    for host in machine_roles
+                )
+            if applies:
+                found.append(role)
+        return found
 
     def matrix(
         self, records: Sequence[Record]

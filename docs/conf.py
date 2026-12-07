@@ -7,9 +7,15 @@ from pathlib import Path
 
 from extra_platforms import is_github_ci
 
+from inframatic.catalog import PAGE_FOLDER, load_catalog, service_pages, write_pages
+from inframatic.engine.run import bundled_records
+
 TYPE_CHECKING = False
 if TYPE_CHECKING:
+    from typing import Any
+
     from sphinx.application import Sphinx
+    from sphinx.config import Config
 
 project_path = Path(__file__).parent.parent.resolve()
 
@@ -43,8 +49,9 @@ extensions = [
 ]
 
 # Render the GitHub alerts of the readme and of the changelog, like
-# `> [!NOTE]`, as admonitions.
-myst_enable_extensions = ["alert"]
+# `> [!NOTE]`, as admonitions, and the facts of each service page as a
+# definition list.
+myst_enable_extensions = ["alert", "deflist"]
 
 # Render a ```mermaid``` fence as a diagram, without the curly braces of a
 # directive.
@@ -147,6 +154,37 @@ copybutton_prompt_is_regexp = True
 copybutton_line_continuation_character = "\\"
 
 
+def write_service_pages(app: Sphinx, config: Config) -> None:
+    """Write the page of each service of the catalog, before Sphinx finds the sources.
+
+    The pages come from the catalog and the records alone, so git ignores their
+    folder. Only a page whose text changed is written: an incremental build reads
+    the others from its cache.
+    """
+    pages = service_pages(load_catalog(), bundled_records())
+    write_pages(pages, Path(app.srcdir) / PAGE_FOLDER)
+
+
+def edit_source_file(
+    app: Sphinx,
+    pagename: str,
+    templatename: str,
+    context: dict[str, Any],
+    doctree: Any,
+) -> None:
+    """Point the edit link of a page at the file that its `edit-path` names.
+
+    The page of a service is written by the build: its notes live in the file of
+    its family, in the catalog.
+    """
+    path = (context.get("meta") or {}).get("edit-path")
+    if path:
+        options = app.config.html_theme_options
+        context["theme_source_edit_link"] = (
+            f"{options['source_repository']}/edit/{options['source_branch']}/{path}"
+        )
+
+
 def prune_build_artifacts(app: Sphinx, exception: Exception | None) -> None:
     """Delete what Sphinx leaves in the output tree that is not content.
 
@@ -170,5 +208,7 @@ def prune_build_artifacts(app: Sphinx, exception: Exception | None) -> None:
 
 
 def setup(app: Sphinx) -> None:
-    """Delete the build artifacts once the build ends."""
+    """Write the pages of the services first, and delete the build artifacts last."""
+    app.connect("config-inited", write_service_pages)
+    app.connect("html-page-context", edit_source_file)
     app.connect("build-finished", prune_build_artifacts)

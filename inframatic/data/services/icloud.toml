@@ -3,6 +3,7 @@ does = "iCloud Drive, CloudKit and the apps that sync through it, iCloud Keychai
 cost = "All iCloud sync stops, and so can the updates of XProtect, which `xprotect check` reads from iCloud."
 
 [daemon."com.apple.cloudd"]
+# XProtect gets its data through CloudKit. On macOS 27.2.1 with this daemon off, `xprotect check` fails with `XProtectUpdateError Code=11`. So `inframatic update` starts it for its run, then turns it off again.
 program = "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cloudd"
 starts = ["on demand"]
 added = "15.8.2"

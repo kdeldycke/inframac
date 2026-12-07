@@ -54,6 +54,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.mobileassetd"]
+# macOS gets its assets through it. `inframatic update` starts it for its run, then turns it off again.
 program = "/usr/libexec/mobileassetd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"

@@ -9,6 +9,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.mediaanalysisd"]
+# It held 219 MB on a server under macOS 27.2.1.
 program = "/System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

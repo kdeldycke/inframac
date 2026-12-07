@@ -2,3 +2,10 @@
 article p[align="center"]:has(img[alt="inframatic"]) {
     display: none;
 }
+
+/* Wrap the program path of a service page at the edge of the column: Sphinx
+   keeps the text of inline code on one line. */
+.service-facts code.literal span.pre {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

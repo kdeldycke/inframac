@@ -33,18 +33,18 @@ Machine roles apply once per machine, and account roles once per account. A role
 ```mermaid
 flowchart LR
     subgraph machine["Machine roles"]
-        ci["<b>ci</b><br/>builds and tests"]
-        server["<b>server</b><br/>serves the network"]
-        desktop["<b>desktop</b><br/>used every day"]
-        base["<b>base</b><br/>every Mac"]
+        ci["🏗️ <b>ci</b><br/>builds and tests"]
+        server["🗄️ <b>server</b><br/>serves the network"]
+        desktop["🖥️ <b>desktop</b><br/>used every day"]
+        base["🧱 <b>base</b><br/>every Mac"]
         ci -->|includes| server
         server -->|includes| base
         desktop -->|includes| base
     end
     subgraph account["Account roles"]
-        owner["<b>owner</b><br/>the everyday user"]
-        admin["<b>admin</b><br/>administration"]
-        guest["<b>guest</b><br/>now and then"]
+        owner["👤 <b>owner</b><br/>the everyday user"]
+        admin["🔑 <b>admin</b><br/>administration"]
+        guest["🧳 <b>guest</b><br/>now and then"]
     end
     machine ~~~ account
 ```
@@ -62,33 +62,33 @@ The policy of each pair of roles:
 
 ## Machine roles
 
-### `base`
+### 🧱 `base`
 
 Every Mac gets `base`, through `desktop` or `server`: the names of the machine, the security settings, the opt-outs of analytics, the Command Line Tools, Homebrew and the base packages. Since each `desktop` includes it, its records keep to what an everyday Mac accepts.
 
-### `desktop`
+### 🖥️ `desktop`
 
 The Mac that its owner uses every day: a laptop or a workstation, with one person at its screen. It keeps the automatic updates and every service of macOS, and sets the preferences of the `owner` account. See [Set up a single-user Mac](tutorials/desktop.md).
 
-### `server`
+### 🗄️ `server`
 
 A Mac that serves the network, headless: a Mac mini, a Mac Studio, or a MacBook on its charger, that other machines reach over SSH. It turns off Spotlight, the daemons that its work does not need, Wi-Fi, sleep and the automatic updates, and keeps remote access and the updates by hand. See [Set up a server](tutorials/server.md).
 
-### `ci`
+### 🏗️ `ci`
 
 A Mac that runs the builds and the tests of other projects. It includes `server`, and no record names `ci` yet. See [Set up a CI machine](tutorials/ci.md).
 
 ## Account roles
 
-### `owner`
+### 👤 `owner`
 
 The person who uses a `desktop` every day, whatever the privileges of the account. A single-user laptop gives its only account this role. Its records set the preferences of its apps, and keep every service of macOS. Give `owner` to the accounts of a `desktop` only, and pick `admin` or `guest` on other machines.
 
-### `admin`
+### 🔑 `admin`
 
 An account kept to administer the machine: the account that the controller connects as on a server, or the administrator of a desktop whose owner runs as a standard account. Its records turn off the services of its sessions, Spotlight and Command-Space included, its widgets, animations and transparency, and give it a black wallpaper. On a server, its Dock holds the tools of an administrator.
 
-### `guest`
+### 🧳 `guest`
 
 A standard account, for a person who logs in now and then, at the screen or through Screen Sharing. It gets the same records as `admin` to turn things off. On a server, its Dock holds System Settings alone, it opens its apps from Finder > Applications, and it cannot unlock FileVault at startup.
 

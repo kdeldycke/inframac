@@ -19,6 +19,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.corebrightnessd"]
+# Servers turn it off, and with it the settings of the keyboard light. A LaunchDaemon of `server.toml` then turns the light off at each start and every 10 minutes.
 program = "/usr/libexec/corebrightnessd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
