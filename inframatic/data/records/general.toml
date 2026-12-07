@@ -75,6 +75,66 @@ key = "reduceTransparency"
 value = true
 roles = ["admin", "guest"]
 
+# No widget on the desktop of an `admin` or `guest` account, on any machine,
+# alone or in Stage Manager. Each widget keeps its extension running, like the
+# weather of a city.
+[[defaults]]
+domain = "com.apple.WindowManager"
+key = "StandardHideWidgets"
+value = true
+restart = ["WindowManager"]
+roles = ["admin", "guest"]
+
+[[defaults]]
+domain = "com.apple.WindowManager"
+key = "StageManagerHideWidgets"
+value = true
+restart = ["WindowManager"]
+roles = ["admin", "guest"]
+
+# A black wallpaper, on every space and display and for new ones, instead of a
+# picture or a moving landscape that WallpaperAgent renders. The value is what
+# WallpaperAgent of macOS 27.2.1 stores for the color Black of System Settings >
+# Wallpaper. With `merge`, the dates that it stamps at each use do not drift.
+# WallpaperAgent keeps the store in memory and writes it back when it stops, so
+# the change waits for the end of the session.
+[[defaults]]
+domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"
+key = "AllSpacesAndDisplays"
+value-file = "wallpaper-black.plist"
+merge = true
+closed = ["WallpaperAgent"]
+roles = ["admin", "guest"]
+
+[[defaults]]
+domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"
+key = "SystemDefault"
+value-file = "wallpaper-black.plist"
+merge = true
+closed = ["WallpaperAgent"]
+roles = ["admin", "guest"]
+
+# No app opens again at the next login: macOS reopens the apps left open at a
+# logout, like System Settings, which then hold memory in a session nobody uses.
+[[defaults]]
+domain = "com.apple.loginwindow"
+key = "TALLogoutSavesState"
+value = false
+roles = ["admin", "guest"]
+
+# Tips posts no notification, like one that `tipsd` scheduled before
+# `services.toml` stopped it: Notification Center shows a scheduled one without
+# it. The flags are what System Settings > Notifications > Tips stores with Allow
+# notifications off, on macOS 27.2.1. `usernoted` keeps the settings in memory
+# and writes them back, so the change waits for the end of the session.
+[[defaults]]
+domain = "{home}/Library/Group Containers/group.com.apple.usernoted/Library/Preferences/group.com.apple.usernoted"
+key = "apps"
+item = { bundle-id = "com.apple.tips" }
+value = { flags = 294125584 }
+closed = ["usernoted"]
+roles = ["admin", "guest"]
+
 # Ask to keep changes when closing documents
 [[defaults]]
 domain = "NSGlobalDomain"
