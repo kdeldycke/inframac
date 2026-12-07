@@ -29,7 +29,7 @@
 - Let a `file` record of a machine file take its content from a file of the controller, with the `source` key.
 - Add the `profile` record kind, which checks a configuration profile of the system and waits for someone to install it at the screen.
 - Skip the setup panes at the first login of a new account on servers, once their configuration profile is installed.
-- Set the system language to English, its formats to English (Europe) and its keyboard layout to ABC, for the login window and the accounts with no settings of their own.
+- Set the system language to English, its formats to English (Europe) and its keyboard layout to ABC, for the accounts with no settings of their own and the keyboard of the login window.
 - Keep the keyboard light of servers off, with a script that a LaunchDaemon runs at each start and every 10 minutes.
 - Add tutorials for a server, a single-user Mac and a CI machine, and compare a server with SIP on and off.
 - Add a tutorial that takes a new Mac from Setup Assistant to the point where inframatic takes over.
