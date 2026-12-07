@@ -549,5 +549,6 @@ $RECYCLE.BIN/
 # Sphinx linkcheck output.
 docs/_linkcheck/
 
-# The pages of the services, which docs/conf.py writes at each build.
+# The pages that docs/conf.py writes at each build.
+docs/records/
 docs/services/

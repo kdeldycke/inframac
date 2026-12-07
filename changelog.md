@@ -85,6 +85,7 @@
 - Add a catalog of the 953 services of macOS 15 to 27 in 38 families, with what starts each one, and its page in the docs.
 - Add a page for each service of the catalog, with its facts, the notes below its table, and a warning where SIP keeps it on.
 - Mark on the services page the roles that turn each service on or off, in a column per role, under the emoji of the role.
+- Add a records page, and a page for each file of records with the notes and the TOML of each record, and the roles that apply it.
 - Add the `services` command, which lists the services that run on a machine by family, with their memory.
 - Add the `lint-services` command, which compares the services of a Mac with the catalog, and a weekly scan of the macOS runners.
 - Make the home folder of the admin account of servers private, as those of the guests.

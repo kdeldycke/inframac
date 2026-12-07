@@ -55,25 +55,9 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
 
-    from .engine.plan import Roles
     from .engine.records import Record
     from .ops.launchd import Survey
 
-
-OFF_MARK: Final = "❎"
-"""The mark of a role that turns a service off, on the page of the catalog."""
-
-ON_MARK: Final = "✅"
-"""The mark of a role that turns a service on, on the page of the catalog."""
-
-SIP_CAUTION: Final = (
-    "```{caution}\n"
-    "While SIP is on, launchd loads the services of macOS whatever their override,"
-    " and refuses to stop them: a record that turns this one off reports blocked."
-    " See [SIP on or off](../tutorials/server.md#sip-on-or-off).\n"
-    "```"
-)
-"""The warning of the page of each service of macOS, whose label SIP protects."""
 
 KINDS: Final = ("daemon", "agent")
 """The kinds of services, in the order of the files."""
@@ -102,15 +86,6 @@ HEADER_RE: Final = re.compile(
     rf'^\[(?P<kind>{"|".join(KINDS)})\.(?P<label>"[^"\\]*")\]$'
 )
 """The header of the table of a service, as {func}`dump_family` writes it."""
-
-PAGE_FOLDER: Final = "services"
-"""The folder of the pages of the services, in `docs/`."""
-
-FACTS_CLASS: Final = "service-facts"
-"""The class of the facts of a page, whose paths `docs/_static/custom.css` wraps."""
-
-SOURCE_FOLDER: Final = "inframatic/data/services"
-"""The folder of the catalog in a checkout, which the edit link of a page opens."""
 
 
 class CatalogError(ValueError):
@@ -370,7 +345,7 @@ def dump_scans(scans: Sequence[str]) -> str:
     )
 
 
-def _write_texts(folder: Path, texts: Mapping[str, str]) -> list[Path]:
+def write_texts(folder: Path, texts: Mapping[str, str]) -> list[Path]:
     """Write each file of `texts`, by name, whose text changed.
 
     :return: the files written.
@@ -393,7 +368,7 @@ def write_catalog(catalog: Catalog, folder: Path) -> list[Path]:
         f"{key}.toml": dump_family(family) for key, family in catalog.families.items()
     }
     texts[SCANS_FILE] = dump_scans(catalog.scans)
-    return _write_texts(folder, texts)
+    return write_texts(folder, texts)
 
 
 def merge(catalog: Catalog, survey: Survey) -> tuple[Catalog, list[list[str]]]:
@@ -492,241 +467,6 @@ def off_for(records: Iterable[Record]) -> dict[tuple[str, str], list[str]]:
             kind = "agent" if account else "daemon"
             found.setdefault((kind, record.label), []).append(" ".join(record.roles))
     return found
-
-
-def _added(entry: Entry, oldest: str | None) -> str:
-    """When macOS shipped a service, for the page."""
-    if entry.added is None:
-        text = ""
-    elif entry.added == oldest:
-        text = f"{entry.added} or earlier"
-    else:
-        text = entry.added
-    if entry.removed:
-        text += f", removed in {entry.removed}"
-    return text
-
-
-def _cell(text: str) -> str:
-    return text.replace("|", "\\|")
-
-
-def _row(cells: Iterable[str]) -> str:
-    """A row of a Markdown table."""
-    return "| " + " | ".join(_cell(cell) for cell in cells) + " |"
-
-
-def _target(family: Family) -> str:
-    """The target of the section of a family, on the page of the catalog."""
-    return f"{PAGE_FOLDER}-{family.key}"
-
-
-def role_marks(
-    records: Iterable[Record], roles: Roles
-) -> dict[str, dict[str, set[bool]]]:
-    """Whether each role turns each service on or off, by label, then by role.
-
-    :return: the `enabled` values of the `service` records that each role
-        applies, inheritance included.
-    """
-    from .ops.services import ServiceRecord  # noqa: PLC0415
-
-    marks: dict[str, dict[str, set[bool]]] = {}
-    for record in records:
-        if isinstance(record, ServiceRecord):
-            for role in roles.applying(record):
-                marks.setdefault(record.label, {}).setdefault(role, set()).add(
-                    record.enabled
-                )
-    return marks
-
-
-def _role_name(roles: Roles, role: str) -> str:
-    """A role, led by its emoji."""
-    return " ".join(filter(None, (roles.emojis.get(role), f"`{role}`")))
-
-
-def role_legend() -> str:
-    """The key of the role columns of the page of the catalog, in Markdown."""
-    from .engine.run import bundled_roles  # noqa: PLC0415
-
-    roles = bundled_roles()
-    names = [f"[{_role_name(roles, role)}](roles.md#{role})" for role in roles.axes]
-    return (
-        f"Each table has a column per role: {', '.join(names[:-1])} and {names[-1]}."
-        f" {OFF_MARK} marks a role that turns the service off, and {ON_MARK} a role"
-        " that turns it on. A role also gets the marks of the roles that it"
-        " includes."
-    )
-
-
-def render_page(catalog: Catalog, records: Iterable[Record]) -> str:
-    """The tables of the page of the catalog, one per family, in Markdown.
-
-    Each label links to the page of its service, in {data}`PAGE_FOLDER`, and
-    each role gets a column, under its emoji, with its {data}`OFF_MARK` or
-    {data}`ON_MARK`.
-    """
-    from .engine.run import bundled_roles  # noqa: PLC0415
-
-    roles = bundled_roles()
-    marks = role_marks(records, roles)
-    headers = [
-        f"[{roles.emojis.get(role, role)}](roles.md#{role})" for role in roles.axes
-    ]
-    order = sorted(
-        catalog.families.values(), key=lambda family: (family.key == OTHER, family.name)
-    )
-    lines: list[str] = []
-    for family in order:
-        if not family.entries:
-            continue
-        lines.extend((
-            f"({_target(family)})=",
-            f"## {family.name}",
-            "",
-            f"{family.does} {family.cost}",
-            "",
-            _row(("Service", *headers)),
-            _row((":------", *(":-:" for _ in headers))),
-        ))
-        for label in sorted({label for _, label in family.entries}):
-            found = marks.get(label, {})
-            lines.append(
-                _row((
-                    f"[`{label}`]({PAGE_FOLDER}/{label}.md)",
-                    *(
-                        " ".join(
-                            mark
-                            for enabled, mark in ((True, ON_MARK), (False, OFF_MARK))
-                            if enabled in found.get(role, set())
-                        )
-                        for role in roles.axes
-                    ),
-                ))
-            )
-        lines.append("")
-    return "\n".join(lines)
-
-
-def _facts(
-    found: Sequence[tuple[Family, Entry]],
-    off: Mapping[tuple[str, str], list[str]],
-    oldest: str | None,
-) -> str:
-    """The facts of a service, as a definition list.
-
-    A fact that differs between the kinds of a label gets one definition per
-    kind, led by the kind.
-    """
-    facts = {
-        "Family": [
-            f"{{ref}}`{family.name} <{_target(family)}>`" for family, _ in found
-        ],
-        "Program": [
-            f"`{entry.program}`" if entry.program else "" for _, entry in found
-        ],
-        "Starts": [", ".join(entry.starts) for _, entry in found],
-        "Sessions": [
-            ", ".join(f"`{session}`" for session in entry.sessions)
-            for _, entry in found
-        ],
-        "Added": [_added(entry, oldest) for _, entry in found],
-        "First seen": [entry.first_seen or "" for _, entry in found],
-        "Off for": [
-            "; ".join(
-                ", ".join(f"`{role}`" for role in roles.split())
-                for roles in off.get((entry.kind, entry.label), [])
-            )
-            or "No role"
-            for _, entry in found
-        ],
-    }
-    lines = ["Kind", f": {' and '.join(entry.kind for _, entry in found)}"]
-    for term, values in facts.items():
-        if len(set(values)) == 1:
-            definitions = [value for value in values[:1] if value]
-        else:
-            definitions = [
-                f"{entry.kind}: {value}"
-                for (_, entry), value in zip(found, values, strict=True)
-                if value
-            ]
-        if definitions:
-            lines.extend(("", term, *(f": {definition}" for definition in definitions)))
-    return f"```{{container}} {FACTS_CLASS}\n" + "\n".join(lines) + "\n```"
-
-
-def _service_page(
-    label: str,
-    found: Sequence[tuple[Family, Entry]],
-    off: Mapping[tuple[str, str], list[str]],
-    oldest: str | None,
-    *,
-    sip: bool,
-) -> str:
-    """The page of the service of `label`, from its entry of each kind."""
-    blocks = [
-        f"---\norphan: true\nedit-path: {SOURCE_FOLDER}/{found[0][0].key}.toml\n---",
-        f"# {{octicon}}`server` {label}",
-    ]
-    roles = dict.fromkeys(entry.role for _, entry in found if entry.role)
-    if roles:
-        blocks.append(" ".join(roles))
-    if sip:
-        blocks.append(SIP_CAUTION)
-    blocks.append(_facts(found, off, oldest))
-    blocks.extend(entry.notes.strip() for _, entry in found if entry.notes.strip())
-    return "\n\n".join(blocks) + "\n"
-
-
-def service_pages(catalog: Catalog, records: Iterable[Record]) -> dict[str, str]:
-    """The page of each service of the catalog, in MyST Markdown, by label.
-
-    A page opens on the role of the service. For a service of macOS, it then
-    warns that launchd keeps the service on while SIP is on. A definition list
-    gives the facts of each kind of the label, and the notes of the catalog
-    close the page.
-
-    The page of a service is an orphan: no table of contents lists the hundreds
-    of pages, and the page of the catalog links to each one. Its `edit-path`
-    names the file of the catalog that holds its notes, for its edit link.
-    """
-    from .ops.services import MACOS_PREFIX  # noqa: PLC0415
-
-    off = off_for(records)
-    oldest = min(catalog.scans, key=version_key) if catalog.scans else None
-    services: dict[str, list[tuple[Family, Entry]]] = {}
-    for family in catalog.families.values():
-        for (_, label), entry in family.entries.items():
-            services.setdefault(label, []).append((family, entry))
-    return {
-        label: _service_page(
-            label,
-            sorted(found, key=lambda pair: KINDS.index(pair[1].kind)),
-            off,
-            oldest,
-            sip=label.startswith(MACOS_PREFIX),
-        )
-        for label, found in sorted(services.items())
-    }
-
-
-def write_pages(pages: Mapping[str, str], folder: Path) -> list[Path]:
-    """Write the page of each service into `folder`, by label.
-
-    Delete the page of each service that left the catalog: the folder holds the
-    pages alone.
-
-    :return: the files written or deleted.
-    """
-    folder.mkdir(parents=True, exist_ok=True)
-    gone = [path for path in sorted(folder.glob("*.md")) if path.stem not in pages]
-    for path in gone:
-        path.unlink()
-    return gone + _write_texts(
-        folder, {f"{label}.md": text for label, text in pages.items()}
-    )
 
 
 INSTANCE_RE: Final = re.compile(

@@ -214,4 +214,4 @@ A `ci` machine gets the records of a `server` machine.
 
 <!-- mirror-end -->
 
-The [services page](services.md) names, for each service, the roles that turn it off.
+The [services page](services.md) names, for each service, the roles that turn it off. The [records page](records.md) lists the records of each file, with their notes.

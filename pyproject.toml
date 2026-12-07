@@ -300,9 +300,10 @@ replace = "date-released: {utcnow:%Y-%m-%d}"
 self-hosted-runner.labels = [ "ubuntu-26.04", "ubuntu-26.04-arm", "xcode-27" ]
 
 [tool.repomatic]
-# `docs/conf.py` writes the page of each service of the catalog into
-# `docs/services/` at each build. Setting this key replaces the default extra
-# content of repomatic, so the first blocks repeat that default.
+# `docs/conf.py` writes the pages of the services and of the files of records
+# into `docs/services/` and `docs/records/` at each build. Setting this key
+# replaces the default extra content of repomatic, so the first blocks repeat
+# that default.
 gitignore.extra-content = '''
 # Claude Code local files.
 .claude/scheduled_tasks.lock
@@ -318,7 +319,8 @@ gitignore.extra-content = '''
 # Sphinx linkcheck output.
 docs/_linkcheck/
 
-# The pages of the services, which docs/conf.py writes at each build.
+# The pages that docs/conf.py writes at each build.
+docs/records/
 docs/services/
 '''
 # The star history of the benchmark page, in the order of its columns. The axis

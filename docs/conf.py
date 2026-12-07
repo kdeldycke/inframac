@@ -7,8 +7,15 @@ from pathlib import Path
 
 from extra_platforms import is_github_ci
 
-from inframatic.catalog import PAGE_FOLDER, load_catalog, service_pages, write_pages
-from inframatic.engine.run import bundled_records
+from inframatic.catalog import load_catalog
+from inframatic.engine.run import bundled_files, bundled_records
+from inframatic.pages import (
+    RECORD_FOLDER,
+    SERVICE_FOLDER,
+    record_pages,
+    service_pages,
+    write_pages,
+)
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -154,17 +161,20 @@ copybutton_prompt_is_regexp = True
 copybutton_line_continuation_character = "\\"
 
 
-def write_service_pages(app: Sphinx, config: Config) -> None:
-    """Write the page of each service of the catalog, before Sphinx finds the sources.
+def write_generated_pages(app: Sphinx, config: Config) -> None:
+    """Write the pages of the services and of the files of records.
 
-    The pages come from the catalog and the records alone, so git ignores their
-    folder. Committed pages would go stale each time `lint-services --update` adds
-    a service: no job of this repository refreshes them, since the `update-docs`
-    job of repomatic runs only for docs that use autodoc. Only a page whose text
-    changed is written: an incremental build reads the others from its cache.
+    The build writes them before Sphinx finds the sources. They come from the
+    catalog and the records alone, so git ignores their folders. Committed pages
+    would go stale each time `lint-services --update` adds a service: no job of
+    this repository refreshes them, since the `update-docs` job of repomatic runs
+    only for docs that use autodoc. Only a page whose text changed is written: an
+    incremental build reads the others from its cache.
     """
-    pages = service_pages(load_catalog(), bundled_records())
-    write_pages(pages, Path(app.srcdir) / PAGE_FOLDER)
+    source = Path(app.srcdir)
+    records = bundled_records()
+    write_pages(service_pages(load_catalog(), records), source / SERVICE_FOLDER)
+    write_pages(record_pages(bundled_files(), records), source / RECORD_FOLDER)
 
 
 def edit_source_file(
@@ -176,8 +186,8 @@ def edit_source_file(
 ) -> None:
     """Point the edit link of a page at the file that its `edit-path` names.
 
-    The page of a service is written by the build: its notes live in the file of
-    its family, in the catalog.
+    The build writes the page of a service and the page of a file of records:
+    their notes live in a file of the catalog, or in the file of records.
     """
     path = (context.get("meta") or {}).get("edit-path")
     if path:
@@ -210,7 +220,7 @@ def prune_build_artifacts(app: Sphinx, exception: Exception | None) -> None:
 
 
 def setup(app: Sphinx) -> None:
-    """Write the pages of the services first, and delete the build artifacts last."""
-    app.connect("config-inited", write_service_pages)
+    """Write the generated pages first, and delete the build artifacts last."""
+    app.connect("config-inited", write_generated_pages)
     app.connect("html-page-context", edit_source_file)
     app.connect("build-finished", prune_build_artifacts)

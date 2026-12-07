@@ -23,6 +23,7 @@ cli
 configuration
 roles
 design
+records
 services
 ```
 

@@ -1,0 +1,207 @@
+"""The pages that the documentation build writes: services, records and their roles."""
+
+from __future__ import annotations
+
+import tomllib
+
+from inframatic.catalog import Entry
+from inframatic.engine.records import load_records
+from inframatic.engine.run import RECORD_KINDS, bundled_files, bundled_roles
+from inframatic.pages import (
+    APPLY_MARK,
+    OFF_MARK,
+    ON_MARK,
+    SIP_CAUTION,
+    RecordBlock,
+    record_blocks,
+    record_pages,
+    records_index,
+    render_page,
+    service_pages,
+    write_pages,
+)
+
+from .test_catalog import weather_catalog
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from inframatic.engine.records import Record
+
+
+ORCHARD_RECORDS = (
+    "# Picks the apples before the frost.\n"
+    "\n"
+    "# Pick at dawn.\n"
+    "[[defaults]]\n"
+    'domain = "org.example.orchard"\n'
+    "# The hour is local.\n"
+    'key = "PickHour"\n'
+    "value = 6\n"
+    'roles = ["server"]\n'
+    "\n"
+    "# The basket has no record: the orchard sells it.\n"
+    "\n"
+    "[[defaults]]\n"
+    'domain = "org.example.orchard"\n'
+    'key = "Recipe"\n'
+    "value = '''\n"
+    "# Apple pie\n"
+    "\n"
+    "Bake for 40 minutes.\n"
+    "'''\n"
+    'roles = ["admin"]\n'
+)
+"""A file of records with notes, loose comments and a multi-line string."""
+
+
+def service_records(*tables: tuple[str, bool, str]) -> list[Record]:
+    """A `service` record per label, `enabled` value and role."""
+    text = "".join(
+        f'[[service]]\nlabel = "{label}"\nenabled = {str(enabled).lower()}\n'
+        f'roles = ["{role}"]\n\n'
+        for label, enabled, role in tables
+    )
+    return load_records([("test.toml", text)], RECORD_KINDS)
+
+
+def server_records(label: str) -> list[Record]:
+    """A record that turns the service of `label` off on servers."""
+    return service_records((label, False, "server"))
+
+
+def test_render_page_marks_the_roles_that_turn_a_service_on_or_off():
+    records = service_records(
+        ("org.example.weatherd", False, "server"), ("org.example.tides", True, "admin")
+    )
+    page = render_page(weather_catalog(), records)
+    assert "(services-weather)=\n## Weather\n" in page
+    assert f"| Service | [{bundled_roles().emojis['base']}](roles.md#base) |" in page
+    # The columns follow roles.toml: base, desktop, server, ci, owner, admin and
+    # guest. `ci` includes `server`, so it gets the mark of its record too.
+    off = f"|  |  | {OFF_MARK} | {OFF_MARK} |  |  |  |"
+    assert f"| [`org.example.weatherd`](services/org.example.weatherd.md) {off}" in page
+    on = f"|  |  |  |  |  | {ON_MARK} |  |"
+    assert f"| [`org.example.tides`](services/org.example.tides.md) {on}" in page
+
+
+def test_the_page_of_a_service_merges_its_kinds_and_ends_on_its_notes():
+    catalog = weather_catalog()
+    family = catalog.families["weather"]
+    family.entries["daemon", "com.apple.weatherd"] = Entry(
+        "daemon",
+        "com.apple.weatherd",
+        "/usr/libexec/weatherd",
+        ("on demand",),
+        added="27.2",
+        role="Forecasts of the city.",
+        notes="Reads the barometer of the roof.",
+    )
+    family.entries["agent", "com.apple.weatherd"] = Entry(
+        "agent", "com.apple.weatherd", "/usr/libexec/weatherd", ("at load",)
+    )
+    pages = service_pages(catalog, server_records("com.apple.weatherd"))
+    assert sorted(pages) == [
+        "com.apple.weatherd",
+        "org.example.tides",
+        "org.example.weatherd",
+    ]
+    page = pages["com.apple.weatherd"]
+    assert page.startswith(
+        "---\norphan: true\nedit-path: inframatic/data/services/weather.toml\n---\n\n"
+        "# {octicon}`server` com.apple.weatherd\n\nForecasts of the city.\n\n"
+        f"{SIP_CAUTION}\n\n```{{container}} wrap-code\nKind\n: daemon and agent\n"
+    )
+    # A fact that both kinds share takes one definition, the others one per kind.
+    assert "\n\nFamily\n: {ref}`Weather <services-weather>`\n\n" in page
+    assert "\n\nStarts\n: daemon: on demand\n: agent: at load\n\n" in page
+    assert "\n\nOff for\n: daemon: `server`\n: agent: No role\n```\n\n" in page
+    assert page.endswith("\n\nReads the barometer of the roof.\n")
+    # SIP protects the services of macOS alone.
+    assert SIP_CAUTION not in pages["org.example.weatherd"]
+
+
+def test_record_blocks_part_the_notes_from_the_loose_comments():
+    """A comment in a record or in its multi-line string belongs to its TOML."""
+    assert record_blocks(ORCHARD_RECORDS) == [
+        "Picks the apples before the frost.",
+        RecordBlock(
+            "defaults",
+            "Pick at dawn.",
+            '[[defaults]]\ndomain = "org.example.orchard"\n# The hour is local.\n'
+            'key = "PickHour"\nvalue = 6\nroles = ["server"]',
+        ),
+        "The basket has no record: the orchard sells it.",
+        RecordBlock(
+            "defaults",
+            "",
+            '[[defaults]]\ndomain = "org.example.orchard"\nkey = "Recipe"\n'
+            "value = '''\n# Apple pie\n\nBake for 40 minutes.\n'''\n"
+            'roles = ["admin"]',
+        ),
+    ]
+
+
+def test_each_record_block_is_the_toml_of_its_record():
+    """The blocks of each file of records cut it at the records that TOML reads."""
+    for name, text in bundled_files():
+        found: dict[str, list[dict]] = {}
+        for block in record_blocks(text):
+            if isinstance(block, RecordBlock):
+                document = tomllib.loads(block.text)
+                assert list(document) == [block.kind], name
+                found.setdefault(block.kind, []).extend(document[block.kind])
+        assert found == tomllib.loads(text), name
+
+
+def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
+    records = load_records([("orchard.toml", ORCHARD_RECORDS)], RECORD_KINDS)
+    page = record_pages([("orchard.toml", ORCHARD_RECORDS)], records)["orchard"]
+    assert page.startswith(
+        "---\norphan: true\nedit-path: inframatic/data/records/orchard.toml\n---\n\n"
+        "# {octicon}`checklist` orchard.toml\n\n"
+    )
+    # `ci` includes `server`, so it applies the record of `server` too.
+    row = (
+        "| {ref}`defaults:org.example.orchard:PickHour <records-orchard-defaults1>`"
+        f" |  |  | {APPLY_MARK} | {APPLY_MARK} |  |  |  |"
+    )
+    assert row in page
+    assert "\n\n```{note}\nPicks the apples before the frost.\n```\n\n" in page
+    assert (
+        "(records-orchard-defaults1)=\n````{container} wrap-code\n"
+        "**`defaults:org.example.orchard:PickHour`**\n\nPick at dawn.\n\n"
+        '```toml\n[[defaults]]\ndomain = "org.example.orchard"\n'
+    ) in page
+    # The services have pages of their own.
+    assert record_pages([("services.toml", "")], []) == {}
+
+
+WEATHER_SERVICE = (
+    '[[service]]\nlabel = "org.example.weatherd"\nenabled = false\nroles = ["server"]\n'
+)
+"""A file of records that turns a service off on servers."""
+
+
+def test_the_records_index_counts_the_records_that_each_role_applies():
+    records = load_records(
+        [("orchard.toml", ORCHARD_RECORDS), ("services.toml", WEATHER_SERVICE)],
+        RECORD_KINDS,
+    )
+    index = records_index(records)
+    assert (
+        "| [`orchard.toml`](records/orchard.md) | 2 |  |  | 1 | 1 |  | 1 |  |" in index
+    )
+    assert "| [`services.toml`](services.md) | 1 |  |  | 1 | 1 |  |  |  |" in index
+
+
+def test_write_pages_deletes_the_page_of_a_service_gone(tmp_path):
+    folder = tmp_path / "services"
+    pages = {"org.example.weatherd": "Sun.\n", "org.example.tides": "Moon.\n"}
+    assert write_pages(pages, folder) == [
+        folder / "org.example.tides.md",
+        folder / "org.example.weatherd.md",
+    ]
+    assert write_pages({"org.example.weatherd": "Sun.\n"}, folder) == [
+        folder / "org.example.tides.md"
+    ]
+    assert [path.name for path in folder.iterdir()] == ["org.example.weatherd.md"]

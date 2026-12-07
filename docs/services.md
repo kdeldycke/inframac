@@ -9,14 +9,15 @@ Sort into their families the services that only older versions of macOS ship, wh
 ```
 
 ```{python:render}
-from inframatic.catalog import role_legend
+from inframatic.pages import role_legend
 
 print(role_legend())
 ```
 
 ```{python:render}
-from inframatic.catalog import load_catalog, render_page
+from inframatic.catalog import load_catalog
 from inframatic.engine.run import bundled_records
+from inframatic.pages import render_page
 
 print(render_page(load_catalog(), bundled_records()))
 ```
