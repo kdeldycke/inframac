@@ -244,3 +244,20 @@ key = "AppleCurrentKeyboardLayoutInputSourceID"
 value = "com.apple.keylayout.ABC"
 root = true
 roles = ["base"]
+
+# The key repeat of the login window, as fast as the owner's: a repeat every
+# 1/60 s, after 10/60 s. The login window reads it from the preferences of root,
+# not from the system-wide ones (macOS 27.2.1).
+[[defaults]]
+domain = "/var/root/Library/Preferences/.GlobalPreferences"
+key = "KeyRepeat"
+value = 1
+root = true
+roles = ["base"]
+
+[[defaults]]
+domain = "/var/root/Library/Preferences/.GlobalPreferences"
+key = "InitialKeyRepeat"
+value = 10
+root = true
+roles = ["base"]

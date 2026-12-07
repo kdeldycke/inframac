@@ -32,6 +32,7 @@
 - Set the system language to English, its formats to English (Europe) and its keyboard layout to ABC, for the accounts with no settings of their own and the keyboard of the login window.
 - Keep the keyboard light of servers off, with a script that a LaunchDaemon runs at each start and every 10 minutes.
 - Read the domain of a `root = true` defaults record as root, and require `root = true` for a domain under `/var/root`.
+- Make the login window repeat keys as fast as the `owner` account.
 - Add tutorials for a server, a single-user Mac and a CI machine, and compare a server with SIP on and off.
 - Add a tutorial that takes a new Mac from Setup Assistant to the point where inframatic takes over.
 - Document why inframatic has an engine of its own, the tools it was compared with, what a CI image needs, and the open work.
