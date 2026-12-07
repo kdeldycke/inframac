@@ -17,7 +17,9 @@ stops the indexing and the searches: mac-os-debloat found that `mdutil -a -i
 off` leaves the Data volume indexing on macOS 26. On is `mdutil -a -i on`, then
 `mdutil -a -E`, which rebuilds the index: an index turned back on with `-i on`
 alone stays in an unknown state, and the searches of Finder hang. The rebuild
-runs in the background for 10 to 30 minutes of CPU.
+runs in the background for 10 to 30 minutes of CPU, and `mdutil -s` then says
+neither on nor off: a record that wants indexing on leaves the rebuild alone,
+where running `-E` again would erase the index again.
 """
 
 from __future__ import annotations
@@ -47,7 +49,7 @@ _FACT_KEY: Final = ("spotlight",)
 
 
 def parse_status(text: str) -> bool | None:
-    """Whether the volume that `mdutil -s` printed indexes, or `None` when unknown.
+    """Whether the volume that `mdutil -s` printed indexes, or `None` while it rebuilds.
 
     `Spotlight server is disabled.` counts as off: no `mds`, no index.
     """
@@ -68,7 +70,7 @@ def _state(scope: Scope) -> bool | None:
 
 
 def _shown(indexing: bool | None) -> str:
-    return {True: "on", False: "off", None: "unknown"}[indexing]
+    return {True: "on", False: "off", None: "rebuilding"}[indexing]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -97,7 +99,7 @@ class SpotlightRecord(Record):
         planned = scope.facts.planned.get(_FACT_KEY)
         current = planned if planned is not None else _state(scope)
         shown, desired = _shown(current), _shown(self.indexing)
-        if current is self.indexing:
+        if current is self.indexing or (current is None and self.indexing):
             return scope.outcome(self, Status.OK, current=shown, desired=desired)
         scope.facts.planned[_FACT_KEY] = self.indexing
         if self.indexing:

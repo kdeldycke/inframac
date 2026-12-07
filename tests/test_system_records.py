@@ -300,6 +300,17 @@ def test_turning_spotlight_back_on_rebuilds_the_index():
     ]
 
 
+@pytest.mark.parametrize(
+    ("indexing", "status"), [("true", Status.OK), ("false", Status.CHANGE)]
+)
+def test_a_rebuilding_index_counts_as_on(indexing, status):
+    """A rebuild runs `-E` no second time: that would erase the index again."""
+    mac = FakeMac(spotlight=True, spotlight_rebuilding=True)
+    (outcome,) = plan(mac, SPOTLIGHT.format(indexing=indexing), server())
+    assert outcome.status is status
+    assert ("/usr/bin/mdutil", "-a", "-E") not in [step.argv for step in outcome.steps]
+
+
 def test_a_sysctl_set_by_hand_still_needs_its_daemon():
     mac = FakeMac(sysctls={"kern.orchard": "12"})
     (outcome,) = plan(mac, SYSCTL, server())

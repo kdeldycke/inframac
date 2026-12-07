@@ -154,6 +154,8 @@ class FakeMac(Target):
     spotlight: bool | None = True
     """Whether Spotlight indexes the volumes. `None` stops `mds`, which then
     answers no `mdutil`."""
+    spotlight_rebuilding: bool = False
+    """Whether the index rebuilds, when `mdutil -s` says neither on nor off."""
     remote: bool = False
     command_line_tools: bool = False
     formulae: set[str] = field(default_factory=set)
@@ -395,6 +397,8 @@ class FakeMac(Target):
                 return ok(f"{name}: {value}\n")
             case ("/usr/bin/mdutil", *_) if self.spotlight is None:
                 return CommandResult(argv, 1, "Spotlight server is disabled.\n", "")
+            case ("/usr/bin/mdutil", "-s", volume) if self.spotlight_rebuilding:
+                return ok(f"{volume}:\n\tError: unexpected indexing state.\n")
             case ("/usr/bin/mdutil", "-s", volume):
                 state = (
                     "Indexing enabled. "
@@ -404,6 +408,7 @@ class FakeMac(Target):
                 return ok(f"{volume}:\n\t{state}\n")
             case ("/usr/bin/mdutil", "-a", "-d"):
                 self.spotlight = False
+                self.spotlight_rebuilding = False
                 return ok()
             case ("/usr/bin/mdutil", "-a", "-i", "on"):
                 self.spotlight = True
