@@ -158,8 +158,10 @@ def write_service_pages(app: Sphinx, config: Config) -> None:
     """Write the page of each service of the catalog, before Sphinx finds the sources.
 
     The pages come from the catalog and the records alone, so git ignores their
-    folder. Only a page whose text changed is written: an incremental build reads
-    the others from its cache.
+    folder. Committed pages would go stale each time `lint-services --update` adds
+    a service: no job of this repository refreshes them, since the `update-docs`
+    job of repomatic runs only for docs that use autodoc. Only a page whose text
+    changed is written: an incremental build reads the others from its cache.
     """
     pages = service_pages(load_catalog(), bundled_records())
     write_pages(pages, Path(app.srcdir) / PAGE_FOLDER)
