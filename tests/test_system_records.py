@@ -220,12 +220,31 @@ MACOS_SERVICE = SERVICE.replace("org.example.weather", "com.apple.orchard").form
 def test_sip_blocks_a_service_of_macos_that_still_loads():
     mac = FakeMac(
         sip=True,
+        removable_services={"com.apple.smbd"},
         disabled={"user/501/com.apple.orchard": True},
         loaded={"gui/501/com.apple.orchard"},
     )
     (outcome,) = plan(mac, MACOS_SERVICE, server(ADMIN))
     assert (outcome.status, outcome.current) == (Status.BLOCKED, "disabled, loaded")
     assert "csrutil disable" in outcome.note
+
+
+@pytest.mark.parametrize(
+    ("roles", "account", "target"),
+    [
+        ('["server"]', False, "com.apple.orchard"),
+        ('["server", "admin"]', True, "gui/501/com.apple.orchard"),
+    ],
+)
+def test_sip_lets_a_removable_service_of_macos_stop(roles, account, target):
+    """launchd stops the services of its `RemovableServices` while SIP is on."""
+    text = SERVICE.replace("org.example.weather", "com.apple.orchard").format(
+        enabled="false", roles=roles
+    )
+    mac = FakeMac(sip=True, removable_services={"com.apple.orchard"}, loaded={target})
+    machine = server(ADMIN) if account else server()
+    assert [outcome.status for outcome in apply(mac, text, machine)] == [Status.APPLIED]
+    assert target not in mac.loaded
 
 
 def test_a_service_of_macos_stops_with_sip_off():

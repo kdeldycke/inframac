@@ -146,5 +146,5 @@ Once an mpm release after `8.3.1` keeps the comments of the file that `dump --up
 ```
 
 ```{todo}
-Apply the `service` records of the labels that `RemovableServices` lists, in `/System/Library/Sandbox/com.apple.xpc.launchd.rootless.plist`, while SIP is on: on macOS 27.2.1, `launchctl bootout` stops them, and launchd keeps their overrides across restarts. 12 records of servers and 3 of accounts name such a label.
+Check that `launchctl bootout` stops an agent that `RemovableServices` lists, like `com.apple.Siri.agent`, in a session while SIP is on. The test on macOS 27.2.1 ran no session: it saw only that the override of such an agent holds across restarts.
 ```

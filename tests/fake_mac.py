@@ -24,7 +24,7 @@ from inframatic.ops.login_items import ADD_SCRIPT, READ_SCRIPT
 from inframatic.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SCRIPT
 from inframatic.ops.paths import APPEND_SCRIPT, GLOB_SCRIPT, LINK_SCRIPT
 from inframatic.ops.remote_access import SERVICES
-from inframatic.ops.services import WAIT_SCRIPT
+from inframatic.ops.services import ROOTLESS_PLIST, WAIT_SCRIPT
 from inframatic.ops.time_machine import PREFERENCES as TIME_MACHINE
 from inframatic.transport.base import CommandResult, Target, check_argv
 
@@ -146,6 +146,9 @@ class FakeMac(Target):
     sip: bool | None = None
     """Whether System Integrity Protection is on, as `csrutil status` says.
     `None` leaves the command unanswered."""
+    removable_services: set[str] = field(default_factory=set)
+    """The labels that the `RemovableServices` of launchd lists. Empty leaves
+    `plutil` unanswered."""
     power: dict[str, dict[str, str]] = field(
         default_factory=lambda: {"AC Power": {"sleep": "1", "womp": "0"}}
     )
@@ -334,6 +337,11 @@ class FakeMac(Target):
             case ("/usr/bin/csrutil", "status") if self.sip is not None:
                 state = "enabled" if self.sip else "disabled"
                 return ok(f"System Integrity Protection status: {state}.\n")
+            case ("/usr/bin/plutil", "-extract", "RemovableServices", *_, path) if (
+                path == ROOTLESS_PLIST and self.removable_services
+            ):
+                listed = dict.fromkeys(sorted(self.removable_services), True)
+                return ok(json.dumps(listed))
             case ("/bin/launchctl", "print-disabled", domain):
                 # A service of the system goes by its label, one of a GUI
                 # session by its whole target, like `gui/501/{label}`.

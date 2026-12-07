@@ -42,7 +42,8 @@ ON_MARK: Final = "✅"
 SIP_CAUTION: Final = (
     "```{caution}\n"
     "While SIP is on, launchd loads the services of macOS whatever their override,"
-    " and refuses to stop them: a record that turns this one off reports blocked."
+    " and refuses to stop them, apart from those that its `RemovableServices` lists:"
+    " a record that turns off one of the others reports blocked."
     " See [SIP on or off](../tutorials/server.md#sip-on-or-off).\n"
     "```"
 )

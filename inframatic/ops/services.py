@@ -33,12 +33,15 @@ is on, and its manual step turns SIP off.
 The services that the `RemovableServices` of
 `/System/Library/Sandbox/com.apple.xpc.launchd.rootless.plist` lists, like
 `com.apple.smbd`, are the exception: `bootout` stops them, and their overrides
-hold across restarts, even when SIP comes back on. Their records report blocked
-too.
+hold across restarts, even when SIP comes back on. So their records apply while
+SIP is on too. A record reads that list from the file of the machine, once per
+run, and only while SIP is on. The override of an agent holds too, like that of
+`com.apple.Siri.agent` in the `user` domain of an account.
 """
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from typing import Any, ClassVar, Final
 
@@ -55,6 +58,12 @@ if TYPE_CHECKING:
 
 MACOS_PREFIX: Final = "com.apple."
 """The start of the label of a service of macOS, which SIP protects."""
+
+PLUTIL: Final = "/usr/bin/plutil"
+
+ROOTLESS_PLIST: Final = "/System/Library/Sandbox/com.apple.xpc.launchd.rootless.plist"
+"""The file whose `RemovableServices` lists the services of macOS that SIP lets
+launchd stop."""
 
 SIP_STEP: Final = (
     "SIP is on, and launchd loads this service of macOS whatever its override:"
@@ -104,6 +113,28 @@ def _disabled(scope: Scope, domain: str) -> dict[str, bool | None]:
         }
 
     return scope.facts.value(("service", domain), read)
+
+
+def _removable(scope: Scope) -> frozenset[str]:
+    """The labels that the `RemovableServices` of launchd lists, on the machine.
+
+    A machine whose file lacks the list, or which cannot read it, lists none: its
+    records of services of macOS stay blocked while SIP is on.
+    """
+
+    def read() -> frozenset[str]:
+        result = scope.target.run(
+            (PLUTIL, "-extract", "RemovableServices", "json", "-o", "-", ROOTLESS_PLIST)
+        )
+        if not result.ok:
+            return frozenset()
+        try:
+            listed = json.loads(result.stdout)
+        except json.JSONDecodeError:
+            return frozenset()
+        return frozenset(listed) if isinstance(listed, dict) else frozenset()
+
+    return scope.facts.value(("service-removable",), read)
 
 
 def _read_loaded(scope: Scope, domains: Sequence[str], labels: Sequence[str]) -> None:
@@ -198,6 +229,7 @@ class ServiceRecord(Record):
             not self.enabled
             and self.label.startswith(MACOS_PREFIX)
             and scope.facts.basics().get("sip") is True
+            and self.label not in _removable(scope)
         ):
             return scope.outcome(
                 self, Status.BLOCKED, current=shown, desired=desired, note=SIP_STEP
