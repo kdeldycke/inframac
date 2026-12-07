@@ -126,7 +126,8 @@ roles = ["admin", "guest"]
 # `services.toml` stopped it: Notification Center shows a scheduled one without
 # it. The flags are what System Settings > Notifications > Tips stores with Allow
 # notifications off, on macOS 27.2.1. `usernoted` keeps the settings in memory
-# and writes them back, so the change waits for the end of the session.
+# and writes them back, so the change waits for the end of the session. macOS
+# hides the group container from a run without full disk access.
 [[defaults]]
 domain = "{home}/Library/Group Containers/group.com.apple.usernoted/Library/Preferences/group.com.apple.usernoted"
 key = "apps"
@@ -134,6 +135,7 @@ item = { bundle-id = "com.apple.tips" }
 value = { flags = 294125584 }
 closed = ["usernoted"]
 roles = ["admin", "guest"]
+gates = ["full-disk-access"]
 
 # Ask to keep changes when closing documents
 [[defaults]]
