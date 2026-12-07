@@ -21,12 +21,20 @@ neither on demand nor at the next login. A change to on enables it, which takes
 effect at the next login or restart.
 
 On macOS 27.2.1 with SIP on, launchd loads the services of macOS, whose labels
-start with `com.apple.`, whatever their override, and refuses to stop them. Such
-a record is blocked while SIP is on, and its manual step turns SIP off. At each
-startup, launchd logs `Ignoring enabled state due to rootless restrictions` for
-each override that it drops. It keeps the overrides of the services that the
-`RemovableServices` of `/System/Library/Sandbox/com.apple.xpc.launchd.rootless.plist`
-lists, like `com.apple.smbd`, yet their records report blocked too.
+start with `com.apple.`, whatever their override, and refuses to stop them.
+`launchctl disable` exits 0, but `launchctl bootout` fails with `150: Operation
+not permitted while System Integrity Protection is engaged`, and the next
+startup drops the override. launchd logs `Ignoring enabled state due to rootless
+restrictions` for an override that it drops in the domain of an account, and
+nothing in the system domain. A kill does not help either: launchd starts the
+service again at the next call of a client. Such a record is blocked while SIP
+is on, and its manual step turns SIP off.
+
+The services that the `RemovableServices` of
+`/System/Library/Sandbox/com.apple.xpc.launchd.rootless.plist` lists, like
+`com.apple.smbd`, are the exception: `bootout` stops them, and their overrides
+hold across restarts, even when SIP comes back on. Their records report blocked
+too.
 """
 
 from __future__ import annotations
