@@ -490,29 +490,45 @@ def test_a_charging_record_refuses_bad_tables(table, message):
         records(f'[[charging]]\n{table}\nroles = ["base"]\n')
 
 
+HIGH_POWER_LAPTOP = {
+    "AC Power": {"powermode": "1"},
+    "Battery Power": {"powermode": "2"},
+}
+"""The energy modes of a laptop with High Power Mode: Low Power on the charger,
+High Power on battery."""
+
+LOW_POWER_LAPTOP = {
+    "AC Power": {"lowpowermode": "1"},
+    "Battery Power": {"lowpowermode": "1"},
+}
+"""The energy modes of a laptop without High Power Mode, both in Low Power."""
+
+DESKTOP = Machine("lab", ("desktop",), "ssh", host="lab")
+
+
 @pytest.mark.parametrize(
-    ("target", "steps"),
+    ("target", "power", "steps"),
     [
         (
             server(),
+            HIGH_POWER_LAPTOP,
             [
                 ("/usr/bin/pmset", "-c", "powermode", "2"),
                 ("/usr/bin/pmset", "-b", "powermode", "0"),
             ],
         ),
-        (
-            Machine("lab", ("desktop",), "ssh", host="lab"),
-            [("/usr/bin/pmset", "-a", "powermode", "0")],
-        ),
+        (DESKTOP, HIGH_POWER_LAPTOP, [("/usr/bin/pmset", "-a", "powermode", "0")]),
+        (server(), LOW_POWER_LAPTOP, [("/usr/bin/pmset", "-a", "lowpowermode", "0")]),
+        (DESKTOP, LOW_POWER_LAPTOP, []),
     ],
 )
-def test_the_bundled_energy_modes_of_a_laptop(target, steps):
-    """High Power on the charger of a server; Automatic elsewhere, on any role."""
-    mac = FakeMac(
-        power={"AC Power": {"powermode": "1"}, "Battery Power": {"powermode": "2"}},
-        charge_limit=80,
-        optimized_charging=True,
-    )
+def test_the_bundled_energy_modes_of_a_laptop(target, power, steps):
+    """High Power on the charger of a server that has it, and Automatic elsewhere.
+
+    A Mac without High Power Mode lists `lowpowermode`, which a server keeps at
+    0, and a desktop leaves as it is.
+    """
+    mac = FakeMac(power=power, charge_limit=80, optimized_charging=True)
     text = (files("inframatic") / "data" / "records" / "battery.toml").read_text(
         encoding="UTF-8"
     )

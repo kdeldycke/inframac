@@ -37,3 +37,13 @@ supply = "battery"
 setting = "powermode"
 value = 0
 roles = ["server"]
+
+# On a Mac without High Power Mode, `pmset` lists the energy mode as
+# `lowpowermode`: 0 for Automatic, 1 for Low Power. A server keeps it at 0, on
+# the charger and on battery: Low Power Mode would slow its work. A Mac with
+# High Power Mode lists no `lowpowermode`, and skips this record.
+[[power]]
+supply = "all"
+setting = "lowpowermode"
+value = 0
+roles = ["server"]
