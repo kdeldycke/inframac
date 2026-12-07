@@ -2,6 +2,10 @@
 # data with app developers. This is the plist behind System Settings →
 # Privacy & Security → Analytics & Improvements
 # (mSCP: system_settings_diagnostics_reports_disable).
+#
+# On the `xcode-27-arm64` runner image `20261123.0387.2` of GitHub, this key once
+# read back absent right after the write, while `ThirdPartyDataSubmit` kept its
+# value, and a rerun passed: something on the runner can drop the key.
 [[defaults]]
 domain = "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory"
 key = "AutoSubmit"
