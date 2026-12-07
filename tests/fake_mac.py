@@ -151,6 +151,9 @@ class FakeMac(Target):
     )
     sysctls: dict[str, str] = field(default_factory=dict)
     """The kernel settings that `sysctl` reads and writes, by name."""
+    spotlight: bool | None = True
+    """Whether Spotlight indexes the volumes. `None` stops `mds`, which then
+    answers no `mdutil`."""
     remote: bool = False
     command_line_tools: bool = False
     formulae: set[str] = field(default_factory=set)
@@ -390,6 +393,19 @@ class FakeMac(Target):
                 name, _, value = assignment.partition("=")
                 self.sysctls[name] = value
                 return ok(f"{name}: {value}\n")
+            case ("/usr/bin/mdutil", *_) if self.spotlight is None:
+                return CommandResult(argv, 1, "Spotlight server is disabled.\n", "")
+            case ("/usr/bin/mdutil", "-s", volume):
+                state = "Indexing enabled. " if self.spotlight else "Indexing and searching disabled."
+                return ok(f"{volume}:\n\t{state}\n")
+            case ("/usr/bin/mdutil", "-a", "-d"):
+                self.spotlight = False
+                return ok()
+            case ("/usr/bin/mdutil", "-a", "-i", "on"):
+                self.spotlight = True
+                return ok()
+            case ("/usr/bin/mdutil", "-a", "-E"):
+                return ok()
             case ("/usr/bin/pmset", "-g", "custom"):
                 return ok(
                     "".join(

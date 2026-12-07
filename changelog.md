@@ -19,6 +19,7 @@
 - Turn off the interface sounds and the volume feedback of every account, and silence the alerts of the admin and guest accounts.
 - Stop servers at the login window after the FileVault unlock, so that no session of their account runs.
 - Add the `service` record kind, which turns a launchd service of the system or of an account on or off.
+- Add the `spotlight` record kind, which turns the indexing of every volume on or off, and turn Spotlight off on servers.
 - Add the `sysctl` record kind, which sets a kernel setting now and at each startup, like the share of memory that the GPU can wire.
 - Add the `favorite-server` record kind, which adds a server to the Connect to Server window of Finder, like the share that Time Machine backs up to.
 - Give every `admin` and `guest` account a black wallpaper, no widgets, no animation, reduced transparency, and no app that reopens at login.
@@ -39,7 +40,7 @@
 - Add a CLI page with the help screen of each command, and a configuration page for the inventory and the records.
 - Add the changelog and the dependency graph to the documentation, with edit links on each page and a copy button on each command.
 - Add a logo to the readme and the documentation, with a favicon and a card for social previews.
-- Turn off 175 daemons on servers and 350 agents in every `admin` and `guest` account: the services of macOS that they do not need.
+- Turn off 180 daemons on servers and 366 agents in every `admin` and `guest` account: the services of macOS that they do not need.
 - Report, in `lint-records`, each record of a sandboxed app that lacks the `full-disk-access` gate.
 - Report two records of one key as a conflict in `lint-records` only when one account of one machine holds both, like a desktop and a server value.
 - Add records for 443 macOS settings, with their roles and mSCP rules, and for the base packages, which mpm installs with a cooldown.

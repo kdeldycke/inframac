@@ -63,7 +63,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 | Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                                                                                                                                                                                                                                           |
 | Desktop    | A black wallpaper and no widgets for the `admin` account and the guests, and no screen saver for `admin`. The Dock of `admin` holds System Settings, Terminal, Activity Monitor, Console, System Information, Disk Utility and Keychain Access, and that of a guest System Settings alone. No app reopens at login, and Tips posts no notification. |
 | Sessions   | Each GUI session idle for 2 hours ends, of any account, and an SSH session with no traffic for 2 hours closes: see below.                                                                                                                                                                                                                           |
-| Background | 175 daemons, and 350 agents in the sessions of the `admin` account and the guests: each service that the [policy](../roles.md#policy) does not keep, from every family but the core of macOS. They stay on while SIP is on: see below.                                                                                                              |
+| Background | No Spotlight index. 180 daemons, and 366 agents in the sessions of the `admin` account and the guests: each service that the [policy](../roles.md#policy) does not keep, from every family but the core of macOS. They stay on while SIP is on: see below.                                                                                          |
 
 The `base` role, which `server` includes, adds the names of the machine, the packages and the security settings. Time Machine and the settings that name a person, a device or a network go in the machine file.
 
@@ -71,7 +71,6 @@ From the command line, a standard account can power the Wi-Fi radio on again, bu
 
 ```{todo}
 - Check whether a standard account in a Screen Sharing session can turn Wi-Fi back on, from Control Center and from System Settings. Then turn Bluetooth off, if a standard account cannot turn it back on.
-- Turn off Spotlight indexing, with a record kind for `mdutil -a -d`. mac-os-debloat found that `-i off` leaves the Data volume indexing on macOS 26, and that the Spotlight panel then shows no app: give the guests an Applications folder in their Dock first. Read the state of `/`, and turn indexing back on with `mdutil -a -i on`, then `mdutil -a -E`.
 - Turn off the startup chime (`nvram StartupMute`), and mute the output, which macOS keeps per device.
 - Before a firewall record joins the role, test whether `sshd` and Screen Sharing still take connections with the application firewall in stealth mode and `--setallowsigned off`.
 - Log a server in to the tailnet with an auth key from the keychain of the controller, so that the `tailscale` record needs no login page. With Tailnet Lock on, a signing node must sign the new node too.
@@ -192,7 +191,7 @@ Set it to the memory of the Mac minus what macOS uses at the login window, plus 
 
 ## SIP on or off
 
-Servers and their `admin` and `guest` accounts turn off 525 background services of macOS 27.2.1. launchd keeps them off only while System Integrity Protection is off. With SIP on, it loads them at each startup whatever their override, and their records report blocked, which a drift check does not count as a change. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
+Servers and their `admin` and `guest` accounts turn off 546 background services of macOS 27.2.1, and Spotlight. launchd keeps them off only while System Integrity Protection is off. With SIP on, it loads them at each startup whatever their override, and their records report blocked, which a drift check does not count as a change. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
 
 On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1, with 68 of these services off:
 

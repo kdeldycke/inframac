@@ -1,0 +1,112 @@
+"""Spotlight records: whether Spotlight indexes the volumes of a machine.
+
+```{code-block} toml
+[[spotlight]]
+indexing = false
+roles = ["server"]
+```
+
+The fact is what `mdutil -s /` prints, read once per machine: `Indexing
+enabled.`, a line that says indexing is disabled, or `Spotlight server is
+disabled.` when `mds` does not answer, like once a `service` record turned it
+off. The read takes `/`: after `mdutil -d`, the Data volume answers with an
+unknown state, where `/` says that indexing is disabled.
+
+A change runs `mdutil` as root, on every volume. Off is `mdutil -a -d`, which
+stops the indexing and the searches: mac-os-debloat found that `mdutil -a -i
+off` leaves the Data volume indexing on macOS 26. On is `mdutil -a -i on`, then
+`mdutil -a -E`, which rebuilds the index: an index turned back on with `-i on`
+alone stays in an unknown state, and the searches of Finder hang. The rebuild
+runs in the background for 10 to 30 minutes of CPU.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, ClassVar, Final
+
+from ..engine.plan import Status, Step
+from ..engine.records import Record
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from ..engine.plan import Outcome, Scope
+
+
+MDUTIL: Final = "/usr/bin/mdutil"
+
+ROOT_VOLUME: Final = "/"
+"""The volume whose indexing state the record reads."""
+
+SERVER_DISABLED: Final = "Spotlight server is disabled."
+"""What `mdutil` prints when `mds` does not answer."""
+
+_FACT_KEY: Final = ("spotlight",)
+
+
+def parse_status(text: str) -> bool | None:
+    """Whether the volume that `mdutil -s` printed indexes, or `None` when unknown.
+
+    `Spotlight server is disabled.` counts as off: no `mds`, no index.
+    """
+    if "disabled" in text:
+        return False
+    if "Indexing enabled" in text:
+        return True
+    return None
+
+
+def _read(scope: Scope) -> bool | None:
+    result = scope.target.run((MDUTIL, "-s", ROOT_VOLUME))
+    return parse_status(result.stdout + result.stderr)
+
+
+def _state(scope: Scope) -> bool | None:
+    return scope.facts.value(_FACT_KEY, lambda: _read(scope))
+
+
+def _shown(indexing: bool | None) -> str:
+    return {True: "on", False: "off", None: "unknown"}[indexing]
+
+
+@dataclass(frozen=True, kw_only=True)
+class SpotlightRecord(Record):
+    """Whether Spotlight indexes the volumes of the machine."""
+
+    kind: ClassVar[str] = "spotlight"
+
+    indexing: bool
+    """Index every volume and answer searches, as macOS does by default."""
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("spotlight",)
+
+    @property
+    def id(self) -> str:
+        return "spotlight"
+
+    @classmethod
+    def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
+        """Read the indexing state once per machine."""
+        _state(scope)
+
+    def resolve(self, scope: Scope) -> Outcome:
+        planned = scope.facts.planned.get(_FACT_KEY)
+        current = planned if planned is not None else _state(scope)
+        shown, desired = _shown(current), _shown(self.indexing)
+        if current is self.indexing:
+            return scope.outcome(self, Status.OK, current=shown, desired=desired)
+        scope.facts.planned[_FACT_KEY] = self.indexing
+        if self.indexing:
+            steps: tuple[Step, ...] = (
+                Step((MDUTIL, "-a", "-i", "on"), root=True),
+                Step((MDUTIL, "-a", "-E"), root=True),
+            )
+        else:
+            steps = (Step((MDUTIL, "-a", "-d"), root=True),)
+        return scope.outcome(
+            self, Status.CHANGE, current=shown, desired=desired, steps=steps
+        )

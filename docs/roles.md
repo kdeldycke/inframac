@@ -12,7 +12,7 @@ A server, a CI machine, an `admin` account and a `guest` account serve other wor
 2. The root cause names the item that a record turned off.
 3. That item goes back on, in the records, with the reason in a comment.
 
-The Spotlight panel went through this loop. The `server` role turned off `com.apple.campo`, and Command-Space then opened nothing: on macOS 27.2.1, that service draws the panel. It now stays on, and `services.toml` says why.
+The Spotlight panel went through this loop. The `server` role turned off `com.apple.campo`, and Command-Space then opened nothing: on macOS 27.2.1, that service draws the panel. Spotlight now goes off whole where the policy applies: the index, the panel, and the two services that the panel retries at full CPU while it runs without them.
 
 The `owner` account of a `desktop` is the opposite. A feature that a record breaks there frustrates its person every day, and costs more than the memory that it frees. So the records keep the defaults of macOS for that account, and change a setting only for a reason of their own, like a preference or a rule of security.
 
@@ -72,7 +72,7 @@ The Mac that its owner uses every day: a laptop or a workstation, with one perso
 
 ### `server`
 
-A Mac that serves the network, headless: a Mac mini, a Mac Studio, or a MacBook on its charger, that other machines reach over SSH. It turns off the daemons that its work does not need, Wi-Fi, sleep and the automatic updates, and keeps remote access and the updates by hand. See [Set up a server](tutorials/server.md).
+A Mac that serves the network, headless: a Mac mini, a Mac Studio, or a MacBook on its charger, that other machines reach over SSH. It turns off Spotlight, the daemons that its work does not need, Wi-Fi, sleep and the automatic updates, and keeps remote access and the updates by hand. See [Set up a server](tutorials/server.md).
 
 ### `ci`
 
@@ -86,11 +86,11 @@ The person who uses a `desktop` every day, whatever the privileges of the accoun
 
 ### `admin`
 
-An account kept to administer the machine: the account that the controller connects as on a server, or the administrator of a desktop whose owner runs as a standard account. Its records turn off the services of its sessions, its widgets, animations and transparency, and give it a black wallpaper. On a server, its Dock holds the tools of an administrator.
+An account kept to administer the machine: the account that the controller connects as on a server, or the administrator of a desktop whose owner runs as a standard account. Its records turn off the services of its sessions, Spotlight and Command-Space included, its widgets, animations and transparency, and give it a black wallpaper. On a server, its Dock holds the tools of an administrator.
 
 ### `guest`
 
-A standard account, for a person who logs in now and then, at the screen or through Screen Sharing. It gets the same records as `admin` to turn things off. On a server, its Dock holds System Settings alone, and it cannot unlock FileVault at startup.
+A standard account, for a person who logs in now and then, at the screen or through Screen Sharing. It gets the same records as `admin` to turn things off. On a server, its Dock holds System Settings alone, it opens its apps from Finder > Applications, and it cannot unlock FileVault at startup.
 
 ## Records per role
 
@@ -121,10 +121,10 @@ print(
 
 | Records for          | `desktop` machine | `server` machine | `ci` machine |
 | :------------------- | ----------------: | ---------------: | -----------: |
-| The machine          |                45 |              235 |          235 |
+| The machine          |                45 |              241 |          241 |
 | Each `owner` account |               443 |              156 |          156 |
-| Each `admin` account |               386 |              389 |          389 |
-| Each `guest` account |               381 |              385 |          385 |
+| Each `admin` account |               402 |              405 |          405 |
+| Each `guest` account |               397 |              401 |          401 |
 
 <!-- mirror-end -->
 
@@ -181,7 +181,7 @@ On a `desktop` machine:
 | `network-order`          |           1 |                    0 |                    0 |                    0 |
 | `network-service`        |           1 |                    0 |                    0 |                    0 |
 | `packages`               |           1 |                    0 |                    0 |                    0 |
-| `service`                |           0 |                    0 |                  350 |                  350 |
+| `service`                |           0 |                    0 |                  366 |                  366 |
 | `time-machine`           |           1 |                    0 |                    0 |                    0 |
 | `time-machine-exclusion` |           1 |                    0 |                    0 |                    0 |
 
@@ -205,7 +205,8 @@ On a `server` machine:
 | `power`              |           4 |                    0 |                    0 |                    0 |
 | `profile`            |           1 |                    0 |                    0 |                    0 |
 | `remote-access`      |           2 |                    0 |                    0 |                    0 |
-| `service`            |         175 |                    0 |                  350 |                  350 |
+| `service`            |         180 |                    0 |                  366 |                  366 |
+| `spotlight`          |           1 |                    0 |                    0 |                    0 |
 | `tailscale`          |           1 |                    0 |                    0 |                    0 |
 | `time-machine`       |           1 |                    0 |                    0 |                    0 |
 

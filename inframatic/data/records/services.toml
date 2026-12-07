@@ -2069,10 +2069,10 @@ roles = ["admin", "guest"]
 
 # Siri and Apple Intelligence.
 # Siri is off, yet its voice (344 MB), its actions and its helpers run.
-# `siriactionsd` also runs the Shortcuts app. The Siri AI app (`campo`) stays
-# on: on macOS 27.2.1, it draws the Spotlight panel of Command-Space. So do
-# `generativeexperiencesd` and `agentstored`: Siri AI retries them at full CPU
-# while they are off
+# `siriactionsd` also runs the Shortcuts app. The Siri AI app (`campo`), which
+# draws the Spotlight panel of Command-Space on macOS 27.2.1, goes off with
+# Spotlight. So do `generativeexperiencesd` and `agentstored`, in the same run:
+# Siri AI retries them at full CPU while it runs without them
 # (https://github.com/OleksandrKrupko/mac-os-debloat/issues/31).
 [[service]]
 label = "com.apple.corespeechd_system"
@@ -2110,7 +2110,22 @@ enabled = false
 roles = ["admin", "guest"]
 
 [[service]]
+label = "com.apple.campo"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
 label = "com.apple.corespeechd"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.generativeexperiencesd"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.GenerativeFunctions.agentstored"
 enabled = false
 roles = ["admin", "guest"]
 
@@ -2304,10 +2319,11 @@ enabled = false
 roles = ["admin", "guest"]
 
 # Spotlight and knowledge indexing.
-# The index and the Spotlight panel stay on, for the apps that each account
-# finds with Command-Space: the server tutorial plans a record kind that turns
-# indexing off with `mdutil`. Knowledge, suggestions, Biome and the predictions
-# go off.
+# Spotlight is off: the `spotlight` record of `server.toml` stops the indexing
+# of every volume of a server, before these records turn `mds` off. The accounts
+# open their apps from Finder > Applications. On a desktop, the index of the
+# owner stays, and the `admin` and `guest` accounts lose Spotlight and
+# Command-Space.
 [[service]]
 label = "com.apple.biomed"
 enabled = false
@@ -2324,6 +2340,31 @@ enabled = false
 roles = ["server"]
 
 [[service]]
+label = "com.apple.metadata.mds"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.metadata.mds.index"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.metadata.mds.index.readonly"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.metadata.mds.scan"
+enabled = false
+roles = ["server"]
+
+[[service]]
+label = "com.apple.metadata.mds.spindump"
+enabled = false
+roles = ["server"]
+
+[[service]]
 label = "com.apple.BiomeAgent"
 enabled = false
 roles = ["admin", "guest"]
@@ -2335,6 +2376,21 @@ roles = ["admin", "guest"]
 
 [[service]]
 label = "com.apple.ContextStoreAgent"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.coreimportd"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.corespotlightd"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.corespotlightservice"
 enabled = false
 roles = ["admin", "guest"]
 
@@ -2359,7 +2415,52 @@ enabled = false
 roles = ["admin", "guest"]
 
 [[service]]
+label = "com.apple.managedcorespotlightd"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.mdworker.application"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
 label = "com.apple.mdworker.mail"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.mdworker.shared"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.mdworker.single.arm64"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.mdworker.single.x86_64"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.mdworker.sizing"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.metadata.mdbulkimport"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.metadata.mdflagwriter"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.metadata.mdwrite"
 enabled = false
 roles = ["admin", "guest"]
 
@@ -2385,6 +2486,11 @@ roles = ["admin", "guest"]
 
 [[service]]
 label = "com.apple.searchtoold"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.Spotlight"
 enabled = false
 roles = ["admin", "guest"]
 

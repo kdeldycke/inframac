@@ -60,6 +60,7 @@ from ..ops.paths import (
 from ..ops.profiles import ProfileRecord
 from ..ops.remote_access import RemoteAccessRecord
 from ..ops.services import ServiceRecord
+from ..ops.spotlight import SpotlightRecord
 from ..ops.sysctl import SysctlRecord
 from ..ops.system import AuthorizationRecord, MachineNameRecord, PowerRecord
 from ..ops.time_machine import (
@@ -97,6 +98,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         SweepRecord,
         NoAclRecord,
         RemoteAccessRecord,
+        SpotlightRecord,
         ServiceRecord,
         MachineNameRecord,
         AuthorizationRecord,
@@ -123,7 +125,8 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
 
 The order is the order the kinds run in: the accounts come first, then the
 Command Line Tools, Homebrew and mpm before the packages they install, the files
-of the system go in before the services that read them, a first launch creates
+of the system go in before the services that read them, Spotlight stops indexing
+before a `service` record turns `mds` off, a first launch creates
 the containers of the apps, then the settings go in. The login items come once
 their apps hold their settings, and the checks of the checkouts come last.
 """

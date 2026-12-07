@@ -81,6 +81,7 @@ roles = ["owner"]
 | `sweep`                    | A folder that holds no entry whose name matches a pattern, walked on its own volume.                                                   |
 | `no-acl`                   | A folder whose tree holds no access control list, like data restored from Time Machine.                                                |
 | `remote-access`            | Remote Login or Screen Sharing, on or off.                                                                                             |
+| `spotlight`                | Whether Spotlight indexes the volumes of the machine, through `mdutil` on all of them.                                                 |
 | `service`                  | A launchd service of the system or of an account, on or off: disabled, then stopped. A service of macOS stays blocked while SIP is on. |
 | `machine-name`             | One name of the machine, which defaults to its name in the inventory.                                                                  |
 | `authorization`            | A right of the authorization database: a rule by name, or keys of its definition.                                                      |

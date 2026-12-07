@@ -14,6 +14,7 @@ from inframatic.inventory import Account, Machine
 from inframatic.ops.defaults import KEEP_MODE_SCRIPT, parse_export
 from inframatic.ops.files import WRITE_SCRIPT
 from inframatic.ops.packages import HOMEBREW_SCRIPT
+from inframatic.ops.spotlight import parse_status
 from inframatic.ops.system import parse_custom
 
 from .fake_mac import FakeFile, FakeMac
@@ -62,6 +63,12 @@ roles = ["server"]
 
 DAEMON = "/Library/LaunchDaemons/inframatic.sysctl.kern.orchard.plist"
 """The LaunchDaemon that sets `kern.orchard` at each startup."""
+
+SPOTLIGHT = """
+[[spotlight]]
+indexing = {indexing}
+roles = ["server"]
+"""
 
 POWER = """
 [[power]]
@@ -253,6 +260,44 @@ def test_a_sysctl_record_sets_the_value_now_and_at_startup():
     assert mac.sysctls["kern.orchard"] == "12"
     assert "<string>kern.orchard=12</string>" in mac.files[DAEMON].content
     assert (mac.files[DAEMON].owner, mac.files[DAEMON].mode) == ("root", "644")
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("/:\n\tIndexing enabled. \n", True),
+        ("/:\n\tIndexing and searching disabled.\n", False),
+        ("/:\n\tIndexing disabled.\n", False),
+        ("Spotlight server is disabled.\n", False),
+        ("/:\n\tError: unexpected indexing state.\n", None),
+    ],
+)
+def test_parse_status_reads_each_answer_of_mdutil(text, expected):
+    assert parse_status(text) is expected
+
+
+def test_a_spotlight_record_stops_the_indexing_of_every_volume():
+    mac = FakeMac()
+    outcomes = apply(mac, SPOTLIGHT.format(indexing="false"), server())
+    assert [outcome.status for outcome in outcomes] == [Status.APPLIED]
+    assert mac.spotlight is False
+    assert [call.root for call in mac.calls if "-d" in call.argv] == [True]
+
+
+def test_a_stopped_spotlight_server_counts_as_no_index():
+    mac = FakeMac(spotlight=None)
+    (outcome,) = plan(mac, SPOTLIGHT.format(indexing="false"), server())
+    assert outcome.status is Status.OK
+
+
+def test_turning_spotlight_back_on_rebuilds_the_index():
+    mac = FakeMac(spotlight=False)
+    (outcome,) = plan(mac, SPOTLIGHT.format(indexing="true"), server())
+    assert outcome.status is Status.CHANGE
+    assert [step.argv for step in outcome.steps] == [
+        ("/usr/bin/mdutil", "-a", "-i", "on"),
+        ("/usr/bin/mdutil", "-a", "-E"),
+    ]
 
 
 def test_a_sysctl_set_by_hand_still_needs_its_daemon():

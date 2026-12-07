@@ -124,11 +124,17 @@ enabled = false
 root = true
 roles = ["server"]
 
+# No Spotlight index: a server searches no files, and `mds` stops reading each
+# new or changed one. `services.toml` then turns Spotlight's daemons off.
+[[spotlight]]
+indexing = false
+roles = ["server"]
+
 # The Dock of the admin account of a server holds the apps that set up, watch
 # and run the Mac: System Settings, Terminal, Activity Monitor, Console, System
 # Information, Disk Utility and Keychain Access. A session finds any other app
-# with Spotlight. Finder, the Downloads stack and the Trash stay. The Dock adds
-# keys of its own to each tile, like an ID, which `merge` leaves alone.
+# in Finder > Applications. Finder, the Downloads stack and the Trash stay. The
+# Dock adds keys of its own to each tile, like an ID, which `merge` leaves alone.
 [[defaults]]
 domain = "com.apple.dock"
 key = "persistent-apps"
