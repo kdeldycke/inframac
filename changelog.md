@@ -12,6 +12,8 @@
 - Point the Quick start of the readme at the development version, and give the readme the PyPI badges, the installation page and the docs links.
 - Add an emoji to the project description.
 - Add a sitemap and `robots.txt`, so a crawler reaches every page of the site.
+- Document the configuration file, and add a contributing page with the development commands.
+- Take the colors of the 404 page from the logo, and add links to the installation and search pages.
 
 ## [`0.1.0` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/main...v0.1.0)
 

@@ -2,22 +2,6 @@
 
 ## Commands
 
-| Command                                             | What it does                                                                                                                                                                                     |
-| :-------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`inframac bootstrap HOST`](#inframac-bootstrap)    | Prepares a machine whose Remote Login is on: pins its host key, installs the key of the controller and the `sudo` rule with the account's password, then the key-only `sshd` file and the names. |
-| [`inframac apply [HOST]...`](#inframac-apply)       | Applies the roles of each machine and of its accounts, then reads each change back. `--dry-run` prints the plan and changes nothing.                                                             |
-| [`inframac check [HOST]...`](#inframac-check)       | Compares each machine with its records and changes nothing. Exits with `1` when a record drifts.                                                                                                 |
-| [`inframac facts HOST`](#inframac-facts)            | Prints the facts that the records test: macOS version, FileVault, SIP, full disk access, Command Line Tools, Homebrew and mpm.                                                                   |
-| [`inframac reboot HOST`](#inframac-reboot)          | Restarts a machine, unlocks FileVault over SSH, then waits for macOS to run.                                                                                                                     |
-| [`inframac unlock HOST`](#inframac-unlock)          | Unlocks FileVault over SSH on a machine that started by itself, like after a power cut.                                                                                                          |
-| [`inframac update HOST`](#inframac-update)          | Lists the updates that a machine can install, and installs them with `--install`, for a server that updates by hand.                                                                             |
-| [`inframac versions [HOST]`](#inframac-versions)    | Prints the versions of inframac, of its dependencies and of the tools that it calls, on the controller and on HOST. The table holds no name or address: paste it in a bug report.                |
-| [`inframac capture HOST`](#inframac-capture)        | Lists the keys of the domains that the records name, which no record names or whose value differs, on a reference machine.                                                                       |
-| [`inframac learn HOST`](#inframac-learn)            | Exports the domains, waits for a change made by hand, then prints the keys that it set as records.                                                                                               |
-| [`inframac services HOST`](#inframac-services)      | Lists each service that runs on a machine, by family of the catalog of services, with its memory. `--update` adds the services that the catalog lacks.                                           |
-| [`inframac lint-services`](#inframac-lint-services) | Compares the services that this Mac ships with the catalog. `--save` and `--load` carry a scan of another version of macOS.                                                                      |
-| [`inframac lint-records`](#inframac-lint-records)   | Checks the records against this Mac: domains that differ from the bundle ID of their app, conflicts, sandboxed domains without the `full-disk-access` gate, and keys no binary carries.          |
-
 `check` never writes, so a scheduled drift run cannot change a machine, even with a wrong flag. `apply` and `check` take `--only PATTERN` and `--skip PATTERN`, globs on the record IDs, and `--role ROLE` to run part of the records.
 
 Without an inventory, `--machine-role ROLE` and `--account NAME=ROLE` describe this Mac to `apply` and `check`:
@@ -50,6 +34,5 @@ After a change as root on a machine reached over SSH, `apply` opens a new connec
 ## Help screens
 
 ```{click:tree} inframac
-:no-table:
 from inframac.cli.main import inframac
 ```

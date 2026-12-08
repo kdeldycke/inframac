@@ -45,6 +45,7 @@ benchmark
 :maxdepth: 1
 :hidden:
 changelog
+contributing
 packaging
 todolist
 GitHub repository <https://github.com/kdeldycke/inframac>

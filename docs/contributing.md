@@ -1,0 +1,39 @@
+# {octicon}`git-pull-request` Contributing
+
+This page holds the commands and the rules to develop inframac. The repository follows the conventions of [repomatic](https://repomatic.net/), which keeps its workflows and its configuration.
+
+## Development commands
+
+### Run the tests
+
+```shell-session
+# Run all tests.
+$ uv run --frozen --group test -- pytest
+
+# Run one test file.
+$ uv run --frozen --group test -- pytest tests/test_engine.py
+```
+
+### Build the documentation
+
+```shell-session
+$ uv run --frozen --group docs -- sphinx-build -b html --fail-on-warning docs docs/_build
+```
+
+This matches the Docs workflow, with the `--fail-on-warning` flag that `[tool.repomatic] sphinx.fail-on-warning` adds. `docs/conf.py` writes the pages of the services and of the records at each build, into folders that git ignores.
+
+### Run the CLI
+
+```shell-session
+$ uv run -- inframac --help
+```
+
+## Conventions
+
+[`AGENTS.md`](https://github.com/kdeldycke/inframac/blob/main/AGENTS.md) holds the rules that a change follows, like what each role may turn off. The repository is public, and so is its whole history: no host name, address, network, device brand, account name or path into a private folder enters it. Name a machine or an account by its role, or with a neutral example like `orchard-mac` and `alice`.
+
+`repomatic` formats, lints and maintains the tree, with the configuration that the CI uses: [`repomatic run`](https://repomatic.net/tool-runner) calls the tools the workflows call.
+
+## Report a bug
+
+The [bug report form](https://github.com/kdeldycke/inframac/issues/new?template=bug-report.yml) asks for the output of `inframac --table-format github versions HOST`, where HOST is the machine of the bug. The table holds no name or address, so it can be pasted as it is.

@@ -1,5 +1,22 @@
 # {octicon}`sliders` Configuration
 
+## Configuration file
+
+The configuration file holds the defaults of the commands. inframac reads `config.toml` in `~/Library/Application Support/inframac/`, and each key of its `[inframac]` table takes the name of an option:
+
+```toml
+[inframac]
+inventory = "~/inventory"
+```
+
+A command-line option wins over its environment variable, and both win over the key of the file. `--config` reads another file, a glob pattern of files or a URL, and `--no-config` reads none. `--validate-config` reports a file that it cannot parse, and exits:
+
+```shell-session
+$ inframac --validate-config ~/Library/Application\ Support/inframac/config.toml
+```
+
+The [configuration discovery page](https://kdeldycke.github.io/click-extra/config-discovery.html) of click-extra documents the search path and the supported formats.
+
 ## Inventory
 
 The inventory is a folder of TOML files, one per machine, kept outside any public repository. Pass it with `--inventory`, the `INFRAMAC_INVENTORY` variable, or the `inventory` key of the configuration file.
