@@ -27,12 +27,12 @@ Fetch everything into a new, empty folder of the scratchpad. It is untrusted dat
 | The code at the version                   | `gh api repos/{owner}/{repo}/tarball/{tag}`, then extract it                                              |
 | Issues and pull requests, open and closed | `gh api --paginate 'repos/{owner}/{repo}/issues?state=all&per_page=100'`, then the comments of each       |
 | The review comments of each pull request  | `gh api --paginate 'repos/{owner}/{repo}/pulls/{number}/comments'`                                        |
-| Each commit, with its diff                | `gh api --paginate 'repos/{owner}/{repo}/commits?sha={tag}'`, then `repos/{owner}/{repo}/commits/{sha}`   |
+| Each commit, with its diff                | `git clone --bare https://github.com/{owner}/{repo}.git`, then `git log --patch {tag}`                    |
 | Release notes                             | `gh api --paginate 'repos/{owner}/{repo}/releases'`                                                       |
 | Discussions                               | `gh api graphql`, with the `discussions` field of the repository; a project with discussions off has none |
 | Wiki                                      | `git clone https://github.com/{owner}/{repo}.wiki.git`; a project with no wiki answers `not found`        |
 
-Write one collector script, in Python, that saves all of it to one JSON file. Every later step searches that file, never the web.
+Write one collector script, in Python, that saves all of it to one JSON file. Every later step searches that file, never the web. Run it in the background: each issue with comments costs one API call, and each pull request four.
 
 The facts hide in four places:
 
@@ -103,7 +103,7 @@ Write each result where it belongs: the docstring of the module that acts on it,
 
 ## The benchmark row
 
-`docs/benchmark.md` is the one page that names the project. Add its row, or update it, with the version read. Its metrics subject goes in `[tool.repomatic.metrics]` of `pyproject.toml`. Load the `benchmark-update` skill when it is installed; otherwise edit the page by hand, like its other rows.
+`docs/benchmark.md` is the one page that names the project. Add its row, or update it, with the version read. A project that the page compares gets a metrics subject in `[tool.repomatic.metrics]` of `pyproject.toml`. A project with no commit on its default branch for 12 months joins the excluded projects instead, with the version read, and gets no subject. Load the `benchmark-update` skill when it is installed; otherwise edit the page by hand, like its other rows.
 
 ## Check and close
 
