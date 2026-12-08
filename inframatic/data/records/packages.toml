@@ -10,6 +10,23 @@ version = "7.0.16"
 sha256 = "577808c0d0102681ff2aa196d4b27ce64d6a07e32b44cfbad2a2a490c85a4e37"
 roles = ["base"]
 
+# No Homebrew analytics, for any account. `bin/brew` of Homebrew 7.0.16 reads
+# this file, then the `brew.env` of its prefix and of the account, then this file
+# again when `HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY` is set: no account turns the
+# analytics back on, not even with `brew analytics on`. Without the file,
+# Homebrew sends none until `brew update` shows its notice in a terminal.
+[[file]]
+path = "/etc/homebrew/brew.env"
+content = """
+HOMEBREW_NO_ANALYTICS=1
+HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY=1
+"""
+mode = "644"
+owner = "root"
+group = "wheel"
+root = true
+roles = ["base"]
+
 [[formula]]
 name = "meta-package-manager"
 roles = ["base"]

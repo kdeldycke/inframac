@@ -104,3 +104,4 @@
 - Add a benchmark page that compares inframatic with 12 tools that set up or check Macs, with the evidence of each cell.
 - Turn off the guest access to the SMB shares of every Mac, as the mSCP rule `system_settings_guest_access_smb_disable` asks.
 - Note which services macOS 27.2.1 ships off, and the defaults of its guest access, screen lock and printer sharing.
+- Turn off the analytics of Homebrew for every account of every Mac, in `/etc/homebrew/brew.env`.
