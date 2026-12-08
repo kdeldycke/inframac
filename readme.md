@@ -24,10 +24,10 @@ inframac sets up macOS machines and accounts, then checks them for drift. One co
 
 ## Quick start
 
-No release has reached PyPI yet: the name `inframac` holds a placeholder that installs no command. Install the development version with [uv](https://docs.astral.sh/uv/), then check that the command answers:
+Install inframac with [uv](https://docs.astral.sh/uv/), then check that the command answers:
 
 ```shell-session
-$ uv tool install git+https://github.com/kdeldycke/inframac
+$ uv tool install inframac
 $ inframac --version
 ```
 
