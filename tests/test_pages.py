@@ -220,7 +220,11 @@ MIRROR_RE = re.compile(
     r"<!-- mirror -->\n(?P<region>.*?)^<!-- mirror-end -->$",
     re.DOTALL | re.MULTILINE,
 )
-"""A `python:render` block with `:mirror:`, then the region that holds its output."""
+"""A `python:render` block with `:mirror:`, then the region that holds its output.
+
+The test runs each block itself: `rewrite_mirrors()` of click-extra needs
+docutils, which the `test` group of the CI jobs does not install.
+"""
 
 
 @pytest.mark.once
