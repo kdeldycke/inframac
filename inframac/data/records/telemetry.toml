@@ -3,9 +3,20 @@
 # Privacy & Security → Analytics & Improvements
 # (mSCP: system_settings_diagnostics_reports_disable).
 #
-# On the `xcode-27-arm64` runner image `20261123.0387.2` of GitHub, this key once
-# read back absent right after the write, while `ThirdPartyDataSubmit` kept its
-# value, and a rerun passed: something on the runner can drop the key.
+# macOS keeps an opt-out only with the consent version it asked for. Without
+# `AutoSubmitVersion`, the next process that reads the analytics preferences
+# deletes `AutoSubmit` to ask again: on macOS 27.0.1, `powerdatad` did so 23
+# seconds after the write, and logged "Blowing away the opted-out AutoSubmit
+# Preference & Version to trigger reprompt". On macOS 27.2.1, an opt-out made in
+# the user interface carries version 18. The version comes first, so that no
+# process reads the opt-out without it.
+[[defaults]]
+domain = "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory"
+key = "AutoSubmitVersion"
+value = 18
+root = true
+roles = ["base"]
+
 [[defaults]]
 domain = "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory"
 key = "AutoSubmit"

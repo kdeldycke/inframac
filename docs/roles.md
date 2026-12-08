@@ -121,7 +121,7 @@ print(
 
 | Records for          | `desktop` machine | `server` machine | `ci` machine |
 | :------------------- | ----------------: | ---------------: | -----------: |
-| The machine          |                53 |              251 |          251 |
+| The machine          |                54 |              252 |          252 |
 | Each `owner` account |               443 |              156 |          156 |
 | Each `admin` account |               401 |              404 |          404 |
 | Each `guest` account |               396 |              400 |          400 |
@@ -171,7 +171,7 @@ On a `desktop` machine:
 | `checkout`               |           0 |                    1 |                    0 |                    0 |
 | `command-line-tools`     |           1 |                    0 |                    0 |                    0 |
 | `container`              |           0 |                    2 |                    0 |                    0 |
-| `defaults`               |          28 |                  423 |                   35 |                   30 |
+| `defaults`               |          29 |                  423 |                   35 |                   30 |
 | `file`                   |           1 |                    4 |                    0 |                    0 |
 | `formula`                |           1 |                    0 |                    0 |                    0 |
 | `homebrew`               |           1 |                    0 |                    0 |                    0 |
@@ -196,7 +196,7 @@ On a `server` machine:
 | `charging`           |           2 |                    0 |                    0 |                    0 |
 | `checkout`           |           0 |                    1 |                    0 |                    0 |
 | `command-line-tools` |           1 |                    0 |                    0 |                    0 |
-| `defaults`           |          27 |                  151 |                   37 |                   32 |
+| `defaults`           |          28 |                  151 |                   37 |                   32 |
 | `file`               |           9 |                    0 |                    1 |                    1 |
 | `filevault-user`     |           0 |                    0 |                    0 |                    1 |
 | `formula`            |           2 |                    0 |                    0 |                    0 |
