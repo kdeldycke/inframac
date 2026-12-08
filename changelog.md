@@ -14,6 +14,7 @@
 - Keep the fast-user-switcher icon out of the menu bar of an `owner` account.
 - Install `inframac` from PyPI in the quick starts, and document its Python matrix, its binaries and its release attestation.
 - Write a table that merges key by key, with `-dict-add`, so a change cannot drop the keys of a dictionary that a record does not name.
+- Add the position of `mpm.app` to the record of the menu bar icons.
 
 ## [`0.1.1` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/v0.1.0...v0.1.1)
 

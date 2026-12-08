@@ -265,8 +265,8 @@ roles = ["owner"]
 # same path. CodexBar has one item for all its providers, and one for each
 # alone. Stats merges the widgets of a module in one item, named after the
 # module, so CPU, GPU and RAM each have one number, and the disk keeps the name
-# of its only widget. The SwiftBar plugin of meta-package-manager has no number
-# here: its name holds the versions of mpm and Python.
+# of its only widget. mpm.app names its one item after its bundle identifier:
+# the key holds no version, so it survives an update.
 [[defaults]]
 domain = "{home}/Library/Group Containers/com.apple.MenuBar/Library/Preferences/com.apple.MenuBar"
 key = "TrailingItemPreferredPositions"
@@ -289,6 +289,7 @@ gates = ["full-disk-access"]
 "status:eu.exelban.Stats::RAM" = 681.0
 "status:eu.exelban.Stats::GPU" = 596.0
 "status:eu.exelban.Stats::CPU" = 511.0
+"status:com.deldycke.mpm::Item-0" = 490.0
 "status:com.steipete.codexbar::codexbar-claude" = 426.5
 "status:ch.protonvpn.mac::Item-0" = 419.0
 "status:com.adguard.mac.adguard::Item-0" = 379.0
