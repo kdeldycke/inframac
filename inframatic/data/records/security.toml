@@ -1,6 +1,7 @@
 # Show the login window of a Wi-Fi network behind a captive portal, like a hotel's or a guest
 # network's voucher page. With the check off, the Mac joins such a network and gets no internet, and
-# only a page opened by hand in a browser leads to the login page.
+# only a page opened by hand in a browser leads to the login page. macOS 14.3 shipped without the
+# key, and the check ran.
 [[defaults]]
 domain = "/Library/Preferences/SystemConfiguration/com.apple.captive.control"
 key = "Active"
@@ -57,13 +58,30 @@ root = true
 roles = ["base"]
 mscp = "system_settings_password_hints_disable"
 
-# Disable guest account login
+# Disable guest account login. The guest account is off by default: macOS 14.5
+# shipped without the key.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.loginwindow"
 key = "GuestEnabled"
 value = false
 root = true
 roles = ["base"]
+
+# Disable guest access to the SMB shares of the Mac. Off by default, this pins it
+# (mSCP: system_settings_guest_access_smb_disable). On macOS 27.2.1, a server had
+# no such key and no guest access, and `sysadminctl -smbGuestAccess` read and
+# wrote the key.
+#
+# The guest access of AFP has no record: macOS 27.2.1 ships no AFP server, and
+# `sysadminctl -afpGuestAccess status` prints
+# `NetFSServer:nsc_server_guest_access failed.` before its answer.
+[[defaults]]
+domain = "/Library/Preferences/SystemConfiguration/com.apple.smb.server"
+key = "AllowGuestAccess"
+value = false
+root = true
+roles = ["base"]
+mscp = "system_settings_guest_access_smb_disable"
 
 # Disable automatic login
 [[defaults]]

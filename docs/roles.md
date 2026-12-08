@@ -121,7 +121,7 @@ print(
 
 | Records for          | `desktop` machine | `server` machine | `ci` machine |
 | :------------------- | ----------------: | ---------------: | -----------: |
-| The machine          |                48 |              244 |          244 |
+| The machine          |                52 |              250 |          250 |
 | Each `owner` account |               443 |              156 |          156 |
 | Each `admin` account |               401 |              404 |          404 |
 | Each `guest` account |               396 |              400 |          400 |
@@ -167,10 +167,11 @@ On a `desktop` machine:
 | :----------------------- | ----------: | -------------------: | -------------------: | -------------------: |
 | `account`                |           0 |                    1 |                    1 |                    1 |
 | `authorization`          |           9 |                    0 |                    0 |                    0 |
+| `charging`               |           2 |                    0 |                    0 |                    0 |
 | `checkout`               |           0 |                    1 |                    0 |                    0 |
 | `command-line-tools`     |           1 |                    0 |                    0 |                    0 |
 | `container`              |           0 |                    2 |                    0 |                    0 |
-| `defaults`               |          27 |                  423 |                   35 |                   30 |
+| `defaults`               |          28 |                  423 |                   35 |                   30 |
 | `file`                   |           0 |                    4 |                    0 |                    0 |
 | `formula`                |           1 |                    0 |                    0 |                    0 |
 | `homebrew`               |           1 |                    0 |                    0 |                    0 |
@@ -181,6 +182,7 @@ On a `desktop` machine:
 | `network-order`          |           1 |                    0 |                    0 |                    0 |
 | `network-service`        |           1 |                    0 |                    0 |                    0 |
 | `packages`               |           1 |                    0 |                    0 |                    0 |
+| `power`                  |           1 |                    0 |                    0 |                    0 |
 | `service`                |           0 |                    0 |                  365 |                  365 |
 | `time-machine`           |           1 |                    0 |                    0 |                    0 |
 | `time-machine-exclusion` |           1 |                    0 |                    0 |                    0 |
@@ -191,9 +193,10 @@ On a `server` machine:
 | :------------------- | ----------: | -------------------: | -------------------: | -------------------: |
 | `account`            |           0 |                    1 |                    1 |                    1 |
 | `authorization`      |           9 |                    0 |                    0 |                    0 |
+| `charging`           |           2 |                    0 |                    0 |                    0 |
 | `checkout`           |           0 |                    1 |                    0 |                    0 |
 | `command-line-tools` |           1 |                    0 |                    0 |                    0 |
-| `defaults`           |          26 |                  151 |                   37 |                   32 |
+| `defaults`           |          27 |                  151 |                   37 |                   32 |
 | `file`               |           8 |                    0 |                    1 |                    1 |
 | `filevault-user`     |           0 |                    0 |                    0 |                    1 |
 | `formula`            |           2 |                    0 |                    0 |                    0 |
@@ -202,7 +205,7 @@ On a `server` machine:
 | `machine-name`       |           4 |                    0 |                    0 |                    0 |
 | `network-service`    |           2 |                    0 |                    0 |                    0 |
 | `packages`           |           1 |                    0 |                    0 |                    0 |
-| `power`              |           4 |                    0 |                    0 |                    0 |
+| `power`              |           7 |                    0 |                    0 |                    0 |
 | `profile`            |           1 |                    0 |                    0 |                    0 |
 | `remote-access`      |           2 |                    0 |                    0 |                    0 |
 | `service`            |         180 |                    0 |                  365 |                  365 |

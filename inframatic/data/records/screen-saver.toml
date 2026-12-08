@@ -26,3 +26,9 @@ current-host = true
 key = "idleTime"
 value = 0
 roles = ["server", "admin"]
+
+# The delay before the screen asks for the password has no record. On macOS
+# 27.2.1, `sysadminctl -screenLock` reads and sets it, and it read `immediate`
+# on a desktop and on a server. No `askForPassword` or `askForPasswordDelay` key
+# of `com.apple.screensaver` held it on the desktop, in `/Library/Preferences`,
+# in the domain of the account or in its `-currentHost` domain.

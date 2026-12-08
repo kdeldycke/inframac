@@ -142,6 +142,10 @@ role = "Predicts the discovery of audio accessories."
 [agent."com.apple.sharingd"]
 # A loop that killed it again and again broke the screenshots that go to the clipboard, through XPC time-outs.
 #
+# ```{todo}
+# Check whether `DisableAirDrop` set to true in `com.apple.NetworkBrowser` still turns AirDrop off under macOS 27, in the session of an `admin` or `guest` account of a Mac with SIP on, where this agent runs. Then set it back to false and check that AirDrop works again: under macOS 14.2.1, by one report, the Mac stayed hidden from other devices after that step. If the key works, add its record for those accounts.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 159 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/sharingd"
 starts = ["at load", "kept alive", "on demand"]

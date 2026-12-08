@@ -57,7 +57,10 @@ roles = ["owner", "admin", "guest"]
 mscp = "system_settings_siri_disable"
 
 # Opt out of Apple personalized advertising
-# (mSCP: system_settings_personalized_advertising_disable).
+# (mSCP: system_settings_personalized_advertising_disable). On macOS 12, false
+# in this key or in `allowIdentifierForAdvertising` turned Personalized Ads off
+# in System Preferences. `forceLimitAdTracking`, which the CIS Benchmark of
+# macOS 11 sets, is a key that Apple documents for iOS only.
 [[defaults]]
 domain = "com.apple.AdLib"
 key = "allowApplePersonalizedAdvertising"
