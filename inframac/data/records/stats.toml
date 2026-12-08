@@ -11,16 +11,36 @@ key = "telemetry"
 value = false
 roles = ["desktop", "owner"]
 
-# CPU widget:
-# - line chart display
-# - display line chart and hide all others
-# - show value
-# - colorize value
-# - colorize based on utilization
+# Each module shows its widgets in one menu bar item when `<module>_oneView` is
+# on, which is the "Merge widgets" switch of the Settings window. The list of
+# widgets takes the names of the widgets, like `line_chart`. Their position takes
+# the Swift case name, like `lineChart`: it sets the order of the widgets in the
+# Settings row, and the order they stack in the merged item.
+
+# CPU: the line chart above the mini widget, in one item. The line chart shows no
+# value, and takes the color of the utilization.
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "CPU_widget"
-value = "line_chart"
+value = "line_chart,mini"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "CPU_oneView"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "CPU_lineChart_position"
+value = 0
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "CPU_mini_position"
+value = 1
 roles = ["desktop", "owner"]
 
 [[defaults]]
@@ -38,7 +58,7 @@ roles = ["desktop", "owner"]
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "CPU_line_chart_value"
-value = true
+value = false
 roles = ["desktop", "owner"]
 
 [[defaults]]
@@ -53,11 +73,68 @@ key = "CPU_line_chart_color"
 value = "utilization"
 roles = ["desktop", "owner"]
 
-# Deactivate RAM widget.
+# GPU: the line chart above the mini widget, in one item. The module is off by
+# default, so these records turn it on and pick its widgets.
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "GPU_state"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "GPU_widget"
+value = "mini,line_chart"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "GPU_oneView"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "GPU_lineChart_position"
+value = 0
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "GPU_mini_position"
+value = 1
+roles = ["desktop", "owner"]
+
+# RAM: the line chart above the mini widget, in one item. The line chart shows no
+# value.
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "RAM_state"
-value = false
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "RAM_widget"
+value = "mini,line_chart"
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "RAM_oneView"
+value = true
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "RAM_lineChart_position"
+value = 0
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "RAM_mini_position"
+value = 1
 roles = ["desktop", "owner"]
 
 # Disk widget:

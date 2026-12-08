@@ -36,11 +36,12 @@ key = "Sound"
 value = 18
 roles = ["owner"]
 
+# The fast-user-switcher icon, kept out of the menu bar.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true
 key = "UserSwitcher"
-value = 18
+value = 24
 roles = ["owner"]
 
 [[defaults]]
@@ -262,8 +263,10 @@ roles = ["owner"]
 # record sets only the icons that have none. To change the order, drag the
 # icons with Command held, then copy the new numbers from `defaults read` of the
 # same path. CodexBar has one item for all its providers, and one for each
-# alone. The SwiftBar plugin of meta-package-manager has no number here: its
-# name holds the versions of mpm and Python.
+# alone. Stats merges the widgets of a module in one item, named after the
+# module, so CPU, GPU and RAM each have one number, and the disk keeps the name
+# of its only widget. The SwiftBar plugin of meta-package-manager has no number
+# here: its name holds the versions of mpm and Python.
 [[defaults]]
 domain = "{home}/Library/Group Containers/com.apple.MenuBar/Library/Preferences/com.apple.MenuBar"
 key = "TrailingItemPreferredPositions"
@@ -274,24 +277,29 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 
 [defaults.value]
-"status:com.steipete.codexbar::codexbar-merged" = 701.5
-"status:com.apple.systemuiserver::com.apple.menuextra.TimeMachine" = 663.5
-"status:eu.exelban.Stats::CPU_line_chart" = 615.5
-"status:eu.exelban.Stats::Disk_memory" = 537.5
-"status:eu.exelban.Stats::Network_speed" = 466.5
+"status:io.tailscale.ipn.macsys::Item-0" = 1206.0
+"status:com.objective-see.oversight::Item-0" = 1168.0
+"status:com.objective-see.lulu.app::Item-0" = 1130.0
+"status:com.apple.systemuiserver::com.apple.menuextra.TimeMachine" = 1092.0
+"status:app.monitorcontrol.MonitorControl::Item-0" = 1056.0
+"status:com.anthropic.claudefordesktop::Item-0" = 1032.5
+"status:com.steipete.codexbar::codexbar-merged" = 882.0
+"status:eu.exelban.Stats::Disk_memory" = 804.0
+"status:ch.protonmail.drive::Item-0" = 766.0
+"status:eu.exelban.Stats::RAM" = 681.0
+"status:eu.exelban.Stats::GPU" = 596.0
+"status:eu.exelban.Stats::CPU" = 511.0
 "status:com.steipete.codexbar::codexbar-claude" = 426.5
-"status:eu.exelban.Stats::Battery_battery" = 424.5
-"status:app.monitorcontrol.MonitorControl::Item-0" = 388.5
-"status:com.amethyst.Amethyst::Item-0" = 371.0
-"status:ch.protonvpn.mac::Item-0" = 354.5
-"status:me.proton.pass.electron::Item-0" = 322.5
-"status:ch.protonmail.drive::Item-0" = 284.5
-"status:com.adguard.mac.adguard::Item-0" = 244.5
-"status:com.apple.TextInputMenuAgent::Item-0" = 200.5
+"status:ch.protonvpn.mac::Item-0" = 419.0
+"status:com.adguard.mac.adguard::Item-0" = 379.0
+"module:ScreenMirroring" = 331.5
+"status:eu.exelban.Stats::Network_speed" = 308.0
+"module:WiFi" = 286.0
+"status:com.amethyst.Amethyst::Item-0" = 252.0
+"status:com.apple.TextInputMenuAgent::Item-0" = 217.0
+"module:Sound" = 195.0
 "module:Battery" = 191.0
-"module:WiFi" = 178.5
-"module:Sound" = 156.5
-"module:UserSwitcher" = 140.0
 "status:com.apple.campo::Item-0" = 137.0
-"module:BentoBox-0" = 114.0
+"status:eu.exelban.Stats::Battery_battery" = 131.0
+"module:BentoBox-0" = 105.0
 "module:Clock" = 0.0

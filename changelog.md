@@ -9,6 +9,9 @@
 - Add a sitemap and `robots.txt`, so a crawler reaches every page of the site.
 - Document the configuration file, and add a contributing page with the development commands.
 - Take the colors of the 404 page from the logo, and add links to the installation and search pages.
+- Show the Stats CPU, GPU and RAM modules as a line chart and a mini widget, merged in one menu bar item.
+- Refresh the order of the menu bar icons, and add the icons of LuLu, Oversight, Tailscale and Claude Desktop.
+- Keep the fast-user-switcher icon out of the menu bar of an `owner` account.
 
 ## [`0.1.1` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/main...v0.1.0)
 

@@ -122,7 +122,7 @@ print(
 | Records for          | `desktop` machine | `server` machine | `ci` machine |
 | :------------------- | ----------------: | ---------------: | -----------: |
 | The machine          |                54 |              252 |          252 |
-| Each `owner` account |               443 |              156 |          156 |
+| Each `owner` account |               455 |              156 |          156 |
 | Each `admin` account |               401 |              404 |          404 |
 | Each `guest` account |               396 |              400 |          400 |
 
@@ -171,7 +171,7 @@ On a `desktop` machine:
 | `checkout`               |           0 |                    1 |                    0 |                    0 |
 | `command-line-tools`     |           1 |                    0 |                    0 |                    0 |
 | `container`              |           0 |                    2 |                    0 |                    0 |
-| `defaults`               |          29 |                  423 |                   35 |                   30 |
+| `defaults`               |          29 |                  435 |                   35 |                   30 |
 | `file`                   |           1 |                    4 |                    0 |                    0 |
 | `formula`                |           1 |                    0 |                    0 |                    0 |
 | `homebrew`               |           1 |                    0 |                    0 |                    0 |
