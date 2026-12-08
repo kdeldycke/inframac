@@ -1,9 +1,6 @@
 # Changelog
 
-## [`0.1.1.dev0` (unreleased)](https://github.com/kdeldycke/inframac/compare/main...v0.1.0)
-
-> [!WARNING]
-> This version is **not released yet** and is under active development.
+## [`0.1.1` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/main...v0.1.0)
 
 - Publish the first release to PyPI: the release of `0.1.0` stopped before its upload.
 - Keep the opt-out of Mac analytics: write its consent version, without which macOS deletes the opt-out to ask again.
