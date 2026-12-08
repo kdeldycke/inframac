@@ -1,0 +1,13 @@
+---
+name: 📈 Forge metrics
+"on":
+  workflow_dispatch:
+  schedule:
+    - cron: "41 5 3 1,4,7,10 *"
+
+jobs:
+
+  metrics:
+    uses: kdeldycke/repomatic/.github/workflows/metrics.yaml@f5a1fc2736b87f146466ad6f85729f484fb212d0 # v8.5.0
+    secrets:
+      REPOMATIC_PAT: ${{ secrets.REPOMATIC_PAT }}
