@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        copy: [1, 2]
+        copy: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -104,7 +104,7 @@ jobs:
       - name: Wait for late writers, then stop the watchers
         shell: bash {0}
         run: |
-          sleep 90
+          sleep 180
           sudo pkill -INT -x fs_usage; sleep 2; kill "$(cat "${RUNNER_TEMP}/watch.pid")"
       - name: Report the writers and the timeline
         shell: bash {0}
@@ -128,3 +128,11 @@ jobs:
       - name: Gate on the instrument
         # The probe answers nothing unless fs_usage saw the file at all.
         run: test -s "${RUNNER_TEMP}/fs_usage.txt"
+      - name: Gate on the opt-out
+        # On macOS 27.0.1, powerdatad deleted an opt-out written without its consent version.
+        run: |
+          test "$(plutil -extract AutoSubmitVersion raw -o - "${PLIST}")" = 18
+          test "$(plutil -extract AutoSubmit raw -o - "${PLIST}")" = false
+          predicate='eventMessage CONTAINS "Blowing away the opted-out AutoSubmit"'
+          log show --last 25m --style compact --predicate "${predicate}" > "${RUNNER_TEMP}/reprompt.txt"
+          if grep -q 'Blowing away' "${RUNNER_TEMP}/reprompt.txt"; then cat "${RUNNER_TEMP}/reprompt.txt"; exit 1; fi
