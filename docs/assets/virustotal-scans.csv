@@ -1,0 +1,7 @@
+tag,filename,sha256,scanned,malicious,suspicious,undetected,harmless
+v0.1.1,inframac-0.1.1-linux-arm64.bin,4b006ecb4dc98004abd937a34c09ac4155fd897b8b7f11b4c46a720beab0168a,2026-12-08,0,0,63,0
+v0.1.1,inframac-0.1.1-linux-x64.bin,fc4c78c1e51aae2c597b511b9639efe57a3aae854c91ad5da7bc78a946c1d657,2026-12-08,0,0,63,0
+v0.1.1,inframac-0.1.1-macos-arm64.bin,d9e64814c917397c006619e2308c7c7db01b1e25f6a284fa4225871e012c0cca,2026-12-08,0,0,62,0
+v0.1.1,inframac-0.1.1-macos-x64.bin,b678873165849d68945ee28856ef994ffb2d90aab7d482c787a02115e783ff9a,2026-12-08,1,0,60,0
+v0.1.1,inframac-0.1.1-windows-arm64.exe,6f9e0c97986078e97ba15d2982e20982a717dd73f6cedcd99ad0676ad8f9c054,2026-12-08,1,0,66,0
+v0.1.1,inframac-0.1.1-windows-x64.exe,7ba73a4f51feb0c33c5434e6890c8f827fa92b6057da5af1fab8e37ca442d0ba,2026-12-08,19,0,50,0
