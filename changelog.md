@@ -12,6 +12,9 @@
 
 ## [`0.1.1` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/main...v0.1.0)
 
+> [!NOTE]
+> `0.1.1` is available on [🐍 PyPI](https://pypi.org/project/inframac/0.1.1/) and [🐙 GitHub](https://github.com/kdeldycke/inframac/releases/tag/v0.1.1).
+
 - Publish the first release to PyPI: the release of `0.1.0` stopped before its upload.
 - Keep the opt-out of Mac analytics: write its consent version, without which macOS deletes the opt-out to ask again.
 - Ask for the `sudo` password before the first root read of a local run, without which each root read of the plan failed.
