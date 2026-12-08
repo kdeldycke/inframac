@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from inframatic.catalog import Entry
-from inframatic.engine.records import load_records
-from inframatic.engine.run import RECORD_KINDS, bundled_files, bundled_roles
-from inframatic.pages import (
+from inframac.catalog import Entry
+from inframac.engine.records import load_records
+from inframac.engine.run import RECORD_KINDS, bundled_files, bundled_roles
+from inframac.pages import (
     APPLY_MARK,
     OFF_MARK,
     ON_MARK,
@@ -33,7 +33,7 @@ from .test_catalog import weather_catalog
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from inframatic.engine.records import Record
+    from inframac.engine.records import Record
 
 
 ORCHARD_RECORDS = (
@@ -115,7 +115,7 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_its_notes():
     ]
     page = pages["com.apple.weatherd"]
     assert page.startswith(
-        "---\norphan: true\nedit-path: inframatic/data/services/weather.toml\n---\n\n"
+        "---\norphan: true\nedit-path: inframac/data/services/weather.toml\n---\n\n"
         "# {octicon}`server` com.apple.weatherd\n\nForecasts of the city.\n\n"
         f"{SIP_CAUTION}\n\n```{{container}} wrap-code\nKind\n: daemon and agent\n"
     )
@@ -165,7 +165,7 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
     records = load_records([("orchard.toml", ORCHARD_RECORDS)], RECORD_KINDS)
     page = record_pages([("orchard.toml", ORCHARD_RECORDS)], records)["orchard"]
     assert page.startswith(
-        "---\norphan: true\nedit-path: inframatic/data/records/orchard.toml\n---\n\n"
+        "---\norphan: true\nedit-path: inframac/data/records/orchard.toml\n---\n\n"
         "# {octicon}`checklist` orchard.toml\n\n"
     )
     # `ci` includes `server`, so it applies the record of `server` too.

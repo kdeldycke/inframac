@@ -1,12 +1,12 @@
 # Set up a single-user Mac
 
-A single-user Mac is the controller itself: one owner uses it every day, and inframatic applies its settings locally. This page sets one up with the `desktop` machine role and an account of the `owner` role.
+A single-user Mac is the controller itself: one owner uses it every day, and inframac applies its settings locally. This page sets one up with the `desktop` machine role and an account of the `owner` role.
 
 ## Before you start
 
-- A Mac out of Setup Assistant, with inframatic installed: see [Bootstrap a new Mac](bootstrap.md#a-mac-that-sets-itself-up).
-- An inventory folder on the Mac, that the configuration file or `INFRAMATIC_INVENTORY` names.
-- Full Disk Access for the terminal that runs inframatic, in System Settings > Privacy & Security > Full Disk Access. Without it, macOS hides the preferences of the sandboxed apps, like Safari, and their records report blocked.
+- A Mac out of Setup Assistant, with inframac installed: see [Bootstrap a new Mac](bootstrap.md#a-mac-that-sets-itself-up).
+- An inventory folder on the Mac, that the configuration file or `INFRAMAC_INVENTORY` names.
+- Full Disk Access for the terminal that runs inframac, in System Settings > Privacy & Security > Full Disk Access. Without it, macOS hides the preferences of the sandboxed apps, like Safari, and their records report blocked.
 
 ## Steps
 
@@ -24,13 +24,13 @@ A single-user Mac is the controller itself: one owner uses it every day, and inf
 2. Compare the Mac with its records. `check` changes nothing:
 
    ```shell-session
-   $ inframatic check orchard-laptop
+   $ inframac check orchard-laptop
    ```
 
 3. Apply the records. A change as root asks for the `sudo` password once, in the terminal:
 
    ```shell-session
-   $ inframatic apply orchard-laptop
+   $ inframac apply orchard-laptop
    ```
 
 The `login-item` records control System Events. At their first run, macOS asks whether the terminal may do so: allow it.
@@ -44,7 +44,7 @@ To turn off a setting of the package, like the Dock that hides itself, list its 
 To find the key that a setting writes, let `learn` watch its domain, change the setting by hand, then press a key:
 
 ```shell-session
-$ inframatic learn orchard-laptop --domain com.apple.dock
+$ inframac learn orchard-laptop --domain com.apple.dock
 ```
 
 `learn` prints each key that changed as a record. Without `--domain`, it watches every domain of the account. A setting of the whole system, like those of Software Update, lives in a domain of `/Library/Preferences/`: name that domain with `--domain`.

@@ -1,0 +1,468 @@
+name = "Analytics, diagnostics and telemetry"
+does = "Collects crash, hang, panic, power, network and usage reports for Apple, shows the notices of Feedback Assistant, and runs the experiments of Apple (Trial)."
+cost = "Local crash, hang and panic reports, the power logs and the experiments stop. The system log (`logd`) is in the core family."
+
+[daemon."com.apple.CrashReporterSupportHelper"]
+program = "/System/Library/CoreServices/CrashReporterSupportHelper"
+starts = ["on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.DumpGPURestart"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/DumpGPURestart"
+starts = ["on an event"]
+added = "15.8.2"
+
+[daemon."com.apple.DumpPanic"]
+program = "/usr/libexec/DumpPanic"
+starts = ["at load", "kept alive"]
+added = "15.8.2"
+
+[daemon."com.apple.DumpPanic.Accessory"]
+program = "/usr/libexec/DumpPanic"
+starts = ["on demand"]
+added = "15.8.2"
+
+[daemon."com.apple.DumpPanicRecoveryOS"]
+program = "/usr/libexec/DumpPanicRecoveryOS"
+starts = ["at load", "kept alive"]
+added = "26.7.2"
+
+[daemon."com.apple.IOAccelMemoryInfoCollector"]
+program = "/usr/libexec/IOAccelMemoryInfoCollector"
+starts = ["on demand"]
+added = "15.8.2"
+
+[daemon."com.apple.InstallerDiagnostics.installerdiagd"]
+program = "/System/Library/PrivateFrameworks/InstallerDiagnostics.framework/Versions/A/Resources/installerdiagd"
+starts = ["on demand"]
+added = "15.8.2"
+
+[daemon."com.apple.InstallerDiagnostics.installerdiagwatcher"]
+program = "/System/Library/PrivateFrameworks/InstallerDiagnostics.framework/Versions/A/Resources/installerdiagwatcher"
+starts = ["on an event"]
+added = "15.8.2"
+
+[daemon."com.apple.PerfPowerServices"]
+# On a server under macOS 27.2.1, with SIP on, it held 21 MB, for the system.
+program = "/usr/libexec/PerfPowerServices"
+starts = ["kept alive", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.PerfPowerServicesExtended"]
+program = "/usr/libexec/PerfPowerServicesExtended"
+starts = ["kept alive", "on demand"]
+added = "15.8.2"
+
+[daemon."com.apple.ReportCrash.Root"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+program = "/System/Library/CoreServices/ReportCrash"
+starts = ["on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.ReportMemoryException"]
+program = "/usr/libexec/ReportMemoryException"
+starts = ["on demand"]
+added = "15.8.2"
+
+[daemon."com.apple.ReportSystemMemory"]
+program = "/System/Library/CoreServices/ReportSystemMemory"
+starts = ["on demand"]
+sessions = ["System"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.SubmitDiagInfo"]
+program = "/System/Library/CoreServices/SubmitDiagInfo"
+starts = ["on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+role = "Sends the diagnostics to Apple."
+
+[daemon."com.apple.analyticsd"]
+# ```{warning}
+# This daemon never stays off: launchd loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
+# ```
+#
+# On a server under macOS 27.2.1, with SIP on, it held 23 MB, for the system.
+program = "/System/Library/PrivateFrameworks/CoreAnalytics.framework/Support/analyticsd"
+starts = ["on an event", "on demand"]
+sessions = ["#IfFeatureFlagEnabled", "#Then"]
+added = "15.8.2"
+first-seen = "27.2.1"
+role = "Sends the diagnostics and usage data to Apple."
+
+[daemon."com.apple.appleseed.fbahelperd"]
+program = "/System/Library/CoreServices/Applications/Feedback Assistant.app/Contents/Library/LaunchServices/fbahelperd"
+starts = ["on demand"]
+added = "15.8.2"
+
+[daemon."com.apple.applessdstatistics"]
+program = "/usr/libexec/applessdstatistics"
+starts = ["on an event"]
+added = "15.8.2"
+
+[daemon."com.apple.audioanalyticsd"]
+program = "/usr/libexec/audioanalyticsd"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.cloudtelemetryd"]
+program = "/System/Library/PrivateFrameworks/CloudTelemetry.framework/Support/cloudtelemetryd"
+starts = ["on demand"]
+added = "27.0.1"
+first-seen = "27.2.1"
+
+[daemon."com.apple.corecaptured"]
+program = "/usr/libexec/corecaptured"
+starts = ["every 86400 s", "on an event", "on demand"]
+added = "15.8.2"
+
+[daemon."com.apple.coresymbolicationd"]
+program = "/System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd"
+starts = ["on demand"]
+sessions = ["#IfFeatureFlagEnabled", "#Then"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.csrutil.report"]
+program = "/usr/bin/csrutil"
+starts = ["on a schedule"]
+added = "15.8.2"
+
+[daemon."com.apple.diagnosticd"]
+program = "/usr/libexec/diagnosticd"
+starts = ["on demand"]
+added = "15.8.2"
+role = "Streams the system log live, to `log stream` and Console."
+
+[daemon."com.apple.diagnosticextensions.osx.spotlight.helper"]
+program = "/System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-spotlight.appex/Contents/XPCServices/SpotlightHelper"
+starts = ["on demand"]
+added = "15.8.2"
+
+[daemon."com.apple.diagnosticextensions.osx.timemachine.helper"]
+program = "/System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-timemachine.appex/Contents/XPCServices/timemachinehelper"
+starts = ["on demand"]
+added = "15.8.2"
+
+[daemon."com.apple.diagnosticservicesd"]
+program = "/System/Library/CoreServices/diagnosticservicesd"
+starts = ["on demand"]
+sessions = ["System"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.dprivacyd"]
+# On a server under macOS 27.2.1, with SIP on, it held 24 MB, for the system and in the sessions of 2 accounts.
+program = "/usr/libexec/dprivacyd"
+starts = ["on an event"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.ecosystemanalyticsd"]
+program = "/System/Library/PrivateFrameworks/EcosystemAnalytics.framework/Support/ecosystemanalyticsd"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.ionodecache"]
+program = "/System/Library/CoreServices/ionodecache"
+starts = ["at load", "on an event"]
+added = "15.8.2"
+
+[daemon."com.apple.libsqlite3.dbtelemetryd"]
+program = "/usr/libexec/dbtelemetryd"
+starts = ["on an event"]
+added = "27.0.1"
+first-seen = "27.2.1"
+role = "The telemetry of the SQLite databases, as a background task."
+
+[daemon."com.apple.logkextloadsd"]
+program = "/usr/libexec/logkextloadsd"
+starts = ["on a schedule"]
+added = "15.8.2"
+
+[daemon."com.apple.nand.aspcarry"]
+program = "/usr/libexec/ASPCarryLog"
+starts = ["on an event"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.osanalytics.osanalyticshelper"]
+# ```{warning}
+# This daemon never stays off: launchd loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
+# ```
+program = "/System/Library/CoreServices/osanalyticshelper"
+starts = ["on an event", "on demand"]
+sessions = ["#IfFeatureFlagEnabled", "#Then"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.pcapd"]
+program = "/usr/libexec/pcapd"
+starts = ["on demand"]
+added = "15.8.2"
+
+[daemon."com.apple.perfpowermetricd"]
+# The charge limit of a laptop stops working without this daemon and [`com.apple.powerlogHelperd`](com.apple.powerlogHelperd.md). So no record turns it off.
+program = "/usr/libexec/perfpowermetricd"
+starts = ["on demand"]
+added = "26.7.2"
+role = "The metrics of performance and power."
+
+[daemon."com.apple.powerdatad"]
+program = "/usr/libexec/powerdatad"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+
+[daemon."com.apple.powerlogHelperd"]
+# The charge limit of a laptop stops working without this daemon and [`com.apple.perfpowermetricd`](com.apple.perfpowermetricd.md). So no record turns it off.
+program = "/usr/libexec/powerlogHelperd"
+starts = ["on demand"]
+added = "15.8.2"
+role = "Logs the battery use, for the battery graph of System Settings."
+
+[daemon."com.apple.rtcreportingd"]
+program = "/usr/libexec/rtcreportingd"
+starts = ["on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+role = "Reports the call quality of FaceTime and WebRTC."
+
+[daemon."com.apple.signpost.signpost_reporter"]
+program = "/usr/libexec/signpost_reporter"
+starts = ["on an event"]
+added = "15.8.2"
+role = "Reports performance telemetry from signposts."
+
+[daemon."com.apple.spindump"]
+# On a server under macOS 27.2.1, with SIP on, it held 73 MB, for the system.
+program = "/usr/sbin/spindump"
+starts = ["on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+role = "Detects hangs and writes spin reports."
+
+[daemon."com.apple.symptomsd"]
+program = "/usr/libexec/symptomsd"
+starts = ["on a path", "on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.symptomsd-diag"]
+# ```{warning}
+# This daemon never stays off: launchd loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
+# ```
+program = "/usr/libexec/symptomsd-diag"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.sysdiagnose"]
+program = "/usr/libexec/sysdiagnosed"
+starts = ["on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.sysdiagnose_helper"]
+program = "/usr/libexec/sysdiagnose_helper"
+starts = ["on demand"]
+added = "15.8.2"
+
+[daemon."com.apple.systemstats.analysis"]
+program = "/usr/sbin/systemstats"
+starts = ["at load", "kept alive", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.systemstats.daily"]
+program = "/usr/sbin/systemstats"
+starts = ["on a schedule"]
+added = "15.8.2"
+
+[daemon."com.apple.systemstats.microstackshot_periodic"]
+program = "/usr/libexec/microstackshot"
+starts = ["on an event"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[daemon."com.apple.tailspind"]
+program = "/usr/libexec/tailspind"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+
+[daemon."com.apple.triald.system"]
+# On a server under macOS 27.2.1, with SIP on, it held 11 MB, for the system.
+program = "/usr/libexec/triald_system"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+role = "Trial: the experiments of Apple, and its rollouts of assets, for the system daemons."
+
+[daemon."com.apple.usbctelemetryd"]
+program = "/usr/libexec/usbctelemetryd"
+starts = ["on a schedule"]
+added = "15.8.2"
+
+[daemon."com.apple.wifianalyticsd"]
+program = "/usr/libexec/wifianalyticsd"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[agent."com.apple.DiagnosticsReporter"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+program = "/System/Library/CoreServices/Diagnostics Reporter.app/Contents/MacOS/Diagnostics Reporter"
+starts = ["on a path"]
+added = "15.8.2"
+
+[agent."com.apple.ReportCrash"]
+# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+program = "/System/Library/CoreServices/ReportCrash"
+starts = ["on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+role = "Writes the crash reports."
+
+[agent."com.apple.analyticsagent"]
+# On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
+program = "/System/Library/PrivateFrameworks/CoreAnalytics.framework/Support/analyticsagent"
+starts = ["on an event"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[agent."com.apple.appleseed.seedusaged"]
+program = "/System/Library/CoreServices/Applications/Feedback Assistant.app/Contents/Library/LaunchServices/seedusaged"
+starts = ["on a schedule"]
+sessions = ["Aqua"]
+added = "15.8.2"
+role = "Reports the use of beta software to Apple."
+
+[agent."com.apple.appleseed.seedusaged.postinstall"]
+program = "/System/Library/CoreServices/Applications/Feedback Assistant.app/Contents/Library/LaunchServices/seedusaged"
+starts = ["at load"]
+sessions = ["Aqua"]
+added = "15.8.2"
+
+[agent."com.apple.diagnosticextensionsd"]
+# On a server under macOS 27.2.1, with SIP on, it held 28 MB, in the sessions of 2 accounts.
+program = "/usr/libexec/diagnosticextensionsd"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[agent."com.apple.diagnostics_agent"]
+# On a server under macOS 27.2.1, with SIP on, it held 12 MB, in the sessions of 2 accounts.
+program = "/System/Library/CoreServices/diagnostics_agent"
+starts = ["at load", "kept alive", "on an event", "on demand"]
+sessions = ["Aqua"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[agent."com.apple.diagnosticspushd"]
+program = "/usr/libexec/diagnosticspushd"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[agent."com.apple.dprivacyd"]
+program = "/usr/libexec/dprivacyd"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[agent."com.apple.enhancedloggingd"]
+program = "/usr/libexec/enhancedloggingd"
+starts = ["on demand"]
+added = "26.7.2"
+
+[agent."com.apple.feedbackd"]
+program = "/usr/libexec/feedbackd"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[agent."com.apple.geoanalyticsd"]
+program = "/System/Library/PrivateFrameworks/GeoAnalytics.framework/geoanalyticsd"
+starts = ["every 432000 s", "on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+role = "The telemetry of maps and location."
+
+[agent."com.apple.inputanalyticsd"]
+program = "/usr/libexec/inputanalyticsd"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+role = "The analytics of typing and touch."
+
+[agent."com.apple.loginwindow.LWWeeklyMessageTracer"]
+program = "/System/Library/CoreServices/loginwindow.app/Contents/Resources/LWAnalytics"
+starts = ["on a schedule"]
+added = "15.8.2"
+
+[agent."com.apple.metrickitd"]
+# On a server under macOS 27.2.1, with SIP on, it held 10 MB, in the sessions of 2 accounts.
+program = "/usr/libexec/metrickitd"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+role = "MetricKit: the power and performance metrics of apps."
+
+[agent."com.apple.parsec-fbf"]
+# On a server under macOS 27.2.1, with SIP on, it held 19 MB, in the sessions of 2 accounts.
+program = "/System/Library/PrivateFrameworks/CoreParsec.framework/parsec-fbf"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+
+[agent."com.apple.pluginkit.pkreporter"]
+program = "/usr/libexec/pkreporter"
+starts = ["on a schedule"]
+added = "15.8.2"
+
+[agent."com.apple.securityuploadd"]
+program = "/usr/libexec/securityuploadd"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+
+[agent."com.apple.sharereportingd"]
+program = "/usr/libexec/sharereportingd"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "27.0.1"
+
+[agent."com.apple.spindump_agent"]
+program = "/usr/libexec/spindump_agent"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "15.8.2"
+first-seen = "27.2.1"
+role = "The agent of spindump, which reports the hangs of processes."
+
+[agent."com.apple.symptomsd-diag.agent"]
+program = "/usr/libexec/symptomsd-diag"
+starts = ["on demand"]
+added = "15.8.2"
+
+[agent."com.apple.symptomsd.distributed-agent"]
+program = "/usr/libexec/symptomsd-distributed"
+starts = ["on an event"]
+added = "26.7.2"
+
+[agent."com.apple.sysdiagnose_agent"]
+program = "/usr/libexec/sysdiagnose_helper"
+starts = ["on demand"]
+added = "15.8.2"
+
+[agent."com.apple.triald"]
+# On a server under macOS 27.2.1, with SIP on, it held 25 MB, in the sessions of 2 accounts.
+program = "/usr/libexec/triald"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+first-seen = "27.2.1"
+role = "Trial: the experiments of Apple, and its rollouts of features and assets, for every app."

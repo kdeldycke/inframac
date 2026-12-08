@@ -1,6 +1,6 @@
 # Changelog
 
-## [`0.1.0.dev0` (unreleased)](https://github.com/kdeldycke/inframatic/compare/main...main)
+## [`0.1.0.dev0` (unreleased)](https://github.com/kdeldycke/inframac/compare/main...main)
 
 > [!WARNING]
 > This version is **not released yet** and is under active development.
@@ -11,7 +11,7 @@
 - Add the `--skip PATTERN` option to `apply` and `check`, which leaves out the records whose ID matches the glob.
 - Add the `skip` key of machine files, which leaves out records of the package, so that a record of the machine file can set the same key.
 - Add the `--machine-role` and `--account` options to `apply` and `check`, which set up this Mac without an inventory.
-- Add the `versions` command, which prints the versions of inframatic and of the tools that it calls, and a bug report form that asks for them.
+- Add the `versions` command, which prints the versions of inframac and of the tools that it calls, and a bug report form that asks for them.
 - Block the `defaults` records of sandboxed apps, like Safari, in a run without full disk access, where macOS hides their values.
 - Add the records of the weekly ClamAV scan and of the Proton VPN relaunch at login: each a script, and the LaunchAgent that starts it.
 - Show System Settings and the utilities of an administrator in the Dock of the admin account on servers, with no screen saver.
@@ -38,8 +38,8 @@
 - Read the domain of a `root = true` defaults record as root, and require `root = true` for a domain under `/var/root`.
 - Make the login window repeat keys as fast as the `owner` account.
 - Add tutorials for a server, a single-user Mac and a CI machine, and compare a server with SIP on and off.
-- Add a tutorial that takes a new Mac from Setup Assistant to the point where inframatic takes over.
-- Document why inframatic has an engine of its own, the tools it was compared with, what a CI image needs, and the open work.
+- Add a tutorial that takes a new Mac from Setup Assistant to the point where inframac takes over.
+- Document why inframac has an engine of its own, the tools it was compared with, what a CI image needs, and the open work.
 - Start the readme with the one-line setup of a server and of a laptop, then the machine file that tunes each one.
 - Add a design page, with a diagram of the TOML files, the CLI and the commands that it calls on each Mac.
 - Add a roles page: the policy of each role, a diagram of their inheritance, and the records that each role applies, by kind.
@@ -101,7 +101,7 @@
 - Show only System Settings in the Dock and hide the desktop widgets of the guests of servers too.
 - Turn off the notifications of Tips for the admin account and the guests of servers.
 - Turn off the services of Wallet, location and Find My, Messages, FaceTime and Continuity, Contacts and the other personal data apps, and Home on servers.
-- Add a benchmark page that compares inframatic with 12 tools that set up or check Macs, with the evidence of each cell.
+- Add a benchmark page that compares inframac with 12 tools that set up or check Macs, with the evidence of each cell.
 - Turn off the guest access to the SMB shares of every Mac, as the mSCP rule `system_settings_guest_access_smb_disable` asks.
 - Note which services macOS 27.2.1 ships off, and the defaults of its guest access, screen lock and printer sharing.
 - Turn off the analytics of Homebrew for every account of every Mac, in `/etc/homebrew/brew.env`.

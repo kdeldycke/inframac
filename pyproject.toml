@@ -4,7 +4,7 @@ requires = [ "uv-build>=0.8" ]
 
 [project]
 # Docs: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
-name = "inframatic"
+name = "inframac"
 version = "0.1.0.dev0"
 description = "Set up macOS machines and accounts from records, then check them for drift"
 readme = "readme.md"
@@ -47,8 +47,8 @@ dependencies = [
   "click-extra>=10.5",
 ]
 urls.Documentation = "https://inframatic.run"
-urls.Download = "https://github.com/kdeldycke/inframatic/releases/tag/v0.1.0.dev0"
-scripts.inframatic = "inframatic.__main__:main"
+urls.Download = "https://github.com/kdeldycke/inframac/releases/tag/v0.1.0.dev0"
+scripts.inframac = "inframac.__main__:main"
 
 [dependency-groups]
 test = [
@@ -108,9 +108,9 @@ build-backend.module-root = ""
 [tool.nuitka]
 # The CLI group imports its command modules by name, which Nuitka does not
 # follow: the package is compiled in whole.
-include-package = [ "inframatic.cli" ]
+include-package = [ "inframac.cli" ]
 # The engine reads the records, the roles and the package files at run time.
-include-data-dir = [ "inframatic/data=inframatic/data" ]
+include-data-dir = [ "inframac/data=inframac/data" ]
 
 [tool.typos]
 # Correct capitalization for proper nouns, plus "PATCHed"
@@ -169,7 +169,7 @@ addopts = [
   # package. Everything about *how* coverage is measured and reported (branch
   # coverage, precision, and the report.fail_under ratchet) lives in
   # [tool.coverage] instead, via `repomatic init coverage`.
-  "--cov=inframatic",
+  "--cov=inframac",
   "--cov-report=term",
   # Run tests in parallel, one worker per logical CPU. `auto` counts physical
   # cores once the pytest-xdist[psutil] test dependency is installed, which
@@ -328,7 +328,7 @@ docs/services/
 # magnitude, and a linear axis draws them flat along the bottom edge.
 metrics.charts = [
   { only = [
-    "inframatic",
+    "inframac",
     "Ansible",
     "chezmoi",
     "Salt",
@@ -341,7 +341,7 @@ metrics.charts = [
     "Strap",
     "mac-os-debloat",
     "macos-defaults",
-  ], output = "./docs/assets/star-history-compared.svg", scale = "logarithmic", title = "GitHub star history of inframatic and its alternatives" },
+  ], output = "./docs/assets/star-history-compared.svg", scale = "logarithmic", title = "GitHub star history of inframac and its alternatives" },
 ]
 # The palette of repomatic holds 12 hues, one short of the 13 subjects: the
 # last one takes the color of the text.
@@ -355,15 +355,17 @@ metrics.subjects.RemoveMacAI = "omlahore/RemoveMacAI"
 metrics.subjects.Salt = "saltstack/salt"
 metrics.subjects.Strap = "MikeMcQuaid/strap"
 metrics.subjects.chezmoi = "twpayne/chezmoi"
-metrics.subjects.inframatic = "kdeldycke/inframatic"
+metrics.subjects.inframac = "kdeldycke/inframac"
 metrics.subjects.mSCP = "usnistgov/macos_security"
 metrics.subjects.mac-os-debloat = "OleksandrKrupko/mac-os-debloat"
 metrics.subjects.macos-defaults = "dsully/macos-defaults"
 metrics.subjects.nix-darwin = "nix-darwin/nix-darwin"
 metrics.subjects.pyinfra = "pyinfra-dev/pyinfra"
 metrics.sync = true
-# The Docs workflow uploads the Sphinx site to the Cloudflare Pages project
-# named after the repository, which serves it at the Documentation URL.
+# The Pages project that serves the Documentation URL, inframatic.run, keeps the
+# name of that domain, not the name of the repository.
+site.cloudflare-project = "inframatic"
+# The Docs workflow uploads the Sphinx site to that Cloudflare Pages project.
 site.deploy = "cloudflare-pages"
 # Any Sphinx warning fails the build before it can publish.
 sphinx.fail-on-warning = true
@@ -371,7 +373,7 @@ sphinx.fail-on-warning = true
 # Xcode 27 image, outside the axes that repomatic curates. Listed here, the job
 # that names it stays there: move it to `macos-27` by hand once GitHub hosts it.
 sync-runner-images.ignore = [ "xcode-27" ]
-# inframatic drives macOS. Most of its suite runs against an in-memory Mac, which
+# inframac drives macOS. Most of its suite runs against an in-memory Mac, which
 # the Linux runners cover fastest, and macOS adds the real `defaults` round trip.
 # Windows has no /bin/sh for the scripts of the records, and Intel Macs are out
 # of scope: Homebrew lives in /opt/homebrew on Apple silicon alone.
@@ -388,7 +390,7 @@ test-matrix.exclude = [
   { os = "ubuntu-26.04", python-version = "3.16" },
 ]
 # The docs render the records, the roles and the catalog of services from the
-# TOML files of `inframatic/data/`, so a change there deploys the docs. This key
+# TOML files of `inframac/data/`, so a change there deploys the docs. This key
 # replaces the canonical list of repomatic, so it repeats that list first.
 workflow.paths."docs.yaml" = [
   ".github/*.md",
@@ -403,5 +405,5 @@ workflow.paths."docs.yaml" = [
   "readme.md",
   "uv.lock",
   "**/*.py",
-  "inframatic/data/**",
+  "inframac/data/**",
 ]

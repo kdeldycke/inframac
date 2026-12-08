@@ -15,19 +15,19 @@ from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from typing import Any
 
-from inframatic.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
-from inframatic.ops import favorite_servers
-from inframatic.ops.defaults import KEEP_MODE_SCRIPT
-from inframatic.ops.files import STAT_FORMAT, WRITE_SCRIPT
-from inframatic.ops.keychain import DIGEST_SCRIPT, digest
-from inframatic.ops.login_items import ADD_SCRIPT, READ_SCRIPT
-from inframatic.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SCRIPT
-from inframatic.ops.paths import APPEND_SCRIPT, GLOB_SCRIPT, LINK_SCRIPT
-from inframatic.ops.remote_access import SERVICES
-from inframatic.ops.services import ROOTLESS_PLIST, WAIT_SCRIPT
-from inframatic.ops.system import CHARGING_READ_SCRIPT, CHARGING_WRITE_SCRIPT
-from inframatic.ops.time_machine import PREFERENCES as TIME_MACHINE
-from inframatic.transport.base import CommandResult, Target, check_argv
+from inframac.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
+from inframac.ops import favorite_servers
+from inframac.ops.defaults import KEEP_MODE_SCRIPT
+from inframac.ops.files import STAT_FORMAT, WRITE_SCRIPT
+from inframac.ops.keychain import DIGEST_SCRIPT, digest
+from inframac.ops.login_items import ADD_SCRIPT, READ_SCRIPT
+from inframac.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SCRIPT
+from inframac.ops.paths import APPEND_SCRIPT, GLOB_SCRIPT, LINK_SCRIPT
+from inframac.ops.remote_access import SERVICES
+from inframac.ops.services import ROOTLESS_PLIST, WAIT_SCRIPT
+from inframac.ops.system import CHARGING_READ_SCRIPT, CHARGING_WRITE_SCRIPT
+from inframac.ops.time_machine import PREFERENCES as TIME_MACHINE
+from inframac.transport.base import CommandResult, Target, check_argv
 
 PLIST_LABELS = {plist: label for label, plist in SERVICES.values()}
 
@@ -276,16 +276,16 @@ class FakeMac(Target):
         if answer is not None:
             return answer
         match argv:
-            case ("/bin/sh", "-c", script, "inframatic", _, *command) if (
+            case ("/bin/sh", "-c", script, "inframac", _, *command) if (
                 script == KEEP_MODE_SCRIPT
             ):
                 return self._answer(tuple(command), root, account, input)
-            case ("/bin/sh", "-c", script, "inframatic") if (
+            case ("/bin/sh", "-c", script, "inframac") if (
                 script == COMMAND_LINE_TOOLS_SCRIPT
             ):
                 self.command_line_tools = True
                 return ok()
-            case ("/bin/sh", "-c", script, "inframatic", _, _, owner) if (
+            case ("/bin/sh", "-c", script, "inframac", _, _, owner) if (
                 script == HOMEBREW_SCRIPT
             ):
                 self.executables.add(BREW)
@@ -307,7 +307,7 @@ class FakeMac(Target):
                 "/bin/sh",
                 "-c",
                 script,
-                "inframatic",
+                "inframac",
                 _,
                 path,
                 mode,
@@ -341,7 +341,7 @@ class FakeMac(Target):
                 self.files[path].owner = owner or self.files[path].owner
                 self.files[path].group = group or self.files[path].group
                 return ok()
-            case ("/bin/sh", "-c", script, "inframatic", _) if script == WAIT_SCRIPT:
+            case ("/bin/sh", "-c", script, "inframac", _) if script == WAIT_SCRIPT:
                 return ok()
             case ("/usr/bin/csrutil", "status") if self.sip is not None:
                 state = "enabled" if self.sip else "disabled"
@@ -515,7 +515,7 @@ class FakeMac(Target):
             case ("/bin/mkdir", "-p", path):
                 self.folders.add(path)
                 return ok()
-            case ("/bin/sh", "-c", _, "inframatic", _, _, data, _):
+            case ("/bin/sh", "-c", _, "inframac", _, _, data, _):
                 # The launch script of a container record.
                 self.folders.update({
                     data,
@@ -523,7 +523,7 @@ class FakeMac(Target):
                     f"{data}/Library/Preferences",
                 })
                 return ok()
-            case ("/bin/sh", "-c", _, "inframatic", _, _):
+            case ("/bin/sh", "-c", _, "inframac", _, _):
                 # The restore script of a packages record.
                 for manager, packages in _restored(input or "").items():
                     self.installed.setdefault(manager, []).extend(packages)
@@ -606,7 +606,7 @@ class FakeMac(Target):
             return CommandResult(argv, 0, output, "")
 
         match argv:
-            case ("/bin/sh", "-c", script, "inframatic", folder, pattern) if (
+            case ("/bin/sh", "-c", script, "inframac", folder, pattern) if (
                 script == GLOB_SCRIPT
             ):
                 names = sorted({*self.folders, *self.files})
@@ -618,12 +618,12 @@ class FakeMac(Target):
                         and fnmatchcase(posixpath.basename(path), pattern)
                     )
                 )
-            case ("/bin/sh", "-c", script, "inframatic", _, path, target) if (
+            case ("/bin/sh", "-c", script, "inframac", _, path, target) if (
                 script == LINK_SCRIPT
             ):
                 self.links[path] = target
                 return ok()
-            case ("/bin/sh", "-c", script, "inframatic", path, line) if (
+            case ("/bin/sh", "-c", script, "inframac", path, line) if (
                 script == APPEND_SCRIPT
             ):
                 entry = self.files.setdefault(path, FakeFile(content=""))
@@ -678,7 +678,7 @@ class FakeMac(Target):
             return CommandResult(argv, 0, output, "")
 
         match argv:
-            case ("/bin/sh", "-c", script, "inframatic", service, account) if (
+            case ("/bin/sh", "-c", script, "inframac", service, account) if (
                 script == DIGEST_SCRIPT
             ):
                 secret = self.keychain.get((service, account))
@@ -741,7 +741,7 @@ class FakeMac(Target):
             ) if input == favorite_servers.ADD_SCRIPT:
                 self.favorite_servers = [*(self.favorite_servers or []), url]
                 return ok()
-            case ("/bin/sh", "-c", script, "inframatic", _, _) if (
+            case ("/bin/sh", "-c", script, "inframac", _, _) if (
                 script == favorite_servers.WAIT_SCRIPT
             ):
                 return ok()

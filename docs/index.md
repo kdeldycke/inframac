@@ -41,5 +41,5 @@ benchmark
 changelog
 packaging
 todolist
-GitHub repository <https://github.com/kdeldycke/inframatic>
+GitHub repository <https://github.com/kdeldycke/inframac>
 ```

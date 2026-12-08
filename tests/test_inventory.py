@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from inframatic.inventory import (
+from inframac.inventory import (
     Account,
     InventoryError,
     load_inventory,

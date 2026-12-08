@@ -11,16 +11,16 @@ from pathlib import Path
 
 import pytest
 
-from inframatic.engine.lint import overlap
-from inframatic.engine.plan import Status
-from inframatic.engine.records import (
+from inframac.engine.lint import overlap
+from inframac.engine.plan import Status
+from inframac.engine.records import (
     Record,
     RecordError,
     load_records,
     macos_matches,
 )
-from inframatic.engine.run import RECORD_KINDS, bundled_records, bundled_roles
-from inframatic.ops.defaults import (
+from inframac.engine.run import RECORD_KINDS, bundled_records, bundled_roles
+from inframac.ops.defaults import (
     DefaultsRecord,
     decode,
     encode,
@@ -29,9 +29,9 @@ from inframatic.ops.defaults import (
     same_value,
     typed_value,
 )
-from inframatic.ops.files import FileRecord
-from inframatic.ops.packages import PackagesRecord, package_file
-from inframatic.ops.profiles import ProfileRecord
+from inframac.ops.files import FileRecord
+from inframac.ops.packages import PackagesRecord, package_file
+from inframac.ops.profiles import ProfileRecord
 
 from .fake_mac import FakeMac
 from .test_engine import plan
@@ -394,7 +394,7 @@ def test_every_bundled_package_file_has_a_record():
     }
     bundled = {
         entry.name
-        for entry in (files("inframatic") / "data" / "packages").iterdir()
+        for entry in (files("inframac") / "data" / "packages").iterdir()
         if entry.name.endswith(".toml")
     }
     assert named == bundled

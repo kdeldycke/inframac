@@ -7,9 +7,9 @@ from pathlib import Path
 
 from extra_platforms import is_github_ci
 
-from inframatic.catalog import load_catalog
-from inframatic.engine.run import bundled_files, bundled_records
-from inframatic.pages import (
+from inframac.catalog import load_catalog
+from inframac.engine.run import bundled_files, bundled_records
+from inframac.pages import (
     RECORD_FOLDER,
     SERVICE_FOLDER,
     record_pages,

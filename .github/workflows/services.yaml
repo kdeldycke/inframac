@@ -22,8 +22,8 @@ jobs:
 
   scan:
     # Compare the services that each hosted version of macOS ships with the catalog of
-    # inframatic/data/services/. The changes go to the job summary, and the scan to an
-    # artifact, which `inframatic lint-services --load` merges into the catalog. A change
+    # inframac/data/services/. The changes go to the job summary, and the scan to an
+    # artifact, which `inframac lint-services --load` merges into the catalog. A change
     # never fails the job: the catalog follows macOS, one scan at a time.
     name: 🧭 Scan ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -50,7 +50,7 @@ jobs:
         env:
           OS: ${{ matrix.os }}
         run: >
-          uv --no-progress run --frozen -- inframatic --table-format github lint-services
+          uv --no-progress run --frozen -- inframac --table-format github lint-services
           --save "scan-${OS}.json" >> "${GITHUB_STEP_SUMMARY}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from inframatic.engine.facts import Facts
-from inframatic.engine.plan import Outcome, Roles, Status, plan_machine, select
-from inframatic.engine.records import RecordError, load_records
-from inframatic.engine.report import REPORT_ORDER, table_rows
-from inframatic.engine.run import (
+from inframac.engine.facts import Facts
+from inframac.engine.plan import Outcome, Roles, Status, plan_machine, select
+from inframac.engine.records import RecordError, load_records
+from inframac.engine.report import REPORT_ORDER, table_rows
+from inframac.engine.run import (
     RECORD_KINDS,
     RunOptions,
     bundled_roles,
@@ -19,8 +19,8 @@ from inframatic.engine.run import (
     run_machine,
     run_machines,
 )
-from inframatic.inventory import Account, Machine
-from inframatic.ops.defaults import KEEP_MODE_SCRIPT
+from inframac.inventory import Account, Machine
+from inframac.ops.defaults import KEEP_MODE_SCRIPT
 
 from .fake_mac import FakeMac
 
@@ -677,7 +677,7 @@ def test_the_records_of_a_machine_file_apply_to_that_machine():
 
 def test_a_record_of_a_machine_file_conflicts_with_a_bundled_one(monkeypatch):
     monkeypatch.setattr(
-        "inframatic.engine.run.bundled_files", lambda: [("test.toml", RECORDS)]
+        "inframac.engine.run.bundled_files", lambda: [("test.toml", RECORDS)]
     )
     records_of_lab = machine_records(replace(machine(), records=MACHINE_RECORD))
     outcomes = plan_machine(
@@ -743,7 +743,7 @@ def test_a_root_write_keeps_the_mode_of_its_file():
     assert write.root
     assert write.argv[2:] == (
         KEEP_MODE_SCRIPT,
-        "inframatic",
+        "inframac",
         "/Library/Preferences/org.example.weather.plist",
         "/usr/bin/defaults",
         "write",

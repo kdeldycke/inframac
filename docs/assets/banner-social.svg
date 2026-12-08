@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="inframatic">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="inframac">
   <style>
     .switch-on { fill: #10B981; }
     .knob-on { fill: #FFFFFF; }
@@ -81,7 +81,7 @@
     <rect class="switch-off" y="26" width="52" height="20" rx="10"/>
     <circle class="knob-off" cx="10" cy="36" r="7"/>
   </g>
-  <text class="title" x="570" y="290">inframatic</text>
+  <text class="title" x="570" y="290">inframac</text>
   <text class="tagline" x="570" y="335">Set up Macs from records,</text>
   <text class="tagline" x="570" y="372">check them for drift</text>
 </svg>

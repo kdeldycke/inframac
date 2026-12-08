@@ -1,0 +1,281 @@
+"""Commands that work on the records and on the catalog of services."""
+
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+
+from click_extra import argument, echo, option, pass_context, pause
+
+from ..catalog import (
+    CatalogError,
+    default_folder,
+    load_catalog,
+    merge,
+    running,
+    write_catalog,
+)
+from ..engine.lint import collect_binaries, lint, scan_keys
+from ..engine.run import bundled_records, bundled_roles, make_target
+from ..ops import launchd, survey
+from ..transport.base import TransportError
+from ..transport.local import LocalTarget
+from .main import machines_for, subcommand, timeout_option
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from click_extra import Context
+
+
+@subcommand(short_help="List the keys of a reference machine that the records lack.")
+@argument("host")
+@option(
+    "--domain",
+    "patterns",
+    multiple=True,
+    metavar="PATTERN",
+    help="Keep only the domains whose name matches this glob pattern. Repeat to"
+    " add one.",
+)
+@timeout_option
+@pass_context
+def capture(ctx: Context, host: str, patterns: tuple[str, ...], timeout: float) -> None:
+    """Compare the domains that the records name with those of HOST.
+
+    List each key of these domains that no record names, and each value that
+    differs from its record.
+    """
+    (machine,) = machines_for(ctx, [host])
+    target = make_target(machine, timeout)
+    try:
+        with target:
+            rows = survey.capture(
+                machine, target, bundled_records(), bundled_roles(), patterns
+            )
+    except TransportError as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    if rows:
+        ctx.print_table(rows, ("Account", "Domain", "Key", "Machine", "Records"))
+    echo(f"{len(rows)} keys.", err=True)
+
+
+@subcommand(short_help="Print the keys that a change made by hand sets, as records.")
+@argument("host")
+@option(
+    "--domain",
+    "domains",
+    multiple=True,
+    metavar="DOMAIN",
+    help="A domain to watch. Repeat to add one. Default: every domain of the account.",
+)
+@option(
+    "--current-host",
+    is_flag=True,
+    help="Watch the domains of the current host, like `defaults -currentHost`.",
+)
+@timeout_option
+@pass_context
+def learn(
+    ctx: Context,
+    host: str,
+    domains: tuple[str, ...],
+    current_host: bool,
+    timeout: float,
+) -> None:
+    """Export the domains of HOST, wait for a change made by hand, export again.
+
+    Print each key that the change set, or deleted, as a defaults record.
+    """
+    (machine,) = machines_for(ctx, [host])
+    target = make_target(machine, timeout)
+    try:
+        with target:
+            names = list(domains) or survey.domain_names(target)
+            before = survey.export(target, names, current_host=current_host)
+            pause(f"Make the change on {machine.name}, then press a key.", err=True)
+            after = survey.export(target, names, current_host=current_host)
+    except TransportError as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    found = survey.changes(before, after)
+    echo(survey.as_records(found, current_host=current_host), nl=False)
+    echo(f"{len(found)} keys changed.", err=True)
+
+
+@subcommand(
+    name="lint-records",
+    short_help="Check the records against the system of this Mac.",
+)
+@option(
+    "--scan/--no-scan",
+    default=True,
+    show_default=True,
+    help="Look for each key of an Apple domain in the system binaries, which"
+    " takes a minute and needs the Command Line Tools.",
+)
+@pass_context
+def lint_records(ctx: Context, scan: bool) -> None:
+    """Report the records whose domain or key is wrong for this Mac.
+
+    The errors are the domains that differ from the bundle ID of their app, the
+    records of a sandboxed app without the full-disk-access gate, and the
+    records that conflict. The warnings are the keys that no scanned binary
+    carries. Exit with 1 on an error.
+    """
+    scanner = None
+    if scan:
+        binaries = collect_binaries()
+        logging.info(f"Scanning {len(binaries)} binaries.")
+
+        def scanner(keys: set[str]) -> set[str]:
+            return scan_keys(keys, binaries)
+
+    findings = lint(bundled_records(), scan=scanner)
+    if findings:
+        ctx.print_table(
+            [
+                [
+                    finding.record,
+                    finding.source,
+                    "warning" if finding.warning else "error",
+                    finding.problem,
+                ]
+                for finding in findings
+            ],
+            ("Record", "Source", "Level", "Finding"),
+        )
+    errors = sum(not finding.warning for finding in findings)
+    echo(f"{errors} errors, {len(findings) - errors} warnings.", err=True)
+    if errors:
+        ctx.exit(1)
+
+
+catalog_option = option(
+    "--catalog",
+    "folder",
+    type=Path,
+    default=None,
+    help="The folder of the catalog of services. Default: the catalog of the"
+    " package, which --update writes in a checkout of inframac.",
+)
+
+
+@subcommand(short_help="List the services that run on a machine, by family.")
+@argument("host")
+@option(
+    "--update",
+    is_flag=True,
+    help="Add to the catalog the services that it lacks, and the version of"
+    " macOS that each service runs on first.",
+)
+@catalog_option
+@timeout_option
+@pass_context
+def services(
+    ctx: Context, host: str, update: bool, folder: Path | None, timeout: float
+) -> None:
+    """List each service that runs on HOST, with its family and its memory.
+
+    The families come from the catalog of the services of macOS. An app counts
+    as one service, whatever its instances.
+    """
+    (machine,) = machines_for(ctx, [host])
+    target = make_target(machine, timeout)
+    try:
+        with target:
+            found = launchd.survey(target)
+        catalog = load_catalog(folder)
+    except (TransportError, ValueError) as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    rows = running(catalog, found)
+    ctx.print_table(
+        [
+            [
+                item.family,
+                item.label,
+                item.kind,
+                ", ".join(sorted(item.runs_for)),
+                f"{item.rss_kb / 1024:.0f} MB",
+            ]
+            for item in rows
+        ],
+        ("Family", "Service", "Kind", "Runs for", "Memory"),
+    )
+    total = sum(process.rss_kb for process in found.processes)
+    echo(
+        f"{len(rows)} services run on macOS {found.version} ({found.build}),"
+        f" in {len(found.processes)} processes and {total / 1024 / 1024:.2f} GB.",
+        err=True,
+    )
+    if update:
+        merged, changes = merge(catalog, found)
+        written = write_catalog(merged, folder or default_folder())
+        echo(f"{len(changes)} changes, {len(written)} files written.", err=True)
+
+
+@subcommand(
+    name="lint-services",
+    short_help="Compare the services of this Mac with the catalog.",
+)
+@option(
+    "--update",
+    is_flag=True,
+    help="Write what the scans found into the catalog.",
+)
+@option(
+    "--save",
+    type=Path,
+    default=None,
+    help="Write the scan of this Mac to this JSON file, to merge it elsewhere with"
+    " --load.",
+)
+@option(
+    "--load",
+    "loads",
+    type=Path,
+    multiple=True,
+    help="Merge a scan that --save wrote, instead of scanning this Mac. Repeat to"
+    " add one.",
+)
+@catalog_option
+@pass_context
+def lint_services(
+    ctx: Context,
+    update: bool,
+    save: Path | None,
+    loads: tuple[Path, ...],
+    folder: Path | None,
+) -> None:
+    """List the services of macOS that the catalog lacks, or holds wrong.
+
+    The services that the catalog lacks, those that this version of macOS no
+    longer ships, and those whose program or start changed. Exit with 0: the
+    catalog follows each version of macOS.
+    """
+    try:
+        if loads:
+            scans = [
+                launchd.load_scan(path.read_text(encoding="UTF-8")) for path in loads
+            ]
+        else:
+            scans = [launchd.survey(LocalTarget("localhost"), running=False)]
+        catalog = load_catalog(folder)
+    except (OSError, ValueError, CatalogError, TransportError) as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    if save:
+        save.write_text(launchd.dump_scan(scans[0]), encoding="UTF-8")
+    rows: list[list[str]] = []
+    for scan in sorted(
+        scans, key=lambda scan: [int(part) for part in scan.version.split(".")]
+    ):
+        catalog, changes = merge(catalog, scan)
+        rows.extend([scan.version, *change] for change in changes)
+    if rows:
+        ctx.print_table(rows, ("macOS", "Change", "Kind", "Service", "Detail"))
+    echo(f"{len(rows)} changes.", err=True)
+    if update:
+        written = write_catalog(catalog, folder or default_folder())
+        echo(f"{len(written)} files written.", err=True)

@@ -1,0 +1,529 @@
+"""Commands that act on machines: bootstrap, apply, check, facts and updates."""
+
+from __future__ import annotations
+
+import logging
+import pwd
+import re
+import shlex
+import shutil
+import socket
+from contextlib import contextmanager
+from typing import Final
+
+from click_extra import (
+    UsageError,
+    VersionOption,
+    argument,
+    echo,
+    option,
+    pass_context,
+    prompt,
+)
+
+from ..engine.facts import Facts
+from ..engine.plan import DRIFT, FAILURES
+from ..engine.report import HEADERS, open_log, summary, table_rows
+from ..engine.run import (
+    RunOptions,
+    bundled_records,
+    bundled_roles,
+    make_target,
+    run_machines,
+)
+from ..inventory import Account, Machine
+from ..ops import updates, versions as tool_versions
+from ..ops.files import FileRecord
+from ..ops.filevault import (
+    FileVaultError,
+    come_back,
+    restart,
+    unlock as unlock_machine,
+)
+from ..ops.remote_access import SUDO_RULE_PATH, BootstrapError, prepare
+from ..secrets import TypedSecret
+from ..transport.base import TransportError
+from ..transport.local import LocalTarget
+from .main import (
+    account_option,
+    hosts_argument,
+    machine_role_option,
+    machines_for,
+    only_option,
+    role_option,
+    skip_option,
+    subcommand,
+    timeout_option,
+)
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Generator, Sequence
+
+    from click_extra import Context
+
+    from ..engine.plan import Outcome
+    from ..transport.base import Target
+
+
+BOOTSTRAP_RECORDS: Final = (
+    f"file:{SUDO_RULE_PATH}",
+    "file:/etc/ssh/sshd_config.d/010-key-only.conf",
+    "machine-name:*",
+)
+"""The records that `bootstrap` applies once the machine knows the controller."""
+
+ACCOUNT_NAME_RE: Final = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*$")
+"""The short name of an account of `--account`."""
+
+THIS_MAC_SKIP: Final = ("machine-name:*",)
+"""The records that a run on this Mac without the inventory leaves out. No
+inventory names the Mac, so it keeps the names it has."""
+
+
+def _sudo_rule() -> tuple[str, str, str, str]:
+    """The `sudo` rule as its `file` record holds it, for `bootstrap`."""
+    for record in bundled_records():
+        if isinstance(record, FileRecord) and record.path == SUDO_RULE_PATH:
+            assert record.content and record.mode
+            return (
+                record.content,
+                record.path,
+                record.mode,
+                f"{record.owner or 'root'}:{record.group or 'wheel'}",
+            )
+    msg = f"No file record holds {SUDO_RULE_PATH}."
+    raise LookupError(msg)
+
+
+@contextmanager
+def _terminal_width(ctx: Context) -> Generator[None, None, None]:
+    """Give the table the width of the terminal, then put back the width of help.
+
+    click-extra sizes an `AUTO_WIDTH` column from the help formatter, which Click
+    caps at 80 columns: the other columns then leave a few characters to the
+    values and the notes, whatever the width of the terminal. The wider budget
+    holds for the render only, so help screens keep their width.
+    """
+    previous = ctx.max_content_width
+    ctx.max_content_width = shutil.get_terminal_size().columns
+    try:
+        yield
+    finally:
+        ctx.max_content_width = previous
+
+
+def _exists(account: str) -> bool:
+    """Whether this Mac has `account`."""
+    try:
+        pwd.getpwnam(account)
+    except KeyError:
+        return False
+    return True
+
+
+def _this_mac(
+    ctx: Context,
+    machine_roles: tuple[str, ...],
+    accounts: tuple[str, ...],
+    *,
+    ask: bool,
+) -> Machine:
+    """This Mac, with the roles and the accounts of the command line.
+
+    :param ask: ask for the password of each account that the Mac lacks, at a
+        hidden prompt, for the `account` record that creates it.
+    :raises UsageError: on a role of the other axis, or a malformed account.
+    """
+    roles = bundled_roles()
+
+    def known(axis: str) -> str:
+        return ", ".join(role for role, of in roles.axes.items() if of == axis)
+
+    for role in machine_roles:
+        if roles.axes.get(role) != "machine":
+            msg = f"--machine-role {role}: not one of {known('machine')}."
+            raise UsageError(msg, ctx=ctx)
+    parsed: dict[str, str] = {}
+    for value in accounts:
+        name, _, role = value.partition("=")
+        if not ACCOUNT_NAME_RE.match(name) or not role:
+            msg = f"--account {value}: write NAME=ROLE, like alice=admin."
+            raise UsageError(msg, ctx=ctx)
+        if roles.axes.get(role) != "account":
+            msg = f"--account {value}: {role} is not one of {known('account')}."
+            raise UsageError(msg, ctx=ctx)
+        if name in parsed:
+            msg = f"--account {name} appears twice."
+            raise UsageError(msg, ctx=ctx)
+        parsed[name] = role
+    members = []
+    for name, role in parsed.items():
+        typed = None
+        if ask and not _exists(name):
+            typed = prompt(
+                f"Password of the new account {name}",
+                hide_input=True,
+                confirmation_prompt=True,
+                err=True,
+            )
+        members.append(Account(name, (role,), TypedSecret(name, typed)))
+    return Machine(
+        name=socket.gethostname().split(".")[0],
+        roles=machine_roles,
+        transport="local",
+        accounts=tuple(members),
+        skip=THIS_MAC_SKIP,
+    )
+
+
+def _machines(
+    ctx: Context,
+    hosts: tuple[str, ...],
+    machine_roles: tuple[str, ...],
+    accounts: tuple[str, ...],
+    *,
+    ask: bool,
+) -> Sequence[Machine]:
+    """The machines of the inventory that `hosts` select, or this Mac alone.
+
+    :param ask: ask for the password of each account that this Mac lacks.
+    :raises UsageError: on `--account` without `--machine-role`, or on a HOST
+        with it.
+    """
+    if not machine_roles:
+        if accounts:
+            msg = "--account needs --machine-role."
+            raise UsageError(msg, ctx=ctx)
+        return machines_for(ctx, hosts)
+    if hosts:
+        msg = "--machine-role runs on this Mac: give no HOST."
+        raise UsageError(msg, ctx=ctx)
+    return [_this_mac(ctx, machine_roles, accounts, ask=ask)]
+
+
+def _report(ctx: Context, outcomes: list[Outcome]) -> None:
+    """Print the table of outcomes and their summary."""
+    rows = table_rows(outcomes)
+    if rows:
+        with _terminal_width(ctx):
+            ctx.print_table(rows, HEADERS)
+    echo(summary(outcomes), err=True)
+
+
+@subcommand(short_help="Prepare a machine whose Remote Login is on.")
+@argument("host")
+@timeout_option
+@pass_context
+def bootstrap(ctx: Context, host: str, timeout: float) -> None:
+    """Prepare HOST for the other commands, then apply its first records.
+
+    Remote Login must be on. The first connection pins the host key of the
+    machine. The key of the controller goes in with the password of the
+    account, which the inventory names, and so does the sudo rule. Then the
+    key-only sshd file and the machine names go in. A step that the machine
+    already holds is skipped. Exit with 1 when a step fails.
+    """
+    (machine,) = machines_for(ctx, [host])
+    if machine.transport != "ssh":
+        echo(f"{machine.name}: bootstrap reaches a machine over SSH.", err=True)
+        ctx.exit(1)
+    try:
+        for line in prepare(machine, _sudo_rule()):
+            echo(f"{machine.name}: {line}", err=True)
+    except (BootstrapError, LookupError) as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    log_path, close_log = open_log("bootstrap")
+    ctx.call_on_close(close_log)
+    logging.info(f"Log of this run: {log_path}")
+    outcomes = run_machines(
+        [machine], RunOptions(apply=True, only=BOOTSTRAP_RECORDS, timeout=timeout)
+    )
+    _report(ctx, outcomes)
+    if any(outcome.status in FAILURES for outcome in outcomes):
+        ctx.exit(1)
+
+
+@subcommand(short_help="Apply the roles of each machine and its accounts.")
+@hosts_argument
+@option(
+    "--dry-run",
+    is_flag=True,
+    help=(
+        "Print the plan and change nothing. The plan chains: each record sees the"
+        " changes that the records before it plan."
+    ),
+)
+@machine_role_option
+@account_option
+@only_option
+@skip_option
+@role_option
+@timeout_option
+@option(
+    "--stop-on-error/--continue-on-error",
+    default=False,
+    show_default=True,
+    help="Stop the changes of a machine at its first failure, or run them all.",
+)
+@option(
+    "--sudo/--no-sudo",
+    default=True,
+    show_default=True,
+    help="Run the changes that need root, or skip them and list them.",
+)
+@pass_context
+def apply(
+    ctx: Context,
+    hosts: tuple[str, ...],
+    dry_run: bool,
+    machine_roles: tuple[str, ...],
+    accounts: tuple[str, ...],
+    only: tuple[str, ...],
+    skip: tuple[str, ...],
+    roles: tuple[str, ...],
+    timeout: float,
+    stop_on_error: bool,
+    sudo: bool,
+) -> None:
+    """Apply the roles of each machine, then read each change back.
+
+    Without HOST, apply every machine of the inventory. With --machine-role,
+    apply the roles to this Mac instead, and to the accounts of --account: a
+    missing account is created with the password typed at the prompt. Exit
+    with 1 when a change fails or a record cannot be planned.
+    """
+    machines = _machines(ctx, hosts, machine_roles, accounts, ask=not dry_run)
+    log_path, close_log = open_log("apply")
+    ctx.call_on_close(close_log)
+    logging.info(f"Log of this run: {log_path}")
+    outcomes = run_machines(
+        machines,
+        RunOptions(
+            apply=not dry_run,
+            only=only,
+            skip=skip,
+            roles=roles,
+            timeout=timeout,
+            stop_on_error=stop_on_error,
+            sudo=sudo,
+        ),
+    )
+    _report(ctx, outcomes)
+    if any(outcome.status in FAILURES for outcome in outcomes):
+        ctx.exit(1)
+
+
+@subcommand(short_help="Report the drift of each machine, and never write.")
+@hosts_argument
+@machine_role_option
+@account_option
+@only_option
+@skip_option
+@role_option
+@timeout_option
+@pass_context
+def check(
+    ctx: Context,
+    hosts: tuple[str, ...],
+    machine_roles: tuple[str, ...],
+    accounts: tuple[str, ...],
+    only: tuple[str, ...],
+    skip: tuple[str, ...],
+    roles: tuple[str, ...],
+    timeout: float,
+) -> None:
+    """Compare each machine with its records, and change nothing.
+
+    Without HOST, check every machine of the inventory, or this Mac with
+    --machine-role. Exit with 1 when a record drifts or cannot be planned. A
+    blocked record does not count as drift: it waits on a step done by hand.
+    """
+    machines = _machines(ctx, hosts, machine_roles, accounts, ask=False)
+    log_path, close_log = open_log("check")
+    ctx.call_on_close(close_log)
+    logging.info(f"Log of this run: {log_path}")
+    outcomes = run_machines(
+        machines,
+        RunOptions(apply=False, only=only, skip=skip, roles=roles, timeout=timeout),
+    )
+    _report(ctx, outcomes)
+    if any(outcome.status in DRIFT for outcome in outcomes):
+        ctx.exit(1)
+
+
+@subcommand(short_help="Print the facts of a machine.")
+@argument("host")
+@timeout_option
+@pass_context
+def facts(ctx: Context, host: str, timeout: float) -> None:
+    """Print the facts that gates and conditions of records test."""
+    (machine,) = machines_for(ctx, [host])
+    target = make_target(machine, timeout)
+    try:
+        with target:
+            basics = Facts(target).basics()
+    except TransportError as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    rows = [
+        [name, "unknown" if value is None else str(value)]
+        for name, value in sorted(basics.items())
+    ]
+    ctx.print_table(rows, ("Fact", "Value"))
+
+
+@subcommand(short_help="Restart a machine, then unlock FileVault over SSH.")
+@argument("host")
+@timeout_option
+@pass_context
+def reboot(ctx: Context, host: str, timeout: float) -> None:
+    """Restart HOST, unlock FileVault over SSH, then wait for macOS to run.
+
+    The password comes from the keychain of the controller, through the unlock
+    table of the inventory. Exit with 1 when the machine does not run again.
+    """
+    (machine,) = machines_for(ctx, [host])
+    try:
+        restart(machine, make_target(machine, timeout))
+    except (FileVaultError, TransportError) as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    echo(f"{machine.name}: running.", err=True)
+
+
+@subcommand(short_help="Unlock FileVault over SSH, after a power cut.")
+@argument("host")
+@pass_context
+def unlock(ctx: Context, host: str) -> None:
+    """Unlock FileVault on HOST over SSH, then wait for macOS to run.
+
+    For a machine that started by itself, like after a power cut. Exit with 1
+    when the machine does not run.
+    """
+    (machine,) = machines_for(ctx, [host])
+    try:
+        unlock_machine(machine)
+    except FileVaultError as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    echo(f"{machine.name}: running.", err=True)
+
+
+@subcommand(short_help="List the pending updates of a machine, or install them.")
+@argument("host")
+@option(
+    "--install",
+    is_flag=True,
+    help="Install the pending updates. An update that restarts the machine ends"
+    " with the unlock of FileVault over SSH, as reboot does.",
+)
+@timeout_option
+@pass_context
+def update(ctx: Context, host: str, install: bool, timeout: float) -> None:
+    """List the updates that HOST can install, and install them with --install.
+
+    A server installs no update by itself: review what is pending, then install
+    it when the downtime suits. The run starts the daemons that the updates need
+    and the records of the machine stop, then turns them off again. Exit with 1
+    when an update fails.
+    """
+    (machine,) = machines_for(ctx, [host])
+    target = make_target(machine, timeout)
+    restarts = False
+    try:
+        with target:
+            asleep = updates.asleep(target)
+            updates.wake(target, asleep)
+            try:
+                found = updates.pending(target)
+                rows = [
+                    [
+                        item.kind,
+                        item.name,
+                        item.version,
+                        "yes" if item.restart else "no",
+                    ]
+                    for item in found
+                ]
+                if found:
+                    ctx.print_table(rows, ("Kind", "Update", "Version", "Restart"))
+                else:
+                    echo(f"{machine.name}: no update pending.", err=True)
+                if found and install:
+                    account = Facts(target).basics().get("whoami") or ""
+                    restarts = any(item.restart for item in found)
+                    password = (
+                        updates.owner_password(machine, account) if restarts else None
+                    )
+                    try:
+                        results = updates.install(target, found, account, password)
+                    except TransportError:
+                        if not restarts:
+                            raise
+                        # The connection drops when the machine restarts.
+                        results = []
+                    failed = [result for result in results if not result.ok]
+                    if failed and not restarts:
+                        for result in failed:
+                            echo(
+                                f"{shlex.join(result.argv)}: {result.stdout}", err=True
+                            )
+                        ctx.exit(1)
+            finally:
+                if not restarts:
+                    updates.rest(target, asleep)
+        if restarts:
+            echo(f"{machine.name}: restarts to install the update.", err=True)
+            come_back(machine, updates.RESTART_TIMEOUTS)
+            with make_target(machine, timeout) as again:
+                updates.rest(again, asleep)
+    except (LookupError, ValueError, FileVaultError, TransportError) as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    if install and found:
+        echo(f"{machine.name}: updated.", err=True)
+
+
+@subcommand(short_help="Print the versions of the tools that inframac calls.")
+@argument("host", required=False)
+@timeout_option
+@pass_context
+def versions(ctx: Context, host: str | None, timeout: float) -> None:
+    """Print the versions of inframac and of the tools that it calls.
+
+    The Controller column holds inframac, Python, the dependencies of
+    inframac and the tools of the controller. With HOST, the Machine column
+    holds the tools of that machine. The table holds no name, account or
+    address: paste it in a bug report, with --table-format github.
+    """
+    targets: list[tuple[str, Target]] = [
+        ("Controller", LocalTarget("controller", timeout=timeout))
+    ]
+    if host is not None:
+        (machine,) = machines_for(ctx, [host])
+        targets.append(("Machine", make_target(machine, timeout)))
+    readings = []
+    try:
+        for _, target in targets:
+            with target:
+                readings.append(tool_versions.read(target))
+    except TransportError as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    own = next(
+        (
+            param.version
+            for param in ctx.find_root().command.params
+            if isinstance(param, VersionOption) and param.version
+        ),
+        "?",
+    )
+    blank = [""] * (len(targets) - 1)
+    rows = [[name, value, *blank] for name, value in tool_versions.runtime(own)]
+    rows.extend(
+        [label, *(reading[label] for reading in readings)]
+        for label, _, _ in tool_versions.TOOLS
+    )
+    ctx.print_table(rows, ("Tool", *(title for title, _ in targets)))

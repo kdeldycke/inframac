@@ -2,7 +2,7 @@
 
 ## Inventory
 
-The inventory is a folder of TOML files, one per machine, kept outside any public repository. Pass it with `--inventory`, the `INFRAMATIC_INVENTORY` variable, or the `inventory` key of the configuration file.
+The inventory is a folder of TOML files, one per machine, kept outside any public repository. Pass it with `--inventory`, the `INFRAMAC_INVENTORY` variable, or the `inventory` key of the configuration file.
 
 ```toml
 roles = ["server"]
@@ -57,7 +57,7 @@ Each machine and each account takes roles, which pick its records and how far th
 
 ## Records
 
-A record holds one piece of desired state. The records ship with the package, in `inframatic/data/records/`:
+A record holds one piece of desired state. The records ship with the package, in `inframac/data/records/`:
 
 ```toml
 [[defaults]]

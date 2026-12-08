@@ -1,12 +1,12 @@
-"""The versions of inframatic and of the tools that it calls."""
+"""The versions of inframac and of the tools that it calls."""
 
 from __future__ import annotations
 
-from inframatic.cli.main import inframatic
-from inframatic.engine.facts import MPM
-from inframatic.ops.network import TAILSCALE
-from inframatic.ops.packages import BREW
-from inframatic.ops.versions import ABSENT, read, runtime
+from inframac.cli.main import inframac
+from inframac.engine.facts import MPM
+from inframac.ops.network import TAILSCALE
+from inframac.ops.packages import BREW
+from inframac.ops.versions import ABSENT, read, runtime
 
 from .fake_mac import FakeMac
 from .test_cli import inventory  # noqa: F401
@@ -51,11 +51,11 @@ def test_read_takes_one_round_trip():
     assert mac.round_trips == 1
 
 
-def test_runtime_lists_inframatic_python_and_its_dependencies():
+def test_runtime_lists_inframac_python_and_its_dependencies():
     names = [name for name, _ in runtime("1.2.3")]
-    assert names[:2] == ["inframatic", "Python"]
+    assert names[:2] == ["inframac", "Python"]
     assert "click-extra" in names
-    assert ("inframatic", "1.2.3") in runtime("1.2.3")
+    assert ("inframac", "1.2.3") in runtime("1.2.3")
 
 
 def test_versions_compares_the_controller_and_a_machine(
@@ -67,12 +67,12 @@ def test_versions_compares_the_controller_and_a_machine(
     controller = FakeMac(machine="desk", outputs=TOOLS)
     machine = FakeMac(machine="desk", outputs={**TOOLS, (BREW, "--version"): (127, "")})
     monkeypatch.setattr(
-        "inframatic.cli.machines.LocalTarget", lambda *args, **kwargs: controller
+        "inframac.cli.machines.LocalTarget", lambda *args, **kwargs: controller
     )
     monkeypatch.setattr(
-        "inframatic.cli.machines.make_target", lambda *args, **kwargs: machine
+        "inframac.cli.machines.make_target", lambda *args, **kwargs: machine
     )
-    result = invoke(inframatic, "--table-format", "github", "versions", "desk")
+    result = invoke(inframac, "--table-format", "github", "versions", "desk")
     assert result.exit_code == 0, result.stderr
     assert "| Tool " in result.stdout
     assert "| Homebrew           | 7.0.19" in result.stdout

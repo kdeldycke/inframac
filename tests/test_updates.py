@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from inframatic.inventory import Account, Machine, Unlock
-from inframatic.ops import updates
-from inframatic.secrets import SecretReference
+from inframac.inventory import Account, Machine, Unlock
+from inframac.ops import updates
+from inframac.secrets import SecretReference
 
 from .fake_mac import FakeMac
 

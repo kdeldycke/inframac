@@ -9,10 +9,10 @@ import json
 
 import pytest
 
-from inframatic.engine.plan import Status
-from inframatic.ops import favorite_servers
-from inframatic.ops.profiles import installed_profiles
-from inframatic.secrets import SecretReference
+from inframac.engine.plan import Status
+from inframac.ops import favorite_servers
+from inframac.ops.profiles import installed_profiles
+from inframac.secrets import SecretReference
 
 from .fake_mac import FakeFile, FakeMac
 from .test_engine import apply, plan

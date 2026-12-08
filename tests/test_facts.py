@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from inframatic.engine.facts import (
+from inframac.engine.facts import (
     ACCOUNTS_DATABASE,
     ACTIVE_ACCOUNTS_QUERY,
     APP_STORE_ACCOUNT,
@@ -18,11 +18,11 @@ from inframatic.engine.facts import (
     TCC_DATABASE,
     Facts,
 )
-from inframatic.engine.plan import Status, plan_machine
-from inframatic.engine.records import load_records
-from inframatic.engine.run import RECORD_KINDS, bundled_roles
-from inframatic.inventory import Account, Machine
-from inframatic.transport.local import LocalTarget
+from inframac.engine.plan import Status, plan_machine
+from inframac.engine.records import load_records
+from inframac.engine.run import RECORD_KINDS, bundled_roles
+from inframac.inventory import Account, Machine
+from inframac.transport.local import LocalTarget
 
 from .fake_mac import FakeMac
 

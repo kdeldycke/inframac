@@ -1,11 +1,11 @@
 name: Bug report
-description: Report a bug in inframatic
+description: Report a bug in inframac
 labels: ["🐛 bug"]
 body:
   - type: markdown
     attributes:
       value: >
-        Check first that the bug still happens with the latest release: `uv tool upgrade inframatic`.
+        Check first that the bug still happens with the latest release: `uv tool upgrade inframac`.
         This issue is public: in each field, replace the names of your machines, accounts and networks.
   - type: textarea
     id: description
@@ -26,7 +26,7 @@ body:
     attributes:
       label: Versions
       description: >
-        The output of `inframatic --table-format github versions HOST`, with the machine of the bug as HOST.
+        The output of `inframac --table-format github versions HOST`, with the machine of the bug as HOST.
         It holds no name, account or address.
       placeholder: "| Tool | Controller | Machine |"
     validations:
@@ -36,6 +36,6 @@ body:
     attributes:
       label: Logs
       description: >
-        The lines of the run's log, in `~/Library/Logs/inframatic/`, that show the bug. Add `--verbosity DEBUG`
+        The lines of the run's log, in `~/Library/Logs/inframac/`, that show the bug. Add `--verbosity DEBUG`
         to the command for more detail.
       render: text

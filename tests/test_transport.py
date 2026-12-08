@@ -8,15 +8,15 @@ import sys
 
 import pytest
 
-from inframatic.transport import ssh
-from inframatic.transport.base import (
+from inframac.transport import ssh
+from inframac.transport.base import (
     TransportError,
     UnsafeCommandError,
     check_argv,
     escalate,
 )
-from inframatic.transport.local import LocalTarget
-from inframatic.transport.ssh import SSHTarget
+from inframac.transport.local import LocalTarget
+from inframac.transport.ssh import SSHTarget
 
 posix_only = pytest.mark.skipif(sys.platform == "win32", reason="POSIX tools.")
 

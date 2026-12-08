@@ -4,7 +4,7 @@ A role names how a machine or an account is used. Each record names the roles th
 
 ## Policy
 
-inframatic turns off everything that a role does not need, on every machine and every account but the `owner` account of a `desktop`.
+inframac turns off everything that a role does not need, on every machine and every account but the `owner` account of a `desktop`.
 
 A server, a CI machine, an `admin` account and a `guest` account serve other work, like a language model, a build, or a session now and then. There, a service or a feature that nobody uses takes memory and CPU from that work. A breakage there also shows fast, and stops no daily work. So their records turn off as much as they can, and each breakage leads to the next change:
 
@@ -99,7 +99,7 @@ Pick the roles of a machine and of its accounts from this table:
 ```{python:render}
 :mirror:
 from click_extra import TableFormat, render_table
-from inframatic.engine.run import bundled_records, bundled_roles
+from inframac.engine.run import bundled_records, bundled_roles
 
 roles = bundled_roles()
 records = bundled_records()

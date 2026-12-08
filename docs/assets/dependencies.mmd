@@ -1,5 +1,5 @@
 flowchart LR
-    inframatic[["`inframatic`"]]
+    inframac[["`inframac`"]]
 
     subgraph primary-deps [Primary dependencies]
         click_extra{{"`click-extra`"}}
@@ -65,7 +65,7 @@ flowchart LR
         pytest_xdist{{"`pytest-xdist >=2.5`"}}
     end
 
-    inframatic ==>|" >=10.5 "| click_extra
+    inframac ==>|" >=10.5 "| click_extra
     sphinx --> pygments
     sphinx --> requests
     sphinx --> jinja2
@@ -137,8 +137,8 @@ flowchart LR
     sphinx_basic_ng --> sphinx
     tabulate --> wcwidth
     wcmatch --> bracex
-    inframatic -.-> grp_docs
-    inframatic -.-> grp_test
+    inframac -.-> grp_docs
+    inframac -.-> grp_test
 
     click accessible_pygments "https://pypi.org/project/accessible-pygments/" _blank
     click alabaster "https://pypi.org/project/alabaster/" _blank
@@ -158,7 +158,7 @@ flowchart LR
     click furo "https://pypi.org/project/furo/" _blank
     click idna "https://pypi.org/project/idna/" _blank
     click imagesize "https://pypi.org/project/imagesize/" _blank
-    click inframatic "https://pypi.org/project/inframatic/" _blank
+    click inframac "https://pypi.org/project/inframac/" _blank
     click iniconfig "https://pypi.org/project/iniconfig/" _blank
     click jinja2 "https://pypi.org/project/jinja2/" _blank
     click markdown_it_py "https://pypi.org/project/markdown-it-py/" _blank
@@ -196,7 +196,7 @@ flowchart LR
     click wcmatch "https://pypi.org/project/wcmatch/" _blank
     click wcwidth "https://pypi.org/project/wcwidth/" _blank
 
-    style inframatic stroke-width:3px
+    style inframac stroke-width:3px
     style click_extra stroke-width:3px
     style furo stroke-width:3px
     style myst_parser stroke-width:3px

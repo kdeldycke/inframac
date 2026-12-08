@@ -6,10 +6,10 @@ import stat
 
 import pytest
 
-from inframatic.engine.plan import Status
-from inframatic.engine.records import RecordError
-from inframatic.inventory import Account, InventoryError, Machine, parse_machine
-from inframatic.ops.filevault import (
+from inframac.engine.plan import Status
+from inframac.engine.records import RecordError
+from inframac.inventory import Account, InventoryError, Machine, parse_machine
+from inframac.ops.filevault import (
     FileVaultError,
     State,
     Timeouts,
@@ -17,7 +17,7 @@ from inframatic.ops.filevault import (
     restart,
     unlock,
 )
-from inframatic.secrets import SecretReference, askpass_program
+from inframac.secrets import SecretReference, askpass_program
 
 from .fake_mac import FakeMac
 from .test_engine import apply, plan, records

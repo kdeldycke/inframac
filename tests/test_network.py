@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from inframatic.engine.plan import Status
-from inframatic.engine.records import RecordError
-from inframatic.ops.network import TAILSCALE as TAILSCALE_COMMAND, ordered, served
-from inframatic.ops.packages import BREW
+from inframac.engine.plan import Status
+from inframac.engine.records import RecordError
+from inframac.ops.network import TAILSCALE as TAILSCALE_COMMAND, ordered, served
+from inframac.ops.packages import BREW
 
 from .fake_mac import FakeMac
 from .test_engine import apply, plan, records

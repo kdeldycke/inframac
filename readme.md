@@ -1,16 +1,16 @@
 <p align="center">
   <a href="https://inframatic.run">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kdeldycke/inframatic/main/docs/assets/logo-banner-dark.png">
-      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kdeldycke/inframatic/main/docs/assets/logo-banner-light.png">
-      <img src="https://raw.githubusercontent.com/kdeldycke/inframatic/main/docs/assets/logo-banner-light.png" alt="inframatic">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kdeldycke/inframac/main/docs/assets/logo-banner-dark.png">
+      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kdeldycke/inframac/main/docs/assets/logo-banner-light.png">
+      <img src="https://raw.githubusercontent.com/kdeldycke/inframac/main/docs/assets/logo-banner-light.png" alt="inframac">
     </picture>
   </a>
 </p>
 
-[![Unittests status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframatic/tests.yaml?branch=main&label=%F0%9F%94%AC%20Tests)](https://github.com/kdeldycke/inframatic/actions/workflows/tests.yaml?query=branch%3Amain) [![Documentation status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframatic/docs.yaml?branch=main&label=%F0%9F%93%9A%20Docs)](https://github.com/kdeldycke/inframatic/actions/workflows/docs.yaml?query=branch%3Amain)
+[![Unittests status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframac/tests.yaml?branch=main&label=%F0%9F%94%AC%20Tests)](https://github.com/kdeldycke/inframac/actions/workflows/tests.yaml?query=branch%3Amain) [![Documentation status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframac/docs.yaml?branch=main&label=%F0%9F%93%9A%20Docs)](https://github.com/kdeldycke/inframac/actions/workflows/docs.yaml?query=branch%3Amain)
 
-inframatic sets up macOS machines and accounts, then checks them for drift. One controller applies the settings to each machine over SSH, or to itself. Settings are records: the CLI writes each one, then reads it back.
+inframac sets up macOS machines and accounts, then checks them for drift. One controller applies the settings to each machine over SSH, or to itself. Settings are records: the CLI writes each one, then reads it back.
 
 ## Features
 
@@ -24,10 +24,10 @@ inframatic sets up macOS machines and accounts, then checks them for drift. One 
 
 ## Quick start
 
-Install inframatic with [uv](https://docs.astral.sh/uv/):
+Install inframac with [uv](https://docs.astral.sh/uv/):
 
 ```shell-session
-$ uv tool install inframatic
+$ uv tool install inframac
 ```
 
 ### A Mac used as a server
@@ -35,13 +35,13 @@ $ uv tool install inframatic
 To create your administrator account on a server, run this on the Mac, in the account that [Setup Assistant](https://inframatic.run/tutorials/bootstrap) created:
 
 ```shell-session
-$ inframatic apply --machine-role server --account alice=admin
+$ inframac apply --machine-role server --account alice=admin
 ```
 
 `apply` asks for the password of `alice` and creates the account. Then it strips the Mac down to a server:
 
 - no sleep on the charger, the display off after 1 minute, and no automatic updates;
-- SSH with keys only, and `sudo` with no password for the account that runs inframatic;
+- SSH with keys only, and `sudo` with no password for the account that runs inframac;
 - a black desktop, with System Settings and the utilities of an administrator in the Dock, like Terminal and Activity Monitor;
 - Wi-Fi off: connect the Mac by Ethernet first;
 - Spotlight off: open the apps from Finder > Applications;
@@ -69,7 +69,7 @@ roles = ["server"]
 ```
 
 ```shell-session
-$ inframatic --inventory ~/inventory apply orchard-mac
+$ inframac --inventory ~/inventory apply orchard-mac
 ```
 
 ### A single-user laptop
@@ -77,7 +77,7 @@ $ inframatic --inventory ~/inventory apply orchard-mac
 To tune the laptop that you use every day, run this in your own account, here `alice`:
 
 ```shell-session
-$ inframatic apply --machine-role desktop --account alice=owner
+$ inframac apply --machine-role desktop --account alice=owner
 ```
 
 `apply` installs the Command Line Tools, Homebrew and a few packages, then sets more than 400 settings of macOS and of its apps, like Finder, the Dock and Safari. It also removes the DNS servers set by hand. Add `--dry-run` to print the plan first, and see the [desktop tutorial](https://inframatic.run/tutorials/desktop) for the permissions that the terminal needs.
@@ -102,12 +102,12 @@ restart = ["Dock"]
 ```
 
 ```shell-session
-$ inframatic --inventory ~/inventory apply orchard-laptop
+$ inframac --inventory ~/inventory apply orchard-laptop
 ```
 
 ## Other uses
 
-These are the two most common uses. inframatic also sets up:
+These are the two most common uses. inframac also sets up:
 
 - a Mac mini, a Mac Studio or a MacBook on its charger, that your laptop reaches over SSH, and unlocks over SSH after each restart: see the [server tutorial](https://inframatic.run/tutorials/server);
 - a server that installs updates [only when you choose](https://inframatic.run/tutorials/server#updates-by-hand);

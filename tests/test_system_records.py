@@ -9,16 +9,16 @@ from importlib.resources import files
 
 import pytest
 
-from inframatic.catalog import load_catalog
-from inframatic.engine.plan import Status
-from inframatic.engine.records import RecordError
-from inframatic.inventory import Account, Machine
-from inframatic.ops.defaults import KEEP_MODE_SCRIPT, parse_export
-from inframatic.ops.files import WRITE_SCRIPT
-from inframatic.ops.packages import HOMEBREW_SCRIPT
-from inframatic.ops.spotlight import parse_status
-from inframatic.ops.system import CHARGING_READ_SCRIPT, parse_custom
-from inframatic.ops.time_machine import AFP_REMOVED
+from inframac.catalog import load_catalog
+from inframac.engine.plan import Status
+from inframac.engine.records import RecordError
+from inframac.inventory import Account, Machine
+from inframac.ops.defaults import KEEP_MODE_SCRIPT, parse_export
+from inframac.ops.files import WRITE_SCRIPT
+from inframac.ops.packages import HOMEBREW_SCRIPT
+from inframac.ops.spotlight import parse_status
+from inframac.ops.system import CHARGING_READ_SCRIPT, parse_custom
+from inframac.ops.time_machine import AFP_REMOVED
 
 from .fake_mac import FakeFile, FakeMac
 from .test_engine import apply, plan, records
@@ -64,7 +64,7 @@ value = 12
 roles = ["server"]
 """
 
-DAEMON = "/Library/LaunchDaemons/inframatic.sysctl.kern.orchard.plist"
+DAEMON = "/Library/LaunchDaemons/inframac.sysctl.kern.orchard.plist"
 """The LaunchDaemon that sets `kern.orchard` at each startup."""
 
 SPOTLIGHT = """
@@ -113,7 +113,7 @@ def test_a_file_goes_through_a_checked_temporary_file():
     apply(mac, RULE, server())
     write = next(call for call in mac.calls if call.argv[:2] == ("/bin/sh", "-c"))
     temporary = write.argv[4]
-    assert temporary.startswith("/etc/sudoers.d/.agent.inframatic-")
+    assert temporary.startswith("/etc/sudoers.d/.agent.inframac-")
     assert write.argv[-1] == temporary
     assert write.root
     assert write.input == "alice ALL=(ALL) NOPASSWD: ALL\n"
@@ -529,7 +529,7 @@ def test_the_bundled_energy_modes_of_a_laptop(target, power, steps):
     0, and a desktop leaves as it is.
     """
     mac = FakeMac(power=power, charge_limit=80, optimized_charging=True)
-    text = (files("inframatic") / "data" / "records" / "battery.toml").read_text(
+    text = (files("inframac") / "data" / "records" / "battery.toml").read_text(
         encoding="UTF-8"
     )
     outcomes = plan(mac, text, target)
@@ -577,7 +577,7 @@ def test_parse_export_reads_past_control_characters():
 def _write(tmp_path, *check: str, content: str = "Lisbon\n", folder=None):
     """Run the write script of the file records in a real shell."""
     target = (folder or tmp_path) / "cities.txt"
-    temporary = (folder or tmp_path) / ".cities.txt.inframatic-test"
+    temporary = (folder or tmp_path) / ".cities.txt.inframac-test"
     return (
         target,
         temporary,
@@ -586,7 +586,7 @@ def _write(tmp_path, *check: str, content: str = "Lisbon\n", folder=None):
                 "/bin/sh",
                 "-c",
                 WRITE_SCRIPT,
-                "inframatic",
+                "inframac",
                 str(temporary),
                 str(target),
                 "600",
@@ -623,13 +623,13 @@ def test_the_keep_mode_script_gives_a_rewritten_file_its_mode_back(tmp_path):
     """`defaults` rewrites the file of a path as 600 when it writes as root."""
     rewrite = 'umask 077; /bin/cp "$1" "$1.new"; /bin/mv -f "$1.new" "$1"'
     modes = []
-    for wrapper in ((), ("/bin/sh", "-c", KEEP_MODE_SCRIPT, "inframatic")):
+    for wrapper in ((), ("/bin/sh", "-c", KEEP_MODE_SCRIPT, "inframac")):
         history = tmp_path / f"History-{len(wrapper)}.plist"
         history.write_text("<plist/>\n", encoding="UTF-8")
         history.chmod(0o664)
         prefix = (*wrapper, str(history)) if wrapper else ()
         result = subprocess.run(
-            [*prefix, "/bin/sh", "-c", rewrite, "inframatic", str(history)],
+            [*prefix, "/bin/sh", "-c", rewrite, "inframac", str(history)],
             capture_output=True,
             text=True,
             encoding="UTF-8",

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from inframatic.engine.plan import Status
-from inframatic.engine.records import RecordError
+from inframac.engine.plan import Status
+from inframac.engine.records import RecordError
 
 from .fake_mac import FakeFile, FakeMac
 from .test_engine import apply, plan, records

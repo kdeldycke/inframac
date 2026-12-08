@@ -6,14 +6,14 @@ import subprocess
 
 import pytest
 
-from inframatic.inventory import Account, Machine
-from inframatic.ops.remote_access import (
+from inframac.inventory import Account, Machine
+from inframac.ops.remote_access import (
     INSTALL_KEY_SCRIPT,
     BootstrapError,
     prepare,
     public_key,
 )
-from inframatic.secrets import SecretReference
+from inframac.secrets import SecretReference
 
 RULE = (
     "{account} ALL=(ALL) NOPASSWD: ALL\n",
@@ -120,7 +120,7 @@ def test_the_key_script_adds_the_key_once_on_a_line_of_its_own(tmp_path, existin
     (folder / "authorized_keys").write_text(existing, encoding="UTF-8")
     for _ in range(2):
         subprocess.run(
-            ["/bin/sh", "-c", INSTALL_KEY_SCRIPT, "inframatic", KEY],
+            ["/bin/sh", "-c", INSTALL_KEY_SCRIPT, "inframac", KEY],
             env={"HOME": str(tmp_path)},
             check=True,
         )

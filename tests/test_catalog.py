@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from inframatic.catalog import (
+from inframac.catalog import (
     OTHER,
     Catalog,
     CatalogError,
@@ -21,8 +21,8 @@ from inframatic.catalog import (
     parse_family,
     running,
 )
-from inframatic.engine.run import bundled_records
-from inframatic.ops.launchd import (
+from inframac.engine.run import bundled_records
+from inframac.ops.launchd import (
     Plist,
     Process,
     Survey,
@@ -252,7 +252,7 @@ def test_parse_services_reads_the_padded_rows_of_launchctl_print():
 
 
 def test_parse_survey_splits_the_parts_of_the_script():
-    marker = "@@inframatic-test"
+    marker = "@@inframac-test"
     output = (
         f"{marker} version\n27.2.1\n26B131\n"
         f"{marker} plist /System/Library/LaunchAgents/org.example.radar.plist\n"

@@ -8,10 +8,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from inframatic.engine.lint import collect_binaries, lint
-from inframatic.engine.run import RECORD_KINDS, bundled_roles
-from inframatic.ops import survey
-from inframatic.ops.defaults import ABSENT
+from inframac.engine.lint import collect_binaries, lint
+from inframac.engine.run import RECORD_KINDS, bundled_roles
+from inframac.ops import survey
+from inframac.ops.defaults import ABSENT
 
 from .fake_mac import FakeMac
 from .test_engine import machine, records

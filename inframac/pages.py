@@ -1,0 +1,498 @@
+"""The pages of the documentation that the build writes from the data of the package.
+
+`docs/conf.py` writes the page of each service of the catalog into
+`docs/services/`, and the page of each file of records into `docs/records/`,
+before Sphinx looks for the sources. Git ignores both folders. The tables of the
+catalog and of the records give each role a column, under its emoji.
+
+The page of a file of records follows the file. A comment right above a record
+holds the notes of that record, and goes on the page above its TOML. A comment
+that a blank line parts from the next record is loose: it goes on the page as a
+note, at its place in the file.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Final
+
+from .catalog import KINDS, OTHER, off_for, version_key, write_texts
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
+
+    from .catalog import Catalog, Entry, Family
+    from .engine.plan import Roles
+    from .engine.records import Record
+
+
+APPLY_MARK: Final = "✅"
+"""The mark of a role that applies a record, on the page of its file."""
+
+OFF_MARK: Final = "❎"
+"""The mark of a role that turns a service off, on the page of the catalog."""
+
+ON_MARK: Final = "✅"
+"""The mark of a role that turns a service on, on the page of the catalog."""
+
+SIP_CAUTION: Final = (
+    "```{caution}\n"
+    "While SIP is on, launchd loads the services of macOS whatever their override,"
+    " and refuses to stop them, apart from those that its `RemovableServices` lists:"
+    " a record that turns off one of the others reports blocked."
+    " See [SIP on or off](../tutorials/server.md#sip-on-or-off).\n"
+    "```"
+)
+"""The warning of the page of each service of macOS, whose label SIP protects."""
+
+RECORD_FOLDER: Final = "records"
+"""The folder of the pages of the files of records, in `docs/`."""
+
+RECORD_HEADER_RE: Final = re.compile(r"^\[\[(?P<kind>[a-z][a-z-]*)\]\]\s*$")
+"""The header of a record: an array of tables named after its kind."""
+
+RECORD_SOURCE: Final = "inframac/data/records"
+"""The folder of the files of records in a checkout, which an edit link opens."""
+
+SERVICE_FOLDER: Final = "services"
+"""The folder of the pages of the services, in `docs/`."""
+
+SERVICE_SOURCE: Final = "inframac/data/services"
+"""The folder of the catalog in a checkout, which the edit link of a page opens."""
+
+SERVICES_FILE: Final = "services.toml"
+"""The file of records whose services have pages of their own."""
+
+WRAP_CLASS: Final = "wrap-code"
+"""A class whose long code wraps, by a rule of `docs/_static/custom.css`."""
+
+
+def _added(entry: Entry, oldest: str | None) -> str:
+    """When macOS shipped a service, for the page."""
+    if entry.added is None:
+        text = ""
+    elif entry.added == oldest:
+        text = f"{entry.added} or earlier"
+    else:
+        text = entry.added
+    if entry.removed:
+        text += f", removed in {entry.removed}"
+    return text
+
+
+def _cell(text: str) -> str:
+    return text.replace("|", "\\|")
+
+
+def _row(cells: Iterable[str]) -> str:
+    """A row of a Markdown table."""
+    return "| " + " | ".join(_cell(cell) for cell in cells) + " |"
+
+
+def _fence(info: str, body: str) -> str:
+    """A fenced block of `body`, with more backticks than any run in `body`."""
+    ticks = "`" * max([3, *(len(run) + 1 for run in re.findall(r"`+", body))])
+    return f"{ticks}{info}\n{body}\n{ticks}"
+
+
+def _target(family: Family) -> str:
+    """The target of the section of a family, on the page of the catalog."""
+    return f"{SERVICE_FOLDER}-{family.key}"
+
+
+def _role_headers(roles: Roles, root: str) -> list[str]:
+    """The header of the column of each role: its emoji, which links to the role.
+
+    :param root: the path from the page to the folder of the roles page.
+    """
+    return [
+        f"[{roles.emojis.get(role, role)}]({root}roles.md#{role})"
+        for role in roles.axes
+    ]
+
+
+def role_marks(
+    records: Iterable[Record], roles: Roles
+) -> dict[str, dict[str, set[bool]]]:
+    """Whether each role turns each service on or off, by label, then by role.
+
+    :return: the `enabled` values of the `service` records that each role
+        applies, inheritance included.
+    """
+    from .ops.services import ServiceRecord  # noqa: PLC0415
+
+    marks: dict[str, dict[str, set[bool]]] = {}
+    for record in records:
+        if isinstance(record, ServiceRecord):
+            for role in roles.applying(record):
+                marks.setdefault(record.label, {}).setdefault(role, set()).add(
+                    record.enabled
+                )
+    return marks
+
+
+def _role_name(roles: Roles, role: str) -> str:
+    """A role, led by its emoji."""
+    return " ".join(filter(None, (roles.emojis.get(role), f"`{role}`")))
+
+
+def role_legend() -> str:
+    """The key of the role columns of the page of the catalog, in Markdown."""
+    from .engine.run import bundled_roles  # noqa: PLC0415
+
+    roles = bundled_roles()
+    names = [f"[{_role_name(roles, role)}](roles.md#{role})" for role in roles.axes]
+    return (
+        f"Each table has a column per role: {', '.join(names[:-1])} and {names[-1]}."
+        f" {OFF_MARK} marks a role that turns the service off, and {ON_MARK} a role"
+        " that turns it on. A role also gets the marks of the roles that it"
+        " includes."
+    )
+
+
+def render_page(catalog: Catalog, records: Iterable[Record]) -> str:
+    """The tables of the page of the catalog, one per family, in Markdown.
+
+    Each label links to the page of its service, in {data}`SERVICE_FOLDER`, and
+    each role gets a column, under its emoji, with its {data}`OFF_MARK` or
+    {data}`ON_MARK`.
+    """
+    from .engine.run import bundled_roles  # noqa: PLC0415
+
+    roles = bundled_roles()
+    marks = role_marks(records, roles)
+    headers = _role_headers(roles, "")
+    order = sorted(
+        catalog.families.values(), key=lambda family: (family.key == OTHER, family.name)
+    )
+    lines: list[str] = []
+    for family in order:
+        if not family.entries:
+            continue
+        lines.extend((
+            f"({_target(family)})=",
+            f"## {family.name}",
+            "",
+            f"{family.does} {family.cost}",
+            "",
+            _row(("Service", *headers)),
+            _row((":------", *(":-:" for _ in headers))),
+        ))
+        for label in sorted({label for _, label in family.entries}):
+            found = marks.get(label, {})
+            lines.append(
+                _row((
+                    f"[`{label}`]({SERVICE_FOLDER}/{label}.md)",
+                    *(
+                        " ".join(
+                            mark
+                            for enabled, mark in ((True, ON_MARK), (False, OFF_MARK))
+                            if enabled in found.get(role, set())
+                        )
+                        for role in roles.axes
+                    ),
+                ))
+            )
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _facts(
+    found: Sequence[tuple[Family, Entry]],
+    off: Mapping[tuple[str, str], list[str]],
+    oldest: str | None,
+) -> str:
+    """The facts of a service, as a definition list.
+
+    A fact that differs between the kinds of a label gets one definition per
+    kind, led by the kind.
+    """
+    facts = {
+        "Family": [
+            f"{{ref}}`{family.name} <{_target(family)}>`" for family, _ in found
+        ],
+        "Program": [
+            f"`{entry.program}`" if entry.program else "" for _, entry in found
+        ],
+        "Starts": [", ".join(entry.starts) for _, entry in found],
+        "Sessions": [
+            ", ".join(f"`{session}`" for session in entry.sessions)
+            for _, entry in found
+        ],
+        "Added": [_added(entry, oldest) for _, entry in found],
+        "First seen": [entry.first_seen or "" for _, entry in found],
+        "Off for": [
+            "; ".join(
+                ", ".join(f"`{role}`" for role in roles.split())
+                for roles in off.get((entry.kind, entry.label), [])
+            )
+            or "No role"
+            for _, entry in found
+        ],
+    }
+    lines = ["Kind", f": {' and '.join(entry.kind for _, entry in found)}"]
+    for term, values in facts.items():
+        if len(set(values)) == 1:
+            definitions = [value for value in values[:1] if value]
+        else:
+            definitions = [
+                f"{entry.kind}: {value}"
+                for (_, entry), value in zip(found, values, strict=True)
+                if value
+            ]
+        if definitions:
+            lines.extend(("", term, *(f": {definition}" for definition in definitions)))
+    return _fence(f"{{container}} {WRAP_CLASS}", "\n".join(lines))
+
+
+def _service_page(
+    label: str,
+    found: Sequence[tuple[Family, Entry]],
+    off: Mapping[tuple[str, str], list[str]],
+    oldest: str | None,
+    *,
+    sip: bool,
+) -> str:
+    """The page of the service of `label`, from its entry of each kind."""
+    blocks = [
+        f"---\norphan: true\nedit-path: {SERVICE_SOURCE}/{found[0][0].key}.toml\n---",
+        f"# {{octicon}}`server` {label}",
+    ]
+    roles = dict.fromkeys(entry.role for _, entry in found if entry.role)
+    if roles:
+        blocks.append(" ".join(roles))
+    if sip:
+        blocks.append(SIP_CAUTION)
+    blocks.append(_facts(found, off, oldest))
+    blocks.extend(entry.notes.strip() for _, entry in found if entry.notes.strip())
+    return "\n\n".join(blocks) + "\n"
+
+
+def service_pages(catalog: Catalog, records: Iterable[Record]) -> dict[str, str]:
+    """The page of each service of the catalog, in MyST Markdown, by label.
+
+    A page opens on the role of the service. For a service of macOS, it then
+    warns that launchd keeps the service on while SIP is on. A definition list
+    gives the facts of each kind of the label, and the notes of the catalog
+    close the page.
+
+    The page of a service is an orphan: no table of contents lists the hundreds
+    of pages, and the page of the catalog links to each one. Its `edit-path`
+    names the file of the catalog that holds its notes, for its edit link.
+    """
+    from .ops.services import MACOS_PREFIX  # noqa: PLC0415
+
+    off = off_for(records)
+    oldest = min(catalog.scans, key=version_key) if catalog.scans else None
+    services: dict[str, list[tuple[Family, Entry]]] = {}
+    for family in catalog.families.values():
+        for (_, label), entry in family.entries.items():
+            services.setdefault(label, []).append((family, entry))
+    return {
+        label: _service_page(
+            label,
+            sorted(found, key=lambda pair: KINDS.index(pair[1].kind)),
+            off,
+            oldest,
+            sip=label.startswith(MACOS_PREFIX),
+        )
+        for label, found in sorted(services.items())
+    }
+
+
+@dataclass(frozen=True)
+class RecordBlock:
+    """A record of a file of records, as the file writes it."""
+
+    kind: str
+
+    notes: str
+    """The comment right above the record, without the `#` of its lines."""
+
+    text: str
+    """The TOML of the record, from its header to its last key."""
+
+
+def _comment(line: str) -> str:
+    """The text of a comment line, without its `#` and the space after it."""
+    return line.removeprefix("#").removeprefix(" ")
+
+
+def _loose(lines: Sequence[str]) -> list[str]:
+    """The text of each run of comment lines of `lines`: blank lines part them."""
+    runs: list[list[str]] = []
+    after_blank = True
+    for line in lines:
+        if line.startswith("#"):
+            if after_blank:
+                runs.append([])
+            runs[-1].append(_comment(line))
+        after_blank = not line.startswith("#")
+    return ["\n".join(run) for run in runs]
+
+
+def record_blocks(text: str) -> list[RecordBlock | str]:
+    """The records of a file of records, and its loose comments, in file order.
+
+    A comment right above the header of a record holds its notes. A comment that
+    a blank line parts from the next record is loose, and stays a string. A
+    comment between the keys of a record, like each line of a multi-line string,
+    belongs to the TOML of the record.
+    """
+    blocks: list[RecordBlock | str] = []
+    lines: list[str] = []
+    kind = notes = ""
+    held: list[str] = []
+    quote = None
+    for line in text.split("\n"):
+        if quote:
+            lines.append(line)
+            if line.count(quote) % 2:
+                quote = None
+            continue
+        header = RECORD_HEADER_RE.match(line)
+        if header:
+            above: list[str] = []
+            while held and held[-1].startswith("#"):
+                above.insert(0, _comment(held.pop()))
+            if lines:
+                blocks.append(RecordBlock(kind, notes, "\n".join(lines)))
+            blocks.extend(_loose(held))
+            kind, notes, lines, held = header["kind"], "\n".join(above), [line], []
+        elif not line.strip() or line.startswith("#"):
+            held.append(line)
+        else:
+            lines.extend((*held, line))
+            held = []
+            quote = next(
+                (mark for mark in ("'''", '"""') if line.count(mark) % 2), None
+            )
+    if lines:
+        blocks.append(RecordBlock(kind, notes, "\n".join(lines)))
+    blocks.extend(_loose(held))
+    return blocks
+
+
+def _record_page(
+    name: str,
+    blocks: Sequence[RecordBlock | str],
+    records: Mapping[str, Record],
+    roles: Roles,
+) -> str:
+    """The page of the file of records `name`: a table of its records, then the file."""
+    stem = Path(name).stem
+    rows = [
+        _row(("Record", *_role_headers(roles, "../"))),
+        _row((":-----", *(":-:" for _ in roles.axes))),
+    ]
+    parts: list[str] = []
+    counts: Counter[str] = Counter()
+    for block in blocks:
+        if isinstance(block, str):
+            parts.append(_fence("{note}", block))
+            continue
+        counts[block.kind] += 1
+        index = f"{block.kind}{counts[block.kind]}"
+        record = records[f"{name}#{index}"]
+        target = f"{RECORD_FOLDER}-{stem}-{index}"
+        applying = roles.applying(record)
+        title = record.id.replace("<", "\\<")
+        rows.append(
+            _row((
+                f"{{ref}}`{title} <{target}>`",
+                *(APPLY_MARK if role in applying else "" for role in roles.axes),
+            ))
+        )
+        body = (f"**`{record.id}`**", block.notes.strip(), _fence("toml", block.text))
+        parts.append(
+            f"({target})=\n"
+            + _fence(f"{{container}} {WRAP_CLASS}", "\n\n".join(filter(None, body)))
+        )
+    legend = (
+        f"{APPLY_MARK} marks each role that applies a record. A role also gets the"
+        " marks of the roles that it includes."
+    )
+    return (
+        "\n\n".join((
+            f"---\norphan: true\nedit-path: {RECORD_SOURCE}/{name}\n---",
+            f"# {{octicon}}`checklist` {name}",
+            legend,
+            _fence(f"{{container}} {WRAP_CLASS}", "\n".join(rows)),
+            *parts,
+        ))
+        + "\n"
+    )
+
+
+def record_pages(
+    files: Iterable[tuple[str, str]], records: Iterable[Record]
+) -> dict[str, str]:
+    """The page of each file of records, in MyST Markdown, by the stem of its name.
+
+    The services of {data}`SERVICES_FILE` have pages of their own, so that file
+    gets none. A page is an orphan, like the page of a service: the records page
+    links to each one.
+
+    :param files: the name and the text of each file of records.
+    """
+    from .engine.run import bundled_roles  # noqa: PLC0415
+
+    roles = bundled_roles()
+    by_source = {record.source: record for record in records}
+    return {
+        Path(name).stem: _record_page(name, record_blocks(text), by_source, roles)
+        for name, text in files
+        if name != SERVICES_FILE
+    }
+
+
+def records_index(records: Iterable[Record]) -> str:
+    """The table of the files of records, with the records that each role applies.
+
+    The services of {data}`SERVICES_FILE` link to the page of the catalog.
+    """
+    from .engine.run import bundled_roles  # noqa: PLC0415
+
+    roles = bundled_roles()
+    files: dict[str, list[Record]] = {}
+    for record in records:
+        files.setdefault(record.source.partition("#")[0], []).append(record)
+    rows = [
+        _row(("File", "Records", *_role_headers(roles, ""))),
+        _row((":---", "---:", *("---:" for _ in roles.axes))),
+    ]
+    for name, found in sorted(files.items()):
+        page = (
+            "services.md"
+            if name == SERVICES_FILE
+            else f"{RECORD_FOLDER}/{Path(name).stem}.md"
+        )
+        counts = Counter(role for record in found for role in roles.applying(record))
+        rows.append(
+            _row((
+                f"[`{name}`]({page})",
+                str(len(found)),
+                *(str(counts[role] or "") for role in roles.axes),
+            ))
+        )
+    return "\n".join(rows)
+
+
+def write_pages(pages: Mapping[str, str], folder: Path) -> list[Path]:
+    """Write each page into `folder`, named after its key.
+
+    Delete each other page of the folder: the folder holds the pages alone.
+
+    :return: the files written or deleted.
+    """
+    folder.mkdir(parents=True, exist_ok=True)
+    gone = [path for path in sorted(folder.glob("*.md")) if path.stem not in pages]
+    for path in gone:
+        path.unlink()
+    return gone + write_texts(
+        folder, {f"{key}.md": text for key, text in pages.items()}
+    )

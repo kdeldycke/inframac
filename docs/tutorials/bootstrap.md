@@ -1,6 +1,6 @@
 # Bootstrap a new Mac
 
-A new Mac starts with Setup Assistant, which runs by hand: without device management, Apple offers no supported way to skip it. This page takes a Mac from its box to the point where inframatic takes over, in about ten minutes.
+A new Mac starts with Setup Assistant, which runs by hand: without device management, Apple offers no supported way to skip it. This page takes a Mac from its box to the point where inframac takes over, in about ten minutes.
 
 ## At the Mac
 
@@ -31,12 +31,12 @@ A new Mac starts with Setup Assistant, which runs by hand: without device manage
 
 ## On the controller
 
-The controller is the Mac that runs inframatic, like your laptop.
+The controller is the Mac that runs inframac, like your laptop.
 
-1. Install inframatic with [uv](https://docs.astral.sh/uv/):
+1. Install inframac with [uv](https://docs.astral.sh/uv/):
 
    ```shell-session
-   $ uv tool install inframatic
+   $ uv tool install inframac
    ```
 
 2. Give the controller an SSH key, if it has none. A key of the Secure Enclave, like one that Secretive keeps, never leaves the controller.
@@ -54,7 +54,7 @@ The controller is the Mac that runs inframatic, like your laptop.
        PubkeyAuthentication no
    ```
 
-4. Continue with [Set up a server](server.md): the machine file, the password in the keychain, then `inframatic bootstrap`, which installs the key of the controller and the `sudo` rule.
+4. Continue with [Set up a server](server.md): the machine file, the password in the keychain, then `inframac bootstrap`, which installs the key of the controller and the `sudo` rule.
 
 ```{todo}
 - Make `bootstrap` check that its SSH session has full disk access, and name the toggle of step 4 of *At the Mac* when it has not: today, only the records of the sandboxed apps report it, as blocked.
@@ -64,11 +64,11 @@ The controller is the Mac that runs inframatic, like your laptop.
 
 ## A Mac that sets itself up
 
-A Mac can also apply its own records, with no controller and no SSH, like a laptop. After Setup Assistant, in your account, install uv, then inframatic. Open a new terminal after the first command, so that the shell finds `uv`:
+A Mac can also apply its own records, with no controller and no SSH, like a laptop. After Setup Assistant, in your account, install uv, then inframac. Open a new terminal after the first command, so that the shell finds `uv`:
 
 ```shell-session
 $ curl -LsSf https://astral.sh/uv/install.sh | sh
-$ uv tool install inframatic
+$ uv tool install inframac
 ```
 
-Then run the one-line setup of the [readme](https://github.com/kdeldycke/inframatic#quick-start), or follow [Set up a single-user Mac](desktop.md).
+Then run the one-line setup of the [readme](https://github.com/kdeldycke/inframac#quick-start), or follow [Set up a single-user Mac](desktop.md).

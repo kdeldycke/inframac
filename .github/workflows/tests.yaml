@@ -6,7 +6,7 @@ name: 🔬 Tests
     branches:
       - main
     paths:
-      - inframatic/**
+      - inframac/**
       - tests/**
       - pyproject.toml
       - uv.lock
@@ -25,7 +25,7 @@ name: 🔬 Tests
       - minor-version-increment
       - prepare-release
     paths:
-      - inframatic/**
+      - inframac/**
       - tests/**
       - pyproject.toml
       - uv.lock
@@ -68,7 +68,7 @@ env:
 jobs:
   # The jobs below belong to this repository, which adapts those of repomatic's own
   # tests.yaml. It leaves out `validate-arch`, which only repomatic runs, and
-  # `test-package-install`, until PyPI holds a release with the inframatic CLI.
+  # `test-package-install`, until PyPI holds a release with the inframac CLI.
 
   metadata:
     name: 🧬 Project metadata
@@ -361,10 +361,10 @@ jobs:
       - name: Apply the records
         run: >
           uv --no-progress run --frozen --
-          inframatic --inventory "${RUNNER_TEMP}/inventory" apply orchard-mac
+          inframac --inventory "${RUNNER_TEMP}/inventory" apply orchard-mac
       - name: Check that no record drifts
         # `!cancelled()` runs the check after a failed apply too, so its table shows what stays.
         if: ${{ !cancelled() }}
         run: >
           uv --no-progress run --frozen --
-          inframatic --inventory "${RUNNER_TEMP}/inventory" check orchard-mac
+          inframac --inventory "${RUNNER_TEMP}/inventory" check orchard-mac

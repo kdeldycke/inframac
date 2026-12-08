@@ -1,4 +1,4 @@
-"""The `inframatic` command line."""
+"""The `inframac` command line."""
 
 from __future__ import annotations
 
@@ -9,13 +9,13 @@ import sys
 import pytest
 from click import formatting
 
-from inframatic.cli.main import inframatic
-from inframatic.engine.plan import Outcome, Status
-from inframatic.engine.records import load_records
-from inframatic.engine.run import RECORD_KINDS, RunOptions, bundled_roles, run_machine
-from inframatic.inventory import Account, Machine
-from inframatic.secrets import TypedSecret
-from inframatic.transport.local import LocalTarget
+from inframac.cli.main import inframac
+from inframac.engine.plan import Outcome, Status
+from inframac.engine.records import load_records
+from inframac.engine.run import RECORD_KINDS, RunOptions, bundled_roles, run_machine
+from inframac.inventory import Account, Machine
+from inframac.secrets import TypedSecret
+from inframac.transport.local import LocalTarget
 
 
 @pytest.fixture
@@ -25,13 +25,13 @@ def inventory(tmp_path, monkeypatch):
     (folder / "desk.toml").write_text(
         'transport = "local"\nroles = ["server"]\n', encoding="UTF-8"
     )
-    monkeypatch.setenv("INFRAMATIC_INVENTORY", str(folder))
+    monkeypatch.setenv("INFRAMAC_INVENTORY", str(folder))
     return folder
 
 
 @pytest.mark.once
 def test_help_lists_the_commands(invoke):
-    result = invoke(inframatic, "--help")
+    result = invoke(inframac, "--help")
     assert result.exit_code == 0
     for name in ("apply", "check", "facts", "reboot", "unlock"):
         assert name in result.stdout
@@ -39,27 +39,27 @@ def test_help_lists_the_commands(invoke):
 
 @pytest.mark.parametrize("command", ["apply", "check"])
 def test_a_machine_command_needs_an_inventory(invoke, monkeypatch, command):
-    monkeypatch.delenv("INFRAMATIC_INVENTORY", raising=False)
-    result = invoke(inframatic, command)
+    monkeypatch.delenv("INFRAMAC_INVENTORY", raising=False)
+    result = invoke(inframac, command)
     assert result.exit_code == 2
     assert "No inventory" in result.stderr
 
 
 def test_an_unknown_host_is_a_usage_error(invoke, inventory):
-    result = invoke(inframatic, "check", "meadow")
+    result = invoke(inframac, "check", "meadow")
     assert result.exit_code == 2
     assert "Unknown machines: meadow" in result.stderr
 
 
 @pytest.mark.parametrize("command", [("apply", "--dry-run"), ("check",)])
 def test_skip_leaves_out_every_record(invoke, inventory, command):
-    result = invoke(inframatic, *command, "--skip", "*")
+    result = invoke(inframac, *command, "--skip", "*")
     assert result.exit_code == 0
     assert "No record applies." in result.stderr
 
 
 def test_check_with_no_record_selected(invoke, inventory):
-    result = invoke(inframatic, "check", "--only", "nothing:*")
+    result = invoke(inframac, "check", "--only", "nothing:*")
     assert result.exit_code == 0
     assert "No record applies." in result.stderr
 
@@ -77,9 +77,9 @@ def test_the_report_wraps_a_long_note_to_the_terminal(invoke, inventory, monkeyp
         formatting.FORCED_WIDTH = None
         return [Outcome(None, "desk", None, Status.BLOCKED, note=note)]
 
-    monkeypatch.setattr("inframatic.cli.machines.run_machines", run_machines)
+    monkeypatch.setattr("inframac.cli.machines.run_machines", run_machines)
     monkeypatch.setenv("COLUMNS", "200")
-    result = invoke(inframatic, "check", "desk")
+    result = invoke(inframac, "check", "desk")
     assert result.exit_code == 0
     widths = [len(line) for line in result.stdout.splitlines()]
     assert 80 < max(widths) <= 200
@@ -92,7 +92,7 @@ def this_mac(monkeypatch):
 
     Return the list of the machines that a run gets.
     """
-    monkeypatch.delenv("INFRAMATIC_INVENTORY", raising=False)
+    monkeypatch.delenv("INFRAMAC_INVENTORY", raising=False)
     monkeypatch.setattr("socket.gethostname", lambda: "orchard-mac.local")
 
     def getpwnam(name):
@@ -106,13 +106,13 @@ def this_mac(monkeypatch):
         machines.extend(selected)
         return []
 
-    monkeypatch.setattr("inframatic.cli.machines.run_machines", run_machines)
+    monkeypatch.setattr("inframac.cli.machines.run_machines", run_machines)
     return machines
 
 
 def test_machine_role_runs_on_this_mac_without_an_inventory(invoke, this_mac):
     result = invoke(
-        inframatic,
+        inframac,
         "check",
         "--machine-role",
         "server",
@@ -139,7 +139,7 @@ def test_machine_role_runs_on_this_mac_without_an_inventory(invoke, this_mac):
 
 def test_apply_asks_for_the_password_of_a_missing_account(invoke, this_mac):
     result = invoke(
-        inframatic,
+        inframac,
         "apply",
         "--machine-role",
         "desktop",
@@ -160,7 +160,7 @@ def test_apply_asks_for_the_password_of_a_missing_account(invoke, this_mac):
 
 def test_a_dry_run_asks_for_no_password(invoke, this_mac):
     result = invoke(
-        inframatic,
+        inframac,
         "apply",
         "--dry-run",
         "--machine-role",
@@ -202,7 +202,7 @@ def test_a_dry_run_asks_for_no_password(invoke, this_mac):
     ],
 )
 def test_machine_role_refuses_bad_options(invoke, this_mac, args, message):
-    result = invoke(inframatic, "check", *args)
+    result = invoke(inframac, "check", *args)
     assert result.exit_code == 2
     assert message in result.stderr
     assert this_mac == []

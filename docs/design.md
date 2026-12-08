@@ -1,6 +1,6 @@
 # {octicon}`light-bulb` Design
 
-inframatic reads records from TOML files, and compares each one with a Mac through the commands that macOS and the Command Line Tools ship. It installs no agent on the Mac: the controller runs each command through `ssh`, or itself for a local machine, then reads each change back.
+inframac reads records from TOML files, and compares each one with a Mac through the commands that macOS and the Command Line Tools ship. It installs no agent on the Mac: the controller runs each command through `ssh`, or itself for a local machine, then reads each change back.
 
 ```mermaid
 flowchart TB
@@ -9,7 +9,7 @@ flowchart TB
         inventory["Inventory<br/>one file per machine"]
         records ~~~ inventory
     end
-    cli["inframatic<br/>plan, apply, read back"]
+    cli["inframac<br/>plan, apply, read back"]
     subgraph controller["On the controller"]
         ssh["Transport<br/><code class='literal'>ssh</code>"]
         secrets["Secrets<br/><code class='literal'>security</code>"]
@@ -51,7 +51,7 @@ Each group of the diagram calls these commands, by their absolute path:
 
 `lint-records` also runs `strings` on the controller, to look for each key in the binaries of macOS.
 
-Most of these commands ship with macOS, and its version and build stand for theirs. `inframatic versions HOST` prints them, with the version of each tool that has one of its own, like `ssh`, `sudo`, Homebrew and mpm.
+Most of these commands ship with macOS, and its version and build stand for theirs. `inframac versions HOST` prints them, with the version of each tool that has one of its own, like `ssh`, `sudo`, Homebrew and mpm.
 
 ## A run
 
@@ -63,7 +63,7 @@ Most of these commands ship with macOS, and its version and build stand for thei
 
 ## Why an engine of its own
 
-inframatic runs its own engine on the `ssh` binary of the system, built on click-extra. pyinfra `3.11.2`, the closest tool, falls short of it, as its source shows with paramiko `5.1.0` against OpenSSH `10.6p2` on macOS:
+inframac runs its own engine on the `ssh` binary of the system, built on click-extra. pyinfra `3.11.2`, the closest tool, falls short of it, as its source shows with paramiko `5.1.0` against OpenSSH `10.6p2` on macOS:
 
 - Its transport is paramiko, not the `ssh` binary. A configuration with `CanonicalizeHostname yes` and no `CanonicalDomains` raises `KeyError: 'canonicaldomains'` at [the paramiko parser](https://github.com/paramiko/paramiko/blob/0e9ccb91e0f9a68f2587233d523ad7fe46e730fe/paramiko/config.py#L230-L241), which [paramiko/paramiko#2338](https://github.com/paramiko/paramiko/pull/2338) proposes to fix. With `CanonicalDomains`, paramiko replaces `HostName` with the canonical alias.
 - `StrictHostKeyChecking yes` never applies, since [pyinfra passes its own `accept-new`](https://github.com/pyinfra-dev/pyinfra/blob/57489ec6cede20e1ea4c1f0994bf57d8c32d7c90/src/pyinfra/connectors/sshuserclient/client.py#L155-L164). It ignores `HostKeyAlias`, and skips the `@revoked` lines of `known_hosts`.
@@ -73,7 +73,7 @@ inframatic runs its own engine on the `ssh` binary of the system, built on click
 - Its macOS support is brew, `launchctl` start and stop, `sw_vers` and `chflags`.
 - It is 21,064 lines of code, pulls 34 packages, gevent, paramiko, cryptography and pydantic among them, and its CLI patches the whole process with gevent.
 
-So the engine of inframatic:
+So the engine of inframac:
 
 - runs the system `ssh`, which applies the SSH configuration as written;
 - chains its dry run, so that each record sees the changes that the records before it plan;
@@ -93,7 +93,7 @@ So the engine of inframatic:
 
 mpm is the only tool here with a [cooldown](https://mpm.run/cooldown.html) on the age of a package, for uv, pip, npm and others. brew and cask cannot enforce one ([Homebrew/brew#21129](https://github.com/Homebrew/brew/issues/21129)), so the `packages` records install them without it.
 
-The [benchmark](benchmark.md) grades inframatic and twelve other tools against each feature, with the evidence of each grade.
+The [benchmark](benchmark.md) grades inframac and twelve other tools against each feature, with the evidence of each grade.
 
 ## Open work
 
@@ -134,15 +134,15 @@ At the first release, add an `install.md` page from the recipe of the `sphinx-do
 ```
 
 ```{todo}
-Once a click-extra release sizes the `auto` columns of a table from the terminal ([kdeldycke/click-extra@13876ea](https://github.com/kdeldycke/click-extra/commit/13876ea037d08a67c6e3cc4bfe7cc93cda7da9b7)), delete `_terminal_width` from `inframatic/cli/machines.py`.
+Once a click-extra release sizes the `auto` columns of a table from the terminal ([kdeldycke/click-extra@13876ea](https://github.com/kdeldycke/click-extra/commit/13876ea037d08a67c6e3cc4bfe7cc93cda7da9b7)), delete `_terminal_width` from `inframac/cli/machines.py`.
 ```
 
 ```{todo}
-Once a click-extra release exports `mask_secrets()` ([kdeldycke/click-extra@c174bb7](https://github.com/kdeldycke/click-extra/commit/c174bb745107c557354904625ee9d068119d7fe0)), raise the `click-extra` floor to it, and use it in place of the `mask_secrets()` of `inframatic/transport/base.py`, which calls private functions of click-extra.
+Once a click-extra release exports `mask_secrets()` ([kdeldycke/click-extra@c174bb7](https://github.com/kdeldycke/click-extra/commit/c174bb745107c557354904625ee9d068119d7fe0)), raise the `click-extra` floor to it, and use it in place of the `mask_secrets()` of `inframac/transport/base.py`, which calls private functions of click-extra.
 ```
 
 ```{todo}
-Once an mpm release after `8.3.1` keeps the comments of the file that `dump --update-version` edits, delete the sentence on them from the docstring of `inframatic/ops/packages.py`.
+Once an mpm release after `8.3.1` keeps the comments of the file that `dump --update-version` edits, delete the sentence on them from the docstring of `inframac/ops/packages.py`.
 ```
 
 ```{todo}

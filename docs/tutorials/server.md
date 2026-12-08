@@ -4,8 +4,8 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 
 ## Before you start
 
-- A Mac with macOS 27 and a controller, prepared as [Bootstrap a new Mac](bootstrap.md) says: an administrator account, FileVault and Remote Login on the Mac, an SSH key and two `Host` aliases on the controller. With FileVault on, the Mac starts locked, and inframatic unlocks it over SSH.
-- An inventory folder on the controller, that the configuration file or `INFRAMATIC_INVENTORY` names.
+- A Mac with macOS 27 and a controller, prepared as [Bootstrap a new Mac](bootstrap.md) says: an administrator account, FileVault and Remote Login on the Mac, an SSH key and two `Host` aliases on the controller. With FileVault on, the Mac starts locked, and inframac unlocks it over SSH.
+- An inventory folder on the controller, that the configuration file or `INFRAMAC_INVENTORY` names.
 
 ## Steps
 
@@ -35,20 +35,20 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 3. Prepare the Mac, then apply its records:
 
    ```shell-session
-   $ inframatic bootstrap orchard-mac
-   $ inframatic apply orchard-mac
+   $ inframac bootstrap orchard-mac
+   $ inframac apply orchard-mac
    ```
 
 4. Restart the Mac once, to test the unlock over SSH:
 
    ```shell-session
-   $ inframatic reboot orchard-mac
+   $ inframac reboot orchard-mac
    ```
 
 5. Compare the Mac with its records:
 
    ```shell-session
-   $ inframatic check orchard-mac
+   $ inframac check orchard-mac
    ```
 
 ## What the server role sets
@@ -82,8 +82,8 @@ From the command line, a standard account can power the Wi-Fi radio on again, bu
 A server installs no update by itself. Every week or month, review what is pending, then install it when the downtime suits:
 
 ```shell-session
-$ inframatic update orchard-mac
-$ inframatic update orchard-mac --install
+$ inframac update orchard-mac
+$ inframac update orchard-mac --install
 ```
 
 The service records of a server stop daemons that the updates need, like `cloudd`, through which XProtect gets its data. `update` starts them for the run, then turns them off again. An update that restarts the Mac takes the password of the account on stdin, then ends with the unlock of FileVault over SSH, as `reboot` does.
@@ -93,7 +93,7 @@ Run `update --install` on a server with a pending update that restarts it: no in
 ```
 
 ```{todo}
-Check that `inframatic update` brings the `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2` and `KextDenyList` assets while it runs `mobileassetd`: the trusted certificates, a revocation list and the kernel extensions that macOS refuses arrive through that daemon, which servers turn off.
+Check that `inframac update` brings the `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2` and `KextDenyList` assets while it runs `mobileassetd`: the trusted certificates, a revocation list and the kernel extensions that macOS refuses arrive through that daemon, which servers turn off.
 ```
 
 ## At the console
@@ -102,7 +102,7 @@ With FileVault on, the first screen after a restart unlocks the disk, and looks 
 
 ## Idle sessions
 
-Every 10 minutes, the LaunchDaemon `inframatic.idle-logout` ends each GUI session idle for 2 hours, of any account, administrators included, with `launchctl bootout gui/UID`. The work that its apps did not save is lost. launchd loads the LaunchDaemon at the next restart.
+Every 10 minutes, the LaunchDaemon `inframac.idle-logout` ends each GUI session idle for 2 hours, of any account, administrators included, with `launchctl bootout gui/UID`. The work that its apps did not save is lost. launchd loads the LaunchDaemon at the next restart.
 
 - The session at the screen is idle since the last input of its keyboard or mouse.
 - A session in the background, behind the one at the screen, is idle since the daemon first saw it there.
@@ -111,7 +111,7 @@ Every 10 minutes, the LaunchDaemon `inframatic.idle-logout` ends each GUI sessio
 To see what the daemon would do now, run its script with `-n`:
 
 ```shell-session
-$ sudo '/Library/Application Support/inframatic/idle-logout' -n
+$ sudo '/Library/Application Support/inframac/idle-logout' -n
 ```
 
 An SSH session closes after 2 hours with no traffic. A command that prints nothing for that long loses its session too.
@@ -171,7 +171,7 @@ A guest logs in to a standard account. The `account` record creates each account
 3. Apply the records of the guests. The run creates the account, then applies its records, before its first login:
 
    ```shell-session
-   $ inframatic apply orchard-mac --role guest
+   $ inframac apply orchard-mac --role guest
    ```
 
 A guest logs in at the screen only: keep Remote Login and Screen Sharing for the administrators, in System Settings > General > Sharing. The processes of a guest reach the tailnet as the server does: limit what the server reaches in the policy of the tailnet. The new account gets no [secure token](https://support.apple.com/guide/deployment/use-secure-and-bootstrap-tokens-dep24dbdcf9e/web), so it cannot unlock FileVault at startup. No record deletes an account. To delete one and its home folder, remove it from the machine file, then run:
@@ -267,10 +267,10 @@ The gain is about 0.7 GB at the login window, about 2% of a Mac of 32 GB.
 
 5. After `csrutil enable`, choose Utilities > Startup Security Utility, select the startup disk, click Security Policy, then choose Full Security.
 
-6. Restart the Mac, then unlock it: `inframatic unlock orchard-mac`.
+6. Restart the Mac, then unlock it: `inframac unlock orchard-mac`.
 
 7. With SIP off, apply the records of the services again:
 
    ```shell-session
-   $ inframatic apply --only 'service:*' orchard-mac
+   $ inframac apply --only 'service:*' orchard-mac
    ```

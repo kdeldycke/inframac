@@ -1,6 +1,6 @@
 ---
 name: learn-project
-description: Load at the start of any task that reads another project about the setup of macOS, like a debloat script, a hardening guide or a dotfiles repository, to carry what it knows into the catalog, the records and the docs of inframatic. Covers the scope check, the full read at one version, the sort of facts from choices, the comparison with the catalog and the records, the claims to test on a Mac, and the benchmark row.
+description: Load at the start of any task that reads another project about the setup of macOS, like a debloat script, a hardening guide or a dotfiles repository, to carry what it knows into the catalog, the records and the docs of inframac. Covers the scope check, the full read at one version, the sort of facts from choices, the comparison with the catalog and the records, the claims to test on a Mac, and the benchmark row.
 argument-hint: '[project URL or owner/repo]'
 ---
 
@@ -8,13 +8,13 @@ argument-hint: '[project URL or owner/repo]'
 
 `$ARGUMENTS` names the project, by its URL or its `owner/repo`.
 
-Read the whole project at one version, and carry each fact that it holds into inframatic: the catalog of services, the records of the roles, and the docs. The goal is coverage. When the pass ends, inframatic knows everything that the project knows.
+Read the whole project at one version, and carry each fact that it holds into inframac: the catalog of services, the records of the roles, and the docs. The goal is coverage. When the pass ends, inframac knows everything that the project knows.
 
 The project itself appears in one place only: the benchmark, with the version read. The pass is a one-time analysis at that version. No note, role, docstring, docs page, changelog entry or commit message names, links or quotes the project.
 
 ## Check that the project is a source
 
-A project is a source when it acts on what inframatic records or catalogs: the settings, services, profiles, packages or files of macOS. Read its readme and the layout of its code first. A project that only drives other tools, with no list of its own, teaches nothing: give it a benchmark row if it competes with inframatic, and stop.
+A project is a source when it acts on what inframac records or catalogs: the settings, services, profiles, packages or files of macOS. Read its readme and the layout of its code first. A project that only drives other tools, with no list of its own, teaches nothing: give it a benchmark row if it competes with inframac, and stop.
 
 Pick the version to read: the newest release tag, or the newest commit when the project has no tags. Write it down. Every later step reads that version, and the benchmark row names it.
 
@@ -56,17 +56,17 @@ A fact that holds for many items, like a behavior of SIP, goes once, on the docs
 
 Each item that the project knows ends in one of three places:
 
-1. A fact of inframatic: a note, a role, a record or a docs sentence.
+1. A fact of inframac: a note, a role, a record or a docs sentence.
 2. A test result that contradicts the claim, written with its macOS version, so that the next reader does not test it again.
 3. A `{todo}` that names the test or the release that it waits on.
 
 A choice of the project ends nowhere.
 
-## Compare with inframatic
+## Compare with inframac
 
-- **The catalog**, `inframatic/data/services/*.toml`: look up each label that the project names. List the labels that the catalog lacks, and the entries that have no `role`.
-- **The records**, `inframatic/data/records/*.toml`: look up each item that a role must turn off or on. The policy of `AGENTS.md` decides, not the project: turn off what a role does not need, everywhere but the `owner` account of a `desktop`.
-- **A label that no scan found**: check it on a Mac with `inframatic services` or `inframatic lint-services` before you add it. A project can list a label that macOS never shipped, or that a later version dropped.
+- **The catalog**, `inframac/data/services/*.toml`: look up each label that the project names. List the labels that the catalog lacks, and the entries that have no `role`.
+- **The records**, `inframac/data/records/*.toml`: look up each item that a role must turn off or on. The policy of `AGENTS.md` decides, not the project: turn off what a role does not need, everywhere but the `owner` account of a `desktop`.
+- **A label that no scan found**: check it on a Mac with `inframac services` or `inframac lint-services` before you add it. A project can list a label that macOS never shipped, or that a later version dropped.
 
 For a project with hundreds of items, do the comparison with a script over the JSON file, then read each candidate fact yourself. Never generate one paragraph per item from a template: a note that only restates the project teaches nothing.
 
@@ -78,7 +78,7 @@ Write each fact in the plain style of the docs (ASD-STE100), as a statement abou
 
 **The catalog:**
 
-- Edit it from a script, with `inframatic.catalog.load_catalog()` and `write_catalog(catalog, default_folder())`. Never rewrite a data file with a regular expression over its whole text: a collapse of blank lines once broke a shell script that a records file holds.
+- Edit it from a script, with `inframac.catalog.load_catalog()` and `write_catalog(catalog, default_folder())`. Never rewrite a data file with a regular expression over its whole text: a collapse of blank lines once broke a shell script that a records file holds.
 - A note is the comment right below the header of a table, in MyST Markdown: one paragraph per line, and a line of `#` alone between two paragraphs.
 - Link another service as `` [`com.apple.akd`](com.apple.akd.md) ``. A link whose target ends in `.md` must name a page of the docs, or `test_each_link_of_the_notes_names_a_page` fails.
 - Give `role` one short sentence on what the service does, only where it says more than the label.
@@ -94,7 +94,7 @@ A claim that changes a record or the engine needs a test on a Mac of the invento
 
 - **Log everything.** Write the test as a script that logs each command and its exit code to a file on the Mac. Start a long script detached, with `nohup {script} > /dev/null 2>&1 &`, so that a cut of the network does not stop it.
 - **Read the state with plain commands**, before and after: `launchctl print-disabled`, `launchctl list`, `ps`, `/usr/bin/top -l 1 -n 0`, and `log show` for what launchd says at startup.
-- **Restart with `inframatic --inventory {path} reboot {machine}`.** It unlocks FileVault over SSH. The `sshd` that runs before the unlock answers on the LAN only, since the tailnet starts after the unlock.
+- **Restart with `inframac --inventory {path} reboot {machine}`.** It unlocks FileVault over SSH. The `sshd` that runs before the unlock answers on the LAN only, since the tailnet starts after the unlock.
 - **Before you call a Mac down, probe it on the LAN and on the tailnet, and ask the owner.** A cut of their own network looks the same from here.
 - **A change of SIP needs the owner at the Mac**, in recoveryOS. Prepare everything else first, so that SIP stays changed for the shortest time.
 - **Leave the Mac as you found it.** Delete the files of the test, and record each state that you changed in the memory of the machine.
@@ -108,7 +108,7 @@ Write each result where it belongs: the docstring of the module that acts on it,
 ## Check and close
 
 1. Run the tests: `uv run --frozen --all-extras --all-groups -- python -m pytest`. A test that writes real defaults fails inside the sandbox: run it outside.
-2. Run `inframatic lint-records`.
+2. Run `inframac lint-records`.
 3. Build the docs with `--fail-on-warning`, outside the sandbox.
 4. Run `repomatic run mdformat --verify` on each Markdown file that you changed, and `repomatic lint-changelog`.
 5. Add one changelog bullet per user-facing change, without the name of the project.
