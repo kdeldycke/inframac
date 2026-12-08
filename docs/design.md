@@ -144,3 +144,7 @@ Once an mpm release after `8.3.1` keeps the comments of the file that `dump --up
 ```{todo}
 Check that `launchctl bootout` stops an agent that `RemovableServices` lists, like `com.apple.Siri.agent`, in a session while SIP is on. The test on macOS 27.2.1 ran no session: it saw only that the override of such an agent holds across restarts.
 ```
+
+```{todo}
+Remove the click-extra entry of `lint-deps.allow` from `pyproject.toml` once click-extra `10.5.0` clears the cooldown, on 2026-12-10. From then on, `lint-deps` warns about the entry.
+```
