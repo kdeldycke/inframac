@@ -22,7 +22,7 @@ from inframac.engine.run import (
 from inframac.inventory import Account, Machine
 from inframac.ops.defaults import KEEP_MODE_SCRIPT
 
-from .fake_mac import FakeMac
+from .fake_mac import FakeMac, parse_typed
 
 CONTAINER = "/Users/alice/Library/Containers/org.example.Recipes/Data"
 
@@ -142,6 +142,132 @@ def test_a_merge_keeps_the_keys_that_the_record_does_not_name():
     assert statuses(plan(mac, MERGE)) == [
         ("defaults:org.example.weather:Forecast", Status.OK)
     ]
+
+
+def test_a_merged_table_is_written_key_by_key():
+    """The write names no key the record does not, so it cannot drop one.
+
+    The read of a domain can lag its file, where an agent writes it back, so
+    the dictionary is never written back whole.
+    """
+    mac = FakeMac(
+        domains={"org.example.weather": {"Forecast": {"Days": 3, "Theme": "sunny"}}}
+    )
+    (outcome,) = plan(mac, MERGE)
+    (step,) = outcome.steps
+    assert step.argv == (
+        "/usr/bin/defaults",
+        "write",
+        "org.example.weather",
+        "Forecast",
+        "-dict-add",
+        "Days",
+        "-int",
+        "5",
+    )
+
+
+MERGE_ONCE = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Forecast"
+merge = true
+once = true
+roles = ["owner"]
+
+[defaults.value]
+Days = 5
+Wind = 12
+"""
+
+
+def test_a_merged_table_with_once_writes_only_the_keys_that_hold_none():
+    mac = FakeMac(
+        domains={"org.example.weather": {"Forecast": {"Days": 3, "Theme": "sunny"}}}
+    )
+    (outcome,) = plan(mac, MERGE_ONCE)
+    (step,) = outcome.steps
+    assert step.argv == (
+        "/usr/bin/defaults",
+        "write",
+        "org.example.weather",
+        "Forecast",
+        "-dict-add",
+        "Wind",
+        "-int",
+        "12",
+    )
+    assert [o.status for o in apply(mac, MERGE_ONCE)] == [Status.APPLIED]
+    assert mac.domains["org.example.weather"]["Forecast"] == {
+        "Days": 3,
+        "Theme": "sunny",
+        "Wind": 12,
+    }
+    assert statuses(plan(mac, MERGE_ONCE)) == [
+        ("defaults:org.example.weather:Forecast", Status.OK)
+    ]
+
+
+def test_a_merged_table_with_once_seeds_every_key_where_the_domain_holds_none():
+    mac = FakeMac()
+    (outcome,) = plan(mac, MERGE_ONCE)
+    (step,) = outcome.steps
+    assert step.argv == (
+        "/usr/bin/defaults",
+        "write",
+        "org.example.weather",
+        "Forecast",
+        "-dict-add",
+        "Days",
+        "-int",
+        "5",
+        "Wind",
+        "-int",
+        "12",
+    )
+
+
+NESTED = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Forecast"
+merge = true
+roles = ["owner"]
+
+[defaults.value]
+Alerts = { Storm = true }
+"""
+
+
+def test_a_merged_table_sets_a_nested_table_and_keeps_the_keys_beside():
+    mac = FakeMac(
+        domains={
+            "org.example.weather": {
+                "Forecast": {
+                    "Alerts": {"Storm": False, "Rain": True},
+                    "Theme": "sunny",
+                }
+            }
+        }
+    )
+    (outcome,) = plan(mac, NESTED)
+    (step,) = outcome.steps
+    assert step.argv[4:6] == ("-dict-add", "Alerts")
+    assert parse_typed([step.argv[6]]) == {"Storm": True, "Rain": True}
+    assert [o.status for o in apply(mac, NESTED)] == [Status.APPLIED]
+    assert mac.domains["org.example.weather"]["Forecast"] == {
+        "Alerts": {"Storm": True, "Rain": True},
+        "Theme": "sunny",
+    }
+
+
+def test_a_merge_replaces_a_value_that_is_no_table():
+    mac = FakeMac(domains={"org.example.weather": {"Forecast": "daily"}})
+    (outcome,) = plan(mac, MERGE)
+    (step,) = outcome.steps
+    assert "-dict-add" not in step.argv
+    assert [o.status for o in apply(mac, MERGE)] == [Status.APPLIED]
+    assert mac.domains["org.example.weather"]["Forecast"] == {"Days": 5}
 
 
 TILES = """

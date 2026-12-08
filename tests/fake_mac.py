@@ -32,6 +32,10 @@ from inframac.transport.base import CommandResult, Target, check_argv
 PLIST_LABELS = {plist: label for label, plist in SERVICES.values()}
 
 
+TYPED_FLAGS = frozenset({"-bool", "-data", "-int", "-float", "-string"})
+"""The flags that `defaults write` takes the value of in the next argument."""
+
+
 def parse_typed(arguments: list[str]) -> object:
     """The value that `defaults write` arguments set."""
     if len(arguments) == 1:
@@ -45,6 +49,25 @@ def parse_typed(arguments: list[str]) -> object:
         "-float": lambda: float(text),
         "-string": lambda: text,
     }[flag]()
+
+
+def parse_dict_add(arguments: list[str]) -> dict[str, object]:
+    """The keys and values that `-dict-add` arguments set.
+
+    Each value is typed by the flag before it, or is a property list on its
+    own, like the fragment of a nested table.
+    """
+    added: dict[str, object] = {}
+    rest = list(arguments)
+    while rest:
+        name = rest.pop(0)
+        if rest and rest[0] in TYPED_FLAGS:
+            added[name] = parse_typed(rest[:2])
+            del rest[:2]
+        else:
+            added[name] = parse_typed(rest[:1])
+            del rest[:1]
+    return added
 
 
 @dataclass
@@ -499,6 +522,14 @@ class FakeMac(Target):
             case ("/usr/bin/defaults", "export", domain, "-"):
                 stored = self.domains.get(self._domain(domain, home), {})
                 return ok(plistlib.dumps(stored).decode("UTF-8"))
+            case ("/usr/bin/defaults", "write", domain, key, "-dict-add", *value):
+                stored = self.domains.setdefault(self._domain(domain, home), {})
+                if key in stored and not isinstance(stored[key], dict):
+                    return failure
+                if not self.ignore_writes:
+                    stored.setdefault(key, {})
+                    stored[key].update(parse_dict_add(list(value)))
+                return ok()
             case ("/usr/bin/defaults", "write", domain, key, *value):
                 if not self.ignore_writes:
                     self.domains.setdefault(self._domain(domain, home), {})[key] = (

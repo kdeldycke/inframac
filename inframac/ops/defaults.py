@@ -22,6 +22,12 @@ add to the configuration of a toolbar. An array keeps as many items as the
 value, and each of its tables merges the same way, like a tile of the Dock, to
 which the Dock adds keys of its own.
 
+A table that merges is written key by key, with `-dict-add`: the write never
+names a key the record does not, so it cannot drop one. That matters where an
+agent writes the file of the domain on its own, like the menu bar agent that
+keeps the position of each icon. A read of the domain can lag its file, and a
+write of the whole dictionary would drop what the read missed.
+
 `item` picks one table of an array by some of its keys, and merges the value
 into it, like the notification settings of one app among all apps:
 
@@ -361,6 +367,35 @@ def typed_value(value: Any) -> list[str]:
     return [document[start:end].strip()]
 
 
+def write_arguments(current: Any, written: Any, merge: bool) -> list[str]:
+    """The value arguments of the `defaults write` that sets `written`.
+
+    A table of a merged record goes key by key, with `-dict-add`: the command
+    adds each key to the dictionary on its own, and never rewrites a key the
+    record does not name. A value that is no table, or that replaces one, goes
+    whole.
+    """
+    if not (merge and isinstance(written, dict)) or not (
+        current is ABSENT or isinstance(current, dict)
+    ):
+        return typed_value(written)
+    pending = written
+    if isinstance(current, dict):
+        pending = {
+            key: value
+            for key, value in written.items()
+            if key not in current or not holds_value(current[key], value)
+        }
+    if not pending:
+        # An empty table where the domain holds no key: `-dict-add` takes no
+        # pair, so the empty dictionary goes whole.
+        return typed_value(written)
+    arguments = ["-dict-add"]
+    for key, value in pending.items():
+        arguments += [key, *typed_value(value)]
+    return arguments
+
+
 def show(value: Any) -> str:
     """A short form of a value, for the report."""
     if value is ABSENT:
@@ -668,7 +703,14 @@ class DefaultsRecord(Record):
             if written is ABSENT:
                 argv = (DEFAULTS, *host, "delete", address, key)
             else:
-                argv = (DEFAULTS, *host, "write", address, key, *typed_value(written))
+                argv = (
+                    DEFAULTS,
+                    *host,
+                    "write",
+                    address,
+                    key,
+                    *write_arguments(current, written, self.merge),
+                )
             if self.root:
                 plist = address if address.endswith(".plist") else f"{address}.plist"
                 argv = ("/bin/sh", "-c", KEEP_MODE_SCRIPT, "inframac", plist, *argv)
