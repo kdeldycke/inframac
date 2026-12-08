@@ -5,7 +5,12 @@
 > [!WARNING]
 > This version is **not released yet** and is under active development.
 
+- Publish the first release to PyPI: the release of `0.1.0` stopped before its upload.
+
 ## [`0.1.0` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/main...v0.1.0)
+
+> [!WARNING]
+> `0.1.0` is **not available** on 🐍 PyPI.
 
 - Add the `apply`, `check` and `facts` commands, which set up macOS machines from records over SSH or locally, then check them for drift.
 - List every record in the table of `apply`, `bootstrap` and `check`, with the records that drift, fail or wait on a step done by hand last.
@@ -107,3 +112,10 @@
 - Turn off the guest access to the SMB shares of every Mac, as the mSCP rule `system_settings_guest_access_smb_disable` asks.
 - Note which services macOS 27.2.1 ships off, and the defaults of its guest access, screen lock and printer sharing.
 - Turn off the analytics of Homebrew for every account of every Mac, in `/etc/homebrew/brew.env`.
+
+## [`0.0.1` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/v0.0.0...v0.0.1)
+
+> [!CAUTION]
+> `0.0.1` has been [yanked from PyPI](https://pypi.org/project/inframac/0.0.1/): Placeholder while fixing the next release.
+
+- Hold the name on PyPI with a placeholder that installs nothing.
