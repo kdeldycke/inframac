@@ -44,15 +44,17 @@ github_user = "kdeldycke"
 html_baseurl = toml_config["project"]["urls"]["Documentation"].rstrip("/") + "/"
 
 extensions = [
+    "click_extra.sphinx",
+    "myst_parser",
     "sphinx.ext.todo",
     # Adds a copy button to code blocks.
     "sphinx_copybutton",
     # Draws the octicon of each page title.
     "sphinx_design",
-    "sphinxext.opengraph",
-    "myst_parser",
-    "click_extra.sphinx",
+    # Emits sitemap.xml from html_baseurl, so a crawler reaches every page.
+    "sphinx_sitemap",
     "sphinxcontrib.mermaid",
+    "sphinxext.opengraph",
 ]
 
 # Render the GitHub alerts of the readme and of the changelog, like
@@ -94,6 +96,14 @@ suppress_warnings = [
     # headings start at H2, like the readme of each sibling project.
     # docs/index.md includes it as it is.
     "myst.header",
+]
+
+# Fail a build run without `--fail-on-warning` on a warning that would publish
+# something broken. CI fails every warning through `[tool.repomatic]
+# sphinx.fail-on-warning`, so this list reaches a local run.
+click_extra_fail_on_warnings = [
+    "click_extra.todo_unrendered",
+    "myst.xref_missing",
 ]
 
 # Report each cross-reference that resolves to nothing.
@@ -138,7 +148,13 @@ html_static_path = [
 html_css_files = ["custom.css"]
 
 # Copied verbatim to the root of the build: see the comment in `404.html`.
-html_extra_path = ["404.html"]
+html_extra_path = ["404.html", "robots.txt"]
+# sphinx-sitemap defaults to a `{lang}{version}{link}` layout meant for sites
+# publishing translations or versions side by side. This one publishes a single
+# tree, so anything but the bare link yields sitemap entries that 404.
+sitemap_url_scheme = "{link}"
+# The generated navigation pages hold no content a crawler should index.
+sitemap_excludes = ["genindex.html", "py-modindex.html", "search.html"]
 
 # GitHub renders the anchors of line ranges, readme sections and issue comments
 # with JavaScript, so the linkcheck builder cannot find them in the static HTML.
