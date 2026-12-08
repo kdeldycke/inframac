@@ -5,6 +5,11 @@
 > [!WARNING]
 > This version is **not released yet** and is under active development.
 
+- License the project under the GNU General Public License v2 or later, and add a license page.
+- Add a sitemap and `robots.txt`, so a crawler reaches every page of the site.
+- Document the configuration file, and add a contributing page with the development commands.
+- Take the colors of the 404 page from the logo, and add links to the installation and search pages.
+
 ## [`0.1.1` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/main...v0.1.0)
 
 - Publish the first release to PyPI: the release of `0.1.0` stopped before its upload.
@@ -13,9 +18,6 @@
 - Add an installation page, which covers the requirements, the development version and the shell completion, then points at the bootstrap tutorial.
 - Point the Quick start of the readme at the development version, and give the readme the PyPI badges, the installation page and the docs links.
 - Add an emoji to the project description.
-- Add a sitemap and `robots.txt`, so a crawler reaches every page of the site.
-- Document the configuration file, and add a contributing page with the development commands.
-- Take the colors of the 404 page from the logo, and add links to the installation and search pages.
 
 ## [`0.1.0` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/main...v0.1.0)
 

@@ -46,6 +46,7 @@ benchmark
 :hidden:
 changelog
 contributing
+license
 packaging
 todolist
 GitHub repository <https://github.com/kdeldycke/inframac>
