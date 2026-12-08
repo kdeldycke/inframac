@@ -123,9 +123,15 @@ def _removable(scope: Scope) -> frozenset[str]:
     """
 
     def read() -> frozenset[str]:
-        result = scope.target.run(
-            (PLUTIL, "-extract", "RemovableServices", "json", "-o", "-", ROOTLESS_PLIST)
-        )
+        result = scope.target.run((
+            PLUTIL,
+            "-extract",
+            "RemovableServices",
+            "json",
+            "-o",
+            "-",
+            ROOTLESS_PLIST,
+        ))
         if not result.ok:
             return frozenset()
         try:
