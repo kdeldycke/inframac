@@ -1,0 +1,130 @@
+# TEMPORARY probe workflow, to be deleted once we know which process drops the `AutoSubmit`
+# key of DiagnosticMessagesHistory.plist after the server/admin deploy writes it.
+---
+name: 🔎 AutoSubmit probe
+"on":
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/autosubmit-probe.yaml
+      - inframac/data/records/telemetry.toml
+      - inframac/ops/defaults.py
+      - inframac/ops/services.py
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  NPM_CONFIG_MIN_RELEASE_AGE: 7
+  UV_EXCLUDE_NEWER: "1 week"
+  PLIST: /Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist
+
+jobs:
+  probe:
+    name: 🔎 Server / admin, copy ${{ matrix.copy }}
+    # The label of the deploy job that drops the key.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.9"
+      - name: Install project
+        run: uv --no-progress sync --frozen --all-extras
+      - name: Add the standard account
+        run: |
+          sudo dscl . -create /Users/bob
+          sudo dscl . -create /Users/bob UserShell /bin/zsh
+          sudo dscl . -create /Users/bob UniqueID 601
+          sudo dscl . -create /Users/bob PrimaryGroupID 20
+          sudo dscl . -create /Users/bob NFSHomeDirectory /Users/bob
+          sudo createhomedir -c -u bob
+      - name: Write the machine file
+        run: |
+          mkdir -p "${RUNNER_TEMP}/inventory"
+          {
+            echo 'roles = ["server"]'
+            echo 'transport = "local"'
+            echo '[[accounts]]'
+            echo "name = \"${USER}\""
+            echo 'roles = ["admin"]'
+            echo '[[accounts]]'
+            echo 'name = "bob"'
+            echo 'roles = ["guest"]'
+          } > "${RUNNER_TEMP}/inventory/orchard-mac.toml"
+      - name: Measure the starting state
+        shell: bash {0}
+        run: |
+          sw_vers; csrutil status
+          ls -l@ "${PLIST}"; plutil -p "${PLIST}"
+          sudo launchctl print-disabled system | grep -i -E 'submitdiag|diagnostic|analytic|crash|spindump'
+          ps -axo pid,user,etime,comm | grep -i -E 'submitdiag|diagnostic|analytic|crash|spindump|cfprefsd'
+      - name: Start the watchers
+        shell: bash {0}
+        run: |
+          # Every process that opens, writes or renames the file, with its time.
+          sudo fs_usage -w -f pathname 2>&1 \
+            | grep --line-buffered -E 'DiagnosticMessagesHistory' > "${RUNNER_TEMP}/fs_usage.txt" &
+          # The value on disk once a second, read past cfprefsd.
+          while true; do
+            printf '%s mtime=%s AutoSubmit=%s\n' "$(date +%T)" "$(stat -f %Fm "${PLIST}")" \
+              "$(plutil -extract AutoSubmit raw -o - "${PLIST}" 2>&1 | head -1)"
+            sleep 1
+          done > "${RUNNER_TEMP}/watch.txt" 2>&1 &
+          echo $! > "${RUNNER_TEMP}/watch.pid"
+          sleep 5
+      - name: Apply the records
+        shell: bash {0}
+        run: >
+          uv --no-progress run --frozen --
+          inframac --inventory "${RUNNER_TEMP}/inventory" apply orchard-mac > "${RUNNER_TEMP}/apply.txt" 2>&1;
+          tail -3 "${RUNNER_TEMP}/apply.txt"
+      - name: Check after 30 seconds
+        shell: bash {0}
+        run: >
+          sleep 30;
+          uv --no-progress run --frozen --
+          inframac --inventory "${RUNNER_TEMP}/inventory" check orchard-mac > "${RUNNER_TEMP}/check.txt" 2>&1;
+          tail -3 "${RUNNER_TEMP}/check.txt";
+          grep -E 'DiagnosticMessagesHistory' "${RUNNER_TEMP}/check.txt" | tr -s ' ' | cut -c1-160
+      - name: Wait for late writers, then stop the watchers
+        shell: bash {0}
+        run: |
+          sleep 90
+          sudo pkill -INT -x fs_usage; sleep 2; kill "$(cat "${RUNNER_TEMP}/watch.pid")"
+      - name: Report the writers and the timeline
+        shell: bash {0}
+        run: |
+          echo "== Processes that touched the file, by call"
+          awk '{print $2, $NF}' "${RUNNER_TEMP}/fs_usage.txt" | sort | uniq -c | sort -rn | head -40
+          echo "== Renames and writes, in order"
+          grep -E 'rename|WrData|exchangedata|unlink|truncate' "${RUNNER_TEMP}/fs_usage.txt" | cut -c1-200 | head -80
+          echo "== The value on disk, at each change"
+          awk '{ state = $2 " " $3 } state != last { print; last = state }' "${RUNNER_TEMP}/watch.txt"
+          echo "== The writes of the engine"
+          perl -pe 's/\e\[[0-9;]*m//g' ~/Library/Logs/inframac/*.log \
+            | grep -E 'DiagnosticMessagesHistory' | grep -E 'defaults (write|delete)' | cut -c1-200
+          echo "== Unified log"
+          predicate='eventMessage CONTAINS[c] "DiagnosticMessagesHistory"'
+          predicate="${predicate} OR eventMessage CONTAINS[c] \"AutoSubmit\""
+          log show --last 20m --style compact --info --debug --predicate "${predicate}" | tail -60
+          echo "== Final state"
+          ls -l@ "${PLIST}"; plutil -p "${PLIST}"
+          ps -axo pid,user,etime,comm | grep -i -E 'submitdiag|diagnostic|analytic|crash|spindump'
+      - name: Gate on the instrument
+        # The probe answers nothing unless fs_usage saw the file at all.
+        run: test -s "${RUNNER_TEMP}/fs_usage.txt"
