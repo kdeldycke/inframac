@@ -8,6 +8,7 @@
 - Publish the first release to PyPI: the release of `0.1.0` stopped before its upload.
 - Keep the opt-out of Mac analytics: write its consent version, without which macOS deletes the opt-out to ask again.
 - Ask for the `sudo` password before the first root read of a local run, without which each root read of the plan failed.
+- Add an installation page, which covers the requirements, the development version and the shell completion, then points at the bootstrap tutorial.
 
 ## [`0.1.0` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/main...v0.1.0)
 

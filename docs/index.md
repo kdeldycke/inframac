@@ -6,6 +6,12 @@ hide-toc: true
 ```
 
 ```{toctree}
+:maxdepth: 1
+:hidden:
+install
+```
+
+```{toctree}
 :caption: Tutorials
 :maxdepth: 1
 :hidden:

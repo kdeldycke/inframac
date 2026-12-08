@@ -130,10 +130,6 @@ At the first release with the CLI, restore the `test-package-install` job of `.g
 ```
 
 ```{todo}
-At the first release, add an `install.md` page from the recipe of the `sphinx-docs` agent of repomatic: its binaries table, its Python compatibility matrix and its `gh attestation verify` section need a release to show.
-```
-
-```{todo}
 Once a click-extra release sizes the `auto` columns of a table from the terminal ([kdeldycke/click-extra@13876ea](https://github.com/kdeldycke/click-extra/commit/13876ea037d08a67c6e3cc4bfe7cc93cda7da9b7)), delete `_terminal_width` from `inframac/cli/machines.py`.
 ```
 
