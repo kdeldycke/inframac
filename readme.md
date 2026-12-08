@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://inframatic.run">
+  <a href="https://inframac.run">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kdeldycke/inframac/main/docs/assets/logo-banner-dark.png">
       <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/kdeldycke/inframac/main/docs/assets/logo-banner-light.png">
@@ -14,7 +14,7 @@ inframac sets up macOS machines and accounts, then checks them for drift. One co
 
 ## Features
 
-- [Roles](https://inframatic.run/roles) for machines (`desktop`, `server`, `ci`) and for accounts (`owner`, `admin`, `guest`), with bundled records for macOS settings, packages, services, files and login items.
+- [Roles](https://inframac.run/roles) for machines (`desktop`, `server`, `ci`) and for accounts (`owner`, `admin`, `guest`), with bundled records for macOS settings, packages, services, files and login items.
 - Every role but the `owner` of a `desktop` turns off what it does not need, like 180 daemons and Spotlight on a server, and 365 agents in each `admin` and `guest` account.
 - `check` reports the drift of a machine and never writes, so a scheduled run cannot change it.
 - `apply` reads each change back. A record that waits on a step done by hand, like a profile that macOS installs only at the screen, reports blocked.
@@ -32,7 +32,7 @@ $ uv tool install inframac
 
 ### A Mac used as a server
 
-To create your administrator account on a server, run this on the Mac, in the account that [Setup Assistant](https://inframatic.run/tutorials/bootstrap) created:
+To create your administrator account on a server, run this on the Mac, in the account that [Setup Assistant](https://inframac.run/tutorials/bootstrap) created:
 
 ```shell-session
 $ inframac apply --machine-role server --account alice=admin
@@ -48,9 +48,9 @@ $ inframac apply --machine-role server --account alice=admin
 - the background services that a server does not need off, like those of Siri, Wallet, Find My, Messages and Home.
 
 > [!NOTE]
-> The services stay off only while System Integrity Protection (SIP) is off. With SIP on, launchd starts them again at each startup, and their records report blocked. Turning SIP off takes recoveryOS, at the Mac, and is a choice of policy: see [SIP on or off](https://inframatic.run/tutorials/server#sip-on-or-off).
+> The services stay off only while System Integrity Protection (SIP) is off. With SIP on, launchd starts them again at each startup, and their records report blocked. Turning SIP off takes recoveryOS, at the Mac, and is a choice of policy: see [SIP on or off](https://inframac.run/tutorials/server#sip-on-or-off).
 
-Add `--dry-run` to print the plan first. The [server tutorial](https://inframatic.run/tutorials/server#what-the-server-role-sets) lists every change.
+Add `--dry-run` to print the plan first. The [server tutorial](https://inframac.run/tutorials/server#what-the-server-role-sets) lists every change.
 
 For more control, describe the Mac in a machine file of an inventory folder, like `~/inventory/orchard-mac.toml`, whose name the Mac then takes. Its records add to those of the roles, like a larger share of memory for the GPU, to run a language model on a Mac of 64 GB:
 
@@ -80,7 +80,7 @@ To tune the laptop that you use every day, run this in your own account, here `a
 $ inframac apply --machine-role desktop --account alice=owner
 ```
 
-`apply` installs the Command Line Tools, Homebrew and a few packages, then sets more than 400 settings of macOS and of its apps, like Finder, the Dock and Safari. It also removes the DNS servers set by hand. Add `--dry-run` to print the plan first, and see the [desktop tutorial](https://inframatic.run/tutorials/desktop) for the permissions that the terminal needs.
+`apply` installs the Command Line Tools, Homebrew and a few packages, then sets more than 400 settings of macOS and of its apps, like Finder, the Dock and Safari. It also removes the DNS servers set by hand. Add `--dry-run` to print the plan first, and see the [desktop tutorial](https://inframac.run/tutorials/desktop) for the permissions that the terminal needs.
 
 These settings are opinionated. To turn one off, describe the laptop in a machine file, like `~/inventory/orchard-laptop.toml`, and list the ID of its record in `skip`. Here, the Dock goes back to the default of macOS, and stops hiding:
 
@@ -109,13 +109,13 @@ $ inframac --inventory ~/inventory apply orchard-laptop
 
 These are the two most common uses. inframac also sets up:
 
-- a Mac mini, a Mac Studio or a MacBook on its charger, that your laptop reaches over SSH, and unlocks over SSH after each restart: see the [server tutorial](https://inframatic.run/tutorials/server);
-- a server that installs updates [only when you choose](https://inframatic.run/tutorials/server#updates-by-hand);
-- a server with [SIP off](https://inframatic.run/tutorials/server#sip-on-or-off), where 545 background services stay off and leave their memory to the work;
-- a Mac shared with [guest accounts](https://inframatic.run/tutorials/server#guest-accounts), whose sessions end after 2 hours idle;
-- a [CI machine](https://inframatic.run/tutorials/ci), for builds and tests;
-- a desktop that [checks itself for drift](https://inframatic.run/tutorials/desktop#a-daily-drift-check) each day.
+- a Mac mini, a Mac Studio or a MacBook on its charger, that your laptop reaches over SSH, and unlocks over SSH after each restart: see the [server tutorial](https://inframac.run/tutorials/server);
+- a server that installs updates [only when you choose](https://inframac.run/tutorials/server#updates-by-hand);
+- a server with [SIP off](https://inframac.run/tutorials/server#sip-on-or-off), where 545 background services stay off and leave their memory to the work;
+- a Mac shared with [guest accounts](https://inframac.run/tutorials/server#guest-accounts), whose sessions end after 2 hours idle;
+- a [CI machine](https://inframac.run/tutorials/ci), for builds and tests;
+- a desktop that [checks itself for drift](https://inframac.run/tutorials/desktop#a-daily-drift-check) each day.
 
 ## Documentation
 
-The [full documentation](https://inframatic.run) holds the [commands](https://inframatic.run/cli), the [inventory](https://inframatic.run/configuration#inventory), the [roles](https://inframatic.run/roles) and the [kinds of records](https://inframatic.run/configuration#records).
+The [full documentation](https://inframac.run) holds the [commands](https://inframac.run/cli), the [inventory](https://inframac.run/configuration#inventory), the [roles](https://inframac.run/roles) and the [kinds of records](https://inframac.run/configuration#records).

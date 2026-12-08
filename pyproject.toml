@@ -46,7 +46,7 @@ dependencies = [
   # the transport sends its scripts on stdin, and masks secrets in its logs.
   "click-extra>=10.5",
 ]
-urls.Documentation = "https://inframatic.run"
+urls.Documentation = "https://inframac.run"
 urls.Download = "https://github.com/kdeldycke/inframac/releases/tag/v0.1.0.dev0"
 scripts.inframac = "inframac.__main__:main"
 
@@ -362,10 +362,8 @@ metrics.subjects.macos-defaults = "dsully/macos-defaults"
 metrics.subjects.nix-darwin = "nix-darwin/nix-darwin"
 metrics.subjects.pyinfra = "pyinfra-dev/pyinfra"
 metrics.sync = true
-# The Pages project that serves the Documentation URL, inframatic.run, keeps the
-# name of that domain, not the name of the repository.
-site.cloudflare-project = "inframatic"
-# The Docs workflow uploads the Sphinx site to that Cloudflare Pages project.
+# The Docs workflow uploads the Sphinx site to the Cloudflare Pages project
+# named after the repository, which serves it at the Documentation URL.
 site.deploy = "cloudflare-pages"
 # Any Sphinx warning fails the build before it can publish.
 sphinx.fail-on-warning = true
