@@ -126,10 +126,6 @@ Read a `password` reference from Proton Pass through `pass-cli`, beside the keyc
 ```
 
 ```{todo}
-At the first release with the CLI, restore the `test-package-install` job of `.github/workflows/tests.yaml`, from the one of repomatic: it installs the release from PyPI, where the `0.0.1` placeholder holds no CLI.
-```
-
-```{todo}
 Once a click-extra release sizes the `auto` columns of a table from the terminal ([kdeldycke/click-extra@13876ea](https://github.com/kdeldycke/click-extra/commit/13876ea037d08a67c6e3cc4bfe7cc93cda7da9b7)), delete `_terminal_width` from `inframac/cli/machines.py`.
 ```
 
