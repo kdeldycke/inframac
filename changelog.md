@@ -1,6 +1,6 @@
 # Changelog
 
-## [`0.2.0.dev0` (unreleased)](https://github.com/kdeldycke/inframac/compare/main...v0.1.0)
+## [`0.2.0.dev0` (unreleased)](https://github.com/kdeldycke/inframac/compare/v0.1.1...main)
 
 > [!WARNING]
 > This version is **not released yet** and is under active development.
@@ -12,8 +12,9 @@
 - Show the Stats CPU, GPU and RAM modules as a line chart and a mini widget, merged in one menu bar item.
 - Refresh the order of the menu bar icons, and add the icons of LuLu, Oversight, Tailscale and Claude Desktop.
 - Keep the fast-user-switcher icon out of the menu bar of an `owner` account.
+- Install `inframac` from PyPI in the quick starts, and document its Python matrix, its binaries and its release attestation.
 
-## [`0.1.1` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/main...v0.1.0)
+## [`0.1.1` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/v0.1.0...v0.1.1)
 
 > [!NOTE]
 > `0.1.1` is available on [🐍 PyPI](https://pypi.org/project/inframac/0.1.1/) and [🐙 GitHub](https://github.com/kdeldycke/inframac/releases/tag/v0.1.1).
@@ -25,7 +26,7 @@
 - Point the Quick start of the readme at the development version, and give the readme the PyPI badges, the installation page and the docs links.
 - Add an emoji to the project description.
 
-## [`0.1.0` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/main...v0.1.0)
+## [`0.1.0` (2026-12-08)](https://github.com/kdeldycke/inframac/commits/v0.1.0)
 
 > [!WARNING]
 > `0.1.0` is **not available** on 🐍 PyPI.
@@ -131,7 +132,7 @@
 - Note which services macOS 27.2.1 ships off, and the defaults of its guest access, screen lock and printer sharing.
 - Turn off the analytics of Homebrew for every account of every Mac, in `/etc/homebrew/brew.env`.
 
-## [`0.0.1` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/v0.0.0...v0.0.1)
+## [`0.0.1` (2026-12-08)](https://github.com/kdeldycke/inframac/commits/812a86b)
 
 > [!CAUTION]
 > `0.0.1` has been [yanked from PyPI](https://pypi.org/project/inframac/0.0.1/): Placeholder while fixing the next release.
