@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
+import re
 import tomllib
+from pathlib import Path
+
+import pytest
 
 from inframatic.catalog import Entry
 from inframatic.engine.records import load_records
@@ -11,6 +17,8 @@ from inframatic.pages import (
     APPLY_MARK,
     OFF_MARK,
     ON_MARK,
+    RECORD_FOLDER,
+    SERVICE_FOLDER,
     SIP_CAUTION,
     RecordBlock,
     record_blocks,
@@ -205,3 +213,35 @@ def test_write_pages_deletes_the_page_of_a_service_gone(tmp_path):
         folder / "org.example.tides.md"
     ]
     assert [path.name for path in folder.iterdir()] == ["org.example.weatherd.md"]
+
+
+MIRROR_RE = re.compile(
+    r"^```\{python:render\}\n:mirror:\n(?P<code>.*?)^```\n\n"
+    r"<!-- mirror -->\n(?P<region>.*?)^<!-- mirror-end -->$",
+    re.DOTALL | re.MULTILINE,
+)
+"""A `python:render` block with `:mirror:`, then the region that holds its output."""
+
+
+@pytest.mark.once
+def test_each_mirror_region_of_the_docs_holds_what_its_code_prints():
+    """GitHub shows the region as committed, and the docs build never rewrites it.
+
+    `click-extra refresh-directives docs` refreshes a region that drifted, like
+    the counts of the roles page after a new record.
+    """
+    docs = Path(__file__).parents[1] / "docs"
+    checked, stale = 0, []
+    for page in sorted(docs.rglob("*.md")):
+        if {RECORD_FOLDER, SERVICE_FOLDER} & set(page.relative_to(docs).parts[:-1]):
+            continue
+        namespace: dict[str, object] = {}
+        for code, region in MIRROR_RE.findall(page.read_text(encoding="UTF-8")):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                exec(code, namespace)
+            checked += 1
+            if output.getvalue().strip() != region.strip():
+                stale.append(page.relative_to(docs).as_posix())
+    assert checked
+    assert stale == []
