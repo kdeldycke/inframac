@@ -148,5 +148,5 @@ $ gh attestation verify inframac-linux-x64.bin --repo kdeldycke/inframac --signe
 The PyPI distributions carry their own [PEP 740](https://peps.python.org/pep-0740/) attestations, visible and verifiable on the [PyPI project page](https://pypi.org/project/inframac/).
 
 ```{todo}
-Add the Downloads badge of the readme once Pepy lists `inframac`: its badge URL answers 404 until then.
+Add the Downloads badge of the readme once Pepy lists `inframac`: its badge URL answers 404 until then, and `https://img.shields.io/pypi/dm/inframac.svg` answers 200 with the label `package not found`, so neither source reports a download yet.
 ```
