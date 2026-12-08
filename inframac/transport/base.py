@@ -101,8 +101,9 @@ def escalate(
     """Wrap `argv` in `sudo` to run it as root, or as another account.
 
     `sudo` runs with `-n`, so a password prompt fails the command at once. A
-    target reached over SSH needs a `sudo` rule with no password, and the
-    controller primes `sudo` before a local run.
+    target reached over SSH needs a `sudo` rule with no password. On the
+    controller, {class}`~inframac.transport.local.LocalTarget` asks for the
+    password on the terminal before its first `sudo` command.
 
     :param root: run the command as root.
     :param account: run the command as this account, with its home folder as

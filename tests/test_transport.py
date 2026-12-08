@@ -5,11 +5,13 @@ from __future__ import annotations
 import shlex
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
-from inframac.transport import ssh
+from inframac.transport import local, ssh
 from inframac.transport.base import (
+    SUDO,
     TransportError,
     UnsafeCommandError,
     check_argv,
@@ -109,6 +111,35 @@ def test_run_batch_reports_commands_after_a_dead_script_as_not_run():
         ("/bin/echo", "iris"),
     ])
     assert [result.returncode for result in results] == [0, None, None]
+
+
+@pytest.mark.parametrize(
+    ("cached", "terminal", "asked"),
+    [(True, True, False), (False, True, True), (False, False, False)],
+)
+def test_local_target_asks_the_sudo_password_once_before_its_first_sudo_command(
+    monkeypatch, cached, terminal, asked
+):
+    calls = []
+
+    def fake_run(argv, **kwargs):
+        calls.append(tuple(argv))
+        return subprocess.CompletedProcess(argv, 0 if cached else 1)
+
+    monkeypatch.setattr(local.subprocess, "run", fake_run)
+    monkeypatch.setattr(
+        local, "run_cli", lambda argv, **_: subprocess.CompletedProcess(argv, 0, "", "")
+    )
+    monkeypatch.setattr(
+        local, "sys", SimpleNamespace(stdin=SimpleNamespace(isatty=lambda: terminal))
+    )
+    target = LocalTarget("local")
+    target.run(["/bin/echo", "basil"])
+    assert calls == []
+    target.run(["/usr/bin/true"], root=True)
+    target.run(["/usr/bin/true"], account="alice")
+    assert calls.count((SUDO, "-n", "/usr/bin/true")) == 1
+    assert ((SUDO, "-v") in calls) is asked
 
 
 def test_ssh_quotes_each_argument_for_the_remote_shell(monkeypatch):
