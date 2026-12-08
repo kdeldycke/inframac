@@ -51,7 +51,8 @@ SHELL: Final = "/bin/sh"
 
 SUDO: Final = "/usr/bin/sudo"
 """The `sudo` of the system, called with `-n` so that it fails instead of
-prompting for a password."""
+prompting for a password. On the controller, the target asks for the password
+before its first such call: see {func}`escalate`."""
 
 SYSTEM_PATH: Final = "/usr/bin:/bin:/usr/sbin:/sbin"
 """The `PATH` each script of the engine sets first: the system folders alone."""

@@ -6,7 +6,7 @@ requires = [ "uv-build>=0.8" ]
 # Docs: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
 name = "inframac"
 version = "0.1.1.dev0"
-description = "Set up macOS machines and accounts from records, then check them for drift"
+description = "🍏 Set up macOS machines and accounts from records, then check them for drift"
 readme = "readme.md"
 keywords = [
   "configuration-drift",

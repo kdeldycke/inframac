@@ -104,5 +104,5 @@ $ _INFRAMAC_COMPLETE=fish_source inframac > ~/.config/fish/completions/inframac.
 `````
 
 ```{todo}
-Once a release reaches PyPI, replace the `git+https://github.com/kdeldycke/inframac` of *Quick start*, of *Try it now* and of each tab of *Installation methods* with `inframac`. Then add the sections that need a release to show: the Python compatibility matrix with its support envelope, the binaries table, and the `gh attestation verify` command.
+Once a release reaches PyPI, replace the `git+https://github.com/kdeldycke/inframac` of *Quick start*, of *Try it now*, of each tab of *Installation methods*, and of the Quick start of `readme.md` with `inframac`. Then add the sections that need a release to show: the Python compatibility matrix with its support envelope, the binaries table, and the `gh attestation verify` command. Add the Downloads badge of the readme once Pepy lists `inframac`: its badge URL answers 404 until then.
 ```

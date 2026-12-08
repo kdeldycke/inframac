@@ -9,6 +9,8 @@
 - Keep the opt-out of Mac analytics: write its consent version, without which macOS deletes the opt-out to ask again.
 - Ask for the `sudo` password before the first root read of a local run, without which each root read of the plan failed.
 - Add an installation page, which covers the requirements, the development version and the shell completion, then points at the bootstrap tutorial.
+- Point the Quick start of the readme at the development version, and give the readme the PyPI badges, the installation page and the docs links.
+- Add an emoji to the project description.
 
 ## [`0.1.0` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/main...v0.1.0)
 

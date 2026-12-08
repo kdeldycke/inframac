@@ -33,11 +33,7 @@ A new Mac starts with Setup Assistant, which runs by hand: without device manage
 
 The controller is the Mac that runs inframac, like your laptop.
 
-1. Install inframac with [uv](https://docs.astral.sh/uv/):
-
-   ```shell-session
-   $ uv tool install inframac
-   ```
+1. Install inframac as the [installation page](../install.md) describes, with the development version until a release reaches PyPI.
 
 2. Give the controller an SSH key, if it has none. A key of the Secure Enclave, like one that Secretive keeps, never leaves the controller.
 
@@ -68,7 +64,6 @@ A Mac can also apply its own records, with no controller and no SSH, like a lapt
 
 ```shell-session
 $ curl -LsSf https://astral.sh/uv/install.sh | sh
-$ uv tool install inframac
 ```
 
-Then run the one-line setup of the [readme](https://github.com/kdeldycke/inframac#quick-start), or follow [Set up a single-user Mac](desktop.md).
+Then install inframac as the [installation page](../install.md) describes, and run the one-line setup of the [readme](https://github.com/kdeldycke/inframac#quick-start), or follow [Set up a single-user Mac](desktop.md).

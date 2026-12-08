@@ -8,7 +8,7 @@
   </a>
 </p>
 
-[![Unittests status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframac/tests.yaml?branch=main&label=%F0%9F%94%AC%20Tests)](https://github.com/kdeldycke/inframac/actions/workflows/tests.yaml?query=branch%3Amain) [![Documentation status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframac/docs.yaml?branch=main&label=%F0%9F%93%9A%20Docs)](https://github.com/kdeldycke/inframac/actions/workflows/docs.yaml?query=branch%3Amain)
+[![Last release](https://img.shields.io/pypi/v/inframac.svg)](https://pypi.org/project/inframac/) [![Python versions](https://img.shields.io/pypi/pyversions/inframac.svg)](https://pypi.org/project/inframac/) [![Unittests status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframac/tests.yaml?branch=main&label=%F0%9F%94%AC%20Tests)](https://github.com/kdeldycke/inframac/actions/workflows/tests.yaml?query=branch%3Amain) [![Documentation status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframac/docs.yaml?branch=main&label=%F0%9F%93%9A%20Docs)](https://github.com/kdeldycke/inframac/actions/workflows/docs.yaml?query=branch%3Amain)
 
 inframac sets up macOS machines and accounts, then checks them for drift. One controller applies the settings to each machine over SSH, or to itself. Settings are records: the CLI writes each one, then reads it back.
 
@@ -24,11 +24,14 @@ inframac sets up macOS machines and accounts, then checks them for drift. One co
 
 ## Quick start
 
-Install inframac with [uv](https://docs.astral.sh/uv/):
+No release has reached PyPI yet: the name `inframac` holds a placeholder that installs no command. Install the development version with [uv](https://docs.astral.sh/uv/), then check that the command answers:
 
 ```shell-session
-$ uv tool install inframac
+$ uv tool install git+https://github.com/kdeldycke/inframac
+$ inframac --version
 ```
+
+The [installation page](https://inframac.run/install) covers the requirements, the other installers and the shell completion.
 
 ### A Mac used as a server
 
@@ -118,4 +121,13 @@ These are the two most common uses. inframac also sets up:
 
 ## Documentation
 
-The [full documentation](https://inframac.run) holds the [commands](https://inframac.run/cli), the [inventory](https://inframac.run/configuration#inventory), the [roles](https://inframac.run/roles) and the [kinds of records](https://inframac.run/configuration#records).
+The [full documentation](https://inframac.run/) covers:
+
+- [Installation](https://inframac.run/install), the requirements, the installers and the shell completion
+- [Tutorials](https://inframac.run/tutorials/bootstrap) for a new Mac, a server, a single-user Mac and a CI machine
+- [CLI reference](https://inframac.run/cli) of every command, with its help screen
+- [Inventory and records](https://inframac.run/configuration), the TOML files that describe a machine
+- [Roles](https://inframac.run/roles), the policy that each machine and account follows
+- [Design](https://inframac.run/design) of the engine, and why it has one of its own
+- [Comparison](https://inframac.run/benchmark) with the other tools
+- [Changelog](https://inframac.run/changelog)
