@@ -18,6 +18,7 @@ program = "/usr/libexec/cloudconfigurationd"
 starts = ["on demand"]
 added = "15.8.2"
 removed = "26.7.2"
+role = "Installs the profiles of Device Enrollment."
 
 [daemon."com.apple.ODSAgent"]
 # On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.

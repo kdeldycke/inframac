@@ -35,6 +35,14 @@ added = "15.8.2"
 [daemon."com.apple.assetsubscriptiond"]
 # With [`com.apple.mobileassetd`](com.apple.mobileassetd.md), it downloads the models of Apple Intelligence, about 20 GB in `AssetsV2`.
 #
+# It deletes a set of models on the `ResetAssetSets` operation of its service `com.apple.siri.uaf.subscription.service`. While a process holds the set, it refuses with `Could not eliminate as there are current locks`, and a restart frees the set.
+#
+# From macOS 27.3, that service takes clients that Apple signed only. Another client gets `Couldn’t communicate with a helper application. (NSCocoaErrorDomain 4097)`, and the daemon logs `Dropping check-in message due to code signing requirement`. The service `com.apple.siri.uaf.service` of [`com.apple.siriknowledged`](com.apple.siriknowledged.md) passes the same operations on.
+#
+# After a reset, macOS deletes the files on its own schedule, and System Settings > General > Storage counts them under Apple Intelligence until then. On macOS 27.0.1 and 27.2, a reset can end on `The operation couldn’t be completed. (com.apple.UnifiedAssetFramework error -1.)` although the models are gone. On macOS 26.7, a report says that a reset left the files of the models on the disk.
+#
+# On macOS 27.0.1, the status of a set reports 0 bytes, while the inventory of the framework, `generateInformationWithError:` of `UAFAssetSetManager`, gives its size.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, for the system.
 program = "/usr/libexec/assetsubscriptiond"
 starts = ["on an event", "on demand"]
@@ -64,7 +72,11 @@ added = "15.8.2"
 #
 # It also brings the `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2` and `KextDenyList` assets: the trusted certificates, a revocation list and the kernel extensions that macOS refuses.
 #
+# A forced key `DownloadServerBaseURLOverride-{asset type}` in `com.apple.MobileAsset` sends the downloads of that asset type to another server, and a closed local port, like `https://127.0.0.1:9/`, blocks them. On macOS 27.2, a download that started before such a key went away keeps the old address until a restart.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 197 MB, for the system.
+#
+# On macOS 27.0.1, with the models of Apple Intelligence removed, `/System/Library/AssetsV2` held 7 to 13 GB, mostly the assets of Siri Understanding, speech and languages.
 program = "/usr/libexec/mobileassetd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"

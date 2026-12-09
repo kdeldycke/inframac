@@ -3,6 +3,7 @@ does = "Bluetooth, AirDrop and its peer-to-peer Wi-Fi, AirPlay and the routing o
 cost = "Bluetooth devices, AirDrop and AirPlay stop: only wired keyboards and mice work at the console."
 
 [daemon."com.apple.AirPlayXPCHelper"]
+# On macOS 26, a report says that media playback fails without it in Safari and the other WebKit browsers, like the videos of YouTube.
 program = "/usr/libexec/AirPlayXPCHelper"
 starts = ["on demand"]
 added = "15.8.2"
@@ -152,7 +153,7 @@ starts = ["at load", "kept alive", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "AirDrop, Handoff and the share sheet."
+role = "AirDrop, Handoff, Universal Clipboard, Instant Hotspot, the share sheet and the shared computers of Finder."
 
 [agent."com.apple.uarppersonalizationd"]
 program = "/usr/libexec/uarppersonalizationd"

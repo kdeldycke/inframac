@@ -109,6 +109,7 @@ program = "/usr/libexec/audioanalyticsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Collects the audio usage data, for the accounts that share analytics."
 
 [daemon."com.apple.cloudtelemetryd"]
 program = "/System/Library/PrivateFrameworks/CloudTelemetry.framework/Support/cloudtelemetryd"
@@ -168,6 +169,7 @@ program = "/System/Library/PrivateFrameworks/EcosystemAnalytics.framework/Suppor
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Reports to Apple which frameworks and APIs the apps of other developers use."
 
 [daemon."com.apple.ionodecache"]
 program = "/System/Library/CoreServices/ionodecache"
@@ -419,6 +421,7 @@ program = "/System/Library/PrivateFrameworks/CoreParsec.framework/parsec-fbf"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Uploads the analytics of Siri Search."
 
 [agent."com.apple.pluginkit.pkreporter"]
 program = "/usr/libexec/pkreporter"
@@ -460,6 +463,8 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.triald"]
+# It keeps its experiments and rollouts in `~/Library/Trial`. On a desktop under macOS 27.2.1, the folder held 32 MB.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 25 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/triald"
 starts = ["on an event", "on demand"]

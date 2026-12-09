@@ -472,8 +472,10 @@ def off_for(records: Iterable[Record]) -> dict[tuple[str, str], list[str]]:
 INSTANCE_RE: Final = re.compile(
     r"\.(?:\d+\.\d+|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})$"
 )
-"""The suffix that launchd adds to the label of an app or of a session, like the
-process numbers of `application.com.apple.Notes.1234.5678`."""
+"""The suffix that launchd adds to the label of an app or of a session, like
+`application.com.apple.Notes.1234.5678`. On macOS 27.2.1, the two numbers of an
+app are the inode numbers of its bundle and of its executable, so the label
+changes when an update replaces the files of the app."""
 
 APP_PREFIX: Final = "application."
 """The start of the label of an app that runs."""

@@ -19,6 +19,7 @@ program = "/System/Library/Frameworks/FamilyControls.framework/Versions/A/Family
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The authorizations that apps ask for through the Screen Time API."
 
 [agent."com.apple.ManagedSettingsAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 20 MB, in the sessions of 2 accounts.

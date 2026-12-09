@@ -191,3 +191,4 @@ program = "/System/Library/CoreServices/rcd.app/Contents/MacOS/rcd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
+role = "The media keys, which play, pause and skip in every app, and open Music."

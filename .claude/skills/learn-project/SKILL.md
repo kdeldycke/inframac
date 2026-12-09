@@ -14,9 +14,9 @@ The project itself appears in one place only: the benchmark, with the version re
 
 ## Check that the project is a source
 
-A project is a source when it acts on what inframac records or catalogs: the settings, services, profiles, packages or files of macOS. Read its readme and the layout of its code first. A project that only drives other tools, with no list of its own, teaches nothing: give it a benchmark row if it competes with inframac, and stop.
+A project is a source when it acts on what inframac records or catalogs: the settings, services, profiles, packages or files of macOS. Read its readme and the layout of its code first. A project that only drives other tools, with no list of its own, teaches nothing: add its row to the *Projects read* table, place it on the page as *The benchmark row* says, and stop.
 
-Pick the version to read: the newest release tag, or the newest commit when the project has no tags. Write it down. Every later step reads that version, and the benchmark row names it.
+Pick the version to read: the newest release tag, or the newest commit when the project has no tags. Write it down. Every later step reads that version, and the benchmark row names it. When the *Projects read* table of `docs/benchmark.md` lists the project at that version, the pass already ran: stop.
 
 ## Read all of it
 
@@ -103,7 +103,7 @@ Write each result where it belongs: the docstring of the module that acts on it,
 
 ## The benchmark row
 
-`docs/benchmark.md` is the one page that names the project. Add its row, or update it, with the version read. A project that the page compares gets a metrics subject in `[tool.repomatic.metrics]` of `pyproject.toml`. A project with no commit on its default branch for 12 months joins the excluded projects instead, with the version read, and gets no subject. Load the `benchmark-update` skill when it is installed; otherwise edit the page by hand, like its other rows.
+`docs/benchmark.md` is the one page that names the project. Add its row to the *Projects read* table, with the version read and the date of the pass, or update the row it has: the next pass reads there which projects inframac knows, and at which version. Then place the project on the page. A project that the page compares gets its column and a metrics subject in `[tool.repomatic.metrics]` of `pyproject.toml`. Any other project, like one with no commit on its default branch for 12 months, joins a group of the excluded projects, and gets no subject. Load the `benchmark-update` skill when it is installed; otherwise edit the page by hand, like its other rows.
 
 ## Check and close
 

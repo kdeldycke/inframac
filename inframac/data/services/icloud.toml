@@ -10,6 +10,7 @@ program = "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cl
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The daemon behind CloudKit."
 
 [agent."com.apple.AOSHeartbeat"]
 program = "/System/Library/PrivateFrameworks/AOSKit.framework/Helpers/AOSHeartbeat.app/Contents/MacOS/AOSHeartbeat"
@@ -80,6 +81,7 @@ program = "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cl
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The daemon behind CloudKit."
 
 [agent."com.apple.cloudsettingssyncagent"]
 program = "/System/Library/CoreServices/CloudSettingsSyncAgent"
@@ -92,6 +94,8 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.iCloudNotificationAgent"]
+# On macOS 26 with SIP off, a report found it running after a restart, although disabled.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 15 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/iCloudNotification.framework/iCloudNotificationAgent"
 starts = ["on an event", "on demand"]
@@ -129,11 +133,13 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Backs up and syncs the encrypted keys of Protected Cloud Storage to CloudKit."
 
 [agent."com.apple.security.cloudkeychainproxy3"]
 program = "/System/Library/Frameworks/Security.framework/Versions/A/Resources/CloudKeychainProxy.bundle/Contents/MacOS/CloudKeychainProxy"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+role = "Part of the sync of iCloud Keychain."
 
 [agent."com.apple.security.keychain-circle-notification"]
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the session of 1 account.

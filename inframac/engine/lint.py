@@ -8,7 +8,15 @@ macOS version that the records target:
   warning, since a binary that `lint-records` does not scan can read the key. A
   third-party app can build its keys at run time, so its keys are not checked,
   nor the keys that AppKit builds, like `NSStatusItem Visible …`, nor those of
-  an app that is not installed, which a domain in camel case names.
+  an app that is not installed, which a domain in camel case names. On macOS
+  27.2.1, no system binary carries the domains `com.apple.liquidglass`,
+  `com.apple.LiveText`, `com.apple.VKCImageAnalyzer` and
+  `com.apple.iCloudServices`, nor the keys `VKCImageAnalysisEnabled`,
+  `disable-text-detection`, `NSAllowCloudDocumentSync` and
+  `NSAllowCloudKeychainSync`, which setup scripts write to turn off Liquid
+  Glass, Live Text, Visual Look Up and iCloud. The binaries carry
+  `AppleLiveTextEnabled`, and `allowCloudDocumentSync`, a key of configuration
+  profiles.
 - A domain that differs only in case from the bundle ID of an installed app
   splits its keys between two names, and hides conflicts from the engine.
 - Two records that set the same key of the same domain, whatever the case of

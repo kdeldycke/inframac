@@ -45,6 +45,7 @@ added = "15.8.2"
 program = "/usr/libexec/dhcp6d"
 starts = ["kept alive"]
 added = "15.8.2"
+role = "The DHCPv6 server of Internet Sharing."
 
 [daemon."com.apple.ftp-proxy"]
 # On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -111,6 +112,7 @@ first-seen = "27.2.1"
 program = "/usr/sbin/netbiosd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+role = "NetBIOS: registers the names of the Mac, and browses those of the network for mDNSResponder."
 
 [daemon."com.apple.nfsconf"]
 program = "/sbin/mount_nfs"

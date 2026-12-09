@@ -9,10 +9,12 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.findmy.findmybeaconingd"]
+# On macOS 26 with SIP off, a report found it running after a restart, although disabled.
 program = "/usr/libexec/findmybeaconingd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The Find My beacon of the Mac."
 
 [daemon."com.apple.findmymacd"]
 program = "/System/Library/PrivateFrameworks/FindMyMac.framework/Resources/FindMyMacd"
@@ -30,6 +32,7 @@ program = "/usr/libexec/findmydeviced"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Find My Mac."
 
 [daemon."com.apple.icloud.searchpartyd"]
 # On a server under macOS 27.2.1, with SIP on, it held 20 MB, for the system.
@@ -45,16 +48,21 @@ program = "/usr/libexec/locationd"
 starts = ["kept alive", "every 86400 s", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Location Services: the location of the Mac, and the authorizations of the apps, daemons and widgets that ask for it."
 
 [agent."com.apple.CoreLocationAgent"]
+# Without it, Find My stops working.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 59 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/CoreLocationAgent.app/Contents/MacOS/CoreLocationAgent"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The Core Location agent of the account: without it, Find My stops working."
+role = "The location authorization prompts of apps, daemons and widgets."
 
 [agent."com.apple.findmy.findmylocateagent"]
+# On macOS 26 with SIP off, a report found it running after a restart, although disabled.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 33 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/findmylocateagent"
 starts = ["on an event", "on demand"]

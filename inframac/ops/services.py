@@ -11,10 +11,14 @@ A record that names an account role acts for each of those accounts. launchd
 keeps the overrides of an account in its `user` domain, which exists even when
 the account has no session, and runs its agents in its `gui` domain, which a
 session opens, or in that `user` domain for an agent that runs in the
-background too, like `contactsd`. A record of machine roles only acts in the
+background too, like `contactsd`. For an account with no session, `launchctl`
+answers `Could not find domain for user gui: 501` about the `gui` domain, with
+the exit code 112 on macOS 27.2.1. A record of machine roles only acts in the
 `system` domain, as root. The facts are the overrides of `launchctl
-print-disabled`, and whether
-each service is loaded: a service is off when it is disabled and not loaded.
+print-disabled`, and whether each service is loaded: a service is off when it
+is disabled and not loaded. On macOS 27.2.1, launchd keeps the overrides in
+`/private/var/db/com.apple.xpc.launchd/`: `disabled.plist` for the system, and
+`disabled.{uid}.plist` for each account.
 
 A change to off disables the service, then stops it: launchd then starts it
 neither on demand nor at the next login. A change to on enables it, which takes

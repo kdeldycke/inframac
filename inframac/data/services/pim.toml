@@ -50,12 +50,19 @@ added = "26.7.2"
 role = "Syncs the contact posters."
 
 [agent."com.apple.contactsd"]
+# On macOS 26, a report says that the App Store freezes without it.
+#
+# ```{todo}
+# Open the App Store in an `admin` session, where this service is off, to test the report. If the App Store freezes, decide whether the `admin` and `guest` accounts need it.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 131 MB, in the sessions of 3 accounts.
 program = "/System/Library/Frameworks/Contacts.framework/Support/contactsd"
 starts = ["on an event", "on demand"]
 sessions = ["Background"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The contacts database, for the apps that use the Contacts API."
 
 [agent."com.apple.dataaccess.dataaccessd"]
 # On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.

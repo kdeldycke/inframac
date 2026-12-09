@@ -49,6 +49,13 @@ roles = ["owner", "admin", "guest"]
 
 # No window animations and no smooth scrolling for the `admin` and `guest`
 # accounts: less to draw, in a Screen Sharing session too.
+#
+# ```{todo}
+# Test in an `admin` session whether `QLPanelAnimationDuration` set to 0 and
+# `NSScrollViewRubberbanding` set to false remove the animation of Quick Look
+# and the bounce of a scroll, then add their records. The system binaries of
+# macOS 27.2.1 carry both keys.
+# ```
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticWindowAnimationsEnabled"
@@ -63,6 +70,14 @@ roles = ["admin", "guest"]
 
 # Reduced motion and transparency for the `admin` and `guest` accounts: no blur
 # and no Liquid Glass for the GPU to draw.
+#
+# ```{todo}
+# Run `learn` while the owner turns on Reduce Motion, then turns off Live Text,
+# in System Settings. The system binaries of macOS 27.2.1 carry
+# `ReduceMotionEnabled`, which setup scripts write to `com.apple.Accessibility`,
+# and `AppleLiveTextEnabled`. Add the keys that System Settings writes to the
+# records of the `admin` and `guest` accounts.
+# ```
 [[defaults]]
 domain = "com.apple.universalaccess"
 key = "reduceMotion"

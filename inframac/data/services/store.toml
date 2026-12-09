@@ -150,6 +150,7 @@ program = "/usr/libexec/adprivacyd"
 starts = ["every 259200 s", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The privacy of the account in the ads of Apple, and its opt-out of targeted ads."
 
 [agent."com.apple.ap.promotedcontentd"]
 # On a server under macOS 27.2.1, with SIP on, it held 17 MB, in the sessions of 2 accounts.

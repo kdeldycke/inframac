@@ -58,6 +58,7 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Apple Pay and Wallet."
 
 [agent."com.apple.seserviced"]
 program = "/usr/libexec/seserviced"

@@ -43,11 +43,18 @@ first-seen = "27.2.1"
 role = "Hosts the widgets, which Notification Center loads on demand."
 
 [agent."com.apple.donotdisturbd"]
+# On macOS 26, a report says that Notification Center stops working without it.
+#
+# ```{todo}
+# Post a notification in an `admin` session, where this service is off, with `osascript -e 'display notification "test"'`. If none shows, turn the service back on for the `admin` and `guest` accounts: the policy keeps the alerts of the system.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 43 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/DoNotDisturbServer.framework/Support/donotdisturbd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The Do Not Disturb mode and its settings."
 
 [agent."com.apple.liveactivitiesd"]
 # On a server under macOS 27.2.1, with SIP on, it held 27 MB, in the sessions of 2 accounts.
@@ -58,6 +65,8 @@ added = "26.7.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.notificationcenterui.agent"]
+# No role turns it off: the policy keeps the alerts of the system.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 120 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/NotificationCenter.app/Contents/MacOS/NotificationCenter"
 starts = ["kept alive", "on demand"]

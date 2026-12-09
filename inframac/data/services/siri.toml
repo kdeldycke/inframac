@@ -9,13 +9,19 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.eligibilityd"]
+# On macOS 27.0.1, it keeps the eligibility of Apple Intelligence in the domain `OS_ELIGIBILITY_DOMAIN_GREYMATTER` of `/private/var/db/eligibilityd/eligibility.plist`, which depends on inputs like `DEVICE_AND_SIRI_LANGUAGE_MATCH`. A report says that with a Siri language other than that of the Mac, the Mac was not eligible and downloaded no model in 26 minutes, and that the downloads started within 5 minutes of the match. assistantd refuses a change of the Siri language from a process that Apple did not sign.
 program = "/usr/libexec/eligibilityd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Decides which features the Mac can run, like Apple Intelligence."
 
 [daemon."com.apple.modelcatalogd"]
+# Its set of models, `com.apple.modelcatalog`, holds the foundation models of Apple Intelligence, of the asset type `com.apple.MobileAsset.UAF.FM.GenerativeModels`. On macOS 27.0.1, a report says that Siri Classic, set in Screen Time > Content & Privacy > Siri, still sets a timer by voice without them.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, for the system.
+#
+# On macOS 27.0.1 and 27.3, the foundation models took 12.4 to 13.2 GB.
 program = "/System/Library/PrivateFrameworks/ModelCatalogRuntime.framework/Versions/A/modelcatalogd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -68,7 +74,7 @@ program = "/System/Library/PrivateFrameworks/ContinuousDialogManagerService.fram
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The continuous dialog manager of Siri."
+role = "The continuous dialog manager of Siri, which handles its natural language understanding."
 
 [agent."com.apple.assistant_service"]
 program = "/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/Support/assistant_service"
@@ -97,6 +103,8 @@ first-seen = "27.2.1"
 role = "Siri AI, which also draws the Spotlight panel of Command-Space."
 
 [agent."com.apple.corespeechd"]
+# On macOS 26 with SIP off, a report found it running after a restart, although disabled.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 61 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd"
 starts = ["at load", "kept alive", "on an event", "on demand"]
@@ -127,6 +135,7 @@ program = "/System/Library/PrivateFrameworks/IntelligenceFlowContextRuntime.fram
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Gathers context on the account and on the state of the device."
 
 [agent."com.apple.intelligenceflowd"]
 # On a server under macOS 27.2.1, with SIP on, it held 42 MB, in the sessions of 2 accounts.
@@ -134,13 +143,17 @@ program = "/System/Library/PrivateFrameworks/IntelligenceFlowRuntime.framework/V
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The sessions between the apps and the intelligence services."
 
 [agent."com.apple.intelligenceplatformd"]
+# On macOS 27.2, a report says that it still runs while a profile turns the features of Apple Intelligence off.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 21 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/IntelligencePlatformCore.framework/Versions/A/intelligenceplatformd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Builds the knowledge graph of the device and the account, and answers its queries."
 
 [agent."com.apple.intelligencetasksd"]
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, in the sessions of 2 accounts.
@@ -155,6 +168,7 @@ program = "/System/Library/PrivateFrameworks/IntelligencePlatformCore.framework/
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Does the heavy work of the knowledge graph, with intelligenceplatformd."
 
 [agent."com.apple.linkd"]
 # Without it, the app actions of Shortcuts stop.
@@ -182,7 +196,7 @@ program = "/System/Library/PrivateFrameworks/VoiceShortcuts.framework/Versions/A
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Siri Shortcuts and Voice Shortcuts."
+role = "Runs and syncs the shortcuts of the Shortcuts app."
 
 [agent."com.apple.siriappintentsd"]
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the sessions of 2 accounts.
@@ -199,6 +213,8 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.siriknowledged"]
+# Its service `com.apple.siri.uaf.service` passes the operations on the models of Apple Intelligence to [`com.apple.assetsubscriptiond`](com.apple.assetsubscriptiond.md), with no check of the signature of the client, on macOS 27.2.1 and 27.3.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 50 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/siriknowledged"
 starts = ["on an event", "on demand"]

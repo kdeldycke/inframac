@@ -117,6 +117,7 @@ added = "15.8.2"
 program = "/System/Library/CoreServices/ManagedClient.app/Contents/Resources/ManagedClientAgent"
 starts = ["every 7200 s"]
 added = "15.8.2"
+role = "Device enrollment, and the notifications of the ManagedClient processes."
 
 [agent."com.apple.PlatformSSOUIAgent"]
 program = "/System/Library/PrivateFrameworks/PlatformSSO.framework/Support/PlatformSSOUIAgent.app/Contents/MacOS/PlatformSSOUIAgent"
@@ -173,6 +174,7 @@ added = "15.8.2"
 program = "/System/Library/Frameworks/ClassKit.framework/Versions/A/progressd"
 starts = ["on demand"]
 added = "15.8.2"
+role = "ClassKit: syncs the classes and progress data between the Managed Apple Accounts of students and teachers."
 
 [agent."com.apple.studentd"]
 # On a server under macOS 27.2.1, with SIP on, it held 50 MB, in the sessions of 2 accounts.
@@ -180,3 +182,4 @@ program = "/usr/libexec/studentd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The student side of Classroom, which runs even with no class set up."

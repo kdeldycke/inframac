@@ -118,6 +118,15 @@ Gate the `profile` records on Lockdown Mode being off: macOS installs no new pro
 ```
 
 ```{todo}
+A configuration profile of the `server` role that turns Apple Intelligence off, also while SIP is on and the service records are blocked. Test it on the stand-in. On macOS 27.0.1, a profile installed by hand did it with:
+
+- A restrictions payload with `allowAssistant`, `allowWritingTools`, `allowGenmoji`, `allowImagePlayground` and `allowMailSummary` false, which macOS takes from 15.1, `allowExternalIntelligenceIntegrations` and `allowExternalIntelligenceIntegrationsSignIn` from 15.2, `allowNotesTranscriptionSummary` from 15.3, and `allowSafariSummary` and `allowMailSmartReplies` from 15.4. Apple marks these keys deprecated from macOS 26.4, for `IntelligenceSettings`, a declaration that only a supervised Mac takes. macOS then adds `_isAppleIntelligenceRestricted = 1` to `/Library/Managed Preferences/com.apple.applicationaccess.plist`.
+- Forced preferences for the features with no restriction: `Assistant Enabled` false in `com.apple.assistant.support`, `VoiceTriggerUserEnabled` false in `com.apple.Siri`, `summarize_previews` false in `group.com.apple.usernoted`, `messageSummarizationEnabled` false in `com.apple.MobileSMS`, `NSAutomaticInlinePredictionEnabled` false in `.GlobalPreferences`, and `LocallyDisabled` true in `com.apple.spatialphotosrelive`.
+
+No key of such a profile turns off Visual Intelligence, Siri AI or the natural-language editing of Calendar. The download block of [`com.apple.mobileassetd`](services/com.apple.mobileassetd.md) keeps the models away, with one key per asset type: `com.apple.MobileAsset.UAF.FM.GenerativeModels`, `com.apple.MobileAsset.UAF.FM.Visual`, `com.apple.MobileAsset.UAF.FM.CodeLM`, `com.apple.MobileAsset.UAF.Photos.MagicCleanup` and `com.apple.MobileAsset.UAF.Photos.SpatialPhotosRelive`. It stalls each macOS update for up to two hours of awake time: see `INSTALL_TIMEOUT` in `inframac/ops/updates.py`. The `ResetAssetSets` operation of [`com.apple.assetsubscriptiond`](services/com.apple.assetsubscriptiond.md) deletes the models: a report says that `osascript -l JavaScript` passes the check of signature of macOS 27.3, and that a Core ML model on the Neural Engine still runs without the models.
+```
+
+```{todo}
 Map the values of `SidebarViewModeIdentifierV2` of Safari with `learn`, by hand, one view of the sidebar at a time, then add the record of that view.
 ```
 

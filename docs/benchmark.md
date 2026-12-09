@@ -113,7 +113,7 @@ Evaluate the inframac side of the gaps below:
 - an `undo` command that replays a journal of the values each run replaced;
 - a `firewall` record kind built on `socketfilterfw`, once the stealth-mode test of the server tutorial passes;
 - a record that turns FileVault on with `fdesetup`, with the password from the keychain of the controller;
-- records of the `desktop` role that turn Apple Intelligence off;
+- records of the `desktop` role that turn Apple Intelligence off, and a profile of the `server` role that keeps it off while SIP is on;
 - a `default-app` record kind for the handlers of file types and URL schemes.
 ```
 
@@ -139,7 +139,7 @@ mSCP compiles a baseline, like the CIS Benchmark or NIST 800-53 moderate, into a
 
 ### Apple Intelligence
 
-RemoveMacAI, mac-os-debloat and mSCP turn Apple Intelligence off on any Mac. inframac turns off its services on a `server` only, and they stay off only while SIP is off. The `desktop` role could take the keys of the Apple Intelligence rules of mSCP, which a configuration profile sets.
+RemoveMacAI, mac-os-debloat and mSCP turn Apple Intelligence off on any Mac. inframac turns off its services on a `server` only, and they stay off only while SIP is off. The `desktop` role could take the keys of the Apple Intelligence rules of mSCP, which a configuration profile sets. RemoveMacAI also deletes the models, about 13 GB, and blocks their downloads: the [open work of the design page](design.md#open-work) holds the keys that a profile of the `server` role would take.
 
 ### Default apps
 
@@ -214,6 +214,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [macos_hardening](https://github.com/ataumo/macos_hardening) (~160 stars), last commit September 2023.
 - [management_tools](https://github.com/univ-of-utah-marriott-library-apple/management_tools) (~100 stars), last commit February 2016.
 - [loginitems](https://github.com/OJFord/loginitems) (~80 stars), last commit June 2019.
+- [Disable-Tahoe-Bloatware](https://gist.github.com/b0gdanw/0c20c2fd5d0a7e6cff01849b57108967) (~60 stars), last commit September 2025. A gist that turns off 100 agents and 22 daemons of macOS 26 with SIP off, and says what each one does.
 - [fjrd](https://github.com/RATIU5/fjrd) (1 star), last commit December 2025.
 
 A guide or a reference, not a tool:
@@ -248,8 +249,21 @@ Setup scripts and collections:
 - [mac_os](https://github.com/bkuhlmann/mac_os) (~520 stars), [macOS-scripted-setup](https://github.com/Swiss-Mac-User/macOS-scripted-setup) (~80 stars) and [macOS-Config](https://github.com/jgamblin/MacOS-Config) (~90 stars): shell scripts that set up a Mac.
 - [mac_admin](https://github.com/ducksrfr/mac_admin) (~240 stars): scripts and configuration profiles.
 - [tumult](https://github.com/unixorn/tumult.plugin.zsh) (~220 stars): shell functions for macOS.
+- [macOS_Silverback-Debloater](https://github.com/Wamphyre/macOS_Silverback-Debloater) (~80 stars): a shell script that tunes an Intel desktop for audio work, with launchd overrides, `defaults` keys and kernel settings.
 
-Fewer than 25 stars: [macoscode](https://github.com/Jarvis322/macoscode), [mscp_scripts](https://github.com/boberito/mscp_scripts), [launchdeck](https://github.com/sderosiaux/launchdeck), [mac-setup-playbook](https://github.com/Lutharo-enjoyer/mac-setup-playbook), [defaults-rs](https://github.com/hitblast/defaults-rs), [macrift](https://github.com/emylfy/macrift), [infra](https://github.com/michaelbrusegard/infra), [macos-sequoia-optimisation](https://github.com/hodorogandrei/macos-sequoia-optimisation), [sovereign-mac](https://github.com/chrisvrakas/sovereign-mac), [macos-setup](https://github.com/agnesk92/macos-setup), [lime](https://github.com/regulad/lime), [macos-debloater](https://github.com/blessed0x/macos-debloater), [macos-privacy-hardening](https://github.com/Jeremy-Burgos/macos-privacy-hardening), [instant-dock-reveal](https://github.com/Longcheng-Xiang/instant-dock-reveal), [tea](https://github.com/soundadam/tea), [MacSecCheck](https://github.com/ayinedjimi/MacSecCheck), [MacOS_Settings](https://github.com/comestime/MacOS_Settings), [macbook-setup-recommendations](https://github.com/orocoa/macbook-setup-recommendations), [macos-terminal-settings](https://github.com/muyuzy123-pixel/macos-terminal-settings), [battlestation](https://github.com/stevekinney/battlestation), [SereinMac](https://github.com/tanjiro184/SereinMac), [macomrade](https://github.com/xxvk/macomrade) and [Panoptes-macOS](https://github.com/doug445/Panoptes-macOS). Of these, lime unlocks FileVault over SSH like `unlock`, and battlestation captures, compares and applies about 150 settings from a TOML file.
+Fewer than 25 stars: [macoscode](https://github.com/Jarvis322/macoscode), [mscp_scripts](https://github.com/boberito/mscp_scripts), [launchdeck](https://github.com/sderosiaux/launchdeck), [mac-setup-playbook](https://github.com/Lutharo-enjoyer/mac-setup-playbook), [defaults-rs](https://github.com/hitblast/defaults-rs), [macrift](https://github.com/emylfy/macrift), [infra](https://github.com/michaelbrusegard/infra), [macos-sequoia-optimisation](https://github.com/hodorogandrei/macos-sequoia-optimisation), [sovereign-mac](https://github.com/chrisvrakas/sovereign-mac), [macos-setup](https://github.com/agnesk92/macos-setup), [lime](https://github.com/regulad/lime), [macos-debloater](https://github.com/blessed0x/macos-debloater), [macos-privacy-hardening](https://github.com/Jeremy-Burgos/macos-privacy-hardening), [instant-dock-reveal](https://github.com/Longcheng-Xiang/instant-dock-reveal), [tea](https://github.com/soundadam/tea), [launchtui](https://github.com/macournoyer/launchtui), [MacSecCheck](https://github.com/ayinedjimi/MacSecCheck), [MacOS_Settings](https://github.com/comestime/MacOS_Settings), [macbook-setup-recommendations](https://github.com/orocoa/macbook-setup-recommendations), [macos-terminal-settings](https://github.com/muyuzy123-pixel/macos-terminal-settings), [battlestation](https://github.com/stevekinney/battlestation), [SereinMac](https://github.com/tanjiro184/SereinMac), [macomrade](https://github.com/xxvk/macomrade) and [Panoptes-macOS](https://github.com/doug445/Panoptes-macOS). Of these, lime unlocks FileVault over SSH like `unlock`, and battlestation captures, compares and applies about 150 settings from a TOML file.
+
+## Projects read
+
+inframac read each project below whole, at one version, to carry what it knew about macOS into the catalog, the records and the docs.
+
+| Project                                                                                     | Version read | Read on    |
+| :------------------------------------------------------------------------------------------ | :----------- | :--------- |
+| [privacy.sexy](https://github.com/undergroundwires/privacy.sexy)                            | `0.13.8`     | 2026-12-08 |
+| [macOS_Silverback-Debloater](https://github.com/Wamphyre/macOS_Silverback-Debloater)        | `95188f5`    | 2026-12-09 |
+| [launchtui](https://github.com/macournoyer/launchtui)                                       | `c381f58`    | 2026-12-09 |
+| [Disable-Tahoe-Bloatware](https://gist.github.com/b0gdanw/0c20c2fd5d0a7e6cff01849b57108967) | `93830c2`    | 2026-12-09 |
+| [RemoveMacAI](https://github.com/omlahore/RemoveMacAI)                                      | `1.3.2`      | 2026-12-09 |
 
 ## Project URLs
 

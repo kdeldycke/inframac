@@ -17,6 +17,13 @@ the profile at `path` and installs it. A `file` record puts the profile there.
 `uuid` is the `PayloadUUID` of the profile. A new version of a profile takes a
 new one, so the record tells the version it names from another one that the Mac
 holds.
+
+macOS refuses the whole of a profile installed by hand when it holds a key that
+only a device management server may set. In the device management reference of
+macOS 27.0, such keys of the restrictions payload are
+`allowSafariPrivateBrowsing`, `allowSafariHistoryClearing`,
+`allowRosettaUsageAwareness`, `forceBypassScreenCaptureAlert` and
+`allowedExternalIntelligenceWorkspaceIDs`.
 """
 
 from __future__ import annotations

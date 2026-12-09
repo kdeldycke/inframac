@@ -80,11 +80,14 @@ added = "15.8.2"
 role = "The accessibility overlay of the Touch Bar."
 
 [agent."com.apple.accessibility.heard"]
+# On macOS 15, a report says that it ran at high CPU while nothing used it, once a service that it relies on was off.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 31 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/HearingCore.framework/heard"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The hearing features of AirPods, like Hearing Aid."
 
 [agent."com.apple.scrod"]
 program = "/System/Library/PrivateFrameworks/ScreenReader.framework/Frameworks/ScreenReaderOutput.framework/Resources/scrod"

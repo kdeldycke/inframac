@@ -75,6 +75,7 @@ From the command line, a standard account can power the Wi-Fi radio on again, bu
 - Before a firewall record joins the role, test whether `sshd` and Screen Sharing still take connections with the application firewall in stealth mode and `--setallowsigned off`.
 - Log a server in to the tailnet with an auth key from the keychain of the controller, so that the `tailscale` record needs no login page. With Tailnet Lock on, a signing node must sign the new node too.
 - On a server that hosts VMs, keep the folders of their disks out of Time Machine, like `~/.tart/vms` for Tart: a backup of running VM disks damaged two Linux guests.
+- Test whether App Nap slows an app that a server runs with no display, like the app of a language model. If it does, set `NSAppSleepDisabled` in the `NSGlobalDomain` of that account: the system binaries of macOS 27.2.1 still carry the key, which turns App Nap off for every app.
 ```
 
 ## Updates by hand
@@ -219,6 +220,10 @@ On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1, with 68 of these service
 | SSH, Screen Sharing, Tailscale and `softwareupdate --list` work                 |      ✅       |         ✅          |
 
 Each change of SIP takes recoveryOS, at the Mac itself: no command changes it over SSH. Turning SIP back on resets the overrides: the services start again at the next startup.
+
+```{todo}
+Test `csrutil enable --without fs` on a server, which turns SIP on apart from its file system protection. A report says that launchd then keeps the overrides of the services of macOS, as with SIP off, on macOS 26 on Intel and on macOS 27.2 on Apple silicon. The same report says that this partial SIP sets Permissive Security, that iPhone and iPad apps then stop opening, and that macOS warns of an unsupported configuration.
+```
 
 ### Risk by kind of server
 

@@ -433,6 +433,7 @@ first-seen = "27.2.1"
 role = "Draws app and file icons."
 
 [daemon."com.apple.iconservices.iconservicesd"]
+# On macOS 26, a report says that with this daemon and the agent of [`com.apple.iconservices.iconservicesagent`](com.apple.iconservices.iconservicesagent.md) off, Finder and `iconservicesagent` ran at high CPU, in a loop that regenerated the icons through metadata queries.
 program = "/System/Library/CoreServices/iconservicesd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"

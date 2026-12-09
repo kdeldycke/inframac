@@ -7,6 +7,7 @@ program = "/System/Library/PrivateFrameworks/CloudPhotoLibrary.framework/Version
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "iCloud Photos."
 
 [agent."com.apple.mediaanalysisd"]
 # It held 219 MB on a server under macOS 27.2.1.
@@ -20,6 +21,7 @@ role = "Indexes the media library."
 program = "/System/Library/PrivateFrameworks/MediaStream.framework/Versions/A/Support/mstreamd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
+role = "My Photo Stream and the Shared Albums of Photos."
 
 [agent."com.apple.photoanalysisd"]
 # On a server under macOS 27.2.1, with SIP on, it held 81 MB, in the sessions of 2 accounts.
@@ -35,3 +37,4 @@ program = "/System/Library/PrivateFrameworks/PhotoLibraryServices.framework/Vers
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Serves each request to the Photos library."

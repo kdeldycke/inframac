@@ -73,7 +73,9 @@ ALREADY_LOADED: Final = frozenset({0, 5, 37})
 """Exit codes of `launchctl bootstrap` for a service that runs."""
 
 NOT_LOADED: Final = frozenset({0, 3, 113})
-"""Exit codes of `launchctl bootout` for a service that does not run."""
+"""Exit codes of `launchctl bootout` for a service that does not run.
+
+On macOS 15, the code 3 came with `Boot-out failed: 3: No such process`."""
 
 _FACT_KEY: Final = ("remote-access",)
 

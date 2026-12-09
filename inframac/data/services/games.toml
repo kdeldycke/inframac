@@ -7,6 +7,7 @@ program = "/usr/libexec/gamecontrollerd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Shares the game controllers between the apps."
 
 [daemon."com.apple.gamepolicyd"]
 # On a server under macOS 27.2.1, with SIP on, it held 17 MB, for the system.
@@ -31,6 +32,7 @@ added = "15.8.2"
 program = "/usr/libexec/gamed"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+role = "Game Center."
 
 [agent."com.apple.gamesaved"]
 program = "/usr/libexec/gamesaved"

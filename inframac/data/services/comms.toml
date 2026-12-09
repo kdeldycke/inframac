@@ -230,3 +230,4 @@ program = "/usr/libexec/avconferenced"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The audio and video of FaceTime calls."

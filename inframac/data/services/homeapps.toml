@@ -40,6 +40,7 @@ program = "/System/Library/PrivateFrameworks/HomeKitDaemon.framework/Support/hom
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "HomeKit: the state of the home and its accessories."
 
 [agent."com.apple.homeenergyd"]
 # On a server under macOS 27.2.1, with SIP on, it held 64 MB, in the sessions of 2 accounts.

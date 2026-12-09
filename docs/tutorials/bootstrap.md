@@ -6,7 +6,7 @@ A new Mac starts with Setup Assistant, which runs by hand: without device manage
 
 1. Connect the Mac to the network by Ethernet: the `server` role turns Wi-Fi off. Keep the lid of a MacBook open, since a closed MacBook with no display sleeps.
 
-2. If the Mac shows Activate Mac, click Next once the cable is in.
+2. If the Mac shows Activate Mac, click Next once the cable is in. A Mac with Apple silicon cannot finish Setup Assistant offline.
 
 3. In Setup Assistant, make these choices:
 

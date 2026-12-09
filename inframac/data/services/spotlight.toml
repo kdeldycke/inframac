@@ -59,6 +59,8 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.BiomeAgent"]
+# The account keeps its Biome data in `~/Library/Biome`: its streams, sets and sync state. On a desktop under macOS 27.2.1, the folder held 276 MB.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 44 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/BiomeStreams.framework/Support/BiomeAgent"
 starts = ["on an event", "on demand"]
@@ -256,7 +258,7 @@ program = "/System/Library/PrivateFrameworks/CoreSuggestions.framework/Versions/
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The backend of the smart suggestions of Spotlight."
+role = "Finds contacts, events and names in the content of Spotlight, Mail and Messages, for Found in Apps and QuickType."
 
 [agent."com.apple.synapse.contentlinkingd"]
 program = "/System/Library/PrivateFrameworks/Synapse.framework/Support/contentlinkingd"

@@ -12,6 +12,13 @@ also writes a LaunchDaemon that sets it again at each startup. The facts are the
 value that `sysctl -n` reads and the content of that LaunchDaemon, read in one
 round trip. A change sets the value, then writes the LaunchDaemon through a
 checked temporary file, as root.
+
+The kernel of macOS 27.2.1 lacks some names that setup scripts set:
+`vm.swappiness`, which comes from Linux, `kern.sched.rt_max_pct`,
+`kern.sched.rt_max_quantum` and `net.inet.tcp.nagle_enable`. `sysctl` answers
+`sysctl: unknown oid 'vm.swappiness'` for the first. With no setting of its own,
+a Mac with 128 GB under macOS 27.2.1 has a `kern.maxfiles` of 491520 and a
+`kern.maxfilesperproc` of 245760: a record with a lower value shrinks them.
 """
 
 from __future__ import annotations

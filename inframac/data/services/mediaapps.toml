@@ -12,6 +12,7 @@ program = "/System/Library/PrivateFrameworks/AMPLibrary.framework/Versions/A/Sup
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The artwork of the media library of Music and TV, and of the sync of iPhone and iPod devices."
 
 [agent."com.apple.AMPLibraryAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, in the session of 1 account.
@@ -19,6 +20,7 @@ program = "/System/Library/PrivateFrameworks/AMPLibrary.framework/Versions/A/Sup
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The media library of Music and TV."
 
 [agent."com.apple.AMPSystemPlayerAgent"]
 program = "/System/Library/Frameworks/iTunesLibrary.framework/Versions/A/Support/AMPSystemPlayerAgent"
@@ -83,3 +85,4 @@ added = "15.8.2"
 program = "/System/Library/PrivateFrameworks/WatchListKit.framework/Support/watchlistd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+role = "Supports the TV app."

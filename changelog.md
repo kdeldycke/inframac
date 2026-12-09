@@ -15,6 +15,12 @@
 - Install `inframac` from PyPI in the quick starts, and document its Python matrix, its binaries and its release attestation.
 - Write a table that merges key by key, with `-dict-add`, so a change cannot drop the keys of a dictionary that a record does not name.
 - Add the position of `mpm.app` to the record of the menu bar icons.
+- Turn off the launch animation of the Dock for the `admin` and `guest` accounts.
+- List on the services page the labels that setup scripts name but macOS 27.2.1 lacks, and the property lists whose label differs from their name.
+- Give 38 more services a role and correct 5 others, mostly from the manual pages of macOS 27.2.1.
+- Note how macOS deletes the models of Apple Intelligence and blocks their downloads, and how a blocked download stalls a macOS update.
+- Note the folders of Biome and Trial, why Notification Center stays on, and reports of what breaks without `contactsd`, `donotdisturbd` or `AirPlayXPCHelper`.
+- Add the projects read to the benchmark page, with the version read of each.
 - Warn in the server tutorial that the built-in screen of a MacBook server stays black, since the role turns `corebrightnessd` off.
 
 ## [`0.1.1` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/v0.1.0...v0.1.1)
