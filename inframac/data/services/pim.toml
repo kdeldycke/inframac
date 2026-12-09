@@ -50,11 +50,7 @@ added = "26.7.2"
 role = "Syncs the contact posters."
 
 [agent."com.apple.contactsd"]
-# On macOS 26, a report says that the App Store freezes without it.
-#
-# ```{todo}
-# Open the App Store in an `admin` session, where this service is off, to test the report. If the App Store freezes, decide whether the `admin` and `guest` accounts need it.
-# ```
+# On macOS 26, a report says that the App Store freezes without it. This changes no record: the `admin` and `guest` accounts that turn it off also turn off the agents of the App Store, like [`com.apple.storeuid`](com.apple.storeuid.md) and [`com.apple.commerce`](com.apple.commerce.md).
 #
 # On a server under macOS 27.2.1, with SIP on, it held 131 MB, in the sessions of 3 accounts.
 program = "/System/Library/Frameworks/Contacts.framework/Support/contactsd"
