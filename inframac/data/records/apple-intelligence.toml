@@ -1,0 +1,204 @@
+# The features of Apple Intelligence, off on a server even while SIP is on and
+# launchd keeps its services running. A configuration profile turns them off,
+# and macOS installs a profile only at the screen: the file record puts it on
+# the Mac, and the profile record stays blocked until someone installs it. A new
+# version of the profile takes a new `PayloadUUID`, in both records.
+#
+# The restrictions payload holds the keys of Apple Intelligence. macOS takes
+# `allowAssistant`, `allowWritingTools`, `allowGenmoji`, `allowImagePlayground`
+# and `allowMailSummary` from 15.1, `allowExternalIntelligenceIntegrations` and
+# `allowExternalIntelligenceIntegrationsSignIn` from 15.2,
+# `allowNotesTranscriptionSummary` from 15.3, and `allowSafariSummary` and
+# `allowMailSmartReplies` from 15.4. Apple marks these keys deprecated from
+# macOS 26.4, for `IntelligenceSettings`, a declaration that only a supervised
+# Mac takes. On macOS 27.0.1, a Mac with no supervision still applied them from
+# a profile installed by hand, and added `_isAppleIntelligenceRestricted = 1` to
+# `/Library/Managed Preferences/com.apple.applicationaccess.plist`. The forced
+# preferences cover the features that have no restriction key. No key of such a
+# profile turns off Visual Intelligence, Siri AI or the natural-language editing
+# of Calendar.
+#
+# The profile does not block the downloads of the models: a blocked download
+# stalls each macOS update, as the docstring of `INSTALL_TIMEOUT` in
+# `inframac/ops/updates.py` says.
+[[file]]
+path = "/Library/Application Support/Apple Intelligence off.mobileconfig"
+mode = "644"
+owner = "root"
+group = "wheel"
+validate = ["/usr/bin/plutil", "-lint", "{path}"]
+root = true
+roles = ["server"]
+content = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>PayloadDisplayName</key>
+    <string>Apple Intelligence off</string>
+    <key>PayloadDescription</key>
+    <string>Turns off the features of Apple Intelligence on this server.</string>
+    <key>PayloadIdentifier</key>
+    <string>com.kdeldycke.apple-intelligence</string>
+    <key>PayloadScope</key>
+    <string>System</string>
+    <key>PayloadType</key>
+    <string>Configuration</string>
+    <key>PayloadUUID</key>
+    <string>61D465AF-F491-4746-9009-D98EAA4DA6B5</string>
+    <key>PayloadVersion</key>
+    <integer>1</integer>
+    <key>PayloadContent</key>
+    <array>
+        <dict>
+            <key>PayloadDisplayName</key>
+            <string>Apple Intelligence restrictions</string>
+            <key>PayloadIdentifier</key>
+            <string>com.kdeldycke.apple-intelligence.restrictions</string>
+            <key>PayloadType</key>
+            <string>com.apple.applicationaccess</string>
+            <key>PayloadUUID</key>
+            <string>B8510875-E55E-49D4-8791-F1DA17192BF4</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>allowAssistant</key>
+            <false/>
+            <key>allowExternalIntelligenceIntegrations</key>
+            <false/>
+            <key>allowExternalIntelligenceIntegrationsSignIn</key>
+            <false/>
+            <key>allowGenmoji</key>
+            <false/>
+            <key>allowImagePlayground</key>
+            <false/>
+            <key>allowMailSmartReplies</key>
+            <false/>
+            <key>allowMailSummary</key>
+            <false/>
+            <key>allowNotesTranscriptionSummary</key>
+            <false/>
+            <key>allowSafariSummary</key>
+            <false/>
+            <key>allowWritingTools</key>
+            <false/>
+        </dict>
+        <dict>
+            <key>PayloadDisplayName</key>
+            <string>Apple Intelligence settings</string>
+            <key>PayloadIdentifier</key>
+            <string>com.kdeldycke.apple-intelligence.settings</string>
+            <key>PayloadType</key>
+            <string>com.apple.ManagedClient.preferences</string>
+            <key>PayloadUUID</key>
+            <string>2BDA73A5-DB48-487A-933D-4DA10803D20E</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>PayloadContent</key>
+            <dict>
+                <key>.GlobalPreferences</key>
+                <dict>
+                    <key>Forced</key>
+                    <array>
+                        <dict>
+                            <key>mcx_preference_settings</key>
+                            <dict>
+                                <key>NSAutomaticInlinePredictionEnabled</key>
+                                <false/>
+                            </dict>
+                        </dict>
+                    </array>
+                </dict>
+                <key>com.apple.MobileSMS</key>
+                <dict>
+                    <key>Forced</key>
+                    <array>
+                        <dict>
+                            <key>mcx_preference_settings</key>
+                            <dict>
+                                <key>messageSummarizationEnabled</key>
+                                <false/>
+                            </dict>
+                        </dict>
+                    </array>
+                </dict>
+                <key>com.apple.Siri</key>
+                <dict>
+                    <key>Forced</key>
+                    <array>
+                        <dict>
+                            <key>mcx_preference_settings</key>
+                            <dict>
+                                <key>StatusMenuVisible</key>
+                                <false/>
+                                <key>VoiceTriggerUserEnabled</key>
+                                <false/>
+                            </dict>
+                        </dict>
+                    </array>
+                </dict>
+                <key>com.apple.assistant.support</key>
+                <dict>
+                    <key>Forced</key>
+                    <array>
+                        <dict>
+                            <key>mcx_preference_settings</key>
+                            <dict>
+                                <key>Assistant Enabled</key>
+                                <false/>
+                            </dict>
+                        </dict>
+                    </array>
+                </dict>
+                <key>com.apple.spatialphotosrelive</key>
+                <dict>
+                    <key>Forced</key>
+                    <array>
+                        <dict>
+                            <key>mcx_preference_settings</key>
+                            <dict>
+                                <key>LocallyDisabled</key>
+                                <true/>
+                            </dict>
+                        </dict>
+                    </array>
+                </dict>
+                <key>group.com.apple.mail</key>
+                <dict>
+                    <key>Forced</key>
+                    <array>
+                        <dict>
+                            <key>mcx_preference_settings</key>
+                            <dict>
+                                <key>DisableAutomaticMessageSummarization</key>
+                                <true/>
+                                <key>PersonalizedSmartReplies</key>
+                                <false/>
+                            </dict>
+                        </dict>
+                    </array>
+                </dict>
+                <key>group.com.apple.usernoted</key>
+                <dict>
+                    <key>Forced</key>
+                    <array>
+                        <dict>
+                            <key>mcx_preference_settings</key>
+                            <dict>
+                                <key>summarize_previews</key>
+                                <false/>
+                            </dict>
+                        </dict>
+                    </array>
+                </dict>
+            </dict>
+        </dict>
+    </array>
+</dict>
+</plist>
+'''
+
+[[profile]]
+identifier = "com.kdeldycke.apple-intelligence"
+uuid = "61D465AF-F491-4746-9009-D98EAA4DA6B5"
+path = "/Library/Application Support/Apple Intelligence off.mobileconfig"
+roles = ["server"]

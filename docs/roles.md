@@ -121,7 +121,7 @@ print(
 
 | Records for          | `desktop` machine | `server` machine | `ci` machine |
 | :------------------- | ----------------: | ---------------: | -----------: |
-| The machine          |                54 |              252 |          252 |
+| The machine          |                54 |              254 |          254 |
 | Each `owner` account |               455 |              156 |          156 |
 | Each `admin` account |               402 |              405 |          405 |
 | Each `guest` account |               397 |              401 |          401 |
@@ -197,7 +197,7 @@ On a `server` machine:
 | `checkout`           |           0 |                    1 |                    0 |                    0 |
 | `command-line-tools` |           1 |                    0 |                    0 |                    0 |
 | `defaults`           |          28 |                  151 |                   38 |                   33 |
-| `file`               |           9 |                    0 |                    1 |                    1 |
+| `file`               |          10 |                    0 |                    1 |                    1 |
 | `filevault-user`     |           0 |                    0 |                    0 |                    1 |
 | `formula`            |           2 |                    0 |                    0 |                    0 |
 | `homebrew`           |           1 |                    0 |                    0 |                    0 |
@@ -206,7 +206,7 @@ On a `server` machine:
 | `network-service`    |           2 |                    0 |                    0 |                    0 |
 | `packages`           |           1 |                    0 |                    0 |                    0 |
 | `power`              |           7 |                    0 |                    0 |                    0 |
-| `profile`            |           1 |                    0 |                    0 |                    0 |
+| `profile`            |           2 |                    0 |                    0 |                    0 |
 | `remote-access`      |           2 |                    0 |                    0 |                    0 |
 | `service`            |         180 |                    0 |                  365 |                  365 |
 | `spotlight`          |           1 |                    0 |                    0 |                    0 |

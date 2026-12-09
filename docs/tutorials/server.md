@@ -63,7 +63,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 | Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                                                                                                                                                                                                                                           |
 | Desktop    | A black wallpaper and no widgets for the `admin` account and the guests, and no screen saver for `admin`. The Dock of `admin` holds System Settings, Terminal, Activity Monitor, Console, System Information, Disk Utility and Keychain Access, and that of a guest System Settings alone. No app reopens at login, and Tips posts no notification. |
 | Sessions   | Each GUI session idle for 2 hours ends, of any account, and an SSH session with no traffic for 2 hours closes: see below.                                                                                                                                                                                                                           |
-| Background | No Spotlight index. 180 daemons, and 365 agents in the sessions of the `admin` account and the guests: each service that the [policy](../roles.md#policy) does not keep, from every family but the core of macOS. They stay on while SIP is on: see below.                                                                                          |
+| Background | No Spotlight index. 180 daemons, and 365 agents in the sessions of the `admin` account and the guests: each service that the [policy](../roles.md#policy) does not keep, from every family but the core of macOS. They stay on while SIP is on: see below. A profile turns off the features of Apple Intelligence, also while SIP is on.            |
 
 The `base` role, which `server` includes, adds the names of the machine, the packages, the security settings, and a charge limit of 80% with optimized battery charging. Time Machine and the settings that name a person, a device or a network go in the machine file.
 
@@ -152,6 +152,16 @@ The profile then shows under Device:
 ![The installed profile, with its one setting.](../assets/profile-5-installed.png)
 
 No profile skips the Age Range pane: a `defaults` record of each account does. So add a new account to the machine file and apply the records before its first login.
+
+## Apple Intelligence
+
+A second profile turns off the features of Apple Intelligence, like Siri, Writing Tools and the summaries. Unlike the service records, it holds while SIP is on. The server role puts it on the Mac, and `check` reports its `profile` record blocked until you install it. Install it as the steps above say, from its own file:
+
+```shell-session
+$ open '/Library/Application Support/Apple Intelligence off.mobileconfig'
+```
+
+The profile leaves the models on the disk and blocks no download: a blocked download holds each macOS update for up to 2 hours of awake time. No key of a profile turns off Visual Intelligence, Siri AI or the natural-language editing of Calendar.
 
 ## Guest accounts
 
