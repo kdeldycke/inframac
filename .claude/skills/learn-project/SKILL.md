@@ -16,7 +16,17 @@ The project itself appears in one place only: the benchmark, with the version re
 
 A project is a source when it acts on what inframac records or catalogs: the settings, services, profiles, packages or files of macOS. Read its readme and the layout of its code first. A project that only drives other tools, with no list of its own, teaches nothing: add its row to the *Projects read* table, place it on the page as *The benchmark row* says, and stop.
 
-Pick the version to read: the newest release tag, or the newest commit when the project has no tags. Write it down. Every later step reads that version, and the benchmark row names it. When the *Projects read* table of `docs/benchmark.md` lists the project at that version, the pass already ran: stop.
+Pick the version to read: the newest release tag, or the newest commit when the project has no tags. Write it down. Every later step reads that version, and the benchmark row names it. When inframac read the project before, follow *A project read before* in place of a full read.
+
+## A project read before
+
+A project that a pass read already gets a pass over what changed since then, not a new full read:
+
+1. Find the date and the version of the last pass. The *Projects read* table of `docs/benchmark.md` gives both. A project that `docs/benchmark.md` names outside that table was read before the table existed: date that pass from the log of inframac, with `git log --format='%as %h %s' -S '{owner}/{repo}' -- docs/benchmark.md` and the commits of the catalog and the docs around it. Its version is then the newest release or commit of the project before that date.
+2. Compare that date with the update dates of the project: its last push or revision, its newest release, and its newest issue, comment or discussion. When none is later, nothing changed: stop.
+3. Collect only what changed: the commits from the version read to the new version, with `git log --patch {old}..{new}`, the issues and pull requests updated since the date, with `issues?state=all&since={date}`, their comments, with `issues/comments?since={date}` and `pulls/comments?since={date}`, and the releases and discussions created or updated since. Give the date to the collector script.
+4. Sort and write each new fact as a full pass does. A fact of the last pass that a newer commit or report contradicts takes the newer version of macOS.
+5. Update the row of the project in the *Projects read* table with the new version and date.
 
 ## Read all of it
 
@@ -66,7 +76,8 @@ A choice of the project ends nowhere.
 
 - **The catalog**, `inframac/data/services/*.toml`: look up each label that the project names. List the labels that the catalog lacks, and the entries that have no `role`.
 - **The records**, `inframac/data/records/*.toml`: look up each item that a role must turn off or on. The policy of `AGENTS.md` decides, not the project: turn off what a role does not need, everywhere but the `owner` account of a `desktop`.
-- **A label that no scan found**: check it on a Mac with `inframac services` or `inframac lint-services` before you add it. A project can list a label that macOS never shipped, or that a later version dropped.
+- **A label that no scan found**: check it on a Mac with `inframac services` or `inframac lint-services` before you add it. A project can list a label that macOS never shipped, or that a later version dropped. It can also name the file of a property list whose `Label` differs, like `com.apple.notificationcenterui.plist`, or an XPC service of a framework, which `launchctl print` finds in the `user` or `system` domain with no property list: the services page lists both kinds.
+- **A key that a project writes**: search the binaries that `BINARY_GLOBS` of `inframac/engine/lint.py` names for the key. A key that no binary carries changes nothing, and a miss on a key of 15 bytes or less proves nothing.
 
 For a project with hundreds of items, do the comparison with a script over the JSON file, then read each candidate fact yourself. Never generate one paragraph per item from a template: a note that only restates the project teaches nothing.
 
@@ -81,7 +92,7 @@ Write each fact in the plain style of the docs (ASD-STE100), as a statement abou
 - Edit it from a script, with `inframac.catalog.load_catalog()` and `write_catalog(catalog, default_folder())`. Never rewrite a data file with a regular expression over its whole text: a collapse of blank lines once broke a shell script that a records file holds.
 - A note is the comment right below the header of a table, in MyST Markdown: one paragraph per line, and a line of `#` alone between two paragraphs.
 - Link another service as `` [`com.apple.akd`](com.apple.akd.md) ``. A link whose target ends in `.md` must name a page of the docs, or `test_each_link_of_the_notes_names_a_page` fails.
-- Give `role` one short sentence on what the service does, only where it says more than the label.
+- Give `role` one short sentence on what the service does, only where it says more than the label. Check it against the manual page of the program, when macOS ships one: `man -w {program}`.
 - Put a measure in its own paragraph, last.
 
 **The records:** add or change a record only for an item that a role must turn off or on. Check each record that turns something off against what breaks without it. A service that an update, a login or a backup needs stays on, with the reason in a comment.
