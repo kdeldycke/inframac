@@ -100,6 +100,10 @@ Check that `inframac update` brings the `PKITrustStore`, `PKITrustSupplementals`
 
 With FileVault on, the first screen after a restart unlocks the disk, and looks like the login window. A server then stops at the real login window, instead of logging the account in: at the console, log in twice. The agents of a session, like Siri's, start only when someone logs in, through Screen Sharing for example.
 
+```{warning}
+On a MacBook, the built-in screen goes black when the login window starts, and no key lights it again. The role turns `corebrightnessd` off, and WindowServer then logs `Display 1, no brightness handler registered`: nothing sets the brightness of the screen. The server keeps running and answers over SSH. A black screen is not a crash: check the server over SSH before you force a restart.
+```
+
 ## Idle sessions
 
 Every 10 minutes, the LaunchDaemon `inframac.idle-logout` ends each GUI session idle for 2 hours, of any account, administrators included, with `launchctl bootout gui/UID`. The work that its apps did not save is lost. launchd loads the LaunchDaemon at the next restart.

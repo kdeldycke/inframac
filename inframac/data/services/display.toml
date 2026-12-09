@@ -1,6 +1,6 @@
 name = "Display, graphics, battery and power"
 does = "Display brightness and Night Shift, display modes, burn-in compensation and attention awareness, the Touch Bar, external GPUs and the Metal caches of apps, battery predictions and charging notices, power modes, App Nap, and UPS monitoring."
-cost = "The brightness stops adapting, the battery notices, optimized charging and power modes stop, and an external GPU cannot be ejected safely."
+cost = "The built-in screen of a MacBook stays black, and the brightness of other screens stops adapting. The battery notices, optimized charging and power modes stop, and an external GPU cannot be ejected safely."
 
 [daemon."com.apple.PowerUIAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, for the system.
@@ -20,7 +20,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.corebrightnessd"]
-# Servers turn it off, and with it the settings of the keyboard light. A LaunchDaemon of `server.toml` then turns the light off at each start and every 10 minutes.
+# Servers turn it off, and with it the brightness of the built-in screen and the settings of the keyboard light. The screen of a MacBook server goes black when the login window starts: see [At the console](../tutorials/server.md#at-the-console). A LaunchDaemon of `server.toml` turns the keyboard light off at each start and every 10 minutes.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/libexec/corebrightnessd"
