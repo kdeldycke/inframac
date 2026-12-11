@@ -5,7 +5,7 @@ requires = [ "uv-build>=0.8" ]
 [project]
 # Docs: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
 name = "inframac"
-version = "0.2.0"
+version = "0.2.1.dev0"
 description = "🍏 Set up macOS machines and accounts from records, then check them for drift"
 readme = "readme.md"
 keywords = [
@@ -49,7 +49,7 @@ dependencies = [
   "click-extra>=10.5",
 ]
 urls.Documentation = "https://inframac.run"
-urls.Download = "https://github.com/kdeldycke/inframac/releases/tag/v0.2.0"
+urls.Download = "https://github.com/kdeldycke/inframac/releases/tag/v0.2.1.dev0"
 scripts.inframac = "inframac.__main__:main"
 
 [dependency-groups]
@@ -227,7 +227,7 @@ report.fail_under = 84
 report.precision = 2
 
 [tool.bumpversion]
-current_version = "0.2.0"
+current_version = "0.2.1.dev0"
 # Parse versions with an optional .devN suffix (PEP 440).
 parse = "(?P<major>\\d+)\\.(?P<minor>\\d+)\\.(?P<patch>\\d+)(\\.dev(?P<dev>\\d+))?"
 serialize = [
