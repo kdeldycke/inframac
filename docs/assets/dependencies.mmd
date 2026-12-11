@@ -20,6 +20,7 @@ flowchart LR
     pluggy(["`pluggy`"])
     pyyaml(["`pyyaml`"])
     sphinx_basic_ng(["`sphinx-basic-ng`"])
+    sphinx_last_updated_by_git(["`sphinx-last-updated-by-git`"])
     tabulate(["`tabulate`"])
     typing_extensions(["`typing-extensions`"])
     wcmatch(["`wcmatch`"])
@@ -56,6 +57,7 @@ flowchart LR
         sphinxcontrib_mermaid{{"`sphinxcontrib-mermaid >=2`"}}
         sphinx_copybutton{{"`sphinx-copybutton >=0.5.2`"}}
         sphinx_design{{"`sphinx-design >=0.6.1`"}}
+        sphinx_sitemap{{"`sphinx-sitemap >=2.6`"}}
         sphinxext_opengraph{{"`sphinxext-opengraph >=0.11`"}}
     end
 
@@ -121,6 +123,7 @@ flowchart LR
     sphinxcontrib_mermaid --> pyyaml
     sphinx_copybutton --> sphinx
     sphinx_design --> sphinx
+    sphinx_sitemap --> sphinx_last_updated_by_git
     sphinxext_opengraph --> sphinx
     requests --> certifi
     requests --> charset_normalizer
@@ -135,6 +138,7 @@ flowchart LR
     accessible_pygments --> pygments
     mdit_py_plugins --> markdown_it_py
     sphinx_basic_ng --> sphinx
+    sphinx_last_updated_by_git --> sphinx
     tabulate --> wcwidth
     wcmatch --> bracex
     inframac -.-> grp_docs
@@ -182,6 +186,8 @@ flowchart LR
     click sphinx_basic_ng "https://pypi.org/project/sphinx-basic-ng/" _blank
     click sphinx_copybutton "https://pypi.org/project/sphinx-copybutton/" _blank
     click sphinx_design "https://pypi.org/project/sphinx-design/" _blank
+    click sphinx_last_updated_by_git "https://pypi.org/project/sphinx-last-updated-by-git/" _blank
+    click sphinx_sitemap "https://pypi.org/project/sphinx-sitemap/" _blank
     click sphinxcontrib_applehelp "https://pypi.org/project/sphinxcontrib-applehelp/" _blank
     click sphinxcontrib_devhelp "https://pypi.org/project/sphinxcontrib-devhelp/" _blank
     click sphinxcontrib_htmlhelp "https://pypi.org/project/sphinxcontrib-htmlhelp/" _blank
@@ -206,6 +212,7 @@ flowchart LR
     style sphinx stroke-width:3px
     style sphinx_copybutton stroke-width:3px
     style sphinx_design stroke-width:3px
+    style sphinx_sitemap stroke-width:3px
     style sphinxcontrib_mermaid stroke-width:3px
     style sphinxext_opengraph stroke-width:3px
 
