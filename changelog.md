@@ -1,9 +1,6 @@
 # Changelog
 
-## [`0.2.0.dev0` (unreleased)](https://github.com/kdeldycke/inframac/compare/v0.1.1...main)
-
-> [!WARNING]
-> This version is **not released yet** and is under active development.
+## [`0.2.0` (2026-12-11)](https://github.com/kdeldycke/inframac/compare/v0.1.1...v0.2.0)
 
 - License the project under the GNU General Public License v2 or later, and add a license page.
 - Add a sitemap and `robots.txt`, so a crawler reaches every page of the site.
