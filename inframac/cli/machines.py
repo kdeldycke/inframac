@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import pwd
 import re
 import shlex
 import shutil
@@ -115,6 +114,10 @@ def _terminal_width(ctx: Context) -> Generator[None, None, None]:
 
 def _exists(account: str) -> bool:
     """Whether this Mac has `account`."""
+    # Windows lacks `pwd`, and the `--help` of its binary loads every command
+    # module: imported at the top, it stops that binary before any command runs.
+    import pwd  # noqa: PLC0415
+
     try:
         pwd.getpwnam(account)
     except KeyError:

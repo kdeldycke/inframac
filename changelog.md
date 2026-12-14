@@ -17,6 +17,7 @@
 - Add the position of `mpm.app` to the record of the menu bar icons.
 - Turn off the launch animation of the Dock for the `admin` and `guest` accounts.
 - Turn off the features of Apple Intelligence on servers with a configuration profile, which holds while SIP is on.
+- Fix the Windows binary, which stopped at start with `ModuleNotFoundError: No module named 'pwd'`.
 - List on the services page the labels that setup scripts name but macOS 27.2.1 lacks, and the property lists whose label differs from their name.
 - Give 38 more services a role and correct 5 others, mostly from the manual pages of macOS 27.2.1.
 - Note how macOS deletes the models of Apple Intelligence and blocks their downloads, and how a blocked download stalls a macOS update.

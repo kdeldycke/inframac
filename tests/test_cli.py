@@ -45,6 +45,36 @@ def test_a_machine_command_needs_an_inventory(invoke, monkeypatch, command):
     assert "No inventory" in result.stderr
 
 
+@pytest.mark.once
+@pytest.mark.parametrize(("args", "exit_code"), [(("--help",), 0), (("check",), 2)])
+def test_the_cli_starts_without_the_modules_that_windows_lacks(
+    monkeypatch, args, exit_code
+):
+    """The binary of the release matrix for Windows lacks these modules.
+
+    Its `--help` loads every command module, so a module that imports one at its
+    top stops the binary before any command runs. The child process makes each
+    one unimportable, as on Windows, then runs the CLI.
+    """
+    monkeypatch.delenv("INFRAMAC_INVENTORY", raising=False)
+    posix_only = ("fcntl", "grp", "pty", "pwd", "resource", "syslog", "termios", "tty")
+    code = (
+        "import sys\n"
+        f"for name in {posix_only!r}:\n"
+        "    sys.modules[name] = None\n"
+        "from inframac.__main__ import main\n"
+        "main()\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", code, *args],
+        capture_output=True,
+        text=True,
+        encoding="UTF-8",
+        check=False,
+    )
+    assert result.returncode == exit_code, result.stderr
+
+
 def test_an_unknown_host_is_a_usage_error(invoke, inventory):
     result = invoke(inframac, "check", "meadow")
     assert result.exit_code == 2
