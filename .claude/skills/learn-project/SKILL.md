@@ -114,7 +114,7 @@ Write each result where it belongs: the docstring of the module that acts on it,
 
 ## The benchmark row
 
-`docs/benchmark.md` is the one page that names the project. Add its row to the *Projects read* table, with the version read and the date of the pass, or update the row it has: the next pass reads there which projects inframac knows, and at which version. Then place the project on the page. A project that the page compares gets its column and a metrics subject in `[tool.repomatic.metrics]` of `pyproject.toml`. Any other project, like one with no commit on its default branch for 12 months, joins a group of the excluded projects, and gets no subject. Load the `benchmark-update` skill when it is installed; otherwise edit the page by hand, like its other rows.
+`docs/benchmark.md` is the one page that names the project. Add its row to the *Projects read* table, with the version read and the date of the pass, or update the row it has: the next pass reads there which projects inframac knows, and at which version. Then place the project on the page. A project that the page compares gets its column and a metrics subject in `[tool.repomatic.metrics]` of `pyproject.toml`, and each evidence link of its column names the version read: move a link pinned to an older tag to the same lines in the version read, found by their content. Any other project, like one with no commit on its default branch for 12 months, joins a group of the excluded projects, and gets no subject. Load the `benchmark-update` skill when it is installed; otherwise edit the page by hand, like its other rows.
 
 ## Check and close
 
