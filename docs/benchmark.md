@@ -221,6 +221,7 @@ A guide or a reference, not a tool:
 
 - [macOS Security and Privacy Guide](https://github.com/drduh/macOS-Security-and-Privacy-Guide) (~22,600 stars).
 - [macos-defaults.com](https://github.com/yannbertrand/macos-defaults) (~1,700 stars): a list of `defaults` commands, each with a demo.
+- [ssnhd/mac](https://github.com/ssnhd/mac) (~210 stars): a list of apps and 14 tips for macOS, in Chinese.
 
 Another job than setting up and checking Macs:
 
@@ -264,6 +265,7 @@ inframac read each project below whole, at one version, to carry what it knew ab
 | [launchtui](https://github.com/macournoyer/launchtui)                                       | `c381f58`    | 2026-12-09 |
 | [Disable-Tahoe-Bloatware](https://gist.github.com/b0gdanw/0c20c2fd5d0a7e6cff01849b57108967) | `93830c2`    | 2026-12-09 |
 | [RemoveMacAI](https://github.com/omlahore/RemoveMacAI)                                      | `1.3.2`      | 2026-12-09 |
+| [ssnhd/mac](https://github.com/ssnhd/mac)                                                   | `5d151ab`    | 2026-12-14 |
 
 ## Project URLs
 

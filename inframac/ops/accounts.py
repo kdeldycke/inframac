@@ -15,6 +15,11 @@ gives it no secure token: the account cannot unlock FileVault at startup, nor
 install macOS updates. `full-name` in the machine file sets the name that the
 login window shows.
 
+On macOS 27.2.1 with FileVault on, the one global account policy,
+`com.apple.defaultpasswordpolicy.fde`, asks for a password of four characters or
+more. `pwpolicy -getaccountpolicies` prints it, and
+`pwpolicy -clearaccountpolicies` deletes the global policies.
+
 `apply` creates the missing accounts first, then plans the other records again,
 so the records of a new account apply in the same run, before its first login.
 `check` reports them blocked until the account exists.

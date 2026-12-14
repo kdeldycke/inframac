@@ -8,6 +8,10 @@ roles = ["owner"]
 # One keyboard layout, ABC, and the emoji and symbol viewer. With a second
 # layout, like the U.S. one that Setup Assistant adds, the input menu shows the
 # current layout's name instead of the viewer icon. Takes effect at next login.
+#
+# On macOS 15, a report says that macOS wrote the file of this domain again
+# before the next restart, which undid a hand edit of
+# `~/Library/Preferences/com.apple.HIToolbox.plist`.
 [[defaults]]
 domain = "com.apple.HIToolbox"
 key = "AppleEnabledInputSources"

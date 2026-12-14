@@ -56,6 +56,19 @@ roles = ["owner", "admin", "guest"]
 # and the bounce of a scroll, then add their records. The system binaries of
 # macOS 27.2.1 carry both keys.
 # ```
+#
+# ```{todo}
+# Test in an `admin` session what hides the input source that macOS shows near
+# the text cursor, then add the record that works:
+#
+# - `TSMLanguageIndicatorEnabled` set to false in `NSGlobalDomain`, a key that
+#   the system binaries of macOS 27.2.1 carry;
+# - the feature flag `redesigned_text_cursor`, which
+#   `/System/Library/FeatureFlags/Domain/UIKit.plist` of macOS 27.2.1 declares.
+#   A report says that `Enabled` set to false in
+#   `/Library/Preferences/FeatureFlags/Domain/UIKit.plist` turns the indicator
+#   off for each account, after a restart.
+# ```
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticWindowAnimationsEnabled"

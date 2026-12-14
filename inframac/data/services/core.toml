@@ -760,6 +760,10 @@ first-seen = "27.2.1"
 role = "Mounts the cryptexes of Safari and of security responses."
 
 [daemon."com.apple.security.syspolicy"]
+# On macOS 27.2.1, `spctl --global-disable`, which `spctl` also takes as `--master-disable`, does not turn the checks off. Its manual page says that the command only shows the option to allow apps from anywhere in Privacy & Security. A person must choose that option in System Settings.
+#
+# `xattr -cr {app}` deletes every extended attribute of an app and of its files, the quarantine attribute included. A report says that, from macOS 13, an app that Gatekeeper calls damaged then opens. The same report says that the command needs Full Disk Access for Terminal: without it, the command fails with `Operation not permitted`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 61 MB, for the system.
 program = "/usr/libexec/syspolicyd"
 starts = ["on an event", "on demand"]
@@ -1103,6 +1107,10 @@ first-seen = "27.2.1"
 role = "Manages the data containers of sandboxed apps."
 
 [agent."com.apple.coreservices.uiagent"]
+# On macOS 27.2.1, its headline for an app whose signature fails the check is `“%@” is damaged and can’t be opened.`, with the advice `You should move it to the Trash.` [`com.apple.security.syspolicy`](com.apple.security.syspolicy.md) runs the check.
+#
+# Apple's [note on macOS 15](https://developer.apple.com/news/?id=saqachfa) says that a Control-click no longer opens software that is not signed correctly or notarized. A person must review it in System Settings > Privacy & Security, then allow it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 46 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/CoreServicesUIAgent.app/Contents/MacOS/CoreServicesUIAgent"
 starts = ["on demand"]
@@ -1382,6 +1390,10 @@ added = "15.8.2"
 role = "Registers the login items of apps."
 
 [agent."com.apple.xtyped"]
+# On macOS 27.2.1, `atsutil server -ping` and `atsutil server -shutdown` only print `ATS is not supported starting macOS 14.`
+#
+# The manual page of `atsutil` says that `sudo atsutil databases -remove` deletes the font databases and caches of fontd, for the system and the current account. It adds that fontd builds them again from the standard font folders at the next logout, restart or start of fontd. The removal can lose the fonts turned on outside those folders, the font faces turned off and the font libraries.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 56 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd"
 starts = ["on demand"]

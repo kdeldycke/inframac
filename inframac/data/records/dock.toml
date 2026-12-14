@@ -103,8 +103,9 @@ restart = ["Dock"]
 
 # No system binary of macOS 27.2.1 carries the key `expose-animation-duration`
 # of Mission Control, nor the `springboard-show-duration`,
-# `springboard-hide-duration` and `springboard-page-duration` keys of Launchpad:
-# a write of them changes nothing.
+# `springboard-hide-duration`, `springboard-page-duration`, `springboard-rows`
+# and `springboard-columns` keys of Launchpad: a write of them changes nothing.
+# macOS 27.2.1 ships the Apps app, and no Launchpad app.
 
 # Automatically hide and show the Dock
 [[defaults]]
