@@ -237,7 +237,7 @@ On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1, with 68 of these service
 | The system volume stays sealed                                                  |      ✅       |         ✅          |
 | SSH, Screen Sharing, Tailscale and `softwareupdate --list` work                 |      ✅       |         ✅          |
 
-Reports say that iPhone and iPad apps open only under Full Security or Reduced Security: on macOS 27, none opened under Permissive Security.
+Reports say that iPhone and iPad apps open only under Full Security or Reduced Security: on macOS 27, none opened under Permissive Security. On a beta of macOS 15.1, such an app showed `To open this app, you’ll need to start up your Mac from macOS Recovery and change the Security Policy to Full Security or Reduced Security.` A report says that `csrutil enable --without debug`, which lets a debugger attach to the processes of macOS, also stops them, on macOS 15.
 
 Each change of SIP takes recoveryOS, at the Mac itself: no command changes it over SSH. Turning SIP back on resets the overrides: the services start again at the next startup.
 

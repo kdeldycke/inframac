@@ -202,19 +202,25 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [Puppet](https://github.com/puppetlabs/puppet) (~8,000 stars), last commit December 2024. Its community fork, [OpenVox](https://github.com/OpenVoxProject/openvox), has about 200 stars.
 - [privacy.sexy](https://github.com/undergroundwires/privacy.sexy) (~6,200 stars), last commit April 2025. It builds scripts for Windows, macOS and Linux, and runs no drift check. Read at `0.13.8`, its 144 scripts for macOS clear caches, logs and privacy permissions, and turn off telemetry, sharing services and automatic updates.
 - [enableAppleAI](https://github.com/kanshurichard/enableAppleAI) (~4,300 stars), archived.
+- [XcodeLLMEligible](https://github.com/Kyle-Ye/XcodeLLMEligible) (~3,100 stars), archived. It forced the eligibility answers of macOS 15.0 to 15.3.1, for Apple Intelligence and the code completion of Xcode.
 - [MicroMDM](https://github.com/micromdm/micromdm) (~2,700 stars): version 1 is [unsupported since the end of 2025](https://micromdm.io/blog/micromdm-v1-maintenance-mode/). Its successor, [NanoMDM](https://github.com/micromdm/nanomdm), is an MDM server with no settings of its own.
 - [dockutil](https://github.com/kcrawford/dockutil) (~1,600 stars), last commit March 2025.
 - [kevinSuttle/macOS-Defaults](https://github.com/kevinSuttle/macOS-Defaults) (~1,400 stars), last commit March 2020.
 - [osx-config-check](https://github.com/kristovatlas/osx-config-check) (~1,200 stars), last commit October 2016.
 - [stronghold](https://github.com/alichtman/stronghold) (~1,200 stars): last release in May 2018, and two small commits since 2019.
+- [zouxian](https://github.com/CatMe0w/zouxian) (~960 stars), last commit February 2025. A LaunchDaemon that changes the region code inside `eligibilityd` at each startup, with SIP partly off.
 - [osxlockdown](https://github.com/SummitRoute/osxlockdown) (~800 stars), archived.
+- [ForceEnablingXcodeLLM](https://gist.github.com/unixzii/6f25be1842399022e16ad6477a304286) (~300 stars), last commit June 2024. A gist that changes the region code inside `eligibilityd` with a debugger.
 - [prefsniff](https://github.com/zcutlip/prefsniff) (~260 stars), last commit January 2024.
 - [mOSL](https://github.com/0xmachos/mOSL) (~220 stars), archived.
 - [plistwatch](https://github.com/catilac/plistwatch) (~200 stars), last commit September 2025.
 - [Blackhat-macOS-Config](https://github.com/jgamblin/Blackhat-MacOS-Config) (~180 stars), archived.
 - [macos_hardening](https://github.com/ataumo/macos_hardening) (~160 stars), last commit September 2023.
+- [eligibility](https://github.com/XFrameworks/eligibility) (~150 stars), last commit February 2025. A reimplementation of `eligibilityd`, and a tool that forces its answers.
+- [AiOnMac](https://github.com/hyderay/AiOnMac) (~140 stars), last commit June 2025. A script that edits and locks the eligibility files, with SIP off.
 - [management_tools](https://github.com/univ-of-utah-marriott-library-apple/management_tools) (~100 stars), last commit February 2016.
 - [loginitems](https://github.com/OJFord/loginitems) (~80 stars), last commit June 2019.
+- [XcodeLLM](https://gist.github.com/Kyle-Ye/4ad1aa92df3a31bd812487af65e16947) (~70 stars), last commit July 2024. A gist that edits and locks the eligibility file of Xcode, with SIP off.
 - [Disable-Tahoe-Bloatware](https://gist.github.com/b0gdanw/0c20c2fd5d0a7e6cff01849b57108967) (~60 stars), last commit September 2025. A gist that turns off 100 agents and 22 daemons of macOS 26 with SIP off, and says what each one does.
 - [fjrd](https://github.com/RATIU5/fjrd) (1 star), last commit December 2025.
 
@@ -270,6 +276,12 @@ inframac read each project below whole, at one version, to carry what it knew ab
 | [ssnhd/mac](https://github.com/ssnhd/mac)                                                   | `5d151ab`    | 2026-12-14 |
 | [enableAppleIntelligence](https://github.com/WhiteSoulss/enableAppleIntelligence)           | `cf4c9f3`    | 2026-12-14 |
 | [mac-os-debloat](https://github.com/OleksandrKrupko/mac-os-debloat)                         | `0.14.2`     | 2026-12-14 |
+| [AiOnMac](https://github.com/hyderay/AiOnMac)                                               | `9ce6709`    | 2026-12-15 |
+| [zouxian](https://github.com/CatMe0w/zouxian)                                               | `f99c2ea`    | 2026-12-15 |
+| [ForceEnablingXcodeLLM](https://gist.github.com/unixzii/6f25be1842399022e16ad6477a304286)   | `edd5819`    | 2026-12-15 |
+| [XcodeLLMEligible](https://github.com/Kyle-Ye/XcodeLLMEligible)                             | `a2dfb34`    | 2026-12-15 |
+| [eligibility](https://github.com/XFrameworks/eligibility)                                   | `bbcab61`    | 2026-12-15 |
+| [XcodeLLM](https://gist.github.com/Kyle-Ye/4ad1aa92df3a31bd812487af65e16947)                | `44fa229`    | 2026-12-15 |
 
 ## Project URLs
 

@@ -39,7 +39,7 @@ added = "15.8.2"
 #
 # From macOS 27.3, that service takes clients that Apple signed only. Another client gets `Couldn’t communicate with a helper application. (NSCocoaErrorDomain 4097)`, and the daemon logs `Dropping check-in message due to code signing requirement`. The service `com.apple.siri.uaf.service` of [`com.apple.siriknowledged`](com.apple.siriknowledged.md) passes the same operations on.
 #
-# After a reset, macOS deletes the files on its own schedule, and System Settings > General > Storage counts them under Apple Intelligence until then. On macOS 27.0.1 and 27.2, a reset can end on `The operation couldn’t be completed. (com.apple.UnifiedAssetFramework error -1.)` although the models are gone. On macOS 26.7, a report says that a reset left the files of the models on the disk.
+# After a reset, macOS deletes the files on its own schedule, and System Settings > General > Storage counts them under Apple Intelligence until then. On macOS 27.0.1 and 27.2, a reset can end on `The operation couldn’t be completed. (com.apple.UnifiedAssetFramework error -1.)` although the models are gone. On macOS 26.7, a report says that a reset left the files of the models on the disk. Reports say that macOS deletes the models a week after Apple Intelligence is turned off in System Settings, on macOS 15.1. A delete by hand of the content of `/System/Library/AssetsV2` needs SIP off, on macOS 15.2, and the folder itself stays read-only.
 #
 # On macOS 27.0.1, the status of a set reports 0 bytes, while the inventory of the framework, `generateInformationWithError:` of `UAFAssetSetManager`, gives its size.
 #
