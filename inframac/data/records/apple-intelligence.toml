@@ -11,12 +11,22 @@
 # `allowNotesTranscriptionSummary` from 15.3, and `allowSafariSummary` and
 # `allowMailSmartReplies` from 15.4. Apple marks these keys deprecated from
 # macOS 26.4, for `IntelligenceSettings`, a declaration that only a supervised
-# Mac takes. On macOS 27.0.1, a Mac with no supervision still applied them from
-# a profile installed by hand, and added `_isAppleIntelligenceRestricted = 1` to
-# `/Library/Managed Preferences/com.apple.applicationaccess.plist`. The forced
-# preferences cover the features that have no restriction key. No key of such a
-# profile turns off Visual Intelligence, Siri AI or the natural-language editing
-# of Calendar.
+# Mac takes. On macOS 27.0.1 and 27.2.1, a Mac with no supervision still applied
+# them from a profile installed by hand, and added
+# `_isAppleIntelligenceRestricted = 1` to
+# `/Library/Managed Preferences/com.apple.applicationaccess.plist`. On 27.2.1, it
+# also wrote `allowWritingTools = false` to `.GlobalPreferences`,
+# `Assistant Allowed = false` to `com.apple.ironwood.support` and
+# `DisableImagePlaygroundiCloudSetting = true` to `com.apple.icloud.managed`, in
+# the same folder.
+#
+# The forced preferences cover the features that have no restriction key, with
+# one `com.apple.ManagedClient.preferences` payload per domain. macOS 27.2.1
+# applies at most one domain of a payload that holds several, and logs:
+# `MCX_ConfigPayload.payloadApplicationDomain expected 1 managed prefs dict, but found 7`
+#
+# No key of such a profile turns off Visual Intelligence, Siri AI or the
+# natural-language editing of Calendar.
 #
 # The profile does not block the downloads of the models: a blocked download
 # stalls each macOS update, as the docstring of `INSTALL_TIMEOUT` in
@@ -45,7 +55,7 @@ content = '''
     <key>PayloadType</key>
     <string>Configuration</string>
     <key>PayloadUUID</key>
-    <string>61D465AF-F491-4746-9009-D98EAA4DA6B5</string>
+    <string>B297F950-9998-4F5D-84C6-834923EF1C5F</string>
     <key>PayloadVersion</key>
     <integer>1</integer>
     <key>PayloadContent</key>
@@ -84,13 +94,13 @@ content = '''
         </dict>
         <dict>
             <key>PayloadDisplayName</key>
-            <string>Apple Intelligence settings</string>
+            <string>Inline predictions</string>
             <key>PayloadIdentifier</key>
-            <string>com.kdeldycke.apple-intelligence.settings</string>
+            <string>com.kdeldycke.apple-intelligence.inline-predictions</string>
             <key>PayloadType</key>
             <string>com.apple.ManagedClient.preferences</string>
             <key>PayloadUUID</key>
-            <string>2BDA73A5-DB48-487A-933D-4DA10803D20E</string>
+            <string>11C04DCE-744B-430E-AA09-B1CD4F76B2CC</string>
             <key>PayloadVersion</key>
             <integer>1</integer>
             <key>PayloadContent</key>
@@ -108,6 +118,21 @@ content = '''
                         </dict>
                     </array>
                 </dict>
+            </dict>
+        </dict>
+        <dict>
+            <key>PayloadDisplayName</key>
+            <string>Messages summaries</string>
+            <key>PayloadIdentifier</key>
+            <string>com.kdeldycke.apple-intelligence.messages</string>
+            <key>PayloadType</key>
+            <string>com.apple.ManagedClient.preferences</string>
+            <key>PayloadUUID</key>
+            <string>6F21E055-A87C-49AC-943F-4D45BA6C3BEE</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>PayloadContent</key>
+            <dict>
                 <key>com.apple.MobileSMS</key>
                 <dict>
                     <key>Forced</key>
@@ -121,6 +146,21 @@ content = '''
                         </dict>
                     </array>
                 </dict>
+            </dict>
+        </dict>
+        <dict>
+            <key>PayloadDisplayName</key>
+            <string>Siri menu and voice trigger</string>
+            <key>PayloadIdentifier</key>
+            <string>com.kdeldycke.apple-intelligence.siri</string>
+            <key>PayloadType</key>
+            <string>com.apple.ManagedClient.preferences</string>
+            <key>PayloadUUID</key>
+            <string>55CA5691-CFC5-4C6D-9F3D-390127E27D2E</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>PayloadContent</key>
+            <dict>
                 <key>com.apple.Siri</key>
                 <dict>
                     <key>Forced</key>
@@ -136,6 +176,21 @@ content = '''
                         </dict>
                     </array>
                 </dict>
+            </dict>
+        </dict>
+        <dict>
+            <key>PayloadDisplayName</key>
+            <string>Siri</string>
+            <key>PayloadIdentifier</key>
+            <string>com.kdeldycke.apple-intelligence.assistant</string>
+            <key>PayloadType</key>
+            <string>com.apple.ManagedClient.preferences</string>
+            <key>PayloadUUID</key>
+            <string>FF244891-A391-4920-B83B-1DE85B05CEFE</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>PayloadContent</key>
+            <dict>
                 <key>com.apple.assistant.support</key>
                 <dict>
                     <key>Forced</key>
@@ -149,6 +204,21 @@ content = '''
                         </dict>
                     </array>
                 </dict>
+            </dict>
+        </dict>
+        <dict>
+            <key>PayloadDisplayName</key>
+            <string>Spatial photos</string>
+            <key>PayloadIdentifier</key>
+            <string>com.kdeldycke.apple-intelligence.spatial-photos</string>
+            <key>PayloadType</key>
+            <string>com.apple.ManagedClient.preferences</string>
+            <key>PayloadUUID</key>
+            <string>ED839110-583B-44B0-B686-F2CE2A2F3A35</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>PayloadContent</key>
+            <dict>
                 <key>com.apple.spatialphotosrelive</key>
                 <dict>
                     <key>Forced</key>
@@ -162,6 +232,21 @@ content = '''
                         </dict>
                     </array>
                 </dict>
+            </dict>
+        </dict>
+        <dict>
+            <key>PayloadDisplayName</key>
+            <string>Mail summaries and smart replies</string>
+            <key>PayloadIdentifier</key>
+            <string>com.kdeldycke.apple-intelligence.mail</string>
+            <key>PayloadType</key>
+            <string>com.apple.ManagedClient.preferences</string>
+            <key>PayloadUUID</key>
+            <string>B13A4A23-A164-498D-98AE-3923AD3F6A51</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>PayloadContent</key>
+            <dict>
                 <key>group.com.apple.mail</key>
                 <dict>
                     <key>Forced</key>
@@ -177,6 +262,21 @@ content = '''
                         </dict>
                     </array>
                 </dict>
+            </dict>
+        </dict>
+        <dict>
+            <key>PayloadDisplayName</key>
+            <string>Notification summaries</string>
+            <key>PayloadIdentifier</key>
+            <string>com.kdeldycke.apple-intelligence.notifications</string>
+            <key>PayloadType</key>
+            <string>com.apple.ManagedClient.preferences</string>
+            <key>PayloadUUID</key>
+            <string>4BA23256-8A5A-4D7F-9C67-5B79DF3845E2</string>
+            <key>PayloadVersion</key>
+            <integer>1</integer>
+            <key>PayloadContent</key>
+            <dict>
                 <key>group.com.apple.usernoted</key>
                 <dict>
                     <key>Forced</key>
@@ -199,6 +299,6 @@ content = '''
 
 [[profile]]
 identifier = "com.kdeldycke.apple-intelligence"
-uuid = "61D465AF-F491-4746-9009-D98EAA4DA6B5"
+uuid = "B297F950-9998-4F5D-84C6-834923EF1C5F"
 path = "/Library/Application Support/Apple Intelligence off.mobileconfig"
 roles = ["server"]

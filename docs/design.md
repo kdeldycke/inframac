@@ -118,7 +118,7 @@ Gate the `profile` records on Lockdown Mode being off: macOS installs no new pro
 ```
 
 ```{todo}
-Install the Apple Intelligence profile of the `server` role on the stand-in, then check that `/Library/Managed Preferences/com.apple.applicationaccess.plist` holds its keys and `_isAppleIntelligenceRestricted = 1`, and that Siri, Writing Tools and the summaries are off in each account.
+Install the Apple Intelligence profile of the `server` role on the stand-in, then check that `/Library/Managed Preferences/` and the folder of each account hold the forced values of its 7 domains, and that ManagedClient logs no `expected 1 managed prefs dict`. Its restrictions already apply on macOS 27.2.1.
 ```
 
 ```{todo}
