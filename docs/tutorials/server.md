@@ -6,6 +6,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 
 - A Mac with macOS 27 and a controller, prepared as [Bootstrap a new Mac](bootstrap.md) says: an administrator account, FileVault and Remote Login on the Mac, an SSH key and two `Host` aliases on the controller. With FileVault on, the Mac starts locked, and inframac unlocks it over SSH.
 - An inventory folder on the controller, that the configuration file or `INFRAMAC_INVENTORY` names.
+- Screen Sharing turned on once at the screen of the Mac, in System Settings > General > Sharing. On macOS 27.2.1, that switch lets the Screen Sharing agent capture the screen and control the mouse and keyboard. The role turns Screen Sharing on with `launchctl`, which gives the agent neither permission. Without the switch, Screen Sharing accepts the password, then refuses the session: `Screen Sharing is not permitted on "orchard-mac". Disable and re-enable Screen Sharing or Remote Management in System Settings before trying again.` To fix it, turn Screen Sharing off, then on, at the screen.
 
 ## Steps
 
@@ -105,6 +106,13 @@ With FileVault on, the first screen after a restart unlocks the disk, and looks 
 On a MacBook, the built-in screen goes black when the login window starts, and no key lights it again. The role turns `corebrightnessd` off, and WindowServer then logs `Display 1, no brightness handler registered`: nothing sets the brightness of the screen. The server keeps running and answers over SSH. A black screen is not a crash: check the server over SSH before you force a restart.
 ```
 
+To light the screen for a step at the console, start `corebrightnessd` again over SSH. On macOS 27.2.1, the screen lights without a restart. The next `apply` turns the daemon off again:
+
+```shell-session
+$ sudo launchctl enable system/com.apple.corebrightnessd
+$ sudo launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.corebrightnessd.plist
+```
+
 ## Idle sessions
 
 Every 10 minutes, the LaunchDaemon `inframac.idle-logout` ends each GUI session idle for 2 hours, of any account, administrators included, with `launchctl bootout gui/UID`. The work that its apps did not save is lost. launchd loads the LaunchDaemon at the next restart.
@@ -131,7 +139,7 @@ At the first login of each new account, macOS shows setup panes, like Apple Acco
    $ open '/Library/Application Support/Setup panes of new accounts.mobileconfig'
    ```
 
-2. In System Settings > General > Device Management, double-click the profile under Downloaded.
+2. In System Settings > General > Device Management, double-click the profile under Downloaded. On macOS 27.2.1, macOS removes the profile from Downloaded 8 minutes after you open it. If Downloaded does not show, open the file again.
 
    ![The profile under Downloaded, not installed yet.](../assets/profile-1-downloaded.png)
 

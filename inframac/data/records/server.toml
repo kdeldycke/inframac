@@ -47,6 +47,9 @@ service = "remote-login"
 enabled = true
 roles = ["server"]
 
+# `launchctl` gives the Screen Sharing agent no permission to capture the screen
+# or to take input: turn Screen Sharing on once in System Settings, as the
+# server tutorial says.
 [[remote-access]]
 service = "screen-sharing"
 enabled = true

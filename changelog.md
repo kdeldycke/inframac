@@ -22,7 +22,9 @@
 - Note how macOS deletes the models of Apple Intelligence and blocks their downloads, and how a blocked download stalls a macOS update.
 - Note the folders of Biome and Trial, why Notification Center stays on, and reports of what breaks without `contactsd`, `donotdisturbd` or `AirPlayXPCHelper`.
 - Add the projects read to the benchmark page, with the version read of each.
-- Warn in the server tutorial that the built-in screen of a MacBook server stays black, since the role turns `corebrightnessd` off.
+- Warn in the server tutorial that the built-in screen of a MacBook server stays black, since the role turns `corebrightnessd` off, and show how to light it.
+- Add the one-time switch of Screen Sharing in System Settings to the prerequisites of the server tutorial.
+- Note in the server tutorial that macOS 27.2.1 removes a downloaded profile 8 minutes after you open it.
 
 ## [`0.1.1` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/v0.1.0...v0.1.1)
 
