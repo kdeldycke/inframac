@@ -1,6 +1,6 @@
 ---
 name: learn-project
-description: Load at the start of any task that reads another project about the setup of macOS, like a debloat script, a hardening guide or a dotfiles repository, to carry what it knows into the catalog, the records and the docs of inframac. Covers the scope check, the full read at one version, the sort of facts from choices, the comparison with the catalog and the records, the claims to test on a Mac, and the benchmark row.
+description: Load at the start of any task that reads another project about the setup of macOS, like a debloat script, a hardening guide or a dotfiles repository, to carry what it knows into the catalog, the records and the docs of inframac. Covers the check for a project read before, renamed, forked or archived, the scope check, the full read at one version, the sort of facts from choices, the comparison with the catalog and the records, the claims to test on a Mac, and the benchmark row.
 argument-hint: '[project URL or owner/repo]'
 ---
 
@@ -11,6 +11,13 @@ argument-hint: '[project URL or owner/repo]'
 Read the whole project at one version, and carry each fact that it holds into inframac: the catalog of services, the records of the roles, and the docs. The goal is coverage. When the pass ends, inframac knows everything that the project knows.
 
 The project itself appears in one place only: the benchmark, with the version read. The pass is a one-time analysis at that version. No note, role, docstring, docs page, changelog entry or commit message names, links or quotes the project.
+
+## Check that the project is new
+
+Run this check before any other step: a full read costs many API calls and a long session. When it finds anything, stop and ask the user, then go on with what they choose.
+
+- **A project known before.** Search `docs/benchmark.md` for its `owner/repo` and its name: a row of *Projects read*, a compared column or an excluded group. Ask the user whether to run *A project read before*, or to stop.
+- **Its lineage.** Read `full_name`, `fork`, `parent`, `source` and `archived` from `gh api repos/{owner}/{repo}`, then the credits and the links of its readme. A `full_name` other than the one given means a rename, and a `parent` a fork. An archived project, or a readme that names a successor, has moved on. A credit names a project that it builds on. Search `docs/benchmark.md` for each project that these checks name. Ask the user which ones to read: the project as given, its parent, its successor, the project that it credits, or none.
 
 ## Check that the project is a source
 
