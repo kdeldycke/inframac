@@ -15,6 +15,13 @@ FileVault over SSH, as `reboot` does, and the daemons go off once macOS runs.
 softwareupdated keeps the updates of its last scan in `RecommendedUpdates` of
 `/Library/Preferences/com.apple.SoftwareUpdate.plist`, which any account reads
 with no request to Apple, on macOS 27.2.1.
+
+Software Update refuses to install while the Mac waits to boot another snapshot
+of its system volume: `A snapshot is currently set to boot that is not the
+currently booted snapshot. Reboot to boot to the new snapshot to allow
+installation to this volume.` A report from macOS 26.5 says that a restart
+clears it, or else `sudo bless --mount / --last-sealed-snapshot --setBoot` and
+a restart, after which `diskutil info /` reads `Sealed: Yes`.
 """
 
 from __future__ import annotations

@@ -12,7 +12,11 @@ macos = ">=27.2.1"
 The fact of a domain is the output of `defaults export {domain} -`, read for
 every domain of a scope in one round trip and compared key by key. A key is
 written with the `defaults` type flag of its TOML type, and an array or a table
-as a property list. A string value can name `{home}`, the home folder of the
+as a property list. The type flags take no array or dictionary inside another:
+on macOS 27.2.1, `defaults write {domain} {key} -dict {name} -array {item}`
+stops with
+`Error: Cannot nest composite types (arrays and dictionaries); exiting`.
+A string value can name `{home}`, the home folder of the
 account on the machine, and `{macos-version}`, the version of macOS there, like
 `27.2.1`. A `~` stays as written, for the apps that store it.
 

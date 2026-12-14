@@ -22,6 +22,8 @@
 - Note how macOS deletes the models of Apple Intelligence and blocks their downloads, and how a blocked download stalls a macOS update.
 - Note the folders of Biome and Trial, why Notification Center stays on, and reports of what breaks without `contactsd`, `donotdisturbd` or `AirPlayXPCHelper`.
 - Note how `spctl`, the Gatekeeper prompts and `atsutil` behave on macOS 27.2.1, which also ignores the row and column keys of Launchpad.
+- Note where macOS keeps the eligibility for Apple Intelligence, the country of the Mac and the state of Siri, and give `countryd` a role.
+- Note in the server tutorial that Reduced Security turns SIP back on, and that iPhone and iPad apps need Full or Reduced Security.
 - Add the projects read to the benchmark page, with the version read of each.
 - Warn in the server tutorial that the built-in screen of a MacBook server stays black, since the role turns `corebrightnessd` off, and show how to light it.
 - Add the one-time switch of Screen Sharing in System Settings to the prerequisites of the server tutorial.

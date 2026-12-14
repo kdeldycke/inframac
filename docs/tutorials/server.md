@@ -237,6 +237,8 @@ On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1, with 68 of these service
 | The system volume stays sealed                                                  |      ✅       |         ✅          |
 | SSH, Screen Sharing, Tailscale and `softwareupdate --list` work                 |      ✅       |         ✅          |
 
+Reports say that iPhone and iPad apps open only under Full Security or Reduced Security: on macOS 27, none opened under Permissive Security.
+
 Each change of SIP takes recoveryOS, at the Mac itself: no command changes it over SSH. Turning SIP back on resets the overrides: the services start again at the next startup.
 
 ```{todo}
@@ -290,7 +292,7 @@ The gain is about 0.7 GB at the login window, about 2% of a Mac of 32 GB.
 
 3. Pick an administrator account and type its password.
 
-4. Choose Utilities > Terminal, then run `csrutil disable` or `csrutil enable`. Confirm, then type the account and its password when asked.
+4. Choose Utilities > Terminal, then run `csrutil disable` or `csrutil enable`. Confirm, then type the account and its password when asked. After `csrutil disable`, leave the policy at Permissive Security: reports say that a switch to Reduced Security in Startup Security Utility turns SIP back on before the restart, on macOS 26.5 and on a beta of macOS 27.
 
 5. After `csrutil enable`, choose Utilities > Startup Security Utility, select the startup disk, click Security Policy, then choose Full Security.
 

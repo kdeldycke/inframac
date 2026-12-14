@@ -3,10 +3,12 @@ does = "Location Services, significant locations, the country code, map data for
 cost = "Location, the time zone by location and Find My stop."
 
 [daemon."com.apple.countryd"]
+# On macOS 27.2.1, it keeps its estimates in `/private/var/db/com.apple.countryd/countryCodeCache.plist`, which every account reads, in a read-only folder that root owns.
 program = "/usr/libexec/countryd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Estimates the country of the Mac, from its location, its IP address, and the Wi-Fi access points and devices nearby."
 
 [daemon."com.apple.findmy.findmybeaconingd"]
 # On macOS 26 with SIP off, a report found it running after a restart, although disabled.

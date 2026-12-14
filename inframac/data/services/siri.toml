@@ -10,6 +10,12 @@ first-seen = "27.2.1"
 
 [daemon."com.apple.eligibilityd"]
 # On macOS 27.0.1, it keeps the eligibility of Apple Intelligence in the domain `OS_ELIGIBILITY_DOMAIN_GREYMATTER` of `/private/var/db/eligibilityd/eligibility.plist`, which depends on inputs like `DEVICE_AND_SIRI_LANGUAGE_MATCH`. A report says that with a Siri language other than that of the Mac, the Mac was not eligible and downloaded no model in 26 minutes, and that the downloads started within 5 minutes of the match. assistantd refuses a change of the Siri language from a process that Apple did not sign.
+#
+# On macOS 27.2.1, it writes its answers to `/private/var/db/eligibilityd/eligibility.plist` and `/private/var/db/os_eligibility/eligibility.plist`, which belong to root and the group `_eligibilityd`. Each domain holds an answer, `os_eligibility_answer_t`, and the status of each input, like `OS_ELIGIBILITY_INPUT_COUNTRY_BILLING`, `OS_ELIGIBILITY_INPUT_COUNTRY_LOCATION` or `OS_ELIGIBILITY_INPUT_DEVICE_REGION_CODE`. A report reads the answer 4 as eligible, 2 as not eligible and 1 as not available yet. The notification `com.apple.os-eligibility-domain.change.greymatter` announces a change of the domain of Apple Intelligence.
+#
+# Reports say that a write as root to these files fails with `Operation not permitted` while SIP is on, on macOS 26.5 and on a beta of macOS 27.
+#
+# On macOS 27.2.1, launchd knows no `com.apple.eligibilityd` in the `gui` domain of an account. A report says that a beta of macOS 27 ran one there, and that Siri then failed with bootstrap error 159.
 program = "/usr/libexec/eligibilityd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
@@ -83,6 +89,10 @@ added = "15.8.2"
 role = "Runs the requests of Siri."
 
 [agent."com.apple.assistantd"]
+# On macOS 27.2.1, it keeps the state of Siri in `SiriAvailability` of `com.apple.assistant.backedup`, with `isAvailable`, `desiredOrchestrationMode`, `unavailabilityReasons` and the capabilities of each mode. Reports say that the mode 4 runs Siri with Apple Intelligence on macOS 26.5, and that 5 runs Siri AI on macOS 27, where assistantd computes the mode itself.
+#
+# A report says that a restart of assistantd, of [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md) or of cfprefsd cuts the replies of Siri AI in progress, on macOS 27: assistantd holds the connections of its requests.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 59 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/Support/assistantd"
 starts = ["on an event", "on demand"]
@@ -181,6 +191,8 @@ first-seen = "27.2.1"
 role = "The runtime of App Intents: the app actions of Shortcuts, Siri and Spotlight."
 
 [agent."com.apple.privatecloudcomputed"]
+# A report says that it cannot attest the Mac while the boot arguments hold `amfi_get_out_of_my_way`, on macOS 26.5.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/PrivateCloudCompute.framework/privatecloudcomputed.app/Contents/MacOS/privatecloudcomputed"
 starts = ["on an event", "on demand"]

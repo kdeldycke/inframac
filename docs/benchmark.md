@@ -201,6 +201,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [mathiasbynens/dotfiles](https://github.com/mathiasbynens/dotfiles) (~31,500 stars), last commit April 2024. Its `.macos` script is the source of many `defaults` commands that later setups copy.
 - [Puppet](https://github.com/puppetlabs/puppet) (~8,000 stars), last commit December 2024. Its community fork, [OpenVox](https://github.com/OpenVoxProject/openvox), has about 200 stars.
 - [privacy.sexy](https://github.com/undergroundwires/privacy.sexy) (~6,200 stars), last commit April 2025. It builds scripts for Windows, macOS and Linux, and runs no drift check. Read at `0.13.8`, its 144 scripts for macOS clear caches, logs and privacy permissions, and turn off telemetry, sharing services and automatic updates.
+- [enableAppleAI](https://github.com/kanshurichard/enableAppleAI) (~4,300 stars), archived.
 - [MicroMDM](https://github.com/micromdm/micromdm) (~2,700 stars): version 1 is [unsupported since the end of 2025](https://micromdm.io/blog/micromdm-v1-maintenance-mode/). Its successor, [NanoMDM](https://github.com/micromdm/nanomdm), is an MDM server with no settings of its own.
 - [dockutil](https://github.com/kcrawford/dockutil) (~1,600 stars), last commit March 2025.
 - [kevinSuttle/macOS-Defaults](https://github.com/kevinSuttle/macOS-Defaults) (~1,400 stars), last commit March 2020.
@@ -239,6 +240,7 @@ Another job than setting up and checking Macs:
 - [desktoppr](https://github.com/scriptingosx/desktoppr) (~390 stars): sets the desktop picture.
 - [utiluti](https://github.com/scriptingosx/utiluti) (~320 stars): sets the default apps.
 - [mergen](https://github.com/sametsazak/mergen) (~250 stars): an app that audits security settings.
+- [enableAppleIntelligence](https://github.com/WhiteSoulss/enableAppleIntelligence) (~180 stars): turns on Apple Intelligence where Apple does not offer it.
 - [setup-checklist](https://github.com/Jamf-Concepts/setup-checklist) (~140 stars) and [jamf_terraform_baselines](https://github.com/thesammykins/jamf_terraform_baselines) (no star): need Jamf Pro.
 - [Contour](https://github.com/macadmins/contour) (~100 stars): writes configuration profiles and DDM declarations for an MDM to deliver.
 - [fort](https://github.com/djadmin/fort) (~80 stars): runs more than 15 security checks, and fixes the settings it can.
@@ -266,6 +268,7 @@ inframac read each project below whole, at one version, to carry what it knew ab
 | [Disable-Tahoe-Bloatware](https://gist.github.com/b0gdanw/0c20c2fd5d0a7e6cff01849b57108967) | `93830c2`    | 2026-12-09 |
 | [RemoveMacAI](https://github.com/omlahore/RemoveMacAI)                                      | `1.3.2`      | 2026-12-09 |
 | [ssnhd/mac](https://github.com/ssnhd/mac)                                                   | `5d151ab`    | 2026-12-14 |
+| [enableAppleIntelligence](https://github.com/WhiteSoulss/enableAppleIntelligence)           | `cf4c9f3`    | 2026-12-14 |
 
 ## Project URLs
 
