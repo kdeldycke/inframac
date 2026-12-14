@@ -20,7 +20,7 @@
 - List on the services page the labels that setup scripts name but macOS 27.2.1 lacks, and the property lists whose label differs from their name.
 - Give 38 more services a role and correct 5 others, mostly from the manual pages of macOS 27.2.1.
 - Note how macOS deletes the models of Apple Intelligence and blocks their downloads, and how a blocked download stalls a macOS update.
-- Note the folders of Biome and Trial, why Notification Center stays on, and reports of what breaks without `contactsd`, `donotdisturbd` or `AirPlayXPCHelper`.
+- Note the folders of Biome and Trial, why Notification Center stays on, and reports of what breaks without `contactsd`, `donotdisturbd`, `translationd` or `AirPlayXPCHelper`.
 - Note how `spctl`, the Gatekeeper prompts and `atsutil` behave on macOS 27.2.1, which also ignores the row and column keys of Launchpad.
 - Note where macOS keeps the eligibility for Apple Intelligence, the country of the Mac and the state of Siri, and give `countryd` a role.
 - Note in the server tutorial that Reduced Security turns SIP back on, and that iPhone and iPad apps need Full or Reduced Security.

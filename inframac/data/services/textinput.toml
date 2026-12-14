@@ -89,6 +89,14 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.translationd"]
+# On macOS 27.0, a report says that Quick Look of an audio or video file in Finder loops without it. `QuickLookUIService` then retries `com.apple.translation.text`, a Mach service of this agent, at about 85% CPU. A text file does not start the loop: Finder draws its preview itself.
+#
+# To stop a loop, turn this agent back on and load it, with a new login or `launchctl bootstrap`. Then stop `QuickLookUIService` with SIGKILL: it ignores SIGTERM.
+#
+# ```{todo}
+# In an `admin` session of a Mac with SIP off, where this agent is off, select an audio file in Finder and press Space. To make one, run `say --output-file=test.m4a test`. Read the CPU of `QuickLookUIService` with `/usr/bin/top -l 2 -n 10 -o cpu`. If it loops, turn this agent back on for the `admin` and `guest` accounts.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 25 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/Translation.framework/translationd"
 starts = ["on demand"]
