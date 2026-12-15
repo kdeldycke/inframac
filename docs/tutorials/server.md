@@ -1,4 +1,4 @@
-# Set up a server
+# {octicon}`stack` Set up a server
 
 A server runs headless: you reach it over SSH and Screen Sharing, and macOS leaves its memory to the work it serves, like a language model. This page sets up a server from a fresh install of macOS, with the `server` machine role and an account of the `admin` role.
 

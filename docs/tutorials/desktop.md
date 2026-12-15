@@ -1,4 +1,4 @@
-# Set up a single-user Mac
+# {octicon}`device-desktop` Set up a single-user Mac
 
 A single-user Mac is the controller itself: one owner uses it every day, and inframac applies its settings locally. This page sets one up with the `desktop` machine role and an account of the `owner` role.
 

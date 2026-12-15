@@ -1,4 +1,4 @@
-# Set up a CI machine
+# {octicon}`container` Set up a CI machine
 
 A CI machine runs the builds and the tests of other projects. The `ci` machine role includes `server`, and no record names `ci` yet: a CI machine gets the records of a server, its headless console and its choice of SIP included.
 

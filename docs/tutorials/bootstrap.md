@@ -1,4 +1,4 @@
-# Bootstrap a new Mac
+# {octicon}`rocket` Bootstrap a new Mac
 
 A new Mac starts with Setup Assistant, which runs by hand: without device management, Apple offers no supported way to skip it. This page takes a Mac from its box to the point where inframac takes over, in about ten minutes.
 
