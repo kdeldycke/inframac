@@ -85,12 +85,20 @@ docs = [
   # prompt pattern of docs/conf.py finds no prompt and a copy keeps the output
   # lines. 0.5.2 dropped that default.
   "sphinx-copybutton>=0.5.2",
+  # sphinx-datatables 1.0.0 is the first stable release; makes the binaries
+  # catalog table searchable and sortable client-side (pulls sphinxcontrib-jquery).
+  "sphinx-datatables>=1",
   # sphinx-design 0.8.0 added the `:orientation: vertical` option of `tab-set`,
   # which the install page sets: an older release fails the build on it.
   "sphinx-design>=0.8",
   # sphinx-sitemap 2.6.0 added `sitemap_excludes`, which docs/conf.py sets to
   # keep the index and search pages out of the sitemap.
   "sphinx-sitemap>=2.6",
+  # sphinxcontrib-jquery 4.0 stopped enforcing subresource-integrity checks by
+  # default: under 3.0 a build opened from the local filesystem could not load
+  # jQuery. Declared because docs/conf.py loads it itself: sphinx-datatables
+  # activates it too late to register jquery.js on its own.
+  "sphinxcontrib-jquery>=4",
   # sphinxcontrib-mermaid 2.0.0 redraws each diagram when furo switches between
   # its light and dark themes: below it, the design page keeps the first one.
   "sphinxcontrib-mermaid>=2",

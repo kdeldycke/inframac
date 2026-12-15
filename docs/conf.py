@@ -49,10 +49,16 @@ extensions = [
     "sphinx.ext.todo",
     # Adds a copy button to code blocks.
     "sphinx_copybutton",
+    # Makes the table of the binaries catalog searchable and sortable.
+    "sphinx_datatables",
     # Draws the octicon of each page title.
     "sphinx_design",
     # Emits sitemap.xml from html_baseurl, so a crawler reaches every page.
     "sphinx_sitemap",
+    # jQuery must be listed explicitly: sphinx-datatables only activates it
+    # from a html-page-context callback, too late for the jquery.js static
+    # file to be registered and copied, leaving `$` undefined at runtime.
+    "sphinxcontrib.jquery",
     "sphinxcontrib.mermaid",
     "sphinxext.opengraph",
 ]
@@ -75,6 +81,60 @@ myst_heading_slug_func = "docutils"
 
 # Zoom and pan in a diagram, like the dependency graph of the packaging page.
 mermaid_d3_zoom = True
+
+# Applies to each table with the `sphinx-datatable` class: the binaries catalog.
+# An empty `order` keeps the newest-first row order of the CSV, and a page holds
+# 25 rows. The render callback adds a relative hint, like "9 days ago", to the
+# Released column (index 2 of docs/assets/binaries.csv) on display only, so
+# sorting and search still read the ISO dates, and the CSV holds no hint that
+# goes stale. A raw JS string, because a JSON dict cannot carry the function.
+datatables_options = r"""
+{
+    "order": [],
+    "pageLength": 25,
+    "columnDefs": [
+        {
+            "targets": 2,
+            "render": function (data, type, row) {
+                if (type !== "display" || !data) {
+                    return data;
+                }
+                // Cells arrive as rendered HTML (<p>2026-07-02</p>), so
+                // extract the date instead of parsing the markup.
+                const match = /\d{4}-\d{2}-\d{2}/.exec(data);
+                if (!match) {
+                    return data;
+                }
+                const days = Math.floor(
+                    (Date.now() - Date.parse(match[0])) / 86400000);
+                if (!isFinite(days)) {
+                    return data;
+                }
+                let hint;
+                if (days <= 0) {
+                    hint = "today";
+                } else if (days === 1) {
+                    hint = "a day ago";
+                } else if (days < 30) {
+                    hint = days + " days ago";
+                } else if (days < 350) {
+                    const months = Math.round(days / 30.44);
+                    hint = months === 1 ? "a month ago" : months + " months ago";
+                } else {
+                    const years = Math.round(days / 365.25);
+                    hint = years === 1 ? "a year ago" : years + " years ago";
+                }
+                // Inject inside the paragraph so the hint stays on the
+                // same line as the date.
+                const label = " (" + hint + ")";
+                return data.includes("</p>")
+                    ? data.replace("</p>", label + "</p>")
+                    : data + label;
+            }
+        }
+    ]
+}
+"""
 
 # Run the `{click:tree}` and `{python:render}` blocks of the CLI, configuration
 # and services pages. click-extra turns them off by default, because they run
