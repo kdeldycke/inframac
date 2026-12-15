@@ -67,6 +67,9 @@ SERVICE_SOURCE: Final = "inframac/data/services"
 SERVICES_FILE: Final = "services.toml"
 """The file of records whose services have pages of their own."""
 
+URL_RE: Final = re.compile(r"(?<![<(`])https?://[^\s<>`]*[^\s<>`.,:;!?)\]]")
+"""A bare URL of a comment, without the punctuation that ends its sentence."""
+
 WRAP_CLASS: Final = "wrap-code"
 """A class whose long code wraps, by a rule of `docs/_static/custom.css`."""
 
@@ -322,6 +325,11 @@ def _comment(line: str) -> str:
     return line.removeprefix("#").removeprefix(" ")
 
 
+def _linked(text: str) -> str:
+    """`text` with each bare URL in angle brackets, which MyST renders as a link."""
+    return URL_RE.sub(lambda match: f"<{match.group()}>", text)
+
+
 def _loose(lines: Sequence[str]) -> list[str]:
     """The text of each run of comment lines of `lines`: blank lines part them."""
     runs: list[list[str]] = []
@@ -393,7 +401,7 @@ def _record_page(
     counts: Counter[str] = Counter()
     for block in blocks:
         if isinstance(block, str):
-            parts.append(_fence("{note}", block))
+            parts.append(_fence("{note}", _linked(block)))
             continue
         counts[block.kind] += 1
         index = f"{block.kind}{counts[block.kind]}"
@@ -407,7 +415,11 @@ def _record_page(
                 *(APPLY_MARK if role in applying else "" for role in roles.axes),
             ))
         )
-        body = (f"**`{record.id}`**", block.notes.strip(), _fence("toml", block.text))
+        body = (
+            f"**`{record.id}`**",
+            _linked(block.notes.strip()),
+            _fence("toml", block.text),
+        )
         parts.append(
             f"({target})=\n"
             + _fence(f"{{container}} {WRAP_CLASS}", "\n\n".join(filter(None, body)))

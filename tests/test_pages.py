@@ -184,6 +184,23 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
     assert record_pages([("services.toml", "")], []) == {}
 
 
+def test_the_page_of_a_file_of_records_links_each_bare_url():
+    text = (
+        "# The frost dates come from https://example.com/frost.\n"
+        "\n"
+        "# Source: https://example.com/orchard/harvest.h:\n"
+        "[[defaults]]\n"
+        'domain = "org.example.orchard"\n'
+        'key = "PickHour"\n'
+        "value = 6\n"
+        'roles = ["server"]\n'
+    )
+    records = load_records([("orchard.toml", text)], RECORD_KINDS)
+    page = record_pages([("orchard.toml", text)], records)["orchard"]
+    assert "The frost dates come from <https://example.com/frost>." in page
+    assert "Source: <https://example.com/orchard/harvest.h>:" in page
+
+
 WEATHER_SERVICE = (
     '[[service]]\nlabel = "org.example.weatherd"\nenabled = false\nroles = ["server"]\n'
 )
