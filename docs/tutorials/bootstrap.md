@@ -33,7 +33,7 @@ A new Mac starts with Setup Assistant, which runs by hand: without device manage
 
 The controller is the Mac that runs inframac, like your laptop.
 
-1. Install inframac as the [installation page](../install.md) describes, with the development version until a release reaches PyPI.
+1. Install inframac as the [installation page](../install.md) describes.
 
 2. Give the controller an SSH key, if it has none. A key of the Secure Enclave, like one that Secretive keeps, never leaves the controller.
 
