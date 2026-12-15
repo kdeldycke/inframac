@@ -1,5 +1,9 @@
 # {octicon}`download` Installation
 
+```{sidebar}
+[![Packaging status](https://repology.org/badge/vertical-allrepos/python%3Ainframac.svg)](https://repology.org/project/python%3Ainframac/versions)
+```
+
 ## Requirements
 
 - A Mac on Apple silicon, with macOS 27, the version that the records target. inframac installs Homebrew in `/opt/homebrew`, the prefix that only Apple silicon uses, and a record that names a macOS version, like `>=27.2.1`, reports skipped on a Mac outside it.
