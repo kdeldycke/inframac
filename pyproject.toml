@@ -85,9 +85,9 @@ docs = [
   # prompt pattern of docs/conf.py finds no prompt and a copy keeps the output
   # lines. 0.5.2 dropped that default.
   "sphinx-copybutton>=0.5.2",
-  # sphinx-design 0.6.1 is the first release that accepts Sphinx 8 (`sphinx<9`):
-  # 0.6.0 caps it below 8.
-  "sphinx-design>=0.6.1",
+  # sphinx-design 0.8.0 added the `:orientation: vertical` option of `tab-set`,
+  # which the install page sets: an older release fails the build on it.
+  "sphinx-design>=0.8",
   # sphinx-sitemap 2.6.0 added `sitemap_excludes`, which docs/conf.py sets to
   # keep the index and search pages out of the sitemap.
   "sphinx-sitemap>=2.6",

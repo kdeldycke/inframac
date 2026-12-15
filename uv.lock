@@ -527,7 +527,7 @@ docs = [
     { name = "myst-parser", specifier = ">=5.2" },
     { name = "sphinx", specifier = ">=8" },
     { name = "sphinx-copybutton", specifier = ">=0.5.2" },
-    { name = "sphinx-design", specifier = ">=0.6.1" },
+    { name = "sphinx-design", specifier = ">=0.8" },
     { name = "sphinx-sitemap", specifier = ">=2.6" },
     { name = "sphinxcontrib-mermaid", specifier = ">=2" },
     { name = "sphinxext-opengraph", specifier = ">=0.11" },
