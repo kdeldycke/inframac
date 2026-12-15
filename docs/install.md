@@ -32,6 +32,9 @@ Then continue with [Bootstrap a new Mac](tutorials/bootstrap.md), which takes a 
 
 `uv` runs inframac in one command, without installation or a virtual environment:
 
+`````{tab-set}
+
+````{tab-item} Latest release
 ```shell-session
 $ uvx inframac --help
 ```
@@ -43,6 +46,21 @@ from inframac.cli.main import inframac
 result = invoke(inframac, args=["--help"])
 assert result.exit_code == 0
 ```
+````
+
+````{tab-item} Specific version
+```shell-session
+$ uvx inframac==0.1.1 --help
+```
+````
+
+````{tab-item} Development version
+```shell-session
+$ uvx --from "inframac @ git+https://github.com/kdeldycke/inframac" -- inframac --help
+```
+````
+
+`````
 
 ## Installation methods
 
