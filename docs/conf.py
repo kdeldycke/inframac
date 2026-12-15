@@ -217,9 +217,13 @@ sitemap_url_scheme = "{link}"
 sitemap_excludes = ["genindex.html", "py-modindex.html", "search.html"]
 
 # GitHub renders the anchors of line ranges, readme sections and issue comments
-# with JavaScript, so the linkcheck builder cannot find them in the static HTML.
-# Skip the anchor checks of the whole host.
-linkcheck_anchors_ignore_for_url = [r"https://github\.com/"]
+# with JavaScript, and so does the developer documentation of Apple. The
+# linkcheck builder cannot find them in the static HTML, so it skips the anchor
+# checks of these URLs.
+linkcheck_anchors_ignore_for_url = [
+    r"https://github\.com/",
+    r"https://developer\.apple\.com/documentation/",
+]
 # Retry a host that times out before reporting its links as broken.
 linkcheck_retries = 3
 linkcheck_ignore = [
