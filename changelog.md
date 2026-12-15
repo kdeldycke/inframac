@@ -31,6 +31,8 @@
 - Warn on the installation page that the records of services also act on an older macOS, where a report says a similar set broke the windows of apps.
 - Note how a reset of the models of Apple Intelligence acts, why only a profile blocks their downloads, and which log lines confirm a removal.
 - Note that a service of `mdmclient` lists the profiles of the system with no root, and which declaration turns off Visual Intelligence.
+- Note that a block of the model downloads on a missing folder of Apple's server fails within seconds, and that a started download keeps its address across a restart.
+- Pin the evidence links of a compared project to its newest release, and note the sizes of the model sets that reports measured.
 - Note in the server tutorial that Reduced Security turns SIP back on, and that iPhone and iPad apps need Full or Reduced Security.
 - Add the projects read to the benchmark page, with the version read of each.
 - Warn in the server tutorial that the built-in screen of a MacBook server stays black, since the role turns `corebrightnessd` off, and show how to light it.

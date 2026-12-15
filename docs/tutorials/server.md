@@ -169,7 +169,7 @@ A second profile turns off the features of Apple Intelligence, like Siri, Writin
 $ open '/Library/Application Support/Apple Intelligence off.mobileconfig'
 ```
 
-The profile leaves the models on the disk and blocks no download: a blocked download holds each macOS update for up to 2 hours of awake time. No key of a profile turns off Visual Intelligence, Siri AI or the natural-language editing of Calendar.
+The profile leaves the models on the disk and blocks no download: a download blocked on a closed local port holds each macOS update for up to 2 hours of awake time. No key of a profile turns off Visual Intelligence, Siri AI or the natural-language editing of Calendar.
 
 ## Guest accounts
 

@@ -31,9 +31,9 @@
 # `AllowVisualIntelligence` and `Apps.Calendar.AllowNaturalLanguageEditing`
 # from macOS 27, through supervised device management only.
 #
-# The profile does not block the downloads of the models: a blocked download
-# stalls each macOS update, as the docstring of `INSTALL_TIMEOUT` in
-# `inframac/ops/updates.py` says.
+# The profile does not block the downloads of the models: a download blocked on
+# a closed local port stalls each macOS update, as the docstring of
+# `INSTALL_TIMEOUT` in `inframac/ops/updates.py` says.
 [[file]]
 path = "/Library/Application Support/Apple Intelligence off.mobileconfig"
 mode = "644"
