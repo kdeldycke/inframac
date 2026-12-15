@@ -165,6 +165,8 @@ Standalone executables of the latest release are available as direct downloads f
 
 The macOS `x64` build covers Intel Macs. The records leave them out: they install Homebrew in `/opt/homebrew`, the prefix that only Apple silicon uses, and they target macOS 27.
 
+Binaries of all past releases, with their VirusTotal analyses, are cataloged on the [binaries page](binaries.md).
+
 ## Release verification
 
 Every binary is signed with a [build provenance attestation](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations) at release time. After downloading one, verify it with the [`gh` CLI](https://cli.github.com):
