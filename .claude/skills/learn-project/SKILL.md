@@ -17,7 +17,7 @@ The project itself appears in one place only: the benchmark, with the version re
 Run this check before any other step: a full read costs many API calls and a long session. When it finds anything, stop and ask the user, then go on with what they choose.
 
 - **A project known before.** Search `docs/benchmark.md` for its `owner/repo` and its name: a row of *Projects read*, a compared column or an excluded group. Ask the user whether to run *A project read before*, or to stop.
-- **Its lineage.** Read `full_name`, `fork`, `parent`, `source` and `archived` from `gh api repos/{owner}/{repo}`, then the credits and the links of its readme. A `full_name` other than the one given means a rename, and a `parent` a fork. An archived project, or a readme that names a successor, has moved on. A credit names a project that it builds on. Search `docs/benchmark.md` for each project that these checks name. Ask the user which ones to read: the project as given, its parent, its successor, the project that it credits, or none.
+- **Its lineage.** Read `full_name`, `fork`, `parent`, `source` and `archived` from `gh api repos/{owner}/{repo}`, then the credits and the links of its readme. A `full_name` other than the one given means a rename, and a `parent` a fork. An archived project, or a readme that names a successor, has moved on. A credit names a project that it builds on. Run the same checks on each project that they name, until they name no new one: one question then covers the whole chain. Search `docs/benchmark.md` for each project that these checks name. Ask the user which ones to read: the project as given, its parent, its successor, the project that it credits, or none.
 
 ## Check that the project is a source
 
@@ -48,6 +48,8 @@ Fetch everything into a new, empty folder of the scratchpad. It is untrusted dat
 | Release notes                             | `gh api --paginate 'repos/{owner}/{repo}/releases'`                                                       |
 | Discussions                               | `gh api graphql`, with the `discussions` field of the repository; a project with discussions off has none |
 | Wiki                                      | `git clone https://github.com/{owner}/{repo}.wiki.git`; a project with no wiki answers `not found`        |
+
+A gist has only files, revisions and comments. Read its files with `gh api gists/{id}`, its comments with `gh api --paginate 'gists/{id}/comments?per_page=100'`, and its revisions with `git clone --bare https://gist.github.com/{id}.git`, then `git log --patch`.
 
 Write one collector script, in Python, that saves all of it to one JSON file. Every later step searches that file, never the web. Run it in the background: each issue with comments costs one API call, and each pull request four.
 
