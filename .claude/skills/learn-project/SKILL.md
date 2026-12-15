@@ -108,7 +108,7 @@ A claim that you cannot test: write it with the version that it came with. A cla
 
 ## Test the claims that change something
 
-A claim that changes a record or the engine needs a test on a Mac of the inventory, like the stand-in for a server. A claim can hold on one version of macOS and fail on the next. A LaunchDaemon that writes the overrides again at each startup kept 149 services off with SIP on under macOS 26.5, and none under macOS 27.2.1, where launchd drops the overrides at each startup and refuses `launchctl bootout`.
+A claim that changes a record or the engine needs a test on a Mac of the inventory, like a server. A claim can hold on one version of macOS and fail on the next. A LaunchDaemon that writes the overrides again at each startup kept 149 services off with SIP on under macOS 26.5, and none under macOS 27.2.1, where launchd drops the overrides at each startup and refuses `launchctl bootout`.
 
 - **Log everything.** Write the test as a script that logs each command and its exit code to a file on the Mac. Start a long script detached, with `nohup {script} > /dev/null 2>&1 &`, so that a cut of the network does not stop it.
 - **Read the state with plain commands**, before and after: `launchctl print-disabled`, `launchctl list`, `ps`, `/usr/bin/top -l 1 -n 0`, and `log show` for what launchd says at startup.
