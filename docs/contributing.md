@@ -34,6 +34,8 @@ $ uv run -- inframac --help
 
 `repomatic` formats, lints and maintains the tree, with the configuration that the CI uses: [`repomatic run`](https://repomatic.net/tool-runner) calls the tools the workflows call.
 
+Two pages of repomatic set rules for this repository too. The [dependency policy](https://repomatic.net/dependencies) covers the version floors and their comments, and the [commit message rules](https://repomatic.net/commit-messages) cover the subject of a commit.
+
 ## Report a bug
 
 The [bug report form](https://github.com/kdeldycke/inframac/issues/new?template=bug-report.yml) asks for the output of `inframac --table-format github versions HOST`, where HOST is the machine of the bug. The table holds no name or address, so it can be pasted as it is.
