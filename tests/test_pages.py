@@ -249,3 +249,13 @@ def test_each_mirror_region_of_the_docs_holds_what_its_code_prints():
                 stale.append(page.relative_to(docs).as_posix())
     assert checked
     assert stale == []
+
+
+def test_the_cli_page_renders_the_command_tree():
+    """The CLI page renders its reference with `{click:tree}`.
+
+    The directive walks the live command tree at build time, so each command
+    gets its section. This test only checks that the block stays on the page.
+    """
+    cli_page = Path(__file__).parents[1] / "docs" / "cli.md"
+    assert "```{click:tree} inframac" in cli_page.read_text(encoding="UTF-8")
