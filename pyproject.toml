@@ -331,10 +331,6 @@ docs/_linkcheck/
 docs/records/
 docs/services/
 '''
-# Without this entry, lint-deps blocks every release until click-extra 10.5.0
-# clears the cooldown on 2026-12-10. XXX Remove it then: lint-deps warns once it
-# matches no finding.
-lint-deps.allow = { click-extra = "10.5.0 is on PyPI since 2026-12-03, before this release, so a cooldown that admits this release admits it too" }
 # The star history of the benchmark page, in the order of its columns. The axis
 # is logarithmic: Ansible outweighs the smallest peers by three orders of
 # magnitude, and a linear axis draws them flat along the bottom edge.
