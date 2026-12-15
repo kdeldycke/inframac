@@ -9,13 +9,13 @@ hide-toc: true
 :maxdepth: 1
 :hidden:
 install
+tutorials/bootstrap
 ```
 
 ```{toctree}
-:caption: Tutorials
+:caption: Set up a Mac
 :maxdepth: 1
 :hidden:
-tutorials/bootstrap
 tutorials/server
 tutorials/desktop
 tutorials/ci
@@ -28,16 +28,24 @@ tutorials/ci
 cli
 configuration
 roles
-design
 records
 services
 ```
 
 ```{toctree}
-:caption: Comparisons
+:caption: Design and alternatives
 :maxdepth: 1
 :hidden:
+design
 benchmark
+```
+
+```{toctree}
+:caption: Contributing
+:maxdepth: 1
+:hidden:
+contributing
+packaging
 ```
 
 ```{toctree}
@@ -45,9 +53,9 @@ benchmark
 :maxdepth: 1
 :hidden:
 changelog
-contributing
-license
-packaging
+binaries
 todolist
+license
 GitHub repository <https://github.com/kdeldycke/inframac>
+Funding <https://github.com/sponsors/kdeldycke>
 ```
