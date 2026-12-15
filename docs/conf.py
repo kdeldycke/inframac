@@ -222,6 +222,13 @@ sitemap_excludes = ["genindex.html", "py-modindex.html", "search.html"]
 linkcheck_anchors_ignore_for_url = [r"https://github\.com/"]
 # Retry a host that times out before reporting its links as broken.
 linkcheck_retries = 3
+linkcheck_ignore = [
+    # npmjs.com returns 403 to bots.
+    r"https://www\.npmjs\.com/package/",
+    # VirusTotal returns 429 to bots, so each linkcheck build waits about 5
+    # minutes for it. The binaries page links one analysis per released binary.
+    r"https://www\.virustotal\.com/gui/",
+]
 
 # sphinxext.opengraph builds the absolute URLs of the social cards from this
 # origin.
