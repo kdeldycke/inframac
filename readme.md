@@ -131,3 +131,4 @@ The [full documentation](https://inframac.run/) covers:
 - [Design](https://inframac.run/design) of the engine, and why it has one of its own
 - [Comparison](https://inframac.run/benchmark) with the other tools
 - [Changelog](https://inframac.run/changelog)
+- [Contribution guide](https://inframac.run/contributing), with the commands to run the tests and build the docs
