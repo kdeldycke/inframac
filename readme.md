@@ -8,7 +8,7 @@
   </a>
 </p>
 
-[![Last release](https://img.shields.io/pypi/v/inframac.svg)](https://pypi.org/project/inframac/) [![Python versions](https://img.shields.io/pypi/pyversions/inframac.svg)](https://pypi.org/project/inframac/) [![Unittests status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframac/tests.yaml?branch=main&label=%F0%9F%94%AC%20Tests)](https://github.com/kdeldycke/inframac/actions/workflows/tests.yaml?query=branch%3Amain) [![Documentation status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframac/docs.yaml?branch=main&label=%F0%9F%93%9A%20Docs)](https://github.com/kdeldycke/inframac/actions/workflows/docs.yaml?query=branch%3Amain)
+[![Last release](https://img.shields.io/pypi/v/inframac.svg)](https://pypi.org/project/inframac/) [![Python versions](https://img.shields.io/pypi/pyversions/inframac.svg)](https://pypi.org/project/inframac/) [![Downloads](https://static.pepy.tech/badge/inframac/month)](https://pepy.tech/projects/inframac) [![Unittests status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframac/tests.yaml?branch=main&label=%F0%9F%94%AC%20Tests)](https://github.com/kdeldycke/inframac/actions/workflows/tests.yaml?query=branch%3Amain) [![Documentation status](https://img.shields.io/github/actions/workflow/status/kdeldycke/inframac/docs.yaml?branch=main&label=%F0%9F%93%9A%20Docs)](https://github.com/kdeldycke/inframac/actions/workflows/docs.yaml?query=branch%3Amain)
 
 inframac sets up macOS machines and accounts, then checks them for drift. One controller applies the settings to each machine over SSH, or to itself. Settings are records: the CLI writes each one, then reads it back.
 
