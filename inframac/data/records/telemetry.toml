@@ -66,6 +66,9 @@ mscp = "system_settings_improve_assistive_voice_disable"
 
 # Disable Siri. Only the allowAssistant configuration profile key can
 # prevent re-enablement (mSCP: system_settings_siri_disable).
+#
+# On macOS 27.2.1, no binary carries `UserHasDeclinedEnable`, so a write of
+# that key to `com.apple.Siri` changes nothing.
 [[defaults]]
 domain = "com.apple.assistant.support"
 key = "Assistant Enabled"

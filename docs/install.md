@@ -5,6 +5,10 @@
 - A Mac on Apple silicon, with macOS 27, the version that the records target. inframac installs Homebrew in `/opt/homebrew`, the prefix that only Apple silicon uses, and a record that names a macOS version, like `>=27.2.1`, reports skipped on a Mac outside it.
 - Python 3.11 or later. `uv` fetches one when the Mac has none.
 
+```{warning}
+The records of services name no version of macOS, so they also act on an older one. On macOS 15.8.1, a report says that a script turned off agents and daemons of Spotlight, Siri, Apple Intelligence and Photos, with other changes. After a restart, no app opened a window, until a reinstall of macOS. Of the 44 agents and 9 daemons that the script names, the `admin` and `guest` accounts turn off 43 agents, and a server the 9 daemons.
+```
+
 Two tutorials cover the rest of the setup. [Bootstrap a new Mac](tutorials/bootstrap.md) turns on Remote Login and full disk access for remote users, on a Mac that inframac reaches over SSH. [Set up a single-user Mac](tutorials/desktop.md) gives the terminal Full Disk Access, on a Mac that applies its own records.
 
 ## Quick start

@@ -252,12 +252,17 @@ Another job than setting up and checking Macs:
 - [fort](https://github.com/djadmin/fort) (~80 stars): runs more than 15 security checks, and fixes the settings it can.
 - [ModernSettings](https://github.com/ActuallyTaylor/ModernSettings) (~20 stars): a settings window for the developers of Mac apps.
 
+Other tools that do one thing:
+
+- [pared](https://github.com/4evy/pared) (~300 stars): an app and a command that turn off features of Apple Intelligence with a profile, and remove their models through the asset service of macOS, with SIP on.
+
 Setup scripts and collections:
 
 - [nixos-config](https://github.com/dustinlyons/nixos-config) (~3,700 stars): a starter configuration of nix-darwin.
 - [mac_os](https://github.com/bkuhlmann/mac_os) (~520 stars), [macOS-scripted-setup](https://github.com/Swiss-Mac-User/macOS-scripted-setup) (~80 stars) and [macOS-Config](https://github.com/jgamblin/MacOS-Config) (~90 stars): shell scripts that set up a Mac.
 - [mac_admin](https://github.com/ducksrfr/mac_admin) (~240 stars): scripts and configuration profiles.
 - [tumult](https://github.com/unixorn/tumult.plugin.zsh) (~220 stars): shell functions for macOS.
+- [disable-apple-tracking](https://github.com/rayhanadev/disable-apple-tracking) (~130 stars): two shell scripts that launchd runs every 5 minutes, to keep Spotlight, Siri, the analysis of Photos and Apple Intelligence off.
 - [macOS_Silverback-Debloater](https://github.com/Wamphyre/macOS_Silverback-Debloater) (~80 stars): a shell script that tunes an Intel desktop for audio work, with launchd overrides, `defaults` keys and kernel settings.
 
 Fewer than 25 stars: [macoscode](https://github.com/Jarvis322/macoscode), [mscp_scripts](https://github.com/boberito/mscp_scripts), [launchdeck](https://github.com/sderosiaux/launchdeck), [mac-setup-playbook](https://github.com/Lutharo-enjoyer/mac-setup-playbook), [defaults-rs](https://github.com/hitblast/defaults-rs), [macrift](https://github.com/emylfy/macrift), [infra](https://github.com/michaelbrusegard/infra), [macos-sequoia-optimisation](https://github.com/hodorogandrei/macos-sequoia-optimisation), [sovereign-mac](https://github.com/chrisvrakas/sovereign-mac), [macos-setup](https://github.com/agnesk92/macos-setup), [lime](https://github.com/regulad/lime), [macos-debloater](https://github.com/blessed0x/macos-debloater), [macos-privacy-hardening](https://github.com/Jeremy-Burgos/macos-privacy-hardening), [instant-dock-reveal](https://github.com/Longcheng-Xiang/instant-dock-reveal), [tea](https://github.com/soundadam/tea), [launchtui](https://github.com/macournoyer/launchtui), [MacSecCheck](https://github.com/ayinedjimi/MacSecCheck), [MacOS_Settings](https://github.com/comestime/MacOS_Settings), [macbook-setup-recommendations](https://github.com/orocoa/macbook-setup-recommendations), [macos-terminal-settings](https://github.com/muyuzy123-pixel/macos-terminal-settings), [battlestation](https://github.com/stevekinney/battlestation), [SereinMac](https://github.com/tanjiro184/SereinMac), [macomrade](https://github.com/xxvk/macomrade) and [Panoptes-macOS](https://github.com/doug445/Panoptes-macOS). Of these, lime unlocks FileVault over SSH like `unlock`, and battlestation captures, compares and applies about 150 settings from a TOML file.
@@ -282,6 +287,8 @@ inframac read each project below whole, at one version, to carry what it knew ab
 | [XcodeLLMEligible](https://github.com/Kyle-Ye/XcodeLLMEligible)                             | `a2dfb34`    | 2026-12-15 |
 | [eligibility](https://github.com/XFrameworks/eligibility)                                   | `bbcab61`    | 2026-12-15 |
 | [XcodeLLM](https://gist.github.com/Kyle-Ye/4ad1aa92df3a31bd812487af65e16947)                | `44fa229`    | 2026-12-15 |
+| [disable-apple-tracking](https://github.com/rayhanadev/disable-apple-tracking)              | `e6561b0`    | 2026-12-15 |
+| [pared](https://github.com/4evy/pared)                                                      | `2.2.0`      | 2026-12-15 |
 
 ## Project URLs
 

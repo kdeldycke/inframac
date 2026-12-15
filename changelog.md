@@ -26,6 +26,11 @@
 - Note where macOS keeps the eligibility for Apple Intelligence, the country of the Mac and the state of Siri, and give `countryd` a role.
 - Note how `eligibilityd` decides on Clean Up, iPhone Mirroring and the code completion of Xcode, and why an edit of its files does not last.
 - Note where the services of Apple Intelligence log, and a report that Apple Pay stops while SIP is off.
+- Note where `assetsubscriptiond` keeps its subscriptions, that Music loops too without `translationd`, and that launchd runs a job again after a non-zero exit.
+- Note that the Spotlight pane of macOS 27.2.1 opens with the string values of the `owner` record, where a report says 27.0.1 crashed.
+- Warn on the installation page that the records of services also act on an older macOS, where a report says a similar set broke the windows of apps.
+- Note how a reset of the models of Apple Intelligence acts, why only a profile blocks their downloads, and which log lines confirm a removal.
+- Note that a service of `mdmclient` lists the profiles of the system with no root, and which declaration turns off Visual Intelligence.
 - Note in the server tutorial that Reduced Security turns SIP back on, and that iPhone and iPad apps need Full or Reduced Security.
 - Add the projects read to the benchmark page, with the version read of each.
 - Warn in the server tutorial that the built-in screen of a MacBook server stays black, since the role turns `corebrightnessd` off, and show how to light it.

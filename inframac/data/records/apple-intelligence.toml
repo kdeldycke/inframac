@@ -26,7 +26,10 @@
 # `MCX_ConfigPayload.payloadApplicationDomain expected 1 managed prefs dict, but found 7`
 #
 # No key of such a profile turns off Visual Intelligence, Siri AI or the
-# natural-language editing of Calendar.
+# natural-language editing of Calendar. A report says that the declaration
+# `com.apple.configuration.intelligence.settings` takes
+# `AllowVisualIntelligence` and `Apps.Calendar.AllowNaturalLanguageEditing`
+# from macOS 27, through supervised device management only.
 #
 # The profile does not block the downloads of the models: a blocked download
 # stalls each macOS update, as the docstring of `INSTALL_TIMEOUT` in

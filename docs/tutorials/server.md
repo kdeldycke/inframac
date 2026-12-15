@@ -245,6 +245,10 @@ Each change of SIP takes recoveryOS, at the Mac itself: no command changes it ov
 Test `csrutil enable --without fs` on a server, which turns SIP on apart from its file system protection. A report says that launchd then keeps the overrides of the services of macOS, as with SIP off, on macOS 26 on Intel and on macOS 27.2 on Apple silicon. The same report says that this partial SIP sets Permissive Security, that iPhone and iPad apps then stop opening, and that macOS warns of an unsupported configuration.
 ```
 
+```{todo}
+After the next update of macOS on a server with SIP off, run `check` before `apply`, and read whether the records of services report a change. A report says that an update clears the overrides, on a beta of macOS 27, on a Mac with SIP on, where each startup drops them anyway.
+```
+
 ### Risk by kind of server
 
 SIP limits what root can do. It does not keep an account from becoming root, and with SIP on, root already reads the files of every account, apart from the folders that need a privacy permission, like Documents. SIP off adds two things to a compromise:

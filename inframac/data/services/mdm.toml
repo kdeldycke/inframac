@@ -68,6 +68,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.mdmclient.daemon"]
+# On macOS 27.2.1, it serves the Mach service `com.apple.mdmclient.daemon.unrestricted`. A report says that this service answers the `GetProfileList` command of any client with the profiles of the system, with no root and no private entitlement, on macOS 27. The list leaves out a profile that waits for its install.
 program = "/usr/libexec/mdmclient"
 starts = ["on demand"]
 added = "15.8.2"

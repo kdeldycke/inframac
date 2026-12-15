@@ -123,6 +123,11 @@ exit ${scan_status}
 # The low priority yields to everything else: a background scan should be
 # invisible. A failure to start the script lands in the unified log, under the
 # com.apple.xpc.launchd subsystem.
+#
+# The script exits with the status of the scan, 1 when it finds an infected
+# file. A non-zero exit does not stop the schedule: on macOS 27.2.1, a test
+# agent that exited 1 each time ran at each `StartInterval`, like one that
+# exited 0.
 [[file]]
 path = "{home}/Library/LaunchAgents/com.kdeldycke.clamdscan.plist"
 mode = "644"

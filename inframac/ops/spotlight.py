@@ -20,6 +20,9 @@ alone stays in an unknown state, and the searches of Finder hang. The rebuild
 runs in the background for 10 to 30 minutes of CPU, and `mdutil -s` then says
 neither on nor off: a record that wants indexing on leaves the rebuild alone,
 where running `-E` again would erase the index again.
+
+A report says that an update of macOS turns the indexing back on after
+`mdutil -a -i off`, on a beta of macOS 27: a `check` after each update shows it.
 """
 
 from __future__ import annotations
