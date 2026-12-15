@@ -175,7 +175,7 @@ def _strings(value: object, where: str) -> tuple[str, ...]:
     if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
         msg = f"{where} must be an array of strings."
         raise InventoryError(msg)
-    return tuple(value)
+    return tuple(str(item) for item in value)
 
 
 def parse_machine(name: str, text: str, folder: Path | None = None) -> Machine:

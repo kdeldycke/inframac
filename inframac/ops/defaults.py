@@ -174,7 +174,7 @@ def same_value(current: Any, desired: Any) -> bool:
     an app reads them differently. Dates compare in UTC.
     """
     if isinstance(current, bool) or isinstance(desired, bool):
-        return type(current) is type(desired) and current == desired
+        return type(current) is type(desired) and bool(current == desired)
     if isinstance(current, dict) and isinstance(desired, dict):
         return current.keys() == desired.keys() and all(
             same_value(current[key], desired[key]) for key in current
@@ -185,7 +185,7 @@ def same_value(current: Any, desired: Any) -> bool:
         )
     if isinstance(current, datetime) and isinstance(desired, datetime):
         return _utc(current) == _utc(desired)
-    return type(current) is type(desired) and current == desired
+    return type(current) is type(desired) and bool(current == desired)
 
 
 def holds_value(current: Any, desired: Any) -> bool:
@@ -394,7 +394,7 @@ def write_arguments(current: Any, written: Any, merge: bool) -> list[str]:
         # An empty table where the domain holds no key: `-dict-add` takes no
         # pair, so the empty dictionary goes whole.
         return typed_value(written)
-    arguments = ["-dict-add"]
+    arguments: list[str] = ["-dict-add"]
     for key, value in pending.items():
         arguments += [key, *typed_value(value)]
     return arguments

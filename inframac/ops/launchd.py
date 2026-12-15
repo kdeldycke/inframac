@@ -185,7 +185,7 @@ def parse_plist(path: str, text: str) -> Plist | None:
 
 def parse_services(text: str) -> dict[int, str]:
     """The label of each process in the `services` block of `launchctl print`."""
-    found = {}
+    found: dict[int, str] = {}
     inside = False
     for line in text.splitlines():
         if line == "\tservices = {":

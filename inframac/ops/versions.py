@@ -103,7 +103,7 @@ def runtime(own_version: str) -> list[tuple[str, str]]:
 
     :param own_version: the version of inframac, as `--version` prints it.
     """
-    rows = [
+    rows: list[tuple[str, str]] = [
         ("inframac", own_version),
         ("Python", f"{platform.python_version()} ({platform.python_implementation()})"),
     ]

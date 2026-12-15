@@ -90,7 +90,7 @@ def mask_secrets(text: str, secrets: Iterable[str]) -> str:
     """`text` with each secret shown as `***`, the way the log of `run_cli` shows it."""
     upstream = getattr(click_extra, "mask_secrets", None)
     if upstream is not None:
-        return upstream(text, secrets)
+        return str(upstream(text, secrets))
     # click-extra 10.5.0 keeps this masking private.
     fragments = execution._secret_fragments(secrets)
     return execution._mask_secrets(text, fragments)

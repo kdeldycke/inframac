@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from typing import Any, Final
+from typing import Any, Final, TypeVar, cast
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -26,6 +26,9 @@ if TYPE_CHECKING:
     from ..transport.base import CommandResult, Target
     from .plan import Scope
 
+
+FactT = TypeVar("FactT")
+"""The type of a fact in the cache of {class}`Facts`, which its reader returns."""
 
 TCC_DATABASE: Final = "/Library/Application Support/com.apple.TCC/TCC.db"
 """The system TCC database. Opening it needs full disk access."""
@@ -142,7 +145,8 @@ def _basic(name: str) -> Callable[[Scope], bool | None]:
     def test(scope: Scope) -> bool | None:
         if scope.facts.planned.get(("basic", name)):
             return True
-        return scope.facts.basics().get(name)
+        value = scope.facts.basics().get(name)
+        return None if value is None else bool(value)
 
     return test
 
@@ -212,7 +216,7 @@ def _gui_session(scope: Scope) -> bool | None:
     console_user = scope.facts.basics().get("console-user")
     if console_user is None:
         return None
-    return console_user == scope.account
+    return str(console_user) == scope.account
 
 
 CHECKS: Final[dict[str, Check]] = {
@@ -297,11 +301,14 @@ class Facts:
         that the records before it leave.
         """
 
-    def value(self, key: Hashable, read: Callable[[], Any]) -> Any:
-        """Return the fact cached under `key`, reading it with `read` once."""
+    def value(self, key: Hashable, read: Callable[[], FactT]) -> FactT:
+        """Return the fact cached under `key`, reading it with `read` once.
+
+        A key holds one type of fact: the type that its `read` returns.
+        """
         if key not in self._values:
             self._values[key] = read()
-        return self._values[key]
+        return cast("FactT", self._values[key])
 
     def store(self, key: Hashable, value: Any) -> None:
         """Cache a fact read by a batch, like the domains of several records."""
@@ -341,7 +348,7 @@ class Facts:
         """
         basics = self.basics()
         if account == basics.get("whoami") and basics.get("home"):
-            return basics["home"]
+            return str(basics["home"])
 
         def read() -> str:
             result = self.target.run([

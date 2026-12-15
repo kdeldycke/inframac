@@ -672,7 +672,7 @@ class AuthorizationRecord(Record):
     def _shown(self, definition: dict[str, Any]) -> str:
         """The part of a definition that the record sets, for the report."""
         if self.rule is not None:
-            return ", ".join(definition.get("rule", [])) or str(
+            return ", ".join(str(rule) for rule in definition.get("rule", [])) or str(
                 definition.get("class", "")
             )
         assert self.values is not None

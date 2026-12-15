@@ -326,11 +326,9 @@ def _filevault_users(scope: Scope) -> list[str] | None:
         return [line.split(",", 1)[0] for line in result.stdout.splitlines() if line]
 
     planned = scope.facts.planned.get(_FILEVAULT_USERS_KEY)
-    return (
-        planned
-        if planned is not None
-        else scope.facts.value(_FILEVAULT_USERS_KEY, read)
-    )
+    if planned is not None:
+        return [str(user) for user in planned]
+    return scope.facts.value(_FILEVAULT_USERS_KEY, read)
 
 
 @dataclass(frozen=True, kw_only=True)

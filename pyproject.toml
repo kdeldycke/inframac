@@ -163,6 +163,12 @@ type.svg.check-file = false
 type.plist.extend-glob = [ "*.plist" ]
 type.plist.check-file = false
 
+[tool.ty]
+# https://docs.astral.sh/ty/reference/rules/#unsound-return
+# Flag a value returned under a declared type it fits only through `Any`, even
+# in part, like a `str | Any` returned as a `str`.
+rules.unsound-return = "error"
+
 [tool.pytest]
 # https://docs.pytest.org/en/latest/customize.html#pyproject-toml
 addopts = [

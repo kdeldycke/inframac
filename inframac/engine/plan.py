@@ -141,7 +141,8 @@ class Scope:
     @property
     def connection_account(self) -> str | None:
         """The account the commands run as by default."""
-        return self.facts.basics().get("whoami")
+        whoami = self.facts.basics().get("whoami")
+        return None if whoami is None else str(whoami)
 
     @property
     def run_as(self) -> str | None:

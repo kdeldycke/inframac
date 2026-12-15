@@ -182,7 +182,7 @@ def _strings(value: Any, where: str) -> tuple[str, ...]:
     if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
         msg = f"{where} must be an array of strings."
         raise CatalogError(msg)
-    return tuple(value)
+    return tuple(str(item) for item in value)
 
 
 def _version(value: Any, where: str) -> str | None:
