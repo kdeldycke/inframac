@@ -136,9 +136,9 @@ datatables_options = r"""
 }
 """
 
-# Run the `{click:tree}` and `{python:render}` blocks of the CLI, configuration
-# and services pages. click-extra turns them off by default, because they run
-# Python at build time.
+# Run the `{click:tree}`, `{click:run}` and `{python:render}` blocks of the CLI,
+# install, records, roles and services pages. click-extra turns them off by
+# default, because they run Python at build time.
 click_extra_enable_exec_directives = True
 
 # Anchor each release of the changelog on its version, like `#v1-4-2`, in place
