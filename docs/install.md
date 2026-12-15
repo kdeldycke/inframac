@@ -149,6 +149,10 @@ Each cell holds one of three states:
 
 <!-- matrix-end -->
 
+```{todo}
+Run `click-extra refresh-directives docs` after each release: the `update-docs` job of repomatic `8.6.0` skips a project without autodoc, so nothing refreshes the envelope and matrix regions above. Delete this item once the pin reaches repomatic `9.0.0`, whose `update-docs` job runs in every Sphinx project.
+```
+
 ## Binaries
 
 Standalone executables of the latest release are available as direct downloads for several platforms and architectures:
