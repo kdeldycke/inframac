@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import io
 import re
 import tomllib
@@ -11,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from inframac.catalog import Entry
-from inframac.engine.records import load_records
+from inframac.engine.records import Record, load_records
 from inframac.engine.run import (
     RECORD_KINDS,
     bundled_files,
@@ -35,11 +36,6 @@ from inframac.pages import (
 )
 
 from .test_catalog import weather_catalog
-
-TYPE_CHECKING = False
-if TYPE_CHECKING:
-    from inframac.engine.records import Record
-
 
 ORCHARD_RECORDS = (
     "# Picks the apples before the frost.\n"
@@ -304,3 +300,28 @@ def test_the_readme_and_the_server_tutorial_count_the_services_of_a_server():
     assert f"where {daemons + agents} background services stay off" in readme
     assert f"{daemons} daemons, and {agents} agents" in tutorial
     assert f"turn off {daemons + agents} background services" in tutorial
+
+
+def _first_column(page: str, header: str) -> list[str]:
+    """The cells of the first column of the table whose first header is `header`."""
+    lines = page.splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith(f"| {header} "))
+    cells = []
+    for line in lines[start + 2 :]:
+        if not line.startswith("|"):
+            break
+        cells.append(line.split("|")[1].strip().strip("`"))
+    return cells
+
+
+def test_the_configuration_page_lists_each_kind_and_key_in_code_order():
+    """The tables of the record kinds and keys follow the code that reads records.
+
+    The kinds run in the order of `RECORD_KINDS`, as the page says. Each key is a
+    field of `Record`, but for `source`, which the loader sets.
+    """
+    page = Path(__file__).parents[1] / "docs" / "configuration.md"
+    text = page.read_text(encoding="UTF-8")
+    assert _first_column(text, "Kind") == list(RECORD_KINDS)
+    keys = [field.name for field in dataclasses.fields(Record)]
+    assert _first_column(text, "Key") == [key for key in keys if key != "source"]
