@@ -153,11 +153,11 @@ Each cell holds one of three states:
 
 Standalone executables of the latest release are available as direct downloads for several platforms and architectures:
 
-| Platform ↴ \\ Architecture → | `arm64`                                                                                                                            | `x64`                                                                                                                          |
-| :--------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
-| **Linux**                    | [Download `inframac-linux-arm64.bin`](https://github.com/kdeldycke/inframac/releases/latest/download/inframac-linux-arm64.bin)     | [Download `inframac-linux-x64.bin`](https://github.com/kdeldycke/inframac/releases/latest/download/inframac-linux-x64.bin)     |
-| **macOS**                    | [Download `inframac-macos-arm64.bin`](https://github.com/kdeldycke/inframac/releases/latest/download/inframac-macos-arm64.bin)     | [Download `inframac-macos-x64.bin`](https://github.com/kdeldycke/inframac/releases/latest/download/inframac-macos-x64.bin)     |
-| **Windows**                  | [Download `inframac-windows-arm64.exe`](https://github.com/kdeldycke/inframac/releases/latest/download/inframac-windows-arm64.exe) | [Download `inframac-windows-x64.exe`](https://github.com/kdeldycke/inframac/releases/latest/download/inframac-windows-x64.exe) |
+| Platform    | `arm64`                                                                                                                            | `x64`                                                                                                                          |
+| :---------- | :--------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
+| **Linux**   | [Download `inframac-linux-arm64.bin`](https://github.com/kdeldycke/inframac/releases/latest/download/inframac-linux-arm64.bin)     | [Download `inframac-linux-x64.bin`](https://github.com/kdeldycke/inframac/releases/latest/download/inframac-linux-x64.bin)     |
+| **macOS**   | [Download `inframac-macos-arm64.bin`](https://github.com/kdeldycke/inframac/releases/latest/download/inframac-macos-arm64.bin)     | [Download `inframac-macos-x64.bin`](https://github.com/kdeldycke/inframac/releases/latest/download/inframac-macos-x64.bin)     |
+| **Windows** | [Download `inframac-windows-arm64.exe`](https://github.com/kdeldycke/inframac/releases/latest/download/inframac-windows-arm64.exe) | [Download `inframac-windows-x64.exe`](https://github.com/kdeldycke/inframac/releases/latest/download/inframac-windows-x64.exe) |
 
 The macOS `x64` build covers Intel Macs. The records leave them out: they install Homebrew in `/opt/homebrew`, the prefix that only Apple silicon uses, and they target macOS 27.
 
