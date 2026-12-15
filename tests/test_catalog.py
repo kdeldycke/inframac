@@ -160,6 +160,13 @@ def weather_catalog() -> Catalog:
     return Catalog({"weather": family}, ["27.2"])
 
 
+def entry_of(catalog: Catalog, kind: str, label: str) -> Entry:
+    """The entry of a service, which the catalog must hold."""
+    found = catalog.find(kind, label)
+    assert found is not None
+    return found[1]
+
+
 def test_merge_adds_new_services_to_other_and_marks_the_ones_gone():
     scan = Survey("27.3", "26D50", [PLIST_WEATHER, PLIST_RADAR])
     catalog, changes = merge(weather_catalog(), scan)
@@ -168,29 +175,29 @@ def test_merge_adds_new_services_to_other_and_marks_the_ones_gone():
         ["removed", "agent", "org.example.tides"],
     ]
     assert catalog.families[OTHER].entries["agent", "org.example.radar"].added == "27.3"
-    assert catalog.find("agent", "org.example.tides")[1].removed == "27.3"
+    assert entry_of(catalog, "agent", "org.example.tides").removed == "27.3"
     assert catalog.scans == ["27.2", "27.3"]
 
 
 def test_an_older_scan_moves_added_back_and_keeps_the_newer_program():
     older = Plist("daemon", "org.example.weatherd", "/usr/sbin/weatherd", ("at load",))
     catalog, changes = merge(weather_catalog(), Survey("26.4", "25E100", [older]))
-    entry = catalog.find("daemon", "org.example.weatherd")[1]
+    entry = entry_of(catalog, "daemon", "org.example.weatherd")
     assert (entry.added, entry.program) == ("26.4", "/usr/libexec/weatherd")
     assert ["added", "daemon", "org.example.weatherd", "27.2 -> 26.4"] in changes
     # An older version lacked the tides: that says nothing of when they left.
-    assert catalog.find("agent", "org.example.tides")[1].removed is None
+    assert entry_of(catalog, "agent", "org.example.tides").removed is None
 
 
 def test_an_older_scan_marks_its_new_services_gone_from_the_newer_scans():
     catalog, changes = merge(weather_catalog(), Survey("26.4", "25E100", [PLIST_RADAR]))
-    entry = catalog.find("agent", "org.example.radar")[1]
+    entry = entry_of(catalog, "agent", "org.example.radar")
     assert (entry.added, entry.removed) == ("26.4", "27.2")
     detail = "shipped by 26.4, gone from 27.2"
     assert ["new", "agent", "org.example.radar", detail] in changes
     # A version between the two ships it too: it left at 27.2 all the same.
     catalog, _ = merge(catalog, Survey("26.9", "25H1", [PLIST_RADAR]))
-    assert catalog.find("agent", "org.example.radar")[1].removed == "27.2"
+    assert entry_of(catalog, "agent", "org.example.radar").removed == "27.2"
 
 
 def test_a_survey_of_what_runs_sets_first_seen():
@@ -201,7 +208,7 @@ def test_a_survey_of_what_runs_sets_first_seen():
         domains={"system": {88: "org.example.weatherd"}},
     )
     catalog, changes = merge(weather_catalog(), scan)
-    assert catalog.find("daemon", "org.example.weatherd")[1].first_seen == "27.2"
+    assert entry_of(catalog, "daemon", "org.example.weatherd").first_seen == "27.2"
     assert ["seen", "daemon", "org.example.weatherd", "runs on 27.2"] in changes
 
 

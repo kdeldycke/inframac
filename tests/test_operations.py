@@ -258,7 +258,7 @@ def test_a_run_that_changes_a_checkout_fails_its_record():
         return original(argv, root, account, input)
 
     original = mac._answer
-    mac._answer = status_after_append  # type: ignore[method-assign]
+    mac._answer = status_after_append
     outcomes = apply(mac, CHECKOUT)
     by_kind = {outcome.record.kind: outcome for outcome in outcomes}
     assert by_kind["line"].status is Status.APPLIED

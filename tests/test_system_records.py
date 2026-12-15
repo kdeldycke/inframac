@@ -280,7 +280,7 @@ def test_a_sysctl_record_sets_the_value_now_and_at_startup():
         Status.APPLIED
     ]
     assert mac.sysctls["kern.orchard"] == "12"
-    assert "<string>kern.orchard=12</string>" in mac.files[DAEMON].content
+    assert "<string>kern.orchard=12</string>" in (mac.files[DAEMON].content or "")
     assert (mac.files[DAEMON].owner, mac.files[DAEMON].mode) == ("root", "644")
 
 

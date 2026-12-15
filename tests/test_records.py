@@ -355,6 +355,7 @@ def test_the_bundled_python_scripts_parse_with_python_3_9():
     ]
     assert scripts
     for record in scripts:
+        assert record.content is not None
         ast.parse(record.content, filename=str(record.source), feature_version=(3, 9))
 
 

@@ -79,7 +79,7 @@ import json
 import plistlib
 import re
 from dataclasses import dataclass
-from typing import Any, ClassVar, Final
+from typing import Any, ClassVar, Final, TypeGuard
 
 from ..engine.plan import Status, Step
 from ..engine.records import Record
@@ -382,7 +382,7 @@ def _read_charging(scope: Scope) -> dict[str, Any]:
     return state
 
 
-def _charging_answer_holds(state: Any) -> bool:
+def _charging_answer_holds(state: Any) -> TypeGuard[dict[str, Any]]:
     """Whether `state` has the shape of an answer of {data}`CHARGING_READ_SCRIPT`.
 
     A supported setting holds its status, and the limit its percentage.

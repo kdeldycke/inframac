@@ -809,7 +809,11 @@ def test_a_record_of_a_machine_file_conflicts_with_a_bundled_one(monkeypatch):
     outcomes = plan_machine(
         machine(), FakeMac(), Facts(FakeMac()), records_of_lab, bundled_roles()
     )
-    notes = {outcome.record.source: outcome.note for outcome in outcomes}
+    notes = {
+        outcome.record.source: outcome.note
+        for outcome in outcomes
+        if outcome.record is not None
+    }
     assert notes["lab.toml#defaults1"] == "Conflicts with test.toml#defaults1."
 
 
@@ -850,7 +854,7 @@ roles = ["base"]
 )
 def test_a_root_change_tests_a_new_connection(problem, errors):
     mac = FakeMac(remote=True)
-    mac.reconnect_problem = lambda: problem  # type: ignore[method-assign]
+    mac.reconnect_problem = lambda: problem
     outcomes = apply(mac, ROOT_RECORD)
     notes = [
         outcome.note
