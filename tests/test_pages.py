@@ -12,7 +12,12 @@ import pytest
 
 from inframac.catalog import Entry
 from inframac.engine.records import load_records
-from inframac.engine.run import RECORD_KINDS, bundled_files, bundled_roles
+from inframac.engine.run import (
+    RECORD_KINDS,
+    bundled_files,
+    bundled_records,
+    bundled_roles,
+)
 from inframac.pages import (
     APPLY_MARK,
     OFF_MARK,
@@ -276,3 +281,26 @@ def test_the_cli_page_renders_the_command_tree():
     """
     cli_page = Path(__file__).parents[1] / "docs" / "cli.md"
     assert "```{click:tree} inframac" in cli_page.read_text(encoding="UTF-8")
+
+
+def test_the_readme_and_the_server_tutorial_count_the_services_of_a_server():
+    """The readme and the server tutorial repeat counts that the roles page computes.
+
+    A server turns its daemons off, and its `admin` and `guest` accounts turn off
+    the same agents, so the services it turns off add the two counts.
+    """
+    services = [record for record in bundled_records() if record.kind == "service"]
+    columns, rows = bundled_roles().matrix(services)
+    server = columns.index("server")
+    daemons, agents = rows[None][server], rows["admin"][server]
+    assert rows["guest"][server] == agents
+    root = Path(__file__).parents[1]
+    readme = (root / "readme.md").read_text(encoding="UTF-8")
+    tutorial = (root / "docs" / "tutorials" / "server.md").read_text(encoding="UTF-8")
+    assert (
+        f"like {daemons} daemons and Spotlight on a server, and {agents} agents"
+        in readme
+    )
+    assert f"where {daemons + agents} background services stay off" in readme
+    assert f"{daemons} daemons, and {agents} agents" in tutorial
+    assert f"turn off {daemons + agents} background services" in tutorial
