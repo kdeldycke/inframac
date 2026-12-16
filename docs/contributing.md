@@ -22,6 +22,10 @@ $ uv run --frozen --group docs -- sphinx-build -b html --fail-on-warning docs do
 
 This matches the Docs workflow, with the `--fail-on-warning` flag that `[tool.repomatic] sphinx.fail-on-warning` adds. `docs/conf.py` writes the pages of the services and of the records at each build, into folders that git ignores.
 
+```{todo}
+Delete the `prune_build_artifacts` hook of `docs/conf.py` once a click-extra release ships `click_extra_prune_build_artifacts`, which [kdeldycke/click-extra@ce9d3c8](https://github.com/kdeldycke/click-extra/commit/ce9d3c83b8082d79514539980c0290718bfa72f7) adds. Set that option to `True` in its place, and raise the `click-extra[sphinx]` floor of the `docs` group to that release.
+```
+
 ### Run the CLI
 
 ```shell-session
