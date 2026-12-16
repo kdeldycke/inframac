@@ -62,10 +62,10 @@ gigabytes.
 From macOS 27.0.1 to 27.2, Software Update also staged 170 optional assets after
 the update itself and before the install, 13.7 GB with the models of Apple
 Intelligence. A download that keeps retrying, like one blocked on a closed local
-port, holds the staging for up to 7201 seconds of awake time, then the log says `stageDownloadGroups timed out after 7201 Secs`
-and the update installs without the asset. A report shows the download of the
-update to 27.2.1, 18.76 GiB, stopped at 25.66% while a profile blocked the
-models, until the profile went away."""
+port, holds the staging for up to 7201 seconds of awake time, then the log says
+`stageDownloadGroups timed out after 7201 Secs` and the update installs without the
+asset. A report shows the download of the update to 27.2.1, 18.76 GiB, stopped at 25.66%
+while a profile blocked the models, until the profile went away."""
 
 RESTART_TIMEOUTS: Final = Timeouts(stop=900.0, locked=3600.0, running=1200.0)
 """The waits after an update that restarts the machine, which installs before
