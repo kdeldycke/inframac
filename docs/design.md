@@ -106,7 +106,7 @@ A `tcc` record kind: test each privacy permission with the action that it protec
 ```
 
 ```{todo}
-Let `check` report the Screen Sharing `remote-access` record blocked while `com.apple.screensharing.agent` lacks `kTCCServiceScreenCapture` or `kTCCServicePostEvent` in `/Library/Application Support/com.apple.TCC/TCC.db`, with the switch of [Before you start](tutorials/server.md#before-you-start) as the step to do by hand. The stand-in read both grants there with `sqlite3` over SSH, with SIP off: test the read with SIP on first.
+Let `check` report the Screen Sharing `remote-access` record blocked while `com.apple.screensharing.agent` lacks `kTCCServiceScreenCapture` or `kTCCServicePostEvent` in `/Library/Application Support/com.apple.TCC/TCC.db`, with the switch of [Before you start](tutorials/server.md#before-you-start) as the step to do by hand. A Mac of the inventory read both grants there with `sqlite3` over SSH, with SIP off: test the read with SIP on first.
 ```
 
 ```{todo}

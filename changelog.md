@@ -5,39 +5,36 @@
 > [!WARNING]
 > This version is **not released yet** and is under active development.
 
-- License the project under the GNU General Public License v2 or later, and add a license page.
-- Add a sitemap and `robots.txt`, so a crawler reaches every page of the site.
-- Document the configuration file, and add a contributing page with the development commands.
-- Take the colors of the 404 page from the logo, and add links to the installation and search pages.
-- Show the Stats CPU, GPU and RAM modules as a line chart and a mini widget, merged in one menu bar item.
-- Refresh the order of the menu bar icons, and add the icons of LuLu, Oversight, Tailscale and Claude Desktop.
-- Keep the fast-user-switcher icon out of the menu bar of an `owner` account.
-- Install `inframac` from PyPI in the quick starts, and document its Python matrix, its binaries and its release attestation.
-- Write a table that merges key by key, with `-dict-add`, so a change cannot drop the keys of a dictionary that a record does not name.
-- Add the position of `mpm.app` to the record of the menu bar icons.
-- Turn off the launch animation of the Dock for the `admin` and `guest` accounts.
 - Turn off the features of Apple Intelligence on servers with a configuration profile, which holds while SIP is on.
+- Write a table that merges key by key, with `-dict-add`, so a change cannot drop the keys of a dictionary that a record does not name.
+- Show the Stats CPU, GPU and RAM modules as a line chart and a mini widget, merged in one menu bar item.
+- Refresh the order of the menu bar icons, and add the icons of LuLu, Oversight, Tailscale, Claude Desktop and `mpm.app`.
+- Keep the fast-user-switcher icon out of the menu bar of an `owner` account.
+- Turn off the launch animation of the Dock for the `admin` and `guest` accounts.
+- Give 39 more services a role and correct 5 others, mostly from the manual pages of macOS 27.2.1.
+- License the project under the GNU General Public License v2 or later, and add a license page.
 - Fix the Windows binary, which stopped at start with `ModuleNotFoundError: No module named 'pwd'`.
-- List on the services page the labels that setup scripts name but macOS 27.2.1 lacks, and the property lists whose label differs from their name.
-- Give 38 more services a role and correct 5 others, mostly from the manual pages of macOS 27.2.1.
-- Note how macOS deletes the models of Apple Intelligence and blocks their downloads, and how a blocked download stalls a macOS update.
-- Note the folders of Biome and Trial, why Notification Center stays on, and reports of what breaks without `contactsd`, `donotdisturbd`, `translationd` or `AirPlayXPCHelper`.
-- Note how `spctl`, the Gatekeeper prompts and `atsutil` behave on macOS 27.2.1, which also ignores the row and column keys of Launchpad.
-- Note where macOS keeps the eligibility for Apple Intelligence, the country of the Mac and the state of Siri, and give `countryd` a role.
-- Note how `eligibilityd` decides on Clean Up, iPhone Mirroring and the code completion of Xcode, and why an edit of its files does not last.
-- Note where the services of Apple Intelligence log, and a report that Apple Pay stops while SIP is off.
-- Note where `assetsubscriptiond` keeps its subscriptions, that Music loops too without `translationd`, and that launchd runs a job again after a non-zero exit.
-- Note that the Spotlight pane of macOS 27.2.1 opens with the string values of the `owner` record, where a report says 27.0.1 crashed.
+- Install `inframac` from PyPI in the quick starts, and document its Python matrix, its binaries and its release attestation.
+- Add a binaries page that lists the binaries of each release, with their VirusTotal analyses.
+- Document the configuration file, and add a contributing page with the development commands.
+- Add a sitemap and `robots.txt`, so a crawler reaches every page of the site.
+- Take the colors of the 404 page from the logo, and add links to the installation and search pages.
+- Link the bare URLs of record comments on the record pages.
 - Warn on the installation page that the records of services also act on an older macOS, where a report says a similar set broke the windows of apps.
-- Note how a reset of the models of Apple Intelligence acts, why only a profile blocks their downloads, and which log lines confirm a removal.
-- Note that a service of `mdmclient` lists the profiles of the system with no root, and which declaration turns off Visual Intelligence.
-- Note that a block of the model downloads on a missing folder of Apple's server fails within seconds, and that a started download keeps its address across a restart.
-- Pin the evidence links of a compared project to its newest release, and note the sizes of the model sets that reports measured.
-- Note in the server tutorial that Reduced Security turns SIP back on, and that iPhone and iPad apps need Full or Reduced Security.
-- Add the projects read to the benchmark page, with the version read of each.
 - Warn in the server tutorial that the built-in screen of a MacBook server stays black, since the role turns `corebrightnessd` off, and show how to light it.
 - Add the one-time switch of Screen Sharing in System Settings to the prerequisites of the server tutorial.
+- Note in the server tutorial that Reduced Security turns SIP back on, and that iPhone and iPad apps need Full or Reduced Security.
 - Note in the server tutorial that macOS 27.2.1 removes a downloaded profile 8 minutes after you open it.
+- List on the services page the labels that setup scripts name but macOS 27.2.1 lacks, and the property lists whose label differs from their name.
+- Note how macOS deletes the models of Apple Intelligence, why only a profile blocks their downloads, and how each block acts on a macOS update.
+- Note where macOS keeps the eligibility for Apple Intelligence, the country of the Mac and the state of Siri, and how `eligibilityd` decides.
+- Note where the services of Apple Intelligence log, and a report that Apple Pay stops while SIP is off.
+- Note that a service of `mdmclient` lists the profiles of the system with no root, and which declaration turns off Visual Intelligence.
+- Note the folders of Biome and Trial, why Notification Center stays on, and reports of what breaks without `contactsd`, `donotdisturbd`, `translationd` or `AirPlayXPCHelper`.
+- Note where `assetsubscriptiond` keeps its subscriptions, and that launchd runs a job again after a non-zero exit.
+- Note how `spctl`, the Gatekeeper prompts and `atsutil` behave on macOS 27.2.1, which also ignores the row and column keys of Launchpad.
+- Note that the Spotlight pane of macOS 27.2.1 opens with the string values of the `owner` record, where a report says 27.0.1 crashed.
+- Add the projects read to the benchmark page, with the version read of each, and pin the evidence links of each compared project to that version.
 
 ## [`0.1.1` (2026-12-08)](https://github.com/kdeldycke/inframac/compare/v0.1.0...v0.1.1)
 

@@ -2,7 +2,7 @@
 
 ## Configuration file
 
-The configuration file holds the defaults of the commands. inframac reads `config.toml` in `~/Library/Application Support/inframac/`, and each key of its `[inframac]` table takes the name of an option:
+The configuration file holds the defaults of the commands. inframac reads the first file that it can parse in `~/Library/Application Support/inframac/`, like `config.toml`, and each key of its `[inframac]` table takes the name of an option:
 
 ```toml
 [inframac]
