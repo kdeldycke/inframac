@@ -222,6 +222,7 @@ first-seen = "27.2.1"
 role = "Time Machine backups to the NAS."
 
 [daemon."com.apple.backupd-helper"]
+# A report says that its CacheDelete service, `com.apple.TMCacheDelete`, reports the space of the local snapshots of Time Machine about a minute after a snapshot, and still reports it for a while after their delete, on a beta of macOS 27.2. On macOS 27.2.1, `com.apple.TMCacheDeleteService.plist` of `/System/Library/CacheDelete` defines that service.
 program = "/System/Library/CoreServices/TimeMachine/backupd-helper"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -503,6 +504,8 @@ first-seen = "27.2.1"
 role = "Checks the ports for liquid, a hardware safety check."
 
 [daemon."com.apple.logd"]
+# A report says that the system log held 2.9 GB on a beta of macOS 27.2: 1.6 GB of entries in `/private/var/db/diagnostics`, and 1.3 GB of format strings in `/private/var/db/uuidtext`. There, `Persist` rotated by size, after about a day, and `Special` kept its entries for up to 30 days. In that report, its CacheDelete service, `com.apple.logd.cachedelete`, answered 0 bytes at each urgency, so macOS never frees the log for space. `log erase --all`, then `log erase --uuidtext`, as root, took the two folders to 555 MB, and logd wrote new entries at once.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 90 MB, for the system.
 program = "/usr/libexec/logd"
 starts = ["at load", "kept alive", "on demand"]
@@ -1074,6 +1077,8 @@ added = "15.8.2"
 role = "Tracks login items and third-party daemons, like tailscaled."
 
 [agent."com.apple.cache_delete"]
+# On macOS 27.2.1, it runs `deleted`, which asks the services that `/System/Library/CacheDelete` defines to free space when the disk fills: 28 of them, like those of logd, revisiond, Spotlight, Time Machine and MobileAsset. A report says that the files that apps flag purgeable belong to [`com.apple.deleted_helper`](com.apple.deleted_helper.md), as `fspurgeable_data` and `fspurgeable_document`, on a beta of macOS 27.2. The local copies of the files of a File Provider app, like OneDrive, are such files.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 42 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CacheDelete.framework/deleted"
 starts = ["on an event", "on demand"]

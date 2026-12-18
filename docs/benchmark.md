@@ -243,6 +243,7 @@ Another job than setting up and checking Macs:
 - [munki](https://github.com/munki/munki) (~3,500 stars) and [Installomator](https://github.com/Installomator/Installomator) (~1,500 stars): deploy software.
 - [nudge](https://github.com/macadmins/nudge) (~1,300 stars), [super](https://github.com/Macjutsu/super) (~900 stars) and [SOFA](https://github.com/macadmins/sofa) (~470 stars): prompt for, run and track the updates of macOS.
 - [Zentral](https://github.com/zentralopensource/zentral) (~900 stars): an MDM and inventory server, like Fleet.
+- [MacSpace](https://github.com/1architect/macspace-releases) (~550 stars): an app that cleans System Data and frees the models of Apple Intelligence. Read at `1.1.5`, it also turns off analytics, ads and a few features with a profile, feature flags and preferences, and turns them off again every 15 minutes while it runs.
 - [desktoppr](https://github.com/scriptingosx/desktoppr) (~390 stars): sets the desktop picture.
 - [utiluti](https://github.com/scriptingosx/utiluti) (~320 stars): sets the default apps.
 - [mergen](https://github.com/sametsazak/mergen) (~250 stars): an app that audits security settings.
@@ -289,6 +290,7 @@ inframac read each project below whole, at one version, to carry what it knew ab
 | [XcodeLLM](https://gist.github.com/Kyle-Ye/4ad1aa92df3a31bd812487af65e16947)                | `44fa229`    | 2026-12-15 |
 | [disable-apple-tracking](https://github.com/rayhanadev/disable-apple-tracking)              | `e6561b0`    | 2026-12-15 |
 | [pared](https://github.com/4evy/pared)                                                      | `2.2.0`      | 2026-12-15 |
+| [MacSpace](https://github.com/1architect/macspace-releases)                                 | `1.1.5`      | 2026-12-19 |
 
 ## Project URLs
 

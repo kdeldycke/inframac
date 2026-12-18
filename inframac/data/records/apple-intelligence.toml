@@ -18,22 +18,43 @@
 # also wrote `allowWritingTools = false` to `.GlobalPreferences`,
 # `Assistant Allowed = false` to `com.apple.ironwood.support` and
 # `DisableImagePlaygroundiCloudSetting = true` to `com.apple.icloud.managed`, in
-# the same folder.
+# the same folder. A report says that on a beta of macOS 27.2, such a profile
+# also made System Settings hide Apple Intelligence and say that the organization
+# turned its extensions off, and held the download of the models until the
+# profile went away.
 #
 # The forced preferences cover the features that have no restriction key, with
 # one `com.apple.ManagedClient.preferences` payload per domain. macOS 27.2.1
 # applies at most one domain of a payload that holds several, and logs:
 # `MCX_ConfigPayload.payloadApplicationDomain expected 1 managed prefs dict, but found 7`
 #
+# A report says that `LocallyDisabled` of `com.apple.spatialphotosrelive`,
+# written with its notification, also released the models of Spatial Photos, on
+# a beta of macOS 27.2: their subscription went within 5 minutes, and the next
+# purge freed them. Whether the forced value of this profile does the same is not
+# tested.
+#
 # No key of such a profile turns off Visual Intelligence, Siri AI or the
 # natural-language editing of Calendar. A report says that the declaration
 # `com.apple.configuration.intelligence.settings` takes
 # `AllowVisualIntelligence` and `Apps.Calendar.AllowNaturalLanguageEditing`
-# from macOS 27, through supervised device management only.
+# from macOS 27, through supervised device management only. Another report keeps
+# the agents of Visual Intelligence and Siri AI off with feature flags, even with
+# SIP on: see the services page.
 #
-# The profile does not block the downloads of the models: a download blocked on
-# a closed local port stalls each macOS update, as the docstring of
+# The profile holds no key that blocks the downloads of the models: a download
+# blocked on a closed local port stalls each macOS update, as the docstring of
 # `INSTALL_TIMEOUT` in `inframac/ops/updates.py` says.
+#
+# ```{todo}
+# Add to the next version of this profile the restriction keys that the binaries
+# of macOS 27.2.1 carry and that it lacks: `allowAppleIntelligenceReport`,
+# `allowImageWand`, `allowPhotorealisticImageGeneration` and
+# `allowVisualIntelligenceSummary`, each set to false. A report says that the
+# schema of Apple marks `allowImageWand` and `allowVisualIntelligenceSummary` as
+# not for macOS, and lists no `allowPhotorealisticImageGeneration`: check each
+# one in `/Library/Managed Preferences/` once the profile is installed.
+# ```
 [[file]]
 path = "/Library/Application Support/Apple Intelligence off.mobileconfig"
 mode = "644"

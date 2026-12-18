@@ -57,10 +57,13 @@ added = "15.8.2"
 
 [daemon."com.apple.ReportCrash.Root"]
 # On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# On macOS 27.2.1, launchd also marks it `force-enabled`, and starts it whatever that override. A report saw it run after a restart with the override in place and SIP on, on a beta of macOS 27.2.
 program = "/System/Library/CoreServices/ReportCrash"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Writes the crash reports of the processes that run as root."
 
 [daemon."com.apple.ReportMemoryException"]
 program = "/usr/libexec/ReportMemoryException"
@@ -75,6 +78,9 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.SubmitDiagInfo"]
+# On macOS 27.2.1, with the records of `telemetry.toml`, it logged `Initiating submission for 'Primary' optIn: OUT` 22 times in 4 days, in the subsystem `com.apple.osanalytics.daFlow`, and never `optIn: IN`. In that time, `LastFullSubmissionSuccess` of `/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist` still moved: that date proves no upload.
+#
+# A report says that a beta of macOS 27.2 sets `SeedAutoSubmit` in that file, then sends the diagnostics whatever `AutoSubmit` says, with `optIn: IN`. A profile that forces `AutoSubmit` of `com.apple.SubmitDiagInfo` and the restriction `allowDiagnosticSubmission` turned the decision to `optIn: OUT`. The binaries of macOS 27.2.1 carry both keys.
 program = "/System/Library/CoreServices/SubmitDiagInfo"
 starts = ["on demand"]
 added = "15.8.2"
@@ -83,7 +89,7 @@ role = "Sends the diagnostics to Apple."
 
 [daemon."com.apple.analyticsd"]
 # ```{warning}
-# This daemon never stays off: launchd loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
+# This daemon never stays off: launchd marks it `force-enabled` on macOS 27.2.1, and loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
 # ```
 #
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, for the system.
@@ -123,11 +129,15 @@ starts = ["every 86400 s", "on an event", "on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.coresymbolicationd"]
+# On macOS 27.2.1, it keeps the cache of symbols in `/System/Library/Caches/com.apple.coresymbolicationd`, which only root can open, and `symbolscache` reads or changes it. A report says that the cache is one memory-mapped file, `data`, which the daemon marks purgeable and builds again when it is missing, on a beta of macOS 27.2. System Settings then counts it as free space.
+#
+# A report measured that file at 1.55 to 2.10 GB, on a beta of macOS 27.2. It grew back to 1.55 GB within a day of a purge.
 program = "/System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd"
 starts = ["on demand"]
 sessions = ["#IfFeatureFlagEnabled", "#Then"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Manages the cache of the symbols of the libraries of macOS."
 
 [daemon."com.apple.csrutil.report"]
 program = "/usr/bin/csrutil"
@@ -196,7 +206,7 @@ first-seen = "27.2.1"
 
 [daemon."com.apple.osanalytics.osanalyticshelper"]
 # ```{warning}
-# This daemon never stays off: launchd loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
+# This daemon never stays off: launchd marks it `force-enabled` on macOS 27.2.1, and loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
 # ```
 program = "/System/Library/CoreServices/osanalyticshelper"
 starts = ["on an event", "on demand"]
@@ -293,9 +303,13 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.tailspind"]
+# On macOS 27.2.1, `tailspin info` answers `tailspin has been disabled (default behavior)`. A report says that a beta of macOS 27.2 turns it on, with a kernel trace buffer of 100 MB and a sample of each process every 10 ms, and that `tailspin disable` then freed about 100 MB of wired memory.
+#
+# The manual page of `tailspin` says, on macOS 27.2.1, that `tailspin enable` and `tailspin disable` hold across restarts and updates of macOS. `spindump`, `ktrace` and `fs_usage` read its trace, and Shift-Control-Option-Command-Comma saves it to a file.
 program = "/usr/libexec/tailspind"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+role = "The helper of `tailspin`, which keeps the last 20 seconds of the system for hang reports."
 
 [daemon."com.apple.triald.system"]
 # On a server under macOS 27.2.1, with SIP on, it held 11 MB, for the system.
@@ -318,12 +332,17 @@ first-seen = "27.2.1"
 
 [agent."com.apple.DiagnosticsReporter"]
 # On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# A report says that its override and that of [`com.apple.ReportGPURestart`](com.apple.ReportGPURestart.md) kept launchd from loading either one after a restart, with SIP on, on a beta of macOS 27.2. The crash reports go on: [`com.apple.ReportCrash`](com.apple.ReportCrash.md) still writes them.
 program = "/System/Library/CoreServices/Diagnostics Reporter.app/Contents/MacOS/Diagnostics Reporter"
 starts = ["on a path"]
 added = "15.8.2"
+role = "Shows the dialog of an app that quit unexpectedly, with its Report button."
 
 [agent."com.apple.ReportCrash"]
 # On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# On macOS 27.2.1, launchd also marks it `force-enabled`, and starts it whatever that override. A report saw it run after a restart with the override in place and SIP on, on a beta of macOS 27.2.
 program = "/System/Library/CoreServices/ReportCrash"
 starts = ["on demand"]
 added = "15.8.2"
@@ -351,11 +370,18 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.diagnosticextensionsd"]
+# On macOS 27.2.1, launchd marks it `force-enabled`, like [`com.apple.analyticsd`](com.apple.analyticsd.md), which starts whatever its override.
+#
+# ```{todo}
+# In an `admin` session, after a restart, check whether this agent runs while its override is off. If it runs, delete its record of `inframac/data/records/services.toml`, as for [`com.apple.analyticsd`](com.apple.analyticsd.md).
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 28 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/diagnosticextensionsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Gathers the diagnostic files of the feedback tools of Apple."
 
 [agent."com.apple.diagnostics_agent"]
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, in the sessions of 2 accounts.

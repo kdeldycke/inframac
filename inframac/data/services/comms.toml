@@ -205,6 +205,8 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.telephonyutilities.callservicesd"]
+# A report says that it asks for the speech models of Live Voicemail, call transcription and the live captions of FaceTime, and for the voices of call screening, on a beta of macOS 27.2. Overrides to false of the feature flags `CallRecording`, `CallScreeningEnabled`, `CaptionDeliveryForFaceTime`, `AudioCallTranslationMac` and `VideoCallTranslationMac` of `TelephonyUtilities`, written as root, turned these features off after a restart. macOS 27.2.1 declares these 5 flags.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 91 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/TelephonyUtilities.framework/callservicesd"
 starts = ["on an event", "on demand"]

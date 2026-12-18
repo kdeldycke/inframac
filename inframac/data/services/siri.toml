@@ -15,6 +15,10 @@ first-seen = "27.2.1"
 #
 # On macOS 27.2.1, the domain of Apple Intelligence reads 10 inputs, like `OS_ELIGIBILITY_INPUT_SIRI_LANGUAGE`, `OS_ELIGIBILITY_INPUT_GENERATIVE_MODEL_SYSTEM` and `OS_ELIGIBILITY_INPUT_EXTERNAL_BOOT_DRIVE`. The second file holds the domains that reports name for Clean Up, `OS_ELIGIBILITY_DOMAIN_STRONTIUM`, for the code completion of Xcode, `OS_ELIGIBILITY_DOMAIN_XCODE_LLM`, and for iPhone Mirroring, `OS_ELIGIBILITY_DOMAIN_IRON`. The first two read the region code of the Mac. The domain of iPhone Mirroring reads the billing country, the located country and the class of the device.
 #
+# On macOS 27.2.1, the second file also holds `OS_ELIGIBILITY_DOMAIN_SIRI_MODE`, with 9 inputs, like `OS_ELIGIBILITY_INPUT_DEVICE_AND_SIRI_LANGUAGE_MATCH` and `OS_ELIGIBILITY_INPUT_SIRI_LANGUAGE`. A report reads its answer as the eligibility of Apple Intelligence, on a beta of macOS 27.2: 4 while the Siri language and the language of the Mac match, 2 while they differ. In a virtual machine, where `kern.hv_vmm_present` is 1, Apple Intelligence never became eligible.
+#
+# That report changes the Siri language with a write of `Session Language` in `com.apple.assistant.backedup`, then the Darwin notification `AFLanguageCodeDidChangeDarwinNotification`, which the binaries of macOS 27.2.1 carry. The answer then changed within about 10 ms, in both directions. A Siri language other than that of the Mac held across a cold boot, 2 hours online and an update of macOS. A change between two such languages, like en-US to en-GB, kept the models, and an empty `Session Language` made macOS use the language of the Mac again. With the iCloud sync of Siri on, the change also reached the iPhone of the same Apple Account.
+#
 # Reports say that the Macs sold in mainland China carry the region code `CH`, which makes Apple Intelligence, Clean Up and the code completion of Xcode not eligible, on macOS 15. A report says that iPhone Mirroring was not eligible in the European Union, on macOS 15.3.
 #
 # On macOS 27.2.1, `diskutil info /` shows `Removable Media: Fixed` for an internal startup disk, and the input `OS_ELIGIBILITY_INPUT_EXTERNAL_BOOT_DRIVE` is eligible. Reports say that this input reads the flag `MNT_REMOVABLE` of `/`, so a Mac that starts from a removable disk is not eligible for Apple Intelligence, on macOS 15.
@@ -116,6 +120,8 @@ role = "The core of Siri."
 # On macOS 27.2.1, Command-Space opens nothing while it is off. So it goes off with Spotlight, and in the same run as [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md) and [`com.apple.GenerativeFunctions.agentstored`](com.apple.GenerativeFunctions.agentstored.md): Siri AI retries them at full CPU while it runs without them.
 #
 # On macOS 27, the four-finger pinch that opens Apps needs it too. With the Spotlight index off, Command-Space still finds an app from its typed name, through Launch Services, and the empty panel lists no app.
+#
+# On macOS 27.2.1, its property list sets `Disabled` while the feature flag `IntelligenceFlow/Campo` is off. A report says that an override of that flag to false, in `/Library/Preferences/FeatureFlags/Domain/IntelligenceFlow.plist`, kept launchd from loading Siri AI after a restart, with SIP on, on a beta of macOS 27.2. [`com.apple.Spotlight`](com.apple.Spotlight.md) then drew the panel of Command-Space again.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 186 MB, in the sessions of 2 accounts.
 program = "/System/Applications/Siri AI.app/Contents/MacOS/Siri AI"
@@ -283,6 +289,7 @@ starts = ["on an event", "on demand"]
 added = "26.7.2"
 
 [agent."com.apple.visualintelligenced"]
+# On macOS 27.2.1, its property list sets `Disabled` while the feature flag `Tamale/DaemonEnabled` is off. A report says that an override of that flag to false kept launchd from loading it after a restart, with SIP on, on a beta of macOS 27.2.
 program = "/System/Library/PrivateFrameworks/VisualIntelligenceServices.framework/visualintelligenced"
 starts = ["on an event", "on demand"]
 added = "27.0.1"

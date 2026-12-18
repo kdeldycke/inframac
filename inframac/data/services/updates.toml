@@ -45,6 +45,10 @@ added = "15.8.2"
 #
 # On macOS 27.2.1, it keeps its subscriptions in `/private/var/db/assetsubscriptiond/UAFAssetSubscriptions.db`, a SQLite file that every account can read. The table `Subscriptions` holds a row per subscription, with the client in `k0`, like `model-catalog`, `siritts` or `com.apple.translationd.uaf`. The table `SystemAssetSetUsages` lists the asset sets in use, like `com.apple.MobileAsset.UAF.FM.Visual`. A report says that a subscription never expires: its client removes it with the `Unsubscribe` operation, and `Subscribe` skips a request that matches one already held.
 #
+# A report says that the subscriptions of a deleted account stay in that database, 23 rows of `model-catalog` for each account, and keep the models on the disk across restarts, on a beta of macOS 27.2. A delete of these rows as root, with the daemon running, kept the models away after a restart.
+#
+# The same report says that the clients of the Siri, speech and language assets subscribe again within hours: the speech recognition broker, [`com.apple.telephonyutilities.callservicesd`](com.apple.telephonyutilities.callservicesd.md), the embedded speech service, the spelling checker, DictionaryServices and the keyboard service. Only the set of Spatial Photos follows the model catalog: `LocallyDisabled` set to true in `com.apple.spatialphotosrelive`, with its notification, removed its subscription within 5 minutes, and the next purge freed its files.
+#
 # On macOS 27.2.1, a report measured the foundation models at 6.0 GB, the models of Spatial Photos at 434 MB, and those of image generation and Genmoji at 101 MB. On macOS 27.3, another report measured Spatial Photos at 502 MB and Clean Up at 258 MB.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, for the system.
@@ -83,6 +87,8 @@ added = "15.8.2"
 # On macOS 27.2.1, it runs in the sandbox profile `mobileassetd`. A report says that this sandbox keeps it from the plain preferences of the system, so that only a profile sets such a key, on macOS 27.
 #
 # A report gives the log of an elimination that [`com.apple.assetsubscriptiond`](com.apple.assetsubscriptiond.md) asks for, on macOS 27, in the category `AutoControl`. The request holds `MA-AUTO:ELIMINATE_ALL_FOR_ASSET_TYPE` and the asset type. A line of `{_removeAllContentForEliminateTracker}` counts the assets that a lock keeps, in `notRemovedStillLocked`, and `{_eliminateCompleteIfAllDone} [SUCCESS] done with asset-selector elimination` ends it. macOS 27.2.1 carries these messages.
+#
+# On macOS 27.2.1, `/System/Library/CacheDelete/com.apple.MobileAsset.plist` defines its CacheDelete service, `com.apple.mobileassetd.cache-delete`. A report says that it keeps an asset while a lock of `/System/Library/AssetsV2/persisted/AutoAssetLocker/` holds it, and deletes the unlocked assets only when the disk fills, on a beta of macOS 27.2. A purge of that service at urgency 1, by a standard account, then freed 12.04 GB of the models of Apple Intelligence in 4.6 seconds. It never deletes the assets of documentation, dictionaries, suggestions and geographic data. It keeps an asset that it no longer tracks for 15 days from its install, with the log message `will not delete, recent client interest`.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 197 MB, for the system.
 #

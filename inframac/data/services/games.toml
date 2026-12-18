@@ -29,6 +29,7 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.gamed"]
+# A report says that it still starts on demand and contacts Apple while a profile sets the restriction `allowGameCenter` to false, on a beta of macOS 27.2.
 program = "/usr/libexec/gamed"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

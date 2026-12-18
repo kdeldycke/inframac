@@ -6,6 +6,56 @@ Each service links to a page of its own, with its facts and its notes on how it 
 
 Some services stay off until an override turns them on. On macOS 27.2.1, the property lists of 31 daemons and 1 agent set `Disabled`, like those of `com.apple.smbd`, `com.apple.AEServer` and `com.apple.tftpd`. launchd runs such a service only after `launchctl enable` writes an override for it, as for `com.openssh.sshd` once Remote Login is on. A record that turns one off pins that state.
 
+A feature flag can keep a service off too. On macOS 27.2.1, 12 of the 913 property lists set `Disabled` with a condition on a flag, `#IfFeatureFlagEnabled` or `#IfFeatureFlagDisabled`. macOS declares each flag in `/System/Library/FeatureFlags/Domain/`, and reads the overrides of `/Library/Preferences/FeatureFlags/Domain/` at startup, so an override acts after a restart. A report says that such an override holds with SIP on, on a beta of macOS 27.2. The same report says that macOS refuses an override that holds `Enabled` beside `DevelopmentPhase`, the key that macOS gives each flag that it declares. The services that a flag keeps off on macOS 27.2.1:
+
+```{container} wrap-code
+[`com.apple.campo`](services/com.apple.campo.md)
+: Off while `IntelligenceFlow/Campo` is off.
+
+[`com.apple.filederivatived`](services/com.apple.filederivatived.md)
+: Off while `FileDerivativeService/Daemon` is on.
+
+[`com.apple.hybridsearchd`](services/com.apple.hybridsearchd.md)
+: Off while `PlatformDaemons`, `ObservationIndexing` and `MailIndexing` of `GenerativeLearningPlatform` are all off.
+
+[`com.apple.intelligenceflowd`](services/com.apple.intelligenceflowd.md)
+: Off while `IntelligenceFlow/IntelligenceFlow` is on.
+
+[`com.apple.MenuBarAgent`](services/com.apple.MenuBarAgent.md)
+: Off while `MenuBar/MenuBarQFA` is off.
+
+[`com.apple.metadata.mds.index.readonly`](services/com.apple.metadata.mds.index.readonly.md)
+: Off while `Spotlight/ReadOnlyIndexDaemon` is off.
+
+[`com.apple.security.cloudkeychainproxy3`](services/com.apple.security.cloudkeychainproxy3.md)
+: Off while `Security/EnableSecureObjectSync` is off.
+
+[`com.apple.security.keychain-circle-notification`](services/com.apple.security.keychain-circle-notification.md)
+: Off while `Security/EnableSecureObjectSync` is off.
+
+[`com.apple.Spotlight`](services/com.apple.Spotlight.md)
+: Off while `IntelligenceFlow/Campo` is on.
+
+[`com.apple.usbaudiod`](services/com.apple.usbaudiod.md)
+: Off while `usbaudiod/useAUASD` is off.
+
+[`com.apple.ValidUpdater`](services/com.apple.ValidUpdater.md)
+: Off while `SwiftCRLite/EnableValidUpdater` is off.
+
+[`com.apple.visualintelligenced`](services/com.apple.visualintelligenced.md)
+: Off while `Tamale/DaemonEnabled` is off.
+```
+
+```{todo}
+On a server with SIP on, write overrides to false of `IntelligenceFlow/Campo` and `Tamale/DaemonEnabled`, then check across a restart and an update of macOS that launchd loads neither Siri AI nor Visual Intelligence, and that the classic Spotlight panel opens. If they hold, write them with records of the `server` role, in place of the service records of these two agents, which act only while SIP is off.
+```
+
+launchd also marks some services `force-enabled`, a property that `launchctl print` lists, and starts them whatever their override. On a server, [`com.apple.analyticsd`](services/com.apple.analyticsd.md) and [`com.apple.osanalytics.osanalyticshelper`](services/com.apple.osanalytics.osanalyticshelper.md) start at each startup with their override off, even with SIP off. A report saw [`com.apple.ReportCrash`](services/com.apple.ReportCrash.md) run after a restart with its override off and SIP on, on a beta of macOS 27.2. On macOS 27.2.1, 15 services carry this property:
+
+```{container} wrap-code
+[`com.apple.analyticsd`](services/com.apple.analyticsd.md), [`com.apple.diagnosticextensionsd`](services/com.apple.diagnosticextensionsd.md), [`com.apple.DumpPanic`](services/com.apple.DumpPanic.md), [`com.apple.logd`](services/com.apple.logd.md), [`com.apple.logd_helper`](services/com.apple.logd_helper.md), [`com.apple.logd_reporter`](services/com.apple.logd_reporter.md), [`com.apple.mobile.obliteration`](services/com.apple.mobile.obliteration.md), [`com.apple.mobile.softwareupdated`](services/com.apple.mobile.softwareupdated.md), [`com.apple.mobileactivationd`](services/com.apple.mobileactivationd.md), [`com.apple.osanalytics.osanalyticshelper`](services/com.apple.osanalytics.osanalyticshelper.md), [`com.apple.ReportCrash`](services/com.apple.ReportCrash.md), [`com.apple.ReportCrash.Root`](services/com.apple.ReportCrash.Root.md), [`com.apple.symptomsd-diag`](services/com.apple.symptomsd-diag.md), [`com.apple.sysdiagnose`](services/com.apple.sysdiagnose.md) and [`com.apple.sysdiagnose_helper`](services/com.apple.sysdiagnose_helper.md).
+```
+
 The catalog holds what a scan of macOS found: the label inside each property list of its `LaunchDaemons` and `LaunchAgents` folders. `launchctl` takes that label, which can differ from the name of the file. On macOS 27.2.1, 59 of the 925 property lists of these folders hold another label, and a command that names such a file acts on no service. Setup scripts name these files of macOS 27.2.1 in place of their labels:
 
 ```{container} wrap-code

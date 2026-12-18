@@ -124,6 +124,7 @@ program = "/System/Library/PrivateFrameworks/TVIdleServices.framework/idleassets
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 removed = "26.7.2"
+role = "Downloads the Aerial wallpapers and screen savers."
 
 [daemon."com.apple.kcproxy"]
 program = "/usr/libexec/kcproxy"

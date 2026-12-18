@@ -68,10 +68,14 @@ starts = ["on an event"]
 added = "15.8.2"
 
 [daemon."com.apple.revisiond"]
+# On macOS 27.2.1, it keeps the earlier versions in `/System/Volumes/Data/.DocumentRevisions-V100`, which only root can list, and `/System/Library/CacheDelete` defines a CacheDelete service for it. A report says that this folder carries no flag of SIP, and that `launchctl bootout system/com.apple.revisiond` fails while SIP is on, on a beta of macOS 27.2. That report empties the store: it stops the daemon with `kill -STOP`, deletes the content of the folder, then kills the daemon, and launchd starts a new one with an empty store. The earlier versions of each document are then gone.
+#
+# A report measured 6.35 GB in that folder, on a beta of macOS 27.2: its delete freed about 5 GB.
 program = "/System/Library/PrivateFrameworks/GenerationalStorage.framework/Versions/A/Support/revisiond"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Stores the earlier versions of documents."
 
 [daemon."com.apple.scsid"]
 program = "/usr/libexec/scsid"
@@ -133,10 +137,12 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.StorageManagement.Service"]
+# A report read its code, on a beta of macOS 27.2. System Data is the used space of the Data volume, less macOS and each other category, and Documents leaves out `~/Library`. A folder of `~/Library` that no category claims, like `~/Library/CloudStorage`, then counts in System Data. On macOS 27.2, the same report saw Applications count the whole of `~/Library/Application Support`, with no row of its own. The service answers only a client with the entitlement `com.apple.storage-data`.
 program = "/System/Library/PrivateFrameworks/StorageManagement.framework/PlugIns/StorageManagementService"
 starts = ["on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
+role = "Sizes the categories of the Storage pane of System Settings."
 
 [agent."com.apple.apfsuseragent"]
 program = "/System/Library/CoreServices/APFSUserAgent"

@@ -10,6 +10,10 @@
 # Preference & Version to trigger reprompt". On macOS 27.2.1, an opt-out made in
 # the user interface carries version 18. The version comes first, so that no
 # process reads the opt-out without it.
+#
+# On macOS 27.2.1, with these records, SubmitDiagInfo logs `optIn: OUT` at each
+# run. A beta of macOS sends the diagnostics whatever `AutoSubmit` says, a report
+# says: see the notes of `com.apple.SubmitDiagInfo` on the services page.
 [[defaults]]
 domain = "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory"
 key = "AutoSubmitVersion"
@@ -81,9 +85,26 @@ mscp = "system_settings_siri_disable"
 # in this key or in `allowIdentifierForAdvertising` turned Personalized Ads off
 # in System Preferences. `forceLimitAdTracking`, which the CIS Benchmark of
 # macOS 11 sets, is a key that Apple documents for iOS only.
+#
+# A report says that macOS sets `allowIdentifierForAdvertising` of this domain
+# back to true about once a day, on a beta of macOS 27.2, so that no `defaults`
+# record keeps the advertising identifier off: see the notes of
+# `com.apple.ap.adprivacyd` on the services page.
 [[defaults]]
 domain = "com.apple.AdLib"
 key = "allowApplePersonalizedAdvertising"
 value = false
 roles = ["owner", "admin", "guest"]
 mscp = "system_settings_personalized_advertising_disable"
+
+# ```{todo}
+# Test a profile of the `server` role that sets these restrictions, then add the
+# ones that hold to its records: `allowIdentifierForAdvertising`,
+# `allowSpotlightInternetResults`, `allowGameCenter`, `allowNews` and
+# `allowNewsToday` to false, and `forceOnDeviceOnlyDictation` and
+# `forceOnDeviceOnlyTranslation` to true. A report says that macOS forced each of
+# them from a profile installed by hand, with no supervision, on a beta of macOS
+# 27.2, and the binaries of macOS 27.2.1 carry each key. The same report says
+# that `gamed` still starts with `allowGameCenter` off, and that News.app still
+# opens from its path with `allowNews` off.
+# ```

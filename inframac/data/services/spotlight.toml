@@ -128,6 +128,10 @@ added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.hybridsearchd"]
+# On macOS 27.2.1, its property list sets `Disabled` only while the feature flags `PlatformDaemons`, `ObservationIndexing` and `MailIndexing` of `GenerativeLearningPlatform` are all off. macOS 27.2.1 declares no `PlatformDaemons`, which then reads off, so the other two decide.
+#
+# A report says that with overrides of these flags to false, Mail finds no message, with Apple Intelligence on or off, on a beta of macOS 27.2. Mail logs `MailSearchClient: Not ready since Generative Search feature flags are disabled`, and searches only the messages that it gave to Spotlight. With the overrides gone and a restart, the search worked again.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 97 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/hybridsearchd"
 starts = ["on an event", "on demand"]

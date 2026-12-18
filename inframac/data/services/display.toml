@@ -90,6 +90,7 @@ first-seen = "27.2.1"
 program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/ReportGPURestart"
 starts = ["on request"]
 added = "15.8.2"
+role = "Reports the restarts of the GPU."
 
 [agent."com.apple.SafeEjectGPUAgent"]
 program = "/System/Library/CoreServices/Menu Extras/SafeEjectGPUExtra.menu/Contents/MacOS/SafeEjectGPUAgent"

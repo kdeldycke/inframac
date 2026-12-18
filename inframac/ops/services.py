@@ -34,6 +34,10 @@ nothing in the system domain. A kill does not help either: launchd starts the
 service again at the next call of a client. Such a record is blocked while SIP
 is on, and its manual step turns SIP off.
 
+launchd also starts a service that `launchctl print` marks `force-enabled`
+whatever its override, with SIP on or off, so no record keeps it off. The
+services page lists the 15 such services of macOS 27.2.1.
+
 The services that the `RemovableServices` of
 `/System/Library/Sandbox/com.apple.xpc.launchd.rootless.plist` lists, like
 `com.apple.smbd`, are the exception: `bootout` stops them, and their overrides
