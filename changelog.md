@@ -1,9 +1,6 @@
 # Changelog
 
-## [`0.2.0.dev0` (unreleased)](https://github.com/kdeldycke/inframac/compare/v0.1.1...main)
-
-> [!WARNING]
-> This version is **not released yet** and is under active development.
+## [`0.2.0` (2026-12-18)](https://github.com/kdeldycke/inframac/compare/v0.1.1...v0.2.0)
 
 - Turn off the features of Apple Intelligence on servers with a configuration profile, which holds while SIP is on.
 - Write a table that merges key by key, with `-dict-add`, so a change cannot drop the keys of a dictionary that a record does not name.
