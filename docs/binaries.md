@@ -12,6 +12,69 @@ Fresh binaries are compiled by the [release workflow](https://github.com/kdeldyc
 
 <!-- binaries-chart -->
 
+## VirusTotal detections
+
+Share of antivirus engine verdicts flagging the binaries of each release, at scan time. Colors follow the catalog shields: green for zero detections, amber below 10%, red from there up.
+
+```{raw} html
+<div style="height: 320px;"><canvas id="vt-trend"></canvas></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js" integrity="sha384-XcdcwHqIPULERb2yDEM4R0XaQKU3YnDsrTmjACBZyfdVVqjh6xQ4/DCMd7XLcA6Y" crossorigin="anonymous"></script>
+<script>
+const VT_TREND = [{"date": "2026-12-08", "flagged": 21, "pct": 5.5, "tag": "v0.1.1", "total": 385}, {"date": "2026-12-18", "flagged": 14, "pct": 3.6, "tag": "v0.2.0", "total": 388}];
+const VT_DANGER_PCT = 10;
+const vtCss = getComputedStyle(document.documentElement);
+const vtColor = (name, fallback) =>
+    vtCss.getPropertyValue(name).trim() || fallback;
+const vtTint = (p) => {
+    if (p.pct === 0) { return vtColor("--sd-color-success", "#28a745"); }
+    return p.pct >= VT_DANGER_PCT
+        ? vtColor("--sd-color-danger", "#dc3545")
+        : vtColor("--sd-color-warning", "#f0b37e");
+};
+new Chart(document.getElementById("vt-trend"), {
+    type: "line",
+    data: {
+        datasets: [{
+            data: VT_TREND.map((p) => ({x: Date.parse(p.date), y: p.pct})),
+            borderColor: "#88888866",
+            pointBackgroundColor: VT_TREND.map(vtTint),
+            pointBorderColor: VT_TREND.map(vtTint),
+            pointRadius: 4,
+            tension: 0.2,
+        }],
+    },
+    options: {
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {display: false},
+            tooltip: {callbacks: {
+                title: (items) => VT_TREND[items[0].dataIndex].tag,
+                label: (item) => {
+                    const p = VT_TREND[item.dataIndex];
+                    return p.flagged + " / " + p.total
+                        + " verdicts flagged (" + p.pct + "%)";
+                },
+            }},
+        },
+        scales: {
+            x: {
+                type: "linear",
+                ticks: {
+                    maxTicksLimit: 8,
+                    callback: (value) =>
+                        new Date(value).toISOString().slice(0, 10),
+                },
+            },
+            y: {
+                beginAtZero: true,
+                title: {display: true, text: "Flagged verdicts (%)"},
+            },
+        },
+    },
+});
+</script>
+```
+
 <!-- binaries-chart-end -->
 
 ## Catalog
