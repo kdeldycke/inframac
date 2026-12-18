@@ -50,7 +50,7 @@ assert result.exit_code == 0
 
 ````{tab-item} Specific version
 ```shell-session
-$ uvx inframac==0.1.1 --help
+$ uvx inframac==0.2.0 --help
 ```
 ````
 

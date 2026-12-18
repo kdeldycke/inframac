@@ -489,7 +489,7 @@ wheels = [
 
 [[package]]
 name = "inframac"
-version = "0.2.0.dev0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "click-extra" },
