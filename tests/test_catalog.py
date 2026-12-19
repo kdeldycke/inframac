@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import plistlib
 import re
 from pathlib import Path
 
@@ -28,6 +29,7 @@ from inframac.ops.launchd import (
     Survey,
     dump_scan,
     load_scan,
+    parse_plist,
     parse_services,
     parse_survey,
     starts_of,
@@ -246,6 +248,74 @@ def test_starts_of_reads_each_trigger():
     assert starts_of(plist) == ("at load", "kept alive", "every 60 s")
     assert starts_of({"MachServices": {"org.example.weather": True}}) == ("on demand",)
     assert starts_of({}) == ("on request",)
+
+
+@pytest.mark.parametrize(
+    ("plist", "starts"),
+    [
+        (
+            {"RunAtLoad": {"#IfFeatureFlagEnabled": "Weather/Rain", "#Then": False}},
+            ("on request",),
+        ),
+        (
+            {
+                "RunAtLoad": {
+                    "#IfFeatureFlagEnabled": "Weather/Rain",
+                    "#Then": False,
+                    "#Else": True,
+                }
+            },
+            ("at load",),
+        ),
+        (
+            {"StartInterval": {"#IfFeatureFlagDisabled": "Weather/Rain", "#Then": 60}},
+            ("every 60 s",),
+        ),
+    ],
+)
+def test_starts_of_reads_each_case_of_a_feature_flag(plist, starts):
+    assert starts_of(plist) == starts
+
+
+@pytest.mark.parametrize(
+    ("value", "sessions"),
+    [
+        ("Aqua", ("Aqua",)),
+        (["Aqua", "Background"], ("Aqua", "Background")),
+        ({"#IfFeatureFlagEnabled": "Weather/Rain", "#Then": "System"}, ("System",)),
+        (
+            {
+                "#IfFeatureFlagDisabled": "Weather/Rain",
+                "#Then": ["Aqua", "Background"],
+                "#Else": {"#IfFeatureFlagEnabled": "Weather/Hail", "#Then": "Aqua"},
+            },
+            ("Aqua", "Background"),
+        ),
+    ],
+)
+def test_parse_plist_reads_the_sessions_of_each_case_of_a_feature_flag(value, sessions):
+    text = plistlib.dumps({
+        "Label": "org.example.weatherd",
+        "Program": "/usr/libexec/weatherd",
+        "LimitLoadToSessionType": value,
+    }).decode("UTF-8")
+    plist = parse_plist(
+        "/System/Library/LaunchDaemons/org.example.weatherd.plist", text
+    )
+    assert plist is not None
+    assert plist.sessions == sessions
+
+
+def test_no_entry_of_the_catalog_holds_a_condition_of_a_feature_flag():
+    """A scan reads the cases of a condition, never the keys that open it."""
+    catalog = load_catalog()
+    found = [
+        f"{kind} {label}"
+        for family in catalog.families.values()
+        for (kind, label), entry in family.entries.items()
+        if any(value.startswith("#") for value in (*entry.sessions, *entry.starts))
+    ]
+    assert found == []
 
 
 def test_parse_services_reads_the_padded_rows_of_launchctl_print():

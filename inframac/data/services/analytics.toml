@@ -95,7 +95,7 @@ role = "Sends the diagnostics to Apple."
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, for the system.
 program = "/System/Library/PrivateFrameworks/CoreAnalytics.framework/Support/analyticsd"
 starts = ["on an event", "on demand"]
-sessions = ["#IfFeatureFlagEnabled", "#Then"]
+sessions = ["System"]
 added = "15.8.2"
 first-seen = "27.2.1"
 role = "Sends the diagnostics and usage data to Apple."
@@ -134,7 +134,7 @@ added = "15.8.2"
 # A report measured that file at 1.55 to 2.10 GB, on a beta of macOS 27.2. It grew back to 1.55 GB within a day of a purge.
 program = "/System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd"
 starts = ["on demand"]
-sessions = ["#IfFeatureFlagEnabled", "#Then"]
+sessions = ["System"]
 added = "15.8.2"
 first-seen = "27.2.1"
 role = "Manages the cache of the symbols of the libraries of macOS."
@@ -210,7 +210,7 @@ first-seen = "27.2.1"
 # ```
 program = "/System/Library/CoreServices/osanalyticshelper"
 starts = ["on an event", "on demand"]
-sessions = ["#IfFeatureFlagEnabled", "#Then"]
+sessions = ["System"]
 added = "15.8.2"
 first-seen = "27.2.1"
 

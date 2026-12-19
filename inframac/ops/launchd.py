@@ -77,6 +77,12 @@ SERVICE_RE: Final = re.compile(r"^\t\t *(\d+) +(\S+)\s+(\S.*)$")
 """A service in the `services` block of `launchctl print`: its process, the
 exit code of its last run, and its label."""
 
+FLAG_CONDITIONS: Final = ("#IfFeatureFlagEnabled", "#IfFeatureFlagDisabled")
+"""The keys that open a condition on a feature flag, in a property list."""
+
+FLAG_CASES: Final = ("#Then", "#Else")
+"""The keys of the two cases of a condition on a feature flag."""
+
 
 @dataclass(frozen=True)
 class Plist:
@@ -140,22 +146,46 @@ class Survey:
         return found
 
 
+def cases(value: Any) -> list[Any]:
+    """The values of a key of a property list, in each case of its conditions.
+
+    A property list can set a key from a feature flag: its value is then a
+    dictionary that names the flag in `#IfFeatureFlagEnabled` or
+    `#IfFeatureFlagDisabled`, with the value of each case in `#Then` and `#Else`.
+    A missing case leaves the key unset, and a case can hold another condition. On
+    macOS 27.2.1, 24 property lists hold such a condition, like that of
+    `com.apple.analyticsd`, whose `LimitLoadToSessionType` is `System` while
+    `UserManagement/SystemSessionD1` is on.
+    """
+    if isinstance(value, dict) and any(key in value for key in FLAG_CONDITIONS):
+        return [
+            found
+            for case in FLAG_CASES
+            if case in value
+            for found in cases(value[case])
+        ]
+    return [] if value is None else [value]
+
+
 def starts_of(plist: dict[str, Any]) -> tuple[str, ...]:
     """What starts a service, from the keys of its property list."""
+
+    def values(key: str) -> list[Any]:
+        return cases(plist.get(key))
+
     starts = []
-    if plist.get("RunAtLoad"):
+    if any(values("RunAtLoad")):
         starts.append("at load")
-    if plist.get("KeepAlive"):
+    if any(values("KeepAlive")):
         starts.append("kept alive")
-    if "StartInterval" in plist:
-        starts.append(f"every {plist['StartInterval']} s")
-    if "StartCalendarInterval" in plist:
+    starts.extend(f"every {value} s" for value in values("StartInterval"))
+    if values("StartCalendarInterval"):
         starts.append("on a schedule")
-    if plist.get("WatchPaths") or plist.get("QueueDirectories"):
+    if any(values("WatchPaths")) or any(values("QueueDirectories")):
         starts.append("on a path")
-    if plist.get("LaunchEvents"):
+    if any(values("LaunchEvents")):
         starts.append("on an event")
-    if plist.get("MachServices") or plist.get("Sockets"):
+    if any(values("MachServices")) or any(values("Sockets")):
         starts.append("on demand")
     return tuple(starts) or ("on request",)
 
@@ -171,15 +201,17 @@ def parse_plist(path: str, text: str) -> Plist | None:
         return None
     arguments = data.get("ProgramArguments") or []
     program = data.get("Program") or (arguments[0] if arguments else "")
-    sessions = data.get("LimitLoadToSessionType") or ()
-    if isinstance(sessions, str):
-        sessions = (sessions,)
+    sessions: list[str] = []
+    for value in cases(data.get("LimitLoadToSessionType")):
+        for session in value if isinstance(value, list) else [value]:
+            if str(session) not in sessions:
+                sessions.append(str(session))
     return Plist(
         KINDS.get(folder, "daemon"),
         data["Label"],
         str(program or data.get("BundleProgram", "")),
         starts_of(data),
-        tuple(str(session) for session in sessions),
+        tuple(sessions),
     )
 
 

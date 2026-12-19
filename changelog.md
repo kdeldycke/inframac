@@ -9,6 +9,7 @@
 - Note what `tailspin`, `revisiond`, `coresymbolicationd` and `logd` keep on the disk, and that macOS 27.2.1 leaves `tailspin` off.
 - Note how macOS resets the advertising identifier, how a beta sends analytics, and what the restrictions of Game Center and News leave running.
 - Note how a Siri language other than that of the Mac frees the models of Apple Intelligence, and what keeps them on the disk.
+- Fix the sessions of 5 services, which their pages listed as the keys of a condition on a feature flag.
 
 ## [`0.2.0` (2026-12-18)](https://github.com/kdeldycke/inframac/compare/v0.1.1...v0.2.0)
 

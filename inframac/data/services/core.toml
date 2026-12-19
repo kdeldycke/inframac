@@ -380,7 +380,7 @@ role = "Mounts disk images, like the backup image on the Time Machine NAS."
 [daemon."com.apple.distnoted.xpc.daemon"]
 program = "/usr/sbin/distnoted"
 starts = ["kept alive", "on demand"]
-sessions = ["#IfFeatureFlagEnabled", "#Then"]
+sessions = ["System"]
 added = "15.8.2"
 first-seen = "27.2.1"
 role = "Passes notifications between the processes of each account."
@@ -608,7 +608,7 @@ role = "Activation of the Mac with Apple."
 [daemon."com.apple.mobilegestalt.xpc"]
 program = "/usr/libexec/MobileGestaltHelper"
 starts = ["on demand"]
-sessions = ["#IfFeatureFlagEnabled", "#Then"]
+sessions = ["System"]
 added = "15.8.2"
 role = "Answers questions about the hardware for other services."
 
