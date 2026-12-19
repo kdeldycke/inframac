@@ -1,9 +1,6 @@
 # Changelog
 
-## [`0.2.1.dev0` (unreleased)](https://github.com/kdeldycke/inframac/compare/v0.2.0...main)
-
-> [!WARNING]
-> This version is **not released yet** and is under active development.
+## [`0.2.1` (2026-12-19)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.2.1)
 
 - List on the services page the services that a feature flag keeps off, and those that launchd starts whatever their override.
 - Note what `tailspin`, `revisiond`, `coresymbolicationd` and `logd` keep on the disk, and that macOS 27.2.1 leaves `tailspin` off.
