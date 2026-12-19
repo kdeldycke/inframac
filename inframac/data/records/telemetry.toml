@@ -99,7 +99,8 @@ mscp = "system_settings_personalized_advertising_disable"
 
 # ```{todo}
 # Test a profile of the `server` role that sets these restrictions, then add the
-# ones that hold to its records: `allowIdentifierForAdvertising`,
+# ones that hold to the profile of `apple-intelligence.toml`, and name them in
+# its description: `allowIdentifierForAdvertising`,
 # `allowSpotlightInternetResults`, `allowGameCenter`, `allowNews` and
 # `allowNewsToday` to false, and `forceOnDeviceOnlyDictation` and
 # `forceOnDeviceOnlyTranslation` to true. A report says that macOS forced each of
