@@ -1306,6 +1306,13 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 role = "Part of Screen Sharing in a session."
 
+[agent."com.apple.screensharing.liveactivityextra"]
+program = "/System/Library/CoreServices/RemoteManagement/ScreenSharingLiveActivityAgent.app/Contents/MacOS/ScreenSharingLiveActivityAgent"
+starts = ["on an event", "on demand"]
+sessions = ["Aqua", "LoginWindow"]
+added = "27.2.1"
+role = "Part of Screen Sharing in a session."
+
 [agent."com.apple.screensharing.menuextra"]
 program = "/System/Library/CoreServices/RemoteManagement/SSMenuAgent.app/Contents/MacOS/SSMenuAgent"
 starts = ["on an event", "on demand"]
