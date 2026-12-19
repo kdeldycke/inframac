@@ -10,6 +10,9 @@
 - Note how macOS resets the advertising identifier, how a beta sends analytics, and what the restrictions of Game Center and News leave running.
 - Note how a Siri language other than that of the Mac frees the models of Apple Intelligence, and what keeps them on the disk.
 - Note that macOS 27.2.1 opens the setup of Continuity Camera as soon as an iPhone comes near.
+- List Recents in Finder among the costs of the Spotlight family, as macOS 27.2.1 builds it from a Spotlight search.
+- Note where macOS 27.2.1 keeps the login items, the recent items and the shared icon cache, and what `lsregister`, `tmutil` and `purge` do.
+- Note that SIP protects the downloads of the Command Line Tools in `/Library/Updates`, but not the earlier versions of documents.
 - Add the Screen Sharing agent `com.apple.screensharing.liveactivityextra`, which macOS 27.2.1 ships, to the catalog.
 - Fix the sessions of 5 services, which their pages listed as the keys of a condition on a feature flag.
 

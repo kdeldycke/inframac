@@ -129,7 +129,7 @@ starts = ["every 86400 s", "on an event", "on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.coresymbolicationd"]
-# On macOS 27.2.1, it keeps the cache of symbols in `/System/Library/Caches/com.apple.coresymbolicationd`, which only root can open, and `symbolscache` reads or changes it. A report says that the cache is one memory-mapped file, `data`, which the daemon marks purgeable and builds again when it is missing, on a beta of macOS 27.2. System Settings then counts it as free space.
+# On macOS 27.2.1, it keeps the cache of symbols in `/System/Library/Caches/com.apple.coresymbolicationd`, which only root can open, and `symbolscache` reads or changes it. No account keeps such a cache in `~/Library/Caches`, nor in the cache folder that `getconf DARWIN_USER_CACHE_DIR` names. A report says that the cache is one memory-mapped file, `data`, which the daemon marks purgeable and builds again when it is missing, on a beta of macOS 27.2. System Settings then counts it as free space.
 #
 # A report measured that file at 1.55 to 2.10 GB, on a beta of macOS 27.2. It grew back to 1.55 GB within a day of a purge.
 program = "/System/Library/PrivateFrameworks/CoreSymbolication.framework/coresymbolicationd"

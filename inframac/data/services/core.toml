@@ -206,6 +206,8 @@ first-seen = "27.2.1"
 role = "Writes and rotates the system log."
 
 [daemon."com.apple.backgroundtaskmanagementd"]
+# On macOS 27.2.1, it keeps the login items and the background items of every account in `/private/var/db/com.apple.backgroundtaskmanagement`. Every account can read its files, `BackgroundItems-v18*.btm`, and only root can write them. Its manual page names `/var/db/backgroundtaskmanagement` and `btmtool`, and neither exists on macOS 27.2.1. The usage of `sfltool` lists the verbs `dumpbtm` and `resetbtm`. An account holds no `~/Library/Application Support/com.apple.backgroundtaskmanagementagent`, a folder that setup scripts delete to clear the login items.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Resources/backgroundtaskmanagementd"
 starts = ["on demand"]
@@ -223,6 +225,8 @@ role = "Time Machine backups to the NAS."
 
 [daemon."com.apple.backupd-helper"]
 # A report says that its CacheDelete service, `com.apple.TMCacheDelete`, reports the space of the local snapshots of Time Machine about a minute after a snapshot, and still reports it for a while after their delete, on a beta of macOS 27.2. On macOS 27.2.1, `com.apple.TMCacheDeleteService.plist` of `/System/Library/CacheDelete` defines that service.
+#
+# On macOS 27.2.1, the manual page of `tmutil` says that `tmutil thinlocalsnapshots {volume} {bytes} {urgency}` deletes local snapshots of the volume to try to free that many bytes, at an urgency from 1 to 4. It also says that `tmutil deletelocalsnapshots {volume}` deletes all of them.
 program = "/System/Library/CoreServices/TimeMachine/backupd-helper"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -435,6 +439,8 @@ role = "Draws app and file icons."
 
 [daemon."com.apple.iconservices.iconservicesd"]
 # On macOS 26, a report says that with this daemon and the agent of [`com.apple.iconservices.iconservicesagent`](com.apple.iconservices.iconservicesagent.md) off, Finder and `iconservicesagent` ran at high CPU, in a loop that regenerated the icons through metadata queries.
+#
+# On macOS 27.2.1, it keeps the shared icon cache in `/Library/Caches/com.apple.iconservices.store`, which only its owner, `_iconservices`, can list. No account keeps such a store in `~/Library/Caches`.
 program = "/System/Library/CoreServices/iconservicesd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
@@ -540,6 +546,8 @@ added = "15.8.2"
 role = "The login window, and the session of each account that is logged in."
 
 [daemon."com.apple.lsd"]
+# On macOS 27.2.1, the help of `lsregister` lists no `-kill` and no `-domain`, the options that setup scripts pass to rebuild the database of Launch Services. Its `-delete` deletes the database file, then asks for a restart. The tool is in `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 92 MB, for the system and in the sessions of 3 accounts.
 program = "/usr/libexec/lsd"
 starts = ["on demand"]
@@ -1078,6 +1086,8 @@ role = "Tracks login items and third-party daemons, like tailscaled."
 
 [agent."com.apple.cache_delete"]
 # On macOS 27.2.1, it runs `deleted`, which asks the services that `/System/Library/CacheDelete` defines to free space when the disk fills: 28 of them, like those of logd, revisiond, Spotlight, Time Machine and MobileAsset. A report says that the files that apps flag purgeable belong to [`com.apple.deleted_helper`](com.apple.deleted_helper.md), as `fspurgeable_data` and `fspurgeable_document`, on a beta of macOS 27.2. The local copies of the files of a File Provider app, like OneDrive, are such files.
+#
+# `purge` frees none of that space. On macOS 27.2.1, its manual page says that it empties the disk cache in memory, and that it does not touch the memory that apps allocate.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 42 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CacheDelete.framework/deleted"

@@ -68,7 +68,7 @@ starts = ["on an event"]
 added = "15.8.2"
 
 [daemon."com.apple.revisiond"]
-# On macOS 27.2.1, it keeps the earlier versions in `/System/Volumes/Data/.DocumentRevisions-V100`, which only root can list, and `/System/Library/CacheDelete` defines a CacheDelete service for it. A report says that this folder carries no flag of SIP, and that `launchctl bootout system/com.apple.revisiond` fails while SIP is on, on a beta of macOS 27.2. That report empties the store: it stops the daemon with `kill -STOP`, deletes the content of the folder, then kills the daemon, and launchd starts a new one with an empty store. The earlier versions of each document are then gone.
+# On macOS 27.2.1, it keeps the earlier versions in `/System/Volumes/Data/.DocumentRevisions-V100`, which only root can list. That folder carries no flag of SIP, and `/System/Library/CacheDelete` defines a CacheDelete service for the daemon. A report says that `launchctl bootout system/com.apple.revisiond` fails while SIP is on, on a beta of macOS 27.2. That report empties the store: it stops the daemon with `kill -STOP`, deletes the content of the folder, then kills the daemon, and launchd starts a new one with an empty store. The earlier versions of each document are then gone.
 #
 # A report measured 6.35 GB in that folder, on a beta of macOS 27.2: its delete freed about 5 GB.
 program = "/System/Library/PrivateFrameworks/GenerationalStorage.framework/Versions/A/Support/revisiond"

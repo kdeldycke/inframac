@@ -102,7 +102,7 @@ Generate a baseline per machine role from the mSCP rules of `release_27.1`, with
 ```
 
 ```{todo}
-A `tcc` record kind: test each privacy permission with the action that it protects, open its pane of System Settings, wait, then test again. macOS 27 keeps apps from the TCC database ([release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes)), so test first whether a permission written with `sqlite3`, with SIP off, still works.
+A `tcc` record kind: test each privacy permission with the action that it protects, open its pane of System Settings, wait, then test again. macOS 27 keeps apps from the TCC database ([release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes)), so test first whether a permission written with `sqlite3`, with SIP off, still works. To take a permission back, name the app. On macOS 27.2.1, the manual page of `tccutil` says that `tccutil reset {service}` resets the decisions of every app, and `tccutil reset {service} {bundle ID}` those of that app alone.
 ```
 
 ```{todo}

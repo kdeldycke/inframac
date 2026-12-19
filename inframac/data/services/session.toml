@@ -124,10 +124,12 @@ sessions = ["LoginWindow"]
 added = "27.2.1"
 
 [agent."com.apple.coreservices.sharedfilelistd"]
+# On macOS 27.2.1, it keeps each list of the account in `~/Library/Application Support/com.apple.sharedfilelist`, as an archive whose name ends in `.sfl4`, like `com.apple.LSSharedFileList.RecentDocuments.sfl4`. The recent documents of each app go in the folder `com.apple.LSSharedFileList.ApplicationRecentDocuments`, one archive per app, named after its bundle ID in lowercase. A tool that looks for the `.sfl2` or `.sfl3` archives of older versions finds none.
 program = "/System/Library/CoreServices/sharedfilelistd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Keeps the recent items of the Apple menu and of each app, and part of the sidebar of Finder."
 
 [agent."com.apple.helpd"]
 program = "/System/Library/PrivateFrameworks/HelpData.framework/Versions/A/Resources/helpd"

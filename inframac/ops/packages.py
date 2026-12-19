@@ -28,6 +28,11 @@ Homebrew release, which the machine downloads from GitHub and checks against
 default the account of the connection. `formula` installs one formula with
 `brew`, which never runs as root.
 
+On macOS 27.2.1, Software Update downloads the packages of the Command Line
+Tools to `/Library/Updates`, in a folder named after the product key of the
+update, which `index.plist` lists. The folder carries the `restricted` flag of
+SIP, so root cannot delete it while SIP is on.
+
 `file` names a file of `inframac/data/packages/`, in the format that
 `mpm snapshot` writes. The fact is the output of `mpm installed`, for the
 managers the file names. The change runs `mpm restore` on the packages the

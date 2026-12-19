@@ -232,7 +232,7 @@ A guide or a reference, not a tool:
 
 Another job than setting up and checking Macs:
 
-- [Mole](https://github.com/tw93/Mole) (~77,300 stars) and [macOS-Maid](https://github.com/jgamblin/MacOS-Maid) (~270 stars): clean caches and old files.
+- [Mole](https://github.com/tw93/Mole) (~77,300 stars), [MacOptimizer](https://github.com/ddlmanus/MacOptimizer) (~1,900 stars) and [macOS-Maid](https://github.com/jgamblin/MacOS-Maid) (~270 stars): clean caches and old files.
 - [osquery](https://github.com/osquery/osquery) (~23,800 stars): reads the state of a host with SQL, and changes nothing. Fleet builds on it.
 - [Lynis](https://github.com/CISOfy/lynis) (~16,900 stars): audits the security of a host, and changes nothing.
 - [mackup](https://github.com/lra/mackup) (~15,400 stars): copies or links the setting files of apps to a synced folder.
@@ -291,6 +291,7 @@ inframac read each project below whole, at one version, to carry what it knew ab
 | [disable-apple-tracking](https://github.com/rayhanadev/disable-apple-tracking)              | `e6561b0`    | 2026-12-15 |
 | [pared](https://github.com/4evy/pared)                                                      | `2.2.0`      | 2026-12-15 |
 | [MacSpace](https://github.com/1architect/macspace-releases)                                 | `1.1.5`      | 2026-12-19 |
+| [MacOptimizer](https://github.com/ddlmanus/MacOptimizer)                                    | `5.0`        | 2026-12-19 |
 
 ## Project URLs
 
