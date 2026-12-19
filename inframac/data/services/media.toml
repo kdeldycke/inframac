@@ -156,6 +156,8 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.cmio.ContinuityCaptureAgent"]
+# On macOS 27.2.1, it opens the window *Use iPhone as a Webcam*, from `ContinuityCaptureOnboardingUI`, when it finds an iPhone nearby. It does so while the setup of Continuity Camera is not done, whatever the position of the iPhone: it logged `magic:0`, then `Skip camera publishing due to incomplete onboarding. State = ShowUI`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/ContinuityCaptureAgent"
 starts = ["on an event", "on demand"]
