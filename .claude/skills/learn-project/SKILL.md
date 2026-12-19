@@ -102,7 +102,7 @@ Write each fact in the plain style of the docs (ASD-STE100), as a statement abou
 - A note is the comment right below the header of a table, in MyST Markdown: one paragraph per line, and a line of `#` alone between two paragraphs.
 - Link another service as `` [`com.apple.akd`](com.apple.akd.md) ``. A link whose target ends in `.md` must name a page of the docs, or `test_each_link_of_the_notes_names_a_page` fails.
 - Give `role` one short sentence on what the service does, only where it says more than the label. Check it against the manual page of the program, when macOS ships one: `man -w {program}`.
-- Put a measure in its own paragraph, last.
+- Put a measure in its own paragraph, last. A size from `du` counts each APFS clone whole, which is not the space that a delete frees: measure no folder of clones, like the `MMCS/ClonedFiles` of a CloudKit cache.
 
 **The records:** add or change a record only for an item that a role must turn off or on. Check each record that turns something off against what breaks without it. A service that an update, a login or a backup needs stays on, with the reason in a comment.
 
