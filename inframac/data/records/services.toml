@@ -485,9 +485,9 @@ roles = ["admin", "guest"]
 
 # The Touch ID & Password pane of System Settings waits for this agent before it
 # shows the Touch ID settings: without it, the pane dims them, and no finger can
-# be added or deleted. The settings of Touch ID stay as they are. A finger is
-# enrolled rarely, so the agent stays off: the Touch ID section of the server
-# tutorial turns it on for an enrollment.
+# be added or deleted. Touch ID keeps its settings, and an enrolled finger still
+# unlocks the screen. A finger is enrolled rarely, so the agent stays off: the
+# Touch ID section of the server tutorial turns it on for an enrollment.
 [[service]]
 label = "com.apple.commerce"
 enabled = false

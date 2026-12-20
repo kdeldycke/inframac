@@ -201,7 +201,7 @@ added = "15.8.2"
 
 [agent."com.apple.commerce"]
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
-# On macOS 27.2.1, the Touch ID & Password pane of System Settings waits for it to read the setting of Touch ID for purchases, and dims all its Touch ID settings without it, even when that setting is off. The pane then shows each setting off, while `bioutil -r` still reads them as set.
+# On macOS 27.2.1, the Touch ID & Password pane of System Settings waits for it to read the setting of Touch ID for purchases, and dims all its Touch ID settings without it, even when that setting is off. The pane then shows each setting off, while `bioutil -r` still reads them as set, and an enrolled finger still unlocks the screen.
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/commerce"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]

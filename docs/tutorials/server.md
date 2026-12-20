@@ -129,7 +129,7 @@ A server keeps Touch ID on, for the password prompts at its screen, like the ins
 
 A finger acts only at the sensor of the Mac: it unlocks the screen and answers the administrator prompts. It never acts over SSH or Screen Sharing. macOS still asks for the password at the first login after a restart, which unlocks FileVault, after 48 hours without an unlock, and to add or delete a finger. An account holds up to 3 fingers, and a Mac up to 5.
 
-The Touch ID & Password pane of System Settings needs the `com.apple.commerce` agent, which the records turn off in the sessions of the `admin` account and the guests. Without it, on macOS 27.2.1, the pane dims its Touch ID settings and shows each one off, while `bioutil -r` still reads them as set. With SIP on, launchd loads the agent whatever its override: skip steps 3 and 6.
+The Touch ID & Password pane of System Settings needs the `com.apple.commerce` agent, which the records turn off in the sessions of the `admin` account and the guests. Without it, on macOS 27.2.1, the pane dims its Touch ID settings and shows each one off, while `bioutil -r` still reads them as set, and an enrolled finger still unlocks the screen. With SIP on, launchd loads the agent whatever its override: skip steps 3 and 6.
 
 To add or delete a finger of an account:
 
@@ -162,6 +162,8 @@ To count the fingers of each account over SSH:
 ```shell-session
 $ sudo bioutil -c -s
 ```
+
+`bioutil` reads the fingers from `biometrickitd`. On macOS 27.2.1, while that daemon is off, it prints `There are no biometric templates in the system.`, even for a Mac with an enrolled finger.
 
 A Mac with no sensor of its own, like a Mac mini or a Mac Studio, needs a Magic Keyboard with Touch ID. The role keeps Bluetooth off, for its wireless attack surface, so the keyboard stays on its cable. Whether Touch ID works through the cable is untested: see [Open work](../design.md#open-work).
 
