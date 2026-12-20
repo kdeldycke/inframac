@@ -413,14 +413,30 @@ def record_blocks(text: str) -> list[RecordBlock | str]:
     return blocks
 
 
+def _anchor(title: str) -> str:
+    """The anchor of a heading of `title`: the ID that docutils gives its section.
+
+    The `docutils` preset of `myst_heading_slug_func` gives the same anchor to a
+    `title` in ASCII. The build fails on a link to an anchor that no heading has.
+    """
+    return re.sub(r"^[-0-9]+|-+$", "", re.sub(r"[^a-z0-9]+", "-", title.lower()))
+
+
 def _record_page(
     name: str,
     blocks: Sequence[RecordBlock | str],
     records: Mapping[str, Record],
     roles: Roles,
 ) -> str:
-    """The page of the file of records `name`: a table of its records, then the file."""
-    stem = Path(name).stem
+    """The page of the file of records `name`: a table of its records, then the file.
+
+    The ID of each record titles its section, so that a link to the record
+    stays valid when the file gets more records. Records of one ID differ by
+    their roles, which their titles add.
+    """
+    ids = Counter(
+        record.id for source, record in records.items() if source.startswith(f"{name}#")
+    )
     rows = [
         _row(("Record", *_role_headers(roles, "../"))),
         _row((":-----", *(":-:" for _ in roles.axes))),
@@ -432,24 +448,19 @@ def _record_page(
             parts.append(_fence("{note}", _linked(block)))
             continue
         counts[block.kind] += 1
-        index = f"{block.kind}{counts[block.kind]}"
-        record = records[f"{name}#{index}"]
-        target = f"{RECORD_FOLDER}-{stem}-{index}"
+        record = records[f"{name}#{block.kind}{counts[block.kind]}"]
+        suffix = f" ({', '.join(record.roles)})" if ids[record.id] > 1 else ""
+        title = f"`{record.id}`{suffix}"
         applying = roles.applying(record)
-        title = record.id.replace("<", "\\<")
         rows.append(
             _row((
-                f"{{ref}}`{title} <{target}>`",
+                f"[{title}](#{_anchor(record.id + suffix)})",
                 *(APPLY_MARK if role in applying else "" for role in roles.axes),
             ))
         )
-        body = (
-            f"**`{record.id}`**",
-            _linked(block.notes.strip()),
-            _fence("toml", block.text),
-        )
+        body = (_linked(block.notes.strip()), _fence("toml", block.text))
         parts.append(
-            f"({target})=\n"
+            f"## {title}\n\n"
             + _fence(f"{{container}} {WRAP_CLASS}", "\n\n".join(filter(None, body)))
         )
     legend = (

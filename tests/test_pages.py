@@ -7,6 +7,7 @@ import dataclasses
 import io
 import re
 import tomllib
+from collections import Counter
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -201,18 +202,42 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
     )
     # `ci` includes `server`, so it applies the record of `server` too.
     row = (
-        "| {ref}`defaults:org.example.orchard:PickHour <records-orchard-defaults1>`"
+        "| [`defaults:org.example.orchard:PickHour`]"
+        "(#defaults-org-example-orchard-pickhour)"
         f" |  |  | {APPLY_MARK} | {APPLY_MARK} |  |  |  |"
     )
     assert row in page
     assert "\n\n```{note}\nPicks the apples before the frost.\n```\n\n" in page
     assert (
-        "(records-orchard-defaults1)=\n````{container} wrap-code\n"
-        "**`defaults:org.example.orchard:PickHour`**\n\nPick at dawn.\n\n"
+        "\n\n## `defaults:org.example.orchard:PickHour`\n\n"
+        "````{container} wrap-code\nPick at dawn.\n\n"
         '```toml\n[[defaults]]\ndomain = "org.example.orchard"\n'
     ) in page
     # The services have pages of their own.
     assert record_pages([("services.toml", "")], []) == {}
+
+
+def test_the_records_of_one_id_add_their_roles_to_their_titles():
+    text = (
+        '[[defaults]]\ndomain = "org.example.orchard"\nkey = "PickHour"\n'
+        'value = 6\nroles = ["server", "guest"]\n\n'
+        '[[defaults]]\ndomain = "org.example.orchard"\nkey = "PickHour"\n'
+        'value = 9\nroles = ["desktop"]\n'
+    )
+    records = load_records([("orchard.toml", text)], RECORD_KINDS)
+    page = record_pages([("orchard.toml", text)], records)["orchard"]
+    for roles, anchor in (("server, guest", "server-guest"), ("desktop", "desktop")):
+        title = f"`defaults:org.example.orchard:PickHour` ({roles})"
+        assert f"\n\n## {title}\n\n" in page
+        assert f"| [{title}](#defaults-org-example-orchard-pickhour-{anchor}) |" in page
+
+
+def test_each_record_of_a_page_has_an_anchor_of_its_own():
+    """A link to one record reaches it alone, by the anchor of its title."""
+    for stem, page in record_pages(bundled_files(), bundled_records()).items():
+        anchors = re.findall(r"^\| \[.+?\]\(#([a-z0-9-]+)\) \|", page, re.MULTILINE)
+        assert len(anchors) == page.count("\n## "), stem
+        assert [anchor for anchor, n in Counter(anchors).items() if n > 1] == [], stem
 
 
 def test_the_page_of_a_file_of_records_links_each_bare_url():

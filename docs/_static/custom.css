@@ -44,8 +44,10 @@ article p[align="center"]:has(img[alt="inframac"]) {
 }
 
 /* Wrap the long paths and record IDs of the generated pages at the edge of the
-   column: Sphinx keeps the text of inline code on one line. */
-.wrap-code code.literal span.pre {
+   column, like the ID that titles each record of a page of records: Sphinx keeps
+   the text of inline code on one line. */
+.wrap-code code.literal span.pre,
+h2 code.literal span.pre {
     white-space: normal;
     overflow-wrap: anywhere;
 }
