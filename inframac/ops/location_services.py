@@ -25,8 +25,12 @@ The change writes `Authorized` in place, which keeps the owner `_locationd` and
 the mode of the file, then stops `locationd`, which launchd starts again at
 once. On macOS 27.2.1 with SIP off, a running `locationd` did not read the file
 again, and it kept the new value after the restart: it writes nothing back when
-it stops. The setter of CoreLocation refuses even root, for want of an
-entitlement: `#Spi, connecting process isn't entitled, they shall not pass`.
+it stops. On macOS 27.3 with SIP on, the change held too: launchd started
+`locationd` again 3 seconds later, and it logged `System service group contains
+Denied entity` for the rows turned off. `timed` lost the location while
+`locationd` stopped, and got it back less than a second after the start. The
+setter of CoreLocation refuses even root, for want of an entitlement:
+`#Spi, connecting process isn't entitled, they shall not pass`.
 
 While Location Services are off, the sheet shows each row off, whatever its
 switch holds.
