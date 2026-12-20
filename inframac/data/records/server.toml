@@ -231,9 +231,12 @@ roles = ["server"]
 
 # The Dock of the admin account of a server holds the apps that set up, watch
 # and run the Mac: System Settings, Terminal, Activity Monitor, Console, System
-# Information, Disk Utility and Keychain Access. A session finds any other app
-# in Finder > Applications. Finder, the Downloads stack and the Trash stay. The
+# Information, Disk Utility and Keychain Access, then Safari, which opens the
+# status pages of its favorites. A session finds any other app in
+# Finder > Applications. Finder, the Downloads stack and the Trash stay. The
 # Dock adds keys of its own to each tile, like an ID, which `merge` leaves alone.
+# Safari lives in the App cryptex: the tile names the path that
+# /Applications/Safari.app links to, as the Dock stores it.
 [[defaults]]
 domain = "com.apple.dock"
 key = "persistent-apps"
@@ -245,6 +248,7 @@ value = [
   { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/Utilities/System%20Information.app/", _CFURLStringType = 15 } } },
   { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/Utilities/Disk%20Utility.app/", _CFURLStringType = 15 } } },
   { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Library/CoreServices/Applications/Keychain%20Access.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app/", _CFURLStringType = 15 } } },
 ]
 merge = true
 restart = ["Dock"]

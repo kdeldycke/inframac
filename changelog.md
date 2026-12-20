@@ -9,6 +9,7 @@
 - Turn off the automatic brightness of the external screens of desktops, with the new `display` record kind.
 - Serve the read-only status page of `tailscale web` on `localhost:8088` in each admin session of a server.
 - Make that status page and the status page of inframac the Safari favorites of each admin account of a server, in place of the favorites that Safari ships.
+- Add Safari to the Dock of each admin account of a server, to open the status pages of its favorites.
 - Write the report of each machine to a status page in the home folder of the account that runs inframac: `apply` always, `check` with `--page`.
 - Add `once` and `closed` to `file` records, to write a file only where it is absent, and to wait while the app that writes it runs.
 - Add the `privacy` record kind, which reports an access of Privacy & Security blocked until someone grants it at the screen.
