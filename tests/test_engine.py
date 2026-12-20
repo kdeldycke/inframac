@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -10,7 +11,7 @@ import pytest
 from inframac.engine.facts import Facts
 from inframac.engine.plan import Outcome, Roles, Status, plan_machine, select
 from inframac.engine.records import RecordError, load_records
-from inframac.engine.report import REPORT_ORDER, table_rows
+from inframac.engine.report import PAGE_PATH, REPORT_ORDER, render_page, table_rows
 from inframac.engine.run import (
     RECORD_KINDS,
     RunOptions,
@@ -85,6 +86,40 @@ def apply(mac: FakeMac, text: str = RECORDS, target_machine: Machine | None = No
         bundled_roles(),
         RunOptions(apply=True),
     )
+
+
+PAGE = f"/Users/alice/{PAGE_PATH}"
+"""The status page of the fake machine, in the home folder of its account."""
+
+
+@pytest.mark.parametrize(
+    ("options", "written"),
+    [
+        (RunOptions(apply=True, page=True), True),
+        (RunOptions(apply=False, page=True), True),
+        (RunOptions(apply=True, page=True, skip=("container:*",)), True),
+        (RunOptions(apply=True), False),
+        (RunOptions(apply=True, page=True, only=("defaults:*",)), False),
+        (RunOptions(apply=True, page=True, roles=("owner",)), False),
+    ],
+)
+def test_a_run_of_every_record_writes_the_status_page(options, written):
+    mac = FakeMac()
+    run_machine(machine(), mac, records(), bundled_roles(), options)
+    assert (PAGE in mac.files) is written
+    if written:
+        assert mac.files[PAGE].mode == "600"
+        assert "<h1>lab</h1>" in (mac.files[PAGE].content or "")
+
+
+def test_the_status_page_escapes_each_value():
+    outcome = Outcome(None, "lab", None, Status.ERROR, note="<b>rain & wind</b>")
+    when = datetime(2026, 12, 20, 14, 5, tzinfo=UTC)
+    page = render_page("lab", "check", [outcome], when=when, skip=("defaults:a*",))
+    assert "&lt;b&gt;rain &amp; wind&lt;/b&gt;" in page
+    assert '<tr class="error">' in page
+    assert "<p>Left out: <code>defaults:a*</code></p>" in page
+    assert "<p>check at 2026-12-20 14:05 +0000, inframac " in page
 
 
 def test_apply_then_a_second_run_reports_no_change():

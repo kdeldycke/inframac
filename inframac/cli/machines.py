@@ -49,6 +49,7 @@ from .main import (
     machine_role_option,
     machines_for,
     only_option,
+    page_option,
     role_option,
     skip_option,
     subcommand,
@@ -276,6 +277,7 @@ def bootstrap(ctx: Context, host: str, timeout: float) -> None:
     show_default=True,
     help="Run the changes that need root, or skip them and list them.",
 )
+@page_option(default=True)
 @pass_context
 def apply(
     ctx: Context,
@@ -289,6 +291,7 @@ def apply(
     timeout: float,
     stop_on_error: bool,
     sudo: bool,
+    page: bool,
 ) -> None:
     """Apply the roles of each machine, then read each change back.
 
@@ -311,6 +314,7 @@ def apply(
             timeout=timeout,
             stop_on_error=stop_on_error,
             sudo=sudo,
+            page=page and not dry_run,
         ),
     )
     _report(ctx, outcomes)
@@ -318,7 +322,7 @@ def apply(
         ctx.exit(1)
 
 
-@subcommand(short_help="Report the drift of each machine, and never write.")
+@subcommand(short_help="Report the drift of each machine, and change no setting.")
 @hosts_argument
 @machine_role_option
 @account_option
@@ -326,6 +330,7 @@ def apply(
 @skip_option
 @role_option
 @timeout_option
+@page_option(default=False)
 @pass_context
 def check(
     ctx: Context,
@@ -336,12 +341,14 @@ def check(
     skip: tuple[str, ...],
     roles: tuple[str, ...],
     timeout: float,
+    page: bool,
 ) -> None:
-    """Compare each machine with its records, and change nothing.
+    """Compare each machine with its records, and change no setting.
 
     Without HOST, check every machine of the inventory, or this Mac with
     --machine-role. Exit with 1 when a record drifts or cannot be planned. A
     blocked record does not count as drift: it waits on a step done by hand.
+    With --page, write the report to the status page of each machine.
     """
     machines = _machines(ctx, hosts, machine_roles, accounts, ask=False)
     log_path, close_log = open_log("check")
@@ -349,7 +356,14 @@ def check(
     logging.info(f"Log of this run: {log_path}")
     outcomes = run_machines(
         machines,
-        RunOptions(apply=False, only=only, skip=skip, roles=roles, timeout=timeout),
+        RunOptions(
+            apply=False,
+            only=only,
+            skip=skip,
+            roles=roles,
+            timeout=timeout,
+            page=page,
+        ),
     )
     _report(ctx, outcomes)
     if any(outcome.status in DRIFT for outcome in outcomes):

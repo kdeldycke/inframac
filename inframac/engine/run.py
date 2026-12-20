@@ -18,14 +18,23 @@ like a node that waits for its login, reports blocked, with that step.
 After a change as root, like a hardening rule, the engine opens a new connection
 to the machine: a change that refuses new connections fails the run while the
 open one can still undo it.
+
+Last, a run with {attr}`RunOptions.page` writes the report of the machine to
+its status page, as the account that runs: see
+{data}`inframac.engine.report.PAGE_PATH`. A run with `--only` or `--role`
+covers part of the records, so it leaves the page of a full run in place. A
+failed write adds an error to the report.
 """
 
 from __future__ import annotations
 
 import logging
+import posixpath
 import subprocess
 from dataclasses import dataclass
+from datetime import datetime
 from importlib.resources import files
+from secrets import token_hex
 from typing import Final
 
 from click_extra import run_jobs
@@ -35,7 +44,7 @@ from ..ops.containers import ContainerRecord
 from ..ops.defaults import DefaultsRecord
 from ..ops.display import DisplayRecord
 from ..ops.favorite_servers import FavoriteServerRecord
-from ..ops.files import FileRecord, JsonRecord
+from ..ops.files import WRITE_SCRIPT, FileRecord, JsonRecord
 from ..ops.filevault import FileVaultUserRecord
 from ..ops.keychain import KeychainRecord
 from ..ops.login_items import LoginItemRecord
@@ -81,6 +90,7 @@ from ..transport.ssh import SSHTarget
 from .facts import Facts
 from .plan import Outcome, Roles, Scope, Status, Step, plan_machine, select
 from .records import Record, RecordError, load_records
+from .report import PAGE_PATH, render_page
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -201,6 +211,9 @@ class RunOptions:
 
     sudo: bool = True
     """Run the changes that need root. `False` skips them."""
+
+    page: bool = False
+    """Write the report of each machine to its status page."""
 
 
 def make_target(machine: Machine, timeout: float | None) -> Target:
@@ -405,64 +418,119 @@ def run_machine(
     roles: Roles,
     options: RunOptions,
 ) -> list[Outcome]:
-    """Plan `machine`, then apply and read back its changes when asked to."""
+    """Plan `machine`, then apply its changes and write its page when asked to."""
     facts = Facts(target)
     try:
-        outcomes = plan_machine(machine, target, facts, records, roles)
-        changes = [outcome for outcome in outcomes if outcome.status is Status.CHANGE]
-        logging.info(
-            f"{machine.name}: {len(outcomes)} records, {len(changes)} to change."
-        )
-        if not options.apply or not changes:
-            return outcomes
-        if not options.sudo:
-            for outcome in changes:
-                if any(step.root for step in outcome.steps):
-                    outcome.status = Status.SKIPPED
-                    outcome.note = "Needs root: run without --no-sudo."
-            changes = [
-                outcome for outcome in changes if outcome.status is Status.CHANGE
-            ]
-        needs_root = [
-            outcome for outcome in changes if any(s.root for s in outcome.steps)
-        ]
-        if needs_root and isinstance(target, LocalTarget) and not prime_sudo():
-            # The steps call `sudo -n`, which cannot prompt: without a password
-            # cached now, each of them would fail on its own.
-            for outcome in needs_root:
-                outcome.status = Status.FAILED
-                outcome.note = "sudo refused the password."
-            changes = [
-                outcome for outcome in changes if outcome.status is Status.CHANGE
-            ]
-        outcomes, changes = open_scopes(
-            machine, target, facts, records, roles, outcomes, changes, options
-        )
-        execute(target, changes, stop_on_error=options.stop_on_error)
-        applied = [outcome for outcome in changes if outcome.status is Status.CHANGE]
-        restart(target, applied, facts.basics().get("whoami"))
-        if applied:
-            read_back(machine, target, facts, applied, roles)
-        if any(step.root for outcome in applied for step in outcome.steps):
-            problem = target.reconnect_problem()
+        outcomes = _run(machine, target, facts, records, roles, options)
+        if options.page and not options.only and not options.roles:
+            problem = write_page(machine, target, facts, outcomes, options)
             if problem is not None:
-                outcomes.append(
-                    Outcome(
-                        None,
-                        machine.name,
-                        None,
-                        Status.ERROR,
-                        note="After the changes, a new connection fails, while the"
-                        f" open one still works: {problem}",
-                    )
-                )
-        for outcome in outcomes:
-            if outcome.record is not None:
-                scope = Scope(machine.name, target, facts, outcome.account, machine)
-                outcome.record.after_run(scope, outcome)
+                outcomes.append(problem)
     except TransportError as ex:
         return [Outcome(None, machine.name, None, Status.ERROR, note=str(ex))]
     return outcomes
+
+
+def _run(
+    machine: Machine,
+    target: Target,
+    facts: Facts,
+    records: Sequence[Record],
+    roles: Roles,
+    options: RunOptions,
+) -> list[Outcome]:
+    """Plan `machine`, then apply and read back its changes when asked to."""
+    outcomes = plan_machine(machine, target, facts, records, roles)
+    changes = [outcome for outcome in outcomes if outcome.status is Status.CHANGE]
+    logging.info(f"{machine.name}: {len(outcomes)} records, {len(changes)} to change.")
+    if not options.apply or not changes:
+        return outcomes
+    if not options.sudo:
+        for outcome in changes:
+            if any(step.root for step in outcome.steps):
+                outcome.status = Status.SKIPPED
+                outcome.note = "Needs root: run without --no-sudo."
+        changes = [outcome for outcome in changes if outcome.status is Status.CHANGE]
+    needs_root = [outcome for outcome in changes if any(s.root for s in outcome.steps)]
+    if needs_root and isinstance(target, LocalTarget) and not prime_sudo():
+        # The steps call `sudo -n`, which cannot prompt: without a password
+        # cached now, each of them would fail on its own.
+        for outcome in needs_root:
+            outcome.status = Status.FAILED
+            outcome.note = "sudo refused the password."
+        changes = [outcome for outcome in changes if outcome.status is Status.CHANGE]
+    outcomes, changes = open_scopes(
+        machine, target, facts, records, roles, outcomes, changes, options
+    )
+    execute(target, changes, stop_on_error=options.stop_on_error)
+    applied = [outcome for outcome in changes if outcome.status is Status.CHANGE]
+    restart(target, applied, facts.basics().get("whoami"))
+    if applied:
+        read_back(machine, target, facts, applied, roles)
+    if any(step.root for outcome in applied for step in outcome.steps):
+        problem = target.reconnect_problem()
+        if problem is not None:
+            outcomes.append(
+                Outcome(
+                    None,
+                    machine.name,
+                    None,
+                    Status.ERROR,
+                    note="After the changes, a new connection fails, while the"
+                    f" open one still works: {problem}",
+                )
+            )
+    for outcome in outcomes:
+        if outcome.record is not None:
+            scope = Scope(machine.name, target, facts, outcome.account, machine)
+            outcome.record.after_run(scope, outcome)
+    return outcomes
+
+
+def write_page(
+    machine: Machine,
+    target: Target,
+    facts: Facts,
+    outcomes: Sequence[Outcome],
+    options: RunOptions,
+) -> Outcome | None:
+    """Write the report of `machine` to its status page, as the account that runs.
+
+    :return: an error outcome when the page cannot be written, else `None`.
+    """
+    home = facts.basics().get("home")
+    if not home:
+        return Outcome(
+            None,
+            machine.name,
+            None,
+            Status.ERROR,
+            note="No home folder to write the status page in.",
+        )
+    path = f"{home}/{PAGE_PATH}"
+    folder, name = posixpath.split(path)
+    temporary = f"{folder}/.{name}.inframac-{token_hex(4)}"
+    page = render_page(
+        machine.name,
+        "apply" if options.apply else "check",
+        outcomes,
+        when=datetime.now().astimezone(),
+        skip=options.skip,
+    )
+    result = target.run(
+        ("/bin/sh", "-c", WRITE_SCRIPT, "inframac", temporary, path, "600", ""),
+        input=page,
+    )
+    if result.ok:
+        logging.info(f"{machine.name}: wrote the status page {path}.")
+        return None
+    return Outcome(
+        None,
+        machine.name,
+        None,
+        Status.ERROR,
+        note=f"Cannot write the status page {path}: {describe(result)}",
+    )
 
 
 def run_machines(machines: Sequence[Machine], options: RunOptions) -> list[Outcome]:

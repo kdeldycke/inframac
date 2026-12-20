@@ -16,7 +16,7 @@ inframac sets up macOS machines and accounts, then checks them for drift. One co
 
 - [Roles](https://inframac.run/roles) for machines (`desktop`, `server`, `ci`) and for accounts (`owner`, `admin`, `guest`), with bundled records for macOS settings, packages, services, files and login items.
 - Every role but the `owner` of a `desktop` turns off what it does not need, like 180 daemons and Spotlight on a server, and 365 agents in each `admin` and `guest` account.
-- `check` reports the drift of a machine and never writes, so a scheduled run cannot change it.
+- `check` reports the drift of a machine and changes no setting, so a scheduled run cannot change it.
 - `apply` reads each change back. A record that waits on a step done by hand, like a profile that macOS installs only at the screen, reports blocked.
 - FileVault unlock over SSH after a restart, with the password from the keychain of the controller.
 - `learn` turns a setting changed by hand into a record.

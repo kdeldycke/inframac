@@ -57,3 +57,4 @@ A LaunchAgent can run `check` each day and open an alert window when the Mac dri
 - Start it with a shell that no other agent of the Mac starts. macOS gives each permission to that program, so each other job that starts it gets the permission too.
 - Leave out, with `--skip`, the records that need a permission the agent lacks: see [Scheduled drift runs](../cli.md#scheduled-drift-runs).
 - Open an alert window when `check` exits with a non-zero status: a report that only reaches a log file goes unread.
+- Pass `--page`, so that the [status page](../cli.md#status-page) shows the report of the day.

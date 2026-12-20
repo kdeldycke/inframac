@@ -1,8 +1,11 @@
-"""Reports: the table of outcomes, its summary, and the log of each run.
+"""Reports: the table and summary of outcomes, the run log and the status page.
 
 Each run of a machine command also writes its full log, at `DEBUG` level, to a
 file of `~/Library/Logs/inframac/`, whatever the verbosity of the terminal.
 The terminal can lose the end of a run, and an agent can read the file.
+
+The status page shows the report of the last run on the machine itself, for
+someone at its screen: see {data}`PAGE_PATH`.
 """
 
 from __future__ import annotations
@@ -10,11 +13,13 @@ from __future__ import annotations
 import logging
 from collections import Counter
 from datetime import datetime
+from html import escape
 from pathlib import Path
 from typing import Final
 
 from click_extra import AUTO_WIDTH, ColumnSpec
 
+from .. import __version__
 from .plan import Status
 
 TYPE_CHECKING = False
@@ -85,6 +90,64 @@ def summary(outcomes: Sequence[Outcome]) -> str:
         return "No record applies."
     return ", ".join(
         f"{counts[status]} {status}" for status in Status if counts[status]
+    )
+
+
+PAGE_PATH: Final = "Library/Application Support/inframac/status.html"
+"""The status page of a machine, under the home folder of the account that runs
+inframac there. `apply` writes it, and `check` with `--page`, without root: the
+LaunchAgent of a daily drift check cannot type a password for `sudo`."""
+
+PAGE_STYLE: Final = """\
+:root { color-scheme: light dark; font: 13px -apple-system, sans-serif; }
+body { margin: 1.5em; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #8886; padding: 0.3em 0.6em; text-align: left;
+  vertical-align: top; }
+tr.blocked, tr.change { background: #e8a31733; }
+tr.failed, tr.error { background: #d8333333; }
+"""
+"""The style of the status page, in the light or dark appearance of macOS. The
+rows to act on take a color."""
+
+
+def render_page(
+    machine: str,
+    command: str,
+    outcomes: Sequence[Outcome],
+    *,
+    when: datetime,
+    skip: Sequence[str] = (),
+) -> str:
+    """The report of one machine, as a page that a browser opens from the disk.
+
+    :param command: the command that ran, like `apply`.
+    :param when: the time of the run, with its time zone.
+    :param skip: the patterns of the records that the run left out.
+    """
+    head = "".join(f"<th>{escape(column.label)}</th>" for column in HEADERS)
+    body = "".join(
+        f'<tr class="{escape(row[3])}">'
+        + "".join(f"<td>{escape(cell)}</td>" for cell in row)
+        + "</tr>\n"
+        for row in table_rows(outcomes)
+    )
+    left_out = (
+        "<p>Left out: "
+        + ", ".join(f"<code>{escape(pattern)}</code>" for pattern in skip)
+        + "</p>\n"
+        if skip
+        else ""
+    )
+    return (
+        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        f"<title>inframac: {escape(machine)}</title>\n"
+        f"<style>\n{PAGE_STYLE}</style>\n</head>\n<body>\n"
+        f"<h1>{escape(machine)}</h1>\n"
+        f"<p>{escape(command)} at {when:%Y-%m-%d %H:%M %z}, inframac"
+        f" {__version__}: {escape(summary(outcomes))}</p>\n"
+        f"{left_out}<table>\n<thead><tr>{head}</tr></thead>\n<tbody>\n{body}"
+        "</tbody>\n</table>\n</body>\n</html>\n"
     )
 
 

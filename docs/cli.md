@@ -2,7 +2,7 @@
 
 ## Commands
 
-`check` never writes, so a scheduled drift run cannot change a machine, even with a wrong flag. `apply` and `check` take `--only PATTERN` and `--skip PATTERN`, globs on the record IDs, and `--role ROLE` to run part of the records.
+`check` changes no setting, so a scheduled drift run cannot change a machine, even with a wrong flag: with `--page`, it writes only the status page. `apply` and `check` take `--only PATTERN` and `--skip PATTERN`, globs on the record IDs, and `--role ROLE` to run part of the records.
 
 Without an inventory, `--machine-role ROLE` and `--account NAME=ROLE` describe this Mac to `apply` and `check`:
 
@@ -30,6 +30,16 @@ macOS hides the preferences of a sandboxed app from a process without full disk 
 Each run of `apply` and `check` prints a table of every record, then the count of each status. Long values and notes wrap to the width of the terminal. The records that drift, fail or wait on a step done by hand come last, next to the count. Each run also writes its full log to `~/Library/Logs/inframac/`.
 
 After a change as root on a machine reached over SSH, `apply` opens a new connection to it: a change that refuses new connections, like a hardening rule, fails the run while the open connection can still undo it.
+
+### Status page
+
+`apply`, and `check` with `--page`, write the report of each machine to a page on that machine, for someone at its screen:
+
+```text
+~/Library/Application Support/inframac/status.html
+```
+
+The page goes in the home folder of the account that inframac runs as: the account of the SSH connection, or your own account on this Mac. Only that account reads it, and no step needs root, so the LaunchAgent of a [daily drift check](tutorials/desktop.md#a-daily-drift-check) writes it too. A run with `--only` or `--role` covers part of the records: it writes no page, and the page of the last full run stays. The page of a run with `--skip` lists the patterns that it left out. Open the page in Safari as a `file://` URL.
 
 ## Help screens
 

@@ -8,7 +8,8 @@
 - **Breaking:** Rename the profile of the onboarding panes to *New account onboarding*, with the identifier `com.kdeldycke.onboarding`. Remove the old *Setup panes of new accounts* profile from each server, then install the new one.
 - Turn off the automatic brightness of the external screens of desktops, with the new `display` record kind.
 - Serve the read-only status page of `tailscale web` on `localhost:8088` in each admin session of a server.
-- Make that status page the only Safari favorite of each admin account of a server, in place of the favorites that Safari ships.
+- Make that status page and the status page of inframac the Safari favorites of each admin account of a server, in place of the favorites that Safari ships.
+- Write the report of each machine to a status page in the home folder of the account that runs inframac: `apply` always, `check` with `--page`.
 - Add `once` and `closed` to `file` records, to write a file only where it is absent, and to wait while the app that writes it runs.
 - Add the `privacy` record kind, which reports an access of Privacy & Security blocked until someone grants it at the screen.
 - Document the optional Screen Recording access of SSH on servers, for screenshots over SSH.

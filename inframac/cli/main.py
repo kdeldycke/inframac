@@ -167,3 +167,17 @@ timeout_option = option(
     show_default=True,
     help="Seconds before a command on a machine is stopped.",
 )
+
+
+def page_option(*, default: bool) -> Callable[[FC], FC]:
+    """The `--page/--no-page` option, with the default of its command."""
+    return option(
+        "--page/--no-page",
+        default=default,
+        show_default=True,
+        help=(
+            "Write the report of each machine to its status page, in the home"
+            " folder of the account that runs. A run with --only or --role writes"
+            " none."
+        ),
+    )
