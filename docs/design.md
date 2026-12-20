@@ -148,3 +148,7 @@ Once an mpm release after `8.3.1` keeps the comments of the file that `dump --up
 ```{todo}
 Check that `launchctl bootout` stops an agent that `RemovableServices` lists, like `com.apple.Siri.agent`, in a session while SIP is on. The test on macOS 27.2.1 ran no session: it saw only that the override of such an agent holds across restarts.
 ```
+
+```{todo}
+Once a Magic Keyboard with Touch ID is at hand, test its Touch ID on its cable, on a server with SIP off. The records keep `bluetoothd` off there, and the Apple Platform Security guide does not say whether the cable carries the Touch ID data. Write the result in the server tutorial: a Mac mini or a Mac Studio has no sensor of its own.
+```
