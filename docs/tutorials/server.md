@@ -171,7 +171,7 @@ No profile skips the Age Range pane: a `defaults` record of each account does. S
 
 ## Apple Intelligence
 
-A second profile turns off the features of Apple Intelligence, like Siri, Writing Tools and the summaries. Unlike the service records, it holds while SIP is on. The server role puts it on the Mac, and `check` reports its `profile` record blocked until you install it. Install it as the steps above say, from its own file:
+A second profile turns off the features of Apple Intelligence, like Siri, Writing Tools and the summaries. It also restricts the advertising identifier, News, Game Center and the internet results of Spotlight, and keeps dictation and translation on the Mac. Unlike the service records, it holds while SIP is on. The server role puts it on the Mac, and `check` reports its `profile` record blocked until you install it. Install it as the steps above say, from its own file:
 
 ```shell-session
 $ open '/Library/Application Support/Apple Intelligence off.mobileconfig'

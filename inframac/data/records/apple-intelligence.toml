@@ -49,14 +49,29 @@
 # blocked on a closed local port stalls each macOS update, as the docstring of
 # `INSTALL_TIMEOUT` in `inframac/ops/updates.py` says.
 #
-# ```{todo}
-# Add to the next version of this profile the restriction keys that the binaries
-# of macOS 27.2.1 carry and that it lacks: `allowAppleIntelligenceReport`,
+# The restrictions payload also holds 4 keys of Apple Intelligence that the
+# binaries of macOS 27.2.1 carry: `allowAppleIntelligenceReport`,
 # `allowImageWand`, `allowPhotorealisticImageGeneration` and
-# `allowVisualIntelligenceSummary`, each set to false. A report says that the
-# schema of Apple marks `allowImageWand` and `allowVisualIntelligenceSummary` as
-# not for macOS, and lists no `allowPhotorealisticImageGeneration`: check each
-# one in `/Library/Managed Preferences/` once the profile is installed.
+# `allowVisualIntelligenceSummary`. A report says that the schema of Apple marks
+# `allowImageWand` and `allowVisualIntelligenceSummary` as not for macOS, and
+# lists no `allowPhotorealisticImageGeneration`. Yet macOS 27.2.1 writes all 4 to
+# `/Library/Managed Preferences/com.apple.applicationaccess.plist` from a profile
+# installed by hand. What each one turns off is not tested.
+#
+# It holds 7 more restrictions, on what reaches Apple: `allowGameCenter`,
+# `allowIdentifierForAdvertising`, `allowNews`, `allowNewsToday` and
+# `allowSpotlightInternetResults` set to false, and `forceOnDeviceOnlyDictation`
+# and `forceOnDeviceOnlyTranslation` set to true. macOS 27.2.1 writes each one to
+# the same file. Right after the install, `open -a News` failed with
+# `Unable to find application named 'News'`, while News.app still opened from its
+# path: no test ran `open -a News` without the profile. In the account,
+# `allowIdentifierForAdvertising` of `com.apple.AdLib` still read 1. A report
+# says that `gamed` still starts with `allowGameCenter` off.
+#
+# ```{todo}
+# A day after the install of this profile, read `allowIdentifierForAdvertising`
+# of `com.apple.AdLib` in an account of the server, and write here whether the
+# restriction ever reaches that key.
 # ```
 [[file]]
 path = "/Library/Application Support/Apple Intelligence off.mobileconfig"
@@ -74,7 +89,7 @@ content = '''
     <key>PayloadDisplayName</key>
     <string>Apple Intelligence off</string>
     <key>PayloadDescription</key>
-    <string>Turns off the features of Apple Intelligence on this server.</string>
+    <string>Turns off the features of Apple Intelligence on this server. Restricts the advertising identifier, News, Game Center and the internet results of Spotlight, and keeps dictation and translation on this server.</string>
     <key>PayloadIdentifier</key>
     <string>com.kdeldycke.apple-intelligence</string>
     <key>PayloadScope</key>
@@ -82,14 +97,14 @@ content = '''
     <key>PayloadType</key>
     <string>Configuration</string>
     <key>PayloadUUID</key>
-    <string>B297F950-9998-4F5D-84C6-834923EF1C5F</string>
+    <string>77E01230-1F2B-4369-9910-9C28968F2078</string>
     <key>PayloadVersion</key>
     <integer>1</integer>
     <key>PayloadContent</key>
     <array>
         <dict>
             <key>PayloadDisplayName</key>
-            <string>Apple Intelligence restrictions</string>
+            <string>Restrictions</string>
             <key>PayloadIdentifier</key>
             <string>com.kdeldycke.apple-intelligence.restrictions</string>
             <key>PayloadType</key>
@@ -98,26 +113,48 @@ content = '''
             <string>B8510875-E55E-49D4-8791-F1DA17192BF4</string>
             <key>PayloadVersion</key>
             <integer>1</integer>
+            <key>allowAppleIntelligenceReport</key>
+            <false/>
             <key>allowAssistant</key>
             <false/>
             <key>allowExternalIntelligenceIntegrations</key>
             <false/>
             <key>allowExternalIntelligenceIntegrationsSignIn</key>
             <false/>
+            <key>allowGameCenter</key>
+            <false/>
             <key>allowGenmoji</key>
             <false/>
+            <key>allowIdentifierForAdvertising</key>
+            <false/>
             <key>allowImagePlayground</key>
+            <false/>
+            <key>allowImageWand</key>
             <false/>
             <key>allowMailSmartReplies</key>
             <false/>
             <key>allowMailSummary</key>
             <false/>
+            <key>allowNews</key>
+            <false/>
+            <key>allowNewsToday</key>
+            <false/>
             <key>allowNotesTranscriptionSummary</key>
+            <false/>
+            <key>allowPhotorealisticImageGeneration</key>
             <false/>
             <key>allowSafariSummary</key>
             <false/>
+            <key>allowSpotlightInternetResults</key>
+            <false/>
+            <key>allowVisualIntelligenceSummary</key>
+            <false/>
             <key>allowWritingTools</key>
             <false/>
+            <key>forceOnDeviceOnlyDictation</key>
+            <true/>
+            <key>forceOnDeviceOnlyTranslation</key>
+            <true/>
         </dict>
         <dict>
             <key>PayloadDisplayName</key>
@@ -326,6 +363,6 @@ content = '''
 
 [[profile]]
 identifier = "com.kdeldycke.apple-intelligence"
-uuid = "B297F950-9998-4F5D-84C6-834923EF1C5F"
+uuid = "77E01230-1F2B-4369-9910-9C28968F2078"
 path = "/Library/Application Support/Apple Intelligence off.mobileconfig"
 roles = ["server"]

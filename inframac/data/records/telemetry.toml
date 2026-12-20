@@ -97,15 +97,7 @@ value = false
 roles = ["owner", "admin", "guest"]
 mscp = "system_settings_personalized_advertising_disable"
 
-# ```{todo}
-# Test a profile of the `server` role that sets these restrictions, then add the
-# ones that hold to the profile of `apple-intelligence.toml`, and name them in
-# its description: `allowIdentifierForAdvertising`,
-# `allowSpotlightInternetResults`, `allowGameCenter`, `allowNews` and
-# `allowNewsToday` to false, and `forceOnDeviceOnlyDictation` and
-# `forceOnDeviceOnlyTranslation` to true. A report says that macOS forced each of
-# them from a profile installed by hand, with no supervision, on a beta of macOS
-# 27.2, and the binaries of macOS 27.2.1 carry each key. The same report says
-# that `gamed` still starts with `allowGameCenter` off, and that News.app still
-# opens from its path with `allowNews` off.
-# ```
+# On a server, the profile of `apple-intelligence.toml` restricts the advertising
+# identifier, News, Game Center and the internet results of Spotlight, and keeps
+# dictation and translation on the Mac: its notes say what macOS 27.2.1 does
+# with each key.
