@@ -21,6 +21,7 @@
 - Turn on the Adaptive Dark Mode of Safari, which darkens the websites that have no dark appearance of their own.
 - Turn on the Global Privacy Control of Safari, which asks every website to not sell or share personal data.
 - Turn off the automatic time zone on servers only, so a laptop can take the time zone of each place it goes. On a desktop, turn it back on in System Settings > General > Date & Time.
+- Show hidden files in Finder and in the Open and Save dialogs of each account, with the global `AppleShowAllFiles` key.
 - Make `apply --no-sudo` skip each record that writes as root without reading it, and list what it skips in a dry run too.
 - Show the reason of a failed root read in the report, like a `sudo` that asks for a password.
 - List on the services page the services that a feature flag keeps off, and those that launchd starts whatever their override.
