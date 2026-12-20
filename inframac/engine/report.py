@@ -58,6 +58,26 @@ REPORT_ORDER: Final = (
 """The order of the statuses in the table: the records to act on come last,
 next to the summary."""
 
+PAGE_ORDER: Final = tuple(reversed(REPORT_ORDER))
+"""The order of the statuses on the status page: the records to act on come
+first, under the summary."""
+
+PAGE_WIDTHS: Final = {
+    "account": 9,
+    "record": 30,
+    "status": 10,
+    "current": 14,
+    "desired": 14,
+    "note": 23,
+}
+"""The columns of the status page, by the ID of their header, and their width in
+percent of the window.
+
+The page leaves out the machine, which its title names. The widths do not
+depend on the values: a long value wraps at any character, and cannot push
+the other columns out of the window.
+"""
+
 STATUS_EMOJIS: Final = {
     Status.OK: "✅",
     Status.CHANGE: "🔄",
@@ -75,9 +95,9 @@ def log_folder() -> Path:
     return Path.home() / "Library" / "Logs" / "inframac"
 
 
-def _in_order(outcomes: Sequence[Outcome]) -> list[Outcome]:
-    """The outcomes in the order of `REPORT_ORDER`, then of the run in one status."""
-    return sorted(outcomes, key=lambda each: REPORT_ORDER.index(each.status))
+def _in_order(outcomes: Sequence[Outcome], order: Sequence[Status]) -> list[Outcome]:
+    """The outcomes in the order of the statuses of `order`, then of the run."""
+    return sorted(outcomes, key=lambda each: order.index(each.status))
 
 
 def _cells(outcome: Outcome) -> list[str]:
@@ -98,7 +118,7 @@ def table_rows(outcomes: Sequence[Outcome]) -> list[list[str]]:
 
     The sort keeps the order of the run within each status.
     """
-    return [_cells(outcome) for outcome in _in_order(outcomes)]
+    return [_cells(outcome) for outcome in _in_order(outcomes, REPORT_ORDER)]
 
 
 def summary(outcomes: Sequence[Outcome]) -> str:
@@ -119,9 +139,9 @@ LaunchAgent of a daily drift check cannot type a password for `sudo`."""
 PAGE_STYLE: Final = """\
 :root { color-scheme: light dark; font: 13px -apple-system, sans-serif; }
 body { margin: 1.5em; }
-table { border-collapse: collapse; }
+table { border-collapse: collapse; table-layout: fixed; width: 100%; }
 th, td { border: 1px solid #8886; padding: 0.3em 0.6em; text-align: left;
-  vertical-align: top; }
+  vertical-align: top; overflow-wrap: anywhere; }
 tr.blocked, tr.change { background: #e8a31733; }
 tr.failed, tr.error { background: #d8333333; }
 """
@@ -140,6 +160,7 @@ def render_page(
 ) -> str:
     """The report of one machine, as a page that a browser opens from the disk.
 
+    The rows follow {data}`PAGE_ORDER`, in the columns of {data}`PAGE_WIDTHS`.
     An emoji of {data}`STATUS_EMOJIS` comes before each status, and the ID of
     each record that `documented` holds links to the docs of the record.
 
@@ -151,9 +172,13 @@ def render_page(
     urls = record_urls(documented)
     held = {record.source: record for record in documented}
     at = {column.id: index for index, column in enumerate(HEADERS)}
-    head = "".join(f"<th>{escape(column.label)}</th>" for column in HEADERS)
+    columns = [column for column in HEADERS if column.id in PAGE_WIDTHS]
+    widths = "".join(
+        f'<col style="width: {PAGE_WIDTHS[column.id]}%">' for column in columns
+    )
+    head = "".join(f"<th>{escape(column.label)}</th>" for column in columns)
     rows = []
-    for outcome in _in_order(outcomes):
+    for outcome in _in_order(outcomes, PAGE_ORDER):
         cells = [escape(cell) for cell in _cells(outcome)]
         record = outcome.record
         # The records of a machine file named like a file of the package take
@@ -165,7 +190,7 @@ def render_page(
         cells[at["status"]] = f"{STATUS_EMOJIS[outcome.status]} {cells[at['status']]}"
         rows.append(
             f'<tr class="{outcome.status}">'
-            + "".join(f"<td>{cell}</td>" for cell in cells)
+            + "".join(f"<td>{cells[at[column.id]]}</td>" for column in columns)
             + "</tr>\n"
         )
     body = "".join(rows)
@@ -183,7 +208,8 @@ def render_page(
         f"<h1>{escape(machine)}</h1>\n"
         f"<p>{escape(command)} at {when:%Y-%m-%d %H:%M %z}, inframac"
         f" {__version__}: {escape(summary(outcomes))}</p>\n"
-        f"{left_out}<table>\n<thead><tr>{head}</tr></thead>\n<tbody>\n{body}"
+        f"{left_out}<table>\n<colgroup>{widths}</colgroup>\n"
+        f"<thead><tr>{head}</tr></thead>\n<tbody>\n{body}"
         "</tbody>\n</table>\n</body>\n</html>\n"
     )
 

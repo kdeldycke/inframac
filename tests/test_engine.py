@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -19,7 +20,9 @@ from inframac.engine.plan import (
 )
 from inframac.engine.records import RecordError, load_records
 from inframac.engine.report import (
+    HEADERS,
     PAGE_PATH,
+    PAGE_WIDTHS,
     REPORT_ORDER,
     STATUS_EMOJIS,
     render_page,
@@ -157,6 +160,26 @@ def test_the_status_page_marks_each_status_and_links_the_records_of_the_package(
     assert "<td></td><td>❗ error</td>" in page
     # Without the records of the package, no record links to the docs.
     assert "<a " not in render_page("lab", "check", outcomes, when=when)
+
+
+def test_the_status_page_lists_the_records_to_act_on_first():
+    outcomes = [
+        Outcome(None, "lab", "alice", Status.OK),
+        Outcome(None, "lab", "alice", Status.SKIPPED),
+        Outcome(None, "lab", "alice", Status.CHANGE),
+        Outcome(None, "lab", None, Status.ERROR),
+    ]
+    when = datetime(2026, 12, 20, 14, 5, tzinfo=UTC)
+    page = render_page("lab", "check", outcomes, when=when)
+    rows = re.findall(r'<tr class="([a-z]+)">', page)
+    assert rows == ["error", "change", "ok", "skipped"]
+    # The title names the machine, which no column repeats.
+    assert "<td>lab</td>" not in page
+
+
+def test_the_columns_of_the_status_page_fill_the_window() -> None:
+    assert set(PAGE_WIDTHS) <= {column.id for column in HEADERS}
+    assert sum(PAGE_WIDTHS.values()) == 100
 
 
 def test_apply_then_a_second_run_reports_no_change():
