@@ -18,6 +18,7 @@
 - Note that `purge` needs root, what `dscacheutil -flushcache` empties, and how `aslmanager` expires the store of the Apple System Log.
 - Note how SIP marks the paths that it protects, and that a `no-acl` record on a home folder clears the deny lists that macOS sets there.
 - Give a role to `com.apple.AMPDevicesAgent`, which syncs and backs up iPhones and iPads.
+- Note that the firewall of macOS 27.3 asks about `remotepairingd.xpc`, and about an app whose flow `mDNSResponder` handles, unless it allows signed software by itself.
 - Add the Screen Sharing agent `com.apple.screensharing.liveactivityextra`, which macOS 27.2.1 ships, to the catalog.
 - Fix the sessions of 5 services, which their pages listed as the keys of a condition on a feature flag.
 

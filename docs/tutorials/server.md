@@ -73,7 +73,7 @@ From the command line, a standard account can power the Wi-Fi radio on again, bu
 ```{todo}
 - Check whether a standard account in a Screen Sharing session can turn Wi-Fi back on, from Control Center and from System Settings. Then turn Bluetooth off, if a standard account cannot turn it back on.
 - Turn off the startup chime (`nvram StartupMute`), and mute the output, which macOS keeps per device.
-- Before a firewall record joins the role, test whether `sshd` and Screen Sharing still take connections with the application firewall in stealth mode and `--setallowsigned off`.
+- Before a firewall record joins the role, test whether `sshd` and Screen Sharing still take connections with the application firewall in stealth mode and `--setallowsigned off`. On macOS 27.3, `--setallowsigned off` makes the firewall ask about `remotepairingd.xpc` at its first inbound connection. `--setallowsignedapp off` makes it ask about a third-party app when `mDNSResponder` handles an inbound flow for it. Test what such a prompt blocks while nobody answers it.
 - Log a server in to the tailnet with an auth key from the keychain of the controller, so that the `tailscale` record needs no login page. With Tailnet Lock on, a signing node must sign the new node too.
 - On a server that hosts VMs, keep the folders of their disks out of Time Machine, like `~/.tart/vms` for Tart: a backup of running VM disks damaged two Linux guests.
 - Test whether App Nap slows an app that a server runs with no display, like the app of a language model. If it does, set `NSAppSleepDisabled` in the `NSGlobalDomain` of that account: the system binaries of macOS 27.2.1 still carry the key, which turns App Nap off for every app.
