@@ -19,6 +19,7 @@ from inframac.engine.run import (
     bundled_records,
     bundled_roles,
 )
+from inframac.ops.services import ServiceRecord
 from inframac.pages import (
     APPLY_MARK,
     OFF_MARK,
@@ -289,7 +290,7 @@ def test_the_readme_and_the_server_tutorial_count_the_services_of_a_server():
     services = [
         record
         for record in bundled_records()
-        if record.kind == "service" and not record.enabled
+        if isinstance(record, ServiceRecord) and not record.enabled
     ]
     columns, rows = bundled_roles().matrix(services)
     server = columns.index("server")
