@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import socket
 import stat
 
 import pytest
@@ -14,8 +15,10 @@ from inframac.ops.filevault import (
     State,
     Timeouts,
     classify,
+    parse_address,
     restart,
     unlock,
+    unlock_reachable,
 )
 from inframac.secrets import SecretReference, askpass_program
 
@@ -135,12 +138,56 @@ def test_restart_runs_shutdown_as_root_then_unlocks():
         FAST,
         probes(State.LOCKED, State.LOCKED, State.RUNNING),
         logins.append,
+        reachable=lambda _: True,
     )
     shutdown = [call for call in mac.calls if call.argv[0] == "/sbin/shutdown"]
     assert [(call.argv, call.root) for call in shutdown] == [
         (("/sbin/shutdown", "-r", "now"), True)
     ]
     assert len(logins) == 1
+
+
+def test_restart_refuses_when_the_unlock_address_does_not_answer():
+    mac = FakeMac()
+    with pytest.raises(FileVaultError, match="would keep the Mac locked"):
+        restart(
+            parse_machine("lab", MACHINE),
+            mac,
+            FAST,
+            probes(State.RUNNING),
+            reachable=lambda _: False,
+        )
+    assert not [call for call in mac.calls if call.argv[0] == "/sbin/shutdown"]
+
+
+@pytest.mark.parametrize(
+    ("config", "expected"),
+    [
+        ("user alice\nhostname 192.0.2.7\nport 22\n", ("192.0.2.7", 22)),
+        (
+            "hostname orchard.example\nport 2222\nproxyusefdpass no\n",
+            ("orchard.example", 2222),
+        ),
+        ("hostname 192.0.2.7\nport 22\nproxyjump barn\n", None),
+        ("hostname 192.0.2.7\nport 22\nproxycommand nc %h %p\n", None),
+    ],
+)
+def test_parse_address_reads_the_output_of_ssh_g(config, expected):
+    assert parse_address(config) == expected
+
+
+def test_the_unlock_address_answers_while_its_port_listens(monkeypatch):
+    machine = parse_machine("lab", MACHINE)
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        address = server.getsockname()[:2]
+        monkeypatch.setattr("inframac.ops.filevault.ssh_address", lambda _: address)
+        assert unlock_reachable(machine)
+    assert not unlock_reachable(machine)
+
+
+def test_an_unlock_alias_behind_a_proxy_counts_as_reachable(monkeypatch):
+    monkeypatch.setattr("inframac.ops.filevault.ssh_address", lambda _: None)
+    assert unlock_reachable(parse_machine("lab", MACHINE))
 
 
 @pytest.mark.parametrize(

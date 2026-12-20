@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import logging
 import re
+import socket
 import subprocess
 import time
 from dataclasses import dataclass
@@ -266,18 +267,87 @@ def unlock(
         raise FileVaultError(msg)
 
 
+def parse_address(config: str) -> tuple[str, int] | None:
+    """The address and port of an SSH alias, from the output of `ssh -G`.
+
+    :return: `None` for an alias that goes through a proxy, whose path only
+        `ssh` knows.
+    """
+    values = {
+        key: value
+        for key, _, value in (line.partition(" ") for line in config.splitlines())
+    }
+    if any(values.get(key, "none") != "none" for key in ("proxyjump", "proxycommand")):
+        return None
+    return values["hostname"], int(values["port"])
+
+
+def ssh_address(alias: str) -> tuple[str, int] | None:
+    """The address and port that `ssh` connects to for `alias`.
+
+    `ssh -G` prints the configuration of the alias, and connects to nothing.
+
+    :raises FileVaultError: when `ssh` cannot read its configuration.
+    """
+    argv = [SSH, "-G", "--", alias]
+    logging.debug(format_cli_prompt(argv))
+    result = subprocess.run(
+        argv,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        encoding="UTF-8",
+        timeout=PROBE_TIMEOUT,
+        check=False,
+    )
+    if result.returncode != 0:
+        msg = f"ssh -G {alias}: {result.stderr.strip()}"
+        raise FileVaultError(msg)
+    return parse_address(result.stdout)
+
+
+def unlock_reachable(machine: Machine) -> bool:
+    """Whether the controller reaches the address of the unlock alias now.
+
+    The `sshd` of the running system listens on that address too. So before a
+    restart, a TCP connection there tells whether the unlock will reach the
+    `sshd` that waits after it. From a network that does not reach the address,
+    the Mac stays at its FileVault screen, and off the tailnet, whose
+    `tailscaled` waits for the unlock too. An alias that goes through a proxy
+    counts as reachable.
+    """
+    assert machine.unlock is not None
+    address = ssh_address(machine.unlock.host)
+    if address is None:
+        return True
+    try:
+        with socket.create_connection(address, timeout=PROBE_TIMEOUT):
+            return True
+    except OSError:
+        return False
+
+
 def restart(
     machine: Machine,
     target: Target,
     timeouts: Timeouts = Timeouts(),
     probe: Callable[[Machine], State] = probe,
     login: Callable[[Machine], None] = unlock_login,
+    reachable: Callable[[Machine], bool] = unlock_reachable,
 ) -> None:
     """Restart a machine, unlock FileVault over SSH, then wait for macOS to run.
 
-    :raises FileVaultError: when the machine does not stop, or when the unlock
-        fails.
+    :raises FileVaultError: when the controller does not reach the address of
+        the unlock, when the machine does not stop, or when the unlock fails.
     """
+    if machine.unlock is not None and not reachable(machine):
+        msg = (
+            f"{machine.name}: no connection to {machine.unlock.host}, where the"
+            " unlock logs in, so FileVault would keep the Mac locked after the"
+            " restart. Restart it from a network that reaches that address, or"
+            " run `sudo fdesetup authrestart` on it."
+        )
+        raise FileVaultError(msg)
     try:
         with target:
             result = target.run((SHUTDOWN, "-r", "now"), root=True)

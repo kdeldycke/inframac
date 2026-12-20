@@ -399,7 +399,9 @@ def reboot(ctx: Context, host: str, timeout: float) -> None:
     """Restart HOST, unlock FileVault over SSH, then wait for macOS to run.
 
     The password comes from the keychain of the controller, through the unlock
-    table of the inventory. Exit with 1 when the machine does not run again.
+    table of the inventory. Refuse the restart when the controller does not
+    reach the address of the unlock alias, as FileVault would then keep HOST
+    locked. Exit with 1 when the machine does not run again.
     """
     (machine,) = machines_for(ctx, [host])
     try:
