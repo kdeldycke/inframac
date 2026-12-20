@@ -21,7 +21,9 @@ script. The script runs in the session at the screen, so a record names the
 `gui-session` gate, and a script that lists no screen at all is an error. On
 macOS 27.3, DisplayServices reads and sets the switch of an external screen
 without root and without an entitlement, and `system_profiler
-SPDisplaysDataType` then shows the new value.
+SPDisplaysDataType` then shows the new value. Neither script needs the Screen
+Recording permission: on macOS 27.3, both worked from a terminal with that
+permission off.
 
 `DisplayServicesAmbientLightCompensationEnabled` returns a status, and writes
 the state of the switch through a pointer to a `bool`. On macOS 27.3, a call
