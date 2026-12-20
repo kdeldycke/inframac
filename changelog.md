@@ -21,6 +21,11 @@
 - Note how SIP marks the paths that it protects, and that a `no-acl` record on a home folder clears the deny lists that macOS sets there.
 - Give a role to `com.apple.AMPDevicesAgent`, which syncs and backs up iPhones and iPads.
 - Note that the firewall of macOS 27.3 asks about `remotepairingd.xpc`, and about an app whose flow `mDNSResponder` handles, unless it allows signed software by itself.
+- Note where macOS 27.3 keeps the personal knowledge graph, and that macOS turns its views back on at each restart.
+- Note the key that chooses between Siri AI and Siri Classic, which the binaries of macOS 27.3 carry.
+- Note the other features that use the foundation models, and the asset set that their download needs on macOS 27.3.
+- Note that the Games app can open when a game controller connects, on macOS 27.3.
+- Pin the evidence links of a compared project to its newest release, and compare how it and inframac stop the personal knowledge graph.
 - Add the Screen Sharing agent `com.apple.screensharing.liveactivityextra`, which macOS 27.2.1 ships, to the catalog.
 - Fix the sessions of 5 services, which their pages listed as the keys of a condition on a feature flag.
 

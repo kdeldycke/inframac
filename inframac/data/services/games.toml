@@ -17,6 +17,8 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.GameController.gamecontrolleragentd"]
+# A report says that the Games app opens at times when a game controller connects, on macOS 27.3. On macOS 27.3, this agent carries the strings `HomeButtonAction` and `HomeButtonExceptions`, and [`com.apple.GamePolicyAgent`](com.apple.GamePolicyAgent.md) the method `launchGamesApp`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/gamecontrolleragentd"
 starts = ["on an event", "on demand"]
