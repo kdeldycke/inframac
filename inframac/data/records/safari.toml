@@ -677,6 +677,27 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
+# Adaptive Dark Mode: while macOS is in Dark Mode, Safari darkens the websites
+# that have no dark appearance of their own. On macOS 27.3, Settings > Websites >
+# Adaptive Dark Mode > When visiting other websites: On writes both keys. Safari
+# keeps the exceptions of each website in ~/Library/Safari/PerSitePreferences.db,
+# which no record manages.
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WBSAutoDarkModeEnabled"
+value = true
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WBSDidCompleteAutoDarkModeOnboarding"
+value = true
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
+
 # Print headers and footers
 [[defaults]]
 domain = "com.apple.Safari"
