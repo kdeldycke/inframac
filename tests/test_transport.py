@@ -12,6 +12,8 @@ import pytest
 from inframac.transport import local, ssh
 from inframac.transport.base import (
     SUDO,
+    CommandResult,
+    Target,
     TransportError,
     UnsafeCommandError,
     check_argv,
@@ -111,6 +113,23 @@ def test_run_batch_reports_commands_after_a_dead_script_as_not_run():
         ("/bin/echo", "iris"),
     ])
     assert [result.returncode for result in results] == [0, None, None]
+
+
+class RefusingTarget(Target):
+    """A machine whose `sudo` wants a password, which `sudo -n` cannot ask for."""
+
+    def _execute(self, argv, *, input, timeout, secrets):
+        return CommandResult(tuple(argv), 1, "", "sudo: a password is required\n")
+
+
+def test_run_batch_gives_each_command_the_refusal_of_sudo():
+    results = RefusingTarget("orchard-mac").run_batch(
+        [("/bin/echo", "rose"), ("/bin/echo", "iris")], root=True
+    )
+    assert [(result.returncode, result.stderr) for result in results] == [
+        (1, "sudo: a password is required\n"),
+        (None, "sudo: a password is required\n"),
+    ]
 
 
 @pytest.mark.parametrize(

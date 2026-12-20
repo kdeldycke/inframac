@@ -60,6 +60,10 @@ DRIFT: Final = frozenset({Status.CHANGE, Status.ERROR})
 FAILURES: Final = frozenset({Status.ERROR, Status.FAILED})
 """The statuses that make `apply` exit with `1`."""
 
+NEEDS_ROOT: Final = "Needs root: run without --no-sudo."
+"""The note of what `--no-sudo` skips: a record that writes as root, or a change
+with a step that runs as root."""
+
 PROTECTED_PROCESSES: Final = frozenset({"SecretAgent", "Terminal", "iTerm2", "sshd"})
 """Processes a record may not restart: each one can carry the run itself."""
 
@@ -353,12 +357,18 @@ def plan_machine(
     facts: Facts,
     records: Sequence[Record],
     roles: Roles,
+    *,
+    sudo: bool = True,
 ) -> list[Outcome]:
     """Resolve every record that applies to `machine`, in order.
 
     Two records that set the same thing on the same scope both resolve to an
     error, whatever their values: the records disagree, or one of them is
     redundant.
+
+    :param sudo: resolve the records that write as root. `False` skips them
+        with {data}`NEEDS_ROOT`, and reads none of them, since a record that
+        writes as root also reads as root.
     """
     scopes: dict[str | None, Scope] = {}
     pairs: list[tuple[Record, Scope]] = []
@@ -374,7 +384,8 @@ def plan_machine(
 
     by_kind: dict[tuple[str | None, type[Record]], list[Record]] = defaultdict(list)
     for record, scope in pairs:
-        by_kind[(scope.account, type(record))].append(record)
+        if sudo or not record.root:
+            by_kind[(scope.account, type(record))].append(record)
     for (account, record_type), group in by_kind.items():
         try:
             record_type.prefetch(scopes[account], group)
@@ -396,6 +407,9 @@ def plan_machine(
             outcomes.append(
                 scope.outcome(record, Status.ERROR, note=f"Conflicts with {others}.")
             )
+            continue
+        if record.root and not sudo:
+            outcomes.append(scope.outcome(record, Status.SKIPPED, note=NEEDS_ROOT))
             continue
         outcomes.append(resolve(record, scope))
     return outcomes

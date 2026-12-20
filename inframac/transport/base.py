@@ -255,7 +255,9 @@ class Target(ABC):
         exit code and output. Standard error joins standard output.
 
         A command after one that killed the script gets no marker: its result
-        carries `None` as exit code and no output.
+        carries `None` as exit code and no output. When the script runs no line,
+        like when `sudo` refuses, the first command gets the failure of the
+        script, and each command gets its standard error, which says why.
 
         :param root: run the whole script as root.
         :param account: run the whole script as this account.
@@ -291,7 +293,10 @@ class Target(ABC):
             else:
                 results.append(CommandResult(tuple(argv), None, "", ""))
         if not codes and not result.ok:
-            # The script never ran a line: sudo refused, or the shell failed.
+            # The script never ran a line: sudo refused, or the shell failed. The
+            # other commands keep `None`, so that no record reads the exit code
+            # of sudo as its own, like a `1` that means a missing key.
+            results = [replace(command, stderr=result.stderr) for command in results]
             results[0] = CommandResult(
                 tuple(commands[0]), result.returncode, result.stdout, result.stderr
             )

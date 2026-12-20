@@ -276,7 +276,8 @@ def bootstrap(ctx: Context, host: str, timeout: float) -> None:
     "--sudo/--no-sudo",
     default=True,
     show_default=True,
-    help="Run the changes that need root, or skip them and list them.",
+    help="Run the records that need root, or skip them and list them, without"
+    " reading them as root.",
 )
 @page_option(default=True)
 @pass_context

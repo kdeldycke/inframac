@@ -9,7 +9,14 @@ from pathlib import Path
 import pytest
 
 from inframac.engine.facts import Facts
-from inframac.engine.plan import Outcome, Roles, Status, plan_machine, select
+from inframac.engine.plan import (
+    NEEDS_ROOT,
+    Outcome,
+    Roles,
+    Status,
+    plan_machine,
+    select,
+)
 from inframac.engine.records import RecordError, load_records
 from inframac.engine.report import PAGE_PATH, REPORT_ORDER, render_page, table_rows
 from inframac.engine.run import (
@@ -22,6 +29,7 @@ from inframac.engine.run import (
 )
 from inframac.inventory import Account, Machine
 from inframac.ops.defaults import KEEP_MODE_SCRIPT
+from inframac.transport.base import CommandResult
 
 from .fake_mac import FakeMac, parse_typed
 
@@ -929,6 +937,48 @@ def test_a_root_record_reads_its_domain_as_root():
     ]
     assert reads
     assert all(reads)
+
+
+@pytest.mark.parametrize(
+    ("apply_changes", "status"), [(True, Status.APPLIED), (False, Status.CHANGE)]
+)
+def test_no_sudo_skips_a_root_record_without_reading_it(apply_changes, status):
+    mac = FakeMac()
+    outcomes = run_machine(
+        machine(),
+        mac,
+        records(ROOT_RECORD + RECORDS),
+        bundled_roles(),
+        RunOptions(apply=apply_changes, sudo=False),
+    )
+    by_id = {
+        outcome.record.id: outcome for outcome in outcomes if outcome.record is not None
+    }
+    root = by_id.pop("defaults:/Library/Preferences/org.example.weather:Unit")
+    assert (root.status, root.note) == (Status.SKIPPED, NEEDS_ROOT)
+    assert {outcome.status for outcome in by_id.values()} == {status}
+    root_reads = [
+        call
+        for call in mac.calls
+        if call.root and call.argv[:2] == ("/usr/bin/defaults", "export")
+    ]
+    assert root_reads == []
+
+
+def test_a_root_read_that_sudo_refuses_says_why():
+    mac = FakeMac()
+    answer = mac.run_batch
+
+    def refuse(commands, *, root=False, account=None, timeout=None):
+        if not root:
+            return answer(commands, account=account, timeout=timeout)
+        refusal = "sudo: a password is required\n"
+        return [CommandResult(tuple(argv), None, "", refusal) for argv in commands]
+
+    mac.run_batch = refuse
+    (outcome,) = plan(mac, ROOT_RECORD)
+    assert outcome.status is Status.ERROR
+    assert outcome.note.endswith(" failed: sudo: a password is required")
 
 
 def test_a_root_record_names_the_path_of_its_file():

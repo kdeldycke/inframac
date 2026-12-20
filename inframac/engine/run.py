@@ -88,7 +88,16 @@ from ..transport.base import SUDO, CommandResult, TransportError
 from ..transport.local import LocalTarget
 from ..transport.ssh import SSHTarget
 from .facts import Facts
-from .plan import Outcome, Roles, Scope, Status, Step, plan_machine, select
+from .plan import (
+    NEEDS_ROOT,
+    Outcome,
+    Roles,
+    Scope,
+    Status,
+    Step,
+    plan_machine,
+    select,
+)
 from .records import Record, RecordError, load_records
 from .report import PAGE_PATH, render_page
 
@@ -210,7 +219,8 @@ class RunOptions:
     """Stop the changes of a machine at its first failure."""
 
     sudo: bool = True
-    """Run the changes that need root. `False` skips them."""
+    """Run the records that need root. `False` skips them, and reads none of the
+    records that write as root."""
 
     page: bool = False
     """Write the report of each machine to its status page."""
@@ -405,7 +415,9 @@ def open_scopes(
     done = {(id(outcome.record), outcome.account): outcome for outcome in first}
     outcomes = [
         done.get((id(outcome.record), outcome.account), outcome)
-        for outcome in plan_machine(machine, target, facts, records, roles)
+        for outcome in plan_machine(
+            machine, target, facts, records, roles, sudo=options.sudo
+        )
     ]
     changes = [outcome for outcome in outcomes if outcome.status is Status.CHANGE]
     return outcomes, changes
@@ -440,17 +452,18 @@ def _run(
     options: RunOptions,
 ) -> list[Outcome]:
     """Plan `machine`, then apply and read back its changes when asked to."""
-    outcomes = plan_machine(machine, target, facts, records, roles)
+    outcomes = plan_machine(machine, target, facts, records, roles, sudo=options.sudo)
     changes = [outcome for outcome in outcomes if outcome.status is Status.CHANGE]
-    logging.info(f"{machine.name}: {len(outcomes)} records, {len(changes)} to change.")
-    if not options.apply or not changes:
-        return outcomes
     if not options.sudo:
+        # Before the dry run returns, so that it lists what the run would skip.
         for outcome in changes:
             if any(step.root for step in outcome.steps):
                 outcome.status = Status.SKIPPED
-                outcome.note = "Needs root: run without --no-sudo."
+                outcome.note = NEEDS_ROOT
         changes = [outcome for outcome in changes if outcome.status is Status.CHANGE]
+    logging.info(f"{machine.name}: {len(outcomes)} records, {len(changes)} to change.")
+    if not options.apply or not changes:
+        return outcomes
     needs_root = [outcome for outcome in changes if any(s.root for s in outcome.steps)]
     if needs_root and isinstance(target, LocalTarget) and not prime_sudo():
         # The steps call `sudo -n`, which cannot prompt: without a password

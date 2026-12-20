@@ -651,7 +651,9 @@ class DefaultsRecord(Record):
             )[0],
         )
         if not result.ok:
-            msg = f"defaults export {address} failed: {result.stdout.strip()[:200]}"
+            # The standard error holds the refusal of sudo, for a domain of root.
+            output = " ".join(f"{result.stdout} {result.stderr}".split())[:200]
+            msg = f"defaults export {address} failed: {output}"
             raise LookupError(msg)
         return parse_export(result.stdout)
 
