@@ -28,6 +28,7 @@
 - Pin the evidence links of a compared project to its newest release, and compare how it and inframac stop the personal knowledge graph.
 - Add the Screen Sharing agent `com.apple.screensharing.liveactivityextra`, which macOS 27.2.1 ships, to the catalog.
 - Fix the sessions of 5 services, which their pages listed as the keys of a condition on a feature flag.
+- Fix the Apple Pay check of Safari, which stayed allowed on macOS 27.3: its checkbox reads a newer key.
 
 ## [`0.2.0` (2026-12-18)](https://github.com/kdeldycke/inframac/compare/v0.1.1...v0.2.0)
 

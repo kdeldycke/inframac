@@ -653,10 +653,19 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
-# Don't allow apple pay checking.
+# Don't let websites check for Apple Pay and Apple Card. On macOS 27.3, the
+# checkbox of Settings > Advanced reads and writes the second key only.
 [[defaults]]
 domain = "com.apple.Safari"
 key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2ApplePayCapabilityDisclosureAllowed"
+value = false
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
+
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WebKitPreferences.applePayCapabilityDisclosureAllowed"
 value = false
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
