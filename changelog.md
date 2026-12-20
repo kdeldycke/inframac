@@ -7,6 +7,7 @@
 
 - Make the Pull sheet of Fork rebase instead of merge.
 - Turn on the Adaptive Dark Mode of Safari, which darkens the websites that have no dark appearance of their own.
+- Turn on the Global Privacy Control of Safari, which asks every website to not sell or share personal data.
 - List on the services page the services that a feature flag keeps off, and those that launchd starts whatever their override.
 - Note what `tailspin`, `revisiond`, `coresymbolicationd` and `logd` keep on the disk, and that macOS 27.2.1 leaves `tailspin` off.
 - Note how macOS resets the advertising identifier, how a beta sends analytics, and what the restrictions of Game Center and News leave running.

@@ -606,6 +606,17 @@ gates = ["full-disk-access"]
 mscp = "os_safari_advertising_privacy_protection_enable"
 restart = ["Safari"]
 
+# Ask every website to not sell or share personal data, with Global Privacy
+# Control. On macOS 27.3, Settings > Advanced > Use Global Privacy Control writes
+# this key. Safari warns that some websites can then stop working.
+[[defaults]]
+domain = "com.apple.Safari"
+key = "WBSEnableGlobalPrivacyControl"
+value = true
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
+
 # Allow websites to ask for permission to send push notifications
 [[defaults]]
 domain = "com.apple.Safari"
