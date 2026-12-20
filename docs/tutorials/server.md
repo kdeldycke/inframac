@@ -123,6 +123,48 @@ When `apply` adds the agent, macOS shows the *App Background Activity* notice: "
 
 The Safari of each admin account has two favorites: this page, and the status page of inframac, with the report of the last `apply`. `apply` writes that page in the home folder of the account it connects as: see [Status page](../cli.md#status-page). The role writes the bookmarks of Safari where the account has none yet: an account whose Safari already saved its own bookmarks keeps them. Pin the tab of a page by hand: no record sets it.
 
+## Touch ID
+
+A server keeps Touch ID on, for the password prompts at its screen, like the install of a profile. No account has a finger until someone enrolls one at the Mac, and the enrollment asks for the password of that account. The onboarding profile skips the Touch ID pane of the first login.
+
+A finger acts only at the sensor of the Mac: it unlocks the screen and answers the administrator prompts. It never acts over SSH or Screen Sharing. macOS still asks for the password at the first login after a restart, which unlocks FileVault, after 48 hours without an unlock, and to add or delete a finger. An account holds up to 3 fingers, and a Mac up to 5.
+
+The Touch ID & Password pane of System Settings needs the `com.apple.commerce` agent, which the records turn off in the sessions of the `admin` account and the guests. Without it, on macOS 27.2.1, the pane dims its Touch ID settings and shows each one off, while `bioutil -r` still reads them as set. With SIP on, launchd loads the agent whatever its override: skip steps 3 and 6.
+
+To add or delete a finger of an account:
+
+1. On a MacBook, light the built-in screen: see [At the console](#at-the-console).
+
+2. Log in to the account at the screen.
+
+3. Over SSH, turn the agent on in the session of the account, by its user ID:
+
+   ```shell-session
+   $ id -u alice
+   501
+   $ sudo launchctl enable gui/501/com.apple.commerce
+   $ sudo launchctl bootstrap gui/501 /System/Library/LaunchAgents/com.apple.commerce.plist
+   ```
+
+4. Quit System Settings if it runs, then open System Settings > Touch ID & Password.
+
+5. To add a finger, click Add Fingerprint, type the password of the account, then follow the instructions on the screen. To delete a finger, click it, type the password, click Unlock, then click Delete.
+
+6. Turn the agent off again, as the next `apply` does:
+
+   ```shell-session
+   $ sudo launchctl disable gui/501/com.apple.commerce
+   $ sudo launchctl bootout gui/501/com.apple.commerce
+   ```
+
+To count the fingers of each account over SSH:
+
+```shell-session
+$ sudo bioutil -c -s
+```
+
+A Mac with no sensor of its own, like a Mac mini or a Mac Studio, needs a Magic Keyboard with Touch ID. The role keeps Bluetooth off, for its wireless attack surface, so the keyboard stays on its cable. Whether Touch ID works through the cable is untested: see [Open work](../design.md#open-work).
+
 ## Screenshots over SSH
 
 An agent at the controller can capture the screen of a server with `screencapture`, once SSH may record the screen. This step is optional. An SSH login of the controller account already has full disk access and root: the step adds a view of the screen. macOS grants it only at the screen:
