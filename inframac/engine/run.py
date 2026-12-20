@@ -33,6 +33,7 @@ from click_extra import run_jobs
 from ..ops.accounts import AccountRecord
 from ..ops.containers import ContainerRecord
 from ..ops.defaults import DefaultsRecord
+from ..ops.display import DisplayRecord
 from ..ops.favorite_servers import FavoriteServerRecord
 from ..ops.files import FileRecord, JsonRecord
 from ..ops.filevault import FileVaultUserRecord
@@ -110,6 +111,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         ProfileRecord,
         PowerRecord,
         ChargingRecord,
+        DisplayRecord,
         SysctlRecord,
         TimeMachineRecord,
         TimeMachineDestinationRecord,

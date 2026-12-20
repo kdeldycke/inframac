@@ -6,6 +6,7 @@
 > This version is **not released yet** and is under active development.
 
 - **Breaking:** Rename the profile of the onboarding panes to *New account onboarding*, with the identifier `com.kdeldycke.onboarding`. Remove the old *Setup panes of new accounts* profile from each server, then install the new one.
+- Turn off the automatic brightness of the external screens of desktops, with the new `display` record kind.
 - Serve the read-only status page of `tailscale web` on `localhost:8088` in each admin session of a server.
 - Add 11 restriction keys to the Apple Intelligence profile of servers: 4 of Apple Intelligence, and 7 for the advertising identifier, News, Game Center, Spotlight, dictation and translation.
 - Make the Pull sheet of Fork rebase instead of merge.

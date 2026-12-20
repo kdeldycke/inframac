@@ -1,0 +1,11 @@
+# The light sensor of an external screen can jump between 5 and 25 lux several
+# times a second, as seen on macOS 27.3. Automatic brightness follows each
+# reading: the screen dims by itself, and a level set with the brightness keys
+# holds only until the next reading. The built-in screen keeps its automatic
+# brightness.
+[[display]]
+screens = "external"
+auto-brightness = false
+when = ["external-display"]
+gates = ["gui-session"]
+roles = ["desktop", "owner", "admin", "guest"]

@@ -18,6 +18,7 @@ from typing import Any
 from inframac.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
 from inframac.ops import favorite_servers
 from inframac.ops.defaults import KEEP_MODE_SCRIPT
+from inframac.ops.display import AUTO_BRIGHTNESS_SCRIPT, SCREENS_SCRIPT
 from inframac.ops.files import STAT_FORMAT, WRITE_SCRIPT
 from inframac.ops.keychain import DIGEST_SCRIPT, digest
 from inframac.ops.login_items import ADD_SCRIPT, READ_SCRIPT
@@ -203,6 +204,13 @@ class FakeMac(Target):
     """Network services in order: a name, a device, a MAC and their settings."""
     displays: list[str] = field(default_factory=lambda: ["spdisplays_internal"])
     """The connection type of each display."""
+    screens: list[dict[str, Any]] = field(
+        default_factory=lambda: [
+            {"id": 1, "builtIn": True, "sensor": True, "autoBrightness": True}
+        ]
+    )
+    """The screens that `NSScreen` lists, as the script of the `display` records
+    prints them."""
     keychain: dict[tuple[str, str], str] = field(default_factory=dict)
     """Generic passwords, by service and account."""
     login_items: list[str] = field(default_factory=list)
@@ -748,6 +756,25 @@ class FakeMac(Target):
                     self.charge_limit = int(value)
                 else:
                     self.optimized_charging = value == "true"
+                return ok()
+            case ("/usr/bin/osascript", "-l", "JavaScript", "-e", script) if (
+                script == SCREENS_SCRIPT
+            ):
+                return ok(json.dumps(self.screens))
+            case (
+                "/usr/bin/osascript",
+                "-l",
+                "JavaScript",
+                "-e",
+                script,
+                screens,
+                value,
+            ) if script == AUTO_BRIGHTNESS_SCRIPT:
+                for screen in self.screens:
+                    if screen["sensor"] and screen["builtIn"] == (
+                        screens == "built-in"
+                    ):
+                        screen["autoBrightness"] = value == "true"
                 return ok()
             case ("/bin/test", "-f", path) if path.endswith(FAVORITE_SERVERS):
                 if self.favorite_servers is None:

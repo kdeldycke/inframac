@@ -122,9 +122,9 @@ print(
 | Records for          | `desktop` machine | `server` machine | `ci` machine |
 | :------------------- | ----------------: | ---------------: | -----------: |
 | The machine          |                54 |              254 |          254 |
-| Each `owner` account |               460 |              156 |          156 |
-| Each `admin` account |               402 |              406 |          406 |
-| Each `guest` account |               397 |              401 |          401 |
+| Each `owner` account |               461 |              156 |          156 |
+| Each `admin` account |               403 |              406 |          406 |
+| Each `guest` account |               398 |              401 |          401 |
 
 <!-- mirror-end -->
 
@@ -172,6 +172,7 @@ On a `desktop` machine:
 | `command-line-tools`     |           1 |                    0 |                    0 |                    0 |
 | `container`              |           0 |                    2 |                    0 |                    0 |
 | `defaults`               |          29 |                  440 |                   36 |                   31 |
+| `display`                |           0 |                    1 |                    1 |                    1 |
 | `file`                   |           1 |                    4 |                    0 |                    0 |
 | `formula`                |           1 |                    0 |                    0 |                    0 |
 | `homebrew`               |           1 |                    0 |                    0 |                    0 |
