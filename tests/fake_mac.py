@@ -230,8 +230,9 @@ class FakeMac(Target):
     file is missing. Each System Service has an entry with no switch set."""
     keychain: dict[tuple[str, str], str] = field(default_factory=dict)
     """Generic passwords, by service and account."""
-    login_items: list[str] = field(default_factory=list)
-    """The paths of the login items."""
+    login_items: list[str | None] = field(default_factory=list)
+    """The paths of the login items. `None` for an item that System Events lists
+    with a null path."""
     favorite_servers: list[str] | None = None
     """The names of the favorite servers of Finder, or `None` before the list exists."""
     automation: bool = True

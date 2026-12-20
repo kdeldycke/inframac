@@ -68,6 +68,12 @@ def test_a_login_item_is_added_once():
     assert [outcome.status for outcome in plan(mac, LOGIN_ITEM)] == [Status.OK]
 
 
+def test_a_login_item_with_a_null_path_does_not_stop_the_others():
+    mac = FakeMac(folders={"/Applications/Weather.app"}, login_items=[None])
+    assert [outcome.status for outcome in apply(mac, LOGIN_ITEM)] == [Status.APPLIED]
+    assert mac.login_items == [None, "/Applications/Weather.app"]
+
+
 @pytest.mark.parametrize(
     ("mac", "note"),
     [

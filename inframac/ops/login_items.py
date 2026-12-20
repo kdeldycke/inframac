@@ -102,7 +102,8 @@ class LoginItemRecord(Record):
                 " Events: System Settings > Privacy & Security > Automation.",
             )
         try:
-            paths = {path.rstrip("/") for path in json.loads(listed.stdout)}
+            # System Events lists some login items with a null path.
+            paths = {path.rstrip("/") for path in json.loads(listed.stdout) if path}
         except ValueError:
             return scope.outcome(
                 self,
