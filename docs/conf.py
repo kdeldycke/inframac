@@ -271,24 +271,26 @@ def write_generated_pages(app: Sphinx, config: Config) -> None:
     write_pages(record_pages(bundled_files(), records), source / RECORD_FOLDER)
 
 
-def edit_source_file(
+def link_source_file(
     app: Sphinx,
     pagename: str,
     templatename: str,
     context: dict[str, Any],
     doctree: Any,
 ) -> None:
-    """Point the edit link of a page at the file that its `edit-path` names.
+    """Point the view and edit links of a page at the file that its `edit-path` names.
 
     The build writes the page of a service and the page of a file of records:
-    their notes live in a file of the catalog, or in the file of records.
+    their notes live in a file of the catalog, or in the file of records. Git
+    ignores the pages, so the default links of Furo return 404.
     """
     path = (context.get("meta") or {}).get("edit-path")
     if path:
         options = app.config.html_theme_options
-        context["theme_source_edit_link"] = (
-            f"{options['source_repository']}/edit/{options['source_branch']}/{path}"
-        )
+        repository = options["source_repository"]
+        branch = options["source_branch"]
+        context["theme_source_view_link"] = f"{repository}/blob/{branch}/{path}"
+        context["theme_source_edit_link"] = f"{repository}/edit/{branch}/{path}"
 
 
 def prune_build_artifacts(app: Sphinx, exception: Exception | None) -> None:
@@ -316,5 +318,5 @@ def prune_build_artifacts(app: Sphinx, exception: Exception | None) -> None:
 def setup(app: Sphinx) -> None:
     """Write the generated pages first, and delete the build artifacts last."""
     app.connect("config-inited", write_generated_pages)
-    app.connect("html-page-context", edit_source_file)
+    app.connect("html-page-context", link_source_file)
     app.connect("build-finished", prune_build_artifacts)
