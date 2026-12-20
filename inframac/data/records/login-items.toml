@@ -70,6 +70,12 @@ roles = ["desktop", "owner"]
 app = "/Applications/MonitorControl.app"
 roles = ["desktop", "owner"]
 
+# The Launch at login switch of mpm.app 0.2.0 registers the app with
+# SMAppService, and keeps no key in its domain.
+[[login-item]]
+app = "/Applications/mpm.app"
+roles = ["desktop", "owner"]
+
 [[login-item]]
 app = "/Applications/OverSight.app"
 roles = ["desktop", "owner"]
