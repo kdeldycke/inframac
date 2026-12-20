@@ -34,6 +34,10 @@ if TYPE_CHECKING:
 APPLY_MARK: Final = "✅"
 """The mark of a role that applies a record, on the page of its file."""
 
+DOCS_URL: Final = "https://inframac.run"
+"""The published documentation, which `urls.Documentation` of `pyproject.toml`
+names too. The status page of a machine links each record there."""
+
 OFF_MARK: Final = "❎"
 """The mark of a role that turns a service off, on the page of the catalog."""
 
@@ -422,21 +426,35 @@ def _anchor(title: str) -> str:
     return re.sub(r"^[-0-9]+|-+$", "", re.sub(r"[^a-z0-9]+", "-", title.lower()))
 
 
+def _suffixes(records: Iterable[Record]) -> dict[str, str]:
+    """What the title of each record adds to its ID, by source.
+
+    The ID of each record titles its section on the page of its file, so that a
+    link to the record stays valid when the file gets more records. Records of
+    one ID in one file differ by their roles, which their titles add.
+    """
+    found = [(record, record.source.partition("#")[0]) for record in records]
+    ids = Counter((name, record.id) for record, name in found)
+    return {
+        record.source: f" ({', '.join(record.roles)})"
+        if ids[name, record.id] > 1
+        else ""
+        for record, name in found
+    }
+
+
 def _record_page(
     name: str,
     blocks: Sequence[RecordBlock | str],
     records: Mapping[str, Record],
+    suffixes: Mapping[str, str],
     roles: Roles,
 ) -> str:
     """The page of the file of records `name`: a table of its records, then the file.
 
-    The ID of each record titles its section, so that a link to the record
-    stays valid when the file gets more records. Records of one ID differ by
-    their roles, which their titles add.
+    The ID of each record titles its section, with the roles that `_suffixes`
+    adds to some.
     """
-    ids = Counter(
-        record.id for source, record in records.items() if source.startswith(f"{name}#")
-    )
     rows = [
         _row(("Record", *_role_headers(roles, "../"))),
         _row((":-----", *(":-:" for _ in roles.axes))),
@@ -449,7 +467,7 @@ def _record_page(
             continue
         counts[block.kind] += 1
         record = records[f"{name}#{block.kind}{counts[block.kind]}"]
-        suffix = f" ({', '.join(record.roles)})" if ids[record.id] > 1 else ""
+        suffix = suffixes[record.source]
         title = f"`{record.id}`{suffix}"
         applying = roles.applying(record)
         rows.append(
@@ -494,11 +512,38 @@ def record_pages(
 
     roles = bundled_roles()
     by_source = {record.source: record for record in records}
+    suffixes = _suffixes(by_source.values())
     return {
-        Path(name).stem: _record_page(name, record_blocks(text), by_source, roles)
+        Path(name).stem: _record_page(
+            name, record_blocks(text), by_source, suffixes, roles
+        )
         for name, text in files
         if name != SERVICES_FILE
     }
+
+
+def record_urls(records: Iterable[Record]) -> dict[str, str]:
+    """The address of the docs of each record of the package, by source.
+
+    The docs of a record are its section on the page of its file, like
+    `https://inframac.run/records/finder#defaults-nsglobaldomain-appleshowallfiles`.
+    A record of {data}`SERVICES_FILE` has the page of its service instead.
+    """
+    from .ops.services import ServiceRecord  # noqa: PLC0415
+
+    found = list(records)
+    suffixes = _suffixes(found)
+    urls = {}
+    for record in found:
+        name = record.source.partition("#")[0]
+        if name != SERVICES_FILE:
+            anchor = _anchor(record.id + suffixes[record.source])
+            urls[record.source] = (
+                f"{DOCS_URL}/{RECORD_FOLDER}/{Path(name).stem}#{anchor}"
+            )
+        elif isinstance(record, ServiceRecord):
+            urls[record.source] = f"{DOCS_URL}/{SERVICE_FOLDER}/{record.label}"
+    return urls
 
 
 def records_index(records: Iterable[Record]) -> str:

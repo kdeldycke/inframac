@@ -18,7 +18,13 @@ from inframac.engine.plan import (
     select,
 )
 from inframac.engine.records import RecordError, load_records
-from inframac.engine.report import PAGE_PATH, REPORT_ORDER, render_page, table_rows
+from inframac.engine.report import (
+    PAGE_PATH,
+    REPORT_ORDER,
+    STATUS_EMOJIS,
+    render_page,
+    table_rows,
+)
 from inframac.engine.run import (
     RECORD_KINDS,
     RunOptions,
@@ -29,6 +35,7 @@ from inframac.engine.run import (
 )
 from inframac.inventory import Account, Machine
 from inframac.ops.defaults import KEEP_MODE_SCRIPT
+from inframac.pages import DOCS_URL
 from inframac.transport.base import CommandResult
 
 from .fake_mac import FakeMac, parse_typed
@@ -128,6 +135,28 @@ def test_the_status_page_escapes_each_value():
     assert '<tr class="error">' in page
     assert "<p>Left out: <code>defaults:a*</code></p>" in page
     assert "<p>check at 2026-12-20 14:05 +0000, inframac " in page
+
+
+def test_the_status_page_marks_each_status_and_links_the_records_of_the_package():
+    package = records()
+    unit = next(record for record in package if record.id.endswith(":Unit"))
+    # A machine file named like the file of the package: same source, other value.
+    local = replace(unit, value="fahrenheit")
+    outcomes = [
+        Outcome(unit, "lab", "alice", Status.OK),
+        Outcome(local, "lab", "alice", Status.CHANGE),
+        Outcome(None, "lab", None, Status.ERROR),
+    ]
+    when = datetime(2026, 12, 20, 14, 5, tzinfo=UTC)
+    page = render_page("lab", "check", outcomes, when=when, documented=package)
+    url = f"{DOCS_URL}/records/test#defaults-org-example-weather-unit"
+    assert (
+        f'<td><a href="{url}">defaults:org.example.weather:Unit</a></td><td>✅ ok</td>'
+    ) in page
+    assert "<td>defaults:org.example.weather:Unit</td><td>🔄 change</td>" in page
+    assert "<td></td><td>❗ error</td>" in page
+    # Without the records of the package, no record links to the docs.
+    assert "<a " not in render_page("lab", "check", outcomes, when=when)
 
 
 def test_apply_then_a_second_run_reports_no_change():
@@ -1006,6 +1035,11 @@ def test_report_lists_each_record_with_the_ones_to_act_on_last() -> None:
 
 def test_report_order_holds_each_status_once() -> None:
     assert sorted(REPORT_ORDER) == sorted(Status)
+
+
+def test_each_status_has_an_emoji_of_its_own() -> None:
+    assert sorted(STATUS_EMOJIS) == sorted(Status)
+    assert len(set(STATUS_EMOJIS.values())) == len(Status)
 
 
 ORCHARD = """\

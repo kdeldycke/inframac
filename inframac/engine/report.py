@@ -20,6 +20,7 @@ from typing import Final
 from click_extra import AUTO_WIDTH, ColumnSpec
 
 from .. import __version__
+from ..pages import record_urls
 from .plan import Status
 
 TYPE_CHECKING = False
@@ -27,6 +28,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
     from .plan import Outcome
+    from .records import Record
 
 
 HEADERS: Final = (
@@ -56,10 +58,39 @@ REPORT_ORDER: Final = (
 """The order of the statuses in the table: the records to act on come last,
 next to the summary."""
 
+STATUS_EMOJIS: Final = {
+    Status.OK: "✅",
+    Status.CHANGE: "🔄",
+    Status.BLOCKED: "✋",
+    Status.SKIPPED: "➖",
+    Status.ERROR: "❗",
+    Status.APPLIED: "🔧",
+    Status.FAILED: "❌",
+}
+"""The emoji before each status on the status page."""
+
 
 def log_folder() -> Path:
     """Where each run writes its log, read from `HOME` at each call."""
     return Path.home() / "Library" / "Logs" / "inframac"
+
+
+def _in_order(outcomes: Sequence[Outcome]) -> list[Outcome]:
+    """The outcomes in the order of `REPORT_ORDER`, then of the run in one status."""
+    return sorted(outcomes, key=lambda each: REPORT_ORDER.index(each.status))
+
+
+def _cells(outcome: Outcome) -> list[str]:
+    """The text of each column of `HEADERS`, for one outcome."""
+    return [
+        outcome.machine,
+        outcome.account or "",
+        outcome.record.id if outcome.record else "",
+        str(outcome.status),
+        outcome.current,
+        outcome.desired,
+        outcome.note,
+    ]
 
 
 def table_rows(outcomes: Sequence[Outcome]) -> list[list[str]]:
@@ -67,20 +98,7 @@ def table_rows(outcomes: Sequence[Outcome]) -> list[list[str]]:
 
     The sort keeps the order of the run within each status.
     """
-    return [
-        [
-            outcome.machine,
-            outcome.account or "",
-            outcome.record.id if outcome.record else "",
-            str(outcome.status),
-            outcome.current,
-            outcome.desired,
-            outcome.note,
-        ]
-        for outcome in sorted(
-            outcomes, key=lambda each: REPORT_ORDER.index(each.status)
-        )
-    ]
+    return [_cells(outcome) for outcome in _in_order(outcomes)]
 
 
 def summary(outcomes: Sequence[Outcome]) -> str:
@@ -118,20 +136,39 @@ def render_page(
     *,
     when: datetime,
     skip: Sequence[str] = (),
+    documented: Sequence[Record] = (),
 ) -> str:
     """The report of one machine, as a page that a browser opens from the disk.
+
+    An emoji of {data}`STATUS_EMOJIS` comes before each status, and the ID of
+    each record that `documented` holds links to the docs of the record.
 
     :param command: the command that ran, like `apply`.
     :param when: the time of the run, with its time zone.
     :param skip: the patterns of the records that the run left out.
+    :param documented: the records of the package, which the docs describe.
     """
+    urls = record_urls(documented)
+    held = {record.source: record for record in documented}
+    at = {column.id: index for index, column in enumerate(HEADERS)}
     head = "".join(f"<th>{escape(column.label)}</th>" for column in HEADERS)
-    body = "".join(
-        f'<tr class="{escape(row[3])}">'
-        + "".join(f"<td>{escape(cell)}</td>" for cell in row)
-        + "</tr>\n"
-        for row in table_rows(outcomes)
-    )
+    rows = []
+    for outcome in _in_order(outcomes):
+        cells = [escape(cell) for cell in _cells(outcome)]
+        record = outcome.record
+        # The records of a machine file named like a file of the package take
+        # the sources of its records: only a record that the package holds
+        # links to the docs.
+        if record and held.get(record.source) == record and record.source in urls:
+            url = escape(urls[record.source])
+            cells[at["record"]] = f'<a href="{url}">{cells[at["record"]]}</a>'
+        cells[at["status"]] = f"{STATUS_EMOJIS[outcome.status]} {cells[at['status']]}"
+        rows.append(
+            f'<tr class="{outcome.status}">'
+            + "".join(f"<td>{cell}</td>" for cell in cells)
+            + "</tr>\n"
+        )
+    body = "".join(rows)
     left_out = (
         "<p>Left out: "
         + ", ".join(f"<code>{escape(pattern)}</code>" for pattern in skip)

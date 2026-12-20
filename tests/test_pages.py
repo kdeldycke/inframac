@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from inframac.catalog import Entry
+from inframac.catalog import Entry, load_catalog
 from inframac.engine.records import Record, load_records
 from inframac.engine.run import (
     RECORD_KINDS,
@@ -24,6 +24,7 @@ from inframac.engine.run import (
 from inframac.ops.services import ServiceRecord
 from inframac.pages import (
     APPLY_MARK,
+    DOCS_URL,
     OFF_MARK,
     ON_MARK,
     RECORD_FOLDER,
@@ -33,6 +34,7 @@ from inframac.pages import (
     RecordBlock,
     record_blocks,
     record_pages,
+    record_urls,
     records_index,
     render_page,
     service_pages,
@@ -238,6 +240,31 @@ def test_each_record_of_a_page_has_an_anchor_of_its_own():
         anchors = re.findall(r"^\| \[.+?\]\(#([a-z0-9-]+)\) \|", page, re.MULTILINE)
         assert len(anchors) == page.count("\n## "), stem
         assert [anchor for anchor, n in Counter(anchors).items() if n > 1] == [], stem
+
+
+def test_each_record_of_the_package_links_to_a_page_that_the_docs_build_writes():
+    """The status page of a machine links each record of the package to its docs."""
+    records = bundled_records()
+    urls = record_urls(records)
+    assert len(urls) == len(records)
+    pages = record_pages(bundled_files(), records)
+    services = service_pages(load_catalog(), records)
+    for record in records:
+        path, _, anchor = (
+            urls[record.source].removeprefix(f"{DOCS_URL}/").partition("#")
+        )
+        folder, _, page = path.partition("/")
+        if folder == SERVICE_FOLDER:
+            assert page in services, record.source
+        else:
+            assert folder == RECORD_FOLDER, record.source
+            assert f"](#{anchor}) |" in pages[page], record.source
+
+
+def test_the_docs_url_is_the_documentation_url_of_the_project():
+    pyproject = Path(__file__).parents[1] / "pyproject.toml"
+    project = tomllib.loads(pyproject.read_text(encoding="UTF-8"))["project"]
+    assert project["urls"]["Documentation"] == DOCS_URL
 
 
 def test_the_page_of_a_file_of_records_links_each_bare_url():

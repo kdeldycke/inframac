@@ -535,6 +535,7 @@ def write_page(
         outcomes,
         when=datetime.now().astimezone(),
         skip=options.skip,
+        documented=bundled_records(),
     )
     result = target.run(
         ("/bin/sh", "-c", WRITE_SCRIPT, "inframac", temporary, path, "600", ""),
