@@ -144,6 +144,56 @@ content = '''
 </plist>
 '''
 
+# The Safari of an admin account has one favorite, the status page of Tailscale
+# above, in place of the favorites that Safari ships. Without this file, Safari
+# shows the favorites of its own `BuiltInBookmarks` files. On macOS 27.2.1,
+# Safari keeps this content when it starts, and adds its own keys and IDs to the
+# file. So the record writes the file only where it is absent, while Safari is
+# closed.
+[[file]]
+path = "{home}/Library/Safari/Bookmarks.plist"
+mode = "644"
+once = true
+closed = ["Safari"]
+validate = ["/usr/bin/plutil", "-lint", "{path}"]
+gates = ["full-disk-access"]
+roles = ["server", "admin"]
+content = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Children</key>
+    <array>
+        <dict>
+            <key>Children</key>
+            <array>
+                <dict>
+                    <key>URIDictionary</key>
+                    <dict>
+                        <key>title</key>
+                        <string>Tailscale</string>
+                    </dict>
+                    <key>URLString</key>
+                    <string>http://localhost:8088/</string>
+                    <key>WebBookmarkType</key>
+                    <string>WebBookmarkTypeLeaf</string>
+                </dict>
+            </array>
+            <key>Title</key>
+            <string>BookmarksBar</string>
+            <key>WebBookmarkType</key>
+            <string>WebBookmarkTypeList</string>
+        </dict>
+    </array>
+    <key>WebBookmarkFileVersion</key>
+    <integer>1</integer>
+    <key>WebBookmarkType</key>
+    <string>WebBookmarkTypeList</string>
+</dict>
+</plist>
+'''
+
 # A server reaches its network through Ethernet only. With the Wi-Fi service
 # off, a standard account cannot join a nearby network, and with the radio off,
 # AirDrop's link stops too. The Thunderbolt Bridge links two Macs by a cable.

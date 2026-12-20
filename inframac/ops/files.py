@@ -28,6 +28,11 @@ content from a file of the controller: see {mod}`inframac.inventory`.
 The engine refuses a path that is not absolute, that holds `..`, or that is the
 root folder, and it never writes through a symbolic link.
 
+With `once = true`, a record writes the file only where the path holds none,
+then leaves it to the app, like the bookmarks of Safari, which Safari rewrites
+with its own keys. `closed` names the processes that write the file themselves:
+a change waits until they stop.
+
 A `json` record sets keys of a JSON file, and keeps the others as the app wrote
 them, like the onboarding keys of `~/.claude.json`. An app that writes the
 whole file when it quits would undo the change: the record waits until the
@@ -200,8 +205,21 @@ class FileRecord(Record):
     """A command that checks the new file before it replaces the old one, with
     `{path}` for the new file, like `visudo -c -f {path}`."""
 
+    once: bool = False
+    """Write the file only where the path holds none, then leave it to the app.
+
+    A file that exists is in sync, whatever its content, mode and owner.
+    """
+
+    closed: tuple[str, ...] = ()
+    """Processes that write the file themselves: a change waits until they
+    stop."""
+
     def __post_init__(self) -> None:
         super().__post_init__()
+        if self.once and self.content is None:
+            msg = "once = true needs a content to write."
+            raise ValueError(msg)
         path = self.path.replace(HOME_PLACEHOLDER, "/home", 1)
         parts = path.split("/")
         if not path.startswith("/") or ".." in parts or path.rstrip("/") == "":
@@ -295,12 +313,25 @@ class FileRecord(Record):
             )
         if content is None and current == ABSENT:
             return scope.outcome(self, Status.ERROR, note=f"{path} does not exist.")
-        desired = self._desired(current, content)
         shown = current.show() if isinstance(current, FileState) else ABSENT
+        if self.once and isinstance(current, FileState):
+            return scope.outcome(self, Status.OK, current=shown, desired=shown)
+        desired = self._desired(current, content)
         if isinstance(current, FileState) and _same(current, desired):
             return scope.outcome(self, Status.OK, current=shown, desired=desired.show())
-        scope.facts.planned[_fact_key(scope, path)] = desired
         account = None if self.root else scope.run_as
+        if self.closed:
+            user = None if self.root else scope.account or scope.connection_account
+            names = running(scope, self.closed, account, user=user)
+            if names:
+                return scope.outcome(
+                    self,
+                    Status.BLOCKED,
+                    current=shown,
+                    desired=desired.show(),
+                    note=f"Quit {', '.join(names)}: it writes {path} itself.",
+                )
+        scope.facts.planned[_fact_key(scope, path)] = desired
         if content is not None and (
             not isinstance(current, FileState) or current.content != content
         ):

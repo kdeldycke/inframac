@@ -8,6 +8,8 @@
 - **Breaking:** Rename the profile of the onboarding panes to *New account onboarding*, with the identifier `com.kdeldycke.onboarding`. Remove the old *Setup panes of new accounts* profile from each server, then install the new one.
 - Turn off the automatic brightness of the external screens of desktops, with the new `display` record kind.
 - Serve the read-only status page of `tailscale web` on `localhost:8088` in each admin session of a server.
+- Make that status page the only Safari favorite of each admin account of a server, in place of the favorites that Safari ships.
+- Add `once` and `closed` to `file` records, to write a file only where it is absent, and to wait while the app that writes it runs.
 - Add 11 restriction keys to the Apple Intelligence profile of servers: 4 of Apple Intelligence, and 7 for the advertising identifier, News, Game Center, Spotlight, dictation and translation.
 - Make the Pull sheet of Fork rebase instead of merge.
 - Turn on the Adaptive Dark Mode of Safari, which darkens the websites that have no dark appearance of their own.

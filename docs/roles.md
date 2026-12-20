@@ -123,7 +123,7 @@ print(
 | :------------------- | ----------------: | ---------------: | -----------: |
 | The machine          |                54 |              254 |          254 |
 | Each `owner` account |               461 |              156 |          156 |
-| Each `admin` account |               403 |              406 |          406 |
+| Each `admin` account |               403 |              407 |          407 |
 | Each `guest` account |               398 |              401 |          401 |
 
 <!-- mirror-end -->
@@ -198,7 +198,7 @@ On a `server` machine:
 | `checkout`           |           0 |                    1 |                    0 |                    0 |
 | `command-line-tools` |           1 |                    0 |                    0 |                    0 |
 | `defaults`           |          28 |                  151 |                   38 |                   33 |
-| `file`               |          10 |                    0 |                    2 |                    1 |
+| `file`               |          10 |                    0 |                    3 |                    1 |
 | `filevault-user`     |           0 |                    0 |                    0 |                    1 |
 | `formula`            |           2 |                    0 |                    0 |                    0 |
 | `homebrew`           |           1 |                    0 |                    0 |                    0 |

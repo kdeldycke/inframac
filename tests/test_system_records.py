@@ -127,6 +127,42 @@ def test_a_file_that_fails_its_check_stays_as_it_was():
     assert mac.files["/etc/sudoers.d/agent"].content == "bob ALL=(ALL) ALL\n"
 
 
+SEED = """
+[[file]]
+path = "{home}/Library/Weather/cities.plist"
+content = "<plist>Lisbon</plist>\\n"
+once = true
+closed = ["Weather"]
+roles = ["server", "admin"]
+"""
+
+
+def test_a_file_written_once_stays_as_the_app_rewrote_it():
+    path = "/Users/alice/Library/Weather/cities.plist"
+    mac = FakeMac()
+    assert [outcome.status for outcome in apply(mac, SEED, server())] == [
+        Status.APPLIED
+    ]
+    assert mac.files[path].content == "<plist>Lisbon</plist>\n"
+    mac.files[path] = FakeFile("<plist>Lisbon, Porto</plist>\n", "600")
+    assert [outcome.status for outcome in plan(mac, SEED, server())] == [Status.OK]
+
+
+def test_a_file_waits_for_the_app_that_writes_it():
+    outcomes = plan(FakeMac(running={"Weather"}), SEED, server())
+    assert [outcome.status for outcome in outcomes] == [Status.BLOCKED]
+    assert "Quit Weather" in outcomes[0].note
+
+
+def test_a_file_written_once_needs_a_content():
+    text = (
+        '[[file]]\npath = "/etc/weather"\nmode = "644"\n'
+        'once = true\nroles = ["server"]\n'
+    )
+    with pytest.raises(RecordError, match="once = true needs a content"):
+        records(text)
+
+
 def test_a_mode_alone_changes_with_chmod():
     text = """
 [[file]]
