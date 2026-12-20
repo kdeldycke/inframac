@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import logging
+import sys
 from pathlib import Path
 
-from click_extra import argument, echo, option, pass_context, pause
+from click_extra import UsageError, argument, echo, getchar, option, pass_context
 
 from ..catalog import (
     CatalogError,
@@ -85,15 +86,28 @@ def learn(
 ) -> None:
     """Export the domains of HOST, wait for a change made by hand, export again.
 
-    Print each key that the change set, or deleted, as a defaults record.
+    Print each key that the change set, or deleted, as a defaults record. The
+    wait reads a key press, so stdin must be a terminal. The records can go to
+    a file.
     """
+    # The pause() of Click returns at once when stdin or stdout is not a
+    # terminal: both exports then run together and find no change.
+    if not sys.stdin.isatty():
+        msg = "learn waits for a key press: run it in a terminal."
+        raise UsageError(msg, ctx=ctx)
     (machine,) = machines_for(ctx, [host])
     target = make_target(machine, timeout)
     try:
         with target:
             names = list(domains) or survey.domain_names(target)
             before = survey.export(target, names, current_host=current_host)
-            pause(f"Make the change on {machine.name}, then press a key.", err=True)
+            echo(
+                f"Make the change on {machine.name}, then press a key.",
+                nl=False,
+                err=True,
+            )
+            getchar()
+            echo(err=True)
             after = survey.export(target, names, current_host=current_host)
     except TransportError as ex:
         echo(str(ex), err=True)

@@ -31,6 +31,7 @@
 - End the page of each service with a link to the new service report form, which opens an issue with that service filled in.
 - Title each record on the page of its file with its ID, whose anchor stays the same when the file gets more records.
 - Fix the view link of the page of each service and of each file of records, which returned 404.
+- Make `learn` wait for the key press when its records go to a file, and stop with an error when stdin is not a terminal.
 - Note what `tailspin`, `revisiond`, `coresymbolicationd` and `logd` keep on the disk, and that macOS 27.2.1 leaves `tailspin` off.
 - Note how macOS resets the advertising identifier, how a beta sends analytics, and what the restrictions of Game Center and News leave running.
 - Note how a Siri language other than that of the Mac frees the models of Apple Intelligence, and what keeps them on the disk.

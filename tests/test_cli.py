@@ -5,6 +5,7 @@ from __future__ import annotations
 import getpass
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 from click import formatting
@@ -16,6 +17,8 @@ from inframac.engine.run import RECORD_KINDS, RunOptions, bundled_roles, run_mac
 from inframac.inventory import Account, Machine
 from inframac.secrets import TypedSecret
 from inframac.transport.local import LocalTarget
+
+from .fake_mac import FakeMac
 
 
 @pytest.fixture
@@ -114,6 +117,41 @@ def test_the_report_wraps_a_long_note_to_the_terminal(invoke, inventory, monkeyp
     widths = [len(line) for line in result.stdout.splitlines()]
     assert 80 < max(widths) <= 200
     assert len(widths) > 5
+
+
+@pytest.fixture
+def weather_mac(monkeypatch):
+    """A Mac with one domain, which `learn` reaches in place of the machine."""
+    mac = FakeMac(domains={"org.example.weather": {"Unit": "celsius"}})
+    monkeypatch.setattr("inframac.cli.records.make_target", lambda *args: mac)
+    return mac
+
+
+def test_learn_without_a_terminal_reads_nothing(invoke, inventory, weather_mac):
+    result = invoke(inframac, "learn", "desk", "--domain", "org.example.weather")
+    assert result.exit_code == 2
+    assert "run it in a terminal" in result.stderr
+    assert weather_mac.round_trips == 0
+
+
+def test_learn_exports_again_after_the_key_press(
+    invoke, inventory, weather_mac, monkeypatch
+):
+    """The change made at the key press shows, even with stdout in a file."""
+
+    def getchar():
+        weather_mac.domains["org.example.weather"]["Unit"] = "kelvin"
+        return "x"
+
+    monkeypatch.setattr("inframac.cli.records.getchar", getchar)
+    monkeypatch.setattr(
+        "inframac.cli.records.sys",
+        SimpleNamespace(stdin=SimpleNamespace(isatty=lambda: True)),
+    )
+    result = invoke(inframac, "learn", "desk", "--domain", "org.example.weather")
+    assert result.exit_code == 0
+    assert 'key = "Unit"\nvalue = "kelvin"' in result.stdout
+    assert "1 keys changed." in result.stderr
 
 
 @pytest.fixture
