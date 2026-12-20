@@ -199,6 +199,9 @@ first-seen = "27.2.1"
 role = "Keybags and keys of FileVault and data protection."
 
 [daemon."com.apple.aslmanager"]
+# On macOS 27.2.1, [`com.apple.syslogd`](com.apple.syslogd.md) still writes the store of the Apple System Log in `/private/var/log/asl`. On a desktop, the store held one file a day of 5 to 50 KB, and two `BB` files of 520 and 610 KB, named after a month one year ahead. The manual page of aslmanager says that it removes the files of the store after 7 days by default, removes a file of messages with an expiry date once they all expire, and keeps the store under 150 MB.
+#
+# The unified log, which `log show` reads, is elsewhere: on macOS 27.2.1, the manual page of `log` names `/var/db/diagnostics`.
 program = "/usr/sbin/aslmanager"
 starts = ["on demand"]
 added = "15.8.2"
@@ -241,6 +244,9 @@ first-seen = "27.2.1"
 role = "Part of Software Update installs."
 
 [daemon."com.apple.bsd.dirhelper"]
+# On macOS 27.2.1, each account keeps its temporary files and caches in a folder of `/private/var/folders`, under two letters that depend on the account: the system accounts share `zz`. For the current account, `getconf DARWIN_USER_DIR`, `getconf DARWIN_USER_CACHE_DIR` and `getconf DARWIN_USER_TEMP_DIR` name the `0`, `C` and `T` folders inside it. A path with fixed letters, like `/private/var/folders/bh/*`, misses the accounts whose folder sits under other letters.
+#
+# On macOS 27.2.1, its property list starts it each day at 03:35, with `CLEAN_FILES_OLDER_THAN_DAYS` set to 3.
 program = "/usr/libexec/dirhelper"
 starts = ["on a schedule", "on demand"]
 added = "15.8.2"
@@ -556,6 +562,8 @@ first-seen = "27.2.1"
 role = "Finds and opens apps and documents (Launch Services)."
 
 [daemon."com.apple.mDNSResponder.reloaded"]
+# Setup scripts empty the DNS cache with `dscacheutil -flushcache`, then `killall -HUP mDNSResponder`, as root. On macOS 27.2.1, the manual page of `dscacheutil` says that `-flushcache` empties the cache of Directory Service, and that only extreme cases need it. The manual page of mDNSResponder documents the signals USR1, USR2 and INFO, and not HUP.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/usr/sbin/mDNSResponder"
 starts = ["on demand"]
@@ -1087,7 +1095,7 @@ role = "Tracks login items and third-party daemons, like tailscaled."
 [agent."com.apple.cache_delete"]
 # On macOS 27.2.1, it runs `deleted`, which asks the services that `/System/Library/CacheDelete` defines to free space when the disk fills: 28 of them, like those of logd, revisiond, Spotlight, Time Machine and MobileAsset. A report says that the files that apps flag purgeable belong to [`com.apple.deleted_helper`](com.apple.deleted_helper.md), as `fspurgeable_data` and `fspurgeable_document`, on a beta of macOS 27.2. The local copies of the files of a File Provider app, like OneDrive, are such files.
 #
-# `purge` frees none of that space. On macOS 27.2.1, its manual page says that it empties the disk cache in memory, and that it does not touch the memory that apps allocate.
+# `purge` frees none of that space. On macOS 27.2.1, its manual page says that it empties the disk cache in memory, and that it does not touch the memory that apps allocate. It needs root: an account that runs it gets `Unable to purge disk buffers: Operation not permitted`.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 42 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CacheDelete.framework/deleted"

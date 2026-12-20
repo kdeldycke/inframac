@@ -50,6 +50,8 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.bird"]
+# On macOS 27.2.1, it keeps the databases of iCloud Drive, `client.db` and `server.db`, in `~/Library/Application Support/CloudDocs/session/db`. A report says that, on macOS 13.2.1, iCloud Drive stopped syncing after a cleanup script ran, and synced again once that `CloudDocs` folder was deleted with Wi-Fi off.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/iCloudDriveCore.framework/Versions/A/Support/bird"
 starts = ["on an event", "on demand"]

@@ -14,6 +14,10 @@
 - List Recents in Finder among the costs of the Spotlight family, as macOS 27.2.1 builds it from a Spotlight search.
 - Note where macOS 27.2.1 keeps the login items, the recent items and the shared icon cache, and what `lsregister`, `tmutil` and `purge` do.
 - Note that SIP protects the downloads of the Command Line Tools in `/Library/Updates`, but not the earlier versions of documents.
+- Note where macOS 27.2.1 keeps the Trash, the crash reports, the iPhone backups, the databases of iCloud Drive and the folder of each account in `/private/var/folders`.
+- Note that `purge` needs root, what `dscacheutil -flushcache` empties, and how `aslmanager` expires the store of the Apple System Log.
+- Note how SIP marks the paths that it protects, and that a `no-acl` record on a home folder clears the deny lists that macOS sets there.
+- Give a role to `com.apple.AMPDevicesAgent`, which syncs and backs up iPhones and iPads.
 - Add the Screen Sharing agent `com.apple.screensharing.liveactivityextra`, which macOS 27.2.1 ships, to the catalog.
 - Fix the sessions of 5 services, which their pages listed as the keys of a condition on a feature flag.
 

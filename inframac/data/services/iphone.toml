@@ -62,9 +62,11 @@ first-seen = "27.2.1"
 role = "Finds the devices of Music, not the Bluetooth of AirPods."
 
 [agent."com.apple.AMPDevicesAgent"]
+# On macOS 27.2.1, the backups that Finder makes of an iPhone or iPad go to `~/Library/Application Support/MobileSync/Backup`, in one folder per device.
 program = "/System/Library/PrivateFrameworks/AMPDevices.framework/Versions/A/Support/AMPDevicesAgent"
 starts = ["on demand"]
 added = "15.8.2"
+role = "Syncs and backs up the iPhones and iPads connected to the Mac."
 
 [agent."com.apple.appplaceholdersyncd"]
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the sessions of 2 accounts.

@@ -34,7 +34,10 @@ volume, where a sweep of `/` would walk every disk the Mac mounts.
 A `no-acl` record clears the access control lists of a folder and of what it
 holds. Data restored from Time Machine keeps a deny ACL that stops apps from
 writing to it: UTM then refuses a guest with `The boot loader is invalid`. The
-check reads the folder itself, and the change clears the whole tree.
+check reads the folder itself, and the change clears the whole tree. A home
+folder holds deny ACLs of macOS too: on a desktop under macOS 27.2.1,
+`~/Library` and `~/.Trash` carried `group:everyone deny delete`, which a record
+on the whole home folder would clear.
 
 A `checkout` record reports the files of a git checkout that a run changed, like
 the lines that the zinit installer appended to `.zshrc` through its link into
