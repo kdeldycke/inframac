@@ -1,4 +1,4 @@
-"""Keychain, login item, favorite server, profile, JSON, ACL and checkout records.
+"""Keychain, login item, favorite server, profile, privacy and other records.
 
 Each runs on a Mac in memory.
 """
@@ -11,6 +11,7 @@ import pytest
 
 from inframac.engine.plan import Status
 from inframac.ops import favorite_servers
+from inframac.ops.privacy import QUERY
 from inframac.ops.profiles import installed_profiles
 from inframac.secrets import SecretReference
 
@@ -179,6 +180,53 @@ def test_profiles_are_read_once_as_root():
 def test_a_listing_that_is_no_property_list_holds_no_profile():
     sentence = "There are no configuration profiles installed in the system domain\n"
     assert installed_profiles(sentence) == {}
+
+
+PRIVACY = """
+[[privacy]]
+service = "ScreenCapture"
+client = "/usr/local/bin/weather-cam"
+roles = ["desktop"]
+"""
+
+
+@pytest.mark.parametrize(
+    ("rows", "status", "current"),
+    [
+        ("", Status.BLOCKED, "absent"),
+        (
+            "kTCCServiceScreenCapture|/usr/local/bin/weather-cam|0\n",
+            Status.BLOCKED,
+            "not allowed",
+        ),
+        (
+            "kTCCServiceAccessibility|/usr/local/bin/weather-cam|2\n",
+            Status.BLOCKED,
+            "absent",
+        ),
+        (
+            "kTCCServiceScreenCapture|/usr/local/bin/weather-cam|2\n",
+            Status.OK,
+            "allowed",
+        ),
+    ],
+)
+def test_a_privacy_access_waits_to_be_granted_at_the_screen(rows, status, current):
+    mac = FakeMac(outputs={QUERY: (0, rows)})
+    (outcome,) = plan(mac, PRIVACY)
+    assert (outcome.status, outcome.current, outcome.steps) == (status, current, ())
+    if status is Status.BLOCKED:
+        assert "Privacy & Security > Screen & System Audio Recording" in outcome.note
+
+
+def test_the_tcc_database_is_read_once_as_root():
+    text = PRIVACY + PRIVACY.replace("weather-cam", "tide-cam")
+    rows = "kTCCServiceScreenCapture|/usr/local/bin/tide-cam|2\n"
+    mac = FakeMac(outputs={QUERY: (0, rows)})
+    outcomes = plan(mac, text)
+    assert [outcome.status for outcome in outcomes] == [Status.BLOCKED, Status.OK]
+    reads = [call.root for call in mac.calls if call.argv == QUERY]
+    assert reads == [True]
 
 
 JSON = """

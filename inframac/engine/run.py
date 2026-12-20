@@ -58,6 +58,7 @@ from ..ops.paths import (
     NoAclRecord,
     SweepRecord,
 )
+from ..ops.privacy import PrivacyRecord
 from ..ops.profiles import ProfileRecord
 from ..ops.remote_access import RemoteAccessRecord
 from ..ops.services import ServiceRecord
@@ -109,6 +110,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         MachineNameRecord,
         AuthorizationRecord,
         ProfileRecord,
+        PrivacyRecord,
         PowerRecord,
         ChargingRecord,
         DisplayRecord,

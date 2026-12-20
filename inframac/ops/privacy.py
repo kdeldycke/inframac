@@ -1,0 +1,133 @@
+"""Privacy records: an access of Privacy & Security, granted by hand at the screen.
+
+```{code-block} toml
+[[privacy]]
+service = "ScreenCapture"
+client = "/usr/libexec/sshd-keygen-wrapper"
+roles = ["server"]
+```
+
+macOS grants an access of System Settings > Privacy & Security, like Screen
+Recording, only at the screen: SIP protects the TCC database, and no
+configuration profile can allow Screen Recording. So the record
+never changes the Mac. It reads the system TCC database as root, and stays
+blocked until someone grants the access to `client`. Opening that database
+needs full disk access, so the record names the `full-disk-access` gate.
+
+`service` is the name of the TCC service without its `kTCCService` prefix, like
+`ScreenCapture`, `Accessibility` or `SystemPolicyAllFiles`. `client` is the path
+of a program or the bundle ID of an app, as the database lists it. The record
+reads the services of the system database only, not those of an account, like
+the camera.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Any, ClassVar, Final
+
+from ..engine.facts import SQLITE, TCC_DATABASE
+from ..engine.plan import Status
+from ..engine.records import Record
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from ..engine.plan import Outcome, Scope
+
+
+ALLOWED: Final = "2"
+"""The `auth_value` of an access that the TCC database allows."""
+
+QUERY: Final = (
+    SQLITE,
+    "-readonly",
+    TCC_DATABASE,
+    "SELECT service, client, auth_value FROM access",
+)
+"""List each access of the system database, one `service|client|auth_value`
+line each."""
+
+PANES: Final = {
+    "Accessibility": "Accessibility",
+    "ListenEvent": "Input Monitoring",
+    "ScreenCapture": "Screen & System Audio Recording",
+    "SystemPolicyAllFiles": "Full Disk Access",
+}
+"""The list of System Settings > Privacy & Security that grants each service."""
+
+SERVICE_RE: Final = re.compile(r"^[A-Za-z]+$")
+
+
+def parse_grants(output: str) -> dict[tuple[str, str], str]:
+    """The `auth_value` of each access, by service and client.
+
+    :param output: what `QUERY` prints, one `service|client|auth_value` line
+        per access.
+    """
+    grants: dict[tuple[str, str], str] = {}
+    for line in output.splitlines():
+        head, separator, value = line.rpartition("|")
+        service, middle, client = head.partition("|")
+        if separator and middle:
+            grants[service, client] = value.strip()
+    return grants
+
+
+@dataclass(frozen=True, kw_only=True)
+class PrivacyRecord(Record):
+    """An access of Privacy & Security, granted by hand at the screen."""
+
+    kind: ClassVar[str] = "privacy"
+
+    gates: tuple[str, ...] = ("full-disk-access",)
+
+    service: str
+    """The TCC service, without its `kTCCService` prefix, like `ScreenCapture`."""
+
+    client: str
+    """The path of the program, or the bundle ID of the app, that gets the
+    access."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not SERVICE_RE.match(self.service):
+            msg = f"service {self.service!r} must be a name like 'ScreenCapture'."
+            raise ValueError(msg)
+        if not self.client:
+            msg = "client needs a path or a bundle ID."
+            raise ValueError(msg)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("privacy", self.service, self.client)
+
+    @property
+    def id(self) -> str:
+        return f"privacy:{self.service}:{self.client}"
+
+    def resolve(self, scope: Scope) -> Outcome:
+        result = scope.facts.value(("tcc",), lambda: scope.target.run(QUERY, root=True))
+        if not result.ok:
+            return scope.outcome(
+                self,
+                Status.ERROR,
+                note=f"sqlite3 could not read {TCC_DATABASE}: {result.stderr.strip()}",
+            )
+        value = parse_grants(result.stdout).get((
+            f"kTCCService{self.service}",
+            self.client,
+        ))
+        if value == ALLOWED:
+            return scope.outcome(self, Status.OK, current="allowed", desired="allowed")
+        pane = PANES.get(self.service, f"the list of {self.service}")
+        return scope.outcome(
+            self,
+            Status.BLOCKED,
+            current="absent" if value is None else "not allowed",
+            desired="allowed",
+            note=(
+                f"At the screen, add {self.client} under System Settings >"
+                f" Privacy & Security > {pane}, and turn it on."
+            ),
+        )

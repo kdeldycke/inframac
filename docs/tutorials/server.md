@@ -123,6 +123,35 @@ When `apply` adds the agent, macOS shows the *App Background Activity* notice: "
 
 This page is the only favorite of Safari in each admin account: the role writes the bookmarks of Safari where the account has none yet. An account whose Safari already saved its own bookmarks keeps them. Pin the tab of the page by hand: no record sets it.
 
+## Screenshots over SSH
+
+An agent at the controller can capture the screen of a server with `screencapture`, once SSH may record the screen. This step is optional. An SSH login of the controller account already has full disk access and root: the step adds a view of the screen. macOS grants it only at the screen:
+
+1. In System Settings > Privacy & Security > Screen & System Audio Recording, click + below the list, then authenticate.
+
+2. Press Shift-Command-G, type this path, press Return, then click Open:
+
+   ```text
+   /usr/libexec/sshd-keygen-wrapper
+   ```
+
+3. Turn on the switch of `sshd-keygen-wrapper`.
+
+Then add this record to the machine file, so that `check` reports it blocked when the access goes away:
+
+```toml
+[[privacy]]
+service = "ScreenCapture"
+client = "/usr/libexec/sshd-keygen-wrapper"
+roles = ["server"]
+```
+
+On macOS 27.2.1:
+
+- The first capture shows a prompt that names `screencapture`, which asks to bypass the private window picker. The capture does not wait for an answer, and macOS shows the prompt again 30 days later.
+- A purple dot shows at the right end of the menu bar while captures run.
+- The password prompt of an administrator does not show in the captures.
+
 ## Idle sessions
 
 Every 10 minutes, the LaunchDaemon `inframac.idle-logout` ends each GUI session idle for 2 hours, of any account, administrators included, with `launchctl bootout gui/UID`. The work that its apps did not save is lost. launchd loads the LaunchDaemon at the next restart.
