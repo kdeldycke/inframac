@@ -27,6 +27,9 @@
 # one `com.apple.ManagedClient.preferences` payload per domain. macOS 27.2.1
 # applies at most one domain of a payload that holds several, and logs:
 # `MCX_ConfigPayload.payloadApplicationDomain expected 1 managed prefs dict, but found 7`
+# With one payload per domain, macOS 27.2.1 writes each of the 7 domains to
+# `/Library/Managed Preferences/` and to the folder of the account that logs in,
+# and logs no such line.
 #
 # A report says that `LocallyDisabled` of `com.apple.spatialphotosrelive`,
 # written with its notification, also released the models of Spatial Photos, on
