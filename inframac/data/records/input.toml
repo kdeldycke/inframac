@@ -181,13 +181,16 @@ value = true
 root = true
 roles = ["base"]
 
-# Do not set timezone automatticaly depending on location.
+# A server keeps a fixed time zone, so the switch that sets the time zone from
+# the location stays off. With SIP on, launchd starts Location Services whatever
+# their records, and this switch then keeps the time zone fixed. A desktop keeps
+# the setting of macOS, so a laptop that travels can take the local time zone.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.timezone.auto"
 key = "Active"
 value = false
 root = true
-roles = ["base"]
+roles = ["server"]
 
 # The language and formats of root and of each account that sets none of its
 # own: English, with the formats of English (Europe), which belong to no
