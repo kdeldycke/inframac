@@ -77,7 +77,3 @@ roles = ["desktop", "owner"]
 [[login-item]]
 app = "/Applications/Stats.app"
 roles = ["desktop", "owner"]
-
-[[login-item]]
-app = "/Applications/SwiftBar.app"
-roles = ["desktop", "owner"]
