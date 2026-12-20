@@ -49,6 +49,7 @@
 - Note the key that chooses between Siri AI and Siri Classic, which the binaries of macOS 27.3 carry.
 - Note the other features that use the foundation models, and the asset set that their download needs on macOS 27.3.
 - Note that the Games app can open when a game controller connects, on macOS 27.3.
+- Note that Safari 27.2 asks once to confirm the file of the status page, at the first click on its favorite.
 - Pin the evidence links of a compared project to its newest release, and compare how it and inframac stop the personal knowledge graph.
 - Add the Screen Sharing agent `com.apple.screensharing.liveactivityextra`, which macOS 27.2.1 ships, to the catalog.
 - Fix the sessions of 5 services, which their pages listed as the keys of a condition on a feature flag.

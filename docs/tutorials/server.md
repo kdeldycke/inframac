@@ -123,6 +123,8 @@ When `apply` adds the agent, macOS shows the *App Background Activity* notice: "
 
 The Safari of each admin account has two favorites: this page, and the status page of inframac, with the report of the last `apply`. `apply` writes that page in the home folder of the account it connects as: see [Status page](../cli.md#status-page). The role writes the bookmarks of Safari where the account has none yet: an account whose Safari already saved its own bookmarks keeps them. Pin the tab of a page by hand: no record sets it.
 
+At the first click on the favorite of the status page, Safari 27.2 of macOS 27.2.1 asks to confirm the file that it loads: click *Confirm*. Safari keeps that access for the path of the page, also after a later run writes the page again.
+
 ## Touch ID
 
 A server keeps Touch ID on, for the password prompts at its screen, like the install of a profile. No account has a finger until someone enrolls one at the Mac, and the enrollment asks for the password of that account. The onboarding profile skips the Touch ID pane of the first login.
