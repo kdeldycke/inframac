@@ -280,12 +280,17 @@ def test_the_cli_page_renders_the_command_tree():
 
 
 def test_the_readme_and_the_server_tutorial_count_the_services_of_a_server():
-    """The readme and the server tutorial repeat counts that the roles page computes.
+    """The readme and the server tutorial count the services that a server turns off.
 
     A server turns its daemons off, and its `admin` and `guest` accounts turn off
-    the same agents, so the services it turns off add the two counts.
+    the same agents, so the services it turns off add the two counts. A record
+    that keeps a service on counts in neither.
     """
-    services = [record for record in bundled_records() if record.kind == "service"]
+    services = [
+        record
+        for record in bundled_records()
+        if record.kind == "service" and not record.enabled
+    ]
     columns, rows = bundled_roles().matrix(services)
     server = columns.index("server")
     daemons, agents = rows[None][server], rows["admin"][server]

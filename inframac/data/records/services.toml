@@ -716,7 +716,8 @@ enabled = false
 roles = ["admin", "guest"]
 
 # Bluetooth, AirDrop, AirPlay and accessories.
-# Only wired keyboards and mice work at the console.
+# Only wired keyboards and mice work at the console. Bluetooth stays off even
+# for a keyboard with Touch ID: it adds a wireless attack surface to the server.
 [[service]]
 label = "com.apple.accessoryd"
 enabled = false
@@ -2572,9 +2573,14 @@ enabled = false
 roles = ["admin", "guest"]
 
 # Touch ID and Lockdown Mode.
+# Touch ID stays on for the password prompts at the screen, like the install of
+# a profile. A finger acts only once an account enrolls it, which asks for the
+# password of that account. It acts only at the Mac itself: never over SSH or
+# Screen Sharing, and never for the FileVault unlock. The record enables the
+# daemon, which clears a `disabled` override on a server.
 [[service]]
 label = "com.apple.biometrickitd"
-enabled = false
+enabled = true
 roles = ["server"]
 
 [[service]]
