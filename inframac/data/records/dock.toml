@@ -107,6 +107,18 @@ restart = ["Dock"]
 # and `springboard-columns` keys of Launchpad: a write of them changes nothing.
 # macOS 27.2.1 ships the Apps app, and no Launchpad app.
 
+# Do not rearrange the Spaces by recent use: by default, a switch to an app in
+# another Space, like with Command-Tab, puts the two Spaces side by side, so
+# the apps in full screen change places. On macOS 27.3, System Settings >
+# Desktop & Dock > Automatically rearrange Spaces based on most recent use
+# reads this key.
+[[defaults]]
+domain = "com.apple.dock"
+key = "mru-spaces"
+value = false
+roles = ["owner", "admin", "guest"]
+restart = ["Dock"]
+
 # Automatically hide and show the Dock
 [[defaults]]
 domain = "com.apple.dock"

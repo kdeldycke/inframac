@@ -122,9 +122,9 @@ print(
 | Records for          | `desktop` machine | `server` machine | `ci` machine |
 | :------------------- | ----------------: | ---------------: | -----------: |
 | The machine          |                53 |              254 |          254 |
-| Each `owner` account |               461 |              156 |          156 |
-| Each `admin` account |               404 |              408 |          408 |
-| Each `guest` account |               399 |              402 |          402 |
+| Each `owner` account |               462 |              157 |          157 |
+| Each `admin` account |               405 |              409 |          409 |
+| Each `guest` account |               400 |              403 |          403 |
 
 <!-- mirror-end -->
 
@@ -171,7 +171,7 @@ On a `desktop` machine:
 | `checkout`               |           0 |                    1 |                    0 |                    0 |
 | `command-line-tools`     |           1 |                    0 |                    0 |                    0 |
 | `container`              |           0 |                    2 |                    0 |                    0 |
-| `defaults`               |          28 |                  440 |                   37 |                   32 |
+| `defaults`               |          28 |                  441 |                   38 |                   33 |
 | `display`                |           0 |                    1 |                    1 |                    1 |
 | `file`                   |           1 |                    4 |                    0 |                    0 |
 | `formula`                |           1 |                    0 |                    0 |                    0 |
@@ -197,7 +197,7 @@ On a `server` machine:
 | `charging`           |           2 |                    0 |                    0 |                    0 |
 | `checkout`           |           0 |                    1 |                    0 |                    0 |
 | `command-line-tools` |           1 |                    0 |                    0 |                    0 |
-| `defaults`           |          27 |                  151 |                   39 |                   34 |
+| `defaults`           |          27 |                  152 |                   40 |                   35 |
 | `file`               |          10 |                    0 |                    3 |                    1 |
 | `filevault-user`     |           0 |                    0 |                    0 |                    1 |
 | `formula`            |           2 |                    0 |                    0 |                    0 |
