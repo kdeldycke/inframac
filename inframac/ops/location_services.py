@@ -34,6 +34,12 @@ setter of CoreLocation refuses even root, for want of an entitlement:
 
 While Location Services are off, the sheet shows each row off, whatever its
 switch holds.
+
+The kind does not clear the history of *Significant locations & routes*.
+`RTRoutineManager` of CoreRoutine has `clearRoutineWithHandler:`, but on macOS
+27.3, `routined` refused a client without library validation: `Client does not
+have library validation enabled.` A copy of that client signed ad hoc with the
+`runtime` and `library` flags crashed with exit code 139.
 """
 
 from __future__ import annotations
