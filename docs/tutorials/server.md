@@ -119,6 +119,8 @@ To read the state of Tailscale at the console, like after the server joins a new
 http://localhost:8088
 ```
 
+When `apply` adds the agent, macOS shows the *App Background Activity* notice: "tailscale" can run in the background. The notice names the program of the agent, not its label.
+
 Add the page to the Favorites of Safari and pin its tab by hand: no record sets them.
 
 ## Idle sessions
@@ -146,6 +148,10 @@ At the first login of each new account, macOS runs its onboarding: panes like Ap
    ```shell-session
    $ open '/Library/Application Support/New account onboarding.mobileconfig'
    ```
+
+   macOS shows the *Profile Downloaded* notice. Its OK button only closes the notice: the profile is not installed yet.
+
+   ![The Profile Downloaded notice, with its OK button.](../assets/profile-0-notice.png)
 
 2. In System Settings > General > Device Management, double-click the profile under Downloaded. On macOS 27.2.1, macOS removes the profile from Downloaded 8 minutes after you open it. If Downloaded does not show, open the file again.
 
