@@ -27,7 +27,7 @@ from inframac.ops.location_services import (
     SERVICES as LOCATION_SERVICES,
     client_key,
 )
-from inframac.ops.login_items import ADD_SCRIPT, READ_SCRIPT
+from inframac.ops.login_items import ADD_SCRIPT, DELETE_SCRIPT, READ_SCRIPT
 from inframac.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SCRIPT
 from inframac.ops.paths import APPEND_SCRIPT, GLOB_SCRIPT, LINK_SCRIPT
 from inframac.ops.remote_access import SERVICES
@@ -230,9 +230,10 @@ class FakeMac(Target):
     file is missing. Each System Service has an entry with no switch set."""
     keychain: dict[tuple[str, str], str] = field(default_factory=dict)
     """Generic passwords, by service and account."""
-    login_items: list[str | None] = field(default_factory=list)
-    """The paths of the login items. `None` for an item that System Events lists
-    with a null path."""
+    login_items: list[str] = field(default_factory=list)
+    """The paths of the login items."""
+    pathless_login_items: list[str] = field(default_factory=list)
+    """The names of the login items that System Events lists with no path."""
     favorite_servers: list[str] | None = None
     """The names of the favorite servers of Finder, or `None` before the list exists."""
     automation: bool = True
@@ -782,11 +783,33 @@ class FakeMac(Target):
             ):
                 if not self.automation:
                     return CommandResult(argv, 1, "Not authorized (-1743)", "")
-                return ok(json.dumps(self.login_items))
+                return ok(
+                    json.dumps([
+                        *(
+                            [posixpath.basename(path)[:-4], path]
+                            for path in self.login_items
+                        ),
+                        *([name, None] for name in self.pathless_login_items),
+                    ])
+                )
             case ("/usr/bin/osascript", "-l", "JavaScript", "-e", script, app, _) if (
                 script == ADD_SCRIPT
             ):
                 self.login_items.append(app)
+                return ok()
+            case (
+                "/usr/bin/osascript",
+                "-l",
+                "JavaScript",
+                "-e",
+                script,
+                app,
+                name,
+            ) if script == DELETE_SCRIPT:
+                self.login_items = [path for path in self.login_items if path != app]
+                self.pathless_login_items = [
+                    item for item in self.pathless_login_items if item != name
+                ]
                 return ok()
             case ("/usr/bin/osascript", "-l", "JavaScript", "-e", script) if (
                 script == CHARGING_READ_SCRIPT

@@ -28,6 +28,7 @@
 - Turn on the Global Privacy Control of Safari, which asks every website to not sell or share personal data.
 - Show hidden files in Finder and in the Open and Save dialogs of each account, with the global `AppleShowAllFiles` key.
 - Open `mpm.app` at login on desktops, in place of SwiftBar.
+- Add `absent` to `login-item` records, which removes the login item of an app, even one that a deleted app left.
 - Make `apply --no-sudo` skip each record that writes as root without reading it, and list what it skips in a dry run too.
 - Show the reason of a failed root read in the report, like a `sudo` that asks for a password.
 - List on the services page the services that a feature flag keeps off, and those that launchd starts whatever their override.

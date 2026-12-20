@@ -71,7 +71,8 @@ app = "/Applications/MonitorControl.app"
 roles = ["desktop", "owner"]
 
 # The Launch at login switch of mpm.app 0.2.0 registers the app with
-# SMAppService, and keeps no key in its domain.
+# SMAppService, and keeps no key in its domain. On macOS 27.3, that switch
+# stays off beside this login item.
 [[login-item]]
 app = "/Applications/mpm.app"
 roles = ["desktop", "owner"]

@@ -118,6 +118,13 @@ KEY = "[[defaults]]\ndomain = 'a'\nkey = 'b'\n"
             "at least one role",
         ),
         (
+            (
+                "[[login-item]]\napp = '/Applications/Weather.app'"
+                "\nabsent = true\nhidden = true\nroles = ['owner']"
+            ),
+            "hidden needs a login item to open",
+        ),
+        (
             "[[defaults]]\ndomain = 'a'\nkey = 'b'\nvalue = 1\nroles = 'owner'",
             "must be an array",
         ),

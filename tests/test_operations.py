@@ -68,10 +68,40 @@ def test_a_login_item_is_added_once():
     assert [outcome.status for outcome in plan(mac, LOGIN_ITEM)] == [Status.OK]
 
 
-def test_a_login_item_with_a_null_path_does_not_stop_the_others():
-    mac = FakeMac(folders={"/Applications/Weather.app"}, login_items=[None])
+def test_a_login_item_with_no_path_does_not_open_the_app():
+    mac = FakeMac(
+        folders={"/Applications/Weather.app"}, pathless_login_items=["Weather"]
+    )
     assert [outcome.status for outcome in apply(mac, LOGIN_ITEM)] == [Status.APPLIED]
-    assert mac.login_items == [None, "/Applications/Weather.app"]
+    assert mac.login_items == ["/Applications/Weather.app"]
+
+
+ABSENT_LOGIN_ITEM = """
+[[login-item]]
+app = "/Applications/Weather.app"
+absent = true
+roles = ["owner"]
+"""
+
+
+@pytest.mark.parametrize(
+    "mac",
+    [
+        pytest.param(FakeMac(login_items=["/Applications/Weather.app"]), id="by-path"),
+        pytest.param(FakeMac(pathless_login_items=["Weather"]), id="app-gone"),
+    ],
+)
+def test_an_absent_login_item_is_removed_without_its_app(mac):
+    assert [o.status for o in apply(mac, ABSENT_LOGIN_ITEM)] == [Status.APPLIED]
+    assert (mac.login_items, mac.pathless_login_items) == ([], [])
+    assert [o.status for o in plan(mac, ABSENT_LOGIN_ITEM)] == [Status.OK]
+
+
+def test_an_absent_login_item_leaves_the_others():
+    mac = FakeMac(
+        login_items=["/Applications/Stats.app"], pathless_login_items=["Radar"]
+    )
+    assert [o.status for o in plan(mac, ABSENT_LOGIN_ITEM)] == [Status.OK]
 
 
 @pytest.mark.parametrize(

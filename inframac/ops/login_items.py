@@ -12,12 +12,17 @@ permission for System Events: the first command shows the request on the
 screen, and over SSH, where nobody can answer it, the record is blocked until
 the permission is given by hand. An app that adds its own login item, like LuLu,
 or that follows a setting of its own, like ProtonVPN, needs no record.
+
+`absent = true` removes the login item of the app instead, and needs no app:
+System Events can list the item of an app that is gone with no path, so the
+record also finds an item by the name of the app.
 """
 
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from pathlib import PurePosixPath
 from typing import Any, ClassVar, Final
 
 from ..engine.plan import Status, Step
@@ -33,10 +38,12 @@ OSASCRIPT: Final = "/usr/bin/osascript"
 READ_SCRIPT: Final = """\
 function run() {
   const events = Application("System Events");
-  return JSON.stringify(events.loginItems().map(item => item.path()));
+  return JSON.stringify(
+    events.loginItems().map(item => [item.name(), item.path()])
+  );
 }
 """
-"""Print the paths of the login items as a JSON array."""
+"""Print the name and the path of each login item, as a JSON array of pairs."""
 
 ADD_SCRIPT: Final = """\
 function run(argv) {
@@ -47,6 +54,25 @@ function run(argv) {
 }
 """
 """Add a login item. Arguments: the path of the app, and `true` to hide it."""
+
+DELETE_SCRIPT: Final = """\
+function run(argv) {
+  const events = Application("System Events");
+  const names = events.loginItems()
+    .filter(item => {
+      const path = item.path();
+      return path
+        ? path.replace(/\\/$/, "") === argv[0]
+        : item.name().replace(/\\.app$/, "") === argv[1];
+    })
+    .map(item => item.name());
+  for (const name of names) {
+    events.loginItems.byName(name).delete();
+  }
+}
+"""
+"""Delete the login items of an app. Arguments: the path of the app, and its name,
+which an item with no path matches."""
 
 NOT_AUTHORIZED: Final = "-1743"
 """The error of an Apple event that the Automation permission refuses."""
@@ -64,10 +90,16 @@ class LoginItemRecord(Record):
     hidden: bool = False
     """Open the app hidden."""
 
+    absent: bool = False
+    """Remove the login item of the app instead of adding it."""
+
     def __post_init__(self) -> None:
         super().__post_init__()
         if not self.app.startswith("/") or not self.app.endswith(".app"):
             msg = f"app {self.app!r} must be the absolute path of an .app bundle."
+            raise ValueError(msg)
+        if self.absent and self.hidden:
+            msg = "hidden needs a login item to open: leave it out with absent = true."
             raise ValueError(msg)
 
     @property
@@ -78,10 +110,21 @@ class LoginItemRecord(Record):
     def id(self) -> str:
         return f"login-item:{self.app}"
 
+    @property
+    def app_name(self) -> str:
+        """The name of the app, like `Stats`."""
+        return PurePosixPath(self.app).stem
+
+    def matches(self, name: str | None, path: str | None) -> bool:
+        """Whether the login item of `name` and `path` opens this app."""
+        if path:
+            return path.rstrip("/") == self.app
+        return (name or "").removesuffix(".app") == self.app_name
+
     def resolve(self, scope: Scope) -> Outcome:
         key = ("login-items", scope.account)
         planned = scope.facts.planned.get(key, set())
-        if self.app in planned:
+        if not self.absent and self.app in planned:
             return scope.outcome(self, Status.OK, current="present", desired="present")
         installed, listed = scope.target.run_batch(
             [
@@ -90,7 +133,7 @@ class LoginItemRecord(Record):
             ],
             account=scope.run_as,
         )
-        if not installed.ok:
+        if not self.absent and not installed.ok:
             return scope.outcome(
                 self, Status.BLOCKED, note=f"{self.app} is not installed."
             )
@@ -102,16 +145,36 @@ class LoginItemRecord(Record):
                 " Events: System Settings > Privacy & Security > Automation.",
             )
         try:
-            # System Events lists some login items with a null path.
-            paths = {path.rstrip("/") for path in json.loads(listed.stdout) if path}
-        except ValueError:
+            items = [(name, path) for name, path in json.loads(listed.stdout)]
+        except (TypeError, ValueError):
             return scope.outcome(
                 self,
                 Status.ERROR,
                 note="System Events did not list the login items:"
                 f" {listed.stdout[:200]}",
             )
-        if self.app in paths:
+        if self.absent:
+            if not any(self.matches(name, path) for name, path in items):
+                return scope.outcome(
+                    self, Status.OK, current="absent", desired="absent"
+                )
+            step = Step(
+                (
+                    OSASCRIPT,
+                    "-l",
+                    "JavaScript",
+                    "-e",
+                    DELETE_SCRIPT,
+                    self.app,
+                    self.app_name,
+                ),
+                account=scope.run_as,
+            )
+            return scope.outcome(
+                self, Status.CHANGE, current="present", desired="absent", steps=(step,)
+            )
+        # Only an item with the path of the app opens it: one with no path does not.
+        if any(path and path.rstrip("/") == self.app for _name, path in items):
             return scope.outcome(self, Status.OK, current="present", desired="present")
         scope.facts.planned[key] = {*planned, self.app}
         step = Step(
