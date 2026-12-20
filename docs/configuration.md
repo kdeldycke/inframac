@@ -107,6 +107,7 @@ roles = ["owner"]
 | `power`                    | One `pmset` setting that the Mac has, for the charger, the battery, or both.                                                           |
 | `charging`                 | The charge limit of the battery, from 80% to 100%, or whether optimized battery charging is on.                                        |
 | `display`                  | The automatic brightness of the screens that have a light sensor: the external ones, or the built-in one.                              |
+| `time-zone`                | Whether macOS sets the time zone from the location of the Mac, through `timed`.                                                        |
 | `sysctl`                   | A kernel setting, set now with `sysctl -w`, and at each startup by a LaunchDaemon.                                                     |
 | `time-machine`             | Whether Time Machine backs up on its own.                                                                                              |
 | `time-machine-destination` | A network share that Time Machine backs up to: a missing one waits for System Settings to add it.                                      |

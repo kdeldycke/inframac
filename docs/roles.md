@@ -197,7 +197,7 @@ On a `server` machine:
 | `charging`           |           2 |                    0 |                    0 |                    0 |
 | `checkout`           |           0 |                    1 |                    0 |                    0 |
 | `command-line-tools` |           1 |                    0 |                    0 |                    0 |
-| `defaults`           |          28 |                  151 |                   39 |                   34 |
+| `defaults`           |          27 |                  151 |                   39 |                   34 |
 | `file`               |          10 |                    0 |                    3 |                    1 |
 | `filevault-user`     |           0 |                    0 |                    0 |                    1 |
 | `formula`            |           2 |                    0 |                    0 |                    0 |
@@ -213,6 +213,7 @@ On a `server` machine:
 | `spotlight`          |           1 |                    0 |                    0 |                    0 |
 | `tailscale`          |           1 |                    0 |                    0 |                    0 |
 | `time-machine`       |           1 |                    0 |                    0 |                    0 |
+| `time-zone`          |           1 |                    0 |                    0 |                    0 |
 
 A `ci` machine gets the records of a `server` machine.
 

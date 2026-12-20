@@ -185,10 +185,8 @@ roles = ["base"]
 # the location stays off. With SIP on, launchd starts Location Services whatever
 # their records, and this switch then keeps the time zone fixed. A desktop keeps
 # the setting of macOS, so a laptop that travels can take the local time zone.
-[[defaults]]
-domain = "/Library/Preferences/com.apple.timezone.auto"
-key = "Active"
-value = false
+[[time-zone]]
+automatic = false
 root = true
 roles = ["server"]
 

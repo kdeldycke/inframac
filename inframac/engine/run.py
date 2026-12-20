@@ -84,6 +84,7 @@ from ..ops.time_machine import (
     TimeMachineExclusionRecord,
     TimeMachineRecord,
 )
+from ..ops.time_zone import TimeZoneRecord
 from ..transport.base import SUDO, CommandResult, TransportError
 from ..transport.local import LocalTarget
 from ..transport.ssh import SSHTarget
@@ -133,6 +134,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         PowerRecord,
         ChargingRecord,
         DisplayRecord,
+        TimeZoneRecord,
         SysctlRecord,
         TimeMachineRecord,
         TimeMachineDestinationRecord,

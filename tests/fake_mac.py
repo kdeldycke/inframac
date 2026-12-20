@@ -28,6 +28,7 @@ from inframac.ops.remote_access import SERVICES
 from inframac.ops.services import ROOTLESS_PLIST, WAIT_SCRIPT
 from inframac.ops.system import CHARGING_READ_SCRIPT, CHARGING_WRITE_SCRIPT
 from inframac.ops.time_machine import PREFERENCES as TIME_MACHINE
+from inframac.ops.time_zone import AUTOMATIC_READ_SCRIPT, AUTOMATIC_WRITE_SCRIPT
 from inframac.transport.base import CommandResult, Target, check_argv
 
 PLIST_LABELS = {plist: label for label, plist in SERVICES.values()}
@@ -211,6 +212,9 @@ class FakeMac(Target):
     )
     """The screens that `NSScreen` lists, as the script of the `display` records
     prints them."""
+    automatic_time_zone: bool = False
+    """Whether `timed` sets the time zone from the location. Like `timed`, the
+    fake takes a change of it from root only."""
     keychain: dict[tuple[str, str], str] = field(default_factory=dict)
     """Generic passwords, by service and account."""
     login_items: list[str] = field(default_factory=list)
@@ -307,6 +311,16 @@ class FakeMac(Target):
         if answer is not None:
             return answer
         match argv:
+            case ("/usr/bin/osascript", "-l", "JavaScript", "-e", script) if (
+                script == AUTOMATIC_READ_SCRIPT
+            ):
+                return ok("true\n" if self.automatic_time_zone else "false\n")
+            case ("/usr/bin/osascript", "-l", "JavaScript", "-e", script, value) if (
+                script == AUTOMATIC_WRITE_SCRIPT
+            ):
+                if root:
+                    self.automatic_time_zone = value == "true"
+                return ok()
             case ("/bin/sh", "-c", script, "inframac", _, *command) if (
                 script == KEEP_MODE_SCRIPT
             ):

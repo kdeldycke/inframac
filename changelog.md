@@ -7,6 +7,7 @@
 
 - **Breaking:** Rename the profile of the onboarding panes to *New account onboarding*, with the identifier `com.kdeldycke.onboarding`. Remove the old *Setup panes of new accounts* profile from each server, then install the new one.
 - Turn off the automatic brightness of the external screens of desktops, with the new `display` record kind.
+- Add the `time-zone` record kind, which turns the automatic time zone of macOS on or off through `timed`, and turn it off on servers.
 - Serve the read-only status page of `tailscale web` on `localhost:8088` in each admin session of a server.
 - Make that status page and the status page of inframac the Safari favorites of each admin account of a server, in place of the favorites that Safari ships.
 - Add Safari to the Dock of each admin account of a server, to open the status pages of its favorites.
@@ -21,7 +22,6 @@
 - Make the Pull sheet of Fork rebase instead of merge.
 - Turn on the Adaptive Dark Mode of Safari, which darkens the websites that have no dark appearance of their own.
 - Turn on the Global Privacy Control of Safari, which asks every website to not sell or share personal data.
-- Turn off the automatic time zone on servers only, so a laptop can take the time zone of each place it goes. On a desktop, turn it back on in System Settings > General > Date & Time.
 - Show hidden files in Finder and in the Open and Save dialogs of each account, with the global `AppleShowAllFiles` key.
 - Make `apply --no-sudo` skip each record that writes as root without reading it, and list what it skips in a dry run too.
 - Show the reason of a failed root read in the report, like a `sudo` that asks for a password.
