@@ -59,7 +59,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 | Access     | SSH with keys only, the `sudo` rule of the account that the controller connects as, Remote Login and Screen Sharing.                                                                                                                                                                                                                                |
 | Power      | No sleep and no disk sleep on the charger, a wake for network access, and the display off after 1 minute without input. High Power Mode on the charger, and Automatic on battery, which keeps the server up through a power cut. A Mac without High Power Mode stays out of Low Power Mode.                                                         |
 | Network    | Tailscale, from its Homebrew formula, logged in to its tailnet. No Wi-Fi and no Thunderbolt Bridge: only Ethernet.                                                                                                                                                                                                                                  |
-| Accounts   | The accounts of the machine file, created when missing, a private home folder for each account, no guest in FileVault, and no setup panes at the first login of a new account.                                                                                                                                                                      |
+| Accounts   | The accounts of the machine file, created when missing, a private home folder for each account, no guest in FileVault, and no onboarding panes at the first login of a new account.                                                                                                                                                                 |
 | Updates    | No automatic download or install of macOS, of its security responses, of its data files or of the apps: see below.                                                                                                                                                                                                                                  |
 | Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                                                                                                                                                                                                                                           |
 | Desktop    | A black wallpaper and no widgets for the `admin` account and the guests, and no screen saver for `admin`. The Dock of `admin` holds System Settings, Terminal, Activity Monitor, Console, System Information, Disk Utility and Keychain Access, and that of a guest System Settings alone. No app reopens at login, and Tips posts no notification. |
@@ -129,14 +129,14 @@ $ sudo '/Library/Application Support/inframac/idle-logout' -n
 
 An SSH session closes after 2 hours with no traffic. A command that prints nothing for that long loses its session too.
 
-## New accounts
+## New account onboarding
 
-At the first login of each new account, macOS shows setup panes, like Apple Account, Siri and Screen Time. A configuration profile skips them, and macOS installs a profile only at the screen. The server role puts the profile on the Mac, and `check` reports its `profile` record blocked until you install it:
+At the first login of each new account, macOS runs its onboarding: panes like Apple Account, Siri and Screen Time. A configuration profile skips them, and macOS installs a profile only at the screen. The server role puts the profile on the Mac, and `check` reports its `profile` record blocked until you install it:
 
 1. Log in to the admin account, at the screen or through Screen Sharing, then open the profile:
 
    ```shell-session
-   $ open '/Library/Application Support/Setup panes of new accounts.mobileconfig'
+   $ open '/Library/Application Support/New account onboarding.mobileconfig'
    ```
 
 2. In System Settings > General > Device Management, double-click the profile under Downloaded. On macOS 27.2.1, macOS removes the profile from Downloaded 8 minutes after you open it. If Downloaded does not show, open the file again.
@@ -145,7 +145,7 @@ At the first login of each new account, macOS shows setup panes, like Apple Acco
 
 3. Click Install.
 
-   ![The details of the profile, with its Setup Assistant setting.](../assets/profile-2-review.png)
+   ![The details of the profile, with its onboarding setting.](../assets/profile-2-review.png)
 
 4. macOS does not know the author of the profile: click Install again.
 

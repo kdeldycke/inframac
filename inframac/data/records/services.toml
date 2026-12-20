@@ -921,8 +921,8 @@ roles = ["admin", "guest"]
 
 # Device management and Classroom.
 # Configuration profiles install through device management, like the one that
-# skips the setup panes of new accounts: only Classroom, company sign-on and
-# managed app distribution go off.
+# skips the onboarding panes of new accounts: only Classroom, company sign-on
+# and managed app distribution go off.
 [[service]]
 label = "com.apple.AppSSOAgent.login"
 enabled = false
