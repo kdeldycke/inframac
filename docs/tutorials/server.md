@@ -58,7 +58,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 | :--------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Access     | SSH with keys only, the `sudo` rule of the account that the controller connects as, Remote Login and Screen Sharing.                                                                                                                                                                                                                                |
 | Power      | No sleep and no disk sleep on the charger, a wake for network access, and the display off after 1 minute without input. High Power Mode on the charger, and Automatic on battery, which keeps the server up through a power cut. A Mac without High Power Mode stays out of Low Power Mode.                                                         |
-| Network    | Tailscale, from its Homebrew formula, logged in to its tailnet. No Wi-Fi and no Thunderbolt Bridge: only Ethernet.                                                                                                                                                                                                                                  |
+| Network    | Tailscale, from its Homebrew formula, logged in to its tailnet. No Wi-Fi and no Thunderbolt Bridge: only Ethernet. A read-only status page of Tailscale on `localhost:8088`, in each admin session.                                                                                                                                                 |
 | Accounts   | The accounts of the machine file, created when missing, a private home folder for each account, no guest in FileVault, and no onboarding panes at the first login of a new account.                                                                                                                                                                 |
 | Updates    | No automatic download or install of macOS, of its security responses, of its data files or of the apps: see below.                                                                                                                                                                                                                                  |
 | Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                                                                                                                                                                                                                                           |
@@ -112,6 +112,14 @@ To light the screen for a step at the console, start `corebrightnessd` again ove
 $ sudo launchctl enable system/com.apple.corebrightnessd
 $ sudo launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.corebrightnessd.plist
 ```
+
+To read the state of Tailscale at the console, like after the server joins a new network, open this page in Safari. A LaunchAgent of each admin account serves it read-only, to that Mac only:
+
+```text
+http://localhost:8088
+```
+
+Add the page to the Favorites of Safari and pin its tab by hand: no record sets them.
 
 ## Idle sessions
 

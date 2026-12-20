@@ -110,6 +110,40 @@ roles = ["server"]
 root = true
 roles = ["server"]
 
+# The status page of Tailscale for an admin at the screen, like after the server
+# joins a new network: `tailscale web`, read-only, in each session of the
+# account. It listens on localhost:8088 only, so no other machine reads the
+# nodes of the tailnet from it.
+[[file]]
+path = "{home}/Library/LaunchAgents/inframac.tailscale-web.plist"
+mode = "644"
+validate = ["/usr/bin/plutil", "-lint", "{path}"]
+roles = ["server", "admin"]
+content = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>KeepAlive</key>
+    <true/>
+    <key>Label</key>
+    <string>inframac.tailscale-web</string>
+    <key>LimitLoadToSessionType</key>
+    <string>Aqua</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/tailscale</string>
+        <string>web</string>
+        <string>--readonly</string>
+        <string>--listen</string>
+        <string>localhost:8088</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>
+'''
+
 # A server reaches its network through Ethernet only. With the Wi-Fi service
 # off, a standard account cannot join a nearby network, and with the radio off,
 # AirDrop's link stops too. The Thunderbolt Bridge links two Macs by a cable.
