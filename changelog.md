@@ -15,7 +15,7 @@
 - Document the optional Screen Recording access of SSH on servers, for screenshots over SSH.
 - Add 11 restriction keys to the Apple Intelligence profile of servers: 4 of Apple Intelligence, and 7 for the advertising identifier, News, Game Center, Spotlight, dictation and translation.
 - Turn the Touch ID daemon back on for servers, so each account that enrolls a finger can use Touch ID at the screen.
-- Make `reboot` refuse to restart a machine when the controller does not reach the address of its FileVault unlock.
+- Make `reboot` and `update --install` refuse to restart a machine when the controller does not reach the address of its FileVault unlock.
 - Make the Pull sheet of Fork rebase instead of merge.
 - Turn on the Adaptive Dark Mode of Safari, which darkens the websites that have no dark appearance of their own.
 - Turn on the Global Privacy Control of Safari, which asks every website to not sell or share personal data.

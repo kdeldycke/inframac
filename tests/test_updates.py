@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import socket
+
 import pytest
 
+from inframac.cli.main import inframac
 from inframac.inventory import Account, Machine, Unlock
 from inframac.ops import updates
 from inframac.secrets import SecretReference
 
 from .fake_mac import FakeMac
+from .test_cli import inventory  # noqa: F401
 
 LISTING = [
     "Software Update found the following new or updated software:\n",
@@ -93,6 +97,33 @@ def test_an_update_that_restarts_needs_a_password():
     with pytest.raises(ValueError, match="Name the password of alice"):
         updates.install(mac, updates.pending(mac), "alice", None)
     assert not mac.installs
+
+
+def test_install_refuses_a_restart_that_the_unlock_cannot_follow(
+    invoke,
+    inventory,  # noqa: F811
+    monkeypatch,
+):
+    """The refusal comes before `softwareupdate`, and the woken daemons go off."""
+    (inventory / "orchard.toml").write_text(
+        'host = "orchard"\nroles = ["server"]\n\n[unlock]\nhost = "orchard-unlock"\n'
+        'password = "keychain:orchard-fv"\n',
+        encoding="UTF-8",
+    )
+    asleep = dict.fromkeys(updates.UPDATE_SERVICES, True)
+    mac = FakeMac(software=LISTING, disabled=dict(asleep))
+    monkeypatch.setattr(
+        "inframac.cli.machines.make_target", lambda *args, **kwargs: mac
+    )
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        closed = server.getsockname()[:2]
+    monkeypatch.setattr("inframac.ops.filevault.ssh_address", lambda _: closed)
+    result = invoke(inframac, "update", "--install", "orchard")
+    assert result.exit_code == 1
+    assert "would keep the Mac locked" in result.stderr
+    assert not mac.installs
+    assert mac.disabled == asleep
+    assert not mac.loaded
 
 
 @pytest.mark.parametrize(

@@ -16,6 +16,7 @@ from inframac.ops.filevault import (
     Timeouts,
     classify,
     parse_address,
+    require_unlock_path,
     restart,
     unlock,
     unlock_reachable,
@@ -158,6 +159,17 @@ def test_restart_refuses_when_the_unlock_address_does_not_answer():
             reachable=lambda _: False,
         )
     assert not [call for call in mac.calls if call.argv[0] == "/sbin/shutdown"]
+
+
+def test_a_machine_without_an_unlock_table_needs_no_path():
+    checked = []
+
+    def reachable(machine: Machine) -> bool:
+        checked.append(machine)
+        return False
+
+    require_unlock_path(parse_machine("lab", 'host = "lab"\n'), reachable)
+    assert checked == []
 
 
 @pytest.mark.parametrize(

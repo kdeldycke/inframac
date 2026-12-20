@@ -36,6 +36,7 @@ from ..ops.files import FileRecord
 from ..ops.filevault import (
     FileVaultError,
     come_back,
+    require_unlock_path,
     restart,
     unlock as unlock_machine,
 )
@@ -435,8 +436,9 @@ def unlock(ctx: Context, host: str) -> None:
 @option(
     "--install",
     is_flag=True,
-    help="Install the pending updates. An update that restarts the machine ends"
-    " with the unlock of FileVault over SSH, as reboot does.",
+    help="Install the pending updates. As with reboot, an update that restarts the"
+    " machine first needs a connection to the address of the unlock, and ends with"
+    " the unlock of FileVault over SSH.",
 )
 @timeout_option
 @pass_context
@@ -471,8 +473,13 @@ def update(ctx: Context, host: str, install: bool, timeout: float) -> None:
                 else:
                     echo(f"{machine.name}: no update pending.", err=True)
                 if found and install:
+                    needs_restart = any(item.restart for item in found)
+                    if needs_restart:
+                        # Before `restarts` turns true, so that the daemons that
+                        # the run woke go off again.
+                        require_unlock_path(machine)
+                    restarts = needs_restart
                     account = Facts(target).basics().get("whoami") or ""
-                    restarts = any(item.restart for item in found)
                     password = (
                         updates.owner_password(machine, account) if restarts else None
                     )

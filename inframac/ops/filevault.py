@@ -327,6 +327,23 @@ def unlock_reachable(machine: Machine) -> bool:
         return False
 
 
+def require_unlock_path(
+    machine: Machine, reachable: Callable[[Machine], bool] = unlock_reachable
+) -> None:
+    """Refuse a restart that the unlock over SSH could not follow.
+
+    :raises FileVaultError: when the controller does not reach the address of
+        the unlock.
+    """
+    if machine.unlock is not None and not reachable(machine):
+        msg = (
+            f"{machine.name}: no connection to {machine.unlock.host}, where the"
+            " unlock logs in, so FileVault would keep the Mac locked after the"
+            " restart. Run this command from a network that reaches that address."
+        )
+        raise FileVaultError(msg)
+
+
 def restart(
     machine: Machine,
     target: Target,
@@ -340,14 +357,7 @@ def restart(
     :raises FileVaultError: when the controller does not reach the address of
         the unlock, when the machine does not stop, or when the unlock fails.
     """
-    if machine.unlock is not None and not reachable(machine):
-        msg = (
-            f"{machine.name}: no connection to {machine.unlock.host}, where the"
-            " unlock logs in, so FileVault would keep the Mac locked after the"
-            " restart. Restart it from a network that reaches that address, or"
-            " run `sudo fdesetup authrestart` on it."
-        )
-        raise FileVaultError(msg)
+    require_unlock_path(machine, reachable)
     try:
         with target:
             result = target.run((SHUTDOWN, "-r", "now"), root=True)
