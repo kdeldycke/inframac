@@ -18,6 +18,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
+from urllib.parse import urlencode
 
 from .catalog import KINDS, OTHER, off_for, version_key, write_texts
 
@@ -57,6 +58,15 @@ RECORD_HEADER_RE: Final = re.compile(r"^\[\[(?P<kind>[a-z][a-z-]*)\]\]\s*$")
 
 RECORD_SOURCE: Final = "inframac/data/records"
 """The folder of the files of records in a checkout, which an edit link opens."""
+
+REPORT_FORM: Final = (
+    "https://github.com/kdeldycke/inframac/issues/new?template=service-report.yml"
+)
+"""The issue form that the page of each service links to.
+
+The form is `.github/ISSUE_TEMPLATE/service-report.yml`. GitHub fills each field of
+an issue form from the query parameter named after its `id`.
+"""
 
 SERVICE_FOLDER: Final = "services"
 """The folder of the pages of the services, in `docs/`."""
@@ -252,6 +262,22 @@ def _facts(
     return _fence(f"{{container}} {WRAP_CLASS}", "\n".join(lines))
 
 
+def _report_call(label: str) -> str:
+    """The call to report on the service of `label`, which closes its page.
+
+    The query of its link fills the `service` field of the form and the title of
+    the issue with the label.
+    """
+    query = urlencode({"service": label, "title": label})
+    return (
+        "```{admonition} Report on this service\n:class: tip\n\n"
+        "To add or correct a fact on this page, like what breaks while the service"
+        f" is off, open an issue with the [service report form]({REPORT_FORM}"
+        f"&{query}). It opens with this service filled in. The issue is public:"
+        " leave out the names of your machines, accounts and networks.\n```"
+    )
+
+
 def _service_page(
     label: str,
     found: Sequence[tuple[Family, Entry]],
@@ -272,6 +298,7 @@ def _service_page(
         blocks.append(SIP_CAUTION)
     blocks.append(_facts(found, off, oldest))
     blocks.extend(entry.notes.strip() for _, entry in found if entry.notes.strip())
+    blocks.append(_report_call(label))
     return "\n\n".join(blocks) + "\n"
 
 
@@ -281,7 +308,8 @@ def service_pages(catalog: Catalog, records: Iterable[Record]) -> dict[str, str]
     A page opens on the role of the service. For a service of macOS, it then
     warns that launchd keeps the service on while SIP is on. A definition list
     gives the facts of each kind of the label, and the notes of the catalog
-    close the page.
+    follow. A link to {data}`REPORT_FORM`, with the label filled in, closes the
+    page.
 
     The page of a service is an orphan: no table of contents lists the hundreds
     of pages, and the page of the catalog links to each one. Its `edit-path`

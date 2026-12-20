@@ -8,6 +8,7 @@ import io
 import re
 import tomllib
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -25,6 +26,7 @@ from inframac.pages import (
     OFF_MARK,
     ON_MARK,
     RECORD_FOLDER,
+    REPORT_FORM,
     SERVICE_FOLDER,
     SIP_CAUTION,
     RecordBlock,
@@ -94,7 +96,7 @@ def test_render_page_marks_the_roles_that_turn_a_service_on_or_off():
     assert f"| [`org.example.tides`](services/org.example.tides.md) {on}" in page
 
 
-def test_the_page_of_a_service_merges_its_kinds_and_ends_on_its_notes():
+def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
     catalog = weather_catalog()
     family = catalog.families["weather"]
     family.entries["daemon", "com.apple.weatherd"] = Entry(
@@ -125,9 +127,36 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_its_notes():
     assert "\n\nFamily\n: {ref}`Weather <services-weather>`\n\n" in page
     assert "\n\nStarts\n: daemon: on demand\n: agent: at load\n\n" in page
     assert "\n\nOff for\n: daemon: `server`\n: agent: No role\n```\n\n" in page
-    assert page.endswith("\n\nReads the barometer of the roof.\n")
+    assert page.endswith(
+        "\n\nReads the barometer of the roof.\n\n"
+        "```{admonition} Report on this service\n:class: tip\n\n"
+        "To add or correct a fact on this page, like what breaks while the service"
+        f" is off, open an issue with the [service report form]({REPORT_FORM}"
+        "&service=com.apple.weatherd&title=com.apple.weatherd). It opens with this"
+        " service filled in. The issue is public: leave out the names of your"
+        " machines, accounts and networks.\n```\n"
+    )
     # SIP protects the services of macOS alone.
     assert SIP_CAUTION not in pages["org.example.weatherd"]
+
+
+def test_the_call_to_report_fills_the_fields_of_the_service_report_form():
+    """The link names a form of the repository, and fills its `service` field.
+
+    GitHub fills each field of an issue form from the query parameter named after
+    its `id`.
+    """
+    page = service_pages(weather_catalog(), [])["org.example.weatherd"]
+    link = re.search(rf"{re.escape(REPORT_FORM)}[^)]*", page)
+    assert link
+    query = parse_qs(urlsplit(link.group()).query)
+    root = Path(__file__).parents[1]
+    form = root / ".github" / "ISSUE_TEMPLATE" / query.pop("template")[0]
+    text = form.read_text(encoding="UTF-8")
+    fields = re.findall(r"^    id: (\S+)$", text, re.MULTILINE)
+    assert query.pop("title") == ["org.example.weatherd"]
+    assert query == {"service": ["org.example.weatherd"]}
+    assert "service" in fields
 
 
 def test_record_blocks_part_the_notes_from_the_loose_comments():

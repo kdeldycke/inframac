@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from inframac.catalog import load_catalog
 from inframac.engine.run import bundled_files, bundled_records
 from inframac.pages import (
     RECORD_FOLDER,
+    REPORT_FORM,
     SERVICE_FOLDER,
     record_pages,
     service_pages,
@@ -227,6 +229,11 @@ linkcheck_anchors_ignore_for_url = [
 # Retry a host that times out before reporting its links as broken.
 linkcheck_retries = 3
 linkcheck_ignore = [
+    # The page of each service links to the service report form with its label in
+    # the query: hundreds of URLs to one form, which GitHub throttles. The
+    # contributing page links the form without that query, so linkcheck still
+    # checks it.
+    re.escape(f"{REPORT_FORM}&"),
     # npmjs.com returns 403 to bots.
     r"https://www\.npmjs\.com/package/",
     # VirusTotal returns 429 to bots, so each linkcheck build waits about 5

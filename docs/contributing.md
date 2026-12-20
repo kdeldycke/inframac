@@ -43,3 +43,7 @@ Two pages of repomatic set rules for this repository too. The [dependency policy
 ## Report a bug
 
 The [bug report form](https://github.com/kdeldycke/inframac/issues/new?template=bug-report.yml) asks for the output of `inframac --table-format github versions HOST`, where HOST is the machine of the bug. The table holds no name or address, so it can be pasted as it is.
+
+## Report on a service
+
+The [service report form](https://github.com/kdeldycke/inframac/issues/new?template=service-report.yml) adds or corrects a fact on the page of a service of macOS. The page of each service links to it, with the service filled in.

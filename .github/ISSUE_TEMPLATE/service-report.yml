@@ -1,0 +1,47 @@
+name: Service report
+description: Add or correct a fact on the page of a service of macOS
+body:
+  - type: markdown
+    attributes:
+      value: >
+        This issue is public: in each field, replace the names of your machines, accounts and networks.
+  - type: input
+    id: service
+    attributes:
+      label: Service
+      description: The label of the service, as `launchctl` names it.
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: Version of macOS
+      description: The version that `sw_vers` prints. Add `beta` for a beta.
+      placeholder: "27.2.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: sip
+    attributes:
+      label: SIP
+      description: The state that `csrutil status` prints.
+      options:
+        - "On"
+        - "Off"
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What you saw
+      description: >
+        What the service did, or what stopped working while it was off.
+        Say what you changed first, like an override, a record of inframac or a restart.
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Commands and output
+      description: The commands that show it, and their output, like `launchctl print` or `log show`.
+      render: text
