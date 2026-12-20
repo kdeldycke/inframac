@@ -21,6 +21,12 @@ from inframac.ops.defaults import KEEP_MODE_SCRIPT
 from inframac.ops.display import AUTO_BRIGHTNESS_SCRIPT, SCREENS_SCRIPT
 from inframac.ops.files import STAT_FORMAT, WRITE_SCRIPT
 from inframac.ops.keychain import DIGEST_SCRIPT, digest
+from inframac.ops.location_services import (
+    AUTHORIZE_SCRIPT,
+    CLIENTS,
+    SERVICES as LOCATION_SERVICES,
+    client_key,
+)
 from inframac.ops.login_items import ADD_SCRIPT, READ_SCRIPT
 from inframac.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SCRIPT
 from inframac.ops.paths import APPEND_SCRIPT, GLOB_SCRIPT, LINK_SCRIPT
@@ -215,6 +221,13 @@ class FakeMac(Target):
     automatic_time_zone: bool = False
     """Whether `timed` sets the time zone from the location. Like `timed`, the
     fake takes a change of it from root only."""
+    location_clients: dict[str, dict[str, Any]] | None = field(
+        default_factory=lambda: {
+            client_key(service): {} for service in LOCATION_SERVICES
+        }
+    )
+    """The entries of `clients.plist` of `locationd`, by key, or `None` when the
+    file is missing. Each System Service has an entry with no switch set."""
     keychain: dict[tuple[str, str], str] = field(default_factory=dict)
     """Generic passwords, by service and account."""
     login_items: list[str] = field(default_factory=list)
@@ -320,6 +333,27 @@ class FakeMac(Target):
             ):
                 if root:
                     self.automatic_time_zone = value == "true"
+                return ok()
+            case ("/usr/bin/plutil", "-convert", "xml1", "-o", "-", path) if (
+                path == CLIENTS
+            ):
+                if not root or self.location_clients is None:
+                    return CommandResult(argv, 1, f"{path}: file does not exist", "")
+                return ok(plistlib.dumps(self.location_clients).decode("UTF-8"))
+            case (
+                "/usr/bin/osascript",
+                "-l",
+                "JavaScript",
+                "-e",
+                script,
+                path,
+                key,
+                value,
+            ) if script == AUTHORIZE_SCRIPT:
+                clients = self.location_clients
+                if not root or not clients or key not in clients:
+                    return failure
+                clients[key]["Authorized"] = value == "true"
                 return ok()
             case ("/bin/sh", "-c", script, "inframac", _, *command) if (
                 script == KEEP_MODE_SCRIPT

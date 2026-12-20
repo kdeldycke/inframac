@@ -47,6 +47,7 @@ from ..ops.favorite_servers import FavoriteServerRecord
 from ..ops.files import WRITE_SCRIPT, FileRecord, JsonRecord
 from ..ops.filevault import FileVaultUserRecord
 from ..ops.keychain import KeychainRecord
+from ..ops.location_services import LocationServiceRecord
 from ..ops.login_items import LoginItemRecord
 from ..ops.network import (
     NetworkOrderRecord,
@@ -134,6 +135,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         PowerRecord,
         ChargingRecord,
         DisplayRecord,
+        LocationServiceRecord,
         TimeZoneRecord,
         SysctlRecord,
         TimeMachineRecord,
@@ -158,8 +160,10 @@ The order is the order the kinds run in: the accounts come first, then the
 Command Line Tools, Homebrew and mpm before the packages they install, the files
 of the system go in before the services that read them, Spotlight stops indexing
 before a `service` record turns `mds` off, a first launch creates
-the containers of the apps, then the settings go in. The login items come once
-their apps hold their settings, and the checks of the checkouts come last.
+the containers of the apps, then the settings go in. The System Services of
+Location Services go in before the automatic time zone, which needs one of them.
+The login items come once their apps hold their settings, and the checks of the
+checkouts come last.
 """
 
 

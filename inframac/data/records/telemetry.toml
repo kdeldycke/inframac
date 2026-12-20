@@ -101,3 +101,11 @@ mscp = "system_settings_personalized_advertising_disable"
 # identifier, News, Game Center and the internet results of Spotlight, and keeps
 # dictation and translation on the Mac: its notes say what macOS 27.2.1 does
 # with each key.
+
+# No location in the analytics of the Mac either: the row Mac Analytics of the
+# System Services of Location Services.
+[[location-service]]
+service = "mac-analytics"
+authorized = false
+root = true
+roles = ["base"]
