@@ -1,6 +1,6 @@
-# Helium, the browser of imput built on the patches of ungoogled-chromium, from
-# the `helium-browser` cask. These records keep it off the services of imput:
-# Helium then sends nothing to imput, and its uBlock Origin uses the lists of its
+# Helium, the browser of input built on the patches of ungoogled-chromium, from
+# the `helium-browser` cask. These records keep it off the services of input:
+# Helium then sends nothing to input, and its uBlock Origin uses the lists of its
 # release. Each extension runs in Incognito windows too, as in the private
 # browsing of every browser.
 #
@@ -131,8 +131,8 @@ roles = ["desktop", "owner"]
 [chromium-extension.storage]
 browserControlPermissionAccepted = true
 
-# Keep Helium off the services of imput, the company that makes it: Helium then
-# sends nothing to imput, as the network logs of Helium 0.23.1.1 show. The
+# Keep Helium off the services of input, the company that makes it: Helium then
+# sends nothing to input, as the network logs of Helium 0.23.1.1 show. The
 # services would proxy the Chrome Web Store, the filter lists, the spellcheck
 # dictionaries and the updates, and run web push and a check for Wi-Fi sign-in
 # pages. With them off, the Homebrew cask updates Helium, and the records of
@@ -198,7 +198,7 @@ setting = 1
 # does what the "Don't ask me again" button of the "Helium isn't your default
 # browser" bar does: Helium is the browser of the agents of a desktop, not its
 # default browser. `crash_reporting.mode` sets the crash reports: -1 sends none,
-# 0, the default, asks after each crash, and 1 sends each one to imput, which
+# 0, the default, asks after each crash, and 1 sends each one to input, which
 # keeps it for 30 days. A report can hold fragments of the memory of the
 # browser.
 [[json]]
