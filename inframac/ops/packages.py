@@ -40,6 +40,16 @@ machine lacks, with a cooldown on their release age: a package version must be
 older than `period` to install. brew and cask cannot enforce a cooldown: the
 `best-effort` policy installs their packages without it.
 
+The version of a package in the file is the lowest one that the machine keeps.
+For a package that is older, the change runs `mpm sync`, then `mpm upgrade`,
+which installs the newest version that its manager offers. mpm runs `brew` with
+`HOMEBREW_NO_AUTO_UPDATE`: without the sync, a cask upgrades only to the version
+that its cached Homebrew API knows. On Homebrew 7.0.21, a cask that the command
+names upgrades even with `auto_updates`, which a plain `brew upgrade` skips. So a
+new version in a file, past the cooldown, updates an app like Helium, which
+turns its own updater off with its services. When the read-back finds the
+package still older, it reports the version that the machine reached.
+
 The restore runs with a configuration file of its own, so the configuration of
 mpm on the machine does not change what a role installs.
 
@@ -151,6 +161,24 @@ cooldown period and the cooldown policy."""
 RESTORE_TIMEOUT: Final = 3600.0
 """Seconds before a restore is stopped: some casks download gigabytes."""
 
+UPGRADE_SCRIPT: Final = f"""\
+set -e
+PATH={MPM_PATH}
+export PATH
+dir=$(/usr/bin/mktemp -d -t inframac)
+trap '/bin/rm -rf "$dir"' EXIT
+printf '[mpm.cooldown]\\nperiod = "%s"\\npolicy = "%s"\\n' "$1" "$2" > "$dir/mpm.toml"
+manager=$3
+shift 3
+""" + "".join(
+    f'{MPM} --config "$dir/mpm.toml" --no-progress --no-color --verbosity INFO'
+    f' "--$manager" {command}\n'
+    for command in ("sync", 'upgrade "$@"')
+)
+"""Sync the metadata of one manager, then upgrade some of its packages, with a
+cooldown. Arguments: the cooldown period, the cooldown policy, the manager, then
+the packages."""
+
 POLICIES: Final = frozenset({"best-effort", "enforce", "off"})
 """The cooldown policies of mpm."""
 
@@ -171,6 +199,19 @@ def package_file(name: str) -> dict[str, dict[str, str]]:
         for manager, packages in document.items()
         if isinstance(packages, dict)
     }
+
+
+def release_key(version: str) -> tuple[tuple[int, int, str], ...]:
+    """A key that orders the versions of a package, like `0.23.4.1` after
+    `0.23.1.1`.
+
+    Each run of digits compares as a number, and each other run as text, so the
+    versions of casks like `157.0.8103.78-1.1` or `2026-12-03` order too.
+    """
+    return tuple(
+        (0, int(part), "") if part.isdigit() else (1, 0, part)
+        for part in re.findall(r"\d+|\D+", version)
+    )
 
 
 def restore_file(packages: dict[str, dict[str, str]]) -> str:
@@ -218,10 +259,12 @@ class PackagesRecord(Record):
     def id(self) -> str:
         return f"packages:{self.file}"
 
-    def _installed(self, scope: Scope, managers: list[str]) -> dict[str, set[str]]:
-        """The installed packages of `managers`, by manager."""
+    def _installed(
+        self, scope: Scope, managers: list[str]
+    ) -> dict[str, dict[str, str | None]]:
+        """The installed packages of `managers`, each with its version, by manager."""
 
-        def read() -> dict[str, set[str]]:
+        def read() -> dict[str, dict[str, str | None]]:
             result = scope.target.run([
                 "/usr/bin/env",
                 f"PATH={MPM_PATH}",
@@ -239,7 +282,10 @@ class PackagesRecord(Record):
                 raise LookupError(msg)
             document = json.loads(result.stdout or "{}")
             return {
-                manager: {package["id"] for package in details.get("packages", ())}
+                manager: {
+                    package["id"]: package.get("installed_version")
+                    for package in details.get("packages", ())
+                }
                 for manager, details in document.items()
             }
 
@@ -258,44 +304,88 @@ class PackagesRecord(Record):
             if scope.facts.basics().get("mpm")
             else {}
         )
-        missing = {
-            manager: {
-                package: version
-                for package, version in packages.items()
-                if package not in installed.get(manager, set())
-                and package not in scope.facts.planned.get(("package", manager), set())
-            }
-            for manager, packages in wanted.items()
-        }
-        missing = {
-            manager: packages for manager, packages in missing.items() if packages
-        }
+        missing: dict[str, dict[str, str]] = {}
+        older: dict[str, dict[str, tuple[str, str]]] = {}
+        for manager, packages in wanted.items():
+            planned = scope.facts.planned.get(("package", manager), set())
+            found = installed.get(manager, {})
+            for package, version in sorted(packages.items()):
+                if package in planned:
+                    continue
+                if package not in found:
+                    missing.setdefault(manager, {})[package] = version
+                    continue
+                have = found[package]
+                if have and release_key(have) < release_key(version):
+                    older.setdefault(manager, {})[package] = (have, version)
         total = sum(len(packages) for packages in wanted.values())
-        if not missing:
+        if not missing and not older:
             return scope.outcome(
                 self,
                 Status.OK,
                 current=f"{total} installed",
                 desired=f"{total} installed",
             )
-        for manager, packages in missing.items():
+        for manager, packages in (*missing.items(), *older.items()):
             scope.facts.planned.setdefault(("package", manager), set()).update(packages)
-        names = ", ".join(
-            f"{package} ({manager})"
-            for manager, packages in missing.items()
-            for package in sorted(packages)
+        count = total - sum(len(packages) for packages in missing.values())
+        current = f"{count} installed" + "".join(
+            f", {package} ({manager}) at {have}"
+            for manager, packages in older.items()
+            for package, (have, _) in packages.items()
         )
-        step = Step(
-            ("/bin/sh", "-c", RESTORE_SCRIPT, "inframac", self.period, self.policy),
-            input=restore_file(missing),
-            timeout=RESTORE_TIMEOUT,
-        )
+        wishes = []
+        steps = []
+        if missing:
+            names = ", ".join(
+                f"{package} ({manager})"
+                for manager, packages in missing.items()
+                for package in packages
+            )
+            wishes.append(f"install {names}")
+            steps.append(
+                Step(
+                    (
+                        "/bin/sh",
+                        "-c",
+                        RESTORE_SCRIPT,
+                        "inframac",
+                        self.period,
+                        self.policy,
+                    ),
+                    input=restore_file(missing),
+                    timeout=RESTORE_TIMEOUT,
+                )
+            )
+        if older:
+            names = ", ".join(
+                f"{package} ({manager}) to {version}"
+                for manager, packages in older.items()
+                for package, (_, version) in packages.items()
+            )
+            wishes.append(f"upgrade {names}")
+            steps.extend(
+                Step(
+                    (
+                        "/bin/sh",
+                        "-c",
+                        UPGRADE_SCRIPT,
+                        "inframac",
+                        self.period,
+                        self.policy,
+                        manager,
+                        *packages,
+                    ),
+                    timeout=RESTORE_TIMEOUT,
+                )
+                for manager, packages in older.items()
+            )
         return scope.outcome(
             self,
             Status.CHANGE,
-            current=f"{total - sum(len(p) for p in missing.values())} installed",
-            desired=f"install {names}",
-            steps=(step,),
+            current=current,
+            desired="; ".join(wishes),
+            steps=tuple(steps),
         )
 
 

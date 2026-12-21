@@ -1,5 +1,6 @@
 # The apps of every desktop, in the format of `mpm snapshot`: the apps that the
-# records of inframac set up, like Helium in `helium.toml`.
+# records of inframac set up, like Helium in `helium.toml`. Each version is the
+# lowest that a desktop keeps: raise it, past the cooldown, to upgrade them all.
 
 [cask]
 helium-browser = "0.23.1.1"

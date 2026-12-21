@@ -38,6 +38,7 @@ from inframac.engine.run import (
 )
 from inframac.inventory import Account, Machine, StatusPage
 from inframac.ops.defaults import KEEP_MODE_SCRIPT
+from inframac.ops.packages import release_key
 from inframac.pages import DOCS_URL
 from inframac.transport.base import CommandResult
 
@@ -889,6 +890,68 @@ roles = ["base"]
     assert step.argv[-2:] == ("1 week", "best-effort")
     (applied,) = apply(mac, text)
     assert applied.status is Status.APPLIED
+
+
+BASE_PACKAGES = """
+[[packages]]
+file = "base.toml"
+roles = ["base"]
+"""
+
+
+def base_mac(**versions) -> FakeMac:
+    """A Mac with every package of `base.toml`, at `versions` where given."""
+    return FakeMac(
+        installed={"brew": ["git", "htop", "jq", "meta-package-manager"]},
+        **versions,
+    )
+
+
+def test_packages_upgrade_a_package_older_than_its_file():
+    mac = base_mac(
+        package_versions={"brew": {"git": "2.56.1", "jq": "1.7.1"}},
+        offered={"brew": {"jq": "1.8.2"}},
+    )
+    (outcome,) = plan(mac, BASE_PACKAGES)
+    assert (outcome.status, outcome.current, outcome.desired) == (
+        Status.CHANGE,
+        "4 installed, jq (brew) at 1.7.1",
+        "upgrade jq (brew) to 1.8.2",
+    )
+    (step,) = outcome.steps
+    assert step.argv[3:] == ("inframac", "1 week", "best-effort", "brew", "jq")
+    (applied,) = apply(mac, BASE_PACKAGES)
+    assert applied.status is Status.APPLIED
+
+
+def test_packages_keep_a_package_newer_than_its_file():
+    mac = base_mac(package_versions={"brew": {"jq": "1.10.0"}})
+    (outcome,) = plan(mac, BASE_PACKAGES)
+    assert outcome.status is Status.OK
+
+
+def test_packages_report_an_upgrade_that_stays_older():
+    # The manager offers a release older than the file, like a stale tap.
+    mac = base_mac(
+        package_versions={"brew": {"jq": "1.7.1"}}, offered={"brew": {"jq": "1.8.0"}}
+    )
+    (applied,) = apply(mac, BASE_PACKAGES)
+    assert applied.status is Status.FAILED
+    assert applied.note.startswith("Read back 4 installed, jq (brew) at 1.8.0,")
+
+
+@pytest.mark.parametrize(
+    ("older", "newer"),
+    [
+        ("0.23.1.1", "0.23.4.1"),
+        ("1.2", "1.2.1"),
+        ("9.9", "10.0"),
+        ("157.0.8103.78-1.1", "157.0.8103.78-1.2"),
+        ("2026-11-30", "2026-12-03"),
+    ],
+)
+def test_release_key_orders_versions(older, newer):
+    assert release_key(older) < release_key(newer)
 
 
 def test_packages_wait_for_mpm():

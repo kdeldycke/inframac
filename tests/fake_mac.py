@@ -38,7 +38,12 @@ from inframac.ops.location_services import (
     SERVICES as LOCATION_SERVICES,
 )
 from inframac.ops.login_items import ADD_SCRIPT, DELETE_SCRIPT, READ_SCRIPT
-from inframac.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SCRIPT
+from inframac.ops.packages import (
+    BREW,
+    COMMAND_LINE_TOOLS_SCRIPT,
+    HOMEBREW_SCRIPT,
+    UPGRADE_SCRIPT,
+)
 from inframac.ops.paths import APPEND_SCRIPT, GLOB_SCRIPT, LINK_SCRIPT
 from inframac.ops.remote_access import SERVICES
 from inframac.ops.services import ROOTLESS_PLIST, WAIT_SCRIPT
@@ -181,6 +186,12 @@ class FakeMac(Target):
     folders: set[str] = field(default_factory=set)
     executables: set[str] = field(default_factory=lambda: {MPM})
     installed: dict[str, list[str]] = field(default_factory=dict)
+    package_versions: dict[str, dict[str, str]] = field(default_factory=dict)
+    """The version that `mpm installed` lists for some installed packages, by
+    manager. A package missing from it lists none."""
+    offered: dict[str, dict[str, str]] = field(default_factory=dict)
+    """The newest version that each manager offers for some packages, by manager:
+    the version that `mpm upgrade` installs."""
     files: dict[str, FakeFile] = field(default_factory=dict)
     refuse_validation: bool = False
     disabled: dict[str, bool] = field(default_factory=dict)
@@ -831,6 +842,15 @@ class FakeMac(Target):
             case ("/bin/mkdir", "-p", path):
                 self.folders.add(path)
                 return ok()
+            case ("/bin/sh", "-c", script, "inframac", _, _, manager, *packages) if (
+                script == UPGRADE_SCRIPT
+            ):
+                versions = self.package_versions.setdefault(manager, {})
+                for package in packages:
+                    versions[package] = self.offered.get(manager, {}).get(
+                        package, versions.get(package, "")
+                    )
+                return ok()
             case ("/bin/sh", "-c", _, "inframac", _, _, data, _):
                 # The launch script of a container record.
                 self.folders.update({
@@ -849,9 +869,20 @@ class FakeMac(Target):
                 and path == MPM
                 and options[-1] == "installed"
             ):
+                versions = self.package_versions
                 return ok(
                     json.dumps({
-                        manager: {"packages": [{"id": package} for package in packages]}
+                        manager: {
+                            "packages": [
+                                {
+                                    "id": package,
+                                    "installed_version": versions.get(manager, {}).get(
+                                        package
+                                    ),
+                                }
+                                for package in packages
+                            ]
+                        }
                         for manager, packages in self.installed.items()
                     })
                 )

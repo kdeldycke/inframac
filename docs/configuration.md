@@ -128,7 +128,7 @@ roles = ["owner"]
 | `command-line-tools`        | The newest Command Line Tools that `softwareupdate` offers.                                                                            |
 | `homebrew`                  | Homebrew, from the installer package of a pinned release, checked against its SHA-256.                                                 |
 | `formula`                   | One Homebrew formula, like mpm.                                                                                                        |
-| `packages`                  | The packages of an mpm file, installed with a cooldown on their release age.                                                           |
+| `packages`                  | The packages of an mpm file, installed or upgraded to their version at least, with a cooldown on their release age.                    |
 | `file`                      | The content, mode and owner of a file, written through a checked temporary file. A machine file can name a `source` on the controller. |
 | `line`                      | A line that a file holds, appended after a final newline.                                                                              |
 | `link`                      | A symbolic link to a path, or to the one match of a pattern, replaced in one rename.                                                   |
