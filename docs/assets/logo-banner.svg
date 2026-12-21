@@ -14,5 +14,5 @@
     <circle class="knob-off" cx="10" cy="36" r="7"/>
   </g>
   <text class="title" x="130" y="55">inframac</text>
-  <text class="tagline" x="130" y="80">Set up Macs from records, check them for drift</text>
+  <text class="tagline" x="130" y="80">Set up Macs, catch the drift</text>
 </svg>
