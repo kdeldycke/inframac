@@ -122,7 +122,7 @@ print(
 | Records for          | `desktop` machine | `server` machine | `ci` machine |
 | :------------------- | ----------------: | ---------------: | -----------: |
 | The machine          |                54 |              255 |          255 |
-| Each `owner` account |               463 |              157 |          157 |
+| Each `owner` account |               464 |              157 |          157 |
 | Each `admin` account |               405 |              409 |          409 |
 | Each `guest` account |               400 |              403 |          403 |
 
@@ -169,6 +169,7 @@ On a `desktop` machine:
 | `authorization`          |           9 |                    0 |                    0 |                    0 |
 | `charging`               |           2 |                    0 |                    0 |                    0 |
 | `checkout`               |           0 |                    1 |                    0 |                    0 |
+| `chromium-extension`     |           0 |                    1 |                    0 |                    0 |
 | `command-line-tools`     |           1 |                    0 |                    0 |                    0 |
 | `container`              |           0 |                    2 |                    0 |                    0 |
 | `defaults`               |          28 |                  442 |                   38 |                   33 |

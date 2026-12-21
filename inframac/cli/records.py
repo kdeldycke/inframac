@@ -2,11 +2,20 @@
 
 from __future__ import annotations
 
+import base64
 import logging
 import sys
 from pathlib import Path
 
-from click_extra import UsageError, argument, echo, getchar, option, pass_context
+from click_extra import (
+    UsageError,
+    argument,
+    echo,
+    file_path,
+    getchar,
+    option,
+    pass_context,
+)
 
 from ..catalog import (
     CatalogError,
@@ -19,6 +28,8 @@ from ..catalog import (
 from ..engine.lint import collect_binaries, lint, scan_keys
 from ..engine.run import bundled_records, bundled_roles, make_target
 from ..ops import launchd, survey
+from ..ops.chromium import SIGNING_KEY, pack
+from ..secrets import SecretReference
 from ..transport.base import TransportError
 from ..transport.local import LocalTarget
 from .main import machines_for, subcommand, timeout_option
@@ -293,3 +304,43 @@ def lint_services(
     if update:
         written = write_catalog(catalog, folder or default_folder())
         echo(f"{len(written)} files written.", err=True)
+
+
+@subcommand(
+    name="pack-extension",
+    short_help="Sign the zip of an extension release for a chromium-extension record.",
+)
+@argument("archive", type=file_path(exists=True, resolve_path=True))
+@option(
+    "--key",
+    "reference",
+    default=SIGNING_KEY,
+    show_default=True,
+    metavar="REFERENCE",
+    help="The signing key in the login keychain of this Mac: an RSA private key in"
+    " PEM, encoded in base64.",
+)
+@pass_context
+def pack_extension(ctx: Context, archive: Path, reference: str) -> None:
+    """Sign ARCHIVE, the zip of an extension release, with the signing key.
+
+    Print the extension, sha256 and header keys of its chromium-extension record.
+    The same key gives the same extension ID from one release to the next. Create
+    the key once, from a terminal of this Mac:
+
+    \b
+    openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 | /usr/bin/base64 |
+      sed "s/^/add-generic-password -a $USER -s inframac-chromium-extensions -w /" |
+      security -i
+    """
+    try:
+        private_key = base64.b64decode(
+            SecretReference.parse(reference).reveal(), validate=True
+        )
+        packed = pack(archive.read_bytes(), private_key)
+    except (LookupError, OSError, ValueError) as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    echo(f'extension = "{packed.extension}"')
+    echo(f'sha256 = "{packed.sha256}"')
+    echo(f'header = "{packed.header}"')

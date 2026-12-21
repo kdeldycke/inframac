@@ -40,6 +40,7 @@ from typing import Final
 from click_extra import run_jobs
 
 from ..ops.accounts import AccountRecord
+from ..ops.chromium import ChromiumExtensionRecord
 from ..ops.containers import ContainerRecord
 from ..ops.defaults import DefaultsRecord
 from ..ops.display import DisplayRecord
@@ -149,6 +150,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         ContainerRecord,
         DefaultsRecord,
         JsonRecord,
+        ChromiumExtensionRecord,
         LoginItemRecord,
         FavoriteServerRecord,
         CheckoutRecord,

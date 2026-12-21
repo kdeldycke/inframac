@@ -121,6 +121,7 @@ roles = ["owner"]
 | `container`                | The container of a sandboxed app: the app opens once in the background, then quits.                                                    |
 | `defaults`                 | One key of a preferences domain, or of a domain inside an app container.                                                               |
 | `json`                     | Keys of a JSON file, set without touching the others.                                                                                  |
+| `chromium-extension`       | An extension that Chromium installs from the CRX of a pinned release zip, checked against its SHA-256.                                 |
 | `login-item`               | An app that opens when the account logs in, or one whose login item goes, like one that a deleted app left.                            |
 | `favorite-server`          | A server in the Connect to Server window of Finder: a missing one waits for the account to log in at the screen.                       |
 | `checkout`                 | A git checkout that a run must leave as it found it.                                                                                   |

@@ -7,6 +7,8 @@ platform, with no `defaults` and no SSH.
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import plistlib
 import posixpath
@@ -17,6 +19,10 @@ from typing import Any
 
 from inframac.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
 from inframac.ops import favorite_servers
+from inframac.ops.chromium import (
+    CHECK_SCRIPT as CRX_CHECK_SCRIPT,
+    INSTALL_SCRIPT as CRX_INSTALL_SCRIPT,
+)
 from inframac.ops.defaults import KEEP_MODE_SCRIPT
 from inframac.ops.display import AUTO_BRIGHTNESS_SCRIPT, SCREENS_SCRIPT
 from inframac.ops.files import STAT_FORMAT, WRITE_SCRIPT
@@ -273,6 +279,10 @@ class FakeMac(Target):
     """The argv and the stdin of each `softwareupdate --install`."""
     filevault_users: list[str] = field(default_factory=list)
     """The accounts that unlock FileVault at startup. FileVault is on when one does."""
+    downloads: dict[str, bytes] = field(default_factory=dict)
+    """The bytes that `curl` fetches, by URL."""
+    blobs: dict[str, bytes] = field(default_factory=dict)
+    """The files of bytes, like a CRX, by path."""
     outputs: dict[tuple[str, ...], tuple[int, str]] = field(default_factory=dict)
     """The exit code and the output of each command that no other field models,
     by argv."""
@@ -372,6 +382,45 @@ class FakeMac(Target):
                 self.executables.add(BREW)
                 self.homebrew_owner = owner
                 return ok()
+            case (
+                "/bin/sh",
+                "-c",
+                script,
+                "inframac",
+                url,
+                digest,
+                folder,
+                extension,
+                version,
+                header,
+            ) if script == CRX_INSTALL_SCRIPT:
+                archive = self.downloads.get(url)
+                if archive is None or hashlib.sha256(archive).hexdigest() != digest:
+                    return failure
+                self.folders.add(folder)
+                self.blobs[f"{folder}/{extension}.crx"] = (
+                    base64.b64decode(header) + archive
+                )
+                pointer = {
+                    "external_crx": f"{extension}.crx",
+                    "external_version": version,
+                }
+                self.files[f"{folder}/{extension}.json"] = FakeFile(
+                    json.dumps(pointer) + "\n",
+                    owner=account or self.user,
+                    group="staff",
+                )
+                return ok()
+            case ("/bin/sh", "-c", script, "inframac", crx, size) if (
+                script == CRX_CHECK_SCRIPT
+            ):
+                blob = self.blobs.get(crx)
+                if blob is None:
+                    return failure
+                head = base64.b64encode(blob[: int(size)]).decode("ascii")
+                return ok(
+                    f"{head}\n{hashlib.sha256(blob[int(size) :]).hexdigest()}  -\n"
+                )
             case ("/usr/bin/xcode-select", "-p"):
                 if not self.command_line_tools:
                     return failure

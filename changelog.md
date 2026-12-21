@@ -36,6 +36,8 @@
 - List on the services page the services that a feature flag keeps off, and those that launchd starts whatever their override.
 - End the page of each service with a link to the new service report form, which opens an issue with that service filled in.
 - Title each record on the page of its file with its ID, whose anchor stays the same when the file gets more records.
+- Add the `chromium-extension` record kind, which installs an extension in Chromium from the CRX of a pinned release zip, and `pack-extension`, which signs that zip.
+- Install uBlock Origin Lite `2026.1210.1510` in ungoogled-chromium `159.0.8154.112` for the owner account of desktops.
 - Fix the view link of the page of each service and of each file of records, which returned 404.
 - Make `learn` wait for the key press when its records go to a file, and stop with an error when stdin is not a terminal.
 - Fix the crash of `login-item` records when System Events lists a login item with a null path.

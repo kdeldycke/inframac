@@ -45,11 +45,11 @@ Each group of the diagram calls these commands, by their absolute path:
 | Preferences      | `defaults`, `plutil`, `killall`                                                                                                         | Read and write preferences domains, then restart the app that holds them.                                                             |
 | Services         | `launchctl`                                                                                                                             | Turn services on or off, and run a script in the session of an account.                                                               |
 | Settings         | `pmset`, `sysctl`, `scutil`, `networksetup`, `tmutil`, `profiles`, `security`, `visudo`, `sysadminctl`, `shutdown`                      | Power, kernel, names, network services, Time Machine, configuration profiles, rights, the `sudo` rule, accounts, restarts.            |
-| Packages         | `softwareupdate`, `xprotect`, `curl`, `shasum`, `installer`, `brew`, `mpm`                                                              | The Command Line Tools, Homebrew from its checked installer package, then the packages.                                               |
+| Packages         | `softwareupdate`, `xprotect`, `curl`, `shasum`, `base64`, `tail`, `installer`, `brew`, `mpm`                                            | The Command Line Tools, Homebrew from its checked installer package, the packages, and the CRX of a Chromium extension.               |
 | Files            | `sh`, `cat`, `stat`, `chmod`, `chown`, `mv`, `find`, `readlink`, `ls`, `git`                                                            | Write a file through a checked temporary file, set modes and owners, sweep folders, check a checkout.                                 |
 | Apps and session | `osascript`, `open`, `pgrep`, `xcrun swift`, `system_profiler`                                                                          | Login items, the first launch of a sandboxed app, the favorite servers of Finder, displays.                                           |
 
-`lint-records` also runs `strings` on the controller, to look for each key in the binaries of macOS.
+`lint-records` also runs `strings` on the controller, to look for each key in the binaries of macOS, and `pack-extension` runs `openssl` there, to sign the zip of an extension release.
 
 Most of these commands ship with macOS, and its version and build stand for theirs. `inframac versions HOST` prints them, with the version of each tool that has one of its own, like `ssh`, `sudo`, Homebrew and mpm.
 
