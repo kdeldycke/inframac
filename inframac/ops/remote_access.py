@@ -423,15 +423,19 @@ class RemoteAccessAccountRecord(Record):
                 " needs Remote Login.",
             )
         flag = "-a" if self.allowed else "-d"
-        # On macOS 27.2.1, dsmemberutil gives the new state right after
-        # dseditgroup, in both directions: the read-back needs no cache flush.
-        step = Step(
-            (DSEDITGROUP, "-o", "edit", flag, self.account, "-t", "user", group),
-            root=True,
+        # On macOS 27.2.1, dsmemberutil can keep the old answer after
+        # dseditgroup: for an account with a user ID that no account had
+        # before, it read "not a member" until the cache flush.
+        steps = (
+            Step(
+                (DSEDITGROUP, "-o", "edit", flag, self.account, "-t", "user", group),
+                root=True,
+            ),
+            Step((DSMEMBERUTIL, "flushcache"), root=True),
         )
         scope.facts.planned[self.fact_key] = "member" if self.allowed else "outside"
         return scope.outcome(
-            self, Status.CHANGE, current=current, desired=desired, steps=(step,)
+            self, Status.CHANGE, current=current, desired=desired, steps=steps
         )
 
 

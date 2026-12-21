@@ -5,6 +5,7 @@ account, its SSH keys, its share, the signature of its devices, and the
 from __future__ import annotations
 
 import json
+import time
 
 import pytest
 
@@ -624,8 +625,59 @@ def test_wait_reads_the_lock_status_until_the_device_shows_up(
     mac._answer = lock_status
     monkeypatch.setattr(accounts, "make_target", lambda *args: mac)
     monkeypatch.setattr(accounts, "POLL_SECONDS", 0)
-    assert (
-        accounts._wait_for_devices(orchard(), block(), 0.001 if not listed else 1, 5)
-        is found
-    )
+    deadline = time.monotonic() + (60 if listed else 0.05)
+    assert accounts._wait_for_devices(orchard(), block(), deadline, 5) is found
     assert len(reads) >= (2 if listed else 1)
+
+
+@pytest.mark.parametrize(("logs_in", "found"), [(True, True), (False, False)])
+def test_wait_finds_the_first_login_of_a_new_account_by_its_dock(
+    monkeypatch, logs_in, found
+):
+    """The first login resets the Dock of the account: the run waits for it."""
+    from inframac.cli import accounts
+
+    mac = FakeMac()
+    reads = []
+    answer = mac._answer
+
+    def dock(argv, root, account, input):
+        if argv == (accounts.PGREP, "-u", "bob", "-x", "Dock"):
+            reads.append(argv)
+            running = logs_in and len(reads) >= 3
+            return CommandResult(
+                argv, 0 if running else 1, "42\n" if running else "", ""
+            )
+        return answer(argv, root, account, input)
+
+    mac._answer = dock
+    monkeypatch.setattr(accounts, "make_target", lambda *args: mac)
+    monkeypatch.setattr(accounts, "POLL_SECONDS", 0)
+    monkeypatch.setattr(accounts, "SETTLE_SECONDS", 0)
+    deadline = time.monotonic() + (60 if logs_in else 0.05)
+    assert accounts._wait_for_first_login(orchard(), "bob", deadline, 5) is found
+    assert len(reads) >= (3 if logs_in else 1)
+
+
+def test_a_change_of_access_list_flushes_the_membership_cache():
+    """On macOS 27.2.1, `dsmemberutil` can answer "not a member" after
+    `dseditgroup` for an account with a new user ID, until the cache flush."""
+    mac = FakeMac(users={"alice": True, "bob": False})
+    text = (
+        '[[remote-access-account]]\nservice = "screen-sharing"\naccount = "bob"\n'
+        'allowed = true\nroles = ["server"]\n'
+    )
+    (outcome,) = apply(mac, text, orchard(Account("bob", ("guest",))))
+    assert outcome.status is Status.APPLIED
+    commands = [call.argv for call in mac.calls if call.root]
+    edit = commands.index((
+        "/usr/sbin/dseditgroup",
+        "-o",
+        "edit",
+        "-a",
+        "bob",
+        "-t",
+        "user",
+        "com.apple.access_screensharing",
+    ))
+    assert commands[edit + 1] == ("/usr/bin/dsmemberutil", "flushcache")

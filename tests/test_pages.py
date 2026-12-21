@@ -361,12 +361,16 @@ def test_the_cli_page_renders_the_command_tree():
     assert "```{click:tree} inframac" in cli_page.read_text(encoding="UTF-8")
 
 
-def test_the_readme_and_the_server_tutorial_count_the_services_of_a_server():
-    """The readme and the server tutorial count the services that a server turns off.
+HALF_OF_THE_SERVICES = "more than half of the background services of macOS"
+"""The share of the services that a server turns off, as the readme and the server
+tutorial state it: a claim that a test checks, with no number that each new
+record would change."""
 
-    A server turns its daemons off, and its `admin` and `guest` accounts turn off
-    the same agents, so the services it turns off add the two counts. A record
-    that keeps a service on counts in neither.
+
+def test_a_server_turns_off_more_than_half_of_the_services_that_the_docs_say():
+    """A server turns its daemons off, and its `admin` and `guest` accounts the
+    same agents: together, more than half of the services of the catalog. A
+    record that keeps a service on counts in neither.
     """
     services = [
         record
@@ -377,16 +381,13 @@ def test_the_readme_and_the_server_tutorial_count_the_services_of_a_server():
     server = columns.index("server")
     daemons, agents = rows[None][server], rows["admin"][server]
     assert rows["guest"][server] == agents
+    catalog = sum(len(family.entries) for family in load_catalog().families.values())
+    assert 2 * (daemons + agents) > catalog
     root = Path(__file__).parents[1]
     readme = (root / "readme.md").read_text(encoding="UTF-8")
     tutorial = (root / "docs" / "tutorials" / "server.md").read_text(encoding="UTF-8")
-    assert (
-        f"like {daemons} daemons and Spotlight on a server, and {agents} agents"
-        in readme
-    )
-    assert f"where {daemons + agents} background services stay off" in readme
-    assert f"{daemons} daemons, and {agents} agents" in tutorial
-    assert f"turn off {daemons + agents} background services" in tutorial
+    assert readme.count(HALF_OF_THE_SERVICES) == 2
+    assert tutorial.count(HALF_OF_THE_SERVICES) == 2
 
 
 def _first_column(page: str, header: str) -> list[str]:

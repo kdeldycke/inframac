@@ -11,6 +11,7 @@
 - Add `ssh-keys` and `locked` to the accounts of machine files, and the `authorized-keys` record kind, which writes the SSH keys of a guest.
 - Add the `tailscale-share` record kind, which shares a machine with the tailnet login of a guest through the Tailscale API.
 - Add the `tailnet-lock-node` record kind, which signs a device of a guest from the controller, for Tailnet Lock.
+- Make `account add --wait` wait for the first login of a new account, then set again its Dock and the other records that this login overwrites.
 - Turn off the automatic brightness of the external screens of desktops, with the new `display` record kind.
 - Add the `time-zone` record kind, which turns the automatic time zone of macOS on or off through `timed`, and turn it off on servers.
 - Add the `location-service` record kind, which turns a System Service of Location Services on or off, and turn off the location of Mac Analytics.
@@ -99,6 +100,7 @@
 - Fix `check` and the dry runs, which reported each record of an account that the machine lacks as an error, not as blocked.
 - Fix the reads of a file as another account, which failed on the `getcwd` error of the shell when the home folder of the connection is at mode 700.
 - Fix the first login of a new account on a server, which stopped at its wallpaper: keep the `mbusertrampoline` daemon and the `mbuseragent` agent of Setup Assistant on.
+- Fix the access lists of an account with a new user ID, which `dsmemberutil` reported unchanged until a flush of its cache.
 
 ## [`0.2.0` (2026-12-18)](https://github.com/kdeldycke/inframac/compare/v0.1.1...v0.2.0)
 

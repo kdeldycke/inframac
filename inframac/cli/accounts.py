@@ -74,7 +74,13 @@ WAIT_RECORDS: Final = ("tailscale-share:*", "tailnet-lock-node:*")
 """The records that `add --wait` runs again, while the guest accepts the share."""
 
 POLL_SECONDS: Final = 30
-"""How long `add --wait` waits between two runs."""
+"""How long `add --wait` waits between two reads of the machine."""
+
+PGREP: Final = "/usr/bin/pgrep"
+
+SETTLE_SECONDS: Final = 15
+"""How long `add --wait` lets the Dock of a new account write its first settings,
+once it runs, before the run sets again what that first launch overwrote."""
 
 
 @group(params=[], short_help="Add, lock, unlock or remove an account of a machine.")
@@ -186,17 +192,17 @@ def _waiting(outcomes: list[Outcome]) -> bool:
 
 
 def _wait_for_devices(
-    machine: Machine, block: AccountBlock, minutes: float, timeout: float
+    machine: Machine, block: AccountBlock, deadline: float, timeout: float
 ) -> bool:
     """Read the lock status of the machine until it lists a device of `block`.
 
     One connection carries every read: a new SSH master for each one would be a
     new signing request of the key of the controller.
 
+    :param deadline: the time of `time.monotonic()` to give up at.
     :return: whether a device showed up before the deadline.
     """
     keys = {node_key for node_key, _ in block.node_keys}
-    deadline = time.monotonic() + minutes * 60
     target = make_target(machine, timeout)
     target.open()
     while True:
@@ -214,6 +220,31 @@ def _wait_for_devices(
         if time.monotonic() + POLL_SECONDS > deadline:
             return False
         time.sleep(POLL_SECONDS)
+
+
+def _wait_for_first_login(
+    machine: Machine, name: str, deadline: float, timeout: float
+) -> bool:
+    """Wait until the Dock of the new account `name` runs, then let it settle.
+
+    On macOS 27.2.1, the first login of an account resets its Dock: with no
+    `version` in `com.apple.dock`, the Dock writes the default apps of macOS
+    over the record's, and with one, it adds the apps of
+    `Dock.app/Contents/Resources/com.apple.dockfixup.plist`. No key of
+    `com.apple.dock` that a record could write first keeps it from doing so,
+    while a record applied after that login holds.
+
+    :param deadline: the time of `time.monotonic()` to give up at.
+    :return: whether the Dock ran before the deadline.
+    """
+    target = make_target(machine, timeout)
+    target.open()
+    while not target.run((PGREP, "-u", name, "-x", "Dock")).ok:
+        if time.monotonic() + POLL_SECONDS > deadline:
+            return False
+        time.sleep(POLL_SECONDS)
+    time.sleep(SETTLE_SECONDS)
+    return True
 
 
 @subcommand(short_help="Add an account to a machine, or change it, in one run.")
@@ -263,8 +294,9 @@ def _wait_for_devices(
     default=0.0,
     show_default=True,
     metavar="MINUTES",
-    help="Wait up to this long for the guest to accept the share, then sign the"
-    " devices.",
+    help="Wait up to this long for the guest: for the share and the signature of"
+    " the devices, then, for a new account, for its first login, after which the"
+    " run sets again what that login overwrote, like the Dock.",
 )
 @option("--dry-run", is_flag=True, help="Print the block and the plan, change nothing.")
 @timeout_option
@@ -290,8 +322,10 @@ def add(
     the services that let it in, the tailnet login that HOST is shared with,
     and the devices that Tailnet Lock lets in. An option left out keeps the
     value of the block. A new account asks for its password at a hidden prompt:
-    Screen Sharing asks for it, and the block keeps none. Exit with 1 when a
-    change fails.
+    Screen Sharing asks for it, and the block keeps none. The first login of a
+    new account resets its Dock: with --wait, the run waits for that login,
+    then sets the records again, and without it, run the same command again
+    after that login. Exit with 1 when a change fails.
     """
     machine, path = _machine_file(ctx, host)
     if not ACCOUNT_NAME_RE.match(name):
@@ -390,13 +424,14 @@ def add(
     if not dry_run:
         write_block(path, name, block)
     outcomes = _run(ctx, planned, name, apply=not dry_run, timeout=timeout)
+    deadline = time.monotonic() + wait * 60
     if wait > 0 and not dry_run and _waiting(outcomes):
         echo(
             f"{name}: waiting up to {wait:g} minutes for the guest to accept the share.",
             err=True,
         )
         try:
-            listed = _wait_for_devices(planned, block, wait, timeout)
+            listed = _wait_for_devices(planned, block, deadline, timeout)
         except TransportError as ex:
             echo(str(ex), err=True)
             ctx.exit(1)
@@ -406,6 +441,20 @@ def add(
             )
         else:
             echo(f"{name}: no device yet: run the same command again later.", err=True)
+    if wait > 0 and not dry_run and not exists:
+        echo(f"{name}: waiting for the first login of the account.", err=True)
+        try:
+            logged_in = _wait_for_first_login(planned, name, deadline, timeout)
+        except TransportError as ex:
+            echo(str(ex), err=True)
+            ctx.exit(1)
+        if logged_in:
+            outcomes = _run(ctx, planned, name, apply=True, timeout=timeout)
+        else:
+            echo(
+                f"{name}: no first login yet: run the same command again after it.",
+                err=True,
+            )
     if any(outcome.status in FAILURES for outcome in outcomes):
         ctx.exit(1)
 

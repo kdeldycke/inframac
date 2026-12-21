@@ -15,7 +15,7 @@ inframac sets up macOS machines and accounts, then checks them for drift. One co
 ## Features
 
 - [Roles](https://inframac.run/roles) for machines (`desktop`, `server`, `ci`) and for accounts (`owner`, `admin`, `guest`), with bundled records for macOS settings, packages, services, files and login items.
-- Every role but the `owner` of a `desktop` turns off what it does not need, like 178 daemons and Spotlight on a server, and 364 agents in each `admin` and `guest` account.
+- Every role but the `owner` of a `desktop` turns off what it does not need: on a server, Spotlight and more than half of the background services of macOS, in the system and in each `admin` and `guest` account.
 - `check` reports the drift of a machine and changes no setting, so a scheduled run cannot change it.
 - `apply` reads each change back. A record that waits on a step done by hand, like a profile that macOS installs only at the screen, reports blocked.
 - FileVault unlock over SSH after a restart, with the password from the keychain of the controller.
@@ -114,7 +114,7 @@ These are the two most common uses. inframac also sets up:
 
 - a Mac mini, a Mac Studio or a MacBook on its charger, that your laptop reaches over SSH, and unlocks over SSH after each restart: see the [server tutorial](https://inframac.run/tutorials/server);
 - a server that installs updates [only when you choose](https://inframac.run/tutorials/server#updates-by-hand);
-- a server with [SIP off](https://inframac.run/tutorials/server#sip-on-or-off), where 542 background services stay off and leave their memory to the work;
+- a server with [SIP off](https://inframac.run/tutorials/server#sip-on-or-off), where more than half of the background services of macOS stay off and leave their memory to the work;
 - a Mac shared with [guest accounts](https://inframac.run/tutorials/server#guest-accounts), whose sessions end after 2 hours idle;
 - a [CI machine](https://inframac.run/tutorials/ci), for builds and tests;
 - a desktop that [checks itself for drift](https://inframac.run/tutorials/desktop#a-daily-drift-check) each day.

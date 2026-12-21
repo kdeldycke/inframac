@@ -779,6 +779,8 @@ class FakeMac(Target):
                 else:
                     self.access_lists[group].discard(name)
                 return ok()
+            case ("/usr/bin/dsmemberutil", "flushcache") if root:
+                return ok()
             case ("/usr/bin/pwpolicy", "-u", name, "-authentication-allowed"):
                 if self.users is not None and name not in self.users:
                     return CommandResult(
