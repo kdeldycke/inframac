@@ -71,7 +71,7 @@ from ..ops.paths import (
 )
 from ..ops.privacy import PrivacyRecord
 from ..ops.profiles import ProfileRecord
-from ..ops.remote_access import RemoteAccessRecord
+from ..ops.remote_access import RemoteAccessAccountRecord, RemoteAccessRecord
 from ..ops.screen_sharing import ScreenSharingConnectionRecord
 from ..ops.services import ServiceRecord
 from ..ops.spotlight import SpotlightRecord
@@ -128,6 +128,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         SweepRecord,
         NoAclRecord,
         RemoteAccessRecord,
+        RemoteAccessAccountRecord,
         SpotlightRecord,
         ServiceRecord,
         MachineNameRecord,

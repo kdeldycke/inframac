@@ -219,6 +219,105 @@ def test_remote_login_stays_on_over_a_connection_it_carries():
     assert "at the machine" in outcomes[0].note
 
 
+ACCESS = """
+[[remote-access-account]]
+service = "{service}"
+account = "{account}"
+allowed = {allowed}
+roles = {roles}
+"""
+
+SCREEN_SHARING_LIST = "com.apple.access_screensharing"
+
+
+def access(account="bob", allowed="true", service="screen-sharing", roles='["server"]'):
+    """A `remote-access-account` record."""
+    return ACCESS.format(service=service, account=account, allowed=allowed, roles=roles)
+
+
+def test_an_account_enters_the_access_list_of_screen_sharing():
+    mac = FakeMac(users={"alice": True, "bob": False})
+    outcomes = apply(mac, access(), server())
+    assert [(outcome.record.id, outcome.status) for outcome in outcomes] == [
+        ("remote-access-account:screen-sharing:bob", Status.APPLIED)
+    ]
+    assert mac.access_lists[SCREEN_SHARING_LIST] == {"bob"}
+    (edit,) = [call for call in mac.calls if call.argv[0] == "/usr/sbin/dseditgroup"]
+    assert edit.root
+    assert edit.argv[3:] == ("-a", "bob", "-t", "user", SCREEN_SHARING_LIST)
+
+
+def test_an_account_leaves_the_access_list_of_screen_sharing():
+    mac = FakeMac(users={"alice": True, "bob": False})
+    mac.access_lists[SCREEN_SHARING_LIST].add("bob")
+    outcomes = apply(mac, access(allowed="false"), server())
+    assert [outcome.status for outcome in outcomes] == [Status.APPLIED]
+    assert mac.access_lists[SCREEN_SHARING_LIST] == set()
+
+
+@pytest.mark.parametrize(
+    ("account", "allowed", "lists", "status", "note"),
+    [
+        ("alice", "true", None, Status.OK, ""),
+        ("alice", "false", None, Status.BLOCKED, "through a group of the access"),
+        ("bob", "false", None, Status.OK, ""),
+        ("bob", "true", {}, Status.OK, "lets in every account"),
+        ("bob", "false", {}, Status.BLOCKED, "choose Only these users"),
+        ("carol", "true", None, Status.BLOCKED, "has no account carol"),
+    ],
+)
+def test_the_access_of_an_account_reads_the_list_and_its_nested_groups(
+    account, allowed, lists, status, note
+):
+    mac = FakeMac(users={"alice": True, "bob": False})
+    if lists is not None:
+        mac.access_lists = lists
+    (outcome,) = plan(mac, access(account=account, allowed=allowed), server())
+    assert outcome.status is status
+    assert note in outcome.note
+    assert not any(call.argv[0] == "/usr/sbin/dseditgroup" for call in mac.calls)
+
+
+def test_remote_login_keeps_the_account_of_the_connection_over_ssh():
+    mac = FakeMac(users={"alice": False}, remote=True)
+    mac.access_lists["com.apple.access_ssh"].add("alice")
+    text = access(account="alice", allowed="false", service="remote-login")
+    (outcome,) = plan(mac, text, server())
+    assert outcome.status is Status.BLOCKED
+    assert "account of the connection" in outcome.note
+
+
+def test_the_access_of_two_accounts_reads_in_one_round_trip():
+    mac = FakeMac(users={"alice": True, "bob": False})
+    text = access() + access(account="alice")
+    outcomes = plan(mac, text, server())
+    assert [outcome.status for outcome in outcomes] == [Status.CHANGE, Status.OK]
+    reads = [call for call in mac.calls if call.argv[:2] == ("/usr/bin/dscl", "-plist")]
+    assert len(reads) == 1
+
+
+def test_a_remote_access_account_record_names_no_account_role():
+    mac = FakeMac(users={"alice": True, "bob": False})
+    text = access(roles='["server", "guest"]')
+    (outcome,) = plan(mac, text, server(Account("bob", ("guest",))))
+    assert outcome.status is Status.ERROR
+    assert "machine roles only" in outcome.note
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        (access(service="file-sharing"), "is not one of remote-login"),
+        (access(account="bob apple"), "is not the short name"),
+        (access(account="../bob"), "is not the short name"),
+        (access(account=""), "is not the short name"),
+    ],
+)
+def test_a_remote_access_account_record_refuses_bad_values(text, message):
+    with pytest.raises(RecordError, match=message):
+        records(text)
+
+
 def test_a_service_of_an_account_turns_off_in_its_session():
     mac = FakeMac(loaded={"gui/501/org.example.weather"})
     text = SERVICE.format(enabled="false", roles='["server", "admin"]')

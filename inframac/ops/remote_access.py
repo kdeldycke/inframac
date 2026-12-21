@@ -1,4 +1,4 @@
-"""Remote access records: Remote Login and Screen Sharing.
+"""Remote access records: Remote Login and Screen Sharing, and who they let in.
 
 ```{code-block} toml
 [[remote-access]]
@@ -14,6 +14,26 @@ disables it, as root.
 Turning Remote Login off over SSH would cut the connection that carries the
 run: the record is blocked, and the report says to do it at the machine.
 
+A `remote-access-account` record lets one account in, or keeps it out, through
+the access list of the service: *Allow access for* in System Settings >
+General > Sharing.
+
+```{code-block} toml
+[[remote-access-account]]
+service = "screen-sharing"
+account = "bob"
+allowed = true
+roles = ["server"]
+```
+
+The access list is a group, like `com.apple.access_screensharing`, and a
+service lets in its members only. Without the group, the service lets in every
+account: the record never creates it, since a new group would keep out every
+account that it does not name. The record changes the direct members only, so
+a member through a nested group, like the administrators, stays in. The record
+names its account itself, since an account role would let in every account of
+that role.
+
 {func}`prepare` makes the first contact with a machine whose Remote Login is on,
 for `bootstrap`. It pins the host key of the machine, installs the key of the
 controller with the password of the account, then the `sudo` rule: each step
@@ -24,11 +44,13 @@ rest, with no password.
 from __future__ import annotations
 
 import logging
+import plistlib
 import re
 import shlex
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar, Final
+from xml.parsers.expat import ExpatError
 
 from click_extra import run_cli
 
@@ -36,6 +58,7 @@ from ..engine.plan import Status, Step
 from ..engine.records import Record
 from ..secrets import SecretReference, askpass_program
 from ..transport.ssh import SSH
+from .accounts import DSCL, DSMEMBERUTIL, MEMBER, NOT_MEMBER
 from .files import ACCOUNT_PLACEHOLDER
 
 TYPE_CHECKING = False
@@ -57,6 +80,30 @@ SERVICES: Final[dict[str, tuple[str, str]]] = {
     ),
 }
 """The launchd label and the property list of each service."""
+
+ACCESS_LISTS: Final[dict[str, tuple[str, str]]] = {
+    "remote-login": ("Remote Login", "com.apple.access_ssh"),
+    "screen-sharing": ("Screen Sharing", "com.apple.access_screensharing"),
+}
+"""The name of each service in System Settings, and the group of its access list.
+
+On macOS 27.2.1 and 27.3, each group held the administrators only, as a nested
+group.
+"""
+
+DSEDITGROUP: Final = "/usr/sbin/dseditgroup"
+
+GROUP_NOT_FOUND: Final = "Group not found"
+"""What `dsmemberutil checkmembership` prints for a group that does not exist,
+with the exit code 7."""
+
+USER_NOT_FOUND: Final = "User not found"
+"""What `dsmemberutil checkmembership` prints for an account that does not exist,
+with the exit code 7."""
+
+MEMBERSHIP_KEY: Final = "dsAttrTypeStandard:GroupMembership"
+"""The direct members of a group, in the output of `dscl -plist . -read`. The
+key is absent when the group has none."""
 
 DISABLED_RE: Final = re.compile(r'^\s*"([^"]+)" => (\w+)$', re.MULTILINE)
 """A line of `launchctl print-disabled`, like `"com.openssh.sshd" => enabled`."""
@@ -178,6 +225,201 @@ class RemoteAccessRecord(Record):
 
 def _on_off(enabled: bool) -> str:
     return "on" if enabled else "off"
+
+
+def _direct_members(output: str) -> set[str]:
+    """The direct members of a group, from the output of `dscl -plist . -read`.
+
+    :raises LookupError: when the output holds no property list.
+    """
+    try:
+        listing = plistlib.loads(output.encode("UTF-8"))
+    except (plistlib.InvalidFileException, ValueError, ExpatError):
+        msg = f"dscl printed no property list: {output.strip()[:200]}"
+        raise LookupError(msg) from None
+    members = listing.get(MEMBERSHIP_KEY, []) if isinstance(listing, dict) else []
+    return {str(member) for member in members}
+
+
+def _read_access(scope: Scope, records: Sequence[RemoteAccessAccountRecord]) -> None:
+    """Read the access of the account of each record, in one round trip.
+
+    `dsmemberutil` tells whether the account is in the access list, through a
+    nested group too. `dscl` lists the direct members of the list, the ones that
+    `dseditgroup` can remove. The state of each record is one of `member`,
+    `nested`, `outside`, `open` for a service with no access list, and `absent`
+    for an account that does not exist.
+
+    :raises LookupError: when `dsmemberutil` or `dscl` gives no answer that the
+        record knows.
+    """
+    groups = sorted({ACCESS_LISTS[record.service][1] for record in records})
+    commands = [
+        (DSCL, "-plist", ".", "-read", f"/Groups/{group}", "GroupMembership")
+        for group in groups
+    ]
+    commands.extend(
+        (
+            DSMEMBERUTIL,
+            "checkmembership",
+            "-U",
+            record.account,
+            "-G",
+            ACCESS_LISTS[record.service][1],
+        )
+        for record in records
+    )
+    results = scope.target.run_batch(commands)
+    direct = {
+        group: _direct_members(result.stdout) if result.ok else set()
+        for group, result in zip(groups, results, strict=False)
+    }
+    for record, result in zip(records, results[len(groups) :], strict=True):
+        group = ACCESS_LISTS[record.service][1]
+        answer = result.stdout
+        if USER_NOT_FOUND in answer:
+            state = "absent"
+        elif GROUP_NOT_FOUND in answer:
+            state = "open"
+        elif NOT_MEMBER in answer:
+            state = "outside"
+        elif MEMBER in answer:
+            state = "member" if record.account in direct[group] else "nested"
+        else:
+            msg = (
+                f"dsmemberutil did not tell whether {group} holds"
+                f" {record.account}: {answer.strip()[:200]}"
+            )
+            raise LookupError(msg)
+        scope.facts.store(record.fact_key, state)
+
+
+@dataclass(frozen=True, kw_only=True)
+class RemoteAccessAccountRecord(Record):
+    """An account that Remote Login or Screen Sharing lets in, or keeps out."""
+
+    kind: ClassVar[str] = "remote-access-account"
+
+    service: str
+    """`remote-login` or `screen-sharing`."""
+
+    account: str
+    """The short name of the account."""
+
+    allowed: bool
+    """Whether the service lets the account in."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if self.service not in ACCESS_LISTS:
+            msg = f"service {self.service!r} is not one of {', '.join(ACCESS_LISTS)}."
+            raise ValueError(msg)
+        if not self.account or any(
+            character.isspace() or character in "/:" for character in self.account
+        ):
+            msg = f"account {self.account!r} is not the short name of an account."
+            raise ValueError(msg)
+
+    def held_by_accounts(self, axes: Mapping[str, str]) -> bool:
+        """The access list belongs to the machine: the record names the account."""
+        return False
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("remote-access-account", self.service, self.account)
+
+    @property
+    def id(self) -> str:
+        return f"remote-access-account:{self.service}:{self.account}"
+
+    @property
+    def fact_key(self) -> tuple[str, ...]:
+        """Where the facts hold the state of the account in the access list."""
+        return ("remote-access-account", self.service, self.account)
+
+    @classmethod
+    def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
+        """Read the access of every record in one round trip."""
+        _read_access(scope, [record for record in records if isinstance(record, cls)])
+
+    def resolve(self, scope: Scope) -> Outcome:
+        if scope.account is not None:
+            return scope.outcome(
+                self,
+                Status.ERROR,
+                note="A remote-access-account record names machine roles only:"
+                " its account field names the account.",
+            )
+        name, group = ACCESS_LISTS[self.service]
+        state = scope.facts.planned.get(self.fact_key)
+        if state is None:
+            if not scope.facts.known(self.fact_key):
+                _read_access(scope, [self])
+            state = scope.facts.value(self.fact_key, str)
+        desired = "let in" if self.allowed else "kept out"
+        if state == "absent":
+            return scope.outcome(
+                self,
+                Status.BLOCKED,
+                current="no account",
+                desired=desired,
+                note=f"The machine has no account {self.account}.",
+            )
+        if state == "open":
+            if self.allowed:
+                return scope.outcome(
+                    self,
+                    Status.OK,
+                    current="let in",
+                    desired=desired,
+                    note=f"{name} lets in every account: it has no access list.",
+                )
+            return scope.outcome(
+                self,
+                Status.BLOCKED,
+                current="let in",
+                desired=desired,
+                note=f"{name} lets in every account: choose Only these users in"
+                " System Settings > General > Sharing, then run again.",
+            )
+        current = "kept out" if state == "outside" else "let in"
+        if current == desired:
+            return scope.outcome(self, Status.OK, current=current, desired=desired)
+        if state == "nested":
+            return scope.outcome(
+                self,
+                Status.BLOCKED,
+                current=current,
+                desired=desired,
+                note=f"{self.account} enters through a group of the access list,"
+                " like the administrators: change it in System Settings > General >"
+                " Sharing.",
+            )
+        if (
+            self.service == "remote-login"
+            and not self.allowed
+            and scope.target.remote
+            and self.account == scope.connection_account
+        ):
+            return scope.outcome(
+                self,
+                Status.BLOCKED,
+                current=current,
+                desired=desired,
+                note="Keep the account of the connection in: over SSH, the run"
+                " needs Remote Login.",
+            )
+        flag = "-a" if self.allowed else "-d"
+        # On macOS 27.2.1, dsmemberutil gives the new state right after
+        # dseditgroup, in both directions: the read-back needs no cache flush.
+        step = Step(
+            (DSEDITGROUP, "-o", "edit", flag, self.account, "-t", "user", group),
+            root=True,
+        )
+        scope.facts.planned[self.fact_key] = "member" if self.allowed else "outside"
+        return scope.outcome(
+            self, Status.CHANGE, current=current, desired=desired, steps=(step,)
+        )
 
 
 FIRST_CONTACT: Final = (

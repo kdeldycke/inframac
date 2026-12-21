@@ -274,6 +274,15 @@ class FakeMac(Target):
     `None` answers that every account exists."""
     created: dict[str, tuple[str, str | None]] = field(default_factory=dict)
     """The full name and the stdin of each account that `sysadminctl` created."""
+    access_lists: dict[str, set[str]] = field(
+        default_factory=lambda: {
+            "com.apple.access_screensharing": set(),
+            "com.apple.access_ssh": set(),
+        }
+    )
+    """The direct members of each access list of remote access, by group. A group
+    missing from it does not exist, and each group that exists holds the
+    administrators, as a nested group."""
     software: list[str] = field(default_factory=list)
     """The update lines that `softwareupdate --list` prints, each a label line and
     a details line."""
@@ -657,6 +666,44 @@ class FakeMac(Target):
             ):
                 admin = self.users is None or self.users.get(name, False)
                 return ok(f"user is {'' if admin else 'not '}a member of the group\n")
+            case ("/usr/bin/dsmemberutil", "checkmembership", "-U", name, "-G", group):
+                if self.users is not None and name not in self.users:
+                    return CommandResult(argv, 7, "User not found\n", "")
+                if group not in self.access_lists:
+                    return CommandResult(argv, 7, "Group not found\n", "")
+                member = (
+                    self.users is None
+                    or self.users.get(name, False)
+                    or name in self.access_lists[group]
+                )
+                return ok(f"user is {'' if member else 'not '}a member of the group\n")
+            case ("/usr/bin/dscl", "-plist", ".", "-read", path, "GroupMembership"):
+                group = path.removeprefix("/Groups/")
+                if group not in self.access_lists:
+                    return CommandResult(
+                        argv,
+                        56,
+                        "",
+                        "<dscl_cmd> DS Error: -14136 (eDSRecordNotFound)\n",
+                    )
+                members = sorted(self.access_lists[group])
+                listing = {"dsAttrTypeStandard:GroupMembership": members}
+                return ok(plistlib.dumps(listing if members else {}).decode("UTF-8"))
+            case (
+                "/usr/sbin/dseditgroup",
+                "-o",
+                "edit",
+                flag,
+                name,
+                "-t",
+                "user",
+                group,
+            ) if root and group in self.access_lists:
+                if flag == "-a":
+                    self.access_lists[group].add(name)
+                else:
+                    self.access_lists[group].discard(name)
+                return ok()
             case (
                 "/usr/sbin/sysadminctl",
                 "-addUser",
