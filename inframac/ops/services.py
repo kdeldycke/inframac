@@ -18,7 +18,10 @@ the exit code 112 on macOS 27.2.1. A record of machine roles only acts in the
 print-disabled`, and whether each service is loaded: a service is off when it
 is disabled and not loaded. On macOS 27.2.1, launchd keeps the overrides in
 `/private/var/db/com.apple.xpc.launchd/`: `disabled.plist` for the system, and
-`disabled.{uid}.plist` for each account.
+`disabled.{uid}.plist` for each account. `sysadminctl -deleteUser` leaves the
+file of the account, and launchd keeps its overrides in memory, even after the
+file goes away. So the next account that gets the same user ID starts with the
+services of the old account off.
 
 A change to off disables the service, then stops it: launchd then starts it
 neither on demand nor at the next login. A change to on enables it, which takes
