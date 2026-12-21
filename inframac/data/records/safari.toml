@@ -601,7 +601,8 @@ restart = ["Safari"]
 # to the data collection companies that use advanced fingerprinting, and removes
 # the known tracking parameters from all URLs. Safari warns that some features of
 # websites can break. SafariShared of macOS 27.3 holds a key for each mode: the
-# key below, and `EnableEnhancedPrivacyInPrivateBrowsing`.
+# key below, and `EnableEnhancedPrivacyInPrivateBrowsing`. On macOS 27.3, the
+# popup reads the key below: with it true, the popup shows *in all browsing*.
 [[defaults]]
 domain = "com.apple.Safari"
 key = "EnableEnhancedPrivacyInRegularBrowsing"
@@ -611,13 +612,14 @@ gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Turn off Private Click Measurement: Settings > Advanced > Allow
-# privacy-preserving measurement of ad effectiveness, on by default. When a
-# purchase follows a click on an ad link that a website marks, Safari reports the
-# click 24 to 48 hours later to the website of the ad and to the website of the
-# purchase. Safari sends the report from a network session of its own, which no
-# content blocker filters: a blocker stops the report only when it hides the ad
-# or blocks the page request that counts the purchase. With the setting off,
-# Safari keeps no click, and nothing on the Mac uses the reports. The session:
+# privacy-preserving measurement of ad effectiveness, on by default. On macOS
+# 27.3, the checkbox reads this key. When a purchase follows a click on an ad
+# link that a website marks, Safari reports the click 24 to 48 hours later to the
+# website of the ad and to the website of the purchase. Safari sends the report
+# from a network session of its own, which no content blocker filters: a blocker
+# stops the report only when it hides the ad or blocks the page request that
+# counts the purchase. With the setting off, Safari keeps no click, and nothing
+# on the Mac uses the reports. The session:
 # https://github.com/WebKit/WebKit/blob/b31bdd9e4ceab31493b8800a6eda147a86bda089/Source/WebKit/NetworkProcess/PrivateClickMeasurement/cocoa/PrivateClickMeasurementNetworkLoaderCocoa.mm
 [[defaults]]
 domain = "com.apple.Safari"
