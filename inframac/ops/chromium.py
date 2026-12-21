@@ -1,4 +1,4 @@
-"""Chromium extension records: an extension that Chromium installs from a CRX file.
+"""Chromium extension records: an extension of Helium, the browser built on Chromium.
 
 ```{code-block} toml
 [[chromium-extension]]
@@ -11,13 +11,16 @@ enabled = true
 incognito = true
 pinned = true
 roles = ["owner"]
+
+[chromium-extension.storage]
+forecastSeen = true
 ```
 
 A change writes two files to the `External Extensions` folder of the data folder
-of Chromium, `{home}/Library/Application Support/Chromium`: `{extension}.crx`,
-and `{extension}.json`, which names the CRX and its version. Chromium reads the
-folder when it starts. It installs the CRX of a new extension, and installs it
-again when the JSON file names a higher version.
+of Helium, `{home}/Library/Application Support/net.imput.helium`:
+`{extension}.crx`, and `{extension}.json`, which names the CRX and its version.
+Helium reads the folder when it starts. It installs the CRX of a new extension,
+and installs it again when the JSON file names a higher version.
 
 The CRX is the zip of a release behind a fixed header. The header holds the
 public key of a signing key, the signature of that exact zip, and the extension
@@ -28,42 +31,49 @@ new release, with {func}`pack` and the key of the extension in the controller's
 login keychain. The key gives the ID: one key per extension, the same key from
 one release to the next.
 
-A record can install an extension in ungoogled-chromium `159.0.8154.112` in this
-way only:
+A record installs an extension in Helium `0.23.1.1`, built on Chromium
+`159.0.8154.58`, in this way only:
 
-- Its [`disable-webstore-urls.patch`](https://github.com/ungoogled-software/ungoogled-chromium/blob/159.0.8154.112-1/patches/core/ungoogled-chromium/disable-webstore-urls.patch)
-  removes the loop of `ExtensionDownloader::DoStartAllPending` that starts each
-  update check. So no extension downloads from an update URL, from the Chrome
-  Web Store or from the `ExtensionSettings` and `ExtensionInstallForcelist`
-  policies, and no installed extension updates itself.
+- With its services off, as the records of `helium.toml` set them, Helium
+  downloads no extension and checks no update: its
+  [`helium_services_helpers.cc`](https://github.com/imputnet/helium/blob/e90dedf85ec38c4fdf6baf7374faedf627c8c736/chromium/components/helium_services/helium_services_helpers.cc#L126-L132)
+  points the update URL of each extension at an address that never resolves.
 - Chromium checks an external CRX as a CRX3 file that needs no proof of the Web
   Store, in [`verifier_formats.cc`](https://github.com/chromium/chromium/blob/159.0.8154.112/extensions/common/verifier_formats.cc#L32-L34),
   and only Google Chrome holds extensions to the store on macOS, in
   [`install_verifier.cc`](https://github.com/chromium/chromium/blob/159.0.8154.112/extensions/browser/install_verifier.cc#L68-L75).
-  So Chromium installs a CRX that any key signs: version `159.0.8154.112`
-  installed uBlock Origin Lite `2026.1210.1510`, signed so.
-- On macOS, Chromium installs an external extension turned off, and version
-  `159.0.8154.112` shows *Action Required* next to its menu button until the
-  extension is enabled. Chromium has no switch to skip that step on macOS: see
+  So Helium installs a CRX that any key signs.
+- On macOS, Helium installs an external extension turned off, and asks to turn
+  it on: "Another program on your computer added an extension that may change
+  the way Helium works." Chromium has no switch to skip that step on macOS: see
   `prompt_for_external_extensions` in [`feature_switch.cc`](https://github.com/chromium/chromium/blob/159.0.8154.112/extensions/common/feature_switch.cc#L19-L27).
 
-`enabled`, `incognito` and `pinned` set the switches of the extension in
-`chrome://extensions`, and `ubol` the settings of uBlock Origin Lite. A check
-reads them from files, at any time, and changes nothing: Chromium keeps the
-switches in the JSON files `Preferences` and `Secure Preferences` of the profile,
-and uBlock Origin Lite keeps its settings in its LevelDB database, which
-{data}`READ_SCRIPT` reads with the `python3` of the Command Line Tools. A change
-starts Chromium without a window, then sets them through its DevTools protocol,
-with {data}`WRITE_SCRIPT`. Chromium writes the switches itself, with the
-signatures that it checks on `Secure Preferences`, which no edit of the file
-could forge.
+`builtin = true` names an extension that Helium bundles, like its uBlock Origin:
+a change installs nothing, and `version` pins the version of the bundle, which a
+check reads from the `resources.pak` of Helium. The `ublock` table pins more of
+it: the lists that uBlock Origin turns on by default, and the rules of the lists
+of Helium itself. A check that finds another bundle, after an update of Helium,
+reports it and changes nothing: review the new defaults and rules, then copy
+them into the record.
 
-That change needs Chromium closed, since a profile opens once, and the account
-logged in at the screen: Chromium reads the key of its signatures in the login
-keychain. ungoogled-chromium allows DevTools on the default profile, which Google
-Chrome refuses: see [`remote_debugging_server.cc`](https://github.com/chromium/chromium/blob/159.0.8154.112/chrome/browser/devtools/remote_debugging_server.cc#L168-L180).
-A copy of the profile is no way around the first need: version `159.0.8154.112`
-resets each signed setting of a profile that moved to another folder.
+`enabled`, `incognito` and `pinned` set the switches of the extension in
+`helium://extensions`, `storage` sets keys of its `chrome.storage.local`, and
+`ublock.lists` the lists that uBlock Origin uses. A check reads them from files,
+at any time, and changes nothing: Helium keeps the switches in the JSON files
+`Preferences` and `Secure Preferences` of the profile, and each extension keeps
+its storage in a LevelDB database, which {data}`READ_SCRIPT` reads with the
+`python3` of the Command Line Tools. A change starts Helium without a window,
+then sets them through its DevTools protocol, with {data}`WRITE_SCRIPT`. Helium
+writes the switches itself, with the signatures that it checks on
+`Secure Preferences`, which no edit of the file could forge.
+
+That change needs Helium closed, since a profile opens once, and the account
+logged in at the screen: Helium reads the key of its signatures in the login
+keychain. Helium allows DevTools on the default profile, which Google Chrome
+refuses: see [`remote_debugging_server.cc`](https://github.com/chromium/chromium/blob/159.0.8154.112/chrome/browser/devtools/remote_debugging_server.cc#L168-L180).
+A copy of the profile is no way around the first need: Chromium
+`159.0.8154.112` resets each signed setting of a profile that moved to another
+folder.
 """
 
 from __future__ import annotations
@@ -95,17 +105,17 @@ if TYPE_CHECKING:
     from ..engine.plan import Outcome, Scope
 
 
-DATA_FOLDER: Final = "Library/Application Support/Chromium"
-"""The data folder of Chromium, in a home folder."""
+DATA_FOLDER: Final = "Library/Application Support/net.imput.helium"
+"""The data folder of Helium, in a home folder."""
 
 EXTERNAL_FOLDER: Final = f"{DATA_FOLDER}/External Extensions"
-"""The folder of the external extensions of Chromium, in a home folder."""
+"""The folder of the external extensions of Helium, in a home folder."""
 
-CHROMIUM: Final = "/Applications/Chromium.app/Contents/MacOS/Chromium"
-"""The program of Chromium, which a change starts without a window."""
+HELIUM: Final = "/Applications/Helium.app/Contents/MacOS/Helium"
+"""The program of Helium, which a change starts without a window."""
 
-CHROMIUM_PROCESS: Final = "Chromium"
-"""The name of the process of Chromium, which a change waits on."""
+HELIUM_PROCESS: Final = "Helium"
+"""The name of the process of Helium, which a change waits on."""
 
 PYTHON: Final = "/usr/bin/python3"
 """The Python of the Command Line Tools, which runs the scripts of the switches
@@ -115,21 +125,14 @@ instead."""
 SESSION_TIMEOUT: Final = 300.0
 """Seconds before a DevTools session of a change stops."""
 
-UBOL_FLAGS: Final = (
-    "autoReload",
-    "developerMode",
-    "popupBlockMode",
-    "showBlockedCount",
-    "strictBlockMode",
-)
-"""The switches of uBlock Origin Lite, by the keys of its backup file."""
+UBLOCK: Final = "blockjmkbacgjkknlgpkjjiijinjdanf"
+"""The extension ID of the uBlock Origin that Helium bundles."""
 
-UBOL_MODES: Final = ("none", "basic", "optimal", "complete")
-"""The filtering modes of uBlock Origin Lite, each with the sites that use it.
-`all-urls` stands for every site, so its mode is the default one."""
+UBLOCK_KEYS: Final = ("defaults", "lists", "rules")
+"""The keys of the `ublock` table of a record."""
 
-RULESET_RE: Final = re.compile(r"^[+-][a-z0-9-]+$")
-"""A list of uBlock Origin Lite to add or remove, like `+easylist`."""
+LIST_RE: Final = re.compile(r"^[a-z0-9.-]+$")
+"""The key of a filter list of uBlock Origin, like `easylist` or `plowe-0`."""
 
 WEBSTORE_URL: Final = "https://clients2.google.com/service/update2/crx"
 """The update service of the Chrome Web Store, which serves the newest build of
@@ -222,9 +225,9 @@ one volume. Chromium reads only the `.json` files of the folder itself."""
 WEBSTORE_CHECK_SCRIPT: Final = """\
 crx=$1 url=$2
 if [ -f "$crx" ]; then echo present; else echo absent; fi
-plist=/Applications/Chromium.app/Contents/Info.plist
-key=CFBundleShortVersionString
-version=$(/usr/bin/plutil -extract "$key" raw "$plist" 2>/dev/null) || version=
+framework="/Applications/Helium.app/Contents/Frameworks/Helium Framework.framework"
+version=$(/usr/bin/readlink "$framework/Versions/Current" 2>/dev/null) || version=
+case $version in '' | *[!0-9.]*) version= ;; esac
 echo "$version"
 if [ -n "$version" ]; then
   url=$(printf '%s' "$url" | /usr/bin/sed "s/CHROMIUM_VERSION/$version/")
@@ -232,9 +235,11 @@ if [ -n "$version" ]; then
 fi
 """
 """Print whether the CRX of an extension is in the folder, the version of
-Chromium, then the answer of the Chrome Web Store about the extension, for that
-version of Chromium. Arguments: the CRX and the URL of the update check, where
-`CHROMIUM_VERSION` stands for the version of Chromium."""
+Chromium that Helium runs, then the answer of the Chrome Web Store about the
+extension, for that version of Chromium. Arguments: the CRX and the URL of the
+update check, where `CHROMIUM_VERSION` stands for the version of Chromium. The
+`Current` link of the framework of Helium names that version, like
+`159.0.8154.58`: the version of the app is the one of Helium."""
 
 WEBSTORE_INSTALL_SCRIPT: Final = """\
 set -eu
@@ -265,22 +270,30 @@ version that it prints counts."""
 
 
 READ_SCRIPT: Final = r'''
-"""Print the state of an extension of a Chromium profile as JSON, from its files.
+"""Print the state of an extension of a Helium profile as JSON, from its files.
 
-Arguments: the data folder of Chromium, the extension ID, and `1` to also read the
-settings that uBlock Origin Lite keeps in its LevelDB database. LevelDB keeps
-each value in its write-ahead logs or in its tables, compressed with snappy or
-not: the newest sequence number of a key wins, and a deleted key has none.
+Arguments: the data folder of Helium, the extension ID, and a JSON object of what
+else to read: `storage` lists keys of the storage of the extension, and `ublock`
+asks for the lists that uBlock Origin uses and for the bundle of Helium. LevelDB
+keeps each value in its write-ahead logs or in its tables, compressed with snappy
+or not: the newest sequence number of a key wins, and a deleted key has none.
+The bundle comes from the `resources.pak` of Helium, of format 5, where each
+file of uBlock Origin is a gzip stream.
 """
 
+import gzip
 import json
 import os
 import struct
 import sys
 
-CHROMIUM = "/Applications/Chromium.app/Contents/MacOS/Chromium"
+HELIUM = "/Applications/Helium.app/Contents/MacOS/Helium"
+PAK = (
+    "/Applications/Helium.app/Contents/Frameworks/Helium Framework.framework"
+    "/Versions/Current/Resources/resources.pak"
+)
+UBLOCK = "blockjmkbacgjkknlgpkjjiijinjdanf"
 BLOCK = 32768
-UBOL_KEYS = ("rulesetConfig", "filteringModeDetails", "defaultRulesetIds")
 
 
 def varint(data, position):
@@ -421,8 +434,77 @@ def load(path):
     return data if isinstance(data, dict) else {}
 
 
+def stored(values, key):
+    """The JSON value of `key` in a LevelDB folder of extension storage, or `None`."""
+    raw = values.get(key.encode())
+    if raw is None:
+        return None
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return None
+
+
+def pak_resources(path):
+    """Each resource of a pak file of format 5, with each gzip stream opened."""
+    with open(path, "rb") as handle:
+        data = handle.read()
+    if struct.unpack_from("<I", data, 0)[0] != 5:
+        return
+    count = struct.unpack_from("<H", data, 8)[0]
+    entries = [struct.unpack_from("<HI", data, 12 + 6 * index) for index in range(count + 1)]
+    for (_, start), (_, end) in zip(entries, entries[1:]):
+        raw = data[start:end]
+        if raw[:2] == b"\x1f\x8b":
+            try:
+                raw = gzip.decompress(raw)
+            except (EOFError, OSError):
+                continue
+        yield raw
+
+
+def bundle():
+    """The uBlock Origin of Helium: its version, its default lists, and the rules
+    of the lists of Helium. `None` when the pak does not read."""
+    found = {"version": None, "defaults": None, "rules": []}
+    try:
+        resources = list(pak_resources(PAK))
+    except (OSError, struct.error):
+        return None
+    for raw in resources:
+        if raw.startswith(b"! Title: Helium"):
+            for line in raw.decode("utf-8", "replace").splitlines():
+                if line.strip() and not line.startswith("!"):
+                    found["rules"].append(line.strip())
+            continue
+        if not raw.lstrip().startswith(b"{") or (
+            b'"manifest_version"' not in raw and b'"assets.json"' not in raw
+        ):
+            continue
+        try:
+            document = json.loads(raw)
+        except ValueError:
+            continue
+        if not isinstance(document, dict):
+            continue
+        if document.get("name") == "uBlock Origin" and "manifest_version" in document:
+            found["version"] = document.get("version")
+        elif "assets.json" in document and "ublock-filters" in document:
+            found["defaults"] = sorted(
+                key
+                for key, asset in document.items()
+                if isinstance(asset, dict)
+                and asset.get("content") == "filters"
+                and not asset.get("off")
+                and not asset.get("lang")
+            )
+    found["rules"].sort()
+    return found
+
+
 def main():
-    profile, extension, with_ubol = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
+    profile, extension = sys.argv[1], sys.argv[2]
+    options = json.loads(sys.argv[3])
     default = os.path.join(profile, "Default")
     preferences = load(os.path.join(default, "Preferences"))
     secure = load(os.path.join(default, "Secure Preferences"))
@@ -432,47 +514,55 @@ def main():
         if isinstance(settings, dict) and isinstance(settings.get(extension), dict):
             entry.update(settings[extension])
     manifest = entry.get("manifest") if isinstance(entry.get("manifest"), dict) else {}
-    pinned = preferences.get("extensions", {}).get("pinned_extensions") or []
+    # Until the user changes them, Helium runs its uBlock Origin in Incognito
+    # windows and pins it, with no value in the profile.
+    incognito = entry.get("incognito")
+    if incognito is None:
+        incognito = extension == UBLOCK
+    pinned = preferences.get("extensions", {}).get("pinned_extensions")
+    if pinned is None:
+        pinned = [UBLOCK]
     state = {
-        "chromium": os.access(CHROMIUM, os.X_OK),
+        "browser": os.access(HELIUM, os.X_OK),
         "version": manifest.get("version"),
         "enabled": bool(manifest) and not entry.get("disable_reasons"),
-        "incognito": bool(entry.get("incognito")),
+        "incognito": bool(incognito),
         "pinned": extension in pinned,
-        "ubol": None,
+        "storage": None,
+        "ublock": None,
     }
-    if with_ubol:
+    keys = options.get("storage") or []
+    if keys or options.get("ublock"):
         folder = os.path.join(default, "Local Extension Settings", extension)
         values = newest(folder) if os.path.isdir(folder) else {}
-        ubol = {}
-        for key in UBOL_KEYS:
-            raw = values.get(key.encode())
-            if raw is None:
-                continue
-            try:
-                ubol[key] = json.loads(raw)
-            except ValueError:
-                continue
-        state["ubol"] = ubol
+        if keys:
+            state["storage"] = {
+                key: stored(values, key) for key in keys if key.encode() in values
+            }
+        if options.get("ublock"):
+            state["ublock"] = {
+                "selected": stored(values, "selectedFilterLists"),
+                "bundle": bundle(),
+            }
     print(json.dumps(state))
 
 
 if __name__ == "__main__":
     main()
 '''
-"""Print the state of an extension of a Chromium profile as JSON, read from its
-files alone. Arguments: the data folder, the extension ID, and `1` to also read
-the settings of uBlock Origin Lite. It runs on the `python3` of the Command Line
-Tools, so it keeps to Python 3.9."""
+"""Print the state of an extension of a Helium profile as JSON, read from its
+files alone. Arguments: the data folder, the extension ID, and a JSON object of
+the storage keys and the uBlock Origin facts to read. It runs on the `python3` of
+the Command Line Tools, so it keeps to Python 3.9."""
 
 WRITE_SCRIPT: Final = r'''
-"""Set an extension of a Chromium profile through DevTools, without a window.
+"""Set an extension of a Helium profile through DevTools, without a window.
 
-Arguments: the data folder of Chromium, the extension ID, and the settings as a
-JSON object with `enabled`, `incognito`, `pinned` and `ubol`, each optional.
-`--mock-keychain` after them runs Chromium with a fake keychain, for a test
-profile alone: a real profile then fails the checks of its signed settings, and
-Chromium resets them.
+Arguments: the data folder of Helium, the extension ID, and the settings as a
+JSON object with `enabled`, `incognito`, `pinned`, `storage` and `ublock`, each
+optional. `--mock-keychain` after them runs Helium with a fake keychain, for a
+test profile alone: a real profile then fails the checks of its signed settings,
+and Helium resets them.
 """
 
 import json
@@ -482,43 +572,16 @@ import subprocess
 import sys
 import time
 
-CHROMIUM = "/Applications/Chromium.app/Contents/MacOS/Chromium"
+HELIUM = "/Applications/Helium.app/Contents/MacOS/Helium"
 
-UBOL = """(async settings => {
-  const ext = await import('/js/ext.js');
-  const flags = {
-    autoReload: 'setAutoReload',
-    developerMode: 'setDeveloperMode',
-    popupBlockMode: 'setPopupBlockMode',
-    showBlockedCount: 'setShowBlockedCount',
-    strictBlockMode: 'setStrictBlockMode',
-  };
-  for (const [key, what] of Object.entries(flags)) {
-    if (key in settings) {
-      await ext.sendMessage({what, state: settings[key]});
-    }
-  }
-  if (settings.rulesets) {
-    const defaults = await ext.sendMessage({what: 'getDefaultConfig'});
-    const enabled = new Set(defaults.rulesets);
-    for (const token of settings.rulesets) {
-      if (token[0] === '+') {
-        enabled.add(token.slice(1));
-      } else {
-        enabled.delete(token.slice(1));
-      }
-    }
-    await ext.sendMessage({
-      what: 'applyRulesets',
-      enabledRulesets: Array.from(enabled),
-    });
-  }
-  if (settings.filteringModes) {
-    await ext.sendMessage({
-      what: 'setFilteringModeDetails',
-      modes: settings.filteringModes,
-    });
-  }
+STORAGE = "(values => chrome.storage.local.set(values).then(() => true))"
+
+UBLOCK = """(async lists => {
+  await vAPI.messaging.send('dashboard', {
+    what: 'applyFilterListSelection',
+    toSelect: lists,
+  });
+  await vAPI.messaging.send('dashboard', {what: 'reloadAllFilters'});
   return true;
 })"""
 
@@ -535,7 +598,7 @@ class Session:
             os.dup2(result_write, 4)
 
         arguments = [
-            CHROMIUM,
+            HELIUM,
             "--headless=new",
             "--user-data-dir=" + profile,
             "--remote-debugging-pipe",
@@ -563,12 +626,12 @@ class Session:
         while b"\0" not in self.buffer:
             left = deadline - time.monotonic()
             if left <= 0:
-                raise TimeoutError("Chromium did not answer in time.")
+                raise TimeoutError("Helium did not answer in time.")
             ready, _, _ = select.select([self.result_read], [], [], left)
             if ready:
                 chunk = os.read(self.result_read, 1 << 16)
                 if not chunk:
-                    raise EOFError("Chromium closed its DevTools pipe.")
+                    raise EOFError("Helium closed its DevTools pipe.")
                 self.buffer += chunk
         message, _, self.buffer = self.buffer.partition(b"\0")
         return json.loads(message)
@@ -654,30 +717,41 @@ def main():
             update["extensionId"] = extension
             configure = "chrome.developerPrivate.updateExtensionConfiguration"
             session.evaluate(page, configure + "(" + json.dumps(update) + ")")
-        if settings.get("ubol"):
-            url = "chrome-extension://" + extension + "/dashboard.html"
-            dashboard = session.open(url)
-            session.wait_for(dashboard, "document.readyState === 'complete'", 60)
-            values = json.dumps(settings["ubol"])
-            session.evaluate(dashboard, UBOL + "(" + values + ")", 120)
+        if settings.get("storage") or settings.get("ublock"):
+            url = session.evaluate(
+                page, info + ".then(i => i.optionsPage ? i.optionsPage.url : '')"
+            )
+            if not url:
+                raise RuntimeError("the extension has no options page to open")
+            options = session.open(url)
+            session.wait_for(options, "document.readyState === 'complete'", 60)
+            if settings.get("storage"):
+                values = json.dumps(settings["storage"])
+                session.evaluate(options, STORAGE + "(" + values + ")")
+            if settings.get("ublock"):
+                ready = "typeof vAPI === 'object' && !!vAPI.messaging"
+                session.wait_for(options, ready, 60)
+                lists = json.dumps(settings["ublock"])
+                session.evaluate(options, UBLOCK + "(" + lists + ")", 180)
     except (EOFError, OSError, RuntimeError, TimeoutError) as error:
         session.close()
-        sys.exit("The DevTools session of Chromium failed: " + str(error))
+        sys.exit("The DevTools session of Helium failed: " + str(error))
     session.close()
 
 
 if __name__ == "__main__":
     main()
 '''
-"""Set the switches of an extension and the settings of uBlock Origin Lite
-through the DevTools protocol of a Chromium started without a window. Arguments:
+"""Set the switches, the storage and the lists of uBlock Origin of an extension,
+through the DevTools protocol of a Helium started without a window. Arguments:
 the data folder, the extension ID, the settings as JSON, then `--mock-keychain`
 for a test profile. It runs on the `python3` of the Command Line Tools, so it
 keeps to Python 3.9.
 
-uBlock Origin Lite takes each setting through a message of its own, the ones its
-dashboard sends, so the settings that a record leaves out keep their value, and
-so do the custom filters. Its *Restore* would reset them all."""
+The storage and the lists go through the options page of the extension, where
+its own code runs: `chrome.storage.local.set` writes the keys that the record
+names and leaves the others, and uBlock Origin takes the lists through the two
+messages that its *Apply changes* button sends, then compiles them."""
 
 
 def _varint(value: int) -> bytes:
@@ -908,8 +982,8 @@ class CrxState:
     """Whether the CRX of a Chrome Web Store record is in the folder."""
 
     chromium: str | None = None
-    """The version of Chromium, for a Chrome Web Store record. `None` when
-    Chromium is missing."""
+    """The version of Chromium that Helium runs, for a Chrome Web Store record.
+    `None` when Helium is missing."""
 
     newest: str | None = None
     """The newest version that the Chrome Web Store serves. `None` when it did
@@ -1004,77 +1078,54 @@ def newest_version(answer: str) -> str | None:
     return None
 
 
-def ubol_problem(settings: dict[str, Any]) -> str | None:
-    """Why the `ubol` table of a record is wrong, or `None` when it is right."""
-    unknown = sorted(set(settings) - {*UBOL_FLAGS, "filteringModes", "rulesets"})
-    if unknown:
-        return f"ubol holds unknown keys {', '.join(unknown)}."
-    for flag in UBOL_FLAGS:
-        if flag in settings and not isinstance(settings[flag], bool):
-            return f"ubol.{flag} must be true or false."
-    rulesets = settings.get("rulesets", [])
-    if not isinstance(rulesets, list) or not all(
-        isinstance(token, str) and RULESET_RE.match(token) for token in rulesets
-    ):
-        return "ubol.rulesets takes lists to add or remove, like +easylist."
-    modes = settings.get("filteringModes", {})
-    if (
-        not isinstance(modes, dict)
-        or set(modes) - set(UBOL_MODES)
-        or not all(
-            isinstance(sites, list) and all(isinstance(site, str) for site in sites)
-            for sites in modes.values()
-        )
-    ):
-        return f"ubol.filteringModes maps {', '.join(UBOL_MODES)} to lists of sites."
+def storage_problem(storage: dict[str, Any]) -> str | None:
+    """Why the `storage` table of a record is wrong, or `None` when it is right."""
+    if not storage:
+        return "storage needs at least one key."
+    try:
+        json.dumps(storage)
+    except (TypeError, ValueError):
+        return "storage takes strings, numbers, booleans, arrays and tables."
     return None
 
 
-def ubol_differences(
-    desired: dict[str, Any], stored: dict[str, Any] | None
-) -> list[str]:
-    """The keys of `desired` whose value differs in the settings of uBlock Origin Lite.
-
-    `rulesets` adds lists to the default lists of uBlock Origin Lite and removes
-    lists from them, as its backup file does: it compares with the lists that
-    uBlock Origin Lite enables, in any order. Each mode of `filteringModes`
-    compares its sites in any order too.
-
-    :param desired: the `ubol` table of a record.
-    :param stored: the `rulesetConfig`, `filteringModeDetails` and
-        `defaultRulesetIds` values of its database, as {data}`READ_SCRIPT` reads
-        them.
-    """
-    stored = stored or {}
-    config = stored.get("rulesetConfig")
-    config = config if isinstance(config, dict) else {}
-    found = [
-        f"ubol.{flag}"
-        for flag in UBOL_FLAGS
-        if flag in desired and config.get(flag) != desired[flag]
-    ]
-    if "rulesets" in desired:
-        defaults = stored.get("defaultRulesetIds")
-        enabled = config.get("enabledRulesets")
-        if not isinstance(defaults, list) or not isinstance(enabled, list):
-            found.append("ubol.rulesets")
-        else:
-            wanted = set(defaults)
-            for token in desired["rulesets"]:
-                if token.startswith("+"):
-                    wanted.add(token[1:])
-                else:
-                    wanted.discard(token[1:])
-            if wanted != set(enabled):
-                found.append("ubol.rulesets")
-    if "filteringModes" in desired:
-        modes = stored.get("filteringModeDetails")
-        modes = modes if isinstance(modes, dict) else {}
-        if any(
-            set(desired["filteringModes"].get(mode, [])) != set(modes.get(mode) or [])
-            for mode in UBOL_MODES
+def ublock_problem(table: dict[str, Any]) -> str | None:
+    """Why the `ublock` table of a record is wrong, or `None` when it is right."""
+    unknown = sorted(set(table) - set(UBLOCK_KEYS))
+    if unknown:
+        return f"ublock holds unknown keys {', '.join(unknown)}."
+    for name in ("defaults", "lists"):
+        lists = table.get(name, [])
+        if not isinstance(lists, list) or not all(
+            isinstance(key, str) and LIST_RE.match(key) for key in lists
         ):
-            found.append("ubol.filteringModes")
+            return f"ublock.{name} takes the keys of filter lists, like easylist."
+    rules = table.get("rules", [])
+    if not isinstance(rules, list) or not all(
+        isinstance(rule, str) and rule.strip() == rule and rule for rule in rules
+    ):
+        return "ublock.rules takes filter rules, one per item."
+    return None
+
+
+def bundle_differences(
+    version: str | None, table: dict[str, Any], bundle: dict[str, Any] | None
+) -> list[str]:
+    """What the uBlock Origin of Helium bundles that a record did not pin.
+
+    :param version: the version of uBlock Origin that the record pins.
+    :param table: the `ublock` table of the record: its `defaults` and `rules`
+        compare in any order.
+    :param bundle: the version, the default lists and the rules of the lists of
+        Helium, as {data}`READ_SCRIPT` reads them from the `resources.pak` of
+        Helium. `None` when the pak did not read.
+    """
+    if bundle is None:
+        return ["bundle unreadable"]
+    found = [] if bundle.get("version") == version else ["version"]
+    for name in ("defaults", "rules"):
+        if name in table and set(bundle.get(name) or []) != set(table[name]):
+            found.append(f"ublock.{name}")
     return found
 
 
@@ -1103,7 +1154,10 @@ def _read_settings(scope: Scope, records: Sequence[ChromiumExtensionRecord]) -> 
             READ_SCRIPT,
             profile,
             record.extension,
-            "1" if record.ubol is not None else "0",
+            json.dumps(
+                {"storage": sorted(record.storage or {}), "ublock": record.builtin},
+                sort_keys=True,
+            ),
         )
         for record in records
     ]
@@ -1115,24 +1169,25 @@ def _read_settings(scope: Scope, records: Sequence[ChromiumExtensionRecord]) -> 
             state = None
         if not isinstance(state, dict):
             reason = result.stderr.strip().splitlines()[-1:] or ["no output"]
-            state = {"error": f"python3 read no state of Chromium: {reason[0]}"}
+            state = {"error": f"python3 read no state of Helium: {reason[0]}"}
         scope.facts.store(_settings_key(scope, record.extension), state)
 
 
 @dataclass(frozen=True, kw_only=True)
 class ChromiumExtensionRecord(Record):
-    """An extension that Chromium installs from a CRX of its external extensions."""
+    """An extension of Helium: from a CRX of its external extensions, or its own."""
 
     kind: ClassVar[str] = "chromium-extension"
 
     extension: str
     """The extension ID: the one that the key of `header` gives, or the ID of the
-    Chrome Web Store."""
+    Chrome Web Store, or {data}`UBLOCK`."""
 
     version: str | None = None
     """The release, like `2026.1210.1510`. No job bumps it: update it by hand,
     with a release past the cooldown of `[tool.repomatic] minimum-release-age`,
-    then run `inframac pack-extension` on its zip."""
+    then run `inframac pack-extension` on its zip. With `builtin = true`, the
+    version that the bundle of Helium holds."""
 
     url: str | None = None
     """The URL of the zip of the release. `{version}` stands for the version."""
@@ -1151,10 +1206,15 @@ class ChromiumExtensionRecord(Record):
     comment. A check asks the Web Store for its newest version, which tells
     Google the extension ID and the version of Chromium."""
 
+    builtin: bool = False
+    """The extension comes with Helium, which bundles {data}`UBLOCK` alone: a
+    change installs nothing, and a check compares `version` and the pins of
+    `ublock` with the bundle."""
+
     enabled: bool | None = None
-    """Whether the extension is on. `true` also does what the *Action Required*
-    button does for an extension that Chromium installed turned off. `None`
-    leaves the switch as it is."""
+    """Whether the extension is on. `true` also does what the *Enable Extension*
+    button does for an extension that Helium installed turned off. `None` leaves
+    the switch as it is."""
 
     incognito: bool | None = None
     """Whether the extension runs in Incognito windows. `None` leaves it as it
@@ -1164,12 +1224,16 @@ class ChromiumExtensionRecord(Record):
     """Whether the button of the extension shows on the toolbar. `None` leaves it
     as it is."""
 
-    ubol: dict[str, Any] | None = None
-    """Settings of uBlock Origin Lite, with the keys and values of the file that
-    its *Back up* button saves: `autoReload`, `developerMode`, `popupBlockMode`,
-    `showBlockedCount`, `strictBlockMode`, `rulesets` and `filteringModes`. Each
-    key left out keeps its value, and so do the custom filters. It needs
-    `enabled = true`: the dashboard of a disabled extension does not open."""
+    storage: dict[str, Any] | None = None
+    """Keys of the `chrome.storage.local` of the extension, with their values,
+    like a flag that marks a welcome screen as seen. The keys left out keep
+    their value."""
+
+    ublock: dict[str, Any] | None = None
+    """The uBlock Origin of Helium, with `builtin = true`: `lists`, the keys of
+    the filter lists to use, as uBlock Origin sets them, and two pins of the
+    bundle, `defaults`, the lists that it turns on by default, and `rules`, the
+    rules of the lists of Helium itself. A check compares each in any order."""
 
     def __post_init__(self) -> None:
         super().__post_init__()
@@ -1182,7 +1246,9 @@ class ChromiumExtensionRecord(Record):
             "sha256": self.sha256,
             "header": self.header,
         }
-        if self.webstore:
+        if self.builtin:
+            self._check_builtin(pinned)
+        elif self.webstore:
             given = sorted(name for name, value in pinned.items() if value is not None)
             if given:
                 msg = (
@@ -1192,13 +1258,41 @@ class ChromiumExtensionRecord(Record):
                 raise ValueError(msg)
         else:
             self._check_pinned(pinned)
-        if self.ubol is not None:
-            problem = ubol_problem(self.ubol)
+        for problem in (
+            storage_problem(self.storage) if self.storage is not None else None,
+            ublock_problem(self.ublock) if self.ublock is not None else None,
+        ):
             if problem:
                 raise ValueError(problem)
-            if self.enabled is not True:
-                msg = "ubol needs enabled = true."
-                raise ValueError(msg)
+        if self.ublock is not None and not self.builtin:
+            msg = "ublock needs builtin = true: it sets the uBlock Origin of Helium."
+            raise ValueError(msg)
+        if (self.storage or (self.ublock or {}).get("lists")) and not self.enabled:
+            msg = "storage and ublock.lists need enabled = true."
+            raise ValueError(msg)
+
+    def _check_builtin(self, pinned: dict[str, str | None]) -> None:
+        """Refuse a builtin record that names a source, or that is not uBlock Origin.
+
+        :raises ValueError: on the first wrong key.
+        """
+        if self.extension != UBLOCK:
+            msg = f"builtin = true takes {UBLOCK}: Helium bundles uBlock Origin alone."
+            raise ValueError(msg)
+        given = sorted(
+            name
+            for name, value in pinned.items()
+            if value is not None and name != "version"
+        )
+        if given or self.webstore:
+            msg = (
+                "builtin = true takes no url, sha256, header or webstore: Helium"
+                " bundles the extension."
+            )
+            raise ValueError(msg)
+        if not VERSION_RE.match(self.version or ""):
+            msg = "builtin = true needs the version of the bundle, one to four numbers."
+            raise ValueError(msg)
 
     def _check_pinned(self, pinned: dict[str, str | None]) -> None:
         """Refuse a pinned zip with a missing or malformed key.
@@ -1266,10 +1360,19 @@ class ChromiumExtensionRecord(Record):
 
     @property
     def manages_settings(self) -> bool:
-        """Whether the record sets a switch of the extension or its settings."""
-        return any(
+        """Whether the record reads the state of the extension in the profile.
+
+        A builtin record always does, for the pins of its bundle.
+        """
+        return self.builtin or any(
             value is not None
-            for value in (self.enabled, self.incognito, self.pinned, self.ubol)
+            for value in (
+                self.enabled,
+                self.incognito,
+                self.pinned,
+                self.storage,
+                self.ublock,
+            )
         )
 
     def settings_payload(self) -> dict[str, Any]:
@@ -1281,7 +1384,8 @@ class ChromiumExtensionRecord(Record):
             "enabled": self.enabled,
             "incognito": self.incognito,
             "pinned": self.pinned,
-            "ubol": self.ubol,
+            "storage": self.storage,
+            "ublock": (self.ublock or {}).get("lists"),
         }
         return {key: value for key, value in values.items() if value is not None}
 
@@ -1291,7 +1395,7 @@ class ChromiumExtensionRecord(Record):
         :param state: the state that {data}`READ_SCRIPT` read.
         """
         if state.get("version") is None:
-            return ["not installed"]
+            return ["not loaded" if self.builtin else "not installed"]
         found = [
             name
             for name, value in (
@@ -1301,8 +1405,17 @@ class ChromiumExtensionRecord(Record):
             )
             if value is not None and state.get(name) is not value
         ]
-        if self.ubol is not None:
-            found.extend(ubol_differences(self.ubol, state.get("ubol")))
+        stored = state.get("storage") or {}
+        found.extend(
+            f"storage.{key}"
+            for key, value in (self.storage or {}).items()
+            if key not in stored or stored[key] != value
+        )
+        lists = (self.ublock or {}).get("lists")
+        if lists is not None:
+            selected = (state.get("ublock") or {}).get("selected")
+            if not isinstance(selected, list) or set(selected) != set(lists):
+                found.append("ublock.lists")
         return found
 
     def desired_text(self, version: str | None = None) -> str:
@@ -1320,8 +1433,9 @@ class ChromiumExtensionRecord(Record):
             )
             if value is not None
         ]
-        if self.ubol is not None:
-            switches.append("ubol")
+        switches.extend(
+            name for name in ("storage", "ublock") if getattr(self, name) is not None
+        )
         return ", ".join([version or self.version or "newest", *switches])
 
     def folder(self, scope: Scope) -> str:
@@ -1344,19 +1458,19 @@ class ChromiumExtensionRecord(Record):
         own = [
             record for record in records if isinstance(record, ChromiumExtensionRecord)
         ]
-        _read_states(scope, own)
+        _read_states(scope, [record for record in own if not record.builtin])
         _read_settings(scope, own)
 
     def _settings_block(self, scope: Scope, state: dict[str, Any]) -> str | None:
         """Why a change of the switches cannot run now, or `None` when it can."""
-        if not state.get("chromium"):
-            return f"Install Chromium: the change starts {CHROMIUM}."
+        if not state.get("browser"):
+            return f"Install Helium: the change starts {HELIUM}."
         gate = CHECKS["gui-session"]
         if gate.test(scope) is not True:
             return f"{gate.name}: {gate.manual_step}"
         user = scope.account or scope.connection_account
-        if running(scope, (CHROMIUM_PROCESS,), scope.run_as, user=user):
-            return "Quit Chromium: only one Chromium at a time can open its profile."
+        if running(scope, (HELIUM_PROCESS,), scope.run_as, user=user):
+            return "Quit Helium: only one Helium at a time can open its profile."
         return None
 
     def _install(
@@ -1397,8 +1511,8 @@ class ChromiumExtensionRecord(Record):
                 False,
                 None,
                 (
-                    "Install Chromium: the Chrome Web Store serves a build for"
-                    " its version."
+                    "Install Helium: the Chrome Web Store serves a build for the"
+                    " version of Chromium that it runs."
                 ),
             )
         version = files.newest or files.version
@@ -1425,12 +1539,42 @@ class ChromiumExtensionRecord(Record):
         )
         return version, held, step, None
 
+    def _bundle_block(self, scope: Scope, state: dict[str, Any]) -> Outcome | None:
+        """The outcome of a builtin record whose bundle differs, or `None`."""
+        desired = self.desired_text()
+        if not state.get("browser"):
+            return scope.outcome(
+                self,
+                Status.BLOCKED,
+                desired=desired,
+                note="Install Helium: it bundles the extension.",
+            )
+        bundle = (state.get("ublock") or {}).get("bundle")
+        pins = bundle_differences(self.version, self.ublock or {}, bundle)
+        if not pins:
+            return None
+        found = (bundle or {}).get("version") or "unknown"
+        return scope.outcome(
+            self,
+            Status.BLOCKED,
+            current=f"{found}; differs: {', '.join(pins)}",
+            desired=desired,
+            note=(
+                "Helium bundles another uBlock Origin: review its default lists and"
+                " the rules of the lists of Helium, then copy them into the record."
+            ),
+        )
+
     def resolve(self, scope: Scope) -> Outcome:
-        key = _fact_key(scope, self.extension)
-        if not scope.facts.known(key):
-            _read_states(scope, [self])
-        files = scope.facts.value(key, lambda: MISSING)
-        version, held, install, problem = self._install(scope, files)
+        if self.builtin:
+            files = MISSING
+            version, held, install, problem = self.version, True, None, None
+        else:
+            key = _fact_key(scope, self.extension)
+            if not scope.facts.known(key):
+                _read_states(scope, [self])
+            files = scope.facts.value(key, lambda: MISSING)
+            version, held, install, problem = self._install(scope, files)
         desired = self.desired_text(version)
         if problem:
             status = Status.BLOCKED if files.chromium is None else Status.ERROR
@@ -1455,6 +1599,10 @@ class ChromiumExtensionRecord(Record):
             if "error" in read:
                 return scope.outcome(self, Status.ERROR, note=str(read["error"]))
             state = read
+            if self.builtin:
+                blocked = self._bundle_block(scope, state)
+                if blocked is not None:
+                    return blocked
             differences = self.setting_differences(state)
         if held and not differences:
             return scope.outcome(self, Status.OK, current=desired, desired=desired)

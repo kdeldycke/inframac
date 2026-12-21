@@ -296,14 +296,18 @@ class FakeMac(Target):
     """The bytes that `curl` fetches, by URL."""
     blobs: dict[str, bytes] = field(default_factory=dict)
     """The files of bytes, like a CRX, by path."""
-    chromium_app: bool = True
-    """Whether Chromium is in /Applications."""
-    chromium: dict[str, dict[str, Any]] = field(default_factory=dict)
+    helium_app: bool = True
+    """Whether Helium is in /Applications."""
+    helium: dict[str, dict[str, Any]] = field(default_factory=dict)
+    """The extensions of the Helium profile, by ID: their version, their switches,
+    their storage under `storage`, and the lists of uBlock Origin under
+    `selected`."""
+    ublock_bundle: dict[str, Any] | None = None
+    """The uBlock Origin that Helium bundles: its version, its default lists and
+    the rules of the lists of Helium, as the read script prints them."""
     webstore: dict[str, tuple[str, bytes]] = field(default_factory=dict)
     """The newest build that the Chrome Web Store serves, by extension ID: its
     version and its CRX."""
-    """The extensions of the Chromium profile, by ID: their version, their
-    switches, and the database of uBlock Origin Lite under `ubol`."""
     outputs: dict[tuple[str, ...], tuple[int, str]] = field(default_factory=dict)
     """The exit code and the output of each command that no other field models,
     by argv."""
@@ -432,18 +436,32 @@ class FakeMac(Target):
                     group="staff",
                 )
                 return ok()
-            case (python, "-I", "-c", script, _, extension, with_ubol) if (
+            case (python, "-I", "-c", script, _, extension, options) if (
                 python == chromium.PYTHON and script == chromium.READ_SCRIPT
             ):
-                state = self.chromium.get(extension, {})
+                wanted = json.loads(options)
+                state = self.helium.get(extension, {})
+                storage = state.get("storage", {})
                 return ok(
                     json.dumps({
-                        "chromium": self.chromium_app,
+                        "browser": self.helium_app,
                         "version": state.get("version"),
                         "enabled": state.get("enabled", False),
                         "incognito": state.get("incognito", False),
                         "pinned": state.get("pinned", False),
-                        "ubol": state.get("ubol", {}) if with_ubol == "1" else None,
+                        "storage": {
+                            key: storage[key]
+                            for key in wanted["storage"]
+                            if key in storage
+                        }
+                        if wanted["storage"]
+                        else None,
+                        "ublock": {
+                            "selected": state.get("selected"),
+                            "bundle": self.ublock_bundle,
+                        }
+                        if wanted["ublock"]
+                        else None,
                     })
                 )
             case (
@@ -466,14 +484,14 @@ class FakeMac(Target):
                 and input == chromium.WRITE_SCRIPT
                 and root
             ):
-                return self._write_chromium(profile, extension, json.loads(payload))
+                return self._write_helium(profile, extension, json.loads(payload))
             case ("/bin/sh", "-c", script, "inframac", crx, url) if (
                 script == chromium.WEBSTORE_CHECK_SCRIPT
             ):
                 lines = ["present" if crx in self.blobs else "absent"]
-                lines.append("159.0.8154.112" if self.chromium_app else "")
+                lines.append("159.0.8154.58" if self.helium_app else "")
                 extension = url.partition("x=id%3D")[2][:32]
-                if self.chromium_app and extension in self.webstore:
+                if self.helium_app and extension in self.webstore:
                     version = self.webstore[extension][0]
                     lines.append(
                         f'<gupdate><app appid="{extension}" status="ok"><updatecheck'
@@ -862,47 +880,32 @@ class FakeMac(Target):
                 return ok()
         return failure
 
-    def _write_chromium(
+    def _write_helium(
         self, profile: str, extension: str, settings: dict[str, Any]
     ) -> CommandResult:
         """Do what the DevTools session of a change does.
 
-        It installs the extension that the folder names, then sets its switches
-        and the settings of uBlock Origin Lite, as their messages do.
+        It installs the extension that the folder names, or loads the uBlock Origin
+        of the bundle, then sets its switches, its storage and its lists.
         """
         argv = ("python3", "-I", "-", profile, extension)
-        pointer = self.files.get(
-            f"{profile}/External Extensions/{extension}.json", FakeFile()
-        )
-        if pointer.content is None:
-            return CommandResult(argv, 1, "", "No such extension found.")
-        state = self.chromium.setdefault(extension, {})
-        state["version"] = json.loads(pointer.content)["external_version"]
+        state = self.helium.setdefault(extension, {})
+        if extension == chromium.UBLOCK:
+            state["version"] = (self.ublock_bundle or {}).get("version")
+        else:
+            pointer = self.files.get(
+                f"{profile}/External Extensions/{extension}.json", FakeFile()
+            )
+            if pointer.content is None:
+                return CommandResult(argv, 1, "", "No such extension found.")
+            state["version"] = json.loads(pointer.content)["external_version"]
         for key in ("enabled", "incognito", "pinned"):
             if key in settings:
                 state[key] = settings[key]
-        wanted = settings.get("ubol")
-        if wanted:
-            defaults = ["sun", "rain"]
-            stored = state.setdefault(
-                "ubol",
-                {
-                    "defaultRulesetIds": defaults,
-                    "rulesetConfig": {"enabledRulesets": list(defaults)},
-                    "filteringModeDetails": {"optimal": ["all-urls"]},
-                },
-            )
-            config = stored["rulesetConfig"]
-            config.update({
-                key: value for key, value in wanted.items() if isinstance(value, bool)
-            })
-            if "rulesets" in wanted:
-                enabled = set(stored["defaultRulesetIds"])
-                for token in wanted["rulesets"]:
-                    (enabled.add if token[0] == "+" else enabled.discard)(token[1:])
-                config["enabledRulesets"] = sorted(enabled)
-            if "filteringModes" in wanted:
-                stored["filteringModeDetails"] = wanted["filteringModes"]
+        if "storage" in settings:
+            state.setdefault("storage", {}).update(settings["storage"])
+        if "ublock" in settings:
+            state["selected"] = list(settings["ublock"])
         return CommandResult(argv, 0, "", "")
 
     def _paths(self, argv: tuple[str, ...], input: str | None) -> CommandResult | None:

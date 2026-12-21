@@ -23,18 +23,20 @@ from inframac.engine.records import RecordError
 from inframac.engine.run import bundled_records
 from inframac.ops.chromium import (
     CHECK_SCRIPT,
-    CHROMIUM,
     CRX_MAGIC,
     CRX_VERSION,
+    HELIUM,
     INSTALL_SCRIPT,
     OPENSSL,
     PYTHON,
     READ_SCRIPT,
+    UBLOCK,
     WEBSTORE_INSTALL_SCRIPT,
     WRITE_SCRIPT,
     ChromiumExtensionRecord,
     _field,
     _fields,
+    bundle_differences,
     crx_header,
     extension_id,
     header_extension,
@@ -42,8 +44,6 @@ from inframac.ops.chromium import (
     pack,
     signed_data,
     signing_payload,
-    ubol_differences,
-    ubol_problem,
 )
 from inframac.ops.defaults import holds_value
 from inframac.ops.files import JsonRecord
@@ -60,7 +60,7 @@ KEY = b"a public key of the weather station"
 
 ARCHIVE = b"PK\x03\x04 the zip of the weather extension"
 
-FOLDER = "/Users/alice/Library/Application Support/Chromium/External Extensions"
+FOLDER = "/Users/alice/Library/Application Support/net.imput.helium/External Extensions"
 
 URL = "https://example.org/weather/{version}/weather.zip"
 
@@ -304,35 +304,16 @@ def test_the_install_script_refuses_a_zip_with_another_digest(tmp_path):
     assert list(folder.iterdir()) == []
 
 
-UBOL = {
-    "developerMode": True,
-    "rulesets": ["+snow", "-rain"],
-    "filteringModes": {
-        "none": [],
-        "basic": [],
-        "optimal": [],
-        "complete": ["all-urls"],
-    },
-}
-"""Settings of uBlock Origin Lite, in the format of its backup file."""
-
 SWITCHES = """
 enabled = true
 incognito = true
 pinned = true
 
-[chromium-extension.ubol]
-developerMode = true
-rulesets = ["+snow", "-rain"]
-
-[chromium-extension.ubol.filteringModes]
-none = []
-basic = []
-optimal = []
-complete = ["all-urls"]
+[chromium-extension.storage]
+forecastSeen = true
 """
 
-PROFILE = "/Users/alice/Library/Application Support/Chromium"
+PROFILE = "/Users/alice/Library/Application Support/net.imput.helium"
 
 
 def settings_text(archive: bytes = ARCHIVE, version: str = "1.2.3") -> str:
@@ -350,58 +331,21 @@ def settings_mac(**fields) -> FakeMac:
 
 
 @pytest.mark.parametrize(
-    ("ubol", "problem"),
-    [
-        ({"sunshine": True}, "unknown keys sunshine"),
-        ({"developerMode": "yes"}, "developerMode must be true or false"),
-        ({"rulesets": ["snow"]}, "lists to add or remove"),
-        ({"filteringModes": {"stormy": []}}, "filteringModes maps"),
-    ],
-)
-def test_a_wrong_ubol_table_does_not_load(ubol, problem):
-    assert ubol_problem(ubol) is not None
-    assert problem in (ubol_problem(ubol) or "")
-
-
-def test_ubol_needs_the_extension_enabled():
-    text = settings_text().replace("enabled = true\n", "")
-    with pytest.raises(RecordError, match="ubol needs enabled = true"):
-        records(text)
-
-
-@pytest.mark.parametrize(
-    ("stored", "differences"),
+    ("change", "problem"),
     [
         (
-            {
-                "defaultRulesetIds": ["sun", "rain"],
-                "rulesetConfig": {
-                    "developerMode": True,
-                    "enabledRulesets": ["snow", "sun"],
-                },
-                "filteringModeDetails": {"complete": ["all-urls"]},
-            },
-            [],
+            ("forecastSeen = true", "forecastSeen = 2026-12-21T10:00:00"),
+            "storage takes strings",
         ),
-        (
-            {
-                "defaultRulesetIds": ["sun", "rain"],
-                "rulesetConfig": {
-                    "developerMode": False,
-                    "enabledRulesets": ["sun", "rain", "snow"],
-                },
-                "filteringModeDetails": {"optimal": ["all-urls"]},
-            },
-            ["ubol.developerMode", "ubol.rulesets", "ubol.filteringModes"],
-        ),
-        (None, ["ubol.developerMode", "ubol.rulesets", "ubol.filteringModes"]),
+        (("enabled = true\n", ""), "storage and ublock.lists need enabled = true"),
     ],
 )
-def test_ubol_settings_compare_lists_in_any_order(stored, differences):
-    assert ubol_differences(UBOL, stored) == differences
+def test_a_wrong_storage_table_does_not_load(change, problem):
+    with pytest.raises(RecordError, match=problem):
+        records(settings_text().replace(*change))
 
 
-def test_the_switches_and_settings_go_in_once_chromium_installs_the_extension():
+def test_the_switches_and_storage_go_in_once_helium_installs_the_extension():
     mac = settings_mac()
     outcomes = plan(mac, settings_text())
     assert (outcomes[0].status, outcomes[0].current) == (
@@ -415,41 +359,46 @@ def test_the_switches_and_settings_go_in_once_chromium_installs_the_extension():
         PROFILE,
         extension_id(KEY),
         json.dumps(
-            {"enabled": True, "incognito": True, "pinned": True, "ubol": UBOL},
+            {
+                "enabled": True,
+                "incognito": True,
+                "pinned": True,
+                "storage": {"forecastSeen": True},
+            },
             sort_keys=True,
         ),
     )
     assert [outcome.status for outcome in apply(mac, settings_text())] == [
         Status.APPLIED
     ]
-    state = mac.chromium[extension_id(KEY)]
+    state = mac.helium[extension_id(KEY)]
     assert (state["enabled"], state["incognito"], state["pinned"]) == (True,) * 3
+    assert state["storage"] == {"forecastSeen": True}
     assert [outcome.status for outcome in plan(mac, settings_text())] == [Status.OK]
 
 
-def test_a_setting_changed_by_hand_shows_and_goes_back():
+def test_a_storage_value_changed_by_hand_shows_and_goes_back():
     mac = settings_mac()
     apply(mac, settings_text())
-    config = mac.chromium[extension_id(KEY)]["ubol"]["rulesetConfig"]
-    config["enabledRulesets"] = ["sun"]
+    mac.helium[extension_id(KEY)]["storage"]["forecastSeen"] = False
     outcomes = plan(mac, settings_text())
     assert (outcomes[0].status, outcomes[0].current) == (
         Status.CHANGE,
-        "1.2.3; differs: ubol.rulesets",
+        "1.2.3; differs: storage.forecastSeen",
     )
     assert len(outcomes[0].steps) == 1
     assert [outcome.status for outcome in apply(mac, settings_text())] == [
         Status.APPLIED
     ]
-    assert sorted(config["enabledRulesets"]) == ["snow", "sun"]
+    assert mac.helium[extension_id(KEY)]["storage"] == {"forecastSeen": True}
 
 
 @pytest.mark.parametrize(
     ("fields", "note"),
     [
-        ({"running_as": {"alice": {"Chromium"}}}, "Quit Chromium"),
+        ({"running_as": {"alice": {"Helium"}}}, "Quit Helium"),
         ({"console": "bob"}, "gui-session"),
-        ({"chromium_app": False}, "Install Chromium"),
+        ({"helium_app": False}, "Install Helium"),
     ],
 )
 def test_a_change_of_the_switches_waits_for_what_it_needs(fields, note):
@@ -468,79 +417,141 @@ def test_the_switches_wait_for_the_command_line_tools():
     assert "command-line-tools" in outcomes[0].note
 
 
+BUNDLE = {
+    "version": "1.77.4",
+    "defaults": ["easylist", "helium-unbreak", "plowe-0"],
+    "rules": ["*$permissions=browsing-topics=(),badfilter", "search.example##dialog"],
+}
+"""The uBlock Origin of a Helium, as the read script prints it."""
+
+UBLOCK_RECORD = f"""
+[[chromium-extension]]
+extension = "{UBLOCK}"
+builtin = true
+version = "1.77.4"
+enabled = true
+roles = ["owner"]
+
+[chromium-extension.ublock]
+defaults = ["plowe-0", "helium-unbreak", "easylist"]
+lists = ["easylist", "plowe-0", "user-filters"]
+rules = ["search.example##dialog", "*$permissions=browsing-topics=(),badfilter"]
+"""
+
+
+@pytest.mark.parametrize(
+    ("text", "problem"),
+    [
+        (
+            UBLOCK_RECORD.replace("builtin = true", "builtin = true\nwebstore = true"),
+            "builtin = true takes no url",
+        ),
+        (
+            UBLOCK_RECORD.replace(UBLOCK, "jpignaibiiemhngfjkcpokkamffknabf"),
+            "Helium bundles uBlock Origin alone",
+        ),
+        (
+            UBLOCK_RECORD.replace('version = "1.77.4"\n', ""),
+            "needs the version of the bundle",
+        ),
+        (
+            UBLOCK_RECORD.replace("lists = [", "colors = []\nlists = ["),
+            "ublock holds unknown keys colors",
+        ),
+        (
+            UBLOCK_RECORD.replace('"user-filters"', '"User filters"'),
+            "takes the keys of filter lists",
+        ),
+        (
+            record_text() + '\n[chromium-extension.ublock]\nlists = ["easylist"]\n',
+            "ublock needs builtin = true",
+        ),
+    ],
+)
+def test_a_wrong_ublock_record_does_not_load(text, problem):
+    with pytest.raises(RecordError, match=problem):
+        records(text)
+
+
+def test_the_ublock_origin_of_helium_takes_its_lists():
+    mac = settings_mac(ublock_bundle=BUNDLE)
+    outcomes = plan(mac, UBLOCK_RECORD)
+    assert (outcomes[0].status, outcomes[0].current) == (
+        Status.CHANGE,
+        "1.77.4; differs: not loaded",
+    )
+    (session,) = outcomes[0].steps
+    assert json.loads(session.argv[-1]) == {
+        "enabled": True,
+        "ublock": ["easylist", "plowe-0", "user-filters"],
+    }
+    assert [outcome.status for outcome in apply(mac, UBLOCK_RECORD)] == [Status.APPLIED]
+    assert [outcome.status for outcome in plan(mac, UBLOCK_RECORD)] == [Status.OK]
+    mac.helium[UBLOCK]["selected"].append("helium-unbreak")
+    outcomes = plan(mac, UBLOCK_RECORD)
+    assert (outcomes[0].status, outcomes[0].current) == (
+        Status.CHANGE,
+        "1.77.4; differs: ublock.lists",
+    )
+
+
+@pytest.mark.parametrize(
+    ("fields", "current"),
+    [
+        (
+            {"ublock_bundle": {**BUNDLE, "version": "1.78.0"}},
+            "1.78.0; differs: version",
+        ),
+        (
+            {
+                "ublock_bundle": {
+                    **BUNDLE,
+                    "rules": [*BUNDLE["rules"], "*$ping,badfilter"],
+                }
+            },
+            "1.77.4; differs: ublock.rules",
+        ),
+        (
+            {"ublock_bundle": {**BUNDLE, "defaults": ["easylist"]}},
+            "1.77.4; differs: ublock.defaults",
+        ),
+        ({"ublock_bundle": None}, "unknown; differs: bundle unreadable"),
+    ],
+)
+def test_a_new_bundle_of_helium_stops_the_record_for_a_review(fields, current):
+    outcomes = plan(settings_mac(**fields), UBLOCK_RECORD)
+    assert (outcomes[0].status, outcomes[0].current) == (Status.BLOCKED, current)
+    assert "review" in outcomes[0].note
+    assert outcomes[0].steps == ()
+
+
+def test_the_ublock_origin_of_helium_needs_helium():
+    outcomes = plan(settings_mac(helium_app=False, ublock_bundle=BUNDLE), UBLOCK_RECORD)
+    assert outcomes[0].status == Status.BLOCKED
+    assert "Install Helium" in outcomes[0].note
+
+
 EXTENSION_FILES = {
     "manifest.json": json.dumps({
         "manifest_version": 3,
         "name": "Weather",
         "version": "1.0",
         "action": {},
-        "background": {"service_worker": "background.js", "type": "module"},
+        "options_page": "options.html",
         "permissions": ["storage"],
     }),
-    "dashboard.html": "<!doctype html><title>Weather</title>\n",
-    "js/ext.js": "export const sendMessage = message =>"
-    " chrome.runtime.sendMessage(message);\n",
-    "background.js": """\
-const DEFAULTS = ['sun', 'rain'];
-const FLAGS = {setAutoReload: 'autoReload', setDeveloperMode: 'developerMode',
-  setPopupBlockMode: 'popupBlockMode', setShowBlockedCount: 'showBlockedCount',
-  setStrictBlockMode: 'strictBlockMode'};
-async function handle(message) {
-  const stored = await chrome.storage.local.get(['rulesetConfig']);
-  const config = stored.rulesetConfig || {enabledRulesets: DEFAULTS};
-  await chrome.storage.local.set({defaultRulesetIds: DEFAULTS});
-  if (message.what === 'getDefaultConfig') { return {rulesets: DEFAULTS}; }
-  if (message.what === 'applyRulesets') {
-    config.enabledRulesets = message.enabledRulesets;
-  } else if (message.what === 'setFilteringModeDetails') {
-    await chrome.storage.local.set({filteringModeDetails: message.modes});
-  } else if (message.what in FLAGS) {
-    config[FLAGS[message.what]] = message.state;
-  }
-  await chrome.storage.local.set({rulesetConfig: config});
-  return true;
+    "options.html": "<!doctype html><title>Weather</title>\n",
 }
-chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  handle(message).then(reply);
-  return true;
-});
-""",
-}
-"""An extension that answers the messages of uBlock Origin Lite that a change
-sends, and keeps the settings under the keys that uBlock Origin Lite uses."""
+"""An extension with an options page, where a change writes its storage."""
 
 
-@pytest.mark.once
-@macos_only
-def test_a_real_chromium_takes_the_switches_and_the_settings(tmp_path):
-    """Install a small extension, set it through DevTools, then read it back.
-
-    It runs the real Chromium of /Applications on a new profile, with a fake
-    keychain, and reads the LevelDB database that Chromium wrote.
-    """
-    if not Path(CHROMIUM).exists() or not Path(PYTHON).exists():
-        pytest.skip("Needs Chromium and the Command Line Tools.")
-    archive = io.BytesIO()
-    with zipfile.ZipFile(archive, "w") as bundle:
-        for name, content in EXTENSION_FILES.items():
-            bundle.writestr(name, content)
-    private_key = subprocess.run(
-        [OPENSSL, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048"],
-        capture_output=True,
-        check=True,
-    ).stdout
-    packed = pack(archive.getvalue(), private_key)
-    profile = tmp_path / "Chromium"
-    folder = profile / "External Extensions"
-    folder.mkdir(parents=True)
-    (folder / f"{packed.extension}.crx").write_bytes(
-        base64.b64decode(packed.header) + archive.getvalue()
-    )
-    (folder / f"{packed.extension}.json").write_text(
-        f'{{"external_crx": "{packed.extension}.crx", "external_version": "1.0"}}\n',
-        encoding="UTF-8",
-    )
-    payload = {"enabled": True, "incognito": True, "pinned": True, "ubol": UBOL}
+def run_scripts(
+    profile: Path,
+    extension: str,
+    payload: dict[str, Any],
+    options: dict[str, Any],
+) -> dict[str, Any]:
+    """Run the write script, then the read script, on a profile of the real Helium."""
     written = subprocess.run(
         [
             PYTHON,
@@ -548,7 +559,7 @@ def test_a_real_chromium_takes_the_switches_and_the_settings(tmp_path):
             "-c",
             WRITE_SCRIPT,
             str(profile),
-            packed.extension,
+            extension,
             json.dumps(payload),
             "--mock-keychain",
         ],
@@ -560,34 +571,108 @@ def test_a_real_chromium_takes_the_switches_and_the_settings(tmp_path):
     )
     assert written.returncode == 0, written.stderr
     read = subprocess.run(
-        [PYTHON, "-I", "-c", READ_SCRIPT, str(profile), packed.extension, "1"],
+        [PYTHON, "-I", "-c", READ_SCRIPT, str(profile), extension, json.dumps(options)],
         capture_output=True,
         text=True,
         encoding="UTF-8",
         check=True,
     )
-    state = json.loads(read.stdout)
-    assert (state["enabled"], state["incognito"], state["pinned"]) == (True,) * 3
-    assert ubol_differences(UBOL, state["ubol"]) == []
+    return json.loads(read.stdout)
 
 
 @pytest.mark.once
 @macos_only
-def test_a_real_chromium_deletes_the_cookies_of_other_sites_at_quit(tmp_path):
-    """Chromium keeps the cookies of claude.ai and deletes the others when it quits.
+def test_a_real_helium_takes_the_switches_and_the_storage(tmp_path):
+    """Install a small extension, set it through DevTools, then read it back.
 
-    It writes the values of the bundled record into the `Preferences` file of a
-    new profile, as on a Mac where Chromium never ran, sets a cookie on two sites
-    through DevTools, quits, then reads the cookie database.
+    It runs the real Helium of /Applications on a new profile, with a fake
+    keychain, and reads the LevelDB database that Helium wrote.
     """
-    if not Path(CHROMIUM).exists():
-        pytest.skip("Needs Chromium.")
+    if not Path(HELIUM).exists() or not Path(PYTHON).exists():
+        pytest.skip("Needs Helium and the Command Line Tools.")
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as bundle:
+        for name, content in EXTENSION_FILES.items():
+            bundle.writestr(name, content)
+    private_key = subprocess.run(
+        [OPENSSL, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048"],
+        capture_output=True,
+        check=True,
+    ).stdout
+    packed = pack(archive.getvalue(), private_key)
+    profile = tmp_path / "Helium"
+    folder = profile / "External Extensions"
+    folder.mkdir(parents=True)
+    (folder / f"{packed.extension}.crx").write_bytes(
+        base64.b64decode(packed.header) + archive.getvalue()
+    )
+    (folder / f"{packed.extension}.json").write_text(
+        f'{{"external_crx": "{packed.extension}.crx", "external_version": "1.0"}}\n',
+        encoding="UTF-8",
+    )
+    state = run_scripts(
+        profile,
+        packed.extension,
+        {
+            "enabled": True,
+            "incognito": True,
+            "pinned": True,
+            "storage": {"forecastSeen": True},
+        },
+        {"storage": ["forecastSeen"], "ublock": False},
+    )
+    assert (state["enabled"], state["incognito"], state["pinned"]) == (True,) * 3
+    assert state["storage"] == {"forecastSeen": True}
+
+
+@pytest.mark.once
+@macos_only
+def test_a_real_helium_takes_the_lists_of_its_ublock_origin(tmp_path):
+    """Set the lists of the uBlock Origin of Helium, then read them and the bundle.
+
+    It runs the real Helium of /Applications on a new profile, where its services
+    are off: uBlock Origin compiles the lists that Helium bundles, with no request
+    to the network. The bundle must hold what the record pins.
+    """
+    if not Path(HELIUM).exists() or not Path(PYTHON).exists():
+        pytest.skip("Needs Helium and the Command Line Tools.")
     (record,) = [
         record
         for record in bundled_records()
-        if isinstance(record, JsonRecord) and "/Chromium/" in record.path
+        if isinstance(record, ChromiumExtensionRecord) and record.builtin
     ]
-    profile = tmp_path / "Chromium"
+    lists = (record.ublock or {})["lists"]
+    state = run_scripts(
+        tmp_path / "Helium",
+        UBLOCK,
+        {"enabled": True, "incognito": True, "pinned": True, "ublock": lists},
+        {"storage": [], "ublock": True},
+    )
+    assert (state["enabled"], state["incognito"], state["pinned"]) == (True,) * 3
+    assert sorted(state["ublock"]["selected"]) == sorted(lists)
+    bundle = state["ublock"]["bundle"]
+    assert bundle_differences(record.version, record.ublock or {}, bundle) == []
+
+
+@pytest.mark.once
+@macos_only
+def test_a_real_helium_deletes_the_cookies_of_other_sites_at_quit(tmp_path):
+    """Helium keeps the cookies of claude.ai and deletes the others when it quits.
+
+    It writes the values of the bundled record into the `Preferences` file of a
+    new profile, as on a Mac where Helium never ran, sets a cookie on two sites
+    through DevTools, quits, then reads the cookie database.
+    """
+    if not Path(HELIUM).exists():
+        pytest.skip("Needs Helium.")
+    (record,) = [
+        record
+        for record in bundled_records()
+        if isinstance(record, JsonRecord)
+        and "/net.imput.helium/" in record.path
+        and "profile" in record.values
+    ]
+    profile = tmp_path / "Helium"
     preferences = profile / "Default" / "Preferences"
     preferences.parent.mkdir(parents=True)
     preferences.write_text(json.dumps(record.values), encoding="UTF-8")
@@ -670,7 +755,7 @@ def test_a_web_store_extension_follows_the_newest_build():
     assert (outcomes[0].status, outcomes[0].desired) == (Status.CHANGE, "1.0")
     (step,) = outcomes[0].steps
     assert "response=redirect" in step.argv[4]
-    assert "prodversion=159.0.8154.112" in step.argv[4]
+    assert "prodversion=159.0.8154.58" in step.argv[4]
     assert [outcome.status for outcome in apply(mac, WEBSTORE_RECORD)] == [
         Status.APPLIED
     ]
@@ -697,9 +782,9 @@ def test_a_web_store_extension_keeps_its_build_when_the_store_does_not_answer():
 
 @pytest.mark.parametrize(
     ("fields", "status"),
-    [({}, Status.ERROR), ({"chromium_app": False}, Status.BLOCKED)],
+    [({}, Status.ERROR), ({"helium_app": False}, Status.BLOCKED)],
 )
-def test_a_web_store_extension_needs_an_answer_and_chromium(fields, status):
+def test_a_web_store_extension_needs_an_answer_and_helium(fields, status):
     mac = FakeMac(**fields)
     assert [outcome.status for outcome in plan(mac, WEBSTORE_RECORD)] == [status]
 

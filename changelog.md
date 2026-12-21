@@ -42,15 +42,16 @@
 - List on the services page the services that a feature flag keeps off, and those that launchd starts whatever their override.
 - End the page of each service with a link to the new service report form, which opens an issue with that service filled in.
 - Title each record on the page of its file with its ID, whose anchor stays the same when the file gets more records.
-- Add the `chromium-extension` record kind, which installs an extension in Chromium from the CRX of a pinned release zip, and `pack-extension`, which signs that zip.
-- Install uBlock Origin Lite `2026.1210.1510` in ungoogled-chromium `159.0.8154.112` for the owner account of desktops.
-- Set the Incognito access, the toolbar pin and the settings of uBlock Origin Lite, which `check` reads while Chromium runs.
-- Install Claude from the Chrome Web Store and Consent-O-Matic `1.1.5` in ungoogled-chromium for the owner account of desktops, both allowed in Incognito windows.
+- Add the `chromium-extension` record kind, which installs an extension in Helium from the CRX of a pinned release zip, and `pack-extension`, which signs that zip.
+- Set Helium `0.23.1.1` for the owner account of desktops: services off, Global Privacy Control on, no prompt for the default browser or tab groups.
+- Set the Incognito access, the toolbar pin, the storage and the uBlock Origin lists of Helium extensions, which `check` reads while Helium runs.
+- Install Claude from the Chrome Web Store and Consent-O-Matic `1.1.5` in Helium for the owner account of desktops, both allowed in Incognito windows.
 - Add `webstore` to `chromium-extension` records, which install the newest build of the Chrome Web Store, and make `pack-extension` take the key of each extension.
-- Make Chromium delete the site data of every site but claude.ai at quit, and block third-party cookies, for the owner account of desktops.
+- Make Helium delete the site data of every site but claude.ai at quit, and block third-party cookies, for the owner account of desktops.
+- Pin the uBlock Origin that Helium bundles, so `check` reports each change of its defaults and rules, and keep its 9 standard lists on.
 - Keep UTM `5.0.9` running after its last window closes, and let its full screen guests fill the area beside the camera housing, on desktops.
 - Turn off Vulkan and DirectX for the QEMU guests of UTM `5.0.9` on desktops, and swap their Command and Option keys.
-- Let two `json` records set different keys of one file, like a machine file that keeps one more site signed in to Chromium.
+- Let two `json` records set different keys of one file, like a machine file that keeps one more site signed in to Helium.
 - Show only the keys that a `json` record sets in reports, not the whole objects that hold them.
 - Fix the view link of the page of each service and of each file of records, which returned 404.
 - Make `learn` wait for the key press when its records go to a file, and stop with an error when stdin is not a terminal.

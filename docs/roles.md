@@ -122,7 +122,7 @@ print(
 | Records for          | `desktop` machine | `server` machine | `ci` machine |
 | :------------------- | ----------------: | ---------------: | -----------: |
 | The machine          |                54 |              255 |          255 |
-| Each `owner` account |               472 |              157 |          157 |
+| Each `owner` account |               473 |              157 |          157 |
 | Each `admin` account |               405 |              409 |          409 |
 | Each `guest` account |               400 |              403 |          403 |
 
@@ -177,7 +177,7 @@ On a `desktop` machine:
 | `file`                   |           1 |                    4 |                    0 |                    0 |
 | `formula`                |           1 |                    0 |                    0 |                    0 |
 | `homebrew`               |           1 |                    0 |                    0 |                    0 |
-| `json`                   |           0 |                    3 |                    0 |                    0 |
+| `json`                   |           0 |                    4 |                    0 |                    0 |
 | `link`                   |           0 |                    3 |                    0 |                    0 |
 | `location-service`       |           1 |                    0 |                    0 |                    0 |
 | `login-item`             |           0 |                    7 |                    0 |                    0 |

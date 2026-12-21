@@ -1,0 +1,213 @@
+# Helium, the browser of imput built on the patches of ungoogled-chromium, from
+# the `helium-browser` cask. These records keep it off the services of imput:
+# Helium then sends nothing to imput, and its uBlock Origin uses the lists of its
+# release. Each extension runs in Incognito windows too, as in the private
+# browsing of every browser.
+#
+# Helium reads the extensions of the `External Extensions` folder of its data
+# folder when it starts, and installs a new one turned off. A change then starts
+# Helium without a window, to turn the extension on and set its switches, its
+# storage and its lists: it waits until Helium is closed and the account is
+# logged in at the screen. A check reads the files of the profile, and works
+# while Helium is open. See the docstring of `inframac/ops/chromium.py`.
+#
+# One step stays by hand: sign in to Claude from its side panel, once per Mac.
+#
+# To move to a new release of Helium, install it, then run `check`: the record of
+# uBlock Origin reports what the new bundle changes, for review. To move an
+# extension to a release past the cooldown, download the zip of that release,
+# run `inframac pack-extension` on it, then paste the keys it prints.
+
+# uBlock Origin, which Helium bundles, at version 1.77.4 in Helium 0.23.1.1. Its
+# lists come with the release, since Helium fetches no list with its services
+# off. The record keeps the 9 default lists of uBlock Origin and the filters of
+# the user. It turns off the two lists of Helium itself, Helium filters –
+# Annoyances and Helium filters – Unbreak, and the 8 lists that Helium turns on
+# but that load through its services only. Each list stays open to a change in
+# the dashboard, which a check then reports.
+#
+# `defaults` and `rules` pin the bundle of Helium 0.23.1.1: the lists that it
+# turns on by default, and the rules of its two lists. Unbreak cancels 5 rules of
+# uBlock filters – Privacy, which add a `Permissions-Policy` header against
+# Topics, ad interest groups, ad auctions, Attribution Reporting and Private
+# Aggregation. Helium 0.23.1.1 has none of these 5 features, so the header
+# changed nothing: its maintainers added the list to silence the "Unrecognized
+# feature" warnings of DevTools, in https://github.com/imputnet/helium/issues/816.
+# After an update of Helium, a check reports a new version, new defaults or new
+# rules: review them before you copy them here.
+[[chromium-extension]]
+extension = "blockjmkbacgjkknlgpkjjiijinjdanf"
+builtin = true
+version = "1.77.4"
+enabled = true
+incognito = true
+pinned = true
+roles = ["desktop", "owner"]
+
+[chromium-extension.ublock]
+lists = [
+  "easylist",
+  "easyprivacy",
+  "plowe-0",
+  "ublock-badware",
+  "ublock-filters",
+  "ublock-privacy",
+  "ublock-quick-fixes",
+  "ublock-unbreak",
+  "urlhaus-1",
+  "user-filters",
+]
+defaults = [
+  "adguard-cookies",
+  "adguard-generic",
+  "adguard-spyware-url",
+  "easylist",
+  "easylist-newsletters",
+  "easylist-notifications",
+  "easyprivacy",
+  "fanboy-cookiemonster",
+  "helium-annoyances",
+  "helium-unbreak",
+  "plowe-0",
+  "ublock-annoyances",
+  "ublock-badware",
+  "ublock-cookies-easylist",
+  "ublock-filters",
+  "ublock-privacy",
+  "ublock-quick-fixes",
+  "ublock-unbreak",
+  "urlhaus-1",
+]
+rules = [
+  "*$permissions=attribution-reporting=(),from=~localhost|~127.0.0.1|~[::1]|~0.0.0.0|~[::]|~local,badfilter",
+  "*$permissions=browsing-topics=(),from=~localhost|~127.0.0.1|~[::1]|~0.0.0.0|~[::]|~local,badfilter",
+  "*$permissions=join-ad-interest-group=(),from=~localhost|~127.0.0.1|~[::1]|~0.0.0.0|~[::]|~local,badfilter",
+  "*$permissions=private-aggregation=(),from=~localhost|~127.0.0.1|~[::1]|~0.0.0.0|~[::]|~local,badfilter",
+  "*$permissions=run-ad-auction=(),from=~localhost|~127.0.0.1|~[::1]|~0.0.0.0|~[::]|~local,badfilter",
+  "search.brave.com##dialog:has(.promo-content)",
+]
+
+# Consent-O-Matic, of Aarhus University, which answers the consent pop-ups of
+# websites, at the defaults of its settings: it refuses every category it can.
+# It runs in Incognito windows too. The zip comes from the GitHub release, which
+# `gh release download v{version} --repo cavi-au/Consent-O-Matic --pattern
+# '*-chromium.zip'` fetches. The key
+# `keychain:inframac-chromium-extensions/consent-o-matic` of `pack-extension`
+# signs it.
+[[chromium-extension]]
+extension = "ohkcglnpipedncdkplhokpdgaghpfglb"
+version = "1.1.5"
+url = "https://github.com/cavi-au/Consent-O-Matic/releases/download/v{version}/consent-o-matic-v{version}-unpacked-release-chromium.zip"
+sha256 = "37cec881fc5f53c84419e39d6a01cb79ff0b06b8df556219ac5c74887ba1473a"
+header = "Q3IyNAMAAABFAgAAEqwECqYCMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3jet92S+CF1nilNZEekmIWyQrttXJhqiX4B7fABihROrdtwcMJfElpV1jjjVkJW7iCceyGkw55M9K7TQSDOtr5fIPT9DNj5G+CEEIml0ns/NOcjaguEqYXtyLQ3iM0RWyKlicFbef24Hb6ZovuBSevOwlvPVseD9WVHvI5lVhDYS55FtvwHymG8kjI4tEyUiNZoZAJgeQ0FztPuU+1IPVc5TADwRy1tOamR0UbIvw6sKkst8ExRcjDQGX5s3Hi3XCHueeUoNxF6GL0dLRMUbeMxRSSGDR0DC16jN7gNA7taSj9JhOmvcCiC3RjUXDWGsapHQkNRSSSNXoZmRdpQHzQIDAQABEoACBs95cJX1PDqXR1IzXul3M31Ps0euTEV8dMEP8/UQ3isVWbrpy3I4xUK1JHDJQ5CgMDwSZFJTMabTHc6jrcoQReCRjGMnd3CvQPlKvjJcM2njvPWYgvBB/N/fG7nbKmMtQzcnDodFUEUjWt8BykwPKokBOC2Fz9RFcn9xkImv2DIojPhFLSoFd//gV57dqBRdbEXI1dThbo6yrx50uppMsDP5sI5uZ+U5WFSS4CisntKoHtSbidQngWFkrbGayFz0J7uOpyHXhMmGw5z+NPnkrJU4ZwAqTBtWlIJRTUQHQmHYRCXO3d8Iu8OrmVXzx1qqNiCm7kb5oQXcMiUJOJp/w4LxBBIKEOeia9+PQ9I6+36vNgZ/VrE="
+enabled = true
+incognito = true
+roles = ["desktop", "owner"]
+
+# Claude, the browser extension of Anthropic, pinned to the toolbar and allowed
+# in Incognito windows. It comes from the Chrome Web Store, with the ID and the
+# signature of Anthropic, in its newest build: no cooldown applies, which makes
+# it an exemption. Without it, no record could install Claude: the Web Store
+# keeps no older build. Claude Desktop updates itself with no cooldown, so the
+# exemption trusts no new publisher. Each check asks the Web Store for its
+# newest version, which tells Google the ID of the extension and the version of
+# Chromium.
+#
+# Claude 1.0.120 signs in again at each start of the browser, through the
+# `chrome.identity` API, which redirects to `{extension ID}.chromiumapp.org`.
+# Helium leaves that domain alone, where ungoogled-chromium rewrites it, so the
+# sign-in holds across restarts. `browserControlPermissionAccepted` marks the
+# four welcome screens of its side panel as seen. The first one is a notice
+# about the risks of a browser agent: the record accepts it for the user, who
+# signs in by hand.
+[[chromium-extension]]
+extension = "fcoeoabgfenejglbffodgkkbkcdhcgfn"
+webstore = true
+enabled = true
+incognito = true
+pinned = true
+roles = ["desktop", "owner"]
+
+[chromium-extension.storage]
+browserControlPermissionAccepted = true
+
+# Keep Helium off the services of imput, the company that makes it: Helium then
+# sends nothing to imput, as the network logs of Helium 0.23.1.1 show. The
+# services would proxy the Chrome Web Store, the filter lists, the spellcheck
+# dictionaries and the updates, and run web push and a check for Wi-Fi sign-in
+# pages. With them off, the Homebrew cask updates Helium, and the records of
+# this file install its extensions. `helium.completed_onboarding` skips the
+# setup page, whose "use defaults" turns each service on.
+# `search.suggest_enabled = false` stops sending each keystroke of the address
+# bar to the search engine, DuckDuckGo by default. `global_privacy_control`
+# sends the `Sec-GPC` header, which asks each site not to sell or share the data
+# of the user, as some laws make it. The four `tab_groups.deletion` keys do what
+# the "Don't Ask Again" box of the dialogs of tab groups does, like "Close Tab
+# and Delete Group?": the Claude extension works in a tab group, which an agent
+# closes.
+#
+# The site data: when Helium quits, it deletes the cookies and the storage of
+# each site that no exception allows. `cookies = 4` keeps them for one session,
+# where 1 keeps them and 2 blocks them. The exception allows claude.ai, where the
+# Claude extension signs in. History, saved passwords, autofill and bookmarks
+# stay. A machine file of the inventory allows another site with a `json` record
+# of the same `path` and `closed`, and the key
+# `profile.content_settings.exceptions.cookies."[*.]bakery.example,*".setting = 1`.
+#
+# `cookie_controls_mode = 1` blocks third-party cookies in every window, and 2
+# blocks them in Incognito windows only, the default of Chromium. A page of an
+# extension keeps its third-party cookies, so the Claude extension still reaches
+# claude.ai.
+#
+# Each value stays open to a change in the settings of Helium, which a check then
+# reports. Helium writes this file from memory, so a change waits until Helium
+# is closed. `Secure Preferences` protects none of these keys, so Helium 0.23.1.1
+# keeps a value written while it is closed. It then deletes the data at quit,
+# with "Continue where you left off" on or off.
+[[json]]
+path = "{home}/Library/Application Support/net.imput.helium/Default/Preferences"
+closed = ["Helium"]
+roles = ["desktop", "owner"]
+
+[json.values.helium]
+completed_onboarding = true
+global_privacy_control = true
+
+[json.values.helium.services]
+enabled = false
+
+[json.values.search]
+suggest_enabled = false
+
+[json.values.tab_groups.deletion]
+skip_dialog_on_close_tab = true
+skip_dialog_on_delete = true
+skip_dialog_on_remove_tab = true
+skip_dialog_on_ungroup = true
+
+[json.values.profile]
+cookie_controls_mode = 1
+
+[json.values.profile.default_content_setting_values]
+cookies = 4
+
+[json.values.profile.content_settings.exceptions.cookies."[*.]claude.ai,*"]
+setting = 1
+
+# Two settings of Helium for all its profiles. `default_browser_infobar_rejected`
+# does what the "Don't ask me again" button of the "Helium isn't your default
+# browser" bar does: Helium is the browser of the agents of a desktop, not its
+# default browser. `crash_reporting.mode` sets the crash reports: -1 sends none,
+# 0, the default, asks after each crash, and 1 sends each one to imput, which
+# keeps it for 30 days. A report can hold fragments of the memory of the
+# browser.
+[[json]]
+path = "{home}/Library/Application Support/net.imput.helium/Local State"
+closed = ["Helium"]
+roles = ["desktop", "owner"]
+
+[json.values.helium.browser]
+default_browser_infobar_rejected = true
+
+[json.values.helium.crash_reporting]
+mode = -1
