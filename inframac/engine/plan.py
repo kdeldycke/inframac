@@ -429,19 +429,24 @@ def resolve(record: Record, scope: Scope) -> Outcome:
     """Check the range, conditions and gates of `record`, then resolve it.
 
     A record of an account that the plan creates, which a record that opens its
-    scope marks under `("account", name)` in the planned facts, waits for it.
+    scope marks under `("account", name)` in the planned facts, waits for it. A
+    record of an account that the machine lacks, and that the plan does not
+    create, is blocked.
     """
-    if (
-        scope.account is not None
-        and not record.opens_scope
-        and scope.facts.planned.get(("account", scope.account))
-    ):
-        return scope.outcome(
-            record,
-            Status.BLOCKED,
-            note=f"Waits for the account {scope.account}, which this run creates"
-            " first.",
-        )
+    if scope.account is not None and not record.opens_scope:
+        if scope.facts.planned.get(("account", scope.account)):
+            return scope.outcome(
+                record,
+                Status.BLOCKED,
+                note=f"Waits for the account {scope.account}, which this run"
+                " creates first.",
+            )
+        if not has_account(scope, scope.account):
+            return scope.outcome(
+                record,
+                Status.BLOCKED,
+                note=f"The machine has no account {scope.account}.",
+            )
     basics = scope.facts.basics()
     if record.macos:
         version = basics.get("macos-version")
@@ -463,3 +468,20 @@ def resolve(record: Record, scope: Scope) -> Outcome:
         return record.resolve(scope)
     except (LookupError, RecordError) as ex:
         return scope.outcome(record, Status.ERROR, note=str(ex))
+
+
+def has_account(scope: Scope, name: str) -> bool:
+    """Whether the machine has the account `name`, read once per run.
+
+    `Facts.home()` keeps no answer for a missing account, so each record of that
+    account would ask the machine again: once per record, over SSH.
+    """
+
+    def read() -> bool:
+        try:
+            scope.facts.home(name)
+        except LookupError:
+            return False
+        return True
+
+    return scope.facts.value(("account", name), read)

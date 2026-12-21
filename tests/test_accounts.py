@@ -134,3 +134,29 @@ def test_two_new_accounts_of_one_run_take_two_user_ids(keychain):
     mac = FakeMac(users={"alice": True}, uids={"alice": 501})
     apply(mac, ACCOUNTS, machine)
     assert (mac.uids["bob"], mac.uids["carol"]) == (502, 503)
+
+
+@pytest.mark.parametrize(
+    "password", [None, TypedSecret("bob")], ids=["no-password", "not-typed"]
+)
+def test_the_records_of_an_account_that_the_run_cannot_create_are_blocked(password):
+    outcomes = plan(FakeMac(users={"alice": True}), ACCOUNTS, orchard(password))
+    assert (outcomes[2].status, outcomes[2].note) == (
+        Status.BLOCKED,
+        "The machine has no account bob.",
+    )
+
+
+def test_a_plan_reads_a_missing_account_once():
+    text = f"""{ACCOUNTS}
+[[defaults]]
+domain = "org.example.weather"
+key = "Wind"
+value = "knots"
+roles = ["guest"]
+"""
+    mac = FakeMac(users={"alice": True})
+    outcomes = plan(mac, text, orchard(password=None))
+    assert [outcome.status for outcome in outcomes[2:]] == [Status.BLOCKED] * 2
+    home = ("/usr/bin/dscl", ".", "-read", "/Users/bob", "NFSHomeDirectory")
+    assert [call.argv for call in mac.calls].count(home) == 1

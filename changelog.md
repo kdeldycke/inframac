@@ -94,6 +94,7 @@
 - Fix the sessions of 5 services, which their pages listed as the keys of a condition on a feature flag.
 - Fix the Apple Pay check of Safari, which stayed allowed on macOS 27.3: its checkbox reads a newer key.
 - Fix the new accounts that started with the services of a deleted account off: each takes a user ID that launchd keeps no overrides for.
+- Fix `check` and the dry runs, which reported each record of an account that the machine lacks as an error, not as blocked.
 - Fix the reads of a file as another account, which failed on the `getcwd` error of the shell when the home folder of the connection is at mode 700.
 - Fix the first login of a new account on a server, which stopped at its wallpaper: keep the `mbusertrampoline` daemon and the `mbuseragent` agent of Setup Assistant on.
 
