@@ -31,13 +31,16 @@ from ..engine.run import (
     run_machines,
 )
 from ..inventory import Account, Machine
-from ..ops import updates, versions as tool_versions
+from ..ops import updates
+from ..ops import versions as tool_versions
 from ..ops.files import FileRecord
 from ..ops.filevault import (
     FileVaultError,
     come_back,
     require_unlock_path,
     restart,
+)
+from ..ops.filevault import (
     unlock as unlock_machine,
 )
 from ..ops.remote_access import SUDO_RULE_PATH, BootstrapError, prepare
@@ -118,7 +121,7 @@ def _exists(account: str) -> bool:
     """Whether this Mac has `account`."""
     # Windows lacks `pwd`, and the `--help` of its binary loads every command
     # module: imported at the top, it stops that binary before any command runs.
-    import pwd  # noqa: PLC0415
+    import pwd
 
     try:
         pwd.getpwnam(account)

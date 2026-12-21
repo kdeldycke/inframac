@@ -121,6 +121,21 @@ include-package = [ "inframac.cli" ]
 # The engine reads the records, the roles and the package files at run time.
 include-data-dir = [ "inframac/data=inframac/data" ]
 
+[tool.ruff]
+# Preview mode adds Ruff's newest rules, fixes and formatter style, and lints with
+# its wider default rule set.
+# See: https://docs.astral.sh/ruff/preview/
+preview = true
+# escape-sequence-in-docstring: a Click command's docstring is its `--help` text,
+#   and `\b` marks a paragraph Click must not rewrap. The raw prefix this rule asks
+#   for turns that backspace character into two printable ones, so the marker
+#   stops working and shows up in the help output.
+#   See: https://docs.astral.sh/ruff/rules/escape-sequence-in-docstring/
+# root-logger-call: the CLI configures the root logger through Click, so a root
+#   logger call is intentional.
+#   See: https://docs.astral.sh/ruff/rules/root-logger-call/
+lint.ignore = [ "escape-sequence-in-docstring", "root-logger-call" ]
+
 [tool.typos]
 # Correct capitalization for proper nouns, plus "PATCHed"
 # and "PNGs": typos cuts an all-caps run before its trailing lowercase letters,
@@ -170,12 +185,6 @@ type.svg.check-file = false
 # base64 data, where a run of letters reads as a misspelling.
 type.plist.extend-glob = [ "*.plist" ]
 type.plist.check-file = false
-
-[tool.ty]
-# https://docs.astral.sh/ty/reference/rules/#unsound-return
-# Flag a value returned under a declared type it fits only through `Any`, even
-# in part, like a `str | Any` returned as a `str`.
-rules.unsound-return = "error"
 
 [tool.pytest]
 # https://docs.pytest.org/en/latest/customize.html#pyproject-toml

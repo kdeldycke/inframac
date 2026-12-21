@@ -456,8 +456,8 @@ def off_for(records: Iterable[Record]) -> dict[tuple[str, str], list[str]]:
     A record of machine roles only acts on a daemon, and one that names an
     account role on an agent.
     """
-    from .engine.run import bundled_roles  # noqa: PLC0415
-    from .ops.services import ServiceRecord  # noqa: PLC0415
+    from .engine.run import bundled_roles
+    from .ops.services import ServiceRecord
 
     axes = bundled_roles().axes
     found: dict[tuple[str, str], list[str]] = {}

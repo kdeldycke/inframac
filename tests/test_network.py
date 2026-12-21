@@ -6,7 +6,8 @@ import pytest
 
 from inframac.engine.plan import Status
 from inframac.engine.records import RecordError
-from inframac.ops.network import TAILSCALE as TAILSCALE_COMMAND, ordered, served
+from inframac.ops.network import TAILSCALE as TAILSCALE_COMMAND
+from inframac.ops.network import ordered, served
 from inframac.ops.packages import BREW
 
 from .fake_mac import FakeMac

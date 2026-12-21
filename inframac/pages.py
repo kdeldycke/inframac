@@ -140,7 +140,7 @@ def role_marks(
     :return: the `enabled` values of the `service` records that each role
         applies, inheritance included.
     """
-    from .ops.services import ServiceRecord  # noqa: PLC0415
+    from .ops.services import ServiceRecord
 
     marks: dict[str, dict[str, set[bool]]] = {}
     for record in records:
@@ -159,7 +159,7 @@ def _role_name(roles: Roles, role: str) -> str:
 
 def role_legend() -> str:
     """The key of the role columns of the page of the catalog, in Markdown."""
-    from .engine.run import bundled_roles  # noqa: PLC0415
+    from .engine.run import bundled_roles
 
     roles = bundled_roles()
     names = [f"[{_role_name(roles, role)}](roles.md#{role})" for role in roles.axes]
@@ -178,7 +178,7 @@ def render_page(catalog: Catalog, records: Iterable[Record]) -> str:
     each role gets a column, under its emoji, with its {data}`OFF_MARK` or
     {data}`ON_MARK`.
     """
-    from .engine.run import bundled_roles  # noqa: PLC0415
+    from .engine.run import bundled_roles
 
     roles = bundled_roles()
     marks = role_marks(records, roles)
@@ -319,7 +319,7 @@ def service_pages(catalog: Catalog, records: Iterable[Record]) -> dict[str, str]
     of pages, and the page of the catalog links to each one. Its `edit-path`
     names the file of the catalog that holds its notes, for its edit link.
     """
-    from .ops.services import MACOS_PREFIX  # noqa: PLC0415
+    from .ops.services import MACOS_PREFIX
 
     off = off_for(records)
     oldest = min(catalog.scans, key=version_key) if catalog.scans else None
@@ -508,7 +508,7 @@ def record_pages(
 
     :param files: the name and the text of each file of records.
     """
-    from .engine.run import bundled_roles  # noqa: PLC0415
+    from .engine.run import bundled_roles
 
     roles = bundled_roles()
     by_source = {record.source: record for record in records}
@@ -529,7 +529,7 @@ def record_urls(records: Iterable[Record]) -> dict[str, str]:
     `https://inframac.run/records/finder#defaults-nsglobaldomain-appleshowallfiles`.
     A record of {data}`SERVICES_FILE` has the page of its service instead.
     """
-    from .ops.services import ServiceRecord  # noqa: PLC0415
+    from .ops.services import ServiceRecord
 
     found = list(records)
     suffixes = _suffixes(found)
@@ -551,7 +551,7 @@ def records_index(records: Iterable[Record]) -> str:
 
     The services of {data}`SERVICES_FILE` link to the page of the catalog.
     """
-    from .engine.run import bundled_roles  # noqa: PLC0415
+    from .engine.run import bundled_roles
 
     roles = bundled_roles()
     files: dict[str, list[Record]] = {}

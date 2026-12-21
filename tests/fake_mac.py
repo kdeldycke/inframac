@@ -21,6 +21,8 @@ from inframac.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
 from inframac.ops import chromium, favorite_servers
 from inframac.ops.chromium import (
     CHECK_SCRIPT as CRX_CHECK_SCRIPT,
+)
+from inframac.ops.chromium import (
     INSTALL_SCRIPT as CRX_INSTALL_SCRIPT,
 )
 from inframac.ops.defaults import KEEP_MODE_SCRIPT
@@ -30,8 +32,10 @@ from inframac.ops.keychain import DIGEST_SCRIPT, digest
 from inframac.ops.location_services import (
     AUTHORIZE_SCRIPT,
     CLIENTS,
-    SERVICES as LOCATION_SERVICES,
     client_key,
+)
+from inframac.ops.location_services import (
+    SERVICES as LOCATION_SERVICES,
 )
 from inframac.ops.login_items import ADD_SCRIPT, DELETE_SCRIPT, READ_SCRIPT
 from inframac.ops.packages import BREW, COMMAND_LINE_TOOLS_SCRIPT, HOMEBREW_SCRIPT
@@ -1137,7 +1141,7 @@ class FakeMac(Target):
 
 def _restored(text: str) -> dict[str, list[str]]:
     """The packages of a restore file the engine sent."""
-    import tomllib  # noqa: PLC0415
+    import tomllib
 
     return {
         manager: list(packages) for manager, packages in tomllib.loads(text).items()
