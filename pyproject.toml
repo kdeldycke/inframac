@@ -165,6 +165,10 @@ default.extend-ignore-identifiers-re = [
   "^abd$",
   "^CSCSupportd$",
   "^replayd$",
+  # imput is the company that makes Helium, whose bundle ID is `net.imput.helium`.
+  "(?i)^imput$",
+  # The base64 of a CRX header starts with `Q3IyNA`, the magic `Cr24`.
+  "^Q3IyNA",
 ]
 # Check hidden files and directories too, which typos skips by default: the
 # `.github/` workflows and the `.claude/` agents and skills live there.
