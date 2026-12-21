@@ -248,7 +248,7 @@ exit ${open_status}
 '''
 
 [[file]]
-path = "{home}/Library/LaunchAgents/com.kdeldycke.protonvpn-relaunch.plist"
+path = "{home}/Library/LaunchAgents/inframac.protonvpn-relaunch.plist"
 mode = "644"
 validate = ["/usr/bin/plutil", "-lint", "{path}"]
 roles = ["desktop", "owner"]
@@ -258,7 +258,7 @@ content = '''
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.kdeldycke.protonvpn-relaunch</string>
+    <string>inframac.protonvpn-relaunch</string>
     <key>ProgramArguments</key>
     <array>
         <string>{home}/.local/bin/protonvpn-relaunch</string>

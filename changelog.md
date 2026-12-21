@@ -5,7 +5,8 @@
 > [!WARNING]
 > This version is **not released yet** and is under active development.
 
-- **Breaking:** Rename the profile of the onboarding panes to *New account onboarding*, with the identifier `com.kdeldycke.onboarding`. Remove the old *Setup panes of new accounts* profile from each server, then install the new one.
+- **Breaking:** Rename the profile of the onboarding panes to *New account onboarding*, with the identifier `inframac.onboarding`. Remove the old *Setup panes of new accounts* profile from each server, then install the new one.
+- **Breaking:** Rename the identifiers of the Apple Intelligence profile and of the `clamdscan` and `protonvpn-relaunch` LaunchAgents to `inframac.apple-intelligence`, `inframac.clamdscan` and `inframac.protonvpn-relaunch`. Remove the old profile from each server and the old agents from each desktop, then apply.
 - Turn off the automatic brightness of the external screens of desktops, with the new `display` record kind.
 - Add the `time-zone` record kind, which turns the automatic time zone of macOS on or off through `timed`, and turn it off on servers.
 - Add the `location-service` record kind, which turns a System Service of Location Services on or off, and turn off the location of Mac Analytics.

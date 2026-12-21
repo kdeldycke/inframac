@@ -93,13 +93,13 @@ content = '''
     <key>PayloadDescription</key>
     <string>Turns off the features of Apple Intelligence on this server. Restricts the advertising identifier, News, Game Center and the internet results of Spotlight, and keeps dictation and translation on this server.</string>
     <key>PayloadIdentifier</key>
-    <string>com.kdeldycke.apple-intelligence</string>
+    <string>inframac.apple-intelligence</string>
     <key>PayloadScope</key>
     <string>System</string>
     <key>PayloadType</key>
     <string>Configuration</string>
     <key>PayloadUUID</key>
-    <string>269CED89-3133-4D4F-BBF4-B83B2809372A</string>
+    <string>DD2E19E0-5D20-48DA-A5D9-663570E0BBCA</string>
     <key>PayloadVersion</key>
     <integer>1</integer>
     <key>PayloadContent</key>
@@ -108,11 +108,11 @@ content = '''
             <key>PayloadDisplayName</key>
             <string>Restrictions</string>
             <key>PayloadIdentifier</key>
-            <string>com.kdeldycke.apple-intelligence.restrictions</string>
+            <string>inframac.apple-intelligence.restrictions</string>
             <key>PayloadType</key>
             <string>com.apple.applicationaccess</string>
             <key>PayloadUUID</key>
-            <string>B8510875-E55E-49D4-8791-F1DA17192BF4</string>
+            <string>5160E3DF-032D-496D-9224-2052BED8E43E</string>
             <key>PayloadVersion</key>
             <integer>1</integer>
             <key>allowAppleIntelligenceReport</key>
@@ -164,11 +164,11 @@ content = '''
             <key>PayloadDisplayName</key>
             <string>Inline predictions</string>
             <key>PayloadIdentifier</key>
-            <string>com.kdeldycke.apple-intelligence.inline-predictions</string>
+            <string>inframac.apple-intelligence.inline-predictions</string>
             <key>PayloadType</key>
             <string>com.apple.ManagedClient.preferences</string>
             <key>PayloadUUID</key>
-            <string>11C04DCE-744B-430E-AA09-B1CD4F76B2CC</string>
+            <string>B71B8E55-D3D9-40EC-9619-C2BC19EC23CB</string>
             <key>PayloadVersion</key>
             <integer>1</integer>
             <key>PayloadContent</key>
@@ -192,11 +192,11 @@ content = '''
             <key>PayloadDisplayName</key>
             <string>Messages summaries</string>
             <key>PayloadIdentifier</key>
-            <string>com.kdeldycke.apple-intelligence.messages</string>
+            <string>inframac.apple-intelligence.messages</string>
             <key>PayloadType</key>
             <string>com.apple.ManagedClient.preferences</string>
             <key>PayloadUUID</key>
-            <string>6F21E055-A87C-49AC-943F-4D45BA6C3BEE</string>
+            <string>2362861F-BFE0-43C9-9AAD-70E449DF5016</string>
             <key>PayloadVersion</key>
             <integer>1</integer>
             <key>PayloadContent</key>
@@ -220,11 +220,11 @@ content = '''
             <key>PayloadDisplayName</key>
             <string>Siri menu and voice trigger</string>
             <key>PayloadIdentifier</key>
-            <string>com.kdeldycke.apple-intelligence.siri</string>
+            <string>inframac.apple-intelligence.siri</string>
             <key>PayloadType</key>
             <string>com.apple.ManagedClient.preferences</string>
             <key>PayloadUUID</key>
-            <string>55CA5691-CFC5-4C6D-9F3D-390127E27D2E</string>
+            <string>D19BF9C8-7430-4A7A-88CF-FF16E8E9A8BC</string>
             <key>PayloadVersion</key>
             <integer>1</integer>
             <key>PayloadContent</key>
@@ -250,11 +250,11 @@ content = '''
             <key>PayloadDisplayName</key>
             <string>Siri</string>
             <key>PayloadIdentifier</key>
-            <string>com.kdeldycke.apple-intelligence.assistant</string>
+            <string>inframac.apple-intelligence.assistant</string>
             <key>PayloadType</key>
             <string>com.apple.ManagedClient.preferences</string>
             <key>PayloadUUID</key>
-            <string>FF244891-A391-4920-B83B-1DE85B05CEFE</string>
+            <string>21C52984-9280-4712-8422-38A276B5489B</string>
             <key>PayloadVersion</key>
             <integer>1</integer>
             <key>PayloadContent</key>
@@ -278,11 +278,11 @@ content = '''
             <key>PayloadDisplayName</key>
             <string>Spatial photos</string>
             <key>PayloadIdentifier</key>
-            <string>com.kdeldycke.apple-intelligence.spatial-photos</string>
+            <string>inframac.apple-intelligence.spatial-photos</string>
             <key>PayloadType</key>
             <string>com.apple.ManagedClient.preferences</string>
             <key>PayloadUUID</key>
-            <string>ED839110-583B-44B0-B686-F2CE2A2F3A35</string>
+            <string>5BE07FC7-1A2A-4362-90C8-D9FE78C455CC</string>
             <key>PayloadVersion</key>
             <integer>1</integer>
             <key>PayloadContent</key>
@@ -306,11 +306,11 @@ content = '''
             <key>PayloadDisplayName</key>
             <string>Mail summaries and smart replies</string>
             <key>PayloadIdentifier</key>
-            <string>com.kdeldycke.apple-intelligence.mail</string>
+            <string>inframac.apple-intelligence.mail</string>
             <key>PayloadType</key>
             <string>com.apple.ManagedClient.preferences</string>
             <key>PayloadUUID</key>
-            <string>B13A4A23-A164-498D-98AE-3923AD3F6A51</string>
+            <string>A2CC60B0-2105-406A-840B-62BD23B66F04</string>
             <key>PayloadVersion</key>
             <integer>1</integer>
             <key>PayloadContent</key>
@@ -336,11 +336,11 @@ content = '''
             <key>PayloadDisplayName</key>
             <string>Notification summaries</string>
             <key>PayloadIdentifier</key>
-            <string>com.kdeldycke.apple-intelligence.notifications</string>
+            <string>inframac.apple-intelligence.notifications</string>
             <key>PayloadType</key>
             <string>com.apple.ManagedClient.preferences</string>
             <key>PayloadUUID</key>
-            <string>4BA23256-8A5A-4D7F-9C67-5B79DF3845E2</string>
+            <string>CD21B28C-D98F-4388-B807-B9666CDB8D3E</string>
             <key>PayloadVersion</key>
             <integer>1</integer>
             <key>PayloadContent</key>
@@ -366,7 +366,7 @@ content = '''
 '''
 
 [[profile]]
-identifier = "com.kdeldycke.apple-intelligence"
-uuid = "269CED89-3133-4D4F-BBF4-B83B2809372A"
+identifier = "inframac.apple-intelligence"
+uuid = "DD2E19E0-5D20-48DA-A5D9-663570E0BBCA"
 path = "/Library/Application Support/Apple Intelligence off.mobileconfig"
 roles = ["server"]

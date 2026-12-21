@@ -129,7 +129,7 @@ exit ${scan_status}
 # agent that exited 1 each time ran at each `StartInterval`, like one that
 # exited 0.
 [[file]]
-path = "{home}/Library/LaunchAgents/com.kdeldycke.clamdscan.plist"
+path = "{home}/Library/LaunchAgents/inframac.clamdscan.plist"
 mode = "644"
 validate = ["/usr/bin/plutil", "-lint", "{path}"]
 roles = ["desktop", "owner"]
@@ -139,7 +139,7 @@ content = '''
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.kdeldycke.clamdscan</string>
+    <string>inframac.clamdscan</string>
     <key>ProgramArguments</key>
     <array>
         <string>{home}/.local/bin/clamav-weekly-scan</string>

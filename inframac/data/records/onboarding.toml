@@ -25,13 +25,13 @@ content = '''
     <key>PayloadDescription</key>
     <string>Skips the onboarding panes at the first login of each new account.</string>
     <key>PayloadIdentifier</key>
-    <string>com.kdeldycke.onboarding</string>
+    <string>inframac.onboarding</string>
     <key>PayloadScope</key>
     <string>System</string>
     <key>PayloadType</key>
     <string>Configuration</string>
     <key>PayloadUUID</key>
-    <string>4C7414F1-4C9B-463F-9F54-B11BA4905F44</string>
+    <string>2B35E474-8192-46E7-8402-8C91F4A12D82</string>
     <key>PayloadVersion</key>
     <integer>1</integer>
     <key>PayloadContent</key>
@@ -40,11 +40,11 @@ content = '''
             <key>PayloadDisplayName</key>
             <string>Onboarding panes</string>
             <key>PayloadIdentifier</key>
-            <string>com.kdeldycke.onboarding.skip</string>
+            <string>inframac.onboarding.skip</string>
             <key>PayloadType</key>
             <string>com.apple.SetupAssistant.managed</string>
             <key>PayloadUUID</key>
-            <string>ACFA17E9-62C1-45B7-9634-7FCB753BE92E</string>
+            <string>290D7E4E-8CB6-445D-B9C9-94D55F44356B</string>
             <key>PayloadVersion</key>
             <integer>1</integer>
             <key>SkipSetupItems</key>
@@ -82,8 +82,8 @@ content = '''
 '''
 
 [[profile]]
-identifier = "com.kdeldycke.onboarding"
-uuid = "4C7414F1-4C9B-463F-9F54-B11BA4905F44"
+identifier = "inframac.onboarding"
+uuid = "2B35E474-8192-46E7-8402-8C91F4A12D82"
 path = "/Library/Application Support/New account onboarding.mobileconfig"
 roles = ["server"]
 

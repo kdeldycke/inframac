@@ -39,6 +39,9 @@ from .test_engine import plan
 KEY = "[[defaults]]\ndomain = 'a'\nkey = 'b'\n"
 """The start of a defaults record, which each bad record below completes."""
 
+PREFIX = "inframac."
+"""The start of each name that inframac gives to a profile, a payload or a job."""
+
 
 @pytest.mark.parametrize(
     ("text", "message"),
@@ -428,6 +431,34 @@ def test_each_bundled_profile_names_the_profile_of_its_file():
             record.identifier,
             record.uuid,
         )
+
+
+def test_each_bundled_profile_and_launchd_job_starts_with_inframac():
+    """Each profile, payload and launchd job of the bundled records takes `PREFIX`.
+
+    These names land on each Mac that runs inframac, so they name the tool, never a
+    person. The file of a launchd job takes the name of its label.
+    """
+    names = []
+    for record in bundled_records():
+        if isinstance(record, ProfileRecord):
+            names.append((record.source, record.identifier))
+        if not (
+            isinstance(record, FileRecord)
+            and record.content
+            and record.path.endswith((".mobileconfig", ".plist"))
+        ):
+            continue
+        content = plistlib.loads(record.content.encode("UTF-8"))
+        for payload in [content, *content.get("PayloadContent", [])]:
+            if "PayloadIdentifier" in payload:
+                names.append((record.source, payload["PayloadIdentifier"]))
+        if "Label" in content:
+            names.append((record.source, content["Label"]))
+            assert Path(record.path).name == f"{content['Label']}.plist", record.source
+    assert names
+    outside = [(source, name) for source, name in names if not name.startswith(PREFIX)]
+    assert outside == []
 
 
 def test_a_change_waits_for_the_daemon_that_writes_the_domain_back():
