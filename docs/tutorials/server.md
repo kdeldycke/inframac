@@ -286,11 +286,26 @@ A guest logs in to a standard account. The `account` record creates each account
    $ inframac apply orchard-mac --role guest
    ```
 
-A guest logs in at the screen only: keep Remote Login and Screen Sharing for the administrators, in System Settings > General > Sharing. The processes of a guest reach the tailnet as the server does: limit what the server reaches in the policy of the tailnet. The new account gets no [secure token](https://support.apple.com/guide/deployment/use-secure-and-bootstrap-tokens-dep24dbdcf9e/web), so it cannot unlock FileVault at startup. No record deletes an account. To delete one and its home folder, remove it from the machine file, then run:
+A guest logs in at the screen, or through Screen Sharing as [Desktop access for a third party](#desktop-access-for-a-third-party) says. Keep Remote Login for the administrators, in System Settings > General > Sharing. The processes of a guest reach the tailnet as the server does: limit what the server reaches in the policy of the tailnet. The new account gets no [secure token](https://support.apple.com/guide/deployment/use-secure-and-bootstrap-tokens-dep24dbdcf9e/web), so it cannot unlock FileVault at startup. No record deletes an account. To delete one and its home folder, remove it from the machine file, then run:
 
 ```shell-session
 $ ssh orchard-mac sudo sysadminctl -deleteUser bob
 ```
+
+## Desktop access for a third party
+
+A person outside the tailnet, like a relative, can reach the desktop of a server through Screen Sharing. Tailscale [shares the server](https://tailscale.com/kb/1084/sharing) with a tailnet of their own, and they log in to a [guest account](#guest-accounts). The share reaches the server and nothing else, and the server cannot open a connection to their devices.
+
+1. Let the guest account in: in System Settings > General > Sharing, click the info button of Screen Sharing, then add the account under *Allow access for*. On macOS 27.2.1, the list holds the administrators only.
+2. As an owner or an admin of the tailnet, open the [Machines page](https://login.tailscale.com/admin/machines) of the admin console. Choose Share in the menu of the server, then send the invite by email. Each recipient gets a link that works once, and an unused link expires after 30 days.
+3. The third party installs Tailscale, with MagicDNS on in their tailnet, then opens the link and accepts the invite. To accept it, they must be an owner or an admin of their tailnet, like the owner of a new personal tailnet.
+4. With [Tailnet Lock](https://tailscale.com/kb/1226/tailnet-lock) on in your tailnet, sign the node of the third party: a share out of a locked tailnet works only for a signed node.
+5. The third party opens Screen Sharing and chooses Connection > New Connection. They type the full name of the server as the Server Address, like `orchard-mac.tail1234.ts.net`, and the guest account as the Username. A shared machine answers to no shorter name.
+6. They pick Standard as the Screen Sharing Type. From macOS 27.3 to a server on macOS 27.2.1 at its login window, a High Performance connection failed: `This Mac was unable to start a High Performance connection to “orchard-mac”. Change the screen sharing type to standard and try again.`
+
+The policy of the tailnet that owns the server applies to the users who accept the share. A grant from `autogroup:shared` to the server, on `tcp:5900` only, limits them to Screen Sharing. Name the server in the grant by a host alias: in [tailscale/tailscale#14445](https://github.com/tailscale/tailscale/issues/14445), a rule from `autogroup:shared` to a tag did not reach the shared users.
+
+To end the access, revoke the share: on the Machines page, choose Share for the server, then Revoke invite in the menu of the invite. The third party then no longer reaches the server. Remove the guest account from the list of Screen Sharing too.
 
 ## Memory for a language model
 

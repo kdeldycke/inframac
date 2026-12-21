@@ -7,6 +7,7 @@ import pytest
 from inframac.inventory import (
     Account,
     InventoryError,
+    StatusPage,
     load_inventory,
     parse_machine,
     select_machines,
@@ -22,6 +23,18 @@ def test_parse_machine():
     assert machine.transport == "ssh"
     assert machine.host == "orchard-mac"
     assert machine.accounts == (Account("alice", ("admin",)),)
+
+
+def test_parse_machine_reads_the_steps_of_its_status_page():
+    machine = parse_machine(
+        "orchard",
+        'host = "orchard-mac"\n\n[status-page]\ntitle = "Reach this Mac"\n'
+        'steps = ["Accept the invite.", "Connect to `orchard-mac`."]\n',
+    )
+    assert machine.status_page == StatusPage(
+        "Reach this Mac", ("Accept the invite.", "Connect to `orchard-mac`.")
+    )
+    assert machine.records == {}
 
 
 def test_parse_machine_reads_the_full_name_of_an_account():
@@ -47,6 +60,13 @@ def test_parse_machine_reads_the_full_name_of_an_account():
         (
             'host = "x"\n[[accounts]]\nname = "a"\n[[accounts]]\nname = "a"',
             "appears twice",
+        ),
+        ('host = "x"\n[status-page]\nsteps = ["a"]', "needs a title"),
+        ('host = "x"\n[status-page]\ntitle = "t"', "needs at least one step"),
+        ('host = "x"\n[status-page]\ntitle = "t"\nsteps = "a"', "array of strings"),
+        (
+            'host = "x"\n[status-page]\ntitle = "t"\nsteps = ["a"]\nlink = "b"',
+            "title and steps only",
         ),
         ("host = ", "orchard"),
     ],

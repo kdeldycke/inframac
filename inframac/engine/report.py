@@ -11,6 +11,7 @@ someone at its screen: see {data}`PAGE_PATH`.
 from __future__ import annotations
 
 import logging
+import re
 from collections import Counter
 from datetime import datetime
 from html import escape
@@ -148,6 +149,14 @@ tr.failed, tr.error { background: #d8333333; }
 """The style of the status page, in the light or dark appearance of macOS. The
 rows to act on take a color."""
 
+CODE_RE: Final = re.compile(r"`([^`]+)`")
+"""Text between backticks in a step of the status page, which shows as code."""
+
+
+def _inline(text: str) -> str:
+    """`text`, escaped for the page, with each span between backticks as code."""
+    return CODE_RE.sub(r"<code>\1</code>", escape(text))
+
 
 def render_page(
     machine: str,
@@ -157,17 +166,23 @@ def render_page(
     when: datetime,
     skip: Sequence[str] = (),
     documented: Sequence[Record] = (),
+    guide_title: str = "",
+    guide_steps: Sequence[str] = (),
 ) -> str:
     """The report of one machine, as a page that a browser opens from the disk.
 
     The rows follow {data}`PAGE_ORDER`, in the columns of {data}`PAGE_WIDTHS`.
     An emoji of {data}`STATUS_EMOJIS` comes before each status, and the ID of
-    each record that `documented` holds links to the docs of the record.
+    each record that `documented` holds links to the docs of the record. The
+    steps of the `status-page` table of the machine file come first, under the
+    name of the machine.
 
     :param command: the command that ran, like `apply`.
     :param when: the time of the run, with its time zone.
     :param skip: the patterns of the records that the run left out.
     :param documented: the records of the package, which the docs describe.
+    :param guide_title: the heading of the steps, or nothing for no steps.
+    :param guide_steps: the steps, in order.
     """
     urls = record_urls(documented)
     held = {record.source: record for record in documented}
@@ -201,11 +216,18 @@ def render_page(
         if skip
         else ""
     )
+    guide = (
+        f"<h2>{escape(guide_title)}</h2>\n<ol>\n"
+        + "".join(f"<li>{_inline(step)}</li>\n" for step in guide_steps)
+        + "</ol>\n"
+        if guide_title
+        else ""
+    )
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         f"<title>inframac: {escape(machine)}</title>\n"
         f"<style>\n{PAGE_STYLE}</style>\n</head>\n<body>\n"
-        f"<h1>{escape(machine)}</h1>\n"
+        f"<h1>{escape(machine)}</h1>\n{guide}"
         f"<p>{escape(command)} at {when:%Y-%m-%d %H:%M %z}, inframac"
         f" {__version__}: {escape(summary(outcomes))}</p>\n"
         f"{left_out}<table>\n<colgroup>{widths}</colgroup>\n"

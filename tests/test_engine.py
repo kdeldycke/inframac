@@ -36,7 +36,7 @@ from inframac.engine.run import (
     run_machine,
     run_machines,
 )
-from inframac.inventory import Account, Machine
+from inframac.inventory import Account, Machine, StatusPage
 from inframac.ops.defaults import KEEP_MODE_SCRIPT
 from inframac.pages import DOCS_URL
 from inframac.transport.base import CommandResult
@@ -175,6 +175,34 @@ def test_the_status_page_lists_the_records_to_act_on_first():
     assert rows == ["error", "change", "ok", "skipped"]
     # The title names the machine, which no column repeats.
     assert "<td>lab</td>" not in page
+
+
+def test_the_status_page_shows_the_steps_of_the_machine_first():
+    outcomes = [Outcome(None, "lab", "alice", Status.OK)]
+    when = datetime(2026, 12, 20, 14, 5, tzinfo=UTC)
+    page = render_page(
+        "lab",
+        "check",
+        outcomes,
+        when=when,
+        guide_title="Reach this Mac",
+        guide_steps=("Accept the invite in Tailscale.", "Connect to `lab` as <bob>."),
+    )
+    assert (
+        "<h1>lab</h1>\n<h2>Reach this Mac</h2>\n<ol>\n"
+        "<li>Accept the invite in Tailscale.</li>\n"
+        "<li>Connect to <code>lab</code> as &lt;bob&gt;.</li>\n</ol>\n<p>check at"
+    ) in page
+    # Without a title, the page holds no section of steps.
+    assert "<h2>" not in render_page("lab", "check", outcomes, when=when)
+
+
+def test_a_run_writes_the_steps_of_the_machine_file_on_its_status_page():
+    mac = FakeMac()
+    guide = StatusPage("Reach this Mac", ("Connect to `lab`.",))
+    target = replace(machine(), status_page=guide)
+    run_machine(target, mac, records(), bundled_roles(), RunOptions(page=True))
+    assert "<li>Connect to <code>lab</code>.</li>" in (mac.files[PAGE].content or "")
 
 
 def test_the_columns_of_the_status_page_fill_the_window() -> None:

@@ -99,6 +99,7 @@ MACHINE_KEYS: Final = frozenset({
     "accounts",
     "unlock",
     "skip",
+    "status-page",
 })
 """The keys of a machine file that describe the machine. Each other key holds
 records."""
@@ -151,9 +152,27 @@ class Machine:
     skip: tuple[str, ...] = ()
     """Glob patterns of the IDs of the records that this machine leaves out."""
 
+    status_page: StatusPage | None = None
+    """A section that the status page of the machine shows above the report."""
+
     records: dict[str, list[dict[str, Any]]] = field(default_factory=dict, hash=False)
     """The record tables of the machine file, by kind, which apply to this
     machine alone."""
+
+
+@dataclass(frozen=True)
+class StatusPage:
+    """Steps that the status page of a machine shows above its report.
+
+    They suit what only that machine needs, like how a third party reaches its
+    desktop: the names stay in the private inventory.
+    """
+
+    title: str
+    """The heading of the section."""
+
+    steps: tuple[str, ...]
+    """The steps, which the page numbers. Text between backticks shows as code."""
 
 
 @dataclass(frozen=True)
@@ -251,8 +270,31 @@ def parse_machine(name: str, text: str, folder: Path | None = None) -> Machine:
         accounts=tuple(accounts),
         unlock=_unlock(name, document.get("unlock")),
         skip=_strings(document.get("skip", []), f"{name}: skip"),
+        status_page=_status_page(name, document.get("status-page")),
         records=records,
     )
+
+
+def _status_page(name: str, table: object) -> StatusPage | None:
+    """The `status-page` table of a machine file, if it has one.
+
+    :raises InventoryError: on a table with other keys, no title, or no step.
+    """
+    if table is None:
+        return None
+    where = f"{name}: status-page"
+    if not isinstance(table, dict) or set(table) - {"title", "steps"}:
+        msg = f"{where} takes a title and steps only."
+        raise InventoryError(msg)
+    title = table.get("title")
+    if not isinstance(title, str) or not title:
+        msg = f"{where} needs a title."
+        raise InventoryError(msg)
+    steps = _strings(table.get("steps", []), f"{where}: steps")
+    if not steps:
+        msg = f"{where} needs at least one step."
+        raise InventoryError(msg)
+    return StatusPage(title, steps)
 
 
 def _read_source(

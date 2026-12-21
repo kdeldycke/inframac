@@ -39,7 +39,7 @@ After a change as root on a machine reached over SSH, `apply` opens a new connec
 ~/Library/Application Support/inframac/status.html
 ```
 
-The page goes in the home folder of the account that inframac runs as: the account of the SSH connection, or your own account on this Mac. Only that account reads it, and no step needs root, so the LaunchAgent of a [daily drift check](tutorials/desktop.md#a-daily-drift-check) writes it too. A run with `--only` or `--role` covers part of the records: it writes no page, and the page of the last full run stays. The page of a run with `--skip` lists the patterns that it left out. An emoji comes before each status, and the ID of each record of inframac links to its section in this documentation. The records to act on come first, under the count. Open the page in Safari as a `file://` URL.
+The page goes in the home folder of the account that inframac runs as: the account of the SSH connection, or your own account on this Mac. Only that account reads it, and no step needs root, so the LaunchAgent of a [daily drift check](tutorials/desktop.md#a-daily-drift-check) writes it too. A run with `--only` or `--role` covers part of the records: it writes no page, and the page of the last full run stays. The page of a run with `--skip` lists the patterns that it left out. An emoji comes before each status, and the ID of each record of inframac links to its section in this documentation. The records to act on come first, under the count. A `status-page` table of the machine file puts its steps above the report: see [Inventory](configuration.md#inventory). Open the page in Safari as a `file://` URL.
 
 ## Help screens
 

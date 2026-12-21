@@ -533,6 +533,7 @@ def write_page(
     path = f"{home}/{PAGE_PATH}"
     folder, name = posixpath.split(path)
     temporary = f"{folder}/.{name}.inframac-{token_hex(4)}"
+    guide = machine.status_page
     page = render_page(
         machine.name,
         "apply" if options.apply else "check",
@@ -540,6 +541,8 @@ def write_page(
         when=datetime.now().astimezone(),
         skip=options.skip,
         documented=bundled_records(),
+        guide_title=guide.title if guide else "",
+        guide_steps=guide.steps if guide else (),
     )
     result = target.run(
         ("/bin/sh", "-c", WRITE_SCRIPT, "inframac", temporary, path, "600", ""),
