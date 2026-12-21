@@ -7,6 +7,10 @@
 
 - **Breaking:** Rename the profile of the onboarding panes to *New account onboarding*, with the identifier `inframac.onboarding`. Remove the old *Setup panes of new accounts* profile from each server, then install the new one.
 - **Breaking:** Rename the identifiers of the Apple Intelligence profile and of the `clamdscan` and `protonvpn-relaunch` LaunchAgents to `inframac.apple-intelligence`, `inframac.clamdscan` and `inframac.protonvpn-relaunch`. Remove the old profile from each server and the old agents from each desktop, then apply.
+- Add the `inframac account` commands, whose `add`, `lock`, `unlock` and `remove` each change one account of a machine in one run, through a block of its machine file.
+- Add `ssh-keys` and `locked` to the accounts of machine files, and the `authorized-keys` record kind, which writes the SSH keys of a guest.
+- Add the `tailscale-share` record kind, which shares a machine with the tailnet login of a guest through the Tailscale API.
+- Add the `tailnet-lock-node` record kind, which signs a device of a guest from the controller, for Tailnet Lock.
 - Turn off the automatic brightness of the external screens of desktops, with the new `display` record kind.
 - Add the `time-zone` record kind, which turns the automatic time zone of macOS on or off through `timed`, and turn it off on servers.
 - Add the `location-service` record kind, which turns a System Service of Location Services on or off, and turn off the location of Mac Analytics.
@@ -89,6 +93,8 @@
 - Add the Screen Sharing agent `com.apple.screensharing.liveactivityextra`, which macOS 27.2.1 ships, to the catalog.
 - Fix the sessions of 5 services, which their pages listed as the keys of a condition on a feature flag.
 - Fix the Apple Pay check of Safari, which stayed allowed on macOS 27.3: its checkbox reads a newer key.
+- Fix the reads of a file as another account, which failed on the `getcwd` error of the shell when the home folder of the connection is at mode 700.
+- Fix the first login of a new account on a server, which stopped at its wallpaper: keep the `mbusertrampoline` daemon and the `mbuseragent` agent of Setup Assistant on.
 
 ## [`0.2.0` (2026-12-18)](https://github.com/kdeldycke/inframac/compare/v0.1.1...v0.2.0)
 

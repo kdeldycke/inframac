@@ -19,6 +19,8 @@ import json
 from dataclasses import dataclass
 from typing import Any, Final, TypeVar, cast
 
+from ..transport.local import LocalTarget
+
 TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Callable, Hashable
@@ -293,8 +295,9 @@ CHECKS: Final[dict[str, Check]] = {
 class Facts:
     """The facts of one machine for one run, and the changes planned so far."""
 
-    def __init__(self, target: Target) -> None:
+    def __init__(self, target: Target, controller: Target | None = None) -> None:
         self.target = target
+        self._controller = controller
         self._values: dict[Hashable, Any] = {}
         self.planned: dict[Hashable, Any] = {}
         """The state that the planned changes leave, keyed like the cached facts.
@@ -302,6 +305,14 @@ class Facts:
         A record reads it before the cache, so that it plans against the state
         that the records before it leave.
         """
+
+    @property
+    def controller(self) -> Target:
+        """The machine that runs inframac, for the records that read it or run a
+        step there, like the signature of a node."""
+        if self._controller is None:
+            self._controller = LocalTarget("controller", timeout=self.target.timeout)
+        return self._controller
 
     def value(self, key: Hashable, read: Callable[[], FactT]) -> FactT:
         """Return the fact cached under `key`, reading it with `read` once.

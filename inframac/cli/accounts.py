@@ -1,0 +1,580 @@
+"""The `account` commands: add an account to a machine, lock it, unlock it, or
+remove it, each in one run.
+
+Each command writes the block of the account in the machine file, then applies
+the records of that account alone: the records of its account roles, its access
+lists, its share and the signatures of its devices. The machine file stays the
+source of truth, so `check` reports the drift of the account like any other.
+See {func}`inframac.inventory.write_block`.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import time
+from dataclasses import replace
+from pathlib import Path
+from typing import Final
+
+from click_extra import (
+    UsageError,
+    argument,
+    echo,
+    group,
+    option,
+    pass_context,
+    prompt,
+)
+
+from ..engine.plan import FAILURES, Status
+from ..engine.report import open_log
+from ..engine.run import RunOptions, bundled_roles, make_target, run_machines
+from ..inventory import (
+    SSH_KEY_RE,
+    AccountBlock,
+    InventoryError,
+    hand_written,
+    parse_machine,
+    read_block,
+    with_block,
+    write_block,
+)
+from ..ops.accounts import DSCL, LAUNCHCTL, NO_PROCESS, NO_SESSION, PKILL, SYSADMINCTL
+from ..ops.network import TAILSCALE
+from ..ops.remote_access import ACCESS_LISTS
+from ..ops.tailnet import (
+    LOGIN_RE,
+    NODE_KEY_RE,
+    ROTATION_KEY_RE,
+    TOKEN,
+    TailnetError,
+    fetch,
+    invite_login,
+    token_note,
+)
+from ..secrets import SecretReference, TypedSecret
+from ..transport.base import TransportError
+from .machines import ACCOUNT_NAME_RE, _report
+from .main import INVENTORY, machines_for, subcommand, timeout_option
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from click_extra import Context
+
+    from ..engine.plan import Outcome
+    from ..inventory import Machine
+
+
+SERVICES: Final = tuple(ACCESS_LISTS)
+"""The services that an account can be let in through, in the order of the
+block: `remote-login`, then `screen-sharing`."""
+
+WAIT_RECORDS: Final = ("tailscale-share:*", "tailnet-lock-node:*")
+"""The records that `add --wait` runs again, while the guest accepts the share."""
+
+POLL_SECONDS: Final = 30
+"""How long `add --wait` waits between two runs."""
+
+
+@group(params=[], short_help="Add, lock, unlock or remove an account of a machine.")
+def account() -> None:
+    """Manage an account of a machine in one run each.
+
+    Each command writes the block of the account in the machine file, between
+    two marker comments, then applies the records of that account alone.
+    """
+
+
+def _machine_file(ctx: Context, host: str) -> tuple[Machine, Path]:
+    """The machine of HOST, and its file in the inventory."""
+    (machine,) = machines_for(ctx, [host])
+    path = Path(ctx.meta[INVENTORY]) / f"{machine.name}.toml"
+    if not path.is_file():
+        msg = f"No machine file at {path}."
+        raise UsageError(msg, ctx=ctx)
+    return machine, path
+
+
+def _block(ctx: Context, path: Path, name: str) -> AccountBlock:
+    """The block of `name` in the machine file.
+
+    :raises UsageError: when the file holds no such block.
+    """
+    try:
+        block = read_block(path.read_text(encoding="UTF-8"), name)
+    except InventoryError as ex:
+        raise UsageError(str(ex), ctx=ctx) from None
+    if block is None:
+        msg = (
+            f"{path.name} holds no block of the inframac account commands for"
+            f" {name}: add it with `inframac account add`."
+        )
+        raise UsageError(msg, ctx=ctx)
+    return block
+
+
+def _node_keys(
+    ctx: Context, values: tuple[str, ...]
+) -> tuple[tuple[str, str | None], ...]:
+    """The node keys of `--node-key`, each with its rotation key.
+
+    A value is `nodekey:…`, then optionally `tlpub:…`, or the JSON that
+    `tailscale lock status --json` prints on the device.
+    """
+    found = []
+    for value in values:
+        text = value.strip()
+        if text.startswith("{"):
+            try:
+                status = json.loads(text)
+            except ValueError:
+                msg = "--node-key: the JSON of `tailscale lock status --json` does not read."
+                raise UsageError(msg, ctx=ctx) from None
+            node, rotation = status.get("NodeKey"), status.get("PublicKey")
+        else:
+            node, _, rotation = text.partition(" ")
+            rotation = rotation.strip() or None
+        if not isinstance(node, str) or not NODE_KEY_RE.match(node):
+            msg = f"--node-key {value[:40]!r}: give nodekey:…, then tlpub:…"
+            raise UsageError(msg, ctx=ctx)
+        if rotation is not None and (
+            not isinstance(rotation, str) or not ROTATION_KEY_RE.match(rotation)
+        ):
+            msg = f"--node-key {value[:40]!r}: the rotation key is tlpub:…"
+            raise UsageError(msg, ctx=ctx)
+        found.append((node, rotation))
+    return tuple(found)
+
+
+def _exists(machine: Machine, name: str, timeout: float) -> bool:
+    """Whether the machine has the account `name`.
+
+    The connection stays open for the run that follows, which reuses it: one
+    connection, so one signing request of the key of the controller.
+    """
+    target = make_target(machine, timeout)
+    target.open()
+    return target.run((DSCL, ".", "-read", f"/Users/{name}", "UniqueID")).ok
+
+
+def _run(
+    ctx: Context,
+    machine: Machine,
+    name: str,
+    *,
+    apply: bool,
+    timeout: float,
+    only: tuple[str, ...] = (),
+) -> list[Outcome]:
+    """Run the records of the account `name`, then print their report."""
+    outcomes = run_machines(
+        [machine], RunOptions(apply=apply, account=name, only=only, timeout=timeout)
+    )
+    _report(ctx, outcomes)
+    return outcomes
+
+
+def _waiting(outcomes: list[Outcome]) -> bool:
+    """Whether a device of the account waits for its guest to accept the share."""
+    return any(
+        outcome.status is Status.BLOCKED
+        and outcome.record is not None
+        and outcome.record.kind == "tailnet-lock-node"
+        for outcome in outcomes
+    )
+
+
+def _wait_for_devices(
+    machine: Machine, block: AccountBlock, minutes: float, timeout: float
+) -> bool:
+    """Read the lock status of the machine until it lists a device of `block`.
+
+    One connection carries every read: a new SSH master for each one would be a
+    new signing request of the key of the controller.
+
+    :return: whether a device showed up before the deadline.
+    """
+    keys = {node_key for node_key, _ in block.node_keys}
+    deadline = time.monotonic() + minutes * 60
+    target = make_target(machine, timeout)
+    target.open()
+    while True:
+        result = target.run((TAILSCALE, "lock", "status", "--json"))
+        try:
+            status = json.loads(result.stdout) if result.ok else {}
+        except ValueError:
+            status = {}
+        peers = [
+            *(status.get("FilteredPeers") or ()),
+            *(status.get("VisiblePeers") or ()),
+        ]
+        if keys & {peer.get("NodeKey") for peer in peers}:
+            return True
+        if time.monotonic() + POLL_SECONDS > deadline:
+            return False
+        time.sleep(POLL_SECONDS)
+
+
+@subcommand(short_help="Add an account to a machine, or change it, in one run.")
+@argument("host")
+@argument("name")
+@option("--full-name", help="The name that the login window shows.")
+@option(
+    "--role",
+    default=None,
+    help="The account role. Defaults to guest for a new account.",
+)
+@option(
+    "--ssh-key",
+    "ssh_keys",
+    multiple=True,
+    metavar="KEY",
+    help="A public key that logs in over SSH, the line of a .pub file. Repeat to"
+    " add one. Replaces the keys of the block.",
+)
+@option(
+    "--remote-login/--no-remote-login",
+    default=None,
+    help="Let the account in through Remote Login. On for a new account.",
+)
+@option(
+    "--screen-sharing/--no-screen-sharing",
+    default=None,
+    help="Let the account in through Screen Sharing. On for a new account.",
+)
+@option(
+    "--share",
+    metavar="LOGIN",
+    help="Share the machine with this tailnet login, the email of the guest.",
+)
+@option(
+    "--node-key",
+    "node_keys",
+    multiple=True,
+    metavar="KEYS",
+    help="A device that Tailnet Lock lets in: its node key then its rotation key,"
+    " like 'nodekey:… tlpub:…', or the JSON that tailscale lock status --json"
+    " prints on it. Repeat to add one. Replaces the devices of the block.",
+)
+@option(
+    "--wait",
+    type=float,
+    default=0.0,
+    show_default=True,
+    metavar="MINUTES",
+    help="Wait up to this long for the guest to accept the share, then sign the"
+    " devices.",
+)
+@option("--dry-run", is_flag=True, help="Print the block and the plan, change nothing.")
+@timeout_option
+@pass_context
+def add(
+    ctx: Context,
+    host: str,
+    name: str,
+    full_name: str | None,
+    role: str | None,
+    ssh_keys: tuple[str, ...],
+    remote_login: bool | None,
+    screen_sharing: bool | None,
+    share: str | None,
+    node_keys: tuple[str, ...],
+    wait: float,
+    dry_run: bool,
+    timeout: float,
+) -> None:
+    """Add the account NAME to HOST, or change it, then apply its records.
+
+    The block of the account in the machine file holds its roles, its SSH keys,
+    the services that let it in, the tailnet login that HOST is shared with,
+    and the devices that Tailnet Lock lets in. An option left out keeps the
+    value of the block. A new account asks for its password at a hidden prompt:
+    Screen Sharing asks for it, and the block keeps none. Exit with 1 when a
+    change fails.
+    """
+    machine, path = _machine_file(ctx, host)
+    if not ACCOUNT_NAME_RE.match(name):
+        msg = f"{name!r} is not the short name of an account."
+        raise UsageError(msg, ctx=ctx)
+    roles = bundled_roles()
+    if role is not None and roles.axes.get(role) != "account":
+        known = ", ".join(
+            each for each, axis in roles.axes.items() if axis == "account"
+        )
+        msg = f"--role {role}: not one of {known}."
+        raise UsageError(msg, ctx=ctx)
+    for key in ssh_keys:
+        if not SSH_KEY_RE.match(key.strip()):
+            msg = f"--ssh-key {key[:40]!r}: give the line of a .pub file."
+            raise UsageError(msg, ctx=ctx)
+    if share is not None and not LOGIN_RE.match(share):
+        msg = f"--share {share!r}: give the email of the tailnet login."
+        raise UsageError(msg, ctx=ctx)
+    if full_name is not None and any(char < " " for char in full_name):
+        msg = "--full-name holds a control character."
+        raise UsageError(msg, ctx=ctx)
+    devices = _node_keys(ctx, node_keys)
+    if not machine.roles:
+        msg = f"{machine.name} has no machine role for the records of the account."
+        raise UsageError(msg, ctx=ctx)
+    text = path.read_text(encoding="UTF-8")
+    try:
+        found = hand_written(text, name)
+        old = read_block(text, name)
+    except InventoryError as ex:
+        raise UsageError(str(ex), ctx=ctx) from None
+    if found:
+        msg = (
+            f"{path.name} holds {', '.join(found)}, outside the block of the"
+            " account commands: move it into the block by hand, or remove it."
+        )
+        raise UsageError(msg, ctx=ctx)
+    services = old.services if old else SERVICES
+    for service, wanted in (
+        ("remote-login", remote_login),
+        ("screen-sharing", screen_sharing),
+    ):
+        if wanted is True and service not in services:
+            services = (*services, service)
+        elif wanted is False:
+            services = tuple(each for each in services if each != service)
+    block = AccountBlock(
+        name=name,
+        roles=(role,) if role else (old.roles if old else ("guest",)),
+        machine_roles=machine.roles,
+        full_name=full_name
+        if full_name is not None
+        else (old.full_name if old else None),
+        ssh_keys=tuple(key.strip() for key in ssh_keys)
+        if ssh_keys
+        else (old.ssh_keys if old else ()),
+        locked=old.locked if old else False,
+        services=tuple(each for each in SERVICES if each in services),
+        share=share if share is not None else (old.share if old else None),
+        node_keys=devices or (old.node_keys if old else ()),
+    )
+    rendered = block.render()
+    if dry_run:
+        echo(rendered, nl=False)
+    log_path, close_log = open_log("account")
+    ctx.call_on_close(close_log)
+    logging.info(f"Log of this run: {log_path}")
+    try:
+        new_text = with_block(text, name, block)
+        planned = parse_machine(machine.name, new_text, path.parent)
+    except InventoryError as ex:
+        raise UsageError(str(ex), ctx=ctx) from None
+    try:
+        exists = _exists(machine, name, timeout)
+    except TransportError as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    typed = None
+    if not exists and not dry_run:
+        typed = prompt(
+            f"Password of the new account {name}",
+            hide_input=True,
+            confirmation_prompt=True,
+            err=True,
+        )
+    planned = replace(
+        planned,
+        accounts=tuple(
+            replace(entry, password=TypedSecret(name, typed))
+            if entry.name == name and not exists
+            else entry
+            for entry in planned.accounts
+        ),
+    )
+    if not dry_run:
+        write_block(path, name, block)
+    outcomes = _run(ctx, planned, name, apply=not dry_run, timeout=timeout)
+    if wait > 0 and not dry_run and _waiting(outcomes):
+        echo(
+            f"{name}: waiting up to {wait:g} minutes for the guest to accept the share.",
+            err=True,
+        )
+        try:
+            listed = _wait_for_devices(planned, block, wait, timeout)
+        except TransportError as ex:
+            echo(str(ex), err=True)
+            ctx.exit(1)
+        if listed:
+            outcomes = _run(
+                ctx, planned, name, apply=True, timeout=timeout, only=WAIT_RECORDS
+            )
+        else:
+            echo(f"{name}: no device yet: run the same command again later.", err=True)
+    if any(outcome.status in FAILURES for outcome in outcomes):
+        ctx.exit(1)
+
+
+def _set_lock(ctx: Context, host: str, name: str, locked: bool, timeout: float) -> None:
+    """Write the lock of the account in its block, then apply its records."""
+    machine, path = _machine_file(ctx, host)
+    block = _block(ctx, path, name)
+    log_path, close_log = open_log("account")
+    ctx.call_on_close(close_log)
+    logging.info(f"Log of this run: {log_path}")
+    try:
+        write_block(
+            path, name, replace(block, locked=locked, machine_roles=machine.roles)
+        )
+        (machine,) = machines_for(ctx, [host])
+    except InventoryError as ex:
+        raise UsageError(str(ex), ctx=ctx) from None
+    outcomes = _run(ctx, machine, name, apply=True, timeout=timeout)
+    if any(outcome.status in FAILURES for outcome in outcomes):
+        ctx.exit(1)
+
+
+@subcommand(short_help="Lock an account: no login, no remote access.")
+@argument("host")
+@argument("name")
+@timeout_option
+@pass_context
+def lock(ctx: Context, host: str, name: str, timeout: float) -> None:
+    """Lock the account NAME of HOST, then apply its records.
+
+    Its password is disabled, so it logs in neither at the screen nor over SSH,
+    the access lists keep it out, and its session and processes stop. Its files
+    and its share stay: `unlock` gives the access back at once. Exit with 1 when
+    a change fails.
+    """
+    _set_lock(ctx, host, name, True, timeout)
+
+
+@subcommand(short_help="Unlock an account that lock locked.")
+@argument("host")
+@argument("name")
+@timeout_option
+@pass_context
+def unlock(ctx: Context, host: str, name: str, timeout: float) -> None:
+    """Unlock the account NAME of HOST, then apply its records.
+
+    Its password works again, and the access lists let it in. Exit with 1 when
+    a change fails.
+    """
+    _set_lock(ctx, host, name, False, timeout)
+
+
+@subcommand(short_help="Remove an account: its share, the account and its block.")
+@argument("host")
+@argument("name")
+@option("--keep-home", is_flag=True, help="Keep the home folder of the account.")
+@option("--yes", is_flag=True, help="Remove without asking first.")
+@timeout_option
+@pass_context
+def remove(
+    ctx: Context, host: str, name: str, keep_home: bool, yes: bool, timeout: float
+) -> None:
+    """Remove the account NAME of HOST, and its block of the machine file.
+
+    First the share with its tailnet login is revoked, so the guest loses the
+    machine at once. Then the session and the processes of the account stop,
+    and `sysadminctl` deletes it, with its home folder unless --keep-home. The
+    files stay in the backups and the snapshots until those expire. The
+    signatures of its devices stay in the tailnet: without the share, they
+    reach nothing. Exit with 1 when a step fails.
+    """
+    machine, path = _machine_file(ctx, host)
+    block = _block(ctx, path, name)
+    if not yes:
+        what = "the account" if keep_home else "the account and its home folder"
+        if (
+            prompt(
+                f"Delete {what} {name} of {machine.name}? Type its name to confirm",
+                default="",
+                show_default=False,
+                err=True,
+            )
+            != name
+        ):
+            echo("Nothing removed.", err=True)
+            ctx.exit(1)
+    failed = False
+    try:
+        with make_target(machine, timeout) as target:
+            if block.share:
+                failed |= not _revoke(target, block.share)
+            exists = target.run((DSCL, ".", "-read", f"/Users/{name}", "UniqueID"))
+            if exists.ok:
+                uid = exists.stdout.rpartition(":")[2].strip()
+                steps = [
+                    ((LAUNCHCTL, "bootout", f"gui/{uid}"), NO_SESSION),
+                    ((PKILL, "-u", name), NO_PROCESS),
+                    (
+                        (
+                            SYSADMINCTL,
+                            "-deleteUser",
+                            name,
+                            *(("-keepHome",) if keep_home else ()),
+                        ),
+                        frozenset({0}),
+                    ),
+                ]
+                for argv, codes in steps:
+                    result = target.run(argv, root=True)
+                    if result.returncode not in codes:
+                        echo(
+                            f"{machine.name}: {argv[0]} failed:"
+                            f" {(result.stdout + result.stderr).strip()[:300]}",
+                            err=True,
+                        )
+                        ctx.exit(1)
+                echo(f"{machine.name}: deleted the account {name}.", err=True)
+            else:
+                echo(f"{machine.name}: no account {name} to delete.", err=True)
+    except TransportError as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    try:
+        write_block(path, name, None)
+    except InventoryError as ex:
+        raise UsageError(str(ex), ctx=ctx) from None
+    echo(f"{path.name}: removed the block of {name}.", err=True)
+    if failed:
+        ctx.exit(1)
+
+
+def _revoke(target, login: str) -> bool:
+    """Delete each invite of the machine for `login`, accepted or not.
+
+    :return: whether each delete went through.
+    """
+    status = target.run((TAILSCALE, "status", "--json"))
+    try:
+        node = (
+            json.loads(status.stdout).get("Self", {}).get("ID") if status.ok else None
+        )
+    except ValueError:
+        node = None
+    if not node:
+        echo(
+            f"{target.name}: tailscaled does not answer, so the share stays.", err=True
+        )
+        return False
+    try:
+        token = SecretReference.parse(TOKEN).reveal()
+        invites = fetch("GET", f"/device/{node}/device-invites", token) or []
+        mine = [
+            invite
+            for invite in invites
+            if str(invite.get("email") or "").casefold() == login.casefold()
+            or invite_login(invite).casefold() == login.casefold()
+        ]
+        for invite in mine:
+            fetch("DELETE", f"/device-invites/{invite['id']}", token)
+    except TailnetError as ex:
+        echo(f"{target.name}: the share stays: {ex}", err=True)
+        return False
+    except LookupError as ex:
+        echo(f"{target.name}: the share stays: {ex} {token_note(TOKEN)}", err=True)
+        return False
+    echo(f"{target.name}: revoked {len(mine)} invite(s) of {login}.", err=True)
+    return True
+
+
+for _command in (add, lock, unlock, remove):
+    account.add_command(_command)

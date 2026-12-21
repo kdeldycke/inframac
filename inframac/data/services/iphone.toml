@@ -28,6 +28,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.mbusertrampoline"]
+# On macOS 27.2.1, Setup Assistant looks it up at the first login of each new account: while it is off, Setup Assistant shows no pane and never ends.
 program = "/System/Library/CoreServices/Setup Assistant.app/Contents/Resources/mbusertrampoline"
 starts = ["on demand"]
 added = "15.8.2"
@@ -100,6 +101,7 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.mbuseragent"]
+# On macOS 27.2.1, while it is off, Setup Assistant ends at the first login of a new account, but loginwindow never starts the Dock, Finder and the menu bar.
 program = "/System/Library/CoreServices/Setup Assistant.app/Contents/Resources/mbuseragent"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]

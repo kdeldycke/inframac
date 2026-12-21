@@ -34,6 +34,16 @@ a member through a nested group, like the administrators, stays in. The record
 names its account itself, since an account role would let in every account of
 that role.
 
+An `authorized-keys` record writes the `ssh-keys` that the machine file lists
+for an account to its `~/.ssh/authorized_keys`, as the account, with mode 600:
+those keys alone then log in to it. An account without `ssh-keys` keeps its
+file as it is, like an administrator that holds the key of the controller.
+
+```{code-block} toml
+[[authorized-keys]]
+roles = ["guest"]
+```
+
 {func}`prepare` makes the first contact with a machine whose Remote Login is on,
 for `bootstrap`. It pins the host key of the machine, installs the key of the
 controller with the password of the account, then the `sudo` rule: each step
@@ -59,7 +69,7 @@ from ..engine.records import Record
 from ..secrets import SecretReference, askpass_program
 from ..transport.ssh import SSH
 from .accounts import DSCL, DSMEMBERUTIL, MEMBER, NOT_MEMBER
-from .files import ACCOUNT_PLACEHOLDER
+from .files import ACCOUNT_PLACEHOLDER, FileRecord
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -324,6 +334,9 @@ class RemoteAccessAccountRecord(Record):
         """The access list belongs to the machine: the record names the account."""
         return False
 
+    def names(self, account: str) -> bool:
+        return self.account == account
+
     @property
     def identity(self) -> tuple[Any, ...]:
         return ("remote-access-account", self.service, self.account)
@@ -420,6 +433,71 @@ class RemoteAccessAccountRecord(Record):
         return scope.outcome(
             self, Status.CHANGE, current=current, desired=desired, steps=(step,)
         )
+
+
+AUTHORIZED_KEYS: Final = "{home}/.ssh/authorized_keys"
+"""The file that `sshd` reads the keys of an account from."""
+
+
+@dataclass(frozen=True, kw_only=True)
+class AuthorizedKeysRecord(FileRecord):
+    """The SSH keys that log in to an account: the `ssh-keys` of its machine file."""
+
+    kind: ClassVar[str] = "authorized-keys"
+
+    path: str = AUTHORIZED_KEYS
+
+    mode: str | None = "600"
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if (
+            self.path != AUTHORIZED_KEYS
+            or self.mode != "600"
+            or self.content is not None
+            or self.owner
+            or self.group
+            or self.root
+            or self.once
+            or self.validate
+            or self.closed
+        ):
+            msg = (
+                "an authorized-keys record takes its keys from the machine file:"
+                " give it roles, and no path, content, mode or owner."
+            )
+            raise ValueError(msg)
+
+    @property
+    def id(self) -> str:
+        return "authorized-keys"
+
+    def keys(self, scope: Scope) -> tuple[str, ...]:
+        """The `ssh-keys` of the account of the scope, in its machine file."""
+        for account in scope.inventory.accounts if scope.inventory else ():
+            if account.name == scope.account:
+                return account.ssh_keys
+        return ()
+
+    def expanded_content(self, scope: Scope) -> str | None:
+        keys = self.keys(scope)
+        return "".join(f"{key}\n" for key in keys) if keys else None
+
+    def resolve(self, scope: Scope) -> Outcome:
+        if scope.account is None:
+            return scope.outcome(
+                self,
+                Status.ERROR,
+                note="An authorized-keys record names account roles.",
+            )
+        if not self.keys(scope):
+            return scope.outcome(
+                self,
+                Status.SKIPPED,
+                note=f"The machine file lists no ssh-keys for {scope.account}: its"
+                " authorized_keys stays as it is.",
+            )
+        return super().resolve(scope)
 
 
 FIRST_CONTACT: Final = (

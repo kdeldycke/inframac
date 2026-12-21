@@ -28,6 +28,33 @@ The `password` of an account is the reference to its password, which
 `bootstrap` types for the first connection, before the machine knows the key of
 the controller, and for the first `sudo`. An `account` record creates a missing
 account with it, and with its `full-name`, the name that the login window shows.
+`ssh-keys` lists the public keys that log in to the account over SSH, which an
+`authorized-keys` record writes, and `locked = true` keeps the account from
+logging in at all: see {mod}`inframac.ops.accounts`.
+
+The `inframac account` commands write an account and the records of its access
+as one block of the machine file, between two marker comments, and change or
+delete that block alone. The rest of the file keeps its text and its comments:
+
+```{code-block} toml
+# >>> inframac account bob
+# Written by the inframac account commands: change it with them.
+[[accounts]]
+name = "bob"
+full-name = "Bob Apple"
+roles = ["guest"]
+ssh-keys = [
+  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrangeTreeInTheGardenOfTheBakery00000000 bob@laptop",
+]
+locked = false
+
+[[remote-access-account]]
+service = "remote-login"
+account = "bob"
+allowed = true
+roles = ["server"]
+# <<< inframac account bob
+```
 
 The `unlock` table serves `reboot` and `unlock`: `host` is the alias of the
 `sshd` that runs before FileVault unlocks the volume, and `password` the
@@ -77,8 +104,14 @@ roles = ["server"]
 
 from __future__ import annotations
 
+import json
+import os
+import re
+import shutil
+import tempfile
 import tomllib
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Final
 
 from .secrets import SecretReference, TypedSecret
@@ -86,8 +119,37 @@ from .secrets import SecretReference, TypedSecret
 TYPE_CHECKING = False
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
-    from pathlib import Path
 
+
+ACCOUNT_KEYS: Final = frozenset({
+    "name",
+    "roles",
+    "password",
+    "full-name",
+    "ssh-keys",
+    "locked",
+})
+"""The keys of an account of a machine file."""
+
+SSH_KEY_RE: Final = re.compile(
+    r"^(?:ssh-(?:ed25519|rsa)|ecdsa-sha2-nistp(?:256|384|521)"
+    r"|sk-(?:ssh-ed25519|ecdsa-sha2-nistp256)@openssh\.com)"
+    r" [A-Za-z0-9+/]+={0,3}(?: [^\n\r]*)?$"
+)
+"""An OpenSSH public key on one line: its type, its base64 data, then an
+optional comment."""
+
+BLOCK_BEGIN: Final = "# >>> inframac account {name}"
+"""The line that opens the block of an account that `inframac account` writes."""
+
+BLOCK_END: Final = "# <<< inframac account {name}"
+"""The line that closes the block of an account."""
+
+BLOCK_NOTE: Final = "# Written by the inframac account commands: change it with them."
+"""The line under the opening marker, for a reader of the machine file."""
+
+ACCESS_KINDS: Final = ("remote-access-account", "tailscale-share", "tailnet-lock-node")
+"""The kinds of records that name an account, which its block holds."""
 
 TRANSPORTS: Final = frozenset({"local", "ssh"})
 """How the controller reaches a machine."""
@@ -125,6 +187,14 @@ class Account:
 
     full_name: str | None = None
     """The name that the login window shows. The short name when absent."""
+
+    ssh_keys: tuple[str, ...] = ()
+    """The public keys that log in to the account over SSH, one per line of its
+    `authorized_keys`. An account without keys keeps the file it has."""
+
+    locked: bool = False
+    """Whether the account is locked: its password is disabled, so it logs in
+    neither at the screen nor over SSH, with a key or not."""
 
 
 @dataclass(frozen=True)
@@ -240,7 +310,7 @@ def parse_machine(name: str, text: str, folder: Path | None = None) -> Machine:
     accounts = []
     for index, table in enumerate(document.get("accounts", []), start=1):
         where = f"{name}: account {index}"
-        unknown = sorted(set(table) - {"name", "roles", "password", "full-name"})
+        unknown = sorted(set(table) - ACCOUNT_KEYS)
         if unknown:
             msg = f"{where}: unknown keys {', '.join(unknown)}."
             raise InventoryError(msg)
@@ -250,12 +320,25 @@ def parse_machine(name: str, text: str, folder: Path | None = None) -> Machine:
         if not isinstance(table.get("full-name", ""), str):
             msg = f"{where}: full-name is a string."
             raise InventoryError(msg)
+        if not isinstance(table.get("locked", False), bool):
+            msg = f"{where}: locked is true or false."
+            raise InventoryError(msg)
+        keys = _strings(table.get("ssh-keys", []), f"{where}: ssh-keys")
+        for key in keys:
+            if not SSH_KEY_RE.match(key):
+                msg = (
+                    f"{where}: {key[:40]!r} is not an OpenSSH public key, like"
+                    " the line of a .pub file."
+                )
+                raise InventoryError(msg)
         accounts.append(
             Account(
                 table["name"],
                 _strings(table.get("roles", []), where),
                 _secret(where, table.get("password")),
                 table.get("full-name"),
+                keys,
+                table.get("locked", False),
             )
         )
     names = [account.name for account in accounts]
@@ -411,3 +494,238 @@ def select_machines(
         )
         raise InventoryError(msg)
     return [machines[name] for name in dict.fromkeys(names)]
+
+
+@dataclass(frozen=True)
+class AccountBlock:
+    """An account of a machine file and the records of its access, as the
+    `inframac account` commands write them."""
+
+    name: str
+    """The short name of the account."""
+
+    roles: tuple[str, ...]
+    """The account roles, like `guest`."""
+
+    machine_roles: tuple[str, ...]
+    """The machine roles of the records of its access: the roles of the machine."""
+
+    full_name: str | None = None
+    """The name that the login window shows."""
+
+    ssh_keys: tuple[str, ...] = ()
+    """The public keys that log in to the account over SSH."""
+
+    locked: bool = False
+    """Whether the account is locked. Its access lists then keep it out."""
+
+    services: tuple[str, ...] = ()
+    """The services whose access list lets the account in, like `remote-login`."""
+
+    share: str | None = None
+    """The tailnet login that the machine is shared with, for this account."""
+
+    node_keys: tuple[tuple[str, str | None], ...] = ()
+    """The node key of each device that Tailnet Lock lets in for this account,
+    with the tailnet-lock key of that device, which signs its next node keys."""
+
+    def render(self) -> str:
+        """The block, from its opening marker to its closing marker."""
+        roles = _toml_array(self.machine_roles)
+        lines = [
+            BLOCK_BEGIN.format(name=self.name),
+            BLOCK_NOTE,
+            "[[accounts]]",
+            f"name = {_toml_string(self.name)}",
+        ]
+        if self.full_name:
+            lines.append(f"full-name = {_toml_string(self.full_name)}")
+        lines.append(f"roles = {_toml_array(self.roles)}")
+        if self.ssh_keys:
+            lines.append("ssh-keys = [")
+            lines.extend(f"  {_toml_string(key)}," for key in self.ssh_keys)
+            lines.append("]")
+        lines.append(f"locked = {_toml_bool(self.locked)}")
+        for service in self.services:
+            lines.extend((
+                "",
+                "[[remote-access-account]]",
+                f"service = {_toml_string(service)}",
+                f"account = {_toml_string(self.name)}",
+                f"allowed = {_toml_bool(not self.locked)}",
+                f"roles = {roles}",
+            ))
+        if self.share:
+            lines.extend((
+                "",
+                "[[tailscale-share]]",
+                f"account = {_toml_string(self.name)}",
+                f"login = {_toml_string(self.share)}",
+                f"roles = {roles}",
+            ))
+        for node_key, rotation_key in self.node_keys:
+            lines.extend((
+                "",
+                "[[tailnet-lock-node]]",
+                f"account = {_toml_string(self.name)}",
+                f"node-key = {_toml_string(node_key)}",
+            ))
+            if rotation_key:
+                lines.append(f"rotation-key = {_toml_string(rotation_key)}")
+            lines.append(f"roles = {roles}")
+        lines.append(BLOCK_END.format(name=self.name))
+        return "\n".join(lines) + "\n"
+
+
+def _toml_string(value: str) -> str:
+    """A TOML basic string. JSON escapes are TOML escapes."""
+    return json.dumps(value, ensure_ascii=False)
+
+
+def _toml_array(values: Sequence[str]) -> str:
+    """A TOML array of basic strings, on one line."""
+    return "[" + ", ".join(_toml_string(value) for value in values) + "]"
+
+
+def _toml_bool(value: bool) -> str:
+    return "true" if value else "false"
+
+
+def block_span(text: str, name: str) -> tuple[int, int] | None:
+    """The first and last line of the block of `name` in a machine file.
+
+    :raises InventoryError: on a block that opens and never closes, or that
+        appears twice.
+    """
+    lines = text.splitlines()
+    begin, end = BLOCK_BEGIN.format(name=name), BLOCK_END.format(name=name)
+    starts = [index for index, line in enumerate(lines) if line.rstrip() == begin]
+    if not starts:
+        return None
+    if len(starts) > 1:
+        msg = f"The block of account {name} appears twice."
+        raise InventoryError(msg)
+    for index in range(starts[0] + 1, len(lines)):
+        if lines[index].rstrip() == end:
+            return starts[0], index
+    msg = f"The block of account {name} opens and never closes: add {end!r}."
+    raise InventoryError(msg)
+
+
+def read_block(text: str, name: str) -> AccountBlock | None:
+    """The block of `name` in a machine file, or `None` when it has none.
+
+    :raises InventoryError: on a block that does not read.
+    """
+    span = block_span(text, name)
+    if span is None:
+        return None
+    lines = text.splitlines()[span[0] : span[1] + 1]
+    try:
+        document = tomllib.loads("\n".join(lines))
+    except tomllib.TOMLDecodeError as ex:
+        msg = f"The block of account {name} does not read: {ex}"
+        raise InventoryError(msg) from None
+    accounts = document.get("accounts", [])
+    if len(accounts) != 1 or accounts[0].get("name") != name:
+        msg = f"The block of account {name} must hold that one account."
+        raise InventoryError(msg)
+    account = accounts[0]
+    services = tuple(
+        str(table["service"]) for table in document.get("remote-access-account", [])
+    )
+    shares = document.get("tailscale-share", [])
+    tables = [table for kind in ACCESS_KINDS for table in document.get(kind, ())]
+    machine_roles = tuple(tables[0]["roles"]) if tables else ()
+    return AccountBlock(
+        name=name,
+        roles=tuple(account.get("roles", ())),
+        machine_roles=machine_roles,
+        full_name=account.get("full-name"),
+        ssh_keys=tuple(account.get("ssh-keys", ())),
+        locked=bool(account.get("locked", False)),
+        services=services,
+        share=str(shares[0]["login"]) if shares else None,
+        node_keys=tuple(
+            (str(table["node-key"]), table.get("rotation-key"))
+            for table in document.get("tailnet-lock-node", [])
+        ),
+    )
+
+
+def without_block(text: str, name: str) -> str:
+    """The text of a machine file without the block of `name`, nor the blank
+    line before it."""
+    span = block_span(text, name)
+    if span is None:
+        return text
+    lines = text.splitlines(keepends=True)
+    first, last = span
+    if first > 0 and not lines[first - 1].strip():
+        first -= 1
+    return "".join(lines[:first] + lines[last + 1 :])
+
+
+def hand_written(text: str, name: str) -> list[str]:
+    """What a machine file holds for `name` outside its block, as messages.
+
+    :raises InventoryError: on a file that does not read.
+    """
+    try:
+        document = tomllib.loads(without_block(text, name))
+    except tomllib.TOMLDecodeError as ex:
+        msg = str(ex)
+        raise InventoryError(msg) from None
+    found = [
+        f"an [[accounts]] table named {name}"
+        for table in document.get("accounts", [])
+        if table.get("name") == name
+    ]
+    found.extend(
+        f"a [[{kind}]] record of {name}"
+        for kind in ACCESS_KINDS
+        for table in document.get(kind, [])
+        if table.get("account") == name
+    )
+    return found
+
+
+def with_block(text: str, name: str, block: AccountBlock | None) -> str:
+    """The text of a machine file with `block` in place of the block of `name`.
+
+    A new block goes at the end of the file. With `None`, the block goes. The
+    rest of the file keeps its text.
+
+    :raises InventoryError: on a block that opens and never closes.
+    """
+    span = block_span(text, name)
+    if block is None:
+        return without_block(text, name)
+    if span is None:
+        base = text if text.endswith("\n") or not text else text + "\n"
+        return base + ("\n" if base else "") + block.render()
+    lines = text.splitlines(keepends=True)
+    return "".join(lines[: span[0]]) + block.render() + "".join(lines[span[1] + 1 :])
+
+
+def write_block(path: Path, name: str, block: AccountBlock | None) -> None:
+    """Put `block` in a machine file, in place of the block of `name`.
+
+    The new file replaces the old one in one rename, with the same mode, once
+    it reads as an inventory. See {func}`with_block`.
+
+    :raises InventoryError: when the new file would not load.
+    """
+    new = with_block(path.read_text(encoding="UTF-8"), name, block)
+    parse_machine(path.stem, new, path.parent)
+    handle, temporary = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".inframac", dir=path.parent
+    )
+    try:
+        with os.fdopen(handle, "w", encoding="UTF-8") as stream:
+            stream.write(new)
+        shutil.copymode(path, temporary)
+        Path(temporary).replace(path)
+    except BaseException:
+        Path(temporary).unlink(missing_ok=True)
+        raise

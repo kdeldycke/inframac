@@ -274,6 +274,12 @@ class FakeMac(Target):
     `None` answers that every account exists."""
     created: dict[str, tuple[str, str | None]] = field(default_factory=dict)
     """The full name and the stdin of each account that `sysadminctl` created."""
+    locked_users: set[str] = field(default_factory=set)
+    """The accounts whose password `pwpolicy -disableuser` disabled."""
+    tailnet_node: str = "nOrchard1CNTRL"
+    """The stable node ID of the machine in its tailnet, `Self.ID` of the status."""
+    tailnet_lock: dict[str, Any] | None = None
+    """What `tailscale lock status --json` prints, or `None` when it fails."""
     access_lists: dict[str, set[str]] = field(
         default_factory=lambda: {
             "com.apple.access_screensharing": set(),
@@ -756,6 +762,29 @@ class FakeMac(Target):
                 else:
                     self.access_lists[group].discard(name)
                 return ok()
+            case ("/usr/bin/pwpolicy", "-u", name, "-authentication-allowed"):
+                if self.users is not None and name not in self.users:
+                    return CommandResult(
+                        argv, 1, f"Error: user <{name}> not found\n", ""
+                    )
+                if name in self.locked_users:
+                    return ok(
+                        f"User <{name}> is not allowed to authenticate: Credential"
+                        " verification failed because account is disabled.\n"
+                    )
+                return ok(f"Policy allows user <{name}> to authenticate\n")
+            case ("/usr/bin/pwpolicy", "-u", name, "-disableuser") if root:
+                self.locked_users.add(name)
+                return ok(f"Disabling account for user <{name}>\n")
+            case ("/usr/bin/pwpolicy", "-u", name, "-enableuser") if root:
+                self.locked_users.discard(name)
+                return ok(f"Enabling account for user <{name}>\n")
+            case ("/usr/bin/pkill", "-u", _) if root:
+                return CommandResult(argv, 1, "", "")
+            case ("/usr/sbin/sysadminctl", "-deleteUser", name, *_) if root:
+                if self.users is not None:
+                    self.users.pop(name, None)
+                return ok()
             case (
                 "/usr/sbin/sysadminctl",
                 "-addUser",
@@ -840,7 +869,16 @@ class FakeMac(Target):
             case ("/opt/homebrew/bin/tailscale", "status", "--json"):
                 if self.tailnet is None:
                     return failure
-                return ok(json.dumps({"BackendState": self.tailnet}))
+                return ok(
+                    json.dumps({
+                        "BackendState": self.tailnet,
+                        "Self": {"ID": self.tailnet_node},
+                    })
+                )
+            case ("/opt/homebrew/bin/tailscale", "lock", "status", "--json"):
+                if self.tailnet is None or self.tailnet_lock is None:
+                    return failure
+                return ok(json.dumps(self.tailnet_lock))
             case ("/opt/homebrew/bin/tailscale", "serve", "status", "--json"):
                 if self.tailnet is None:
                     return failure

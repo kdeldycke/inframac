@@ -46,6 +46,12 @@ The system folders, plus Homebrew's prefix on Apple silicon for `brew` and
 `mpm`. A command from anywhere else, or named without its folder, is refused.
 """
 
+ALLOWED_PROGRAMS: Final = frozenset({
+    "/Applications/Tailscale.app/Contents/MacOS/Tailscale",
+})
+"""Programs outside {data}`ALLOWED_PREFIXES` that an argv may start with: the
+command of the Tailscale app, which signs nodes on the controller."""
+
 SHELL: Final = "/bin/sh"
 """The shell that runs the scripts of the engine."""
 
@@ -79,6 +85,8 @@ def check_argv(argv: Sequence[str]) -> None:
         msg = "Empty command."
         raise UnsafeCommandError(msg)
     program = argv[0]
+    if program in ALLOWED_PROGRAMS:
+        return
     if not program.startswith(ALLOWED_PREFIXES) or "/../" in program:
         msg = (
             f"{program!r} is not an absolute path under {', '.join(ALLOWED_PREFIXES)}."
@@ -265,6 +273,11 @@ class Target(ABC):
         """
         token = f"@@inframac-{token_hex(6)}"
         lines = [f"PATH={SYSTEM_PATH}; export PATH", "exec 2>&1"]
+        if account:
+            # The script starts in the folder of the connection, which another
+            # account may not read, like a home folder at mode 700. Each command
+            # would then print the `getcwd` error of the shell into its output.
+            lines.insert(0, "cd / || exit 1")
         for index, argv in enumerate(commands):
             check_argv(argv)
             lines.extend((

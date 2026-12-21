@@ -124,7 +124,7 @@ print(
 | The machine          |                55 |              255 |          255 |
 | Each `owner` account |               473 |              157 |          157 |
 | Each `admin` account |               405 |              409 |          409 |
-| Each `guest` account |               400 |              403 |          403 |
+| Each `guest` account |               401 |              404 |          404 |
 
 <!-- mirror-end -->
 
@@ -167,6 +167,7 @@ On a `desktop` machine:
 | :----------------------- | ----------: | -------------------: | -------------------: | -------------------: |
 | `account`                |           0 |                    1 |                    1 |                    1 |
 | `authorization`          |           9 |                    0 |                    0 |                    0 |
+| `authorized-keys`        |           0 |                    0 |                    0 |                    1 |
 | `charging`               |           2 |                    0 |                    0 |                    0 |
 | `checkout`               |           0 |                    1 |                    0 |                    0 |
 | `chromium-extension`     |           0 |                    3 |                    0 |                    0 |
@@ -196,6 +197,7 @@ On a `server` machine:
 | :------------------- | ----------: | -------------------: | -------------------: | -------------------: |
 | `account`            |           0 |                    1 |                    1 |                    1 |
 | `authorization`      |           9 |                    0 |                    0 |                    0 |
+| `authorized-keys`    |           0 |                    0 |                    0 |                    1 |
 | `charging`           |           2 |                    0 |                    0 |                    0 |
 | `checkout`           |           0 |                    1 |                    0 |                    0 |
 | `command-line-tools` |           1 |                    0 |                    0 |                    0 |

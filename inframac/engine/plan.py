@@ -93,10 +93,19 @@ class Step:
     secrets: tuple[str, ...] = ()
     """Values to mask in the log and in the report, like a password on stdin."""
 
+    controller: bool = False
+    """Run on the controller, not on the machine: like a call to the API of a
+    service, or a signature from a key that the controller alone holds."""
+
     @property
     def batchable(self) -> bool:
         """Whether the step can share a script with its neighbors."""
-        return self.input is None and self.timeout is None and not self.secrets
+        return (
+            self.input is None
+            and self.timeout is None
+            and not self.secrets
+            and not self.controller
+        )
 
 
 @dataclass

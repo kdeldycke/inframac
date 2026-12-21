@@ -40,6 +40,30 @@ password = "keychain:orchard-mac-alice"
 
 The `password` of an account names its password in the controller's login keychain. `bootstrap` types it for the first connection and the first `sudo`, through `SSH_ASKPASS` and the stdin of `sudo -S`: the password never enters a command line or a log. An `account` record creates a missing account with it, on the stdin of `sysadminctl`, and with its `full-name`, the name that the login window shows.
 
+`ssh-keys` lists the public keys that log in to the account over SSH, one line of a `.pub` file each: the `authorized-keys` record of a guest writes them to its `~/.ssh/authorized_keys`, and no other key logs in. `locked = true` disables the password of the account, so it logs in neither at the screen nor over SSH, with a key or not. The [`account` commands](tutorials/server.md#guest-accounts) write these keys for you, in a block of the machine file:
+
+```toml
+# >>> inframac account bob
+# Written by the inframac account commands: change it with them.
+[[accounts]]
+name = "bob"
+full-name = "Bob Apple"
+roles = ["guest"]
+ssh-keys = [
+  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrangeTreeInTheGardenOfTheBakery00000000 bob@laptop",
+]
+locked = false
+
+[[remote-access-account]]
+service = "remote-login"
+account = "bob"
+allowed = true
+roles = ["server"]
+# <<< inframac account bob
+```
+
+They change that block alone, between its two marker lines, and keep the rest of the file as it is.
+
 The `unlock` table serves `reboot` and `unlock`. macOS 26 and later run an `sshd` before FileVault unlocks the volume, and a password login there unlocks it (`man apple_ssh_and_filevault`). `host` is the SSH alias of that `sshd`, which takes passwords only. `password` names the password of its account in the controller's login keychain, as `keychain:SERVICE` or `keychain:SERVICE/ACCOUNT`: `ssh` reads it through `SSH_ASKPASS`, so the password never enters a command line or a log. Before a restart, `reboot` and `update --install` open a connection to the address of that alias, where the `sshd` of the running system listens too. They refuse the restart when nothing answers: from that network, the unlock could not reach the Mac, and FileVault would keep it locked.
 
 A `status-page` table puts steps above the report on the [status page](cli.md#status-page) of the machine, for someone at its screen, like the steps of [Desktop access for a third party](tutorials/server.md#desktop-access-for-a-third-party). `title` is the heading of the steps, and `steps` lists them in order. Text between backticks shows as code:
@@ -112,6 +136,7 @@ roles = ["owner"]
 | `no-acl`                    | A folder whose tree holds no access control list, like data restored from Time Machine.                                                |
 | `remote-access`             | Remote Login or Screen Sharing, on or off.                                                                                             |
 | `remote-access-account`     | An account that Remote Login or Screen Sharing lets in, or keeps out, through the access list of the service.                          |
+| `authorized-keys`           | The SSH keys that log in to a guest: the `ssh-keys` of its account in the machine file.                                                |
 | `spotlight`                 | Whether Spotlight indexes the volumes of the machine, through `mdutil` on all of them.                                                 |
 | `service`                   | A launchd service of the system or of an account, on or off: disabled, then stopped. A service of macOS stays blocked while SIP is on. |
 | `machine-name`              | One name of the machine, which defaults to its name in the inventory.                                                                  |
@@ -131,6 +156,8 @@ roles = ["owner"]
 | `network-order`             | The order of the network services.                                                                                                     |
 | `tailscale`                 | The `tailscaled` system service of the Homebrew formula, logged in to its tailnet.                                                     |
 | `tailscale-serve`           | A file or a folder that `tailscaled` serves to the tailnet over HTTP.                                                                  |
+| `tailscale-share`           | The machine, shared with the tailnet login of a guest through the Tailscale API: an invite that the guest accepts.                     |
+| `tailnet-lock-node`         | A device of a guest, signed from the controller for Tailnet Lock, once the machine lists it as locked out.                             |
 | `keychain`                  | A generic password of the login keychain, from the keychain of the controller.                                                         |
 | `container`                 | The container of a sandboxed app: the app opens once in the background, then quits.                                                    |
 | `defaults`                  | One key of a preferences domain, or of a domain inside an app container.                                                               |

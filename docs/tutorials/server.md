@@ -64,7 +64,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 | Console    | The login window after the FileVault unlock, so that no account logs in and no agent of a session starts.                                                                                                                                                                                                                                                   |
 | Desktop    | A black wallpaper and no widgets for the `admin` account and the guests, and no screen saver for `admin`. The Dock of `admin` holds System Settings, Terminal, Activity Monitor, Console, System Information, Disk Utility, Keychain Access and Safari, and that of a guest System Settings alone. No app reopens at login, and Tips posts no notification. |
 | Sessions   | Each GUI session idle for 2 hours ends, of any account, and an SSH session with no traffic for 2 hours closes: see below.                                                                                                                                                                                                                                   |
-| Background | No Spotlight index. 179 daemons, and 365 agents in the sessions of the `admin` account and the guests: each service that the [policy](../roles.md#policy) does not keep, from every family but the core of macOS. They stay on while SIP is on: see below. A profile turns off the features of Apple Intelligence, also while SIP is on.                    |
+| Background | No Spotlight index. 178 daemons, and 364 agents in the sessions of the `admin` account and the guests: each service that the [policy](../roles.md#policy) does not keep, from every family but the core of macOS. They stay on while SIP is on: see below. A profile turns off the features of Apple Intelligence, also while SIP is on.                    |
 
 The `base` role, which `server` includes, adds the names of the machine, the packages, the security settings, and a charge limit of 80% with optimized battery charging. Time Machine and the settings that name a person, a device or a network go in the machine file.
 
@@ -262,67 +262,57 @@ The profile leaves the models on the disk and blocks no download: a download blo
 
 ## Guest accounts
 
-A guest logs in to a standard account. The `account` record creates each account of the machine file that the Mac lacks:
-
-1. Add the account to the machine file:
-
-   ```toml
-   [[accounts]]
-   name = "bob"
-   full-name = "Bob Apple"
-   roles = ["guest"]
-   password = "keychain:orchard-mac-bob"
-   ```
-
-2. Put its password in the login keychain of the controller:
-
-   ```shell-session
-   $ security add-generic-password -U -a "$USER" -s orchard-mac-bob -w
-   ```
-
-3. Apply the records of the guests. The run creates the account, then applies its records, before its first login:
-
-   ```shell-session
-   $ inframac apply orchard-mac --role guest
-   ```
-
-A guest logs in at the screen, or through Screen Sharing as [Desktop access for a third party](#desktop-access-for-a-third-party) says. Keep Remote Login for the administrators, in System Settings > General > Sharing. The processes of a guest reach the tailnet as the server does: limit what the server reaches in the policy of the tailnet. The new account gets no [secure token](https://support.apple.com/guide/deployment/use-secure-and-bootstrap-tokens-dep24dbdcf9e/web), so it cannot unlock FileVault at startup. No record deletes an account. To delete one and its home folder, remove it from the machine file, then run:
+A guest logs in to a standard account. `inframac account add` writes the account to the machine file, then creates it and applies its records, in one run:
 
 ```shell-session
-$ ssh orchard-mac sudo sysadminctl -deleteUser bob
+$ inframac account add orchard-mac bob --full-name 'Bob Apple' --ssh-key 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrangeTreeInTheGardenOfTheBakery00000000 bob@laptop'
 ```
+
+- The command asks for the password of the new account at a hidden prompt. Screen Sharing asks for that password, while SSH takes the keys alone. The machine file keeps no password.
+- The run creates the account, writes its keys to its `~/.ssh/authorized_keys`, and lets it in through Remote Login and Screen Sharing, all before its first login. `--no-remote-login` or `--no-screen-sharing` keeps it out of one of them.
+- Run `add` again to change the account: an option that you leave out keeps its value.
+
+The command writes the account and the records of its access in one block of the machine file, between two marker lines: see [Inventory](../configuration.md#inventory). `check` then reports the drift of the account like that of any other record. Three more commands change the account in one run each:
+
+| Command                                   | What it does                                                                                                                                                           |
+| :---------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inframac account lock orchard-mac bob`   | Disables the password, takes the account out of the access lists, ends its session and stops its processes, its SSH sessions included. Its files and its share stay.   |
+| `inframac account unlock orchard-mac bob` | Enables the password, and lets the account in again.                                                                                                                   |
+| `inframac account remove orchard-mac bob` | Revokes the share, deletes the account and its home folder, then deletes its block. It asks you to type the name of the account first. `--keep-home` keeps the folder. |
+
+On macOS 27.2.1, a locked account logs in neither at the screen nor over Screen Sharing, and `sshd` closes the connection of its SSH keys too. The new account gets no [secure token](https://support.apple.com/guide/deployment/use-secure-and-bootstrap-tokens-dep24dbdcf9e/web), so it cannot unlock FileVault at startup. The processes of a guest reach the tailnet as the server does: limit what the server reaches in the policy of the tailnet.
 
 ## Desktop access for a third party
 
-A person outside the tailnet, like a relative, can reach the desktop of a server through Screen Sharing. Tailscale [shares the server](https://tailscale.com/kb/1084/sharing) with a tailnet of their own, and they log in to a [guest account](#guest-accounts). The share reaches the server and nothing else, and the server cannot open a connection to their devices.
+A person outside the tailnet, like a relative, can reach a guest account of a server over SSH and Screen Sharing, from macOS, Windows or Linux. Tailscale [shares the server](https://tailscale.com/kb/1084/sharing) with a tailnet of their own. The share reaches the server and nothing else, and the server cannot open a connection to their devices.
 
-1. Let the guest account in, with a record of the machine file. On macOS 27.2.1, the access list of Screen Sharing holds the administrators only: it is *Allow access for*, in the info of Screen Sharing, in System Settings > General > Sharing.
+Before the first share, store a personal API access token of your tailnet in the login keychain of the controller. Make it on the [Keys page](https://console.tailscale.com/admin/settings/keys) of the admin console. It expires after 90 days at most, and the API refuses to create a share with the token of an OAuth client:
 
-   ```toml
-   [[remote-access-account]]
-   service = "screen-sharing"
-   account = "bob"
-   allowed = true
-   roles = ["server"]
-   ```
+```shell-session
+$ security add-generic-password -U -a "$USER" -s inframac-tailscale-api -w
+```
+
+1. The third party installs Tailscale and signs in to a tailnet of their own, with MagicDNS on. They send you an SSH public key, the line of a `.pub` file, like the `~/.ssh/id_ed25519.pub` that `ssh-keygen -t ed25519` writes. With [Tailnet Lock](https://tailscale.com/kb/1226/tailnet-lock) on in your tailnet, they also send what `tailscale lock status --json` prints on their device.
+
+2. Add the account, share the server with their login, and give the keys of their device:
 
    ```shell-session
-   $ inframac apply orchard-mac --only 'remote-access-account:*'
+   $ inframac account add orchard-mac bob --ssh-key 'ssh-ed25519 AAAA… bob@laptop' --share bob@example.com --node-key 'nodekey:… tlpub:…' --wait 60
    ```
 
-2. As an owner or an admin of the tailnet, open the [Machines page](https://login.tailscale.com/admin/machines) of the admin console. Choose Share in the menu of the server, then send the invite by email. Each recipient gets a link that works once, and an unused link expires after 30 days.
+   `--node-key` takes the node key then the rotation key, the `NodeKey` and the `PublicKey` of that JSON, or the JSON itself. Tailscale emails the invite to the login. A share out of a locked tailnet works only for a signed node, and the server lists the node of the third party only once they accept the share. With `--wait`, the run waits up to that many minutes, then signs the node from the controller as soon as the server lists it. Without it, run the same command again once they accept.
 
-3. The third party installs Tailscale, with MagicDNS on in their tailnet, then opens the link and accepts the invite. To accept it, they must be an owner or an admin of their tailnet, like the owner of a new personal tailnet.
+3. The third party accepts the invite from the email. To accept it, they must be an owner or an admin of their tailnet, like the owner of a new personal tailnet. Each invite works once, and an unused one expires after 30 days.
 
-4. With [Tailnet Lock](https://tailscale.com/kb/1226/tailnet-lock) on in your tailnet, sign the node of the third party: a share out of a locked tailnet works only for a signed node.
+4. They connect to the full name of the server, like `orchard-mac.tail1234.ts.net`: a shared machine answers to no shorter name.
 
-5. The third party opens Screen Sharing and chooses Connection > New Connection. They type the full name of the server as the Server Address, like `orchard-mac.tail1234.ts.net`, and the guest account as the Username. A shared machine answers to no shorter name.
+   - SSH: `ssh bob@orchard-mac.tail1234.ts.net`.
+   - Screen Sharing from a Mac: in Screen Sharing, Connection > New Connection, with the full name as the Server Address, the account as the Username, and Standard as the Screen Sharing Type. From macOS 27.3 to a server on macOS 27.2.1 at its login window, a High Performance connection failed: `This Mac was unable to start a High Performance connection to “orchard-mac”. Change the screen sharing type to standard and try again.`
+   - Screen Sharing from Windows or Linux: the viewer of [TigerVNC](https://tigervnc.org) 1.14.0 or later, with the full name as the server, then the account and its password. Release 1.14.0 added Apple's Diffie-Hellman login, security type 30, which sends the account and its password. On macOS 27.2.1, the viewer then shows the login window of the server, where they log in again with the same account. Older releases, like the 1.13.1 of Ubuntu 24.04, lack it. TigerVNC [publishes](https://sourceforge.net/projects/tigervnc/files/stable/) a viewer for Windows that needs no install, and builds for Linux.
 
-6. They pick Standard as the Screen Sharing Type. From macOS 27.3 to a server on macOS 27.2.1 at its login window, a High Performance connection failed: `This Mac was unable to start a High Performance connection to “orchard-mac”. Change the screen sharing type to standard and try again.`
+The policy of the tailnet that owns the server applies to the users who accept the share. A grant from `autogroup:shared` to the server, on `tcp:22` and `tcp:5900` only, limits them to SSH and Screen Sharing. Name the server in the grant by a host alias: in [tailscale/tailscale#14445](https://github.com/tailscale/tailscale/issues/14445), a rule from `autogroup:shared` to a tag did not reach the shared users.
 
-The policy of the tailnet that owns the server applies to the users who accept the share. A grant from `autogroup:shared` to the server, on `tcp:5900` only, limits them to Screen Sharing. Name the server in the grant by a host alias: in [tailscale/tailscale#14445](https://github.com/tailscale/tailscale/issues/14445), a rule from `autogroup:shared` to a tag did not reach the shared users.
-
-To end the access, revoke the share: on the Machines page, choose Share for the server, then Revoke invite in the menu of the invite. The third party then no longer reaches the server. Then set `allowed = false` in the record of the guest account, and apply it again: the account leaves the access list of Screen Sharing.
+Anyone who holds the link of an invite can accept it. The `tailscale-share` record reports an invite that another login accepted as an error: revoke it on the [Machines page](https://console.tailscale.com/admin/machines). To pause the access, `inframac account lock` the account. To end it, `inframac account remove` it: the third party loses the server as soon as the share is revoked.
 
 ## Memory for a language model
 
@@ -339,7 +329,7 @@ Set it to the memory of the Mac minus what macOS uses at the login window, plus 
 
 ## SIP on or off
 
-Servers and their `admin` and `guest` accounts turn off 544 background services of macOS 27.2.1, and Spotlight. launchd keeps them off only while System Integrity Protection is off, apart from 12 daemons and 3 agents that its `RemovableServices` lists, whose records apply with SIP on too. With SIP on, it loads them at each startup whatever their override, and their records report blocked, which a drift check does not count as a change. A LaunchDaemon that writes the overrides again at each startup does not help: launchd refuses to stop a service that it loaded. A kill does not help either: on macOS 27.2.1, 34 of the 56 daemons that root killed ran again within 10 seconds, and launchd starts the others at the next call of a client. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
+Servers and their `admin` and `guest` accounts turn off 542 background services of macOS 27.2.1, and Spotlight. launchd keeps them off only while System Integrity Protection is off, apart from 12 daemons and 3 agents that its `RemovableServices` lists, whose records apply with SIP on too. With SIP on, it loads them at each startup whatever their override, and their records report blocked, which a drift check does not count as a change. A LaunchDaemon that writes the overrides again at each startup does not help: launchd refuses to stop a service that it loaded. A kill does not help either: on macOS 27.2.1, 34 of the 56 daemons that root killed ran again within 10 seconds, and launchd starts the others at the next call of a client. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
 
 On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1, with 68 of these services off:
 

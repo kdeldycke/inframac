@@ -51,6 +51,9 @@ COMMANDS: dict[str, LazySubcommand] = {
     "versions": LazySubcommand(
         "inframac.cli.machines.versions", section=_section_machines
     ),
+    "account": LazySubcommand(
+        "inframac.cli.accounts.account", section=_section_machines
+    ),
     "capture": LazySubcommand("inframac.cli.records.capture", section=_section_records),
     "learn": LazySubcommand("inframac.cli.records.learn", section=_section_records),
     "lint-records": LazySubcommand(

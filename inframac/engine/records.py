@@ -121,6 +121,11 @@ class Record:
         """The name of the record in reports, and for `--only`."""
         raise NotImplementedError
 
+    def names(self, account: str) -> bool:
+        """Whether the record acts on the machine for `account`, like the access
+        list that lets it in. A run of one account keeps such records."""
+        return False
+
     def held_by_accounts(self, axes: Mapping[str, str]) -> bool:
         """Whether the accounts of a machine hold the record.
 

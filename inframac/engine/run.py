@@ -31,7 +31,7 @@ from __future__ import annotations
 import logging
 import posixpath
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from importlib.resources import files
 from secrets import token_hex
@@ -71,7 +71,11 @@ from ..ops.paths import (
 )
 from ..ops.privacy import PrivacyRecord
 from ..ops.profiles import ProfileRecord
-from ..ops.remote_access import RemoteAccessAccountRecord, RemoteAccessRecord
+from ..ops.remote_access import (
+    AuthorizedKeysRecord,
+    RemoteAccessAccountRecord,
+    RemoteAccessRecord,
+)
 from ..ops.screen_sharing import ScreenSharingConnectionRecord
 from ..ops.services import ServiceRecord
 from ..ops.spotlight import SpotlightRecord
@@ -82,6 +86,7 @@ from ..ops.system import (
     MachineNameRecord,
     PowerRecord,
 )
+from ..ops.tailnet import TailnetLockNodeRecord, TailscaleShareRecord
 from ..ops.time_machine import (
     TimeMachineDestinationRecord,
     TimeMachineExclusionRecord,
@@ -129,6 +134,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         NoAclRecord,
         RemoteAccessRecord,
         RemoteAccessAccountRecord,
+        AuthorizedKeysRecord,
         SpotlightRecord,
         ServiceRecord,
         MachineNameRecord,
@@ -148,6 +154,8 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         NetworkOrderRecord,
         TailscaleRecord,
         TailscaleServeRecord,
+        TailscaleShareRecord,
+        TailnetLockNodeRecord,
         KeychainRecord,
         ContainerRecord,
         DefaultsRecord,
@@ -236,6 +244,11 @@ class RunOptions:
     page: bool = False
     """Write the report of each machine to its status page."""
 
+    account: str | None = None
+    """Run the records of this account alone: the records of its account roles,
+    and the records of the machine that name it, like its access lists. Such a
+    run writes no status page."""
+
 
 def make_target(machine: Machine, timeout: float | None) -> Target:
     """The transport that reaches `machine`."""
@@ -277,11 +290,18 @@ def _groups(changes: Sequence[Outcome]) -> list[list[tuple[Outcome, Step]]]:
     return groups
 
 
-def execute(target: Target, changes: Sequence[Outcome], *, stop_on_error: bool) -> None:
+def execute(
+    target: Target,
+    changes: Sequence[Outcome],
+    *,
+    stop_on_error: bool,
+    controller: Target | None = None,
+) -> None:
     """Run the steps of `changes`, and mark each change whose step fails.
 
     A change whose step fails runs none of its later steps. With
-    `stop_on_error`, no change runs after the first failure.
+    `stop_on_error`, no change runs after the first failure. A step of the
+    controller runs on `controller`, alone.
     """
     failed: set[int] = set()
     stopped = False
@@ -296,10 +316,16 @@ def execute(target: Target, changes: Sequence[Outcome], *, stop_on_error: bool) 
                 outcome.note = "Not run: an earlier change failed."
             continue
         first = live[0][1]
+        runner = target
+        if first.controller:
+            if controller is None:
+                msg = "A step of the controller needs the controller."
+                raise ValueError(msg)
+            runner = controller
         try:
             if len(live) == 1 and not first.batchable:
                 results = [
-                    target.run(
+                    runner.run(
                         first.argv,
                         root=first.root,
                         account=first.account,
@@ -418,7 +444,12 @@ def open_scopes(
     ]
     if not first:
         return outcomes, changes
-    execute(target, first, stop_on_error=options.stop_on_error)
+    execute(
+        target,
+        first,
+        stop_on_error=options.stop_on_error,
+        controller=facts.controller,
+    )
     created = [outcome for outcome in first if outcome.status is Status.CHANGE]
     if created:
         read_back(machine, target, facts, created, roles)
@@ -434,18 +465,51 @@ def open_scopes(
     return outcomes, changes
 
 
+def for_account(
+    machine: Machine, records: Sequence[Record], roles: Roles, account: str
+) -> tuple[Machine, list[Record]]:
+    """The machine with `account` alone, and the records of that account.
+
+    They are the records of its account roles, and the records of the machine
+    that name it, like the access lists that let it in.
+
+    :raises RecordError: when the machine file holds no such account.
+    """
+    accounts = tuple(entry for entry in machine.accounts if entry.name == account)
+    if not accounts:
+        msg = f"{machine.name}: the machine file holds no account {account}."
+        raise RecordError(msg)
+    narrowed = replace(machine, accounts=accounts)
+    kept = []
+    for record in records:
+        scopes = roles.scopes(record, narrowed)
+        if scopes and (None not in scopes or record.names(account)):
+            kept.append(record)
+    return narrowed, kept
+
+
 def run_machine(
     machine: Machine,
     target: Target,
     records: Sequence[Record],
     roles: Roles,
     options: RunOptions,
+    controller: Target | None = None,
 ) -> list[Outcome]:
-    """Plan `machine`, then apply its changes and write its page when asked to."""
-    facts = Facts(target)
+    """Plan `machine`, then apply its changes and write its page when asked to.
+
+    :param controller: the machine that runs inframac, for the steps that run
+        there. `None` runs them on this Mac.
+    """
+    facts = Facts(target, controller)
     try:
         outcomes = _run(machine, target, facts, records, roles, options)
-        if options.page and not options.only and not options.roles:
+        if (
+            options.page
+            and not options.only
+            and not options.roles
+            and options.account is None
+        ):
             problem = write_page(machine, target, facts, outcomes, options)
             if problem is not None:
                 outcomes.append(problem)
@@ -486,7 +550,12 @@ def _run(
     outcomes, changes = open_scopes(
         machine, target, facts, records, roles, outcomes, changes, options
     )
-    execute(target, changes, stop_on_error=options.stop_on_error)
+    execute(
+        target,
+        changes,
+        stop_on_error=options.stop_on_error,
+        controller=facts.controller,
+    )
     applied = [outcome for outcome in changes if outcome.status is Status.CHANGE]
     restart(target, applied, facts.basics().get("whoami"))
     if applied:
@@ -569,18 +638,24 @@ def run_machines(machines: Sequence[Machine], options: RunOptions) -> list[Outco
     }
     results: dict[str, list[Outcome]] = {}
     records: dict[str, list[Record]] = {}
+    prepared: list[Machine] = []
     for machine in machines:
         try:
-            records[machine.name] = select(
+            kept = select(
                 machine_records(machine),
                 only=options.only,
                 skip=options.skip,
                 roles=options.roles,
             )
+            if options.account is not None:
+                machine, kept = for_account(machine, kept, roles, options.account)
+            records[machine.name] = kept
         except RecordError as ex:
             results[machine.name] = [
                 Outcome(None, machine.name, None, Status.ERROR, note=str(ex))
             ]
+        prepared.append(machine)
+    machines = prepared
     opened: list[Target] = []
     try:
         for machine in machines:

@@ -1,0 +1,631 @@
+"""The guests of a server: the account block of the machine file, the lock of an
+account, its SSH keys, its share, the signature of its devices, and the
+`account` commands that tie them together."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from inframac.cli.main import inframac
+from inframac.engine.plan import Status
+from inframac.engine.records import RecordError, load_records
+from inframac.engine.run import (
+    RECORD_KINDS,
+    RunOptions,
+    bundled_roles,
+    for_account,
+    run_machine,
+)
+from inframac.inventory import (
+    Account,
+    AccountBlock,
+    InventoryError,
+    Machine,
+    hand_written,
+    parse_machine,
+    read_block,
+    with_block,
+    write_block,
+)
+from inframac.ops import tailnet
+from inframac.ops.tailnet import CONTROLLER_TAILSCALE, CURL, TailnetError
+from inframac.secrets import SecretReference
+from inframac.transport.base import CommandResult
+
+from .fake_mac import FakeMac
+
+KEY = (
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrangeTreeInTheGardenOfTheBakery00000000"
+    " bob@laptop"
+)
+NODE = "nodekey:" + "ab" * 32
+ROTATION = "tlpub:" + "cd" * 32
+
+ORCHARD = """\
+roles = ["server"]
+host = "orchard-mac"
+
+# The owner of the machine.
+[[accounts]]
+name = "alice"
+roles = ["admin"]
+"""
+
+
+def block(**changes) -> AccountBlock:
+    values = {
+        "name": "bob",
+        "roles": ("guest",),
+        "machine_roles": ("server",),
+        "full_name": "Bob Apple",
+        "ssh_keys": (KEY,),
+        "services": ("remote-login", "screen-sharing"),
+        "share": "bob@example.com",
+        "node_keys": ((NODE, ROTATION),),
+    }
+    return AccountBlock(**(values | changes))
+
+
+def records(text: str):
+    return load_records([("test.toml", text)], RECORD_KINDS)
+
+
+# The block of the machine file.
+
+
+def test_a_block_reads_back_as_written():
+    text = with_block(ORCHARD, "bob", block())
+    assert text.startswith(ORCHARD)
+    assert read_block(text, "bob") == block()
+    machine = parse_machine("orchard", text)
+    assert machine.accounts[1] == Account(
+        "bob", ("guest",), None, "Bob Apple", (KEY,), False
+    )
+    assert [table["service"] for table in machine.records["remote-access-account"]] == [
+        "remote-login",
+        "screen-sharing",
+    ]
+    assert machine.records["tailnet-lock-node"] == [
+        {
+            "account": "bob",
+            "node-key": NODE,
+            "rotation-key": ROTATION,
+            "roles": ["server"],
+        }
+    ]
+
+
+def test_a_locked_block_keeps_the_account_out_of_its_access_lists():
+    text = with_block(ORCHARD, "bob", block(locked=True))
+    machine = parse_machine("orchard", text)
+    assert machine.accounts[1].locked
+    assert {table["allowed"] for table in machine.records["remote-access-account"]} == {
+        False
+    }
+
+
+def test_a_new_block_replaces_the_old_one_and_keeps_the_rest_of_the_file():
+    first = with_block(ORCHARD + "\n# Tea at four.\n", "bob", block())
+    second = with_block(first, "bob", block(full_name="Robert Apple"))
+    assert second.count("# >>> inframac account bob") == 1
+    assert '"Robert Apple"' in second
+    assert "# Tea at four." in second
+    assert "# The owner of the machine." in second
+    assert with_block(second, "bob", None) == ORCHARD + "\n# Tea at four.\n"
+
+
+def test_an_account_written_by_hand_is_left_to_the_hand():
+    text = ORCHARD + '\n[[accounts]]\nname = "bob"\nroles = ["guest"]\n'
+    text += '\n[[tailscale-share]]\naccount = "bob"\nlogin = "bob@example.com"\n'
+    text += 'roles = ["server"]\n'
+    assert hand_written(text, "bob") == [
+        "an [[accounts]] table named bob",
+        "a [[tailscale-share]] record of bob",
+    ]
+    assert hand_written(with_block(ORCHARD, "bob", block()), "bob") == []
+
+
+def test_a_block_that_never_closes_is_refused():
+    text = ORCHARD + "\n# >>> inframac account bob\n"
+    with pytest.raises(InventoryError, match="never closes"):
+        read_block(text, "bob")
+
+
+def test_write_block_refuses_a_file_that_would_not_load(tmp_path):
+    path = tmp_path / "orchard.toml"
+    path.write_text(ORCHARD, encoding="UTF-8")
+    path.chmod(0o640)
+    with pytest.raises(InventoryError, match="an account appears twice"):
+        write_block(path, "alice", block(name="alice"))
+    assert path.read_text(encoding="UTF-8") == ORCHARD
+    write_block(path, "bob", block())
+    assert read_block(path.read_text(encoding="UTF-8"), "bob") == block()
+    assert path.stat().st_mode & 0o777 == 0o640
+    assert [entry.name for entry in tmp_path.iterdir()] == ["orchard.toml"]
+
+
+@pytest.mark.parametrize(
+    ("table", "message"),
+    [
+        ('ssh-keys = ["not a key"]', "is not an OpenSSH public key"),
+        ('ssh-keys = ["ssh-ed25519 AAAA\\nssh-rsa AAAA"]', "is not an OpenSSH"),
+        ('locked = "yes"', "locked is true or false"),
+    ],
+)
+def test_parse_machine_refuses_a_bad_key_or_lock(table, message):
+    with pytest.raises(InventoryError, match=message):
+        parse_machine(
+            "orchard",
+            f'host = "orchard-mac"\n[[accounts]]\nname = "bob"\n{table}\n',
+        )
+
+
+# The lock of an account.
+
+ACCOUNT = """
+[[account]]
+admin = false
+root = true
+roles = ["guest"]
+"""
+
+
+def orchard(*accounts: Account) -> Machine:
+    return Machine(
+        name="orchard-mac",
+        roles=("server",),
+        transport="ssh",
+        host="orchard-mac",
+        accounts=accounts,
+    )
+
+
+def apply(mac: FakeMac, text: str, machine: Machine, **options):
+    return run_machine(
+        machine, mac, records(text), bundled_roles(), RunOptions(apply=True, **options)
+    )
+
+
+def test_a_lock_disables_the_password_and_stops_the_sessions():
+    mac = FakeMac(users={"alice": True, "bob": False})
+    (outcome,) = apply(mac, ACCOUNT, orchard(Account("bob", ("guest",), locked=True)))
+    assert (outcome.status, outcome.current) == (Status.APPLIED, "standard, locked")
+    assert mac.locked_users == {"bob"}
+    commands = [call.argv for call in mac.calls if call.root]
+    assert ("/usr/bin/pwpolicy", "-u", "bob", "-disableuser") in commands
+    assert ("/bin/launchctl", "bootout", "gui/501") in commands
+    assert ("/usr/bin/pkill", "-u", "bob") in commands
+
+
+def test_an_unlock_enables_the_password_and_nothing_else():
+    mac = FakeMac(users={"alice": True, "bob": False}, locked_users={"bob"})
+    (outcome,) = apply(mac, ACCOUNT, orchard(Account("bob", ("guest",))))
+    assert (outcome.status, outcome.current) == (Status.APPLIED, "standard")
+    assert mac.locked_users == set()
+    assert not any(call.argv[0] == "/usr/bin/pkill" for call in mac.calls)
+
+
+def test_the_account_of_the_connection_is_never_locked():
+    mac = FakeMac(users={"alice": False})
+    (outcome,) = apply(mac, ACCOUNT, orchard(Account("alice", ("guest",), locked=True)))
+    assert outcome.status is Status.BLOCKED
+    assert outcome.note == "The run connects as alice: a lock would stop it."
+    assert mac.locked_users == set()
+
+
+def test_a_new_locked_account_is_created_locked(monkeypatch):
+    monkeypatch.setattr(SecretReference, "reveal", lambda _: "pear-tart-42")
+    mac = FakeMac(users={"alice": True})
+    entry = Account("bob", ("guest",), SecretReference("orchard-bob"), locked=True)
+    (outcome,) = apply(mac, ACCOUNT, orchard(entry))
+    assert (outcome.status, outcome.current) == (Status.APPLIED, "standard, locked")
+    assert mac.locked_users == {"bob"}
+
+
+def test_a_lock_state_that_pwpolicy_does_not_tell_is_an_error():
+    mac = FakeMac(users={"alice": True, "bob": False})
+    mac.outputs[("/usr/bin/pwpolicy", "-u", "bob", "-authentication-allowed")] = (
+        0,
+        "User <bob> is not allowed to authenticate: the password expired.\n",
+    )
+    (outcome,) = apply(mac, ACCOUNT, orchard(Account("bob", ("guest",))))
+    assert outcome.status is Status.ERROR
+    assert "pwpolicy did not tell whether bob logs in" in outcome.note
+
+
+# The SSH keys of an account.
+
+KEYS = """
+[[authorized-keys]]
+roles = ["guest"]
+"""
+
+
+def test_the_keys_of_the_machine_file_are_the_keys_of_the_account():
+    mac = FakeMac(users={"alice": True, "bob": False})
+    machine = orchard(Account("bob", ("guest",), ssh_keys=(KEY,)))
+    (outcome,) = apply(mac, KEYS, machine)
+    assert outcome.status is Status.APPLIED
+    written = mac.files["/Users/bob/.ssh/authorized_keys"]
+    assert (written.content, written.mode, written.owner) == (f"{KEY}\n", "600", "bob")
+
+
+def test_an_account_without_keys_keeps_its_file():
+    mac = FakeMac(users={"alice": True, "bob": False})
+    (outcome,) = apply(mac, KEYS, orchard(Account("bob", ("guest",))))
+    assert outcome.status is Status.SKIPPED
+    assert "/Users/bob/.ssh/authorized_keys" not in mac.files
+
+
+def test_an_authorized_keys_record_takes_no_path():
+    with pytest.raises(RecordError, match="takes its keys from the machine file"):
+        records('[[authorized-keys]]\npath = "/etc/motd"\nroles = ["guest"]\n')
+
+
+# The share of the machine, and the signature of the devices of its guest.
+
+SHARE = """
+[[tailscale-share]]
+account = "bob"
+login = "bob@example.com"
+roles = ["server"]
+"""
+
+SIGNATURE = f"""
+[[tailnet-lock-node]]
+account = "bob"
+node-key = "{NODE}"
+rotation-key = "{ROTATION}"
+roles = ["server"]
+"""
+
+
+class Tailnet:
+    """The invites of the machine in the API, and the controller that changes
+    them with `curl` and signs nodes with the Tailscale app."""
+
+    def __init__(self, invites=(), *, status: int | None = None) -> None:
+        self.invites = [dict(invite) for invite in invites]
+        self.status = status
+        self.controller = FakeMac(machine="controller", user="carol")
+        answer = self.controller._answer
+
+        def controller_answer(argv, root, account, input):
+            result = answer(argv, root, account, input)
+            if argv[0] == CURL:
+                (invite,) = json.loads(argv[argv.index("--data") + 1])
+                self.invites.append({"id": "7", **invite, "accepted": False})
+                return CommandResult(argv, 0, "[]", "")
+            if argv[0] == CONTROLLER_TAILSCALE:
+                return CommandResult(argv, 0, "", "")
+            return result
+
+        self.controller._answer = controller_answer
+
+    def fetch(self, method, path, token, body=None):
+        if self.status is not None:
+            msg = f"The Tailscale API answered {self.status}."
+            raise TailnetError(msg, self.status)
+        return [dict(invite) for invite in self.invites]
+
+
+@pytest.fixture
+def token(monkeypatch):
+    monkeypatch.setattr(SecretReference, "reveal", lambda _: "tskey-api-plum")
+
+
+def run_tailnet(mac: FakeMac, text: str, tailnet: Tailnet, *, apply: bool = True):
+    return run_machine(
+        orchard(Account("bob", ("guest",))),
+        mac,
+        records(text),
+        bundled_roles(),
+        RunOptions(apply=apply),
+        controller=tailnet.controller,
+    )
+
+
+def test_a_missing_share_posts_an_invite_from_the_controller(monkeypatch, token):
+    tailnet_ = Tailnet()
+    monkeypatch.setattr(tailnet, "fetch", tailnet_.fetch)
+    mac = FakeMac(tailnet="Running")
+    (outcome,) = run_tailnet(mac, SHARE, tailnet_)
+    assert (outcome.status, outcome.current) == (Status.BLOCKED, "invite sent")
+    assert outcome.note.startswith("The change ran. Tailscale emailed the invite")
+    (post,) = tailnet_.controller.calls
+    assert post.argv[0] == CURL
+    assert post.argv[-1] == f"{tailnet.API}/device/nOrchard1CNTRL/device-invites"
+    assert "tskey-api-plum" not in post.argv
+    assert post.input == 'header = "Authorization: Bearer tskey-api-plum"\n'
+    assert not any(call.argv[0] == CURL for call in mac.calls)
+
+
+@pytest.mark.parametrize(
+    ("invite", "status", "current"),
+    [
+        (
+            {
+                "email": "Bob@Example.com",
+                "accepted": True,
+                "acceptedBy": {"loginName": "bob@example.com"},
+            },
+            Status.OK,
+            "accepted by bob@example.com",
+        ),
+        (
+            {
+                "email": "bob@example.com",
+                "accepted": False,
+                "created": "2026-12-21T10:00:00Z",
+            },
+            Status.BLOCKED,
+            "invite sent",
+        ),
+        (
+            {
+                "email": "bob@example.com",
+                "accepted": True,
+                "acceptedBy": {"loginName": "mallory@example.net"},
+            },
+            Status.ERROR,
+            "accepted by mallory@example.net",
+        ),
+    ],
+)
+def test_the_share_reads_the_invites_of_its_login(
+    monkeypatch, token, invite, status, current
+):
+    tailnet_ = Tailnet([{"id": "1", **invite}])
+    monkeypatch.setattr(tailnet, "fetch", tailnet_.fetch)
+    (outcome,) = run_tailnet(FakeMac(tailnet="Running"), SHARE, tailnet_, apply=False)
+    assert (outcome.status, outcome.current) == (status, current)
+    assert tailnet_.controller.calls == []
+
+
+def test_a_refused_token_blocks_the_share_with_the_way_to_a_new_one(monkeypatch, token):
+    tailnet_ = Tailnet(status=401)
+    monkeypatch.setattr(tailnet, "fetch", tailnet_.fetch)
+    (outcome,) = run_tailnet(FakeMac(tailnet="Running"), SHARE, tailnet_, apply=False)
+    assert outcome.status is Status.BLOCKED
+    assert "-s inframac-tailscale-api -w" in outcome.note
+
+
+@pytest.mark.parametrize(
+    ("lock", "status", "signed"),
+    [
+        ({"Enabled": True, "VisiblePeers": [{"NodeKey": NODE}]}, Status.OK, False),
+        ({"Enabled": True, "FilteredPeers": [{"NodeKey": NODE}]}, Status.FAILED, True),
+        ({"Enabled": True}, Status.BLOCKED, False),
+        ({"Enabled": False}, Status.SKIPPED, False),
+    ],
+)
+def test_a_device_is_signed_once_the_machine_lists_it_locked_out(lock, status, signed):
+    tailnet_ = Tailnet()
+    mac = FakeMac(tailnet="Running", tailnet_lock=lock)
+    (outcome,) = run_tailnet(mac, SIGNATURE, tailnet_)
+    # The fake keeps the node locked out after the signature, so its read-back
+    # fails: the test checks the command that the controller ran.
+    assert outcome.status is status
+    sign = [call.argv for call in tailnet_.controller.calls]
+    assert sign == (
+        [(CONTROLLER_TAILSCALE, "lock", "sign", NODE, ROTATION)] if signed else []
+    )
+
+
+def test_a_signed_device_reads_back_signed():
+    tailnet_ = Tailnet()
+    mac = FakeMac(
+        tailnet="Running",
+        tailnet_lock={"Enabled": True, "FilteredPeers": [{"NodeKey": NODE}]},
+    )
+    original = tailnet_.controller._answer
+
+    def sign(argv, root, account, input):
+        result = original(argv, root, account, input)
+        if argv[0] == CONTROLLER_TAILSCALE:
+            mac.tailnet_lock = {"Enabled": True, "VisiblePeers": [{"NodeKey": NODE}]}
+        return result
+
+    tailnet_.controller._answer = sign
+    (outcome,) = run_tailnet(mac, SIGNATURE, tailnet_)
+    assert (outcome.status, outcome.current) == (Status.APPLIED, "signed")
+
+
+@pytest.mark.parametrize(
+    "table",
+    [
+        'login = "bob"',
+        'login = "bob@example.com"\ntoken = "vault:plum"',
+    ],
+)
+def test_a_share_needs_an_email_and_a_keychain_token(table):
+    with pytest.raises(RecordError):
+        records(f'[[tailscale-share]]\naccount = "bob"\n{table}\nroles = ["server"]\n')
+
+
+# A run of one account.
+
+
+def test_a_run_of_one_account_keeps_its_records_and_those_that_name_it():
+    machine = orchard(Account("alice", ("admin",)), Account("bob", ("guest",)))
+    text = (
+        ACCOUNT
+        + KEYS
+        + SHARE
+        + SHARE.replace('"bob"', '"carol"')
+        + """
+[[remote-access-account]]
+service = "screen-sharing"
+account = "bob"
+allowed = true
+roles = ["server"]
+
+[[spotlight]]
+indexing = false
+roles = ["server"]
+"""
+    )
+    narrowed, kept = for_account(machine, records(text), bundled_roles(), "bob")
+    assert [entry.name for entry in narrowed.accounts] == ["bob"]
+    assert [record.id for record in kept] == [
+        "account:standard",
+        "remote-access-account:screen-sharing:bob",
+        "authorized-keys",
+        "tailscale-share:bob",
+    ]
+
+
+# The account commands.
+
+
+@pytest.fixture
+def guest_inventory(tmp_path, monkeypatch):
+    folder = tmp_path / "inventory"
+    folder.mkdir()
+    (folder / "orchard.toml").write_text(ORCHARD, encoding="UTF-8")
+    monkeypatch.setenv("INFRAMAC_INVENTORY", str(folder))
+    mac = FakeMac(user="alice", users={"alice": True})
+    monkeypatch.setattr("inframac.cli.accounts.make_target", lambda *args: mac)
+    monkeypatch.setattr("inframac.engine.run.make_target", lambda *args: mac)
+    # The records of the package become the two that a guest needs here.
+    monkeypatch.setattr(
+        "inframac.engine.run.bundled_files",
+        lambda: [("accounts.toml", ACCOUNT + KEYS)],
+    )
+    return folder / "orchard.toml", mac
+
+
+def test_add_writes_the_block_then_creates_the_account(invoke, guest_inventory):
+    path, mac = guest_inventory
+    result = invoke(
+        inframac,
+        "account",
+        "add",
+        "orchard",
+        "bob",
+        "--full-name",
+        "Bob Apple",
+        "--ssh-key",
+        KEY,
+        input="plum-jam-7\nplum-jam-7\n",
+    )
+    assert result.exit_code == 0, result.output
+    assert read_block(path.read_text(encoding="UTF-8"), "bob") == block(
+        share=None, node_keys=()
+    )
+    assert mac.created == {"bob": ("Bob Apple", "plum-jam-7\n")}
+    assert mac.files["/Users/bob/.ssh/authorized_keys"].content == f"{KEY}\n"
+    assert mac.access_lists == {
+        "com.apple.access_screensharing": {"bob"},
+        "com.apple.access_ssh": {"bob"},
+    }
+    again = invoke(inframac, "account", "add", "orchard", "bob")
+    assert again.exit_code == 0, again.output
+    assert "Password" not in again.stderr
+
+
+def test_lock_and_unlock_change_the_block_and_the_mac(invoke, guest_inventory):
+    path, mac = guest_inventory
+    path.write_text(
+        with_block(ORCHARD, "bob", block(share=None, node_keys=())), encoding="UTF-8"
+    )
+    mac.users["bob"] = False
+    mac.access_lists = {
+        "com.apple.access_screensharing": {"bob"},
+        "com.apple.access_ssh": {"bob"},
+    }
+    result = invoke(inframac, "account", "lock", "orchard", "bob")
+    assert result.exit_code == 0, result.output
+    assert read_block(path.read_text(encoding="UTF-8"), "bob").locked
+    assert mac.locked_users == {"bob"}
+    assert mac.access_lists == {
+        "com.apple.access_screensharing": set(),
+        "com.apple.access_ssh": set(),
+    }
+    result = invoke(inframac, "account", "unlock", "orchard", "bob")
+    assert result.exit_code == 0, result.output
+    assert mac.locked_users == set()
+    assert mac.access_lists["com.apple.access_ssh"] == {"bob"}
+
+
+def test_remove_deletes_the_account_and_its_block(invoke, guest_inventory):
+    path, mac = guest_inventory
+    path.write_text(
+        with_block(ORCHARD, "bob", block(share=None, node_keys=())), encoding="UTF-8"
+    )
+    mac.users["bob"] = False
+    refused = invoke(inframac, "account", "remove", "orchard", "bob", input="robert\n")
+    assert refused.exit_code == 1
+    assert "bob" in mac.users
+    result = invoke(inframac, "account", "remove", "orchard", "bob", input="bob\n")
+    assert result.exit_code == 0, result.output
+    assert "bob" not in mac.users
+    assert path.read_text(encoding="UTF-8") == ORCHARD
+    deleted = [
+        call.argv for call in mac.calls if call.argv[0] == "/usr/sbin/sysadminctl"
+    ]
+    assert deleted == [("/usr/sbin/sysadminctl", "-deleteUser", "bob")]
+
+
+def test_add_refuses_an_account_written_by_hand(invoke, guest_inventory):
+    path, _ = guest_inventory
+    path.write_text(
+        ORCHARD + '\n[[accounts]]\nname = "bob"\nroles = ["guest"]\n', encoding="UTF-8"
+    )
+    result = invoke(inframac, "account", "add", "orchard", "bob")
+    assert result.exit_code == 2
+    assert "outside the block" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (f"{NODE} {ROTATION}", ((NODE, ROTATION),)),
+        (NODE, ((NODE, None),)),
+        (
+            json.dumps({"NodeKey": NODE, "PublicKey": ROTATION, "Enabled": False}),
+            ((NODE, ROTATION),),
+        ),
+    ],
+)
+def test_add_reads_a_node_key_in_each_form(invoke, guest_inventory, value, expected):
+    path, mac = guest_inventory
+    mac.users["bob"] = False
+    result = invoke(
+        inframac, "account", "add", "orchard", "bob", "--node-key", value, "--dry-run"
+    )
+    assert result.exit_code == 0, result.output
+    assert read_block(result.stdout, "bob").node_keys == expected
+    assert path.read_text(encoding="UTF-8") == ORCHARD
+
+
+@pytest.mark.parametrize(("listed", "found"), [(True, True), (False, False)])
+def test_wait_reads_the_lock_status_until_the_device_shows_up(
+    monkeypatch, listed, found
+):
+    from inframac.cli import accounts
+
+    mac = FakeMac(tailnet="Running", tailnet_lock={"Enabled": True})
+    reads = []
+    answer = mac._answer
+
+    def lock_status(argv, root, account, input):
+        if argv[1:3] == ("lock", "status"):
+            reads.append(argv)
+            if listed and len(reads) == 2:
+                mac.tailnet_lock = {
+                    "Enabled": True,
+                    "FilteredPeers": [{"NodeKey": NODE}],
+                }
+        return answer(argv, root, account, input)
+
+    mac._answer = lock_status
+    monkeypatch.setattr(accounts, "make_target", lambda *args: mac)
+    monkeypatch.setattr(accounts, "POLL_SECONDS", 0)
+    assert (
+        accounts._wait_for_devices(orchard(), block(), 0.001 if not listed else 1, 5)
+        is found
+    )
+    assert len(reads) >= (2 if listed else 1)

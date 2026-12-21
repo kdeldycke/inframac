@@ -26,8 +26,16 @@ so the records of a new account apply in the same run, before its first login.
 
 An account that exists keeps its kind: one that is an administrator where the
 record wants a standard account, or the reverse, is blocked, for a change in
-System Settings. No record deletes an account: `sudo sysadminctl -deleteUser
-{name}` does, by hand.
+System Settings. No record deletes an account: `inframac account remove` does,
+or `sudo sysadminctl -deleteUser {name}` by hand.
+
+An account with `locked = true` in its machine file has its password disabled,
+with `pwpolicy -disableuser`. On macOS 27.2.1, it then logs in neither at the
+login window nor over Screen Sharing, and `sshd` closes the connection of its
+SSH keys too. The lock also ends its GUI session and stops its processes, its
+SSH sessions included. `pwpolicy -enableuser` unlocks it, with its password and
+its files as they were. `pwpolicy -authentication-allowed` reads the state,
+without root. The record never locks the account that the run connects as.
 """
 
 from __future__ import annotations
@@ -48,6 +56,26 @@ DSCL: Final = "/usr/bin/dscl"
 DSMEMBERUTIL: Final = "/usr/bin/dsmemberutil"
 
 SYSADMINCTL: Final = "/usr/sbin/sysadminctl"
+
+PWPOLICY: Final = "/usr/bin/pwpolicy"
+
+LAUNCHCTL: Final = "/bin/launchctl"
+
+PKILL: Final = "/usr/bin/pkill"
+
+ALLOWED: Final = "Policy allows user"
+"""What `pwpolicy -authentication-allowed` prints for an account that logs in."""
+
+DISABLED: Final = "account is disabled"
+"""What `pwpolicy -authentication-allowed` prints for a locked account."""
+
+NO_SESSION: Final = frozenset({0, 3, 113, 125})
+"""Exit codes of `launchctl bootout gui/{uid}` for an account with no GUI
+session. On macOS 27.2.1, it answered 125: `Domain does not support specified
+action`."""
+
+NO_PROCESS: Final = frozenset({0, 1})
+"""Exit codes of `pkill`: 1 when no process matched."""
 
 ADMIN_GROUP: Final = "admin"
 """The group of the administrators of a Mac."""
@@ -95,34 +123,6 @@ class AccountRecord(Record):
             return scope.outcome(
                 self, Status.ERROR, note="An account record names account roles."
             )
-        exists, membership = scope.target.run_batch([
-            (DSCL, ".", "-read", f"/Users/{name}", "UniqueID"),
-            (DSMEMBERUTIL, "checkmembership", "-U", name, "-G", ADMIN_GROUP),
-        ])
-        if exists.ok:
-            if NOT_MEMBER in membership.stdout:
-                current = "standard"
-            elif MEMBER in membership.stdout:
-                current = "admin"
-            else:
-                return scope.outcome(
-                    self,
-                    Status.ERROR,
-                    note=f"dsmemberutil did not tell whether {name} is an"
-                    f" administrator: {membership.stdout.strip()[:200]}",
-                )
-            if current == self.wanted:
-                return scope.outcome(
-                    self, Status.OK, current=current, desired=self.wanted
-                )
-            return scope.outcome(
-                self,
-                Status.BLOCKED,
-                current=current,
-                desired=self.wanted,
-                note=f"Make {name} a {self.wanted} account in System Settings >"
-                " Users & Groups: a record never changes the kind of an account.",
-            )
         entry = next(
             (
                 account
@@ -131,12 +131,71 @@ class AccountRecord(Record):
             ),
             None,
         )
+        locked = entry is not None and entry.locked
+        desired = shown(self.wanted, locked=locked)
+        exists, membership, policy = scope.target.run_batch([
+            (DSCL, ".", "-read", f"/Users/{name}", "UniqueID"),
+            (DSMEMBERUTIL, "checkmembership", "-U", name, "-G", ADMIN_GROUP),
+            (PWPOLICY, "-u", name, "-authentication-allowed"),
+        ])
+        if exists.ok:
+            if NOT_MEMBER in membership.stdout:
+                kind = "standard"
+            elif MEMBER in membership.stdout:
+                kind = "admin"
+            else:
+                return scope.outcome(
+                    self,
+                    Status.ERROR,
+                    note=f"dsmemberutil did not tell whether {name} is an"
+                    f" administrator: {membership.stdout.strip()[:200]}",
+                )
+            if kind != self.wanted:
+                return scope.outcome(
+                    self,
+                    Status.BLOCKED,
+                    current=kind,
+                    desired=desired,
+                    note=f"Make {name} a {self.wanted} account in System Settings >"
+                    " Users & Groups: a record never changes the kind of an account.",
+                )
+            if DISABLED in policy.stdout:
+                is_locked = True
+            elif ALLOWED in policy.stdout:
+                is_locked = False
+            else:
+                return scope.outcome(
+                    self,
+                    Status.ERROR,
+                    note=f"pwpolicy did not tell whether {name} logs in:"
+                    f" {policy.stdout.strip()[:200]}",
+                )
+            current = shown(kind, locked=is_locked)
+            if is_locked is locked:
+                return scope.outcome(self, Status.OK, current=current, desired=desired)
+            if locked and name == scope.connection_account:
+                return scope.outcome(
+                    self,
+                    Status.BLOCKED,
+                    current=current,
+                    desired=desired,
+                    note=f"The run connects as {name}: a lock would stop it.",
+                )
+            uid = exists.stdout.rpartition(":")[2].strip()
+            steps = (
+                lock_steps(name, uid)
+                if locked
+                else (Step((PWPOLICY, "-u", name, "-enableuser"), root=True),)
+            )
+            return scope.outcome(
+                self, Status.CHANGE, current=current, desired=desired, steps=steps
+            )
         if entry is None or entry.password is None:
             return scope.outcome(
                 self,
                 Status.BLOCKED,
                 current="absent",
-                desired=self.wanted,
+                desired=desired,
                 note=f"Name the password of {name} in its machine file, like"
                 ' password = "keychain:SERVICE": the record creates the account'
                 " with it.",
@@ -148,7 +207,7 @@ class AccountRecord(Record):
                 self,
                 Status.BLOCKED,
                 current="absent",
-                desired=self.wanted,
+                desired=desired,
                 note=str(ex),
             )
         # The other records of the account wait for it: see `plan.resolve()`.
@@ -163,10 +222,27 @@ class AccountRecord(Record):
             "-",
             *(("-admin",) if self.admin else ()),
         )
+        create = Step(argv, root=True, input=f"{secret}\n", secrets=(secret,))
+        disable = Step((PWPOLICY, "-u", name, "-disableuser"), root=True)
         return scope.outcome(
             self,
             Status.CHANGE,
             current="absent",
-            desired=self.wanted,
-            steps=(Step(argv, root=True, input=f"{secret}\n", secrets=(secret,)),),
+            desired=desired,
+            steps=(create, disable) if locked else (create,),
         )
+
+
+def shown(kind: str, *, locked: bool) -> str:
+    """The kind of an account and its lock, for the report."""
+    return f"{kind}, locked" if locked else kind
+
+
+def lock_steps(name: str, uid: str) -> tuple[Step, ...]:
+    """Disable the password of an account, end its GUI session, then stop the
+    processes it has left, like its SSH sessions."""
+    return (
+        Step((PWPOLICY, "-u", name, "-disableuser"), root=True),
+        Step((LAUNCHCTL, "bootout", f"gui/{uid}"), root=True, ok_codes=NO_SESSION),
+        Step((PKILL, "-u", name), root=True, ok_codes=NO_PROCESS),
+    )

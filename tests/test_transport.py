@@ -115,6 +115,29 @@ def test_run_batch_reports_commands_after_a_dead_script_as_not_run():
     assert [result.returncode for result in results] == [0, None, None]
 
 
+class ScriptTarget(Target):
+    """A machine that keeps the script of each batch, and runs nothing."""
+
+    scripts: list[str]
+
+    def _execute(self, argv, *, input, timeout, secrets):
+        self.scripts.append(input or "")
+        return CommandResult(tuple(argv), 0, "", "")
+
+
+@pytest.mark.parametrize(
+    ("account", "first"), [("bob", "cd / || exit 1"), (None, "PATH=")]
+)
+def test_a_batch_of_another_account_starts_in_the_root_folder(account, first):
+    """The folder of the connection, like a home folder at mode 700, can be
+    closed to the other account, and the shell then prints a `getcwd` error
+    into the output of each command."""
+    target = ScriptTarget("orchard-mac")
+    target.scripts = []
+    target.run_batch([("/bin/echo", "rose")], account=account)
+    assert target.scripts[0].startswith(first)
+
+
 class RefusingTarget(Target):
     """A machine whose `sudo` wants a password, which `sudo -n` cannot ask for."""
 
