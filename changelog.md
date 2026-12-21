@@ -47,6 +47,8 @@
 - Install Claude from the Chrome Web Store and Consent-O-Matic `1.1.5` in ungoogled-chromium for the owner account of desktops, both allowed in Incognito windows.
 - Add `webstore` to `chromium-extension` records, which install the newest build of the Chrome Web Store, and make `pack-extension` take the key of each extension.
 - Make Chromium delete the site data of every site but claude.ai at quit, and block third-party cookies, for the owner account of desktops.
+- Keep UTM `5.0.9` running after its last window closes, and let its full screen guests fill the area beside the camera housing, on desktops.
+- Turn off Vulkan and DirectX for the QEMU guests of UTM `5.0.9` on desktops, and swap their Command and Option keys.
 - Let two `json` records set different keys of one file, like a machine file that keeps one more site signed in to Chromium.
 - Show only the keys that a `json` record sets in reports, not the whole objects that hold them.
 - Fix the view link of the page of each service and of each file of records, which returned 404.
@@ -75,6 +77,7 @@
 - Note where macOS 27.3 keeps the aerial wallpapers, the models of Apple Intelligence, the definitions of XProtect and the icon caches of each account.
 - Note the wording of the block-all mode of the firewall, why `lsregister` fails in the cask sandbox of Homebrew 7, and when Gatekeeper calls an app damaged.
 - Note that a process with full disk access reads the system TCC database without root, on macOS 27.3.
+- Note that UTM `5.0.9` ignores its *Running VMs on quit* setting while the `NoQuitConfirmation` record is on.
 - Correct the versions of macOS from which the Apple Intelligence restriction keys apply, to match the schema of Apple.
 - Move the list of the projects read, with their versions, from the benchmark page to `docs/assets/projects-read.csv`.
 - Note that Safari 27.2 asks once to confirm the file of the status page, at the first click on its favorite.

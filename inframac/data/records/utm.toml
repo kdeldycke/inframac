@@ -1,10 +1,63 @@
-# Quit UTM, or close the window of a running guest, without confirmation. On
-# quit, this also skips the suspend snapshot UTM otherwise saves of each
-# running guest: the guests stop at once, without a clean shutdown.
+# UTM starts each QEMU guest through `QEMUHelper`, the XPC service of its
+# bundle. It adds no launchd job, login item or extension, and it has no updater
+# of its own: Homebrew updates the `utm` cask. At the first start of each
+# version, UTM fetches the release notes of that version from the GitHub API and
+# shows them. UTM 5.0.9 takes a value written while it runs: its Settings window
+# shows the value, and the value stays after UTM quits.
+
+# Keep UTM running after its last window closes. By default, UTM quits when its
+# last window closes and no guest runs.
+[[defaults]]
+domain = "com.utmapp.UTM"
+key = "KeepRunningAfterLastWindowClosed"
+value = true
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+
+# Quit at once, whatever state the guests are in. UTM 5.0.9 then saves no state
+# and asks no guest to shut down, so each running guest stops without a clean
+# shutdown, and the "Running VMs on quit" setting has no effect. Closing the
+# window of a running guest still saves the state of that guest first: the key
+# only skips the confirmation that UTM shows when it cannot save that state, and
+# the guest then stops.
 [[defaults]]
 domain = "com.utmapp.UTM"
 key = "NoQuitConfirmation"
 value = true
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+
+# A full screen guest also fills the area beside the camera housing, which the
+# menu bar covers while it shows. UTM 5.0.9 leaves that area empty when
+# `AppleMenuBarVisibleInFullscreen` keeps the menu bar shown in full screen.
+[[defaults]]
+domain = "com.utmapp.UTM"
+key = "FullScreenUseCameraHousingArea"
+value = true
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+
+# No Vulkan and no DirectX for the QEMU guests with GPU acceleration: their GPU
+# device gets neither `venus` nor `neptune`, nor the 8 GiB `hostmem` that either
+# one adds. UTM reads the two keys each time it starts a guest.
+#
+# Values, as defined in
+# https://github.com/utmapp/UTM/blob/v5.0.9-2/Services/UTMQemuSystemBackends.h:
+#   0   default
+#   1   disabled
+#   2   MoltenVK for Vulkan, DXMT for DirectX
+#   3   KosmicKrisp for Vulkan, on macOS 26 and later, D3DMetal for DirectX
+[[defaults]]
+domain = "com.utmapp.UTM"
+key = "QEMUVulkanDriver"
+value = 1
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+
+[[defaults]]
+domain = "com.utmapp.UTM"
+key = "QEMUDirectXDriver"
+value = 1
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 
@@ -14,7 +67,7 @@ gates = ["full-disk-access"]
 # guest already running keeps its old backend until it restarts.
 #
 # Values, as defined in
-# https://github.com/utmapp/UTM/blob/v4.7.5/Services/UTMQemuSystemBackends.h:
+# https://github.com/utmapp/UTM/blob/v5.0.9-2/Services/UTMQemuSystemBackends.h:
 #   0   default, which resolves to SPICE
 #   1   SPICE with GStreamer, for input and output
 #   2   CoreAudio, for output only
@@ -22,6 +75,16 @@ gates = ["full-disk-access"]
 domain = "com.utmapp.UTM"
 key = "QEMUSoundBackend"
 value = 2
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+
+# In the window of a QEMU guest, Command sends Option and Option sends Command.
+# The modifier picker of the Settings window writes this key and
+# `IsCtrlCmdSwapped`, which wins when both are true.
+[[defaults]]
+domain = "com.utmapp.UTM"
+key = "IsCmdOptSwapped"
+value = true
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 
