@@ -10,18 +10,18 @@ argument-hint: '[project URL or owner/repo]'
 
 Read the whole project at one version, and carry each fact that it holds into inframac: the catalog of services, the records of the roles, and the docs. The goal is coverage. When the pass ends, inframac knows everything that the project knows.
 
-The project itself appears in one place only: the benchmark, with the version read. The pass is a one-time analysis at that version. No note, role, docstring, docs page, changelog entry or commit message names, links or quotes the project.
+The project itself appears in two places only: the benchmark page, and `docs/assets/projects-read.csv`, with the version read. The pass is a one-time analysis at that version. No note, role, docstring, docs page, changelog entry or commit message names, links or quotes the project.
 
 ## Check that the project is new
 
 Run this check before any other step: a full read costs many API calls and a long session. When it finds anything, stop and ask the user, then go on with what they choose.
 
-- **A project known before.** Search `docs/benchmark.md` for its `owner/repo` and its name: a row of *Projects read*, a compared column or an excluded group. Ask the user whether to run *A project read before*, or to stop.
+- **A project known before.** Search `docs/assets/projects-read.csv` and `docs/benchmark.md` for its `owner/repo` and its name: a row of the CSV, a compared column or an excluded group. Ask the user whether to run *A project read before*, or to stop.
 - **Its lineage.** Read `full_name`, `fork`, `parent`, `source` and `archived` from `gh api repos/{owner}/{repo}`, then the credits and the links of its readme. A `full_name` other than the one given means a rename, and a `parent` a fork. An archived project, or a readme that names a successor, has moved on. A credit names a project that it builds on. Run the same checks on each project that they name, until they name no new one: one question then covers the whole chain. Search `docs/benchmark.md` for each project that these checks name. Ask the user which ones to read: the project as given, its parent, its successor, the project that it credits, or none.
 
 ## Check that the project is a source
 
-A project is a source when it acts on what inframac records or catalogs: the settings, services, profiles, packages or files of macOS. Read its readme and the layout of its code first. A project that only drives other tools, with no list of its own, teaches nothing: add its row to the *Projects read* table, place it on the page as *The benchmark row* says, and stop.
+A project is a source when it acts on what inframac records or catalogs: the settings, services, profiles, packages or files of macOS. Read its readme and the layout of its code first. A project that only drives other tools, with no list of its own, teaches nothing: add its row to `docs/assets/projects-read.csv`, place it on the page as *The benchmark row* says, and stop.
 
 Pick the version to read: the newest release tag, or the newest commit when the project has no tags. Write it down. Every later step reads that version, and the benchmark row names it. When inframac read the project before, follow *A project read before* in place of a full read.
 
@@ -29,11 +29,11 @@ Pick the version to read: the newest release tag, or the newest commit when the 
 
 A project that a pass read already gets a pass over what changed since then, not a new full read:
 
-1. Find the date and the version of the last pass. The *Projects read* table of `docs/benchmark.md` gives both. A project that `docs/benchmark.md` names outside that table was read before the table existed: date that pass from the log of inframac, with `git log --format='%as %h %s' -S '{owner}/{repo}' -- docs/benchmark.md` and the commits of the catalog and the docs around it. Its version is then the newest release or commit of the project before that date.
+1. Find the date and the version of the last pass. `docs/assets/projects-read.csv` gives both, in its `version` and `read_on` columns. A project that `docs/benchmark.md` names and the CSV does not list was read before that list existed: date that pass from the log of inframac, with `git log --format='%as %h %s' -S '{owner}/{repo}' -- docs/benchmark.md` and the commits of the catalog and the docs around it. Its version is then the newest release or commit of the project before that date.
 2. Compare that date with the update dates of the project: its last push or revision, its newest release, and its newest issue, comment or discussion. When none is later, nothing changed: stop.
 3. Collect only what changed: the commits from the version read to the new version, with `git log --patch {old}..{new}`, the issues and pull requests updated since the date, with `issues?state=all&since={date}`, their comments, with `issues/comments?since={date}` and `pulls/comments?since={date}`, and the releases and discussions created or updated since. Give the date to the collector script.
 4. Sort and write each new fact as a full pass does. A fact of the last pass that a newer commit or report contradicts takes the newer version of macOS.
-5. Update the row of the project in the *Projects read* table with the new version and date.
+5. Update the row of the project in `docs/assets/projects-read.csv` with the new version and date.
 
 ## Read all of it
 
@@ -123,7 +123,7 @@ Write each result where it belongs: the docstring of the module that acts on it,
 
 ## The benchmark row
 
-`docs/benchmark.md` is the one page that names the project. Add its row to the *Projects read* table, with the version read and the date of the pass, or update the row it has: the next pass reads there which projects inframac knows, and at which version. Then place the project on the page. A project that the page compares gets its column and a metrics subject in `[tool.repomatic.metrics]` of `pyproject.toml`, and each evidence link of its column names the version read: move a link pinned to an older tag to the same lines in the version read, found by their content. Any other project, like one with no commit on its default branch for 12 months, joins a group of the excluded projects, and gets no subject. Load the `benchmark-update` skill when it is installed; otherwise edit the page by hand, like its other rows.
+`docs/benchmark.md` is the one page that names the project. Add its row to `docs/assets/projects-read.csv`, with its name, its URL, the version read and the date of the pass, or update the row it has: the next pass reads there which projects inframac knows, and at which version. No page shows that file. Then place the project on the page. A project that the page compares gets its column and a metrics subject in `[tool.repomatic.metrics]` of `pyproject.toml`, and each evidence link of its column names the version read: move a link pinned to an older tag to the same lines in the version read, found by their content. Any other project, like one with no commit on its default branch for 12 months, joins a group of the excluded projects, and gets no subject. Load the `benchmark-update` skill when it is installed; otherwise edit the page by hand, like its other rows.
 
 ## Check and close
 

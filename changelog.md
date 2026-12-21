@@ -63,6 +63,7 @@
 - Note the wording of the block-all mode of the firewall, why `lsregister` fails in the cask sandbox of Homebrew 7, and when Gatekeeper calls an app damaged.
 - Note that a process with full disk access reads the system TCC database without root, on macOS 27.3.
 - Correct the versions of macOS from which the Apple Intelligence restriction keys apply, to match the schema of Apple.
+- Move the list of the projects read, with their versions, from the benchmark page to `docs/assets/projects-read.csv`.
 - Note that Safari 27.2 asks once to confirm the file of the status page, at the first click on its favorite.
 - Pin the evidence links of a compared project to its newest release, and compare how it and inframac stop the personal knowledge graph.
 - Add the Screen Sharing agent `com.apple.screensharing.liveactivityextra`, which macOS 27.2.1 ships, to the catalog.

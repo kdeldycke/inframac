@@ -270,34 +270,6 @@ Setup scripts and collections:
 
 Fewer than 25 stars: [macoscode](https://github.com/Jarvis322/macoscode), [mscp_scripts](https://github.com/boberito/mscp_scripts), [launchdeck](https://github.com/sderosiaux/launchdeck), [mac-setup-playbook](https://github.com/Lutharo-enjoyer/mac-setup-playbook), [defaults-rs](https://github.com/hitblast/defaults-rs), [macrift](https://github.com/emylfy/macrift), [infra](https://github.com/michaelbrusegard/infra), [macos-sequoia-optimisation](https://github.com/hodorogandrei/macos-sequoia-optimisation), [sovereign-mac](https://github.com/chrisvrakas/sovereign-mac), [macos-setup](https://github.com/agnesk92/macos-setup), [lime](https://github.com/regulad/lime), [macos-debloater](https://github.com/blessed0x/macos-debloater), [macos-privacy-hardening](https://github.com/Jeremy-Burgos/macos-privacy-hardening), [instant-dock-reveal](https://github.com/Longcheng-Xiang/instant-dock-reveal), [tea](https://github.com/soundadam/tea), [launchtui](https://github.com/macournoyer/launchtui), [MacSecCheck](https://github.com/ayinedjimi/MacSecCheck), [MacOS_Settings](https://github.com/comestime/MacOS_Settings), [macbook-setup-recommendations](https://github.com/orocoa/macbook-setup-recommendations), [macos-terminal-settings](https://github.com/muyuzy123-pixel/macos-terminal-settings), [battlestation](https://github.com/stevekinney/battlestation), [SereinMac](https://github.com/tanjiro184/SereinMac), [macomrade](https://github.com/xxvk/macomrade) and [Panoptes-macOS](https://github.com/doug445/Panoptes-macOS). Of these, lime unlocks FileVault over SSH like `unlock`, and battlestation captures, compares and applies about 150 settings from a TOML file.
 
-## Projects read
-
-inframac read each project below whole, at one version, to carry what it knew about macOS into the catalog, the records and the docs.
-
-| Project                                                                                     | Version read | Read on    |
-| :------------------------------------------------------------------------------------------ | :----------- | :--------- |
-| [privacy.sexy](https://github.com/undergroundwires/privacy.sexy)                            | `0.13.8`     | 2026-12-08 |
-| [macOS_Silverback-Debloater](https://github.com/Wamphyre/macOS_Silverback-Debloater)        | `95188f5`    | 2026-12-09 |
-| [launchtui](https://github.com/macournoyer/launchtui)                                       | `c381f58`    | 2026-12-09 |
-| [Disable-Tahoe-Bloatware](https://gist.github.com/b0gdanw/0c20c2fd5d0a7e6cff01849b57108967) | `93830c2`    | 2026-12-09 |
-| [RemoveMacAI](https://github.com/omlahore/RemoveMacAI)                                      | `1.4.0`      | 2026-12-20 |
-| [ssnhd/mac](https://github.com/ssnhd/mac)                                                   | `5d151ab`    | 2026-12-14 |
-| [enableAppleIntelligence](https://github.com/WhiteSoulss/enableAppleIntelligence)           | `cf4c9f3`    | 2026-12-14 |
-| [mac-os-debloat](https://github.com/OleksandrKrupko/mac-os-debloat)                         | `0.14.2`     | 2026-12-14 |
-| [AiOnMac](https://github.com/hyderay/AiOnMac)                                               | `9ce6709`    | 2026-12-15 |
-| [zouxian](https://github.com/CatMe0w/zouxian)                                               | `f99c2ea`    | 2026-12-15 |
-| [ForceEnablingXcodeLLM](https://gist.github.com/unixzii/6f25be1842399022e16ad6477a304286)   | `edd5819`    | 2026-12-15 |
-| [XcodeLLMEligible](https://github.com/Kyle-Ye/XcodeLLMEligible)                             | `a2dfb34`    | 2026-12-15 |
-| [eligibility](https://github.com/XFrameworks/eligibility)                                   | `bbcab61`    | 2026-12-15 |
-| [XcodeLLM](https://gist.github.com/Kyle-Ye/4ad1aa92df3a31bd812487af65e16947)                | `44fa229`    | 2026-12-15 |
-| [disable-apple-tracking](https://github.com/rayhanadev/disable-apple-tracking)              | `e6561b0`    | 2026-12-15 |
-| [pared](https://github.com/4evy/pared)                                                      | `2.3.0`      | 2026-12-20 |
-| [MacSpace](https://github.com/1architect/macspace-releases)                                 | `1.1.5`      | 2026-12-19 |
-| [MacOptimizer](https://github.com/ddlmanus/MacOptimizer)                                    | `5.0`        | 2026-12-19 |
-| [mac-cleanup-py](https://github.com/mac-cleanup/mac-cleanup-py)                             | `3.4.0`      | 2026-12-19 |
-| [mac-cleanup-sh](https://github.com/mac-cleanup/mac-cleanup-sh)                             | `1d2c87d`    | 2026-12-19 |
-| [PureMac](https://github.com/momenbasel/PureMac)                                            | `3.5.0`      | 2026-12-21 |
-
 ## Project URLs
 
 [^ansible]: [https://docs.ansible.com](https://docs.ansible.com): ansible-core, with the `community.general` and `ansible.posix` collections that the `ansible` package ships. The third-party [geerlingguy.mac](https://github.com/geerlingguy/ansible-collection-mac) collection and [mac-dev-playbook](https://github.com/geerlingguy/mac-dev-playbook), the Mac setup built on it, count as companions.
