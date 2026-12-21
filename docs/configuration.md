@@ -84,47 +84,52 @@ value = "celsius"
 roles = ["owner"]
 ```
 
-| Kind                       | What it sets                                                                                                                           |
-| :------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
-| `account`                  | An account of the machine file, of the kind its roles give: a missing one is created with its password.                                |
-| `filevault-user`           | An account that unlocks FileVault at startup: a record takes one out, never in.                                                        |
-| `command-line-tools`       | The newest Command Line Tools that `softwareupdate` offers.                                                                            |
-| `homebrew`                 | Homebrew, from the installer package of a pinned release, checked against its SHA-256.                                                 |
-| `formula`                  | One Homebrew formula, like mpm.                                                                                                        |
-| `packages`                 | The packages of an mpm file, installed with a cooldown on their release age.                                                           |
-| `file`                     | The content, mode and owner of a file, written through a checked temporary file. A machine file can name a `source` on the controller. |
-| `line`                     | A line that a file holds, appended after a final newline.                                                                              |
-| `link`                     | A symbolic link to a path, or to the one match of a pattern, replaced in one rename.                                                   |
-| `sweep`                    | A folder that holds no entry whose name matches a pattern, walked on its own volume.                                                   |
-| `no-acl`                   | A folder whose tree holds no access control list, like data restored from Time Machine.                                                |
-| `remote-access`            | Remote Login or Screen Sharing, on or off.                                                                                             |
-| `spotlight`                | Whether Spotlight indexes the volumes of the machine, through `mdutil` on all of them.                                                 |
-| `service`                  | A launchd service of the system or of an account, on or off: disabled, then stopped. A service of macOS stays blocked while SIP is on. |
-| `machine-name`             | One name of the machine, which defaults to its name in the inventory.                                                                  |
-| `authorization`            | A right of the authorization database: a rule by name, or keys of its definition.                                                      |
-| `profile`                  | A configuration profile of the system: a missing one waits for someone to install it at the screen.                                    |
-| `privacy`                  | An access of Privacy & Security, like Screen Recording: a missing one waits for someone to grant it at the screen.                     |
-| `power`                    | One `pmset` setting that the Mac has, for the charger, the battery, or both.                                                           |
-| `charging`                 | The charge limit of the battery, from 80% to 100%, or whether optimized battery charging is on.                                        |
-| `display`                  | The automatic brightness of the screens that have a light sensor: the external ones, or the built-in one.                              |
-| `location-service`         | Whether a System Service of Location Services may use the location, like Mac Analytics.                                                |
-| `time-zone`                | Whether macOS sets the time zone from the location of the Mac, through `timed`.                                                        |
-| `sysctl`                   | A kernel setting, set now with `sysctl -w`, and at each startup by a LaunchDaemon.                                                     |
-| `time-machine`             | Whether Time Machine backs up on its own.                                                                                              |
-| `time-machine-destination` | A network share that Time Machine backs up to: a missing one waits for System Settings to add it.                                      |
-| `time-machine-exclusion`   | A fixed path that backups leave out, even before it exists.                                                                            |
-| `network-service`          | Whether services are on, their DNS servers, search domains and routes, and the power of Wi-Fi, found by name or MAC address.           |
-| `network-order`            | The order of the network services.                                                                                                     |
-| `tailscale`                | The `tailscaled` system service of the Homebrew formula, logged in to its tailnet.                                                     |
-| `tailscale-serve`          | A file or a folder that `tailscaled` serves to the tailnet over HTTP.                                                                  |
-| `keychain`                 | A generic password of the login keychain, from the keychain of the controller.                                                         |
-| `container`                | The container of a sandboxed app: the app opens once in the background, then quits.                                                    |
-| `defaults`                 | One key of a preferences domain, or of a domain inside an app container.                                                               |
-| `json`                     | Keys of a JSON file, set without touching the others.                                                                                  |
-| `chromium-extension`       | An extension that Chromium installs from the CRX of a pinned release zip, checked against its SHA-256.                                 |
-| `login-item`               | An app that opens when the account logs in, or one whose login item goes, like one that a deleted app left.                            |
-| `favorite-server`          | A server in the Connect to Server window of Finder: a missing one waits for the account to log in at the screen.                       |
-| `checkout`                 | A git checkout that a run must leave as it found it.                                                                                   |
+| Kind                        | What it sets                                                                                                                           |
+| :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
+| `account`                   | An account of the machine file, of the kind its roles give: a missing one is created with its password.                                |
+| `filevault-user`            | An account that unlocks FileVault at startup: a record takes one out, never in.                                                        |
+| `command-line-tools`        | The newest Command Line Tools that `softwareupdate` offers.                                                                            |
+| `homebrew`                  | Homebrew, from the installer package of a pinned release, checked against its SHA-256.                                                 |
+| `formula`                   | One Homebrew formula, like mpm.                                                                                                        |
+| `packages`                  | The packages of an mpm file, installed with a cooldown on their release age.                                                           |
+| `file`                      | The content, mode and owner of a file, written through a checked temporary file. A machine file can name a `source` on the controller. |
+| `line`                      | A line that a file holds, appended after a final newline.                                                                              |
+| `link`                      | A symbolic link to a path, or to the one match of a pattern, replaced in one rename.                                                   |
+| `sweep`                     | A folder that holds no entry whose name matches a pattern, walked on its own volume.                                                   |
+| `no-acl`                    | A folder whose tree holds no access control list, like data restored from Time Machine.                                                |
+| `remote-access`             | Remote Login or Screen Sharing, on or off.                                                                                             |
+| `spotlight`                 | Whether Spotlight indexes the volumes of the machine, through `mdutil` on all of them.                                                 |
+| `service`                   | A launchd service of the system or of an account, on or off: disabled, then stopped. A service of macOS stays blocked while SIP is on. |
+| `machine-name`              | One name of the machine, which defaults to its name in the inventory.                                                                  |
+| `authorization`             | A right of the authorization database: a rule by name, or keys of its definition.                                                      |
+| `profile`                   | A configuration profile of the system: a missing one waits for someone to install it at the screen.                                    |
+| `privacy`                   | An access of Privacy & Security, like Screen Recording: a missing one waits for someone to grant it at the screen.                     |
+| `power`                     | One `pmset` setting that the Mac has, for the charger, the battery, or both.                                                           |
+| `charging`                  | The charge limit of the battery, from 80% to 100%, or whether optimized battery charging is on.                                        |
+| `display`                   | The automatic brightness of the screens that have a light sensor: the external ones, or the built-in one.                              |
+| `location-service`          | Whether a System Service of Location Services may use the location, like Mac Analytics.                                                |
+| `time-zone`                 | Whether macOS sets the time zone from the location of the Mac, through `timed`.                                                        |
+| `sysctl`                    | A kernel setting, set now with `sysctl -w`, and at each startup by a LaunchDaemon.                                                     |
+| `time-machine`              | Whether Time Machine backs up on its own.                                                                                              |
+| `time-machine-destination`  | A network share that Time Machine backs up to: a missing one waits for System Settings to add it.                                      |
+| `time-machine-exclusion`    | A fixed path that backups leave out, even before it exists.                                                                            |
+| `network-service`           | Whether services are on, their DNS servers, search domains and routes, and the power of Wi-Fi, found by name or MAC address.           |
+| `network-order`             | The order of the network services.                                                                                                     |
+| `tailscale`                 | The `tailscaled` system service of the Homebrew formula, logged in to its tailnet.                                                     |
+| `tailscale-serve`           | A file or a folder that `tailscaled` serves to the tailnet over HTTP.                                                                  |
+| `keychain`                  | A generic password of the login keychain, from the keychain of the controller.                                                         |
+| `container`                 | The container of a sandboxed app: the app opens once in the background, then quits.                                                    |
+| `defaults`                  | One key of a preferences domain, or of a domain inside an app container.                                                               |
+| `json`                      | Keys of a JSON file, set without touching the others.                                                                                  |
+| `chromium-extension`        | An extension that Chromium installs from the CRX of a pinned release zip, checked against its SHA-256.                                 |
+| `login-item`                | An app that opens when the account logs in, or one whose login item goes, like one that a deleted app left.                            |
+| `favorite-server`           | A server in the Connect to Server window of Finder: a missing one waits for the account to log in at the screen.                       |
+| `screen-sharing-connection` | A Mac in the connection list of Screen Sharing, with its name and the account to sign in with.                                         |
+| `checkout`                  | A git checkout that a run must leave as it found it.                                                                                   |
+
+```{todo}
+Add a `group` field to `screen-sharing-connection` records once a connection group of Screen Sharing 7.1 has been read: the app keeps its groups in `connectionGroups`, beside the connections, in a form not seen yet.
+```
 
 The kinds run in that order: the accounts come first, then the Command Line Tools, Homebrew and mpm before the packages they install, the files of the system go in before the services that read them, the first launch of an app creates its container, then the settings go in. Every record takes these keys:
 

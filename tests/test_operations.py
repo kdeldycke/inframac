@@ -6,6 +6,8 @@ Each runs on a Mac in memory.
 from __future__ import annotations
 
 import json
+import plistlib
+from datetime import datetime
 
 import pytest
 
@@ -353,3 +355,122 @@ def test_a_run_that_changes_a_checkout_fails_its_record():
 def test_a_checkout_needs_the_command_line_tools():
     outcomes = plan(FakeMac(), CHECKOUT)
     assert outcomes[-1].status is Status.SKIPPED
+
+
+SCREEN_SHARING = """
+[[screen-sharing-connection]]
+address = "orchard-mac.local"
+name = "Orchard Mac"
+username = "alice"
+roles = ["owner"]
+"""
+
+PANTRY_ID = "6F2B1D0E-0C4A-4C3B-9E1A-5B7D2E8F1A3C"
+
+
+def screen_sharing_domain(address: str, name: str, username: str) -> dict:
+    """The domain of Screen Sharing 7.1 with one connection and its session."""
+    store = {
+        "connectionDetails": {
+            PANTRY_ID: {
+                "connectionParameters": {
+                    "networkAddress": {
+                        "_0": {
+                            "address": address,
+                            "displayConfiguration": {
+                                "displayType": {"compatibilityMode": {}}
+                            },
+                            "displayName": name,
+                            "port": 5900,
+                            "username": username,
+                        }
+                    }
+                },
+                "createdFromMigration": False,
+                "id": PANTRY_ID,
+                "isManaged": False,
+            }
+        },
+        "connectionGroups": {},
+        "connectionsMigrated": True,
+        "sessionMetadatas": {
+            PANTRY_ID: {"lastConnectedDate": datetime(2026, 6, 1, 8, 30)}
+        },
+    }
+    return {
+        "com.apple.ScreenSharing": {
+            "connectionsStore": plistlib.dumps(store, fmt=plistlib.FMT_BINARY),
+            "lastRunMigrationVersion": 1,
+        }
+    }
+
+
+def stored_connections(mac: FakeMac) -> dict:
+    """The decoded value of the connections of Screen Sharing on `mac`."""
+    return plistlib.loads(mac.domains["com.apple.ScreenSharing"]["connectionsStore"])
+
+
+def test_a_screen_sharing_connection_is_added_once_beside_the_others():
+    mac = FakeMac(domains=screen_sharing_domain("pantry-mac.local", "Pantry", "bob"))
+    (outcome,) = plan(mac, SCREEN_SHARING)
+    assert (outcome.status, outcome.current) == (Status.CHANGE, "absent")
+    assert [outcome.status for outcome in apply(mac, SCREEN_SHARING)] == [
+        Status.APPLIED
+    ]
+    store = stored_connections(mac)
+    addresses = {
+        entry["connectionParameters"]["networkAddress"]["_0"]["address"]: entry
+        for entry in store["connectionDetails"].values()
+    }
+    assert set(addresses) == {"pantry-mac.local", "orchard-mac.local"}
+    added = addresses["orchard-mac.local"]
+    assert store["connectionDetails"][added["id"]] is not None
+    assert added["connectionParameters"]["networkAddress"]["_0"]["username"] == "alice"
+    # The data of the past sessions and the other keys of the domain stay.
+    assert store["sessionMetadatas"][PANTRY_ID]["lastConnectedDate"] == datetime(
+        2026, 6, 1, 8, 30
+    )
+    assert mac.domains["com.apple.ScreenSharing"]["lastRunMigrationVersion"] == 1
+    assert [outcome.status for outcome in plan(mac, SCREEN_SHARING)] == [Status.OK]
+
+
+def test_a_listed_screen_sharing_connection_takes_the_name_of_its_record():
+    mac = FakeMac(
+        domains=screen_sharing_domain("ORCHARD-MAC.local", "kde-MBP-M1", "bob")
+    )
+    (outcome,) = plan(mac, SCREEN_SHARING)
+    assert (outcome.status, outcome.current) == (Status.CHANGE, "kde-MBP-M1, bob")
+    apply(mac, SCREEN_SHARING)
+    connections = stored_connections(mac)["connectionDetails"]
+    assert list(connections) == [PANTRY_ID]
+    address = connections[PANTRY_ID]["connectionParameters"]["networkAddress"]["_0"]
+    assert (address["displayName"], address["username"]) == ("Orchard Mac", "alice")
+
+
+def test_two_screen_sharing_connections_go_in_together():
+    text = SCREEN_SHARING + SCREEN_SHARING.replace("orchard-mac", "cellar-mac")
+    mac = FakeMac(domains=screen_sharing_domain("pantry-mac.local", "Pantry", "bob"))
+    assert [outcome.status for outcome in apply(mac, text)] == [
+        Status.APPLIED,
+        Status.APPLIED,
+    ]
+    assert len(stored_connections(mac)["connectionDetails"]) == 3
+
+
+@pytest.mark.parametrize(
+    ("mac", "note"),
+    [
+        (FakeMac(), "Open Screen Sharing once"),
+        (
+            FakeMac(
+                domains=screen_sharing_domain("pantry-mac.local", "Pantry", "bob"),
+                running={"Screen Sharing"},
+            ),
+            "Quit Screen Sharing",
+        ),
+    ],
+)
+def test_a_screen_sharing_connection_waits_for_the_app(mac, note):
+    (outcome,) = plan(mac, SCREEN_SHARING)
+    assert outcome.status is Status.BLOCKED
+    assert note in outcome.note

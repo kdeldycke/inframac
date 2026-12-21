@@ -72,6 +72,7 @@ from ..ops.paths import (
 from ..ops.privacy import PrivacyRecord
 from ..ops.profiles import ProfileRecord
 from ..ops.remote_access import RemoteAccessRecord
+from ..ops.screen_sharing import ScreenSharingConnectionRecord
 from ..ops.services import ServiceRecord
 from ..ops.spotlight import SpotlightRecord
 from ..ops.sysctl import SysctlRecord
@@ -153,6 +154,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         ChromiumExtensionRecord,
         LoginItemRecord,
         FavoriteServerRecord,
+        ScreenSharingConnectionRecord,
         CheckoutRecord,
     )
 }
