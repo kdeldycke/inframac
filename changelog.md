@@ -28,6 +28,7 @@
 - Turn the Touch ID daemon back on for servers, so each account that enrolls a finger can use Touch ID at the screen.
 - Make `reboot` and `update --install` refuse to restart a machine when the controller does not reach the address of its FileVault unlock.
 - Document how a server keeps Touch ID, and how to enroll or delete a finger at its screen.
+- Document a prefix of your own for the launchd jobs and profiles of machine files, apart from the `inframac.` prefix of the records.
 - Make the Pull sheet of Fork rebase instead of merge.
 - Turn off *Automatically rearrange Spaces based on most recent use* for each account, so the apps in full screen keep their order.
 - Turn on the Adaptive Dark Mode of Safari, which darkens the websites that have no dark appearance of their own.
