@@ -26,6 +26,7 @@
 - Turn off *Automatically rearrange Spaces based on most recent use* for each account, so the apps in full screen keep their order.
 - Turn on the Adaptive Dark Mode of Safari, which darkens the websites that have no dark appearance of their own.
 - Turn on the Global Privacy Control of Safari, which asks every website to not sell or share personal data.
+- Turn off the Private Click Measurement of Safari, which reports ad clicks to websites outside the reach of content blockers.
 - Show hidden files in Finder and in the Open and Save dialogs of each account, with the global `AppleShowAllFiles` key.
 - Open `mpm.app` at login on desktops, in place of SwiftBar.
 - Add `absent` to `login-item` records, which removes the login item of an app, even one that a deleted app left.

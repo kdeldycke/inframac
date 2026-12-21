@@ -595,15 +595,21 @@ gates = ["full-disk-access"]
 mscp = "os_safari_prevent_cross-site_tracking_enable"
 restart = ["Safari"]
 
-# Use privacy-preserving click measurement instead of ad tracking
-# (mSCP: os_safari_advertising_privacy_protection_enable).
+# Turn off Private Click Measurement: Settings > Advanced > Allow
+# privacy-preserving measurement of ad effectiveness, on by default. When a
+# purchase follows a click on an ad link that a website marks, Safari reports the
+# click 24 to 48 hours later to the website of the ad and to the website of the
+# purchase. Safari sends the report from a network session of its own, which no
+# content blocker filters: a blocker stops the report only when it hides the ad
+# or blocks the page request that counts the purchase. With the setting off,
+# Safari keeps no click, and nothing on the Mac uses the reports. The session:
+# https://github.com/WebKit/WebKit/blob/b31bdd9e4ceab31493b8800a6eda147a86bda089/Source/WebKit/NetworkProcess/PrivateClickMeasurement/cocoa/PrivateClickMeasurementNetworkLoaderCocoa.mm
 [[defaults]]
 domain = "com.apple.Safari"
 key = "WebKitPreferences.privateClickMeasurementEnabled"
-value = true
+value = false
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
-mscp = "os_safari_advertising_privacy_protection_enable"
 restart = ["Safari"]
 
 # Ask every website to not sell or share personal data, with Global Privacy
