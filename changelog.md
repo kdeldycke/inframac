@@ -19,6 +19,7 @@
 - Add the `privacy` record kind, which reports an access of Privacy & Security blocked until someone grants it at the screen.
 - Document the optional Screen Recording access of SSH on servers, for screenshots over SSH.
 - Add 11 restriction keys to the Apple Intelligence profile of servers: 4 of Apple Intelligence, and 7 for the advertising identifier, News, Game Center, Spotlight, dictation and translation.
+- Turn off the transcription of Notes in the Apple Intelligence profile of servers, with the `allowNotesTranscription` restriction key.
 - Turn the Touch ID daemon back on for servers, so each account that enrolls a finger can use Touch ID at the screen.
 - Make `reboot` and `update --install` refuse to restart a machine when the controller does not reach the address of its FileVault unlock.
 - Document how a server keeps Touch ID, and how to enroll or delete a finger at its screen.

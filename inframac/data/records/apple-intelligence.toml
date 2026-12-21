@@ -9,11 +9,11 @@
 # `allowGenmoji` and `allowImagePlayground` from 15.0, `allowMailSummary` from
 # 15.1, `allowExternalIntelligenceIntegrations` and
 # `allowExternalIntelligenceIntegrationsSignIn` from 15.2,
-# `allowNotesTranscriptionSummary` from 15.3, and `allowSafariSummary` and
-# `allowMailSmartReplies` from 15.4. Apple marks these keys deprecated from
-# macOS 26.4, for `IntelligenceSettings`, a declaration that only a supervised
-# Mac takes. On macOS 27.0.1 and 27.2.1, a Mac with no supervision still applied
-# them from a profile installed by hand, and added
+# `allowNotesTranscriptionSummary` from 15.3, and `allowNotesTranscription`,
+# `allowSafariSummary` and `allowMailSmartReplies` from 15.4. Apple marks these
+# keys deprecated from macOS 26.4, for `IntelligenceSettings`, a declaration that
+# only a supervised Mac takes. On macOS 27.0.1 and 27.2.1, a Mac with no
+# supervision still applied them from a profile installed by hand, and added
 # `_isAppleIntelligenceRestricted = 1` to
 # `/Library/Managed Preferences/com.apple.applicationaccess.plist`. On 27.2.1, it
 # also wrote `allowWritingTools = false` to `.GlobalPreferences`,
@@ -23,6 +23,11 @@
 # also made System Settings hide Apple Intelligence and say that the organization
 # turned its extensions off, and held the download of the models until the
 # profile went away.
+#
+# On macOS 27.2.1, the version of the profile that added
+# `allowNotesTranscription` wrote `allowNotesTranscription = 0` to
+# `/Library/Managed Preferences/com.apple.applicationaccess.plist` once installed
+# by hand. What it turns off in Notes is not tested.
 #
 # The forced preferences cover the features that have no restriction key, with
 # one `com.apple.ManagedClient.preferences` payload per domain. macOS 27.2.1
@@ -98,7 +103,7 @@ content = '''
     <key>PayloadType</key>
     <string>Configuration</string>
     <key>PayloadUUID</key>
-    <string>77E01230-1F2B-4369-9910-9C28968F2078</string>
+    <string>269CED89-3133-4D4F-BBF4-B83B2809372A</string>
     <key>PayloadVersion</key>
     <integer>1</integer>
     <key>PayloadContent</key>
@@ -139,6 +144,8 @@ content = '''
             <key>allowNews</key>
             <false/>
             <key>allowNewsToday</key>
+            <false/>
+            <key>allowNotesTranscription</key>
             <false/>
             <key>allowNotesTranscriptionSummary</key>
             <false/>
@@ -364,6 +371,6 @@ content = '''
 
 [[profile]]
 identifier = "com.kdeldycke.apple-intelligence"
-uuid = "77E01230-1F2B-4369-9910-9C28968F2078"
+uuid = "269CED89-3133-4D4F-BBF4-B83B2809372A"
 path = "/Library/Application Support/Apple Intelligence off.mobileconfig"
 roles = ["server"]
