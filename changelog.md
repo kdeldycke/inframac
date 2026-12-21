@@ -50,6 +50,7 @@
 - Add `webstore` to `chromium-extension` records, which install the newest build of the Chrome Web Store, and make `pack-extension` take the key of each extension.
 - Make Helium delete the site data of every site but claude.ai at quit, and block third-party cookies, for the owner account of desktops.
 - Pin the uBlock Origin that Helium bundles, so `check` reports each change of its defaults and rules, and keep its 9 standard lists on.
+- Install Helium on desktops, from the new `desktop.toml` package file of the `desktop` role.
 - Keep UTM `5.0.9` running after its last window closes, and let its full screen guests fill the area beside the camera housing, on desktops.
 - Turn off Vulkan and DirectX for the QEMU guests of UTM `5.0.9` on desktops, and swap their Command and Option keys.
 - Let two `json` records set different keys of one file, like a machine file that keeps one more site signed in to Helium.

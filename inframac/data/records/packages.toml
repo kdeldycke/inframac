@@ -35,3 +35,7 @@ roles = ["base"]
 [[packages]]
 file = "base.toml"
 roles = ["base"]
+
+[[packages]]
+file = "desktop.toml"
+roles = ["desktop"]

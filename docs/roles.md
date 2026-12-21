@@ -68,7 +68,7 @@ Every Mac gets `base`, through `desktop` or `server`: the names of the machine, 
 
 ### 🖥️ `desktop`
 
-The Mac that its owner uses every day: a laptop or a workstation, with one person at its screen. It keeps the automatic updates and every service of macOS, and sets the preferences of the `owner` account. See [Set up a single-user Mac](tutorials/desktop.md).
+The Mac that its owner uses every day: a laptop or a workstation, with one person at its screen. It keeps the automatic updates and every service of macOS, and sets the preferences of the `owner` account. It installs the apps that the records set up, from the `desktop.toml` package file: Helium for now. See [Set up a single-user Mac](tutorials/desktop.md).
 
 ### 🗄️ `server`
 
@@ -121,7 +121,7 @@ print(
 
 | Records for          | `desktop` machine | `server` machine | `ci` machine |
 | :------------------- | ----------------: | ---------------: | -----------: |
-| The machine          |                54 |              255 |          255 |
+| The machine          |                55 |              255 |          255 |
 | Each `owner` account |               473 |              157 |          157 |
 | Each `admin` account |               405 |              409 |          409 |
 | Each `guest` account |               400 |              403 |          403 |
@@ -184,7 +184,7 @@ On a `desktop` machine:
 | `machine-name`           |           4 |                    0 |                    0 |                    0 |
 | `network-order`          |           1 |                    0 |                    0 |                    0 |
 | `network-service`        |           1 |                    0 |                    0 |                    0 |
-| `packages`               |           1 |                    0 |                    0 |                    0 |
+| `packages`               |           2 |                    0 |                    0 |                    0 |
 | `power`                  |           1 |                    0 |                    0 |                    0 |
 | `service`                |           0 |                    0 |                  365 |                  365 |
 | `time-machine`           |           1 |                    0 |                    0 |                    0 |
