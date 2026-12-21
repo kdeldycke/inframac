@@ -595,6 +595,21 @@ gates = ["full-disk-access"]
 mscp = "os_safari_prevent_cross-site_tracking_enable"
 restart = ["Safari"]
 
+# Use advanced tracking and fingerprinting protection in all browsing, not only
+# in Private Browsing: Settings > Advanced > Use advanced tracking and
+# fingerprinting protection > in all browsing. Safari then blocks the connections
+# to the data collection companies that use advanced fingerprinting, and removes
+# the known tracking parameters from all URLs. Safari warns that some features of
+# websites can break. SafariShared of macOS 27.3 holds a key for each mode: the
+# key below, and `EnableEnhancedPrivacyInPrivateBrowsing`.
+[[defaults]]
+domain = "com.apple.Safari"
+key = "EnableEnhancedPrivacyInRegularBrowsing"
+value = true
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
+
 # Turn off Private Click Measurement: Settings > Advanced > Allow
 # privacy-preserving measurement of ad effectiveness, on by default. When a
 # purchase follows a click on an ad link that a website marks, Safari reports the
