@@ -71,14 +71,10 @@
 # the same file. Right after the install, `open -a News` failed with
 # `Unable to find application named 'News'`, while News.app still opened from its
 # path: no test ran `open -a News` without the profile. In the account,
-# `allowIdentifierForAdvertising` of `com.apple.AdLib` still read 1. A report
-# says that `gamed` still starts with `allowGameCenter` off.
-#
-# ```{todo}
-# A day after the install of this profile, read `allowIdentifierForAdvertising`
-# of `com.apple.AdLib` in an account of the server, and write here whether the
-# restriction ever reaches that key.
-# ```
+# `allowIdentifierForAdvertising` of `com.apple.AdLib` still read 1. A day after
+# the install, it still read 1 on macOS 27.2.1. Its file kept the date it had
+# before the install, so the restriction does not write that key. A report says
+# that `gamed` still starts with `allowGameCenter` off.
 [[file]]
 path = "/Library/Application Support/Apple Intelligence off.mobileconfig"
 mode = "644"
