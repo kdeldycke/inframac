@@ -122,9 +122,9 @@ print(
 | Records for          | `desktop` machine | `server` machine | `ci` machine |
 | :------------------- | ----------------: | ---------------: | -----------: |
 | The machine          |                55 |              255 |          255 |
-| Each `owner` account |               473 |              157 |          157 |
-| Each `admin` account |               405 |              409 |          409 |
-| Each `guest` account |               401 |              404 |          404 |
+| Each `owner` account |               474 |              157 |          157 |
+| Each `admin` account |               409 |              409 |          409 |
+| Each `guest` account |               405 |              404 |          404 |
 
 <!-- mirror-end -->
 
@@ -170,7 +170,7 @@ On a `desktop` machine:
 | `authorized-keys`        |           0 |                    0 |                    0 |                    1 |
 | `charging`               |           2 |                    0 |                    0 |                    0 |
 | `checkout`               |           0 |                    1 |                    0 |                    0 |
-| `chromium-extension`     |           0 |                    3 |                    0 |                    0 |
+| `chromium-extension`     |           0 |                    3 |                    2 |                    2 |
 | `command-line-tools`     |           1 |                    0 |                    0 |                    0 |
 | `container`              |           0 |                    2 |                    0 |                    0 |
 | `defaults`               |          28 |                  447 |                   38 |                   33 |
@@ -178,7 +178,7 @@ On a `desktop` machine:
 | `file`                   |           1 |                    4 |                    0 |                    0 |
 | `formula`                |           1 |                    0 |                    0 |                    0 |
 | `homebrew`               |           1 |                    0 |                    0 |                    0 |
-| `json`                   |           0 |                    4 |                    0 |                    0 |
+| `json`                   |           0 |                    5 |                    2 |                    2 |
 | `link`                   |           0 |                    3 |                    0 |                    0 |
 | `location-service`       |           1 |                    0 |                    0 |                    0 |
 | `login-item`             |           0 |                    7 |                    0 |                    0 |

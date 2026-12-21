@@ -88,7 +88,7 @@ For each key, keep the domain, the type, the default, each value and what it doe
 
 Write the map in a Markdown file of the scratchpad: a table of the settings, then a list of what the app adds to macOS. Mark the values that the files of other apps set, for the user to confirm: no analytics and no crash reports, updates on, and no question at the first launch. Then ask the user which values to set, and for which roles.
 
-The `owner` account of a `desktop` keeps the defaults of the app, except for the values that the user picks. Their records take `roles = ["desktop", "owner"]`. On any other role, the policy of `AGENTS.md` applies: turn off what the role does not need.
+The `owner` account of a `desktop` keeps the defaults of the app, except for the values that the user picks. Their records take `roles = ["desktop", "owner"]`. A value that protects privacy goes to every account that has the app, as `AGENTS.md` says: `roles = ["desktop", "owner", "admin", "guest"]` for an app that desktops install. On any other role, the policy of `AGENTS.md` applies: turn off what the role does not need.
 
 ## Write the knowledge
 

@@ -4,6 +4,10 @@
 # release. Each extension runs in Incognito windows too, as in the private
 # browsing of every browser.
 #
+# Every account of a desktop gets the privacy settings, uBlock Origin and
+# Consent-O-Matic. The `owner` account also gets the Claude extension, with the
+# settings it needs.
+#
 # Helium reads the extensions of the `External Extensions` folder of its data
 # folder when it starts, and installs a new one turned off. A change then starts
 # Helium without a window, to turn the extension on and set its switches, its
@@ -42,7 +46,7 @@ version = "1.77.4"
 enabled = true
 incognito = true
 pinned = true
-roles = ["desktop", "owner"]
+roles = ["desktop", "owner", "admin", "guest"]
 
 [chromium-extension.ublock]
 lists = [
@@ -102,7 +106,7 @@ sha256 = "37cec881fc5f53c84419e39d6a01cb79ff0b06b8df556219ac5c74887ba1473a"
 header = "Q3IyNAMAAABFAgAAEqwECqYCMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3jet92S+CF1nilNZEekmIWyQrttXJhqiX4B7fABihROrdtwcMJfElpV1jjjVkJW7iCceyGkw55M9K7TQSDOtr5fIPT9DNj5G+CEEIml0ns/NOcjaguEqYXtyLQ3iM0RWyKlicFbef24Hb6ZovuBSevOwlvPVseD9WVHvI5lVhDYS55FtvwHymG8kjI4tEyUiNZoZAJgeQ0FztPuU+1IPVc5TADwRy1tOamR0UbIvw6sKkst8ExRcjDQGX5s3Hi3XCHueeUoNxF6GL0dLRMUbeMxRSSGDR0DC16jN7gNA7taSj9JhOmvcCiC3RjUXDWGsapHQkNRSSSNXoZmRdpQHzQIDAQABEoACBs95cJX1PDqXR1IzXul3M31Ps0euTEV8dMEP8/UQ3isVWbrpy3I4xUK1JHDJQ5CgMDwSZFJTMabTHc6jrcoQReCRjGMnd3CvQPlKvjJcM2njvPWYgvBB/N/fG7nbKmMtQzcnDodFUEUjWt8BykwPKokBOC2Fz9RFcn9xkImv2DIojPhFLSoFd//gV57dqBRdbEXI1dThbo6yrx50uppMsDP5sI5uZ+U5WFSS4CisntKoHtSbidQngWFkrbGayFz0J7uOpyHXhMmGw5z+NPnkrJU4ZwAqTBtWlIJRTUQHQmHYRCXO3d8Iu8OrmVXzx1qqNiCm7kb5oQXcMiUJOJp/w4LxBBIKEOeia9+PQ9I6+36vNgZ/VrE="
 enabled = true
 incognito = true
-roles = ["desktop", "owner"]
+roles = ["desktop", "owner", "admin", "guest"]
 
 # Claude, the browser extension of Anthropic, pinned to the toolbar and allowed
 # in Incognito windows. It comes from the Chrome Web Store, with the ID and the
@@ -135,29 +139,21 @@ browserControlPermissionAccepted = true
 # sends nothing to imput, as the network logs of Helium 0.23.1.1 show. The
 # services would proxy the Chrome Web Store, the filter lists, the spellcheck
 # dictionaries and the updates, and run web push and a check for Wi-Fi sign-in
-# pages. With them off, the Homebrew cask updates Helium, and the records of
-# this file install its extensions. `helium.completed_onboarding` skips the
-# setup page, whose "use defaults" turns each service on.
-# `search.suggest_enabled = false` stops sending each keystroke of the address
-# bar to the search engine, DuckDuckGo by default. `global_privacy_control`
-# sends the `Sec-GPC` header, which asks each site not to sell or share the data
-# of the user, as some laws make it. The four `tab_groups.deletion` keys do what
-# the "Don't Ask Again" box of the dialogs of tab groups does, like "Close Tab
-# and Delete Group?": the Claude extension works in a tab group, which an agent
-# closes.
+# pages. With them off, Helium does not update itself, and the records of this
+# file install its extensions. `brew upgrade --cask helium-browser` updates it.
+# `helium.completed_onboarding` skips the setup page, whose "use defaults" turns
+# each service on. `search.suggest_enabled = false` stops sending each keystroke
+# of the address bar to the search engine, DuckDuckGo by default.
+# `global_privacy_control` sends the `Sec-GPC` header, which asks each site not
+# to sell or share the data of the user, as some laws make it.
 #
 # The site data: when Helium quits, it deletes the cookies and the storage of
 # each site that no exception allows. `cookies = 4` keeps them for one session,
-# where 1 keeps them and 2 blocks them. The exception allows claude.ai, where the
-# Claude extension signs in. History, saved passwords, autofill and bookmarks
-# stay. A machine file of the inventory allows another site with a `json` record
-# of the same `path` and `closed`, and the key
-# `profile.content_settings.exceptions.cookies."[*.]bakery.example,*".setting = 1`.
+# where 1 keeps them and 2 blocks them. History, saved passwords, autofill and
+# bookmarks stay.
 #
 # `cookie_controls_mode = 1` blocks third-party cookies in every window, and 2
-# blocks them in Incognito windows only, the default of Chromium. A page of an
-# extension keeps its third-party cookies, so the Claude extension still reaches
-# claude.ai.
+# blocks them in Incognito windows only, the default of Chromium.
 #
 # Each value stays open to a change in the settings of Helium, which a check then
 # reports. Helium writes this file from memory, so a change waits until Helium
@@ -167,7 +163,7 @@ browserControlPermissionAccepted = true
 [[json]]
 path = "{home}/Library/Application Support/net.imput.helium/Default/Preferences"
 closed = ["Helium"]
-roles = ["desktop", "owner"]
+roles = ["desktop", "owner", "admin", "guest"]
 
 [json.values.helium]
 completed_onboarding = true
@@ -179,32 +175,47 @@ enabled = false
 [json.values.search]
 suggest_enabled = false
 
-[json.values.tab_groups.deletion]
-skip_dialog_on_close_tab = true
-skip_dialog_on_delete = true
-skip_dialog_on_remove_tab = true
-skip_dialog_on_ungroup = true
-
 [json.values.profile]
 cookie_controls_mode = 1
 
 [json.values.profile.default_content_setting_values]
 cookies = 4
 
+# The settings that the Claude extension needs, in the same file. The exception
+# allows claude.ai, where the Claude extension signs in, so Helium keeps its
+# site data at quit. A page of an extension keeps its third-party cookies, so
+# the Claude extension still reaches claude.ai. A machine file of the inventory
+# allows another site with a `json` record of the same `path` and `closed`, and
+# the key
+# `profile.content_settings.exceptions.cookies."[*.]bakery.example,*".setting = 1`.
+#
+# The four `tab_groups.deletion` keys do what the "Don't Ask Again" box of the
+# dialogs of tab groups does, like "Close Tab and Delete Group?": the Claude
+# extension works in a tab group, which an agent closes.
+[[json]]
+path = "{home}/Library/Application Support/net.imput.helium/Default/Preferences"
+closed = ["Helium"]
+roles = ["desktop", "owner"]
+
+[json.values.tab_groups.deletion]
+skip_dialog_on_close_tab = true
+skip_dialog_on_delete = true
+skip_dialog_on_remove_tab = true
+skip_dialog_on_ungroup = true
+
 [json.values.profile.content_settings.exceptions.cookies."[*.]claude.ai,*"]
 setting = 1
 
 # Two settings of Helium for all its profiles. `default_browser_infobar_rejected`
 # does what the "Don't ask me again" button of the "Helium isn't your default
-# browser" bar does: Helium is the browser of the agents of a desktop, not its
-# default browser. `crash_reporting.mode` sets the crash reports: -1 sends none,
-# 0, the default, asks after each crash, and 1 sends each one to imput, which
-# keeps it for 30 days. A report can hold fragments of the memory of the
-# browser.
+# browser" bar does: each person picks the default browser in System Settings.
+# `crash_reporting.mode` sets the crash reports: -1 sends none, 0, the default,
+# asks after each crash, and 1 sends each one to imput, which keeps it for 30
+# days. A report can hold fragments of the memory of the browser.
 [[json]]
 path = "{home}/Library/Application Support/net.imput.helium/Local State"
 closed = ["Helium"]
-roles = ["desktop", "owner"]
+roles = ["desktop", "owner", "admin", "guest"]
 
 [json.values.helium.browser]
 default_browser_infobar_rejected = true

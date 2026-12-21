@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from click_extra import deep_merge
 
 from inframac.engine.plan import Status
 from inframac.engine.records import RecordError
@@ -659,23 +660,25 @@ def test_a_real_helium_takes_the_lists_of_its_ublock_origin(tmp_path):
 def test_a_real_helium_deletes_the_cookies_of_other_sites_at_quit(tmp_path):
     """Helium keeps the cookies of claude.ai and deletes the others when it quits.
 
-    It writes the values of the bundled record into the `Preferences` file of a
-    new profile, as on a Mac where Helium never ran, sets a cookie on two sites
-    through DevTools, quits, then reads the cookie database.
+    It writes the values of the bundled records of the `owner` account into the
+    `Preferences` file of a new profile, as on a Mac where Helium never ran, sets
+    a cookie on two sites through DevTools, quits, then reads the cookie database.
     """
     if not Path(HELIUM).exists():
         pytest.skip("Needs Helium.")
-    (record,) = [
-        record
-        for record in bundled_records()
-        if isinstance(record, JsonRecord)
-        and "/net.imput.helium/" in record.path
-        and "profile" in record.values
-    ]
+    values: dict[str, Any] = {}
+    for record in bundled_records():
+        if (
+            isinstance(record, JsonRecord)
+            and record.path.endswith("/net.imput.helium/Default/Preferences")
+            and "owner" in record.roles
+        ):
+            values = deep_merge(values, record.values)
+    assert "profile" in values
     profile = tmp_path / "Helium"
     preferences = profile / "Default" / "Preferences"
     preferences.parent.mkdir(parents=True)
-    preferences.write_text(json.dumps(record.values), encoding="UTF-8")
+    preferences.write_text(json.dumps(values), encoding="UTF-8")
     script: dict[str, Any] = {"__name__": "write_script"}
     exec(WRITE_SCRIPT, script)
     session = script["Session"](str(profile), True)
@@ -698,9 +701,7 @@ def test_a_real_helium_deletes_the_cookies_of_other_sites_at_quit(tmp_path):
     with contextlib.closing(sqlite3.connect(database, uri=True)) as connection:
         hosts = connection.execute("SELECT DISTINCT host_key FROM cookies").fetchall()
     assert hosts == [("claude.ai",)]
-    assert holds_value(
-        json.loads(preferences.read_text(encoding="UTF-8")), record.values
-    )
+    assert holds_value(json.loads(preferences.read_text(encoding="UTF-8")), values)
 
 
 WEBSTORE_ID = "jpignaibiiemhngfjkcpokkamffknabf"

@@ -48,11 +48,12 @@
 - End the page of each service with a link to the new service report form, which opens an issue with that service filled in.
 - Title each record on the page of its file with its ID, whose anchor stays the same when the file gets more records.
 - Add the `chromium-extension` record kind, which installs an extension in Helium from the CRX of a pinned release zip, and `pack-extension`, which signs that zip.
-- Set Helium `0.23.1.1` for the owner account of desktops: services off, Global Privacy Control on, no prompt for the default browser or tab groups.
+- Set Helium `0.23.1.1` for every account of desktops: services and crash reports off, Global Privacy Control on, no prompt for the default browser.
 - Set the Incognito access, the toolbar pin, the storage and the uBlock Origin lists of Helium extensions, which `check` reads while Helium runs.
-- Install Claude from the Chrome Web Store and Consent-O-Matic `1.1.5` in Helium for the owner account of desktops, both allowed in Incognito windows.
+- Install Consent-O-Matic `1.1.5` in Helium for every account of desktops, allowed in Incognito windows.
+- Install Claude from the Chrome Web Store in Helium for the owner account of desktops, allowed in Incognito windows, with no prompt for tab groups.
 - Add `webstore` to `chromium-extension` records, which install the newest build of the Chrome Web Store, and make `pack-extension` take the key of each extension.
-- Make Helium delete the site data of every site but claude.ai at quit, and block third-party cookies, for the owner account of desktops.
+- Make Helium delete the site data of each site at quit and block third-party cookies, for every account of desktops: the owner keeps claude.ai.
 - Pin the uBlock Origin that Helium bundles, so `check` reports each change of its defaults and rules, and keep its 9 standard lists on.
 - Install Helium on desktops, from the new `desktop.toml` package file of the `desktop` role.
 - Keep UTM `5.0.9` running after its last window closes, and let its full screen guests fill the area beside the camera housing, on desktops.
