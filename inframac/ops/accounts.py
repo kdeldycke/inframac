@@ -15,6 +15,13 @@ gives it no secure token: the account cannot unlock FileVault at startup, nor
 install macOS updates. `full-name` in the machine file sets the name that the
 login window shows.
 
+A new account takes a user ID above those of the accounts of the machine: the
+lowest one for which launchd keeps no overrides, as
+`launchctl print-disabled user/{uid}` reads them as root. On macOS 27.2.1,
+`sysadminctl` alone gives the lowest free user ID, often the one of a deleted
+account. launchd keeps the overrides of that account, so the new account would
+start with its services off: see the docstring of `inframac/ops/services.py`.
+
 On macOS 27.2.1 with FileVault on, the one global account policy,
 `com.apple.defaultpasswordpolicy.fde`, asks for a password of four characters or
 more. `pwpolicy -getaccountpolicies` prints it, and
@@ -85,6 +92,19 @@ MEMBER: Final = "user is a member of the group"
 
 NOT_MEMBER: Final = "user is not a member of the group"
 """What `dsmemberutil checkmembership` prints for an account outside the group."""
+
+FIRST_UID: Final = 501
+"""The user ID of the first account that macOS creates."""
+
+OVERRIDE: Final = '" => '
+"""What `launchctl print-disabled` prints between a label and its override, like
+`"com.apple.Siri.agent" => disabled`."""
+
+UID_PROBES: Final = 4
+"""How many user IDs a new account asks launchd about in one round trip."""
+
+UID_RANGE: Final = 64
+"""How many user IDs above the highest one of the machine a new account tries."""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -210,12 +230,15 @@ class AccountRecord(Record):
                 desired=desired,
                 note=str(ex),
             )
+        uid = new_uid(scope, name)
         # The other records of the account wait for it: see `plan.resolve()`.
         scope.facts.planned[("account", name)] = True
         argv = (
             SYSADMINCTL,
             "-addUser",
             name,
+            "-UID",
+            str(uid),
             "-fullName",
             entry.full_name or name,
             "-password",
@@ -246,3 +269,61 @@ def lock_steps(name: str, uid: str) -> tuple[Step, ...]:
         Step((LAUNCHCTL, "bootout", f"gui/{uid}"), root=True, ok_codes=NO_SESSION),
         Step((PKILL, "-u", name), root=True, ok_codes=NO_PROCESS),
     )
+
+
+def new_uid(scope: Scope, name: str) -> int:
+    """The user ID of the new account `name`.
+
+    It is the lowest one above the user IDs of the machine and of the other new
+    accounts of the run, for which launchd keeps no overrides. The plan keeps it,
+    so two new accounts of one run take two user IDs.
+
+    :raises LookupError: when `launchctl` fails, or when launchd keeps overrides
+        for each user ID that `UID_RANGE` allows.
+    """
+    planned = scope.facts.planned
+    if ("uid", name) in planned:
+        return planned[("uid", name)]
+    given = [
+        value
+        for key, value in planned.items()
+        if isinstance(key, tuple) and key[:1] == ("uid",)
+    ]
+    start = max([FIRST_UID - 1, *read_uids(scope), *given]) + 1
+    for first in range(start, start + UID_RANGE, UID_PROBES):
+        uids = range(first, first + UID_PROBES)
+        results = scope.target.run_batch(
+            [(LAUNCHCTL, "print-disabled", f"user/{uid}") for uid in uids], root=True
+        )
+        for uid, result in zip(uids, results, strict=True):
+            if not result.ok:
+                msg = (
+                    f"launchctl print-disabled user/{uid} failed:"
+                    f" {(result.stdout + result.stderr).strip()[:200]}"
+                )
+                raise LookupError(msg)
+            if OVERRIDE not in result.stdout:
+                planned[("uid", name)] = uid
+                return uid
+    msg = (
+        f"launchd keeps overrides for each user ID from {start} to"
+        f" {start + UID_RANGE - 1}: no user ID is left for {name}."
+    )
+    raise LookupError(msg)
+
+
+def read_uids(scope: Scope) -> list[int]:
+    """The user IDs of the accounts of the machine, read once per run."""
+
+    def read() -> list[int]:
+        result = scope.target.run((DSCL, ".", "-list", "/Users", "UniqueID"))
+        if not result.ok:
+            msg = f"dscl lists no accounts: {result.stdout.strip()[:200]}"
+            raise LookupError(msg)
+        return [
+            int(fields[1])
+            for fields in (line.split() for line in result.stdout.splitlines())
+            if len(fields) == 2 and fields[1].lstrip("-").isdigit()
+        ]
+
+    return scope.facts.value("uids", read)

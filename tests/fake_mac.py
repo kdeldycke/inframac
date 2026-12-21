@@ -272,6 +272,9 @@ class FakeMac(Target):
     users: dict[str, bool] | None = None
     """The accounts of the machine, each mapped to whether it is an administrator.
     `None` answers that every account exists."""
+    uids: dict[str, int] = field(default_factory=dict)
+    """The user ID of each account, as `dscl . -list /Users UniqueID` lists them.
+    `sysadminctl -addUser` adds the account that it creates."""
     created: dict[str, tuple[str, str | None]] = field(default_factory=dict)
     """The full name and the stdin of each account that `sysadminctl` created."""
     locked_users: set[str] = field(default_factory=set)
@@ -705,6 +708,9 @@ class FakeMac(Target):
                 query == ACTIVE_ACCOUNTS_QUERY
             ):
                 return ok("".join(f"{kind}\n" for kind in sorted(self.signed_in)))
+            case ("/usr/bin/dscl", ".", "-list", "/Users", "UniqueID"):
+                listed = "".join(f"{name} {uid}\n" for name, uid in self.uids.items())
+                return ok(listed)
             case ("/usr/bin/dscl", ".", "-read", user_path, _) if (
                 self.users is not None
                 and user_path.rsplit("/", 1)[-1] not in self.users
@@ -785,18 +791,18 @@ class FakeMac(Target):
                 if self.users is not None:
                     self.users.pop(name, None)
                 return ok()
-            case (
-                "/usr/sbin/sysadminctl",
-                "-addUser",
-                name,
-                "-fullName",
-                full_name,
-                "-password",
-                "-",
-                *admin,
-            ):
-                self.users = {**(self.users or {}), name: admin == ["-admin"]}
-                self.created[name] = (full_name, input)
+            case ("/usr/sbin/sysadminctl", "-addUser", name, *options):
+                # sysadminctl gives the lowest free user ID from 501, when -UID
+                # names none.
+                if "-UID" in options:
+                    uid = int(options[options.index("-UID") + 1])
+                else:
+                    uid = 501
+                    while uid in self.uids.values():
+                        uid += 1
+                self.users = {**(self.users or {}), name: "-admin" in options}
+                self.uids[name] = uid
+                self.created[name] = (options[options.index("-fullName") + 1], input)
                 return ok()
             case ("/usr/bin/defaults", "export", domain, "-"):
                 stored = self.domains.get(self._domain(domain, home), {})

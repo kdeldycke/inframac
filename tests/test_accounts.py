@@ -105,3 +105,32 @@ def test_an_account_of_the_other_kind_is_blocked():
     assert (outcomes[1].status, outcomes[1].current) == (Status.BLOCKED, "admin")
     assert "Make bob a standard account" in outcomes[1].note
     assert outcomes[2].status is Status.CHANGE
+
+
+def test_a_new_account_skips_the_user_ids_that_launchd_keeps_overrides_for(keychain):
+    # A deleted account left its overrides to the user ID 502.
+    mac = FakeMac(
+        users={"alice": True},
+        uids={"alice": 501},
+        disabled={"user/502/com.apple.Siri.agent": True},
+    )
+    outcomes = apply(mac, ACCOUNTS, orchard())
+    assert outcomes[1].status is Status.APPLIED
+    assert mac.uids["bob"] == 503
+    (create,) = [call for call in mac.calls if call.argv[0] == "/usr/sbin/sysadminctl"]
+    assert create.argv[3:5] == ("-UID", "503")
+
+
+def test_two_new_accounts_of_one_run_take_two_user_ids(keychain):
+    carol = Account("carol", ("guest",), PASSWORD, "Carol Apple")
+    machine = orchard()
+    machine = Machine(
+        name=machine.name,
+        roles=machine.roles,
+        transport=machine.transport,
+        host=machine.host,
+        accounts=(*machine.accounts, carol),
+    )
+    mac = FakeMac(users={"alice": True}, uids={"alice": 501})
+    apply(mac, ACCOUNTS, machine)
+    assert (mac.uids["bob"], mac.uids["carol"]) == (502, 503)
