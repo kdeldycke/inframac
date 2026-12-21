@@ -299,6 +299,9 @@ class FakeMac(Target):
     chromium_app: bool = True
     """Whether Chromium is in /Applications."""
     chromium: dict[str, dict[str, Any]] = field(default_factory=dict)
+    webstore: dict[str, tuple[str, bytes]] = field(default_factory=dict)
+    """The newest build that the Chrome Web Store serves, by extension ID: its
+    version and its CRX."""
     """The extensions of the Chromium profile, by ID: their version, their
     switches, and the database of uBlock Origin Lite under `ubol`."""
     outputs: dict[tuple[str, ...], tuple[int, str]] = field(default_factory=dict)
@@ -464,6 +467,37 @@ class FakeMac(Target):
                 and root
             ):
                 return self._write_chromium(profile, extension, json.loads(payload))
+            case ("/bin/sh", "-c", script, "inframac", crx, url) if (
+                script == chromium.WEBSTORE_CHECK_SCRIPT
+            ):
+                lines = ["present" if crx in self.blobs else "absent"]
+                lines.append("159.0.8154.112" if self.chromium_app else "")
+                extension = url.partition("x=id%3D")[2][:32]
+                if self.chromium_app and extension in self.webstore:
+                    version = self.webstore[extension][0]
+                    lines.append(
+                        f'<gupdate><app appid="{extension}" status="ok"><updatecheck'
+                        f' status="ok" version="{version}"/></app></gupdate>'
+                    )
+                return ok("\n".join(lines) + "\n")
+            case ("/bin/sh", "-c", script, "inframac", url, folder, extension) if (
+                script == chromium.WEBSTORE_INSTALL_SCRIPT
+            ):
+                if extension not in self.webstore or "prodversion=159" not in url:
+                    return failure
+                version, crx = self.webstore[extension]
+                self.folders.add(folder)
+                self.blobs[f"{folder}/{extension}.crx"] = crx
+                pointer = {
+                    "external_crx": f"{extension}.crx",
+                    "external_version": version,
+                }
+                self.files[f"{folder}/{extension}.json"] = FakeFile(
+                    json.dumps(pointer) + "\n",
+                    owner=account or self.user,
+                    group="staff",
+                )
+                return ok()
             case ("/bin/sh", "-c", script, "inframac", crx, size) if (
                 script == CRX_CHECK_SCRIPT
             ):

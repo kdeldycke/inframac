@@ -28,7 +28,7 @@ from ..catalog import (
 from ..engine.lint import collect_binaries, lint, scan_keys
 from ..engine.run import bundled_records, bundled_roles, make_target
 from ..ops import launchd, survey
-from ..ops.chromium import SIGNING_KEY, pack
+from ..ops.chromium import pack
 from ..secrets import SecretReference
 from ..transport.base import TransportError
 from ..transport.local import LocalTarget
@@ -314,23 +314,24 @@ def lint_services(
 @option(
     "--key",
     "reference",
-    default=SIGNING_KEY,
-    show_default=True,
+    required=True,
     metavar="REFERENCE",
-    help="The signing key in the login keychain of this Mac: an RSA private key in"
-    " PEM, encoded in base64.",
+    help="The key of the extension in the login keychain of this Mac, like"
+    " keychain:inframac-chromium-extensions/NAME: an RSA private key in PEM,"
+    " encoded in base64.",
 )
 @pass_context
 def pack_extension(ctx: Context, archive: Path, reference: str) -> None:
     """Sign ARCHIVE, the zip of an extension release, with the signing key.
 
     Print the extension, sha256 and header keys of its chromium-extension record.
-    The same key gives the same extension ID from one release to the next. Create
-    the key once, from a terminal of this Mac:
+    The key gives the extension ID: each extension takes a key of its own, and
+    keeps it from one release to the next. Create the key of a new extension once,
+    from a terminal of this Mac, with its name in place of weather:
 
     \b
     openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 | /usr/bin/base64 |
-      sed "s/^/add-generic-password -a $USER -s inframac-chromium-extensions -w /" |
+      sed "s/^/add-generic-password -a weather -s inframac-chromium-extensions -w /" |
       security -i
     """
     try:

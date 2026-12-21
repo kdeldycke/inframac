@@ -1,4 +1,8 @@
-# ungoogled-chromium, from the `ungoogled-chromium` cask. Chromium reads the
+# ungoogled-chromium, from the `ungoogled-chromium` cask. Each extension runs in
+# Incognito windows too, as in the private browsing of every browser: nothing
+# that an extension of these records does needs a window that keeps no history.
+#
+# Chromium reads the
 # extensions of the `External Extensions` folder of its data folder when it
 # starts, and installs a new one turned off. A change then starts Chromium
 # without a window, to turn the extension on and set its switches and settings:
@@ -14,8 +18,9 @@
 # Origin. AdGuard filters the traffic of Chromium too, so this is a second layer,
 # inside the browser. The zip comes from the GitHub release, which `gh release
 # download {version} --repo uBlockOrigin/uBOL-home --pattern '*.chromium.zip'`
-# fetches. The key of `pack-extension` signs it, so the ID differs from the ID of
-# the Chrome Web Store, ddkjiahejlhfcafbddmgiahcphecmpfh.
+# fetches. The key `keychain:inframac-chromium-extensions/ublock-origin-lite` of
+# `pack-extension` signs it, so the ID differs from the ID of the Chrome Web
+# Store, ddkjiahejlhfcafbddmgiahcphecmpfh.
 #
 # It runs in Incognito windows and shows on the toolbar. Its settings come from
 # the file of the Back up button of its dashboard: Complete filtering on every
@@ -90,3 +95,38 @@ none = []
 basic = []
 optimal = []
 complete = ["all-urls"]
+
+# Consent-O-Matic, of Aarhus University, which answers the consent pop-ups of
+# websites, at the defaults of its settings: it refuses every category it can.
+# It runs in Incognito windows too. The zip comes from the GitHub release, which
+# `gh release download v{version} --repo cavi-au/Consent-O-Matic --pattern
+# '*-chromium.zip'` fetches. The key
+# `keychain:inframac-chromium-extensions/consent-o-matic` of `pack-extension`
+# signs it.
+[[chromium-extension]]
+extension = "ohkcglnpipedncdkplhokpdgaghpfglb"
+version = "1.1.5"
+url = "https://github.com/cavi-au/Consent-O-Matic/releases/download/v{version}/consent-o-matic-v{version}-unpacked-release-chromium.zip"
+sha256 = "37cec881fc5f53c84419e39d6a01cb79ff0b06b8df556219ac5c74887ba1473a"
+header = "Q3IyNAMAAABFAgAAEqwECqYCMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3jet92S+CF1nilNZEekmIWyQrttXJhqiX4B7fABihROrdtwcMJfElpV1jjjVkJW7iCceyGkw55M9K7TQSDOtr5fIPT9DNj5G+CEEIml0ns/NOcjaguEqYXtyLQ3iM0RWyKlicFbef24Hb6ZovuBSevOwlvPVseD9WVHvI5lVhDYS55FtvwHymG8kjI4tEyUiNZoZAJgeQ0FztPuU+1IPVc5TADwRy1tOamR0UbIvw6sKkst8ExRcjDQGX5s3Hi3XCHueeUoNxF6GL0dLRMUbeMxRSSGDR0DC16jN7gNA7taSj9JhOmvcCiC3RjUXDWGsapHQkNRSSSNXoZmRdpQHzQIDAQABEoACBs95cJX1PDqXR1IzXul3M31Ps0euTEV8dMEP8/UQ3isVWbrpy3I4xUK1JHDJQ5CgMDwSZFJTMabTHc6jrcoQReCRjGMnd3CvQPlKvjJcM2njvPWYgvBB/N/fG7nbKmMtQzcnDodFUEUjWt8BykwPKokBOC2Fz9RFcn9xkImv2DIojPhFLSoFd//gV57dqBRdbEXI1dThbo6yrx50uppMsDP5sI5uZ+U5WFSS4CisntKoHtSbidQngWFkrbGayFz0J7uOpyHXhMmGw5z+NPnkrJU4ZwAqTBtWlIJRTUQHQmHYRCXO3d8Iu8OrmVXzx1qqNiCm7kb5oQXcMiUJOJp/w4LxBBIKEOeia9+PQ9I6+36vNgZ/VrE="
+enabled = true
+incognito = true
+roles = ["desktop", "owner"]
+
+# Claude, the browser extension of Anthropic, pinned to the toolbar and allowed
+# in Incognito windows. It comes
+# from the Chrome Web Store, with the ID and the signature of Anthropic, in its
+# newest build: no cooldown applies, which makes it an exemption. Without it, no
+# record could install Claude: the Web Store keeps no older build, and Claude
+# Desktop 19.39161.4 accepts only the ID of the Web Store on the native messaging
+# it talks to the extension through, so a zip that another key signs would not
+# reach it. Claude Desktop updates itself with no cooldown, so the exemption
+# trusts no new publisher. Each check asks the Web Store for its newest version,
+# which tells Google the ID of the extension and the version of Chromium.
+[[chromium-extension]]
+extension = "fcoeoabgfenejglbffodgkkbkcdhcgfn"
+webstore = true
+enabled = true
+incognito = true
+pinned = true
+roles = ["desktop", "owner"]

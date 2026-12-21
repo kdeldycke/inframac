@@ -16,6 +16,7 @@ import pytest
 
 from inframac.engine.plan import Status
 from inframac.engine.records import RecordError
+from inframac.engine.run import bundled_records
 from inframac.ops.chromium import (
     CHECK_SCRIPT,
     CHROMIUM,
@@ -25,12 +26,15 @@ from inframac.ops.chromium import (
     OPENSSL,
     PYTHON,
     READ_SCRIPT,
+    WEBSTORE_INSTALL_SCRIPT,
     WRITE_SCRIPT,
+    ChromiumExtensionRecord,
     _field,
     _fields,
     crx_header,
     extension_id,
     header_extension,
+    newest_version,
     pack,
     signed_data,
     signing_payload,
@@ -559,3 +563,128 @@ def test_a_real_chromium_takes_the_switches_and_the_settings(tmp_path):
     state = json.loads(read.stdout)
     assert (state["enabled"], state["incognito"], state["pinned"]) == (True,) * 3
     assert ubol_differences(UBOL, state["ubol"]) == []
+
+
+WEBSTORE_ID = "jpignaibiiemhngfjkcpokkamffknabf"
+"""An extension ID for a record of the Chrome Web Store."""
+
+WEBSTORE_RECORD = f"""
+[[chromium-extension]]
+extension = "{WEBSTORE_ID}"
+webstore = true
+roles = ["owner"]
+"""
+
+
+@pytest.mark.parametrize(
+    ("text", "problem"),
+    [
+        (
+            WEBSTORE_RECORD.replace(
+                "webstore = true", 'webstore = true\nversion = "1.0"'
+            ),
+            "webstore = true takes no version",
+        ),
+        (WEBSTORE_RECORD.replace("webstore = true\n", ""), "missing keys header"),
+    ],
+)
+def test_a_record_takes_a_pinned_zip_or_the_web_store(text, problem):
+    with pytest.raises(RecordError, match=problem):
+        records(text)
+
+
+@pytest.mark.parametrize(
+    ("answer", "version"),
+    [
+        (
+            (
+                '<gupdate><app appid="x" status="ok"><updatecheck codebase="https://x"'
+                ' status="ok" version="1.0.120"/></app></gupdate>'
+            ),
+            "1.0.120",
+        ),
+        ('<updatecheck _esbAllowlist="false" status="noupdate"/>', None),
+        ("", None),
+    ],
+)
+def test_the_newest_version_comes_from_an_answer_with_the_ok_status(answer, version):
+    assert newest_version(answer) == version
+
+
+def test_a_web_store_extension_follows_the_newest_build():
+    mac = FakeMac(webstore={WEBSTORE_ID: ("1.0", b"a CRX of the sun")})
+    outcomes = plan(mac, WEBSTORE_RECORD)
+    assert (outcomes[0].status, outcomes[0].desired) == (Status.CHANGE, "1.0")
+    (step,) = outcomes[0].steps
+    assert "response=redirect" in step.argv[4]
+    assert "prodversion=159.0.8154.112" in step.argv[4]
+    assert [outcome.status for outcome in apply(mac, WEBSTORE_RECORD)] == [
+        Status.APPLIED
+    ]
+    assert [outcome.status for outcome in plan(mac, WEBSTORE_RECORD)] == [Status.OK]
+    mac.webstore[WEBSTORE_ID] = ("1.1", b"a CRX of the snow")
+    outcomes = plan(mac, WEBSTORE_RECORD)
+    assert (outcomes[0].status, outcomes[0].current, outcomes[0].desired) == (
+        Status.CHANGE,
+        "1.0, CRX present",
+        "1.1",
+    )
+    assert [outcome.status for outcome in apply(mac, WEBSTORE_RECORD)] == [
+        Status.APPLIED
+    ]
+    assert mac.blobs[f"{FOLDER}/{WEBSTORE_ID}.crx"] == b"a CRX of the snow"
+
+
+def test_a_web_store_extension_keeps_its_build_when_the_store_does_not_answer():
+    mac = FakeMac(webstore={WEBSTORE_ID: ("1.0", b"a CRX of the sun")})
+    apply(mac, WEBSTORE_RECORD)
+    mac.webstore.clear()
+    assert [outcome.status for outcome in plan(mac, WEBSTORE_RECORD)] == [Status.OK]
+
+
+@pytest.mark.parametrize(
+    ("fields", "status"),
+    [({}, Status.ERROR), ({"chromium_app": False}, Status.BLOCKED)],
+)
+def test_a_web_store_extension_needs_an_answer_and_chromium(fields, status):
+    mac = FakeMac(**fields)
+    assert [outcome.status for outcome in plan(mac, WEBSTORE_RECORD)] == [status]
+
+
+@macos_only
+def test_the_web_store_script_reads_the_version_of_the_crx(tmp_path):
+    """The real script, with a CRX that `curl` reads from a file URL."""
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as bundle:
+        bundle.writestr("manifest.json", json.dumps({"version": "2.4.1"}))
+    crx = tmp_path / "weather.crx"
+    crx.write_bytes(crx_header(KEY, b"a signature") + archive.getvalue())
+    folder = tmp_path / "External Extensions"
+    subprocess.run(
+        [
+            "/bin/sh",
+            "-c",
+            WEBSTORE_INSTALL_SCRIPT,
+            "inframac",
+            crx.as_uri(),
+            str(folder),
+            WEBSTORE_ID,
+        ],
+        check=True,
+    )
+    assert (folder / f"{WEBSTORE_ID}.crx").read_bytes() == crx.read_bytes()
+    assert json.loads((folder / f"{WEBSTORE_ID}.json").read_text(encoding="UTF-8")) == {
+        "external_crx": f"{WEBSTORE_ID}.crx",
+        "external_version": "2.4.1",
+    }
+
+
+def test_every_extension_of_the_package_runs_in_incognito():
+    """The rule of `AGENTS.md`: each browser extension runs in private browsing."""
+    extensions = [
+        record
+        for record in bundled_records()
+        if isinstance(record, ChromiumExtensionRecord)
+    ]
+    assert extensions
+    assert [record.id for record in extensions if record.incognito is not True] == []

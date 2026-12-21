@@ -24,8 +24,9 @@ public key of a signing key, the signature of that exact zip, and the extension
 ID that the key gives. So a change needs no key: it downloads the zip with
 `curl`, checks it against `sha256`, then writes the header and the zip.
 `inframac pack-extension` computes `extension`, `sha256` and `header` for each
-new release, with {func}`pack` and the key of the controller's login keychain.
-The same key gives the same ID from one release to the next.
+new release, with {func}`pack` and the key of the extension in the controller's
+login keychain. The key gives the ID: one key per extension, the same key from
+one release to the next.
 
 A record can install an extension in ungoogled-chromium `159.0.8154.112` in this
 way only:
@@ -130,9 +131,26 @@ UBOL_MODES: Final = ("none", "basic", "optimal", "complete")
 RULESET_RE: Final = re.compile(r"^[+-][a-z0-9-]+$")
 """A list of uBlock Origin Lite to add or remove, like `+easylist`."""
 
-SIGNING_KEY: Final = "keychain:inframac-chromium-extensions"
-"""The default signing key of `pack-extension`: a private key in PEM, encoded in
-base64, in the controller's login keychain."""
+WEBSTORE_URL: Final = "https://clients2.google.com/service/update2/crx"
+"""The update service of the Chrome Web Store, which serves the newest build of
+an extension alone."""
+
+WEBSTORE_QUERY: Final = (
+    "?response={response}&acceptformat=crx3&prodversion={chromium}"
+    "&x=id%3D{extension}%26installsource%3Dondemand%26uc"
+)
+"""The query of the update service: `updatecheck` answers with the newest
+version, `redirect` with its CRX. `prodversion` names the version of Chromium,
+which a build of the extension can require."""
+
+CHROMIUM_VERSION: Final = "CHROMIUM_VERSION"
+"""Stands for the version of Chromium in the URL of {data}`WEBSTORE_CHECK_SCRIPT`,
+which reads it on the machine."""
+
+UPDATECHECK_RE: Final = re.compile(r"<updatecheck\b([^>]*)>")
+"""The answer of the update service about one extension."""
+
+ATTRIBUTE_RE: Final = re.compile(r'\b(status|version)="([^"]*)"')
 
 CRX_MAGIC: Final = b"Cr24"
 """The first bytes of a CRX file."""
@@ -200,6 +218,50 @@ of the zip, the folder, the extension ID, the version and the header in base64.
 
 The work folder sits in the folder of the extensions, so each rename stays on
 one volume. Chromium reads only the `.json` files of the folder itself."""
+
+WEBSTORE_CHECK_SCRIPT: Final = """\
+crx=$1 url=$2
+if [ -f "$crx" ]; then echo present; else echo absent; fi
+plist=/Applications/Chromium.app/Contents/Info.plist
+key=CFBundleShortVersionString
+version=$(/usr/bin/plutil -extract "$key" raw "$plist" 2>/dev/null) || version=
+echo "$version"
+if [ -n "$version" ]; then
+  url=$(printf '%s' "$url" | /usr/bin/sed "s/CHROMIUM_VERSION/$version/")
+  /usr/bin/curl --fail --silent --show-error --max-time 30 "$url" 2>/dev/null || true
+fi
+"""
+"""Print whether the CRX of an extension is in the folder, the version of
+Chromium, then the answer of the Chrome Web Store about the extension, for that
+version of Chromium. Arguments: the CRX and the URL of the update check, where
+`CHROMIUM_VERSION` stands for the version of Chromium."""
+
+WEBSTORE_INSTALL_SCRIPT: Final = """\
+set -eu
+url=$1 folder=$2 extension=$3
+/bin/mkdir -p "$folder"
+work=$(/usr/bin/mktemp -d "$folder/.inframac.XXXXXX")
+trap '/bin/rm -rf "$work"' EXIT
+/usr/bin/curl --fail --location --silent --show-error \\
+  --output "$work/$extension.crx" "$url"
+version=$(/usr/bin/unzip -p "$work/$extension.crx" manifest.json 2>/dev/null |
+  /usr/bin/plutil -extract version raw -o - -)
+case $version in
+  '' | *[!0-9.]*)
+    echo "The CRX of $extension holds no version." >&2
+    exit 1
+    ;;
+esac
+printf '{"external_crx": "%s.crx", "external_version": "%s"}\\n' \\
+  "$extension" "$version" > "$work/$extension.json"
+/bin/mv -f "$work/$extension.crx" "$folder/$extension.crx"
+/bin/mv -f "$work/$extension.json" "$folder/$extension.json"
+"""
+"""Download the newest CRX that the Chrome Web Store serves, read its version from
+its manifest, then write it and the JSON file that names it, the CRX first.
+Arguments: the URL of the CRX, the folder and the extension ID. `unzip` reads
+the zip after the header of the CRX, and warns about the header, so only the
+version that it prints counts."""
 
 
 READ_SCRIPT: Final = r'''
@@ -842,16 +904,33 @@ class CrxState:
     sha256: str | None
     """The SHA-256 digest of the zip after the header."""
 
+    present: bool = False
+    """Whether the CRX of a Chrome Web Store record is in the folder."""
+
+    chromium: str | None = None
+    """The version of Chromium, for a Chrome Web Store record. `None` when
+    Chromium is missing."""
+
+    newest: str | None = None
+    """The newest version that the Chrome Web Store serves. `None` when it did
+    not answer."""
+
+    @property
+    def version(self) -> str | None:
+        """The version that the JSON file names, or `None`."""
+        try:
+            pointer = json.loads(self.json_file or "")
+        except ValueError:
+            return None
+        version = pointer.get("external_version") if isinstance(pointer, dict) else None
+        return version if isinstance(version, str) else None
+
     def show(self) -> str:
         """A short form of the state, for the report."""
         if self.json_file is None:
             return "absent"
-        try:
-            version = json.loads(self.json_file).get("external_version")
-        except (ValueError, AttributeError):
-            version = None
-        crx = "absent" if self.header is None else "present"
-        return f"{version or 'unreadable JSON'}, CRX {crx}"
+        crx = "present" if self.header is not None or self.present else "absent"
+        return f"{self.version or 'unreadable JSON'}, CRX {crx}"
 
 
 MISSING: Final = CrxState(None, None, None)
@@ -869,28 +948,60 @@ def _read_states(scope: Scope, records: Sequence[ChromiumExtensionRecord]) -> No
     commands: list[tuple[str, ...]] = []
     for record in records:
         path = f"{record.folder(scope)}/{record.extension}"
-        commands.extend((
-            (CAT, f"{path}.json"),
-            (
+        if record.webstore:
+            check = (
+                "/bin/sh",
+                "-c",
+                WEBSTORE_CHECK_SCRIPT,
+                "inframac",
+                f"{path}.crx",
+                record.webstore_url("updatecheck", CHROMIUM_VERSION),
+            )
+        else:
+            check = (
                 "/bin/sh",
                 "-c",
                 CHECK_SCRIPT,
                 "inframac",
                 f"{path}.crx",
                 str(record.header_size),
-            ),
-        ))
+            )
+        commands.extend(((CAT, f"{path}.json"), check))
     results = scope.target.run_batch(commands, account=scope.run_as)
     for index, record in enumerate(records):
         cat, check = results[2 * index], results[2 * index + 1]
+        json_file = cat.stdout if cat.ok else None
         lines = check.stdout.splitlines() if check.ok else []
-        digest = lines[1].split() if len(lines) > 1 else []
-        state = CrxState(
-            json_file=cat.stdout if cat.ok else None,
-            header=lines[0].strip() if lines else None,
-            sha256=digest[0] if digest else None,
-        )
+        if record.webstore:
+            state = CrxState(
+                json_file=json_file,
+                header=None,
+                sha256=None,
+                present=bool(lines) and lines[0] == "present",
+                chromium=lines[1].strip() or None if len(lines) > 1 else None,
+                newest=newest_version("\n".join(lines[2:])),
+            )
+        else:
+            digest = lines[1].split() if len(lines) > 1 else []
+            state = CrxState(
+                json_file=json_file,
+                header=lines[0].strip() if lines else None,
+                sha256=digest[0] if digest else None,
+            )
         scope.facts.store(_fact_key(scope, record.extension), state)
+
+
+def newest_version(answer: str) -> str | None:
+    """The version that an answer of the Chrome Web Store update service offers.
+
+    `None` when the answer is empty, or names no build with the `ok` status.
+    """
+    for match in UPDATECHECK_RE.finditer(answer):
+        attributes = dict(ATTRIBUTE_RE.findall(match.group(1)))
+        version = str(attributes.get("version", ""))
+        if attributes.get("status") == "ok" and VERSION_RE.match(version):
+            return version
+    return None
 
 
 def ubol_problem(settings: dict[str, Any]) -> str | None:
@@ -1015,22 +1126,30 @@ class ChromiumExtensionRecord(Record):
     kind: ClassVar[str] = "chromium-extension"
 
     extension: str
-    """The extension ID that the key of `header` gives."""
+    """The extension ID: the one that the key of `header` gives, or the ID of the
+    Chrome Web Store."""
 
-    version: str
+    version: str | None = None
     """The release, like `2026.1210.1510`. No job bumps it: update it by hand,
     with a release past the cooldown of `[tool.repomatic] minimum-release-age`,
     then run `inframac pack-extension` on its zip."""
 
-    url: str
+    url: str | None = None
     """The URL of the zip of the release. `{version}` stands for the version."""
 
-    sha256: str
+    sha256: str | None = None
     """The SHA-256 digest of the zip."""
 
-    header: str
+    header: str | None = None
     """The CRX3 header that `inframac pack-extension` prints for the zip, in
     base64."""
+
+    webstore: bool = False
+    """Install the newest build that the Chrome Web Store serves, with the ID and
+    the signature of its publisher, in place of a pinned zip. The Web Store keeps
+    no older build, so no cooldown applies: a record that sets it says why in its
+    comment. A check asks the Web Store for its newest version, which tells
+    Google the extension ID and the version of Chromium."""
 
     enabled: bool | None = None
     """Whether the extension is on. `true` also does what the *Action Required*
@@ -1057,19 +1176,22 @@ class ChromiumExtensionRecord(Record):
         if not EXTENSION_RE.match(self.extension):
             msg = f"extension {self.extension!r} is not 32 letters from a to p."
             raise ValueError(msg)
-        if not VERSION_RE.match(self.version):
-            msg = f"version {self.version!r} is not one to four numbers."
-            raise ValueError(msg)
-        if not self.url.startswith("https://"):
-            msg = f"url {self.url!r} does not start with https://."
-            raise ValueError(msg)
-        if not SHA256_RE.match(self.sha256):
-            msg = "sha256 must be 64 lowercase hexadecimal digits."
-            raise ValueError(msg)
-        declared = header_extension(self.header_bytes)
-        if declared != self.extension:
-            msg = f"the header is for the extension {declared}, not {self.extension}."
-            raise ValueError(msg)
+        pinned = {
+            "version": self.version,
+            "url": self.url,
+            "sha256": self.sha256,
+            "header": self.header,
+        }
+        if self.webstore:
+            given = sorted(name for name, value in pinned.items() if value is not None)
+            if given:
+                msg = (
+                    f"webstore = true takes no {', '.join(given)}: the Chrome Web"
+                    " Store serves its newest build alone."
+                )
+                raise ValueError(msg)
+        else:
+            self._check_pinned(pinned)
         if self.ubol is not None:
             problem = ubol_problem(self.ubol)
             if problem:
@@ -1077,6 +1199,29 @@ class ChromiumExtensionRecord(Record):
             if self.enabled is not True:
                 msg = "ubol needs enabled = true."
                 raise ValueError(msg)
+
+    def _check_pinned(self, pinned: dict[str, str | None]) -> None:
+        """Refuse a pinned zip with a missing or malformed key.
+
+        :raises ValueError: on the first wrong key.
+        """
+        missing = sorted(name for name, value in pinned.items() if value is None)
+        if missing:
+            msg = f"missing keys {', '.join(missing)}, or webstore = true."
+            raise ValueError(msg)
+        if not VERSION_RE.match(self.version or ""):
+            msg = f"version {self.version!r} is not one to four numbers."
+            raise ValueError(msg)
+        if not (self.url or "").startswith("https://"):
+            msg = f"url {self.url!r} does not start with https://."
+            raise ValueError(msg)
+        if not SHA256_RE.match(self.sha256 or ""):
+            msg = "sha256 must be 64 lowercase hexadecimal digits."
+            raise ValueError(msg)
+        declared = header_extension(self.header_bytes)
+        if declared != self.extension:
+            msg = f"the header is for the extension {declared}, not {self.extension}."
+            raise ValueError(msg)
 
     @property
     def identity(self) -> tuple[Any, ...]:
@@ -1093,7 +1238,7 @@ class ChromiumExtensionRecord(Record):
         :raises ValueError: when `header` is not base64.
         """
         try:
-            return base64.b64decode(self.header, validate=True)
+            return base64.b64decode(self.header or "", validate=True)
         except binascii.Error:
             msg = "the header is not base64."
             raise ValueError(msg) from None
@@ -1106,7 +1251,18 @@ class ChromiumExtensionRecord(Record):
     @property
     def download_url(self) -> str:
         """The URL, with its version."""
-        return self.url.replace(VERSION_PLACEHOLDER, self.version)
+        return (self.url or "").replace(VERSION_PLACEHOLDER, self.version or "")
+
+    def webstore_url(self, response: str, chromium: str) -> str:
+        """The URL of the update service of the Chrome Web Store for the extension.
+
+        :param response: `updatecheck` for the newest version, or `redirect` for
+            its CRX.
+        :param chromium: the version of Chromium.
+        """
+        return WEBSTORE_URL + WEBSTORE_QUERY.format(
+            response=response, chromium=chromium, extension=self.extension
+        )
 
     @property
     def manages_settings(self) -> bool:
@@ -1149,8 +1305,12 @@ class ChromiumExtensionRecord(Record):
             found.extend(ubol_differences(self.ubol, state.get("ubol")))
         return found
 
-    def desired_text(self) -> str:
-        """The version and the switches of the record, for the report."""
+    def desired_text(self, version: str | None = None) -> str:
+        """The version and the switches of the record, for the report.
+
+        :param version: the version to show in place of `version`, like the newest
+            one of the Chrome Web Store.
+        """
         switches = [
             name if value else f"not {name}"
             for name, value in (
@@ -1162,7 +1322,7 @@ class ChromiumExtensionRecord(Record):
         ]
         if self.ubol is not None:
             switches.append("ubol")
-        return ", ".join([self.version, *switches])
+        return ", ".join([version or self.version or "newest", *switches])
 
     def folder(self, scope: Scope) -> str:
         """The folder of the external extensions of the account."""
@@ -1199,18 +1359,84 @@ class ChromiumExtensionRecord(Record):
             return "Quit Chromium: only one Chromium at a time can open its profile."
         return None
 
+    def _install(
+        self, scope: Scope, files: CrxState
+    ) -> tuple[str | None, bool, Step | None, str | None]:
+        """Plan the files of the extension, from the state of the folder.
+
+        :return: the version to show, whether the folder holds it, the step that
+            writes it, and why that step cannot run, or `None` when it can.
+        """
+        if not self.webstore:
+            canonical = base64.b64encode(self.header_bytes).decode("ascii")
+            held = (
+                files.json_file == self.json_text()
+                and files.header == canonical
+                and files.sha256 == self.sha256
+            )
+            step = Step(
+                (
+                    "/bin/sh",
+                    "-c",
+                    INSTALL_SCRIPT,
+                    "inframac",
+                    self.download_url,
+                    self.sha256 or "",
+                    self.folder(scope),
+                    self.extension,
+                    self.version or "",
+                    canonical,
+                ),
+                account=scope.run_as,
+                timeout=DOWNLOAD_TIMEOUT,
+            )
+            return self.version, held, step, None
+        if files.chromium is None:
+            return (
+                None,
+                False,
+                None,
+                (
+                    "Install Chromium: the Chrome Web Store serves a build for"
+                    " its version."
+                ),
+            )
+        version = files.newest or files.version
+        if version is None:
+            return (
+                None,
+                False,
+                None,
+                ("The Chrome Web Store did not answer with a build of the extension."),
+            )
+        held = files.present and files.version == version
+        step = Step(
+            (
+                "/bin/sh",
+                "-c",
+                WEBSTORE_INSTALL_SCRIPT,
+                "inframac",
+                self.webstore_url("redirect", files.chromium),
+                self.folder(scope),
+                self.extension,
+            ),
+            account=scope.run_as,
+            timeout=DOWNLOAD_TIMEOUT,
+        )
+        return version, held, step, None
+
     def resolve(self, scope: Scope) -> Outcome:
         key = _fact_key(scope, self.extension)
         if not scope.facts.known(key):
             _read_states(scope, [self])
         files = scope.facts.value(key, lambda: MISSING)
-        canonical = base64.b64encode(self.header_bytes).decode("ascii")
-        files_ok = (
-            files.json_file == self.json_text()
-            and files.header == canonical
-            and files.sha256 == self.sha256
-        )
-        desired = self.desired_text()
+        version, held, install, problem = self._install(scope, files)
+        desired = self.desired_text(version)
+        if problem:
+            status = Status.BLOCKED if files.chromium is None else Status.ERROR
+            return scope.outcome(
+                self, status, current=files.show(), desired=desired, note=problem
+            )
         differences: list[str] = []
         state: dict[str, Any] = {}
         if self.manages_settings:
@@ -1230,31 +1456,12 @@ class ChromiumExtensionRecord(Record):
                 return scope.outcome(self, Status.ERROR, note=str(read["error"]))
             state = read
             differences = self.setting_differences(state)
-        if files_ok and not differences:
+        if held and not differences:
             return scope.outcome(self, Status.OK, current=desired, desired=desired)
-        current = self.version if files_ok else files.show()
+        current = (version or "") if held else files.show()
         if differences:
             current = f"{current}; differs: {', '.join(differences)}"
-        steps: list[Step] = []
-        if not files_ok:
-            steps.append(
-                Step(
-                    (
-                        "/bin/sh",
-                        "-c",
-                        INSTALL_SCRIPT,
-                        "inframac",
-                        self.download_url,
-                        self.sha256,
-                        self.folder(scope),
-                        self.extension,
-                        self.version,
-                        canonical,
-                    ),
-                    account=scope.run_as,
-                    timeout=DOWNLOAD_TIMEOUT,
-                )
-            )
+        steps: list[Step] = [] if held or install is None else [install]
         if differences:
             blocked = self._settings_block(scope, state)
             if blocked:

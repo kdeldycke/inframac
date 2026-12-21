@@ -44,6 +44,8 @@
 - Add the `chromium-extension` record kind, which installs an extension in Chromium from the CRX of a pinned release zip, and `pack-extension`, which signs that zip.
 - Install uBlock Origin Lite `2026.1210.1510` in ungoogled-chromium `159.0.8154.112` for the owner account of desktops.
 - Set the Incognito access, the toolbar pin and the settings of uBlock Origin Lite, which `check` reads while Chromium runs.
+- Install Claude from the Chrome Web Store and Consent-O-Matic `1.1.5` in ungoogled-chromium for the owner account of desktops, both allowed in Incognito windows.
+- Add `webstore` to `chromium-extension` records, which install the newest build of the Chrome Web Store, and make `pack-extension` take the key of each extension.
 - Fix the view link of the page of each service and of each file of records, which returned 404.
 - Make `learn` wait for the key press when its records go to a file, and stop with an error when stdin is not a terminal.
 - Fix the crash of `login-item` records when System Events lists a login item with a null path.
