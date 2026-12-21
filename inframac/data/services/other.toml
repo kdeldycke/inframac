@@ -120,6 +120,7 @@ added = "15.8.2"
 removed = "27.0.1"
 
 [daemon."com.apple.idleassetsd"]
+# A report says that it downloaded the aerials to `/Library/Application Support/com.apple.idleassetsd`. macOS 27.3 has no such folder: see [`com.apple.wallpaper.agent`](com.apple.wallpaper.agent.md).
 program = "/System/Library/PrivateFrameworks/TVIdleServices.framework/idleassetsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

@@ -91,6 +91,7 @@ added = "27.2.1"
 role = "XProtect and malware removal checks."
 
 [daemon."com.apple.MobileFileIntegrity"]
+# A report says that, on macOS 26.5.2, apps stopped opening after a cleaner changed them. It removed their Intel code or a language folder, then signed them again ad hoc with `codesign --force --deep --sign -`. Their nested frameworks and helpers kept the Team ID of their vendor. dyld then stopped each launch with `mapping process and mapped file (non-platform) have different Team IDs`, in a crash report that held `fatalDyldError`. `codesign --verify --deep --strict` still passed on these apps. A new install of an app brings back the signature of its vendor.
 program = "/usr/libexec/amfid"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
@@ -151,6 +152,7 @@ first-seen = "27.2.1"
 role = "Draws the login window and every session, Screen Sharing included."
 
 [daemon."com.apple.XProtect.daemon.scan"]
+# On macOS 27.3, the definitions of XProtect sit in `XProtect.bundle`, beside `XProtect.app` in `/Library/Apple/System/Library/CoreServices`. The `CFBundleShortVersionString` of each names its version: on a desktop, 171 for the app and 5380 for the definitions.
 program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacOS/XProtect"
 starts = ["on an event"]
 added = "15.8.2"
@@ -172,6 +174,7 @@ first-seen = "27.2.1"
 role = "XProtect and malware removal checks."
 
 [daemon."com.apple.alf"]
+# On macOS 27.3, `socketfilterfw --getglobalstate` prints `Firewall is enabled. (State = 1)` while the firewall is on, and `socketfilterfw --getblockall` prints `Firewall has block all state set to disabled.` outside block-all mode. The program also carries the wording of that mode: a report on macOS 15 says that the first command then prints `Firewall is blocking all non-essential incoming connections. (State = 2)`.
 program = "/usr/libexec/ApplicationFirewall/socketfilterfw"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
@@ -230,6 +233,8 @@ role = "Time Machine backups to the NAS."
 # A report says that its CacheDelete service, `com.apple.TMCacheDelete`, reports the space of the local snapshots of Time Machine about a minute after a snapshot, and still reports it for a while after their delete, on a beta of macOS 27.2. On macOS 27.2.1, `com.apple.TMCacheDeleteService.plist` of `/System/Library/CacheDelete` defines that service.
 #
 # On macOS 27.2.1, the manual page of `tmutil` says that `tmutil thinlocalsnapshots {volume} {bytes} {urgency}` deletes local snapshots of the volume to try to free that many bytes, at an urgency from 1 to 4. It also says that `tmutil deletelocalsnapshots {volume}` deletes all of them.
+#
+# On macOS 27.3, `tmutil deletelocalsnapshots` also takes a date, like `2026-06-01-120000`: its manual page says that it then deletes the local snapshots of that date on all mounted disks. `tmutil listlocalsnapshots /` names each one, like `com.apple.TimeMachine.2026-06-01-120000.local`. They sit on the Data volume: `diskutil apfs listSnapshots /System/Volumes/Data` lists them as purgeable, with no size, and `diskutil apfs listSnapshots /` lists only the snapshot of the system volume that an update makes.
 program = "/System/Library/CoreServices/TimeMachine/backupd-helper"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -447,6 +452,8 @@ role = "Draws app and file icons."
 # On macOS 26, a report says that with this daemon and the agent of [`com.apple.iconservices.iconservicesagent`](com.apple.iconservices.iconservicesagent.md) off, Finder and `iconservicesagent` ran at high CPU, in a loop that regenerated the icons through metadata queries.
 #
 # On macOS 27.2.1, it keeps the shared icon cache in `/Library/Caches/com.apple.iconservices.store`, which only its owner, `_iconservices`, can list. No account keeps such a store in `~/Library/Caches`.
+#
+# On macOS 27.3, each account also keeps the icon caches `com.apple.iconservices` and `com.apple.dock.iconcache` in its cache folder of `/private/var/folders`, which `getconf DARWIN_USER_CACHE_DIR` names.
 program = "/System/Library/CoreServices/iconservicesd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
@@ -553,6 +560,8 @@ role = "The login window, and the session of each account that is logged in."
 
 [daemon."com.apple.lsd"]
 # On macOS 27.2.1, the help of `lsregister` lists no `-kill` and no `-domain`, the options that setup scripts pass to rebuild the database of Launch Services. Its `-delete` deletes the database file, then asks for a restart. The tool is in `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/`.
+#
+# A report says that, from macOS 26.6.2 to 27.2.1, `lsregister -f {app}` failed with `failed to scan {app}: -10822`, the `kLSServerCommunicationErr` of Launch Services, in the sandbox where Homebrew 7 runs the install steps of a cask. That sandbox lets a process reach `com.apple.lsd.mapdb` and not `com.apple.lsd.modifydb`, two Mach services that launchd lists for lsd on macOS 27.3. The same command succeeded outside the sandbox.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 92 MB, for the system and in the sessions of 3 accounts.
 program = "/usr/libexec/lsd"
@@ -782,6 +791,8 @@ role = "Mounts the cryptexes of Safari and of security responses."
 # On macOS 27.2.1, `spctl --global-disable`, which `spctl` also takes as `--master-disable`, does not turn the checks off. Its manual page says that the command only shows the option to allow apps from anywhere in Privacy & Security. A person must choose that option in System Settings.
 #
 # `xattr -cr {app}` deletes every extended attribute of an app and of its files, the quarantine attribute included. A report says that, from macOS 13, an app that Gatekeeper calls damaged then opens. The same report says that the command needs Full Disk Access for Terminal: without it, the command fails with `Operation not permitted`.
+#
+# A report says that, on macOS 15, Gatekeeper called an app damaged when its zip archive left AppleDouble `._` files in its bundle: `spctl --assess --verbose` said `a sealed resource is missing or invalid`. Once those files were deleted, the app opened. `ditto -c -k --sequesterRsrc --keepParent` makes a zip archive of an app without them.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 61 MB, for the system.
 program = "/usr/libexec/syspolicyd"
@@ -1096,6 +1107,8 @@ role = "Tracks login items and third-party daemons, like tailscaled."
 # On macOS 27.2.1, it runs `deleted`, which asks the services that `/System/Library/CacheDelete` defines to free space when the disk fills: 28 of them, like those of logd, revisiond, Spotlight, Time Machine and MobileAsset. A report says that the files that apps flag purgeable belong to [`com.apple.deleted_helper`](com.apple.deleted_helper.md), as `fspurgeable_data` and `fspurgeable_document`, on a beta of macOS 27.2. The local copies of the files of a File Provider app, like OneDrive, are such files.
 #
 # `purge` frees none of that space. On macOS 27.2.1, its manual page says that it empties the disk cache in memory, and that it does not touch the memory that apps allocate. It needs root: an account that runs it gets `Unable to purge disk buffers: Operation not permitted`.
+#
+# Cleaners show as purgeable the difference between two values of Foundation, `volumeAvailableCapacityForImportantUsage` and `volumeAvailableCapacity`. To free it, they run `diskutil apfs purgePurgeable /`. On macOS 27.3, `diskutil` has no such verb: it answers `diskutil: did not recognize APFS verb "purgePurgeable"; type "diskutil apfs" for a list`, and its manual page names none. A report on macOS 26.2 says that the purgeable space stayed the same after the command.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 42 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CacheDelete.framework/deleted"

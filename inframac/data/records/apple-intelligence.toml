@@ -4,9 +4,10 @@
 # the Mac, and the profile record stays blocked until someone installs it. A new
 # version of the profile takes a new `PayloadUUID`, in both records.
 #
-# The restrictions payload holds the keys of Apple Intelligence. macOS takes
-# `allowAssistant`, `allowWritingTools`, `allowGenmoji`, `allowImagePlayground`
-# and `allowMailSummary` from 15.1, `allowExternalIntelligenceIntegrations` and
+# The restrictions payload holds the keys of Apple Intelligence. The schema of
+# Apple dates them on macOS: `allowAssistant` from 14.0, `allowWritingTools`,
+# `allowGenmoji` and `allowImagePlayground` from 15.0, `allowMailSummary` from
+# 15.1, `allowExternalIntelligenceIntegrations` and
 # `allowExternalIntelligenceIntegrationsSignIn` from 15.2,
 # `allowNotesTranscriptionSummary` from 15.3, and `allowSafariSummary` and
 # `allowMailSmartReplies` from 15.4. Apple marks these keys deprecated from

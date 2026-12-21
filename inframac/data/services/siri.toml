@@ -39,6 +39,8 @@ role = "Decides which features the Mac can run, like Apple Intelligence."
 [daemon."com.apple.modelcatalogd"]
 # Its set of models, `com.apple.modelcatalog`, holds the foundation models of Apple Intelligence, of the asset type `com.apple.MobileAsset.UAF.FM.GenerativeModels`. On macOS 27.0.1, a report says that Siri Classic, set in Screen Time > Content & Privacy > Siri, still sets a timer by voice without them.
 #
+# On macOS 27.3, these models sit in `/System/Library/AssetsV2/com_apple_MobileAsset_UAF_FM_GenerativeModels`, which SIP flags `restricted`. A process with full disk access gets `Operation not permitted` when it lists that folder.
+#
 # A report says that more features use these models on macOS 27. They are Image Wand, the memory movies of Photos, the AI actions and the generated shortcuts of Shortcuts, the AI commands of Voice Control, and the extraction of conversations from audio. Image Wand also uses the set `com.apple.MobileAsset.UAF.FM.Visual`. On macOS 27.3, the same report says that a download of the foundation models also needs the set `com.apple.MobileAsset.UAF.FOVI`, which the binaries of macOS 27.3 carry.
 #
 # On macOS 27.2.1, it logs under the subsystem `com.apple.GenerativeModels`, with [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md) and `GenerativeExperiencesSafetyInferenceProvider`: `/usr/bin/log show --predicate 'subsystem == "com.apple.GenerativeModels"'` reads them.

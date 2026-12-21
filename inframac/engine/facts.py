@@ -31,7 +31,9 @@ FactT = TypeVar("FactT")
 """The type of a fact in the cache of {class}`Facts`, which its reader returns."""
 
 TCC_DATABASE: Final = "/Library/Application Support/com.apple.TCC/TCC.db"
-"""The system TCC database. Opening it needs full disk access."""
+"""The system TCC database. Opening it needs full disk access. On macOS 27.3, its
+mode is `0644` and root owns it: a process that does not run as root opens it
+once it has that access."""
 
 HOMEBREW_PREFIX: Final = "/opt/homebrew"
 """Homebrew's prefix on Apple silicon."""

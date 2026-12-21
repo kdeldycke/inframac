@@ -19,6 +19,14 @@ needs full disk access, so the record names the `full-disk-access` gate.
 of a program or the bundle ID of an app, as the database lists it. The record
 reads the services of the system database only, not those of an account, like
 the camera.
+
+An app shows in the list of a pane once it asks for the access itself. A report
+says that, on macOS 15 and 26, an app that had Finder delete its files through
+Apple Events never showed in the Full Disk Access list: TCC took Finder as the
+client. Another report says that a check of metadata, like `isReadableFile`,
+does not add the app to the list, where a read of a protected file does. TCC
+also ties a grant to the code signature of the app: a report says that, on
+macOS 26.5.2, an app signed again ad hoc lost its grants, and macOS asked again.
 """
 
 from __future__ import annotations

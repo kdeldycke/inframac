@@ -11,6 +11,8 @@ first-seen = "27.2.1"
 [agent."com.apple.wallpaper.agent"]
 # It writes its store back when it stops: a run that stops it leaves the black wallpaper of the `admin` and `guest` accounts to a second run. So no record turns it off.
 #
+# On macOS 27.3, each account keeps the aerial wallpapers and screen savers in `~/Library/Application Support/com.apple.wallpaper/aerials`, in the folders `manifest`, `thumbnails` and `videos`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 65 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/WallpaperAgent.app/Contents/MacOS/WallpaperAgent"
 starts = ["kept alive", "on demand"]

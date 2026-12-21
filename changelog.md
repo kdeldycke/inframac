@@ -53,6 +53,14 @@
 - Note the key that chooses between Siri AI and Siri Classic, which the binaries of macOS 27.3 carry.
 - Note the other features that use the foundation models, and the asset set that their download needs on macOS 27.3.
 - Note that the Games app can open when a game controller connects, on macOS 27.3.
+- Note that `diskutil apfs purgePurgeable`, which cleaners run, does not exist on macOS 27.3, and where the local snapshots of Time Machine sit.
+- Note how an app gets into the Full Disk Access list, and that a new signature clears its grants of Privacy & Security.
+- Note that an app signed again ad hoc after a cleanup can stop opening, and the error that dyld then logs.
+- Note how a deleted iCloud cache slows Finder, and how `fileproviderctl` checks and repairs the files of a provider.
+- Note where macOS 27.3 keeps the aerial wallpapers, the models of Apple Intelligence, the definitions of XProtect and the icon caches of each account.
+- Note the wording of the block-all mode of the firewall, why `lsregister` fails in the cask sandbox of Homebrew 7, and when Gatekeeper calls an app damaged.
+- Note that a process with full disk access reads the system TCC database without root, on macOS 27.3.
+- Correct the versions of macOS from which the Apple Intelligence restriction keys apply, to match the schema of Apple.
 - Note that Safari 27.2 asks once to confirm the file of the status page, at the first click on its favorite.
 - Pin the evidence links of a compared project to its newest release, and compare how it and inframac stop the personal knowledge graph.
 - Add the Screen Sharing agent `com.apple.screensharing.liveactivityextra`, which macOS 27.2.1 ships, to the catalog.

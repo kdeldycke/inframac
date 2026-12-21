@@ -234,7 +234,7 @@ A guide or a reference, not a tool:
 
 Another job than setting up and checking Macs:
 
-- [Mole](https://github.com/tw93/Mole) (~77,300 stars), [mac-cleanup-sh](https://github.com/mac-cleanup/mac-cleanup-sh) (~2,800 stars), [mac-cleanup-py](https://github.com/mac-cleanup/mac-cleanup-py) (~2,400 stars), [MacOptimizer](https://github.com/ddlmanus/MacOptimizer) (~1,900 stars) and [macOS-Maid](https://github.com/jgamblin/MacOS-Maid) (~270 stars): clean caches and old files. mac-cleanup-py is the rewrite of mac-cleanup-sh, which is deprecated.
+- [Mole](https://github.com/tw93/Mole) (~77,300 stars), [PureMac](https://github.com/momenbasel/PureMac) (~8,700 stars), [mac-cleanup-sh](https://github.com/mac-cleanup/mac-cleanup-sh) (~2,800 stars), [mac-cleanup-py](https://github.com/mac-cleanup/mac-cleanup-py) (~2,400 stars), [MacOptimizer](https://github.com/ddlmanus/MacOptimizer) (~1,900 stars) and [macOS-Maid](https://github.com/jgamblin/MacOS-Maid) (~270 stars): clean caches and old files. mac-cleanup-py is the rewrite of mac-cleanup-sh, which is deprecated.
 - [osquery](https://github.com/osquery/osquery) (~23,800 stars): reads the state of a host with SQL, and changes nothing. Fleet builds on it.
 - [Lynis](https://github.com/CISOfy/lynis) (~16,900 stars): audits the security of a host, and changes nothing.
 - [mackup](https://github.com/lra/mackup) (~15,400 stars): copies or links the setting files of apps to a synced folder.
@@ -296,6 +296,7 @@ inframac read each project below whole, at one version, to carry what it knew ab
 | [MacOptimizer](https://github.com/ddlmanus/MacOptimizer)                                    | `5.0`        | 2026-12-19 |
 | [mac-cleanup-py](https://github.com/mac-cleanup/mac-cleanup-py)                             | `3.4.0`      | 2026-12-19 |
 | [mac-cleanup-sh](https://github.com/mac-cleanup/mac-cleanup-sh)                             | `1d2c87d`    | 2026-12-19 |
+| [PureMac](https://github.com/momenbasel/PureMac)                                            | `3.5.0`      | 2026-12-21 |
 
 ## Project URLs
 
