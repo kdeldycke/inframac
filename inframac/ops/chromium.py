@@ -7,6 +7,9 @@ version = "2026.1210.1510"
 url = "https://github.com/example/weather/releases/download/{version}/weather.zip"
 sha256 = "9f2b4c6d8e0a1b3c5d7e9f1a2b4c6d8e0a1b3c5d7e9f1a2b4c6d8e0a1b3c5d7e"
 header = "Q3IyNAMAAAA..."
+enabled = true
+incognito = true
+pinned = true
 roles = ["owner"]
 ```
 
@@ -39,10 +42,27 @@ way only:
   So Chromium installs a CRX that any key signs: version `159.0.8154.112`
   installed uBlock Origin Lite `2026.1210.1510`, signed so.
 - On macOS, Chromium installs an external extension turned off, and version
-  `159.0.8154.112` shows *Action Required* next to its menu button: enable the
-  extension there once, in each profile. Chromium has no switch to skip that
-  step on macOS: see `prompt_for_external_extensions`
-  in [`feature_switch.cc`](https://github.com/chromium/chromium/blob/159.0.8154.112/extensions/common/feature_switch.cc#L19-L27).
+  `159.0.8154.112` shows *Action Required* next to its menu button until the
+  extension is enabled. Chromium has no switch to skip that step on macOS: see
+  `prompt_for_external_extensions` in [`feature_switch.cc`](https://github.com/chromium/chromium/blob/159.0.8154.112/extensions/common/feature_switch.cc#L19-L27).
+
+`enabled`, `incognito` and `pinned` set the switches of the extension in
+`chrome://extensions`, and `ubol` the settings of uBlock Origin Lite. A check
+reads them from files, at any time, and changes nothing: Chromium keeps the
+switches in the JSON files `Preferences` and `Secure Preferences` of the profile,
+and uBlock Origin Lite keeps its settings in its LevelDB database, which
+{data}`READ_SCRIPT` reads with the `python3` of the Command Line Tools. A change
+starts Chromium without a window, then sets them through its DevTools protocol,
+with {data}`WRITE_SCRIPT`. Chromium writes the switches itself, with the
+signatures that it checks on `Secure Preferences`, which no edit of the file
+could forge.
+
+That change needs Chromium closed, since a profile opens once, and the account
+logged in at the screen: Chromium reads the key of its signatures in the login
+keychain. ungoogled-chromium allows DevTools on the default profile, which Google
+Chrome refuses: see [`remote_debugging_server.cc`](https://github.com/chromium/chromium/blob/159.0.8154.112/chrome/browser/devtools/remote_debugging_server.cc#L168-L180).
+A copy of the profile is no way around the first need: version `159.0.8154.112`
+resets each signed setting of a profile that moved to another folder.
 """
 
 from __future__ import annotations
@@ -59,8 +79,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar, Final
 
+from ..engine.facts import CHECKS
 from ..engine.plan import Status, Step
 from ..engine.records import Record
+from ..transport.base import SUDO
+from .defaults import running
+from .favorite_servers import LAUNCHCTL
 from .files import CAT
 
 TYPE_CHECKING = False
@@ -70,8 +94,41 @@ if TYPE_CHECKING:
     from ..engine.plan import Outcome, Scope
 
 
-EXTERNAL_FOLDER: Final = "Library/Application Support/Chromium/External Extensions"
+DATA_FOLDER: Final = "Library/Application Support/Chromium"
+"""The data folder of Chromium, in a home folder."""
+
+EXTERNAL_FOLDER: Final = f"{DATA_FOLDER}/External Extensions"
 """The folder of the external extensions of Chromium, in a home folder."""
+
+CHROMIUM: Final = "/Applications/Chromium.app/Contents/MacOS/Chromium"
+"""The program of Chromium, which a change starts without a window."""
+
+CHROMIUM_PROCESS: Final = "Chromium"
+"""The name of the process of Chromium, which a change waits on."""
+
+PYTHON: Final = "/usr/bin/python3"
+"""The Python of the Command Line Tools, which runs the scripts of the switches
+and the settings. Without the Command Line Tools, macOS offers to install them
+instead."""
+
+SESSION_TIMEOUT: Final = 300.0
+"""Seconds before a DevTools session of a change stops."""
+
+UBOL_FLAGS: Final = (
+    "autoReload",
+    "developerMode",
+    "popupBlockMode",
+    "showBlockedCount",
+    "strictBlockMode",
+)
+"""The switches of uBlock Origin Lite, by the keys of its backup file."""
+
+UBOL_MODES: Final = ("none", "basic", "optimal", "complete")
+"""The filtering modes of uBlock Origin Lite, each with the sites that use it.
+`all-urls` stands for every site, so its mode is the default one."""
+
+RULESET_RE: Final = re.compile(r"^[+-][a-z0-9-]+$")
+"""A list of uBlock Origin Lite to add or remove, like `+easylist`."""
 
 SIGNING_KEY: Final = "keychain:inframac-chromium-extensions"
 """The default signing key of `pack-extension`: a private key in PEM, encoded in
@@ -143,6 +200,422 @@ of the zip, the folder, the extension ID, the version and the header in base64.
 
 The work folder sits in the folder of the extensions, so each rename stays on
 one volume. Chromium reads only the `.json` files of the folder itself."""
+
+
+READ_SCRIPT: Final = r'''
+"""Print the state of an extension of a Chromium profile as JSON, from its files.
+
+Arguments: the data folder of Chromium, the extension ID, and `1` to also read the
+settings that uBlock Origin Lite keeps in its LevelDB database. LevelDB keeps
+each value in its write-ahead logs or in its tables, compressed with snappy or
+not: the newest sequence number of a key wins, and a deleted key has none.
+"""
+
+import json
+import os
+import struct
+import sys
+
+CHROMIUM = "/Applications/Chromium.app/Contents/MacOS/Chromium"
+BLOCK = 32768
+UBOL_KEYS = ("rulesetConfig", "filteringModeDetails", "defaultRulesetIds")
+
+
+def varint(data, position):
+    value = shift = 0
+    while True:
+        byte = data[position]
+        position += 1
+        value |= (byte & 0x7F) << shift
+        if not byte & 0x80:
+            return value, position
+        shift += 7
+
+
+def snappy(data):
+    size, position = varint(data, 0)
+    out = bytearray()
+    while position < len(data):
+        tag = data[position]
+        position += 1
+        if tag & 3 == 0:
+            length = tag >> 2
+            if length >= 60:
+                extra = length - 59
+                length = int.from_bytes(data[position:position + extra], "little")
+                position += extra
+            out += data[position:position + length + 1]
+            position += length + 1
+            continue
+        if tag & 3 == 1:
+            length = ((tag >> 2) & 7) + 4
+            offset = ((tag >> 5) << 8) | data[position]
+            position += 1
+        else:
+            width = 2 if tag & 3 == 2 else 4
+            length = (tag >> 2) + 1
+            offset = int.from_bytes(data[position:position + width], "little")
+            position += width
+        start = len(out) - offset
+        for index in range(length):
+            out.append(out[start + index])
+    if len(out) != size:
+        raise ValueError("snappy block of the wrong size")
+    return bytes(out)
+
+
+def block_entries(block):
+    restarts = struct.unpack_from("<I", block, len(block) - 4)[0]
+    end = len(block) - 4 - 4 * restarts
+    position, key = 0, b""
+    while position < end:
+        shared, position = varint(block, position)
+        unshared, position = varint(block, position)
+        size, position = varint(block, position)
+        key = key[:shared] + block[position:position + unshared]
+        position += unshared
+        yield key, block[position:position + size]
+        position += size
+
+
+def read_block(data, handle):
+    offset, position = varint(handle, 0)
+    size, _ = varint(handle, position)
+    raw = data[offset:offset + size]
+    return snappy(raw) if data[offset + size] == 1 else raw
+
+
+def table_entries(data):
+    footer = data[-48:]
+    _, position = varint(footer, 0)
+    _, position = varint(footer, position)
+    for _, handle in block_entries(read_block(data, footer[position:])):
+        for internal, value in block_entries(read_block(data, handle)):
+            trailer = int.from_bytes(internal[-8:], "little")
+            yield internal[:-8], trailer >> 8, trailer & 0xFF, value
+
+
+def batch_entries(batch):
+    sequence = int.from_bytes(batch[:8], "little")
+    count = int.from_bytes(batch[8:12], "little")
+    position = 12
+    for index in range(count):
+        kind = batch[position]
+        size, position = varint(batch, position + 1)
+        key = batch[position:position + size]
+        position += size
+        value = b""
+        if kind == 1:
+            size, position = varint(batch, position)
+            value = batch[position:position + size]
+            position += size
+        yield key, sequence + index, kind, value
+
+
+def log_entries(data):
+    record, position = b"", 0
+    while position + 7 <= len(data):
+        left = BLOCK - position % BLOCK
+        if left < 7:
+            position += left
+            continue
+        length, kind = struct.unpack_from("<HB", data, position + 4)
+        if length == 0 and kind == 0:
+            position += left
+            continue
+        chunk = data[position + 7:position + 7 + length]
+        position += 7 + length
+        record = chunk if kind in (1, 2) else record + chunk
+        if kind in (1, 4):
+            yield from batch_entries(record)
+            record = b""
+
+
+def newest(folder):
+    """The newest value of each key of a LevelDB folder, from every file of it."""
+    found = {}
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith((".ldb", ".log")):
+            continue
+        try:
+            with open(os.path.join(folder, name), "rb") as handle:
+                data = handle.read()
+            reader = table_entries if name.endswith(".ldb") else log_entries
+            entries = list(reader(data))
+        except (IndexError, OSError, ValueError, struct.error):
+            continue
+        for key, sequence, kind, value in entries:
+            if key not in found or found[key][0] < sequence:
+                found[key] = (sequence, kind, value)
+    return {key: value for key, (_, kind, value) in found.items() if kind == 1}
+
+
+def load(path):
+    try:
+        with open(path, encoding="UTF-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def main():
+    profile, extension, with_ubol = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
+    default = os.path.join(profile, "Default")
+    preferences = load(os.path.join(default, "Preferences"))
+    secure = load(os.path.join(default, "Secure Preferences"))
+    entry = {}
+    for document in (preferences, secure):
+        settings = document.get("extensions", {}).get("settings", {})
+        if isinstance(settings, dict) and isinstance(settings.get(extension), dict):
+            entry.update(settings[extension])
+    manifest = entry.get("manifest") if isinstance(entry.get("manifest"), dict) else {}
+    pinned = preferences.get("extensions", {}).get("pinned_extensions") or []
+    state = {
+        "chromium": os.access(CHROMIUM, os.X_OK),
+        "version": manifest.get("version"),
+        "enabled": bool(manifest) and not entry.get("disable_reasons"),
+        "incognito": bool(entry.get("incognito")),
+        "pinned": extension in pinned,
+        "ubol": None,
+    }
+    if with_ubol:
+        folder = os.path.join(default, "Local Extension Settings", extension)
+        values = newest(folder) if os.path.isdir(folder) else {}
+        ubol = {}
+        for key in UBOL_KEYS:
+            raw = values.get(key.encode())
+            if raw is None:
+                continue
+            try:
+                ubol[key] = json.loads(raw)
+            except ValueError:
+                continue
+        state["ubol"] = ubol
+    print(json.dumps(state))
+
+
+if __name__ == "__main__":
+    main()
+'''
+"""Print the state of an extension of a Chromium profile as JSON, read from its
+files alone. Arguments: the data folder, the extension ID, and `1` to also read
+the settings of uBlock Origin Lite. It runs on the `python3` of the Command Line
+Tools, so it keeps to Python 3.9."""
+
+WRITE_SCRIPT: Final = r'''
+"""Set an extension of a Chromium profile through DevTools, without a window.
+
+Arguments: the data folder of Chromium, the extension ID, and the settings as a
+JSON object with `enabled`, `incognito`, `pinned` and `ubol`, each optional.
+`--mock-keychain` after them runs Chromium with a fake keychain, for a test
+profile alone: a real profile then fails the checks of its signed settings, and
+Chromium resets them.
+"""
+
+import json
+import os
+import select
+import subprocess
+import sys
+import time
+
+CHROMIUM = "/Applications/Chromium.app/Contents/MacOS/Chromium"
+
+UBOL = """(async settings => {
+  const ext = await import('/js/ext.js');
+  const flags = {
+    autoReload: 'setAutoReload',
+    developerMode: 'setDeveloperMode',
+    popupBlockMode: 'setPopupBlockMode',
+    showBlockedCount: 'setShowBlockedCount',
+    strictBlockMode: 'setStrictBlockMode',
+  };
+  for (const [key, what] of Object.entries(flags)) {
+    if (key in settings) {
+      await ext.sendMessage({what, state: settings[key]});
+    }
+  }
+  if (settings.rulesets) {
+    const defaults = await ext.sendMessage({what: 'getDefaultConfig'});
+    const enabled = new Set(defaults.rulesets);
+    for (const token of settings.rulesets) {
+      if (token[0] === '+') {
+        enabled.add(token.slice(1));
+      } else {
+        enabled.delete(token.slice(1));
+      }
+    }
+    await ext.sendMessage({
+      what: 'applyRulesets',
+      enabledRulesets: Array.from(enabled),
+    });
+  }
+  if (settings.filteringModes) {
+    await ext.sendMessage({
+      what: 'setFilteringModeDetails',
+      modes: settings.filteringModes,
+    });
+  }
+  return true;
+})"""
+
+
+class Session:
+    """A DevTools session over the pipe of `--remote-debugging-pipe`."""
+
+    def __init__(self, profile, mock_keychain):
+        command_read, self.command_write = os.pipe()
+        self.result_read, result_write = os.pipe()
+
+        def wire():
+            os.dup2(command_read, 3)
+            os.dup2(result_write, 4)
+
+        arguments = [
+            CHROMIUM,
+            "--headless=new",
+            "--user-data-dir=" + profile,
+            "--remote-debugging-pipe",
+            "--no-first-run",
+            "--no-default-browser-check",
+        ]
+        if mock_keychain:
+            arguments.append("--use-mock-keychain")
+        arguments.append("about:blank")
+        self.process = subprocess.Popen(
+            arguments,
+            pass_fds=(3, 4),
+            preexec_fn=wire,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        os.close(command_read)
+        os.close(result_write)
+        self.buffer = b""
+        self.last_id = 0
+
+    def read(self, timeout):
+        deadline = time.monotonic() + timeout
+        while b"\0" not in self.buffer:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise TimeoutError("Chromium did not answer in time.")
+            ready, _, _ = select.select([self.result_read], [], [], left)
+            if ready:
+                chunk = os.read(self.result_read, 1 << 16)
+                if not chunk:
+                    raise EOFError("Chromium closed its DevTools pipe.")
+                self.buffer += chunk
+        message, _, self.buffer = self.buffer.partition(b"\0")
+        return json.loads(message)
+
+    def send(self, method, params=None, session=None, timeout=60):
+        self.last_id += 1
+        message = {"id": self.last_id, "method": method, "params": params or {}}
+        if session:
+            message["sessionId"] = session
+        os.write(self.command_write, json.dumps(message).encode() + b"\0")
+        while True:
+            reply = self.read(timeout)
+            if reply.get("id") == self.last_id:
+                if "error" in reply:
+                    raise RuntimeError(method + ": " + json.dumps(reply["error"]))
+                return reply["result"]
+
+    def open(self, url):
+        target = self.send("Target.createTarget", {"url": url})["targetId"]
+        attached = self.send(
+            "Target.attachToTarget", {"targetId": target, "flatten": True}
+        )
+        return attached["sessionId"]
+
+    def evaluate(self, session, expression, timeout=60):
+        result = self.send(
+            "Runtime.evaluate",
+            {"expression": expression, "awaitPromise": True, "returnByValue": True},
+            session,
+            timeout,
+        )
+        if "exceptionDetails" in result:
+            details = result["exceptionDetails"]
+            exception = details.get("exception", {})
+            raise RuntimeError(str(exception.get("description") or details.get("text")))
+        return result["result"].get("value")
+
+    def wait_for(self, session, expression, timeout):
+        deadline = time.monotonic() + timeout
+        problem = "no answer"
+        while time.monotonic() < deadline:
+            try:
+                value = self.evaluate(session, expression, 10)
+            except RuntimeError as error:
+                problem = str(error)
+                value = None
+            if value:
+                return value
+            time.sleep(0.5)
+        raise TimeoutError(expression + " never held: " + problem)
+
+    def close(self):
+        try:
+            self.send("Browser.close", timeout=20)
+        except (EOFError, RuntimeError, TimeoutError, OSError):
+            pass
+        try:
+            return self.process.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            self.process.kill()
+            return self.process.wait()
+
+
+def main():
+    profile, extension = sys.argv[1], sys.argv[2]
+    settings = json.loads(sys.argv[3])
+    session = Session(profile, "--mock-keychain" in sys.argv[4:])
+    try:
+        page = session.open("chrome://extensions")
+        session.wait_for(page, "typeof chrome.developerPrivate === 'object'", 30)
+        name = json.dumps(extension)
+        info = "chrome.developerPrivate.getExtensionInfo(" + name + ")"
+        state = session.wait_for(page, info + ".then(i => i.state)", 120)
+        if "enabled" in settings and (state == "ENABLED") != settings["enabled"]:
+            enable = name + ", " + json.dumps(settings["enabled"])
+            session.evaluate(page, "chrome.management.setEnabled(" + enable + ")")
+        update = {}
+        if "incognito" in settings:
+            update["incognitoAccess"] = settings["incognito"]
+        if "pinned" in settings:
+            update["pinnedToToolbar"] = settings["pinned"]
+        if update:
+            update["extensionId"] = extension
+            configure = "chrome.developerPrivate.updateExtensionConfiguration"
+            session.evaluate(page, configure + "(" + json.dumps(update) + ")")
+        if settings.get("ubol"):
+            url = "chrome-extension://" + extension + "/dashboard.html"
+            dashboard = session.open(url)
+            session.wait_for(dashboard, "document.readyState === 'complete'", 60)
+            values = json.dumps(settings["ubol"])
+            session.evaluate(dashboard, UBOL + "(" + values + ")", 120)
+    except (EOFError, OSError, RuntimeError, TimeoutError) as error:
+        session.close()
+        sys.exit("The DevTools session of Chromium failed: " + str(error))
+    session.close()
+
+
+if __name__ == "__main__":
+    main()
+'''
+"""Set the switches of an extension and the settings of uBlock Origin Lite
+through the DevTools protocol of a Chromium started without a window. Arguments:
+the data folder, the extension ID, the settings as JSON, then `--mock-keychain`
+for a test profile. It runs on the `python3` of the Command Line Tools, so it
+keeps to Python 3.9.
+
+uBlock Origin Lite takes each setting through a message of its own, the ones its
+dashboard sends, so the settings that a record leaves out keep their value, and
+so do the custom filters. Its *Restore* would reset them all."""
 
 
 def _varint(value: int) -> bytes:
@@ -420,6 +893,121 @@ def _read_states(scope: Scope, records: Sequence[ChromiumExtensionRecord]) -> No
         scope.facts.store(_fact_key(scope, record.extension), state)
 
 
+def ubol_problem(settings: dict[str, Any]) -> str | None:
+    """Why the `ubol` table of a record is wrong, or `None` when it is right."""
+    unknown = sorted(set(settings) - {*UBOL_FLAGS, "filteringModes", "rulesets"})
+    if unknown:
+        return f"ubol holds unknown keys {', '.join(unknown)}."
+    for flag in UBOL_FLAGS:
+        if flag in settings and not isinstance(settings[flag], bool):
+            return f"ubol.{flag} must be true or false."
+    rulesets = settings.get("rulesets", [])
+    if not isinstance(rulesets, list) or not all(
+        isinstance(token, str) and RULESET_RE.match(token) for token in rulesets
+    ):
+        return "ubol.rulesets takes lists to add or remove, like +easylist."
+    modes = settings.get("filteringModes", {})
+    if (
+        not isinstance(modes, dict)
+        or set(modes) - set(UBOL_MODES)
+        or not all(
+            isinstance(sites, list) and all(isinstance(site, str) for site in sites)
+            for sites in modes.values()
+        )
+    ):
+        return f"ubol.filteringModes maps {', '.join(UBOL_MODES)} to lists of sites."
+    return None
+
+
+def ubol_differences(
+    desired: dict[str, Any], stored: dict[str, Any] | None
+) -> list[str]:
+    """The keys of `desired` whose value differs in the settings of uBlock Origin Lite.
+
+    `rulesets` adds lists to the default lists of uBlock Origin Lite and removes
+    lists from them, as its backup file does: it compares with the lists that
+    uBlock Origin Lite enables, in any order. Each mode of `filteringModes`
+    compares its sites in any order too.
+
+    :param desired: the `ubol` table of a record.
+    :param stored: the `rulesetConfig`, `filteringModeDetails` and
+        `defaultRulesetIds` values of its database, as {data}`READ_SCRIPT` reads
+        them.
+    """
+    stored = stored or {}
+    config = stored.get("rulesetConfig")
+    config = config if isinstance(config, dict) else {}
+    found = [
+        f"ubol.{flag}"
+        for flag in UBOL_FLAGS
+        if flag in desired and config.get(flag) != desired[flag]
+    ]
+    if "rulesets" in desired:
+        defaults = stored.get("defaultRulesetIds")
+        enabled = config.get("enabledRulesets")
+        if not isinstance(defaults, list) or not isinstance(enabled, list):
+            found.append("ubol.rulesets")
+        else:
+            wanted = set(defaults)
+            for token in desired["rulesets"]:
+                if token.startswith("+"):
+                    wanted.add(token[1:])
+                else:
+                    wanted.discard(token[1:])
+            if wanted != set(enabled):
+                found.append("ubol.rulesets")
+    if "filteringModes" in desired:
+        modes = stored.get("filteringModeDetails")
+        modes = modes if isinstance(modes, dict) else {}
+        if any(
+            set(desired["filteringModes"].get(mode, [])) != set(modes.get(mode) or [])
+            for mode in UBOL_MODES
+        ):
+            found.append("ubol.filteringModes")
+    return found
+
+
+def _settings_key(scope: Scope, extension: str) -> tuple[Any, ...]:
+    return ("chromium-extension-settings", scope.account, extension)
+
+
+def _read_settings(scope: Scope, records: Sequence[ChromiumExtensionRecord]) -> None:
+    """Read the switches and the settings that `records` set, in one round trip.
+
+    Without the Command Line Tools, no `python3` runs: each record holds `None`.
+    """
+    records = [record for record in records if record.manages_settings]
+    if not records:
+        return
+    if CHECKS["command-line-tools"].test(scope) is not True:
+        for record in records:
+            scope.facts.store(_settings_key(scope, record.extension), None)
+        return
+    profile = f"{scope.home}/{DATA_FOLDER}"
+    commands = [
+        (
+            PYTHON,
+            "-I",
+            "-c",
+            READ_SCRIPT,
+            profile,
+            record.extension,
+            "1" if record.ubol is not None else "0",
+        )
+        for record in records
+    ]
+    results = scope.target.run_batch(commands, account=scope.run_as)
+    for record, result in zip(records, results, strict=True):
+        try:
+            state = json.loads(result.stdout) if result.ok else None
+        except ValueError:
+            state = None
+        if not isinstance(state, dict):
+            reason = result.stderr.strip().splitlines()[-1:] or ["no output"]
+            state = {"error": f"python3 read no state of Chromium: {reason[0]}"}
+        scope.facts.store(_settings_key(scope, record.extension), state)
+
+
 @dataclass(frozen=True, kw_only=True)
 class ChromiumExtensionRecord(Record):
     """An extension that Chromium installs from a CRX of its external extensions."""
@@ -444,6 +1032,26 @@ class ChromiumExtensionRecord(Record):
     """The CRX3 header that `inframac pack-extension` prints for the zip, in
     base64."""
 
+    enabled: bool | None = None
+    """Whether the extension is on. `true` also does what the *Action Required*
+    button does for an extension that Chromium installed turned off. `None`
+    leaves the switch as it is."""
+
+    incognito: bool | None = None
+    """Whether the extension runs in Incognito windows. `None` leaves it as it
+    is."""
+
+    pinned: bool | None = None
+    """Whether the button of the extension shows on the toolbar. `None` leaves it
+    as it is."""
+
+    ubol: dict[str, Any] | None = None
+    """Settings of uBlock Origin Lite, with the keys and values of the file that
+    its *Back up* button saves: `autoReload`, `developerMode`, `popupBlockMode`,
+    `showBlockedCount`, `strictBlockMode`, `rulesets` and `filteringModes`. Each
+    key left out keeps its value, and so do the custom filters. It needs
+    `enabled = true`: the dashboard of a disabled extension does not open."""
+
     def __post_init__(self) -> None:
         super().__post_init__()
         if not EXTENSION_RE.match(self.extension):
@@ -462,6 +1070,13 @@ class ChromiumExtensionRecord(Record):
         if declared != self.extension:
             msg = f"the header is for the extension {declared}, not {self.extension}."
             raise ValueError(msg)
+        if self.ubol is not None:
+            problem = ubol_problem(self.ubol)
+            if problem:
+                raise ValueError(problem)
+            if self.enabled is not True:
+                msg = "ubol needs enabled = true."
+                raise ValueError(msg)
 
     @property
     def identity(self) -> tuple[Any, ...]:
@@ -493,6 +1108,62 @@ class ChromiumExtensionRecord(Record):
         """The URL, with its version."""
         return self.url.replace(VERSION_PLACEHOLDER, self.version)
 
+    @property
+    def manages_settings(self) -> bool:
+        """Whether the record sets a switch of the extension or its settings."""
+        return any(
+            value is not None
+            for value in (self.enabled, self.incognito, self.pinned, self.ubol)
+        )
+
+    def settings_payload(self) -> dict[str, Any]:
+        """The switches and settings that {data}`WRITE_SCRIPT` sets.
+
+        The ones that the record leaves out stay out.
+        """
+        values = {
+            "enabled": self.enabled,
+            "incognito": self.incognito,
+            "pinned": self.pinned,
+            "ubol": self.ubol,
+        }
+        return {key: value for key, value in values.items() if value is not None}
+
+    def setting_differences(self, state: dict[str, Any]) -> list[str]:
+        """The switches and settings that differ from the state of the machine.
+
+        :param state: the state that {data}`READ_SCRIPT` read.
+        """
+        if state.get("version") is None:
+            return ["not installed"]
+        found = [
+            name
+            for name, value in (
+                ("enabled", self.enabled),
+                ("incognito", self.incognito),
+                ("pinned", self.pinned),
+            )
+            if value is not None and state.get(name) is not value
+        ]
+        if self.ubol is not None:
+            found.extend(ubol_differences(self.ubol, state.get("ubol")))
+        return found
+
+    def desired_text(self) -> str:
+        """The version and the switches of the record, for the report."""
+        switches = [
+            name if value else f"not {name}"
+            for name, value in (
+                ("enabled", self.enabled),
+                ("incognito", self.incognito),
+                ("pinned", self.pinned),
+            )
+            if value is not None
+        ]
+        if self.ubol is not None:
+            switches.append("ubol")
+        return ", ".join([self.version, *switches])
+
     def folder(self, scope: Scope) -> str:
         """The folder of the external extensions of the account."""
         return f"{scope.home}/{EXTERNAL_FOLDER}"
@@ -506,50 +1177,115 @@ class ChromiumExtensionRecord(Record):
 
     @classmethod
     def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
-        """Read the files of every record of `records` in one round trip."""
-        _read_states(
-            scope,
-            [
-                record
-                for record in records
-                if isinstance(record, ChromiumExtensionRecord)
-            ],
-        )
+        """Read the files, the switches and the settings of `records`.
+
+        Each takes one round trip for every record of `records`.
+        """
+        own = [
+            record for record in records if isinstance(record, ChromiumExtensionRecord)
+        ]
+        _read_states(scope, own)
+        _read_settings(scope, own)
+
+    def _settings_block(self, scope: Scope, state: dict[str, Any]) -> str | None:
+        """Why a change of the switches cannot run now, or `None` when it can."""
+        if not state.get("chromium"):
+            return f"Install Chromium: the change starts {CHROMIUM}."
+        gate = CHECKS["gui-session"]
+        if gate.test(scope) is not True:
+            return f"{gate.name}: {gate.manual_step}"
+        user = scope.account or scope.connection_account
+        if running(scope, (CHROMIUM_PROCESS,), scope.run_as, user=user):
+            return "Quit Chromium: only one Chromium at a time can open its profile."
+        return None
 
     def resolve(self, scope: Scope) -> Outcome:
         key = _fact_key(scope, self.extension)
         if not scope.facts.known(key):
             _read_states(scope, [self])
-        state = scope.facts.value(key, lambda: MISSING)
+        files = scope.facts.value(key, lambda: MISSING)
         canonical = base64.b64encode(self.header_bytes).decode("ascii")
-        if (
-            state.json_file == self.json_text()
-            and state.header == canonical
-            and state.sha256 == self.sha256
-        ):
-            return scope.outcome(
-                self, Status.OK, current=self.version, desired=self.version
-            )
-        step = Step(
-            (
-                "/bin/sh",
-                "-c",
-                INSTALL_SCRIPT,
-                "inframac",
-                self.download_url,
-                self.sha256,
-                self.folder(scope),
-                self.extension,
-                self.version,
-                canonical,
-            ),
-            account=scope.run_as,
-            timeout=DOWNLOAD_TIMEOUT,
+        files_ok = (
+            files.json_file == self.json_text()
+            and files.header == canonical
+            and files.sha256 == self.sha256
         )
+        desired = self.desired_text()
+        differences: list[str] = []
+        state: dict[str, Any] = {}
+        if self.manages_settings:
+            settings_key = _settings_key(scope, self.extension)
+            if not scope.facts.known(settings_key):
+                _read_settings(scope, [self])
+            read = scope.facts.value(settings_key, lambda: None)
+            if read is None:
+                gate = CHECKS["command-line-tools"]
+                return scope.outcome(
+                    self,
+                    Status.BLOCKED,
+                    desired=desired,
+                    note=f"{gate.name}: {gate.manual_step}",
+                )
+            if "error" in read:
+                return scope.outcome(self, Status.ERROR, note=str(read["error"]))
+            state = read
+            differences = self.setting_differences(state)
+        if files_ok and not differences:
+            return scope.outcome(self, Status.OK, current=desired, desired=desired)
+        current = self.version if files_ok else files.show()
+        if differences:
+            current = f"{current}; differs: {', '.join(differences)}"
+        steps: list[Step] = []
+        if not files_ok:
+            steps.append(
+                Step(
+                    (
+                        "/bin/sh",
+                        "-c",
+                        INSTALL_SCRIPT,
+                        "inframac",
+                        self.download_url,
+                        self.sha256,
+                        self.folder(scope),
+                        self.extension,
+                        self.version,
+                        canonical,
+                    ),
+                    account=scope.run_as,
+                    timeout=DOWNLOAD_TIMEOUT,
+                )
+            )
+        if differences:
+            blocked = self._settings_block(scope, state)
+            if blocked:
+                return scope.outcome(
+                    self, Status.BLOCKED, current=current, desired=desired, note=blocked
+                )
+            account = scope.account or scope.connection_account
+            if account is None:
+                return scope.outcome(self, Status.ERROR, note="Unknown account.")
+            steps.append(
+                Step(
+                    (
+                        LAUNCHCTL,
+                        "asuser",
+                        str(scope.facts.uid(account)),
+                        SUDO,
+                        "-H",
+                        "-u",
+                        account,
+                        PYTHON,
+                        "-I",
+                        "-",
+                        f"{scope.home}/{DATA_FOLDER}",
+                        self.extension,
+                        json.dumps(self.settings_payload(), sort_keys=True),
+                    ),
+                    root=True,
+                    input=WRITE_SCRIPT,
+                    timeout=SESSION_TIMEOUT,
+                )
+            )
         return scope.outcome(
-            self,
-            Status.CHANGE,
-            current=state.show(),
-            desired=self.version,
-            steps=(step,),
+            self, Status.CHANGE, current=current, desired=desired, steps=tuple(steps)
         )

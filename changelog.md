@@ -42,6 +42,7 @@
 - Title each record on the page of its file with its ID, whose anchor stays the same when the file gets more records.
 - Add the `chromium-extension` record kind, which installs an extension in Chromium from the CRX of a pinned release zip, and `pack-extension`, which signs that zip.
 - Install uBlock Origin Lite `2026.1210.1510` in ungoogled-chromium `159.0.8154.112` for the owner account of desktops.
+- Set the Incognito access, the toolbar pin and the settings of uBlock Origin Lite, which `check` reads while Chromium runs.
 - Fix the view link of the page of each service and of each file of records, which returned 404.
 - Make `learn` wait for the key press when its records go to a file, and stop with an error when stdin is not a terminal.
 - Fix the crash of `login-item` records when System Events lists a login item with a null path.

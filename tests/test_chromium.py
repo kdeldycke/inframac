@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import io
+import json
 import struct
 import subprocess
 import sys
+import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -14,10 +18,14 @@ from inframac.engine.plan import Status
 from inframac.engine.records import RecordError
 from inframac.ops.chromium import (
     CHECK_SCRIPT,
+    CHROMIUM,
     CRX_MAGIC,
     CRX_VERSION,
     INSTALL_SCRIPT,
     OPENSSL,
+    PYTHON,
+    READ_SCRIPT,
+    WRITE_SCRIPT,
     _field,
     _fields,
     crx_header,
@@ -26,6 +34,8 @@ from inframac.ops.chromium import (
     pack,
     signed_data,
     signing_payload,
+    ubol_differences,
+    ubol_problem,
 )
 
 from .fake_mac import FakeMac
@@ -282,3 +292,270 @@ def test_the_install_script_refuses_a_zip_with_another_digest(tmp_path):
     )
     assert result.returncode != 0
     assert list(folder.iterdir()) == []
+
+
+UBOL = {
+    "developerMode": True,
+    "rulesets": ["+snow", "-rain"],
+    "filteringModes": {
+        "none": [],
+        "basic": [],
+        "optimal": [],
+        "complete": ["all-urls"],
+    },
+}
+"""Settings of uBlock Origin Lite, in the format of its backup file."""
+
+SWITCHES = """
+enabled = true
+incognito = true
+pinned = true
+
+[chromium-extension.ubol]
+developerMode = true
+rulesets = ["+snow", "-rain"]
+
+[chromium-extension.ubol.filteringModes]
+none = []
+basic = []
+optimal = []
+complete = ["all-urls"]
+"""
+
+PROFILE = "/Users/alice/Library/Application Support/Chromium"
+
+
+def settings_text(archive: bytes = ARCHIVE, version: str = "1.2.3") -> str:
+    return record_text(archive, version).replace(
+        'roles = ["owner"]\n', 'roles = ["owner"]\n' + SWITCHES
+    )
+
+
+def settings_mac(**fields) -> FakeMac:
+    return FakeMac(
+        downloads={URL.replace("{version}", "1.2.3"): ARCHIVE},
+        command_line_tools=True,
+        **fields,
+    )
+
+
+@pytest.mark.parametrize(
+    ("ubol", "problem"),
+    [
+        ({"sunshine": True}, "unknown keys sunshine"),
+        ({"developerMode": "yes"}, "developerMode must be true or false"),
+        ({"rulesets": ["snow"]}, "lists to add or remove"),
+        ({"filteringModes": {"stormy": []}}, "filteringModes maps"),
+    ],
+)
+def test_a_wrong_ubol_table_does_not_load(ubol, problem):
+    assert ubol_problem(ubol) is not None
+    assert problem in (ubol_problem(ubol) or "")
+
+
+def test_ubol_needs_the_extension_enabled():
+    text = settings_text().replace("enabled = true\n", "")
+    with pytest.raises(RecordError, match="ubol needs enabled = true"):
+        records(text)
+
+
+@pytest.mark.parametrize(
+    ("stored", "differences"),
+    [
+        (
+            {
+                "defaultRulesetIds": ["sun", "rain"],
+                "rulesetConfig": {
+                    "developerMode": True,
+                    "enabledRulesets": ["snow", "sun"],
+                },
+                "filteringModeDetails": {"complete": ["all-urls"]},
+            },
+            [],
+        ),
+        (
+            {
+                "defaultRulesetIds": ["sun", "rain"],
+                "rulesetConfig": {
+                    "developerMode": False,
+                    "enabledRulesets": ["sun", "rain", "snow"],
+                },
+                "filteringModeDetails": {"optimal": ["all-urls"]},
+            },
+            ["ubol.developerMode", "ubol.rulesets", "ubol.filteringModes"],
+        ),
+        (None, ["ubol.developerMode", "ubol.rulesets", "ubol.filteringModes"]),
+    ],
+)
+def test_ubol_settings_compare_lists_in_any_order(stored, differences):
+    assert ubol_differences(UBOL, stored) == differences
+
+
+def test_the_switches_and_settings_go_in_once_chromium_installs_the_extension():
+    mac = settings_mac()
+    outcomes = plan(mac, settings_text())
+    assert (outcomes[0].status, outcomes[0].current) == (
+        Status.CHANGE,
+        "absent; differs: not installed",
+    )
+    install, session = outcomes[0].steps
+    assert install.argv[2] == INSTALL_SCRIPT
+    assert session.root and session.input == WRITE_SCRIPT
+    assert session.argv[-3:] == (
+        PROFILE,
+        extension_id(KEY),
+        json.dumps(
+            {"enabled": True, "incognito": True, "pinned": True, "ubol": UBOL},
+            sort_keys=True,
+        ),
+    )
+    assert [outcome.status for outcome in apply(mac, settings_text())] == [
+        Status.APPLIED
+    ]
+    state = mac.chromium[extension_id(KEY)]
+    assert (state["enabled"], state["incognito"], state["pinned"]) == (True,) * 3
+    assert [outcome.status for outcome in plan(mac, settings_text())] == [Status.OK]
+
+
+def test_a_setting_changed_by_hand_shows_and_goes_back():
+    mac = settings_mac()
+    apply(mac, settings_text())
+    config = mac.chromium[extension_id(KEY)]["ubol"]["rulesetConfig"]
+    config["enabledRulesets"] = ["sun"]
+    outcomes = plan(mac, settings_text())
+    assert (outcomes[0].status, outcomes[0].current) == (
+        Status.CHANGE,
+        "1.2.3; differs: ubol.rulesets",
+    )
+    assert len(outcomes[0].steps) == 1
+    assert [outcome.status for outcome in apply(mac, settings_text())] == [
+        Status.APPLIED
+    ]
+    assert sorted(config["enabledRulesets"]) == ["snow", "sun"]
+
+
+@pytest.mark.parametrize(
+    ("fields", "note"),
+    [
+        ({"running_as": {"alice": {"Chromium"}}}, "Quit Chromium"),
+        ({"console": "bob"}, "gui-session"),
+        ({"chromium_app": False}, "Install Chromium"),
+    ],
+)
+def test_a_change_of_the_switches_waits_for_what_it_needs(fields, note):
+    mac = settings_mac(**fields)
+    outcomes = plan(mac, settings_text())
+    assert outcomes[0].status == Status.BLOCKED
+    assert note in outcomes[0].note
+    assert outcomes[0].current == "absent; differs: not installed"
+
+
+def test_the_switches_wait_for_the_command_line_tools():
+    mac = settings_mac()
+    mac.command_line_tools = False
+    outcomes = plan(mac, settings_text())
+    assert outcomes[0].status == Status.BLOCKED
+    assert "command-line-tools" in outcomes[0].note
+
+
+EXTENSION_FILES = {
+    "manifest.json": json.dumps({
+        "manifest_version": 3,
+        "name": "Weather",
+        "version": "1.0",
+        "action": {},
+        "background": {"service_worker": "background.js", "type": "module"},
+        "permissions": ["storage"],
+    }),
+    "dashboard.html": "<!doctype html><title>Weather</title>\n",
+    "js/ext.js": "export const sendMessage = message =>"
+    " chrome.runtime.sendMessage(message);\n",
+    "background.js": """\
+const DEFAULTS = ['sun', 'rain'];
+const FLAGS = {setAutoReload: 'autoReload', setDeveloperMode: 'developerMode',
+  setPopupBlockMode: 'popupBlockMode', setShowBlockedCount: 'showBlockedCount',
+  setStrictBlockMode: 'strictBlockMode'};
+async function handle(message) {
+  const stored = await chrome.storage.local.get(['rulesetConfig']);
+  const config = stored.rulesetConfig || {enabledRulesets: DEFAULTS};
+  await chrome.storage.local.set({defaultRulesetIds: DEFAULTS});
+  if (message.what === 'getDefaultConfig') { return {rulesets: DEFAULTS}; }
+  if (message.what === 'applyRulesets') {
+    config.enabledRulesets = message.enabledRulesets;
+  } else if (message.what === 'setFilteringModeDetails') {
+    await chrome.storage.local.set({filteringModeDetails: message.modes});
+  } else if (message.what in FLAGS) {
+    config[FLAGS[message.what]] = message.state;
+  }
+  await chrome.storage.local.set({rulesetConfig: config});
+  return true;
+}
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  handle(message).then(reply);
+  return true;
+});
+""",
+}
+"""An extension that answers the messages of uBlock Origin Lite that a change
+sends, and keeps the settings under the keys that uBlock Origin Lite uses."""
+
+
+@pytest.mark.once
+@macos_only
+def test_a_real_chromium_takes_the_switches_and_the_settings(tmp_path):
+    """Install a small extension, set it through DevTools, then read it back.
+
+    It runs the real Chromium of /Applications on a new profile, with a fake
+    keychain, and reads the LevelDB database that Chromium wrote.
+    """
+    if not Path(CHROMIUM).exists() or not Path(PYTHON).exists():
+        pytest.skip("Needs Chromium and the Command Line Tools.")
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as bundle:
+        for name, content in EXTENSION_FILES.items():
+            bundle.writestr(name, content)
+    private_key = subprocess.run(
+        [OPENSSL, "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048"],
+        capture_output=True,
+        check=True,
+    ).stdout
+    packed = pack(archive.getvalue(), private_key)
+    profile = tmp_path / "Chromium"
+    folder = profile / "External Extensions"
+    folder.mkdir(parents=True)
+    (folder / f"{packed.extension}.crx").write_bytes(
+        base64.b64decode(packed.header) + archive.getvalue()
+    )
+    (folder / f"{packed.extension}.json").write_text(
+        f'{{"external_crx": "{packed.extension}.crx", "external_version": "1.0"}}\n',
+        encoding="UTF-8",
+    )
+    payload = {"enabled": True, "incognito": True, "pinned": True, "ubol": UBOL}
+    written = subprocess.run(
+        [
+            PYTHON,
+            "-I",
+            "-c",
+            WRITE_SCRIPT,
+            str(profile),
+            packed.extension,
+            json.dumps(payload),
+            "--mock-keychain",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="UTF-8",
+        timeout=300,
+        check=False,
+    )
+    assert written.returncode == 0, written.stderr
+    read = subprocess.run(
+        [PYTHON, "-I", "-c", READ_SCRIPT, str(profile), packed.extension, "1"],
+        capture_output=True,
+        text=True,
+        encoding="UTF-8",
+        check=True,
+    )
+    state = json.loads(read.stdout)
+    assert (state["enabled"], state["incognito"], state["pinned"]) == (True,) * 3
+    assert ubol_differences(UBOL, state["ubol"]) == []

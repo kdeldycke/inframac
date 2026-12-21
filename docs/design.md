@@ -47,7 +47,7 @@ Each group of the diagram calls these commands, by their absolute path:
 | Settings         | `pmset`, `sysctl`, `scutil`, `networksetup`, `tmutil`, `profiles`, `security`, `visudo`, `sysadminctl`, `shutdown`                      | Power, kernel, names, network services, Time Machine, configuration profiles, rights, the `sudo` rule, accounts, restarts.            |
 | Packages         | `softwareupdate`, `xprotect`, `curl`, `shasum`, `base64`, `tail`, `installer`, `brew`, `mpm`                                            | The Command Line Tools, Homebrew from its checked installer package, the packages, and the CRX of a Chromium extension.               |
 | Files            | `sh`, `cat`, `stat`, `chmod`, `chown`, `mv`, `find`, `readlink`, `ls`, `git`                                                            | Write a file through a checked temporary file, set modes and owners, sweep folders, check a checkout.                                 |
-| Apps and session | `osascript`, `open`, `pgrep`, `xcrun swift`, `system_profiler`                                                                          | Login items, the first launch of a sandboxed app, the favorite servers of Finder, displays.                                           |
+| Apps and session | `osascript`, `open`, `pgrep`, `xcrun swift`, `system_profiler`, `python3`                                                               | Login items, the first launch of a sandboxed app, the favorite servers of Finder, displays, Chromium extensions.                      |
 
 `lint-records` also runs `strings` on the controller, to look for each key in the binaries of macOS, and `pack-extension` runs `openssl` there, to sign the zip of an extension release.
 

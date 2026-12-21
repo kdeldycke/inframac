@@ -18,7 +18,7 @@ from fnmatch import fnmatchcase
 from typing import Any
 
 from inframac.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
-from inframac.ops import favorite_servers
+from inframac.ops import chromium, favorite_servers
 from inframac.ops.chromium import (
     CHECK_SCRIPT as CRX_CHECK_SCRIPT,
     INSTALL_SCRIPT as CRX_INSTALL_SCRIPT,
@@ -283,6 +283,11 @@ class FakeMac(Target):
     """The bytes that `curl` fetches, by URL."""
     blobs: dict[str, bytes] = field(default_factory=dict)
     """The files of bytes, like a CRX, by path."""
+    chromium_app: bool = True
+    """Whether Chromium is in /Applications."""
+    chromium: dict[str, dict[str, Any]] = field(default_factory=dict)
+    """The extensions of the Chromium profile, by ID: their version, their
+    switches, and the database of uBlock Origin Lite under `ubol`."""
     outputs: dict[tuple[str, ...], tuple[int, str]] = field(default_factory=dict)
     """The exit code and the output of each command that no other field models,
     by argv."""
@@ -411,6 +416,41 @@ class FakeMac(Target):
                     group="staff",
                 )
                 return ok()
+            case (python, "-I", "-c", script, _, extension, with_ubol) if (
+                python == chromium.PYTHON and script == chromium.READ_SCRIPT
+            ):
+                state = self.chromium.get(extension, {})
+                return ok(
+                    json.dumps({
+                        "chromium": self.chromium_app,
+                        "version": state.get("version"),
+                        "enabled": state.get("enabled", False),
+                        "incognito": state.get("incognito", False),
+                        "pinned": state.get("pinned", False),
+                        "ubol": state.get("ubol", {}) if with_ubol == "1" else None,
+                    })
+                )
+            case (
+                launchctl,
+                "asuser",
+                _,
+                _,
+                "-H",
+                "-u",
+                _,
+                python,
+                "-I",
+                "-",
+                profile,
+                extension,
+                payload,
+            ) if (
+                launchctl == chromium.LAUNCHCTL
+                and python == chromium.PYTHON
+                and input == chromium.WRITE_SCRIPT
+                and root
+            ):
+                return self._write_chromium(profile, extension, json.loads(payload))
             case ("/bin/sh", "-c", script, "inframac", crx, size) if (
                 script == CRX_CHECK_SCRIPT
             ):
@@ -736,6 +776,49 @@ class FakeMac(Target):
             case ("/usr/bin/killall", _) | ("/sbin/shutdown", "-r", "now"):
                 return ok()
         return failure
+
+    def _write_chromium(
+        self, profile: str, extension: str, settings: dict[str, Any]
+    ) -> CommandResult:
+        """Do what the DevTools session of a change does.
+
+        It installs the extension that the folder names, then sets its switches
+        and the settings of uBlock Origin Lite, as their messages do.
+        """
+        argv = ("python3", "-I", "-", profile, extension)
+        pointer = self.files.get(
+            f"{profile}/External Extensions/{extension}.json", FakeFile()
+        )
+        if pointer.content is None:
+            return CommandResult(argv, 1, "", "No such extension found.")
+        state = self.chromium.setdefault(extension, {})
+        state["version"] = json.loads(pointer.content)["external_version"]
+        for key in ("enabled", "incognito", "pinned"):
+            if key in settings:
+                state[key] = settings[key]
+        wanted = settings.get("ubol")
+        if wanted:
+            defaults = ["sun", "rain"]
+            stored = state.setdefault(
+                "ubol",
+                {
+                    "defaultRulesetIds": defaults,
+                    "rulesetConfig": {"enabledRulesets": list(defaults)},
+                    "filteringModeDetails": {"optimal": ["all-urls"]},
+                },
+            )
+            config = stored["rulesetConfig"]
+            config.update({
+                key: value for key, value in wanted.items() if isinstance(value, bool)
+            })
+            if "rulesets" in wanted:
+                enabled = set(stored["defaultRulesetIds"])
+                for token in wanted["rulesets"]:
+                    (enabled.add if token[0] == "+" else enabled.discard)(token[1:])
+                config["enabledRulesets"] = sorted(enabled)
+            if "filteringModes" in wanted:
+                stored["filteringModeDetails"] = wanted["filteringModes"]
+        return CommandResult(argv, 0, "", "")
 
     def _paths(self, argv: tuple[str, ...], input: str | None) -> CommandResult | None:
         """Answer the commands of the link, line and sweep records."""
