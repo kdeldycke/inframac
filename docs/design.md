@@ -152,3 +152,7 @@ Check that `launchctl bootout` stops an agent that `RemovableServices` lists, li
 ```{todo}
 Once a Magic Keyboard with Touch ID is at hand, test its Touch ID on its cable, on a server with SIP off. The records keep `bluetoothd` off there, and the Apple Platform Security guide does not say whether the cable carries the Touch ID data. Write the result in the server tutorial: a Mac mini or a Mac Studio has no sensor of its own.
 ```
+
+```{todo}
+Evaluate an app that quits each app with no window left, like SwiftQuit, for the `owner` account of desktops. On macOS, Helium and most other apps keep running after their last window closes, and hold their memory, while the records of `helium.toml` rely on a quit of Helium to delete its site data. Read its source at a release past the cooldown, and list the privacy permissions that it asks for, before a record installs it.
+```
