@@ -36,7 +36,9 @@ a change waits until they stop.
 A `json` record sets keys of a JSON file, and keeps the others as the app wrote
 them, like the onboarding keys of `~/.claude.json`. An app that writes the
 whole file when it quits would undo the change: the record waits until the
-processes that its `closed` names stop.
+processes that its `closed` names stop. Two records can set other keys of one
+file, even inside one object, like a machine file that adds a key next to the
+keys of a record of the package. Two records that set the same key conflict.
 
 ```{code-block} toml
 [[json]]
@@ -401,6 +403,28 @@ def _same(current: FileState, desired: FileState) -> bool:
     )
 
 
+def key_paths(values: dict[str, Any]) -> list[tuple[str, ...]]:
+    """The path of each key of `values` that holds a value other than an object."""
+    paths: list[tuple[str, ...]] = []
+    for key, value in values.items():
+        if isinstance(value, dict) and value:
+            paths.extend((key, *path) for path in key_paths(value))
+        else:
+            paths.append((key,))
+    return paths
+
+
+def project(current: Any, desired: Any) -> Any:
+    """The part of `current` at the keys that `desired` names, for a report."""
+    if isinstance(current, dict) and isinstance(desired, dict) and desired:
+        return {
+            key: project(current[key], value)
+            for key, value in desired.items()
+            if key in current
+        }
+    return current
+
+
 @dataclass(frozen=True, kw_only=True)
 class JsonRecord(Record):
     """Keys of a JSON file, set without touching the others."""
@@ -429,7 +453,11 @@ class JsonRecord(Record):
 
     @property
     def identity(self) -> tuple[Any, ...]:
-        return ("json", self.path, tuple(sorted(self.values)))
+        return ("json", self.path, tuple(key_paths(self.values)))
+
+    @property
+    def identities(self) -> tuple[tuple[Any, ...], ...]:
+        return tuple(("json", self.path, *key) for key in key_paths(self.values))
 
     @property
     def id(self) -> str:
@@ -465,7 +493,7 @@ class JsonRecord(Record):
                 return scope.outcome(
                     self, Status.ERROR, note=f"{path} holds no JSON object."
                 )
-        part = {key: current[key] for key in self.values if key in current}
+        part = project(current, self.values)
         if holds_value(current, self.values):
             return scope.outcome(
                 self, Status.OK, current=show(part), desired=show(self.values)

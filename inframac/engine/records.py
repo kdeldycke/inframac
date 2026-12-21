@@ -104,8 +104,17 @@ class Record:
 
     @property
     def identity(self) -> tuple[Any, ...]:
-        """What the record sets: two records with the same identity conflict."""
+        """What the record sets."""
         raise NotImplementedError
+
+    @property
+    def identities(self) -> tuple[tuple[Any, ...], ...]:
+        """Each thing that the record sets: two records that share one conflict.
+
+        It is the identity alone, unless the kind names more, like a `json`
+        record, which names each key it sets.
+        """
+        return (self.identity,)
 
     @property
     def id(self) -> str:

@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import base64
+import contextlib
 import hashlib
 import io
 import json
+import sqlite3
 import struct
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -41,6 +45,8 @@ from inframac.ops.chromium import (
     ubol_differences,
     ubol_problem,
 )
+from inframac.ops.defaults import holds_value
+from inframac.ops.files import JsonRecord
 
 from .fake_mac import FakeMac
 from .test_engine import apply, plan, records
@@ -563,6 +569,53 @@ def test_a_real_chromium_takes_the_switches_and_the_settings(tmp_path):
     state = json.loads(read.stdout)
     assert (state["enabled"], state["incognito"], state["pinned"]) == (True,) * 3
     assert ubol_differences(UBOL, state["ubol"]) == []
+
+
+@pytest.mark.once
+@macos_only
+def test_a_real_chromium_deletes_the_cookies_of_other_sites_at_quit(tmp_path):
+    """Chromium keeps the cookies of claude.ai and deletes the others when it quits.
+
+    It writes the values of the bundled record into the `Preferences` file of a
+    new profile, as on a Mac where Chromium never ran, sets a cookie on two sites
+    through DevTools, quits, then reads the cookie database.
+    """
+    if not Path(CHROMIUM).exists():
+        pytest.skip("Needs Chromium.")
+    (record,) = [
+        record
+        for record in bundled_records()
+        if isinstance(record, JsonRecord) and "/Chromium/" in record.path
+    ]
+    profile = tmp_path / "Chromium"
+    preferences = profile / "Default" / "Preferences"
+    preferences.parent.mkdir(parents=True)
+    preferences.write_text(json.dumps(record.values), encoding="UTF-8")
+    script: dict[str, Any] = {"__name__": "write_script"}
+    exec(WRITE_SCRIPT, script)
+    session = script["Session"](str(profile), True)
+    expires = int(time.time()) + 24 * 3600
+    cookies = [
+        {
+            "name": "fig",
+            "value": "1",
+            "url": f"https://{host}/",
+            "secure": True,
+            "expires": expires,
+        }
+        for host in ("claude.ai", "orchard.example")
+    ]
+    try:
+        session.send("Storage.setCookies", {"cookies": cookies})
+    finally:
+        assert session.close() == 0
+    database = f"file:{profile / 'Default' / 'Cookies'}?mode=ro"
+    with contextlib.closing(sqlite3.connect(database, uri=True)) as connection:
+        hosts = connection.execute("SELECT DISTINCT host_key FROM cookies").fetchall()
+    assert hosts == [("claude.ai",)]
+    assert holds_value(
+        json.loads(preferences.read_text(encoding="UTF-8")), record.values
+    )
 
 
 WEBSTORE_ID = "jpignaibiiemhngfjkcpokkamffknabf"

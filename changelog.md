@@ -46,6 +46,9 @@
 - Set the Incognito access, the toolbar pin and the settings of uBlock Origin Lite, which `check` reads while Chromium runs.
 - Install Claude from the Chrome Web Store and Consent-O-Matic `1.1.5` in ungoogled-chromium for the owner account of desktops, both allowed in Incognito windows.
 - Add `webstore` to `chromium-extension` records, which install the newest build of the Chrome Web Store, and make `pack-extension` take the key of each extension.
+- Make Chromium delete the site data of every site but claude.ai at quit, and block third-party cookies, for the owner account of desktops.
+- Let two `json` records set different keys of one file, like a machine file that keeps one more site signed in to Chromium.
+- Show only the keys that a `json` record sets in reports, not the whole objects that hold them.
 - Fix the view link of the page of each service and of each file of records, which returned 404.
 - Make `learn` wait for the key press when its records go to a file, and stop with an error when stdin is not a terminal.
 - Fix the crash of `login-item` records when System Events lists a login item with a null path.

@@ -380,7 +380,8 @@ def plan_machine(
 
     owners: dict[tuple[object, ...], list[Record]] = defaultdict(list)
     for record, scope in pairs:
-        owners[(scope.account, *record.identity)].append(record)
+        for identity in record.identities:
+            owners[(scope.account, *identity)].append(record)
 
     by_kind: dict[tuple[str | None, type[Record]], list[Record]] = defaultdict(list)
     for record, scope in pairs:
@@ -397,11 +398,11 @@ def plan_machine(
 
     outcomes = []
     for record, scope in pairs:
-        rivals = [
-            other
-            for other in owners[(scope.account, *record.identity)]
-            if other is not record
-        ]
+        rivals: list[Record] = []
+        for identity in record.identities:
+            for other in owners[(scope.account, *identity)]:
+                if other is not record and all(other is not seen for seen in rivals):
+                    rivals.append(other)
         if rivals:
             others = ", ".join(other.source for other in rivals)
             outcomes.append(

@@ -318,11 +318,12 @@ def test_no_account_holds_two_bundled_records_of_one_identity():
     roles = bundled_roles()
     seen: dict[tuple[object, ...], list[Record]] = {}
     for record in bundled_records():
-        for other in seen.get(record.identity, []):
-            assert not overlap(other, record, roles), (
-                f"{record.source} repeats {other.source}"
-            )
-        seen.setdefault(record.identity, []).append(record)
+        for identity in record.identities:
+            for other in seen.get(identity, []):
+                assert not overlap(other, record, roles), (
+                    f"{record.source} repeats {other.source}"
+                )
+            seen.setdefault(identity, []).append(record)
 
 
 @pytest.mark.parametrize("shell", ["/bin/sh", "/bin/zsh"])

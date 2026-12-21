@@ -299,6 +299,37 @@ def test_json_keys_wait_for_the_app_that_writes_the_file():
     assert "Quit Weather" in outcomes[0].note
 
 
+RAIN = """
+[[json]]
+path = "{home}/.weather.json"
+roles = ["owner"]
+
+[json.values.alerts]
+rain = true
+"""
+
+
+def test_two_json_records_set_other_keys_of_one_object():
+    """A machine file adds a key next to the keys of a record of the package."""
+    path = f"{HOME}/.weather.json"
+    hail = RAIN.replace("rain = true", "hail = true")
+    mac = FakeMac(files={path: FakeFile(content="{}", mode="600")})
+    assert [outcome.status for outcome in apply(mac, RAIN + hail)] == [
+        Status.APPLIED,
+        Status.APPLIED,
+    ]
+    assert json.loads(mac.files[path].content or "") == {
+        "alerts": {"rain": True, "hail": True}
+    }
+    (outcome,) = plan(mac, RAIN)
+    assert outcome.status is Status.OK
+    assert "hail" not in outcome.current
+    clash = RAIN.replace("rain = true", "rain = false")
+    outcomes = plan(FakeMac(), RAIN + clash)
+    assert [outcome.status for outcome in outcomes] == [Status.ERROR, Status.ERROR]
+    assert "Conflicts with" in outcomes[0].note
+
+
 NO_ACL = """
 [[no-acl]]
 path = "{home}/Weather"

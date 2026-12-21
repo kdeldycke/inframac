@@ -2,14 +2,13 @@
 # Incognito windows too, as in the private browsing of every browser: nothing
 # that an extension of these records does needs a window that keeps no history.
 #
-# Chromium reads the
-# extensions of the `External Extensions` folder of its data folder when it
-# starts, and installs a new one turned off. A change then starts Chromium
-# without a window, to turn the extension on and set its switches and settings:
-# it waits until Chromium is closed and the account is logged in at the screen.
-# A check reads the files of the profile, and works while Chromium is open.
-# ungoogled-chromium 159.0.8154.112 leaves a record no other way to install an
-# extension: see the docstring of `inframac/ops/chromium.py`.
+# Chromium reads the extensions of the `External Extensions` folder of its data
+# folder when it starts, and installs a new one turned off. A change then starts
+# Chromium without a window, to turn the extension on and set its switches and
+# settings: it waits until Chromium is closed and the account is logged in at the
+# screen. A check reads the files of the profile, and works while Chromium is
+# open. ungoogled-chromium 159.0.8154.112 leaves a record no other way to install
+# an extension: see the docstring of `inframac/ops/chromium.py`.
 #
 # To move an extension to a release past the cooldown, download the zip of that
 # release, run `inframac pack-extension` on it, then paste the keys it prints.
@@ -114,15 +113,14 @@ incognito = true
 roles = ["desktop", "owner"]
 
 # Claude, the browser extension of Anthropic, pinned to the toolbar and allowed
-# in Incognito windows. It comes
-# from the Chrome Web Store, with the ID and the signature of Anthropic, in its
-# newest build: no cooldown applies, which makes it an exemption. Without it, no
-# record could install Claude: the Web Store keeps no older build, and Claude
-# Desktop 19.39161.4 accepts only the ID of the Web Store on the native messaging
-# it talks to the extension through, so a zip that another key signs would not
-# reach it. Claude Desktop updates itself with no cooldown, so the exemption
-# trusts no new publisher. Each check asks the Web Store for its newest version,
-# which tells Google the ID of the extension and the version of Chromium.
+# in Incognito windows. It comes from the Chrome Web Store, with the ID and the
+# signature of Anthropic, in its newest build: no cooldown applies, which makes
+# it an exemption. Without it, no record could install Claude: the Web Store
+# keeps no older build. Claude Desktop updates itself with no cooldown, so the
+# exemption trusts no new publisher. Claude Desktop 19.39161.4 drives the
+# extension with no native messaging file in the folders of Chromium. Each check
+# asks the Web Store for its newest version, which tells Google the ID of the
+# extension and the version of Chromium.
 [[chromium-extension]]
 extension = "fcoeoabgfenejglbffodgkkbkcdhcgfn"
 webstore = true
@@ -130,3 +128,34 @@ enabled = true
 incognito = true
 pinned = true
 roles = ["desktop", "owner"]
+
+# The site data of Chromium. When Chromium quits, it deletes the cookies and the
+# storage of each site that no exception allows: `cookies = 4` keeps them for one
+# session, where 1 keeps them and 2 blocks them. The exception allows claude.ai,
+# where the Claude extension signs in. History, saved passwords, autofill and
+# bookmarks stay. A machine file of the inventory allows another site with a
+# `json` record of the same `path` and `closed`, and the key
+# `profile.content_settings.exceptions.cookies."[*.]bakery.example,*".setting = 1`.
+#
+# `cookie_controls_mode = 1` blocks third-party cookies in every window, where
+# the default, 2, blocks them in Incognito windows only. A page of an extension
+# keeps its third-party cookies, so the Claude extension still reaches claude.ai.
+#
+# Each value stays open to a change in the privacy settings of Chromium, which a
+# check then reports. Chromium writes this file from memory, so a change waits
+# until Chromium is closed. `Secure Preferences` protects none of these keys, so
+# Chromium 159.0.8154.112 keeps a value written while it is closed. It then
+# deletes the data at quit, with "Continue where you left off" on or off.
+[[json]]
+path = "{home}/Library/Application Support/Chromium/Default/Preferences"
+closed = ["Chromium"]
+roles = ["desktop", "owner"]
+
+[json.values.profile]
+cookie_controls_mode = 1
+
+[json.values.profile.default_content_setting_values]
+cookies = 4
+
+[json.values.profile.content_settings.exceptions.cookies."[*.]claude.ai,*"]
+setting = 1
