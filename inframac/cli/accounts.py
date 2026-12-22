@@ -264,6 +264,23 @@ def _waiting(outcomes: list[Outcome]) -> bool:
     )
 
 
+def _span(minutes: float) -> str:
+    """A length of time in words, like `45 seconds`, `24 hours` or `1 hour 30
+    minutes`.
+
+    click-extra's `format_duration` writes `24:00:00`, which reads like a time of
+    day in a sentence like `waiting up to 24:00:00`.
+    """
+    if minutes * 60 < 59.5:
+        seconds = round(minutes * 60)
+        return f"{seconds} second{'' if seconds == 1 else 's'}"
+    hours, rest = divmod(round(minutes), 60)
+    parts = [f"{hours} hour{'' if hours == 1 else 's'}"] if hours else []
+    if rest:
+        parts.append(f"{rest} minute{'' if rest == 1 else 's'}")
+    return " ".join(parts)
+
+
 def _wait_for_devices(
     machine: Machine, block: AccountBlock, deadline: float, timeout: float
 ) -> bool:
@@ -512,7 +529,7 @@ def add(
     if wait > 0 and not dry_run and _waiting(outcomes):
         try:
             with Spinner(
-                f"{name}: waiting up to {wait:g} minutes for the guest to accept the share",
+                f"{name}: waiting up to {_span(wait)} for the guest to accept the share",
                 timer=True,
             ) as spinner:
                 listed = _wait_for_devices(planned, block, deadline, timeout)

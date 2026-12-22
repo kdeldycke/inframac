@@ -805,6 +805,23 @@ def test_wait_finds_the_first_login_of_a_new_account_by_its_dock(
 
 
 @pytest.mark.parametrize(
+    ("minutes", "words"),
+    [
+        (0.75, "45 seconds"),
+        (1, "1 minute"),
+        (2, "2 minutes"),
+        (60, "1 hour"),
+        (90, "1 hour 30 minutes"),
+        (1440, "24 hours"),
+    ],
+)
+def test_the_wait_of_add_reads_in_words(minutes, words):
+    from inframac.cli import accounts
+
+    assert accounts._span(minutes) == words
+
+
+@pytest.mark.parametrize(
     ("logs_in", "line"),
     [
         (True, "bob: the account logged in for the first time"),
