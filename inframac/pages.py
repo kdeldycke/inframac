@@ -43,11 +43,13 @@ DOCS_URL: Final = "https://inframac.run"
 """The published documentation, which `urls.Documentation` of `pyproject.toml`
 names too. The status page of a machine links each record there."""
 
-OFF_MARK: Final = "❎"
-"""The mark of a role that turns a service off, on the page of the catalog."""
+OFF_MARK: Final = "🛑"
+"""The mark of a role that turns a service off and keeps it off, on the page of
+the catalog."""
 
-ON_MARK: Final = "✅"
-"""The mark of a role that turns a service on, on the page of the catalog."""
+ON_MARK: Final = "🔒"
+"""The mark of a role that turns a service on and keeps it on, on the page of
+the catalog."""
 
 SIP_CAUTION: Final = (
     "```{caution}\n"
@@ -170,9 +172,9 @@ def role_legend() -> str:
     names = [f"[{_role_name(roles, role)}](roles.md#{role})" for role in roles.axes]
     return (
         f"Each table has a column per role: {', '.join(names[:-1])} and {names[-1]}."
-        f" {OFF_MARK} marks a role that turns the service off, and {ON_MARK} a role"
-        " that turns it on. A role also gets the marks of the roles that it"
-        " includes."
+        f" {OFF_MARK} marks a role that turns the service off and keeps it off,"
+        f" and {ON_MARK} a role that turns it on and keeps it on. A role also gets"
+        " the marks of the roles that it includes."
     )
 
 
