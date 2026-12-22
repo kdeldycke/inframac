@@ -65,12 +65,9 @@ test = [
   "pytest-xdist[psutil]>=2.5",
 ]
 docs = [
-  # click-extra 10.6.0 added `CornerHeader`, which docs/roles.md passes to
-  # `render_table`: it escapes the corner label of a table as mdformat does.
+  # click-extra 10.6.0 added `CornerHeader`, which docs/roles.md imports, and the
+  # `click_extra_prune_build_artifacts` option that docs/conf.py sets.
   "click-extra[sphinx]>=10.6",
-  # extra-platforms 3.2.0 added `is_github_ci()`, which the `build-finished` hook
-  # of docs/conf.py calls.
-  "extra-platforms>=3.2",
   # furo 2024.8.6 is the first release that accepts Sphinx 8 (`sphinx<9`):
   # 2024.7.18 caps it below 8.
   "furo>=2024.8.6",

@@ -6,8 +6,6 @@ import re
 import tomllib
 from pathlib import Path
 
-from extra_platforms import is_github_ci
-
 from inframac.catalog import load_catalog
 from inframac.engine.run import bundled_files, bundled_records
 from inframac.pages import (
@@ -148,6 +146,10 @@ click_extra_enable_exec_directives = True
 # Anchor each release of the changelog on its version, like `#v1-4-2`, in place
 # of a positional `#idN`.
 click_extra_release_anchors = True
+
+# Delete the empty `_sources/` folder that Sphinx leaves, and in a GitHub Actions
+# build the `.buildinfo` markers, which the deploy would upload.
+click_extra_prune_build_artifacts = True
 
 # A `{todo}` admonition shows where it stands, and on the to-do list page.
 todo_include_todos = True
@@ -295,30 +297,7 @@ def link_source_file(
         context["theme_source_edit_link"] = f"{repository}/edit/{branch}/{path}"
 
 
-def prune_build_artifacts(app: Sphinx, exception: Exception | None) -> None:
-    """Delete what Sphinx leaves in the output tree that is not content.
-
-    Sphinx creates `_sources/` even when `html_copy_source` is off, and leaves
-    it empty: an empty one is deleted. The `.buildinfo` and `.buildinfo.bak`
-    markers record the configuration of the build, and `wrangler pages deploy`
-    uploads dot files. They are deleted in a GitHub Actions build alone, which
-    starts from an empty tree and is the one deployed. A local build keeps them:
-    an incremental build that lacks `.buildinfo` compares only the times of the
-    files, and misses a change of an HTML setting.
-    """
-    if exception:
-        return
-    outdir = Path(app.outdir)
-    if is_github_ci():
-        for marker in (".buildinfo", ".buildinfo.bak"):
-            (outdir / marker).unlink(missing_ok=True)
-    sources = outdir / "_sources"
-    if sources.is_dir() and not any(sources.iterdir()):
-        sources.rmdir()
-
-
 def setup(app: Sphinx) -> None:
-    """Write the generated pages first, and delete the build artifacts last."""
+    """Write the generated pages first, then link each page to its source file."""
     app.connect("config-inited", write_generated_pages)
     app.connect("html-page-context", link_source_file)
-    app.connect("build-finished", prune_build_artifacts)
