@@ -108,7 +108,7 @@ from .plan import (
     select,
 )
 from .records import Record, RecordError, load_records
-from .report import PAGE_PATH, render_page
+from .report import PAGE_PATH, render_page, summary
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -536,7 +536,7 @@ def _run(
                 outcome.status = Status.SKIPPED
                 outcome.note = NEEDS_ROOT
         changes = [outcome for outcome in changes if outcome.status is Status.CHANGE]
-    logging.info(f"{machine.name}: {len(outcomes)} records, {len(changes)} to change.")
+    logging.info(f"{machine.name}: {summary(outcomes)}")
     if not options.apply or not changes:
         return outcomes
     needs_root = [outcome for outcome in changes if any(s.root for s in outcome.steps)]

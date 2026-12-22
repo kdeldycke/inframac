@@ -378,7 +378,7 @@ def check(
 
     Without HOST, check every machine of the inventory, or this Mac with
     --machine-role. Exit with 1 when a record drifts or cannot be planned. A
-    blocked record does not count as drift: it waits on a step done by hand.
+    ✋ blocked record does not count as drift: it waits on a step done by hand.
     With --page, write the report to the status page of each machine.
     """
     machines = _machines(ctx, hosts, machine_roles, accounts, ask=False)
