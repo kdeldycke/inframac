@@ -46,7 +46,7 @@
 - Document how a server keeps Touch ID, and how to enroll or delete a finger at its screen.
 - Document a prefix of your own for the launchd jobs and profiles of machine files, apart from the `inframac.` prefix of the records.
 - Document the charger that a laptop server needs, and what macOS 27.3 does when the load exceeds it.
-- Chart the records of each role on the roles page, and link each kind of its tables to the list of kinds.
+- Chart the records of each role on the roles page, and link each kind of its tables to its own anchor on the configuration page.
 - Mark a role that keeps a service off with 🛑, and one that keeps it on with 🔒, on the services page.
 - Mark a role that applies a record with ✔️ on the record pages, apart from the ✅ of the `ok` status.
 - Highlight the row and the column under the pointer in the role tables of the services, records and roles pages.

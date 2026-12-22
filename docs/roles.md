@@ -182,7 +182,7 @@ for index, role in enumerate(columns):
         _, by_scope = roles.matrix([record for record in records if record.kind == kind])
         cells = [counts[index] for counts in by_scope.values()]
         if any(cells):
-            table.append([f"[`{kind}`](configuration.md#records)", *cells])
+            table.append([f"[`{kind}`](configuration.md#kind-{kind})", *cells])
     same = next((other for other, kept in tables.items() if kept == table), None)
     tables[role] = table
     if same:
@@ -204,62 +204,62 @@ print("\n\n".join(parts))
 
 On a `desktop` machine:
 
-| ↓ Kind \\ Records for →                              | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
-| :--------------------------------------------------- | ----------: | -------------------: | -------------------: | -------------------: |
-| [`account`](configuration.md#records)                |           0 |                    1 |                    1 |                    1 |
-| [`authorization`](configuration.md#records)          |           9 |                    0 |                    0 |                    0 |
-| [`authorized-keys`](configuration.md#records)        |           0 |                    0 |                    0 |                    1 |
-| [`charging`](configuration.md#records)               |           2 |                    0 |                    0 |                    0 |
-| [`checkout`](configuration.md#records)               |           0 |                    1 |                    0 |                    0 |
-| [`chromium-extension`](configuration.md#records)     |           0 |                    3 |                    2 |                    2 |
-| [`command-line-tools`](configuration.md#records)     |           1 |                    0 |                    0 |                    0 |
-| [`container`](configuration.md#records)              |           0 |                    2 |                    0 |                    0 |
-| [`defaults`](configuration.md#records)               |          28 |                  448 |                   42 |                   37 |
-| [`display`](configuration.md#records)                |           0 |                    1 |                    1 |                    1 |
-| [`file`](configuration.md#records)                   |           1 |                    4 |                    0 |                    0 |
-| [`formula`](configuration.md#records)                |           1 |                    0 |                    0 |                    0 |
-| [`homebrew`](configuration.md#records)               |           1 |                    0 |                    0 |                    0 |
-| [`json`](configuration.md#records)                   |           0 |                    5 |                    2 |                    2 |
-| [`link`](configuration.md#records)                   |           0 |                    3 |                    0 |                    0 |
-| [`location-service`](configuration.md#records)       |           1 |                    0 |                    0 |                    0 |
-| [`login-item`](configuration.md#records)             |           0 |                    7 |                    0 |                    0 |
-| [`machine-name`](configuration.md#records)           |           4 |                    0 |                    0 |                    0 |
-| [`network-order`](configuration.md#records)          |           1 |                    0 |                    0 |                    0 |
-| [`network-service`](configuration.md#records)        |           1 |                    0 |                    0 |                    0 |
-| [`packages`](configuration.md#records)               |           2 |                    0 |                    0 |                    0 |
-| [`power`](configuration.md#records)                  |           3 |                    0 |                    0 |                    0 |
-| [`service`](configuration.md#records)                |           0 |                    0 |                  365 |                  365 |
-| [`time-machine`](configuration.md#records)           |           1 |                    0 |                    0 |                    0 |
-| [`time-machine-exclusion`](configuration.md#records) |           1 |                    0 |                    0 |                    0 |
+| ↓ Kind \\ Records for →                                                  | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
+| :----------------------------------------------------------------------- | ----------: | -------------------: | -------------------: | -------------------: |
+| [`account`](configuration.md#kind-account)                               |           0 |                    1 |                    1 |                    1 |
+| [`authorization`](configuration.md#kind-authorization)                   |           9 |                    0 |                    0 |                    0 |
+| [`authorized-keys`](configuration.md#kind-authorized-keys)               |           0 |                    0 |                    0 |                    1 |
+| [`charging`](configuration.md#kind-charging)                             |           2 |                    0 |                    0 |                    0 |
+| [`checkout`](configuration.md#kind-checkout)                             |           0 |                    1 |                    0 |                    0 |
+| [`chromium-extension`](configuration.md#kind-chromium-extension)         |           0 |                    3 |                    2 |                    2 |
+| [`command-line-tools`](configuration.md#kind-command-line-tools)         |           1 |                    0 |                    0 |                    0 |
+| [`container`](configuration.md#kind-container)                           |           0 |                    2 |                    0 |                    0 |
+| [`defaults`](configuration.md#kind-defaults)                             |          28 |                  448 |                   42 |                   37 |
+| [`display`](configuration.md#kind-display)                               |           0 |                    1 |                    1 |                    1 |
+| [`file`](configuration.md#kind-file)                                     |           1 |                    4 |                    0 |                    0 |
+| [`formula`](configuration.md#kind-formula)                               |           1 |                    0 |                    0 |                    0 |
+| [`homebrew`](configuration.md#kind-homebrew)                             |           1 |                    0 |                    0 |                    0 |
+| [`json`](configuration.md#kind-json)                                     |           0 |                    5 |                    2 |                    2 |
+| [`link`](configuration.md#kind-link)                                     |           0 |                    3 |                    0 |                    0 |
+| [`location-service`](configuration.md#kind-location-service)             |           1 |                    0 |                    0 |                    0 |
+| [`login-item`](configuration.md#kind-login-item)                         |           0 |                    7 |                    0 |                    0 |
+| [`machine-name`](configuration.md#kind-machine-name)                     |           4 |                    0 |                    0 |                    0 |
+| [`network-order`](configuration.md#kind-network-order)                   |           1 |                    0 |                    0 |                    0 |
+| [`network-service`](configuration.md#kind-network-service)               |           1 |                    0 |                    0 |                    0 |
+| [`packages`](configuration.md#kind-packages)                             |           2 |                    0 |                    0 |                    0 |
+| [`power`](configuration.md#kind-power)                                   |           3 |                    0 |                    0 |                    0 |
+| [`service`](configuration.md#kind-service)                               |           0 |                    0 |                  365 |                  365 |
+| [`time-machine`](configuration.md#kind-time-machine)                     |           1 |                    0 |                    0 |                    0 |
+| [`time-machine-exclusion`](configuration.md#kind-time-machine-exclusion) |           1 |                    0 |                    0 |                    0 |
 
 On a `server` machine:
 
-| ↓ Kind \\ Records for →                          | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
-| :----------------------------------------------- | ----------: | -------------------: | -------------------: | -------------------: |
-| [`account`](configuration.md#records)            |           0 |                    1 |                    1 |                    1 |
-| [`authorization`](configuration.md#records)      |           9 |                    0 |                    0 |                    0 |
-| [`authorized-keys`](configuration.md#records)    |           0 |                    0 |                    0 |                    1 |
-| [`charging`](configuration.md#records)           |           2 |                    0 |                    0 |                    0 |
-| [`checkout`](configuration.md#records)           |           0 |                    1 |                    0 |                    0 |
-| [`command-line-tools`](configuration.md#records) |           1 |                    0 |                    0 |                    0 |
-| [`defaults`](configuration.md#records)           |          27 |                  153 |                   44 |                   39 |
-| [`file`](configuration.md#records)               |          10 |                    0 |                    3 |                    1 |
-| [`filevault-user`](configuration.md#records)     |           0 |                    0 |                    0 |                    1 |
-| [`formula`](configuration.md#records)            |           2 |                    0 |                    0 |                    0 |
-| [`homebrew`](configuration.md#records)           |           1 |                    0 |                    0 |                    0 |
-| [`link`](configuration.md#records)               |           0 |                    3 |                    0 |                    0 |
-| [`location-service`](configuration.md#records)   |           1 |                    0 |                    0 |                    0 |
-| [`machine-name`](configuration.md#records)       |           4 |                    0 |                    0 |                    0 |
-| [`network-service`](configuration.md#records)    |           2 |                    0 |                    0 |                    0 |
-| [`packages`](configuration.md#records)           |           1 |                    0 |                    0 |                    0 |
-| [`power`](configuration.md#records)              |           7 |                    0 |                    0 |                    0 |
-| [`profile`](configuration.md#records)            |           2 |                    0 |                    0 |                    0 |
-| [`remote-access`](configuration.md#records)      |           2 |                    0 |                    0 |                    0 |
-| [`service`](configuration.md#records)            |         180 |                    0 |                  365 |                  365 |
-| [`spotlight`](configuration.md#records)          |           1 |                    0 |                    0 |                    0 |
-| [`tailscale`](configuration.md#records)          |           1 |                    0 |                    0 |                    0 |
-| [`time-machine`](configuration.md#records)       |           1 |                    0 |                    0 |                    0 |
-| [`time-zone`](configuration.md#records)          |           1 |                    0 |                    0 |                    0 |
+| ↓ Kind \\ Records for →                                          | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
+| :--------------------------------------------------------------- | ----------: | -------------------: | -------------------: | -------------------: |
+| [`account`](configuration.md#kind-account)                       |           0 |                    1 |                    1 |                    1 |
+| [`authorization`](configuration.md#kind-authorization)           |           9 |                    0 |                    0 |                    0 |
+| [`authorized-keys`](configuration.md#kind-authorized-keys)       |           0 |                    0 |                    0 |                    1 |
+| [`charging`](configuration.md#kind-charging)                     |           2 |                    0 |                    0 |                    0 |
+| [`checkout`](configuration.md#kind-checkout)                     |           0 |                    1 |                    0 |                    0 |
+| [`command-line-tools`](configuration.md#kind-command-line-tools) |           1 |                    0 |                    0 |                    0 |
+| [`defaults`](configuration.md#kind-defaults)                     |          27 |                  153 |                   44 |                   39 |
+| [`file`](configuration.md#kind-file)                             |          10 |                    0 |                    3 |                    1 |
+| [`filevault-user`](configuration.md#kind-filevault-user)         |           0 |                    0 |                    0 |                    1 |
+| [`formula`](configuration.md#kind-formula)                       |           2 |                    0 |                    0 |                    0 |
+| [`homebrew`](configuration.md#kind-homebrew)                     |           1 |                    0 |                    0 |                    0 |
+| [`link`](configuration.md#kind-link)                             |           0 |                    3 |                    0 |                    0 |
+| [`location-service`](configuration.md#kind-location-service)     |           1 |                    0 |                    0 |                    0 |
+| [`machine-name`](configuration.md#kind-machine-name)             |           4 |                    0 |                    0 |                    0 |
+| [`network-service`](configuration.md#kind-network-service)       |           2 |                    0 |                    0 |                    0 |
+| [`packages`](configuration.md#kind-packages)                     |           1 |                    0 |                    0 |                    0 |
+| [`power`](configuration.md#kind-power)                           |           7 |                    0 |                    0 |                    0 |
+| [`profile`](configuration.md#kind-profile)                       |           2 |                    0 |                    0 |                    0 |
+| [`remote-access`](configuration.md#kind-remote-access)           |           2 |                    0 |                    0 |                    0 |
+| [`service`](configuration.md#kind-service)                       |         180 |                    0 |                  365 |                  365 |
+| [`spotlight`](configuration.md#kind-spotlight)                   |           1 |                    0 |                    0 |                    0 |
+| [`tailscale`](configuration.md#kind-tailscale)                   |           1 |                    0 |                    0 |                    0 |
+| [`time-machine`](configuration.md#kind-time-machine)             |           1 |                    0 |                    0 |                    0 |
+| [`time-zone`](configuration.md#kind-time-zone)                   |           1 |                    0 |                    0 |                    0 |
 
 A `ci` machine gets the records of a `server` machine.
 

@@ -127,52 +127,183 @@ value = "celsius"
 roles = ["owner"]
 ```
 
-| Kind                        | What it sets                                                                                                                           |
-| :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
-| `account`                   | An account of the machine file, of the kind its roles give: a missing one is created with its password.                                |
-| `filevault-user`            | An account that unlocks FileVault at startup: a record takes one out, never in.                                                        |
-| `command-line-tools`        | The newest Command Line Tools that `softwareupdate` offers.                                                                            |
-| `homebrew`                  | Homebrew, from the installer package of a pinned release, checked against its SHA-256.                                                 |
-| `formula`                   | One Homebrew formula, like mpm.                                                                                                        |
-| `packages`                  | The packages of an mpm file, installed or upgraded to their version at least, with a cooldown on their release age.                    |
-| `file`                      | The content, mode and owner of a file, written through a checked temporary file. A machine file can name a `source` on the controller. |
-| `line`                      | A line that a file holds, appended after a final newline.                                                                              |
-| `link`                      | A symbolic link to a path, or to the one match of a pattern, replaced in one rename.                                                   |
-| `sweep`                     | A folder that holds no entry whose name matches a pattern, walked on its own volume.                                                   |
-| `no-acl`                    | A folder whose tree holds no access control list, like data restored from Time Machine.                                                |
-| `remote-access`             | Remote Login or Screen Sharing, on or off.                                                                                             |
-| `remote-access-account`     | An account that Remote Login or Screen Sharing lets in, or keeps out, through the access list of the service.                          |
-| `authorized-keys`           | The SSH keys that log in to a guest: the `ssh-keys` of its account in the machine file.                                                |
-| `spotlight`                 | Whether Spotlight indexes the volumes of the machine, through `mdutil` on all of them.                                                 |
-| `service`                   | A launchd service of the system or of an account, on or off: disabled, then stopped. A macOS service stays ✋ blocked while SIP is on. |
-| `machine-name`              | One name of the machine, which defaults to its name in the inventory.                                                                  |
-| `authorization`             | A right of the authorization database: a rule by name, or keys of its definition.                                                      |
-| `profile`                   | A configuration profile of the system: a missing one waits for someone to install it at the screen.                                    |
-| `privacy`                   | An access of Privacy & Security, like Screen Recording: a missing one waits for someone to grant it at the screen.                     |
-| `power`                     | One `pmset` setting that the Mac has, for the charger, the battery, or both.                                                           |
-| `charging`                  | The charge limit of the battery, from 80% to 100%, or whether optimized battery charging is on.                                        |
-| `display`                   | The automatic brightness of the screens that have a light sensor: the external ones, or the built-in one.                              |
-| `location-service`          | Whether a System Service of Location Services may use the location, like Mac Analytics.                                                |
-| `time-zone`                 | Whether macOS sets the time zone from the location of the Mac, through `timed`.                                                        |
-| `sysctl`                    | A kernel setting, set now with `sysctl -w`, and at each startup by a LaunchDaemon.                                                     |
-| `time-machine`              | Whether Time Machine backs up on its own.                                                                                              |
-| `time-machine-destination`  | A network share that Time Machine backs up to: a missing one waits for System Settings to add it.                                      |
-| `time-machine-exclusion`    | A fixed path that backups leave out, even before it exists.                                                                            |
-| `network-service`           | Whether services are on, their DNS servers, search domains and routes, and the power of Wi-Fi, found by name or MAC address.           |
-| `network-order`             | The order of the network services.                                                                                                     |
-| `tailscale`                 | The `tailscaled` system service of the Homebrew formula, logged in to its tailnet.                                                     |
-| `tailscale-serve`           | A file or a folder that `tailscaled` serves to the tailnet over HTTP.                                                                  |
-| `tailscale-share`           | The machine, shared with the tailnet login of a guest through the Tailscale API: an invite that the guest accepts.                     |
-| `tailnet-lock-node`         | A device of a guest, signed from the controller for Tailnet Lock, once the machine lists it as locked out.                             |
-| `keychain`                  | A generic password of the login keychain, from the keychain of the controller.                                                         |
-| `container`                 | The container of a sandboxed app: the app opens once in the background, then quits.                                                    |
-| `defaults`                  | One key of a preferences domain, or of a domain inside an app container.                                                               |
-| `json`                      | Keys of a JSON file, set without touching the others.                                                                                  |
-| `chromium-extension`        | An extension of Helium, from a pinned zip, the Chrome Web Store or Helium itself, with its switches, storage and uBlock Origin lists.  |
-| `login-item`                | An app that opens when the account logs in, or one whose login item goes, like one that a deleted app left.                            |
-| `favorite-server`           | A server in the Connect to Server window of Finder: a missing one waits for the account to log in at the screen.                       |
-| `screen-sharing-connection` | A Mac in the connection list of Screen Sharing, with its name and the account to sign in with.                                         |
-| `checkout`                  | A git checkout that a run must leave as it found it.                                                                                   |
+```{container} wrap-code
+(kind-account)=
+[`account`](#kind-account)
+: An account of the machine file, of the kind its roles give: a missing one is created with its password.
+
+(kind-filevault-user)=
+[`filevault-user`](#kind-filevault-user)
+: An account that unlocks FileVault at startup: a record takes one out, never in.
+
+(kind-command-line-tools)=
+[`command-line-tools`](#kind-command-line-tools)
+: The newest Command Line Tools that `softwareupdate` offers.
+
+(kind-homebrew)=
+[`homebrew`](#kind-homebrew)
+: Homebrew, from the installer package of a pinned release, checked against its SHA-256.
+
+(kind-formula)=
+[`formula`](#kind-formula)
+: One Homebrew formula, like mpm.
+
+(kind-packages)=
+[`packages`](#kind-packages)
+: The packages of an mpm file, installed or upgraded to their version at least, with a cooldown on their release age.
+
+(kind-file)=
+[`file`](#kind-file)
+: The content, mode and owner of a file, written through a checked temporary file. A machine file can name a `source` on the controller.
+
+(kind-line)=
+[`line`](#kind-line)
+: A line that a file holds, appended after a final newline.
+
+(kind-link)=
+[`link`](#kind-link)
+: A symbolic link to a path, or to the one match of a pattern, replaced in one rename.
+
+(kind-sweep)=
+[`sweep`](#kind-sweep)
+: A folder that holds no entry whose name matches a pattern, walked on its own volume.
+
+(kind-no-acl)=
+[`no-acl`](#kind-no-acl)
+: A folder whose tree holds no access control list, like data restored from Time Machine.
+
+(kind-remote-access)=
+[`remote-access`](#kind-remote-access)
+: Remote Login or Screen Sharing, on or off.
+
+(kind-remote-access-account)=
+[`remote-access-account`](#kind-remote-access-account)
+: An account that Remote Login or Screen Sharing lets in, or keeps out, through the access list of the service.
+
+(kind-authorized-keys)=
+[`authorized-keys`](#kind-authorized-keys)
+: The SSH keys that log in to a guest: the `ssh-keys` of its account in the machine file.
+
+(kind-spotlight)=
+[`spotlight`](#kind-spotlight)
+: Whether Spotlight indexes the volumes of the machine, through `mdutil` on all of them.
+
+(kind-service)=
+[`service`](#kind-service)
+: A `launchd` service of the system or of an account, on or off: disabled, then stopped. A macOS service stays ✋ blocked while SIP is on.
+
+(kind-machine-name)=
+[`machine-name`](#kind-machine-name)
+: One name of the machine, which defaults to its name in the inventory.
+
+(kind-authorization)=
+[`authorization`](#kind-authorization)
+: A right of the authorization database: a rule by name, or keys of its definition.
+
+(kind-profile)=
+[`profile`](#kind-profile)
+: A configuration profile of the system: a missing one waits for someone to install it at the screen.
+
+(kind-privacy)=
+[`privacy`](#kind-privacy)
+: An access of Privacy & Security, like Screen Recording: a missing one waits for someone to grant it at the screen.
+
+(kind-power)=
+[`power`](#kind-power)
+: One `pmset` setting that the Mac has, for the charger, the battery, or both.
+
+(kind-charging)=
+[`charging`](#kind-charging)
+: The charge limit of the battery, from 80% to 100%, or whether optimized battery charging is on.
+
+(kind-display)=
+[`display`](#kind-display)
+: The automatic brightness of the screens that have a light sensor: the external ones, or the built-in one.
+
+(kind-location-service)=
+[`location-service`](#kind-location-service)
+: Whether a System Service of Location Services may use the location, like Mac Analytics.
+
+(kind-time-zone)=
+[`time-zone`](#kind-time-zone)
+: Whether macOS sets the time zone from the location of the Mac, through `timed`.
+
+(kind-sysctl)=
+[`sysctl`](#kind-sysctl)
+: A kernel setting, set now with `sysctl -w`, and at each startup by a LaunchDaemon.
+
+(kind-time-machine)=
+[`time-machine`](#kind-time-machine)
+: Whether Time Machine backs up on its own.
+
+(kind-time-machine-destination)=
+[`time-machine-destination`](#kind-time-machine-destination)
+: A network share that Time Machine backs up to: a missing one waits for System Settings to add it.
+
+(kind-time-machine-exclusion)=
+[`time-machine-exclusion`](#kind-time-machine-exclusion)
+: A fixed path that backups leave out, even before it exists.
+
+(kind-network-service)=
+[`network-service`](#kind-network-service)
+: Whether services are on, their DNS servers, search domains and routes, and the power of Wi-Fi, found by name or MAC address.
+
+(kind-network-order)=
+[`network-order`](#kind-network-order)
+: The order of the network services.
+
+(kind-tailscale)=
+[`tailscale`](#kind-tailscale)
+: The `tailscaled` system service of the Homebrew formula, logged in to its tailnet.
+
+(kind-tailscale-serve)=
+[`tailscale-serve`](#kind-tailscale-serve)
+: A file or a folder that `tailscaled` serves to the tailnet over HTTP.
+
+(kind-tailscale-share)=
+[`tailscale-share`](#kind-tailscale-share)
+: The machine, shared with the tailnet login of a guest through the Tailscale API: an invite that the guest accepts.
+
+(kind-tailnet-lock-node)=
+[`tailnet-lock-node`](#kind-tailnet-lock-node)
+: A device of a guest, signed from the controller for Tailnet Lock, once the machine lists it as locked out.
+
+(kind-keychain)=
+[`keychain`](#kind-keychain)
+: A generic password of the login keychain, from the keychain of the controller.
+
+(kind-container)=
+[`container`](#kind-container)
+: The container of a sandboxed app: the app opens once in the background, then quits.
+
+(kind-defaults)=
+[`defaults`](#kind-defaults)
+: One key of a preferences domain, or of a domain inside an app container.
+
+(kind-json)=
+[`json`](#kind-json)
+: Keys of a JSON file, set without touching the others.
+
+(kind-chromium-extension)=
+[`chromium-extension`](#kind-chromium-extension)
+: An extension of Helium, from a pinned zip, the Chrome Web Store or Helium itself, with its switches, storage and uBlock Origin lists.
+
+(kind-login-item)=
+[`login-item`](#kind-login-item)
+: An app that opens when the account logs in, or one whose login item goes, like one that a deleted app left.
+
+(kind-favorite-server)=
+[`favorite-server`](#kind-favorite-server)
+: A server in the Connect to Server window of Finder: a missing one waits for the account to log in at the screen.
+
+(kind-screen-sharing-connection)=
+[`screen-sharing-connection`](#kind-screen-sharing-connection)
+: A Mac in the connection list of Screen Sharing, with its name and the account to sign in with.
+
+(kind-checkout)=
+[`checkout`](#kind-checkout)
+: A git checkout that a run must leave as it found it.
+```
 
 ```{todo}
 Add a `group` field to `screen-sharing-connection` records once a connection group of Screen Sharing 7.1 has been read: the app keeps its groups in `connectionGroups`, beside the connections, in a form not seen yet.

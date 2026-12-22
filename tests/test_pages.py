@@ -556,13 +556,17 @@ def _first_column(page: str, header: str) -> list[str]:
 
 
 def test_the_configuration_page_lists_each_kind_and_key_in_code_order():
-    """The tables of the record kinds and keys follow the code that reads records.
+    """The list of the record kinds and the table of the keys follow the code.
 
-    The kinds run in the order of `RECORD_KINDS`, as the page says. Each key is a
-    field of `Record`, but for `source`, which the loader sets.
+    The kinds run in the order of `RECORD_KINDS`, as the page says, each under an
+    anchor of its own. Each key is a field of `Record`, but for `source`, which
+    the loader sets.
     """
     page = Path(__file__).parents[1] / "docs" / "configuration.md"
     text = page.read_text(encoding="UTF-8")
-    assert _first_column(text, "Kind") == list(RECORD_KINDS)
+    kinds = re.findall(
+        r"^\(kind-([\w-]+)\)=\n\[`\1`\]\(#kind-\1\)$", text, re.MULTILINE
+    )
+    assert kinds == list(RECORD_KINDS)
     keys = [field.name for field in dataclasses.fields(Record)]
     assert _first_column(text, "Key") == [key for key in keys if key != "source"]
