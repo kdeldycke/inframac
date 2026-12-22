@@ -107,10 +107,7 @@ docs = [
 [tool.uv]
 required-version = ">=0.12.22"
 exclude-newer = "1 week"
-# The maintainer of this repository publishes click-extra: the cooldown guards
-# against a compromised upstream, which does not apply here, and it otherwise
-# holds each release back a week from this repository.
-exclude-newer-package.click-extra = "0 days"
+exclude-newer-package = { click-extra = "2026-12-23T00:00:00Z" }
 build-backend.module-root = ""
 
 # Nuitka binary build options, which `repomatic run nuitka` turns into flags.
