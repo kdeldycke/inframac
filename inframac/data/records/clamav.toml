@@ -1,7 +1,18 @@
 # The weekly ClamAV scan: its script, then the LaunchAgent that starts it. The
 # agent starts the script, not zsh with the script inline, so Background Items
-# lists the agent under the name of the script. `macos-config.sh` writes the
-# configuration of ClamAV and fetches its first signatures.
+# lists the agent under the name of the script. The scan refreshes the
+# signatures first, so its first run fetches them.
+
+# The configuration of freshclam: Homebrew ships a sample alone, whose `Example`
+# line stops freshclam. `once` writes the file only where none exists.
+[[file]]
+path = "/opt/homebrew/etc/clamav/freshclam.conf"
+content = """
+DatabaseMirror database.clamav.net
+"""
+once = true
+roles = ["workstation"]
+
 [[file]]
 path = "{home}/.local/bin/clamav-weekly-scan"
 mode = "755"

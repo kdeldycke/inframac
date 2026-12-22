@@ -58,6 +58,8 @@ line each."""
 
 PANES: Final = {
     "Accessibility": "Accessibility",
+    "DeveloperTool": "Developer Tools",
+    "EndpointSecurityClient": "Full Disk Access",
     "ListenEvent": "Input Monitoring",
     "ScreenCapture": "Screen & System Audio Recording",
     "SystemPolicyAllFiles": "Full Disk Access",

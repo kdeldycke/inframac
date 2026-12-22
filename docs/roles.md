@@ -153,6 +153,7 @@ print(
 | **Interface**                                                      |             |                |                    |               |           |              |              |              |
 | Animations, motion and transparency off                            |             |                |                    |               |           |              |      ✔️      |      ✔️      |
 | Black wallpaper                                                    |             |                |                    |               |           |              |      ✔️      |      ✔️      |
+| Aerial as the wallpaper and the screen saver                       |             |                |                    |               |           |      ✔️      |              |              |
 | Fast key repeat, no press-and-hold                                 |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
 | Hidden files shown                                                 |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
 | Trash emptied after 30 days                                        |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |

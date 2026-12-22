@@ -13,6 +13,8 @@
 - Add the `homebrew-tap` record kind, which adds a tap and trusts the formulae and casks of it that it names, and install mpm.app and pinentry-touchid on each workstation.
 - Set IINA, the quota warnings of CodexBar, the icon and column views of Finder, and the network checks of Stats on each workstation.
 - Set the sleep of each workstation and of its display, keep Remote Login and Screen Sharing off there, and use Touch ID for `sudo`.
+- Set Aerial as the wallpaper and the screen saver of each workstation, with its settings, and set the Dock of a new workstation account.
+- Report the privacy accesses that the apps of a workstation wait for, and seed the configuration of freshclam there.
 - Fix the `file` records of root, which a run with no `sudo` reported as absent: they now report the error of `sudo`.
 - Add the `inframac account` commands, whose `add`, `lock`, `unlock` and `remove` each change one account of a machine in one run, through a block of its machine file.
 - Add `ssh-keys` and `locked` to the accounts of machine files, and the `authorized-keys` record kind, which writes the SSH keys of a guest.

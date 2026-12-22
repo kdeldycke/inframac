@@ -1,0 +1,7 @@
+# KnockKnock lists what starts at login or at boot, and reads the protected
+# folders of each account through Full Disk Access, which waits for a person at
+# the screen.
+[[privacy]]
+service = "SystemPolicyAllFiles"
+client = "com.objective-see.KnockKnock"
+roles = ["workstation"]

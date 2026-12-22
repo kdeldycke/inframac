@@ -63,3 +63,11 @@ domain = "com.apple.Terminal"
 key = "WindowSettings"
 absent = true
 roles = ["desktop", "owner"]
+
+# Terminal is a developer tool: the programs that it starts skip the security
+# checks of Gatekeeper, as System Settings > Privacy & Security > Developer Tools
+# describes. The access waits for a person at the screen.
+[[privacy]]
+service = "DeveloperTool"
+client = "com.apple.Terminal"
+roles = ["workstation"]

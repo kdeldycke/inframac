@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Desktop</key>
+	<dict>
+		<key>Content</key>
+		<dict>
+			<key>Choices</key>
+			<array>
+				<dict>
+					<key>Configuration</key>
+					<data>
+					YWVyaWFs
+					</data>
+					<key>Files</key>
+					<array/>
+					<key>Provider</key>
+					<string>com.glouel.Aerial-App.Aerial4WallpaperExtension</string>
+				</dict>
+			</array>
+			<key>EncodedOptionValues</key>
+			<string>$null</string>
+			<key>Shuffle</key>
+			<string>$null</string>
+		</dict>
+	</dict>
+	<key>Idle</key>
+	<dict>
+		<key>Content</key>
+		<dict>
+			<key>Choices</key>
+			<array>
+				<dict>
+					<key>Configuration</key>
+					<data>
+					YWVyaWFs
+					</data>
+					<key>Files</key>
+					<array/>
+					<key>Provider</key>
+					<string>com.glouel.Aerial-App.Aerial4WallpaperExtension</string>
+				</dict>
+			</array>
+			<key>EncodedOptionValues</key>
+			<string>$null</string>
+			<key>Shuffle</key>
+			<string>$null</string>
+		</dict>
+	</dict>
+	<key>Type</key>
+	<string>individual</string>
+</dict>
+</plist>

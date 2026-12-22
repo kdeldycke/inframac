@@ -152,3 +152,32 @@ key = "wvous-tl-modifier"
 value = 0
 roles = ["owner"]
 restart = ["Dock"]
+
+# The Dock of the owner of a new workstation: the apps of macOS that it keeps,
+# without App Store, Mail, Maps, Photos, TV and the other apps that it drops,
+# then Proton Pass, Fork, NetNewsWire, Signal, Tor Browser and Visual Studio
+# Code. `once` writes it only into an account whose Dock holds no app yet, like
+# a new account before its first login, so the person changes it freely after.
+[[defaults]]
+domain = "com.apple.dock"
+key = "persistent-apps"
+value = [
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/Messages.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/Phone.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/Calendar.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/Notes.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/Music.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/iPhone%20Mirroring.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///System/Applications/System%20Settings.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///Applications/Proton%20Pass.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///Applications/Fork.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///Applications/NetNewsWire.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///Applications/Signal.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///Applications/Tor%20Browser.app/", _CFURLStringType = 15 } } },
+  { tile-type = "file-tile", tile-data = { file-data = { _CFURLString = "file:///Applications/Visual%20Studio%20Code.app/", _CFURLStringType = 15 } } },
+]
+merge = true
+once = true
+restart = ["Dock"]
+roles = ["workstation", "owner"]

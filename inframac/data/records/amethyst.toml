@@ -32,3 +32,10 @@ domain = "com.amethyst.Amethyst"
 key = "SUHasLaunchedBefore"
 value = 1
 roles = ["workstation", "owner"]
+
+# Amethyst tiles the windows of other apps through Accessibility, which waits for
+# a person at the screen.
+[[privacy]]
+service = "Accessibility"
+client = "com.amethyst.Amethyst"
+roles = ["workstation"]

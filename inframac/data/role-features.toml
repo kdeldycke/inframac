@@ -128,6 +128,13 @@ records = [
 theme = "Interface"
 name = "Black wallpaper"
 records = ["defaults:*com.apple.wallpaper/Store/Index.plist:*"]
+with = ["admin", "guest"]
+
+[[feature]]
+theme = "Interface"
+name = "Aerial as the wallpaper and the screen saver"
+records = ["defaults:*com.apple.wallpaper/Store/Index.plist:*"]
+with = ["workstation"]
 
 [[feature]]
 theme = "Interface"

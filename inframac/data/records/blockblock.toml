@@ -1,0 +1,7 @@
+# BlockBlock watches what installs itself to start at login or at boot. Its
+# Endpoint Security client needs Full Disk Access, which TCC files under
+# `EndpointSecurityClient`, and which waits for a person at the screen.
+[[privacy]]
+service = "EndpointSecurityClient"
+client = "com.objective-see.blockblock"
+roles = ["workstation"]
