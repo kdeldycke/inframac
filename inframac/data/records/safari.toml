@@ -50,9 +50,9 @@ mscp = "os_safari_show_full_website_address_enable"
 restart = ["Safari"]
 
 # Safari > General > Safari opens with:
-# false,false: A new window
-# false,true: A new private window
-# true, false: All windows from last session
+# - `false`, `false`: A new window
+# - `false`, `true`: A new private window
+# - `true`, `false`: All windows from last session
 [[defaults]]
 domain = "com.apple.Safari"
 key = "AlwaysRestoreSessionAtLaunch"
@@ -70,10 +70,10 @@ gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Setup new window and tab behavior
-# 0: Homepage
-# 1: Empty Page
-# 2: Same Page
-# 4: Start Page
+# - `0`: Homepage
+# - `1`: Empty Page
+# - `2`: Same Page
+# - `4`: Start Page
 [[defaults]]
 domain = "com.apple.Safari"
 key = "NewTabBehavior"
@@ -91,9 +91,9 @@ gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Open pages in tabs instead of windows:
-# 0: Never
-# 1: Automatically
-# 2: Always
+# - `0`: Never
+# - `1`: Automatically
+# - `2`: Always
 [[defaults]]
 domain = "com.apple.Safari"
 key = "TabCreationPolicy"
@@ -167,8 +167,8 @@ mscp = "os_safari_open_safe_downloads_disable"
 restart = ["Safari"]
 
 # Save format
-# 0: Page Source
-# 1: Web Archive
+# - `0`: Page Source
+# - `1`: Web Archive
 [[defaults]]
 domain = "com.apple.Safari"
 key = "SavePanelFileFormat"
@@ -284,8 +284,11 @@ restart = ["Safari"]
 # image. The sections and their order live in a keyed archive. After a change on
 # the start page, quit Safari, which writes its own archive back, then print the
 # new archive with:
-#   defaults export com.apple.Safari - | plutil -extract StartPageSections raw -o - - |
-#       base64 -D | plutil -convert xml1 -o - -
+#
+# ```bash
+# defaults export com.apple.Safari - | plutil -extract StartPageSections raw -o - - |
+#     base64 -D | plutil -convert xml1 -o - -
+# ```
 [[defaults]]
 domain = "com.apple.Safari"
 key = "ShowBackgroundImageInFavorites"
@@ -354,7 +357,7 @@ gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # The view of the sidebar has no record: the Safari of macOS 27 stores it as an
-# integer in SidebarViewModeIdentifierV2, and the meaning of each value is
+# integer in `SidebarViewModeIdentifierV2`, and the meaning of each value is
 # unknown.
 
 # Preload Top Hit in the background
@@ -585,7 +588,7 @@ gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Prevent cross-site tracking, completing the legacy pair above with the
-# modern WebKit key (mSCP: os_safari_prevent_cross-site_tracking_enable).
+# modern WebKit key (mSCP: `os_safari_prevent_cross-site_tracking_enable`).
 [[defaults]]
 domain = "com.apple.Safari"
 key = "WebKitPreferences.storageBlockingPolicy"
@@ -600,9 +603,9 @@ restart = ["Safari"]
 # fingerprinting protection > in all browsing. Safari then blocks the connections
 # to the data collection companies that use advanced fingerprinting, and removes
 # the known tracking parameters from all URLs. Safari warns that some features of
-# websites can break. SafariShared of macOS 27.3 holds a key for each mode: the
+# websites can break. `SafariShared` of macOS 27.3 holds a key for each mode: the
 # key below, and `EnableEnhancedPrivacyInPrivateBrowsing`. On macOS 27.3, the
-# popup reads the key below: with it true, the popup shows *in all browsing*.
+# popup reads the key below: with it `true`, the popup shows *in all browsing*.
 [[defaults]]
 domain = "com.apple.Safari"
 key = "EnableEnhancedPrivacyInRegularBrowsing"
@@ -650,9 +653,9 @@ gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Remove downloads list items
-# 0: Manually
-# 1: When Safari Quits
-# 2: Upon Successful Download
+# - `0`: Manually
+# - `1`: When Safari Quits
+# - `2`: Upon Successful Download
 [[defaults]]
 domain = "com.apple.Safari"
 key = "DownloadsClearingPolicy"
@@ -723,7 +726,7 @@ restart = ["Safari"]
 # Adaptive Dark Mode: while macOS is in Dark Mode, Safari darkens the websites
 # that have no dark appearance of their own. On macOS 27.3, Settings > Websites >
 # Adaptive Dark Mode > When visiting other websites: On writes both keys. Safari
-# keeps the exceptions of each website in ~/Library/Safari/PerSitePreferences.db,
+# keeps the exceptions of each website in `~/Library/Safari/PerSitePreferences.db`,
 # which no record manages.
 [[defaults]]
 domain = "com.apple.Safari"

@@ -1,5 +1,5 @@
 # The features of Apple Intelligence, off on a server even while SIP is on and
-# launchd keeps its services running. A configuration profile turns them off,
+# `launchd` keeps its services running. A configuration profile turns them off,
 # and macOS installs a profile only at the screen: the file record puts it on
 # the Mac, and the profile record stays blocked until someone installs it. A new
 # version of the profile takes a new `PayloadUUID`, in both records.
@@ -66,10 +66,10 @@
 #
 # It holds 7 more restrictions, on what reaches Apple: `allowGameCenter`,
 # `allowIdentifierForAdvertising`, `allowNews`, `allowNewsToday` and
-# `allowSpotlightInternetResults` set to false, and `forceOnDeviceOnlyDictation`
-# and `forceOnDeviceOnlyTranslation` set to true. macOS 27.2.1 writes each one to
+# `allowSpotlightInternetResults` set to `false`, and `forceOnDeviceOnlyDictation`
+# and `forceOnDeviceOnlyTranslation` set to `true`. macOS 27.2.1 writes each one to
 # the same file. Right after the install, `open -a News` failed with
-# `Unable to find application named 'News'`, while News.app still opened from its
+# `Unable to find application named 'News'`, while `News.app` still opened from its
 # path: no test ran `open -a News` without the profile. In the account,
 # `allowIdentifierForAdvertising` of `com.apple.AdLib` still read 1. A day after
 # the install, it still read 1 on macOS 27.2.1. Its file kept the date it had

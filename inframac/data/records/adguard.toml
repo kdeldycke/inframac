@@ -5,7 +5,7 @@ key = "UsefulAdsEnabled"
 value = false
 roles = ["desktop", "owner"]
 
-# Activate language-specific filters automaticcaly
+# Activate language-specific filters automatically
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "ActivateFiltersAutomaticEnabled"
@@ -34,7 +34,7 @@ value = true
 roles = ["desktop", "owner"]
 
 # DNS protection. The server choice stays local: it lives in a binary
-# NSKeyedArchiver blob (DnsProxyCustomProviders) keyed by a machine-specific UUID.
+# `NSKeyedArchiver` blob (`DnsProxyCustomProviders`) keyed by a machine-specific UUID.
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "DnsProxyEnabled"

@@ -11,7 +11,7 @@ roles = ["base"]
 
 # Disable Internet Sharing. Off by default, this pins it; only a
 # configuration profile can prevent re-enablement
-# (mSCP: system_settings_internet_sharing_disable).
+# (mSCP: `system_settings_internet_sharing_disable`).
 [[defaults]]
 domain = "/Library/Preferences/SystemConfiguration/com.apple.nat"
 key = "NAT"
@@ -20,7 +20,7 @@ root = true
 roles = ["base"]
 mscp = "system_settings_internet_sharing_disable"
 
-# Disable Bluetooth sharing (mSCP: system_settings_bluetooth_sharing_disable).
+# Disable Bluetooth sharing (mSCP: `system_settings_bluetooth_sharing_disable`).
 [[defaults]]
 domain = "com.apple.Bluetooth"
 current-host = true
@@ -30,8 +30,8 @@ roles = ["owner", "admin", "guest"]
 mscp = "system_settings_bluetooth_sharing_disable"
 
 # Disable AirPlay receiver. Apple shipped a misspelled key for a while and both
-# spellings had to be pinned: only the correct one is left in ControlCenter now
-# (mSCP: system_settings_airplay_receiver_disable).
+# spellings had to be pinned: only the correct one is left in `ControlCenter` now
+# (mSCP: `system_settings_airplay_receiver_disable`).
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true
@@ -68,7 +68,7 @@ root = true
 roles = ["base"]
 
 # Disable guest access to the SMB shares of the Mac. Off by default, this pins it
-# (mSCP: system_settings_guest_access_smb_disable). On macOS 27.2.1, a server had
+# (mSCP: `system_settings_guest_access_smb_disable`). On macOS 27.2.1, a server had
 # no such key and no guest access, and `sysadminctl -smbGuestAccess` read and
 # wrote the key.
 #
@@ -91,7 +91,7 @@ absent = true
 root = true
 roles = ["desktop"]
 
-# Disable Bonjour multicast advertisements (mSCP: os_bonjour_disable)
+# Disable Bonjour multicast advertisements (mSCP: `os_bonjour_disable`)
 [[defaults]]
 domain = "/Library/Preferences/com.apple.mDNSResponder"
 key = "NoMulticastAdvertisements"
@@ -128,12 +128,12 @@ root = true
 roles = ["desktop"]
 
 # Keep the default rule for unlocking the screen. The mSCP rule
-# os_unlock_active_user_session_disable sets `authenticate-session-owner`, which
-# sends each unlock through SecurityAgent: Touch ID no longer unlocks the
+# `os_unlock_active_user_session_disable` sets `authenticate-session-owner`, which
+# sends each unlock through `SecurityAgent`: Touch ID no longer unlocks the
 # screen, and the data protection keychain stays locked after the password.
-# Every item stored there then fails with "keychain is locked" (-25308), like a
+# Every item stored there then fails with "keychain is locked" (`-25308`), like a
 # Secretive key at Notify. Writing the default also repairs a Mac that took the
-# mSCP rule, from its next login: loginwindow reads the rule when it starts. On
+# mSCP rule, from its next login: `loginwindow` reads the rule when it starts. On
 # a Mac with one account, no other user can unlock anyway.
 [[authorization]]
 right = "system.login.screensaver"
@@ -143,7 +143,7 @@ roles = ["base"]
 
 # Require an administrator password for the system-wide preference panes, and
 # do not share their unlocked state between panes
-# (mSCP: system_settings_system_wide_preferences_configure).
+# (mSCP: `system_settings_system_wide_preferences_configure`).
 [[authorization]]
 right = "system.preferences"
 root = true

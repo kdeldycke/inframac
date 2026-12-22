@@ -35,11 +35,11 @@ roles = ["desktop", "owner"]
 restart = ["Contacts"]
 
 # Short name format
-# 0: Full Name
-# 1: First Name & Last Initial
-# 2: First Initial & Last Name
-# 3: First Name Only
-# 4: Last Name Only
+# - `0`: Full Name
+# - `1`: First Name & Last Initial
+# - `2`: First Initial & Last Name
+# - `3`: First Name Only
+# - `4`: Last Name Only
 [[defaults]]
 domain = "com.apple.AddressBook"
 container = "com.apple.AddressBook"
@@ -67,8 +67,8 @@ roles = ["desktop", "owner"]
 restart = ["Contacts"]
 
 # vCard Format
-# false: 3.0
-# true  : 2.1
+# - `false`: 3.0
+# - `true`: 2.1
 [[defaults]]
 domain = "com.apple.AddressBook"
 container = "com.apple.AddressBook"
@@ -105,8 +105,8 @@ roles = ["desktop", "owner"]
 restart = ["Contacts"]
 
 # Show first name:
-# 1: Before last name
-# 2: Following last name
+# - `1`: Before last name
+# - `2`: Following last name
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSPersonNameDefaultDisplayNameOrder"

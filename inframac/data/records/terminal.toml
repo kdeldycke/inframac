@@ -1,11 +1,11 @@
-# Only use UTF-8 in Terminal.app
+# Only use UTF-8 in `Terminal.app`
 [[defaults]]
 domain = "com.apple.Terminal"
 key = "StringEncodings"
 value = ["4"]
 roles = ["desktop", "owner"]
 
-# Enable “focus follows mouse” for Terminal.app
+# Enable “focus follows mouse” for `Terminal.app`
 # i.e. hover over a window and start typing in it without clicking first
 [[defaults]]
 domain = "com.apple.Terminal"
@@ -13,7 +13,7 @@ key = "FocusFollowsMouse"
 value = true
 roles = ["desktop", "owner"]
 
-# Enable Secure Keyboard Entry in Terminal.app
+# Enable Secure Keyboard Entry in `Terminal.app`
 # See: https://security.stackexchange.com/a/47786/8918
 [[defaults]]
 domain = "com.apple.Terminal"
@@ -29,7 +29,7 @@ value = 0
 roles = ["desktop", "owner"]
 
 # Import the Monokai Soda profile, with the Source Code Pro Nerd Font, unless
-# Terminal holds a profile of that name: opening the .terminal file again adds
+# Terminal holds a profile of that name: opening the `.terminal` file again adds
 # a copy, like "Monokai Soda 1". The value file holds the profile as Terminal
 # stores it under `Window Settings`. Terminal writes its profiles back when it
 # quits, so apply this record over SSH, or with Terminal closed.

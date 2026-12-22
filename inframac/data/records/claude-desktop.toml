@@ -1,4 +1,4 @@
-# Claude Desktop keeps its preferences in claude_desktop_config.json, beside
+# Claude Desktop keeps its preferences in `claude_desktop_config.json`, beside
 # its state, so the file cannot be a link into a repository. Set the
 # preferences that differ from the app's defaults, and leave every other key as
 # the app wrote it: the trusted folders, the folder grants and the browser

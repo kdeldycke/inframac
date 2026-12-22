@@ -1,5 +1,5 @@
 # UTM starts each QEMU guest through `QEMUHelper`, the XPC service of its
-# bundle. It adds no launchd job, login item or extension, and it has no updater
+# bundle. It adds no `launchd` job, login item or extension, and it has no updater
 # of its own: Homebrew updates the `utm` cask. At the first start of each
 # version, UTM fetches the release notes of that version from the GitHub API and
 # shows them. UTM 5.0.9 takes a value written while it runs: its Settings window
@@ -43,10 +43,10 @@ gates = ["full-disk-access"]
 #
 # Values, as defined in
 # https://github.com/utmapp/UTM/blob/v5.0.9-2/Services/UTMQemuSystemBackends.h:
-#   0   default
-#   1   disabled
-#   2   MoltenVK for Vulkan, DXMT for DirectX
-#   3   KosmicKrisp for Vulkan, on macOS 26 and later, D3DMetal for DirectX
+# - `0`: default
+# - `1`: disabled
+# - `2`: MoltenVK for Vulkan, DXMT for DirectX
+# - `3`: KosmicKrisp for Vulkan, on macOS 26 and later, D3DMetal for DirectX
 [[defaults]]
 domain = "com.utmapp.UTM"
 key = "QEMUVulkanDriver"
@@ -68,9 +68,9 @@ gates = ["full-disk-access"]
 #
 # Values, as defined in
 # https://github.com/utmapp/UTM/blob/v5.0.9-2/Services/UTMQemuSystemBackends.h:
-#   0   default, which resolves to SPICE
-#   1   SPICE with GStreamer, for input and output
-#   2   CoreAudio, for output only
+# - `0`: default, which resolves to SPICE
+# - `1`: SPICE with GStreamer, for input and output
+# - `2`: CoreAudio, for output only
 [[defaults]]
 domain = "com.utmapp.UTM"
 key = "QEMUSoundBackend"
@@ -80,7 +80,7 @@ gates = ["full-disk-access"]
 
 # In the window of a QEMU guest, Command sends Option and Option sends Command.
 # The modifier picker of the Settings window writes this key and
-# `IsCtrlCmdSwapped`, which wins when both are true.
+# `IsCtrlCmdSwapped`, which wins when both are `true`.
 [[defaults]]
 domain = "com.utmapp.UTM"
 key = "IsCmdOptSwapped"

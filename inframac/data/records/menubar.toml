@@ -269,7 +269,7 @@ roles = ["owner"]
 # same path. CodexBar has one item for all its providers, and one for each
 # alone. Stats merges the widgets of a module in one item, named after the
 # module, so CPU, GPU and RAM each have one number, and the disk keeps the name
-# of its only widget. mpm.app names its one item after its bundle identifier:
+# of its only widget. `mpm.app` names its one item after its bundle identifier:
 # the key holds no version, so it survives an update.
 [[defaults]]
 domain = "{home}/Library/Group Containers/com.apple.MenuBar/Library/Preferences/com.apple.MenuBar"

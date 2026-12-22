@@ -51,7 +51,7 @@ key = "disableAnonymousUsageReports"
 value = 1
 roles = ["desktop", "owner"]
 
-# Use latest git from brew.
+# Use latest `git` from `brew`.
 [[defaults]]
 domain = "com.DanPristupov.Fork"
 key = "gitInstanceType"
@@ -59,7 +59,7 @@ value = 3
 roles = ["desktop", "owner"]
 
 # Tick "Rebase instead of merge" in the Pull sheet. When the box is clear, Fork
-# pulls with `--rebase=false`, which overrides the `pull.rebase` setting of git.
+# pulls with `--rebase=false`, which overrides the `pull.rebase` setting of `git`.
 [[defaults]]
 domain = "com.DanPristupov.Fork"
 key = "pullSheetRebase"

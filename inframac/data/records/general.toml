@@ -5,7 +5,7 @@ key = "NSWindowShouldDragOnGesture"
 value = "YES"
 roles = ["owner"]
 
-# Enable auto dark mode: macOS then sets AppleInterfaceStyle itself.
+# Enable auto dark mode: macOS then sets `AppleInterfaceStyle` itself.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleInterfaceStyleSwitchesAutomatically"
@@ -52,7 +52,7 @@ roles = ["owner", "admin", "guest"]
 #
 # ```{todo}
 # Test in an `admin` session whether `QLPanelAnimationDuration` set to 0 and
-# `NSScrollViewRubberbanding` set to false remove the animation of Quick Look
+# `NSScrollViewRubberbanding` set to `false` remove the animation of Quick Look
 # and the bounce of a scroll, then add their records. The system binaries of
 # macOS 27.2.1 carry both keys.
 # ```
@@ -61,11 +61,11 @@ roles = ["owner", "admin", "guest"]
 # Test in an `admin` session what hides the input source that macOS shows near
 # the text cursor, then add the record that works:
 #
-# - `TSMLanguageIndicatorEnabled` set to false in `NSGlobalDomain`, a key that
+# - `TSMLanguageIndicatorEnabled` set to `false` in `NSGlobalDomain`, a key that
 #   the system binaries of macOS 27.2.1 carry;
 # - the feature flag `redesigned_text_cursor`, which
 #   `/System/Library/FeatureFlags/Domain/UIKit.plist` of macOS 27.2.1 declares.
-#   A report says that `Enabled` set to false in
+#   A report says that `Enabled` set to `false` in
 #   `/Library/Preferences/FeatureFlags/Domain/UIKit.plist` turns the indicator
 #   off for each account, after a restart.
 # ```
@@ -121,10 +121,10 @@ restart = ["WindowManager"]
 roles = ["admin", "guest"]
 
 # A black wallpaper, on every space and display and for new ones, instead of a
-# picture or a moving landscape that WallpaperAgent renders. The value is what
-# WallpaperAgent of macOS 27.2.1 stores for the color Black of System Settings >
+# picture or a moving landscape that `WallpaperAgent` renders. The value is what
+# `WallpaperAgent` of macOS 27.2.1 stores for the color Black of System Settings >
 # Wallpaper. With `merge`, the dates that it stamps at each use do not drift.
-# WallpaperAgent keeps the store in memory and writes it back when it stops, so
+# `WallpaperAgent` keeps the store in memory and writes it back when it stops, so
 # the change waits for the end of the session.
 [[defaults]]
 domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"

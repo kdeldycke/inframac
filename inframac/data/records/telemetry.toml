@@ -1,7 +1,7 @@
 # Do not auto-submit diagnostics and usage data to Apple, nor share crash
 # data with app developers. This is the plist behind System Settings →
 # Privacy & Security → Analytics & Improvements
-# (mSCP: system_settings_diagnostics_reports_disable).
+# (mSCP: `system_settings_diagnostics_reports_disable`).
 #
 # macOS keeps an opt-out only with the consent version it asked for. Without
 # `AutoSubmitVersion`, the next process that reads the analytics preferences
@@ -11,7 +11,7 @@
 # the user interface carries version 18. The version comes first, so that no
 # process reads the opt-out without it.
 #
-# On macOS 27.2.1, with these records, SubmitDiagInfo logs `optIn: OUT` at each
+# On macOS 27.2.1, with these records, `SubmitDiagInfo` logs `optIn: OUT` at each
 # run. A beta of macOS sends the diagnostics whatever `AutoSubmit` says, a report
 # says: see the notes of `com.apple.SubmitDiagInfo` on the services page.
 [[defaults]]
@@ -37,8 +37,8 @@ root = true
 roles = ["base"]
 
 # Opt out of sharing Siri and dictation recordings with Apple, and of search
-# queries data sharing (mSCP: system_settings_improve_siri_dictation_disable
-# / system_settings_improve_search_disable).
+# queries data sharing (mSCP: `system_settings_improve_siri_dictation_disable`
+# / `system_settings_improve_search_disable`).
 [[defaults]]
 domain = "com.apple.assistant.support"
 key = "Siri Data Sharing Opt-In Status"
@@ -54,13 +54,13 @@ roles = ["owner", "admin", "guest"]
 mscp = "system_settings_improve_search_disable"
 
 # ```{todo}
-# Test `LookupSuggestionsDisabled` set to true in `com.apple.lookup.shared`, then
+# Test `LookupSuggestionsDisabled` set to `true` in `com.apple.lookup.shared`, then
 # add it for every account: a profile that forces it stops Look Up from sending
 # the selected words to Apple for its suggestions.
 # ```
 
 # Do not donate audio recordings to improve accessibility voice features
-# (mSCP: system_settings_improve_assistive_voice_disable).
+# (mSCP: `system_settings_improve_assistive_voice_disable`).
 [[defaults]]
 domain = "com.apple.Accessibility"
 key = "AXSAudioDonationSiriImprovementEnabled"
@@ -68,8 +68,8 @@ value = false
 roles = ["owner", "admin", "guest"]
 mscp = "system_settings_improve_assistive_voice_disable"
 
-# Disable Siri. Only the allowAssistant configuration profile key can
-# prevent re-enablement (mSCP: system_settings_siri_disable).
+# Disable Siri. Only the `allowAssistant` configuration profile key can
+# prevent re-enablement (mSCP: `system_settings_siri_disable`).
 #
 # On macOS 27.2.1, no binary carries `UserHasDeclinedEnable`, so a write of
 # that key to `com.apple.Siri` changes nothing.
@@ -81,13 +81,13 @@ roles = ["owner", "admin", "guest"]
 mscp = "system_settings_siri_disable"
 
 # Opt out of Apple personalized advertising
-# (mSCP: system_settings_personalized_advertising_disable). On macOS 12, false
+# (mSCP: `system_settings_personalized_advertising_disable`). On macOS 12, `false`
 # in this key or in `allowIdentifierForAdvertising` turned Personalized Ads off
 # in System Preferences. `forceLimitAdTracking`, which the CIS Benchmark of
 # macOS 11 sets, is a key that Apple documents for iOS only.
 #
 # A report says that macOS sets `allowIdentifierForAdvertising` of this domain
-# back to true about once a day, on a beta of macOS 27.2, so that no `defaults`
+# back to `true` about once a day, on a beta of macOS 27.2, so that no `defaults`
 # record keeps the advertising identifier off: see the notes of
 # `com.apple.ap.adprivacyd` on the services page.
 [[defaults]]

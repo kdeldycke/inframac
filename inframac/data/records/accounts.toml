@@ -16,6 +16,6 @@ roles = ["guest"]
 
 # The keys that the machine file lists in the ssh-keys of a guest are the only
 # keys that log in to it over SSH. A guest without ssh-keys keeps its
-# authorized_keys as it is.
+# `authorized_keys` as it is.
 [[authorized-keys]]
 roles = ["guest"]

@@ -51,7 +51,7 @@ value = true
 roles = ["desktop", "owner"]
 
 # Open the others at login. LuLu adds its own login item when it starts, and
-# ProtonVPN follows its StartOnBoot key. MonitorControl's Start at Login box
+# ProtonVPN follows its `StartOnBoot` key. MonitorControl's Start at Login box
 # stays off: it shows the state of a helper app that only MonitorControl can
 # register.
 [[login-item]]
@@ -70,8 +70,8 @@ roles = ["desktop", "owner"]
 app = "/Applications/MonitorControl.app"
 roles = ["desktop", "owner"]
 
-# The Launch at login switch of mpm.app 0.2.0 registers the app with
-# SMAppService, and keeps no key in its domain. On macOS 27.3, that switch
+# The Launch at login switch of `mpm.app` 0.2.0 registers the app with
+# `SMAppService`, and keeps no key in its domain. On macOS 27.3, that switch
 # stays off beside this login item.
 [[login-item]]
 app = "/Applications/mpm.app"

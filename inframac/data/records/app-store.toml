@@ -12,9 +12,9 @@ key = "ShowDebugMenu"
 value = true
 roles = ["desktop", "owner"]
 
-# softwareupdated reads its settings from the system domain: user-domain
-# writes to com.apple.SoftwareUpdate are ignored. AutomaticCheckEnabled (mSCP:
-# system_settings_software_update_enforce) has no record: macOS 27 deletes it
+# `softwareupdated` reads its settings from the system domain: user-domain
+# writes to `com.apple.SoftwareUpdate` are ignored. `AutomaticCheckEnabled` (mSCP:
+# `system_settings_software_update_enforce`) has no record: macOS 27 deletes it
 # after a restart or an update, and checks for updates without it.
 #
 # A desktop installs its updates by itself, as the mSCP rules want. A server
@@ -22,7 +22,7 @@ roles = ["desktop", "owner"]
 # hand with `inframac update`, every week or month, when the downtime suits.
 
 # Download newly available updates in background
-# (mSCP: system_settings_software_update_download_enforce)
+# (mSCP: `system_settings_software_update_download_enforce`)
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "AutomaticDownload"
@@ -39,7 +39,7 @@ root = true
 roles = ["server"]
 
 # Install security responses and system data files (mSCP:
-# system_settings_critical_update_install_enforce / os_config_data_install_enforce)
+# `system_settings_critical_update_install_enforce` / `os_config_data_install_enforce`)
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "CriticalUpdateInstall"
@@ -70,7 +70,7 @@ root = true
 roles = ["server"]
 
 # Install macOS updates automatically
-# (mSCP: system_settings_install_macos_updates_enforce)
+# (mSCP: `system_settings_install_macos_updates_enforce`)
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "AutomaticallyInstallMacOSUpdates"
@@ -86,7 +86,7 @@ value = false
 root = true
 roles = ["server"]
 
-# Turn on App Store app auto-update (mSCP: os_software_update_app_update_enforce)
+# Turn on App Store app auto-update (mSCP: `os_software_update_app_update_enforce`)
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "AutomaticallyInstallAppUpdates"

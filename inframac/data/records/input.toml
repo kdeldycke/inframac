@@ -128,7 +128,7 @@ roles = ["owner"]
 
 # Disable press-and-hold for keys in favor of key repeat, in every account. In
 # an `admin` account with press-and-hold on, a held key did not repeat, and
-# TextEdit asked launchd again and again for
+# TextEdit asked `launchd` again and again for
 # `com.apple.inputmethodkit.getxpcendpoint`, a service of `imklaunchagent`, which
 # the role turns off (macOS 27.2.1).
 [[defaults]]
@@ -186,7 +186,7 @@ root = true
 roles = ["base"]
 
 # A server keeps a fixed time zone, so the switch that sets the time zone from
-# the location stays off. With SIP on, launchd starts Location Services whatever
+# the location stays off. With SIP on, `launchd` starts Location Services whatever
 # their records, and this switch then keeps the time zone fixed. A desktop keeps
 # the setting of macOS, so a laptop that travels can take the local time zone.
 [[time-zone]]
@@ -213,7 +213,7 @@ root = true
 roles = ["base"]
 
 # A 24-hour clock in each session, even one whose own locale has 12 hours, like
-# en_US. The login window ignores it, and the locale too, even with an
+# `en_US`. The login window ignores it, and the locale too, even with an
 # @hours=h23 tag and after a restart, the language and the menu bar clock: its
 # clock keeps 12 hours (macOS 27.2.1). So does the FileVault screen, even with
 # en-GB as the language in NVRAM.

@@ -25,7 +25,7 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Mail"]
 
-# Add the keyboard shortcut ⌘ + Enter to send an email in Mail.app
+# Add the keyboard shortcut ⌘ + Enter to send an email in `Mail.app`
 [[defaults]]
 domain = "com.apple.mail"
 key = "NSUserKeyEquivalents"

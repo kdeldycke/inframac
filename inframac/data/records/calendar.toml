@@ -17,9 +17,9 @@ gates = ["full-disk-access"]
 restart = ["Calendar"]
 
 # Scroll in week view by:
-# 0: Day
-# 1: Week
-# 2: Week, Stop on Today
+# - `0`: Day
+# - `1`: Week
+# - `2`: Week, Stop on Today
 [[defaults]]
 domain = "com.apple.iCal"
 key = "scroll by weeks in week view"

@@ -1,5 +1,5 @@
 # Start screen saver after 10 minutes
-# (mSCP: system_settings_screensaver_timeout_enforce)
+# (mSCP: `system_settings_screensaver_timeout_enforce`)
 [[defaults]]
 domain = "com.apple.screensaver"
 current-host = true
@@ -9,7 +9,7 @@ roles = ["desktop", "owner", "admin", "guest"]
 mscp = "system_settings_screensaver_timeout_enforce"
 
 # The people who log in to a server keep the same rule.
-# (mSCP: system_settings_screensaver_timeout_enforce)
+# (mSCP: `system_settings_screensaver_timeout_enforce`)
 [[defaults]]
 domain = "com.apple.screensaver"
 current-host = true

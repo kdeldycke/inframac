@@ -35,8 +35,8 @@ process = "QuickTime Player"
 roles = ["desktop", "owner"]
 
 # Set recording quality
-# High:    MGCompressionPresetHighQuality
-# Maximum: MGCompressionPresetMaximumQuality
+# - High: `MGCompressionPresetHighQuality`
+# - Maximum: `MGCompressionPresetMaximumQuality`
 [[defaults]]
 domain = "com.apple.QuickTimePlayerX"
 container = "com.apple.QuickTimePlayerX"

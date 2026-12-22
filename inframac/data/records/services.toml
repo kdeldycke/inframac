@@ -5,7 +5,7 @@
 # names `admin` and `guest`, on every machine. The `owner` account of a
 # `desktop` keeps every service. See the policy in `docs/roles.md`.
 #
-# With SIP on, launchd starts the services of macOS whatever their override,
+# With SIP on, `launchd` starts the services of macOS whatever their override,
 # and these records report blocked.
 #
 # The notes of a service in the catalog, `inframac/data/services/`, say how it
@@ -1409,7 +1409,7 @@ roles = ["server"]
 # Setup Assistant looks up this helper at the first login of each new account.
 # On macOS 27.2.1, without it, Setup Assistant shows no pane and never ends, and
 # the session keeps only its wallpaper. The record enables the daemon, which
-# clears a `disabled` override on a server, and launchd loads it at the next
+# clears a `disabled` override on a server, and `launchd` loads it at the next
 # restart. `sudo launchctl bootstrap system
 # /System/Library/LaunchDaemons/com.apple.mbusertrampoline.plist` loads it now.
 [[service]]
@@ -1478,7 +1478,7 @@ enabled = false
 roles = ["admin", "guest"]
 
 # Setup Assistant also needs this agent at the first login of each new account.
-# On macOS 27.2.1, without it, Setup Assistant ends, but loginwindow never starts
+# On macOS 27.2.1, without it, Setup Assistant ends, but `loginwindow` never starts
 # the Dock, Finder and the menu bar, and the session keeps only its wallpaper.
 [[service]]
 label = "com.apple.mbuseragent"

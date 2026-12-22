@@ -7,15 +7,14 @@ roles = ["desktop", "owner"]
 restart = ["Activity Monitor"]
 
 # Show processes in Activity Monitor
-# 100: All Processes
-# 101: All Processes, Hierarchally
-# 102: My Processes
-# 103: System Processes
-# 104: Other User Processes
-# 105: Active Processes
-# 106: Inactive Processes
-# 106: Inactive Processes
-# 107: Windowed Processes
+# - `100`: All Processes
+# - `101`: All Processes, Hierarchically
+# - `102`: My Processes
+# - `103`: System Processes
+# - `104`: Other User Processes
+# - `105`: Active Processes
+# - `106`: Inactive Processes
+# - `107`: Windowed Processes
 [[defaults]]
 domain = "com.apple.ActivityMonitor"
 key = "ShowCategory"
@@ -53,9 +52,9 @@ restart = ["Activity Monitor"]
 0 = { direction = "0", sort = "CPUUsage" }
 
 # Update Frequency (in seconds)
-# 1: Very often (1 sec)
-# 2: Often (2 sec)
-# 5: Normally (5 sec)
+# - `1`: Very often (1 sec)
+# - `2`: Often (2 sec)
+# - `5`: Normally (5 sec)
 [[defaults]]
 domain = "com.apple.ActivityMonitor"
 key = "UpdatePeriod"
@@ -80,11 +79,11 @@ roles = ["desktop", "owner"]
 restart = ["Activity Monitor"]
 
 # Visualize CPU usage in the Activity Monitor Dock icon
-# 0: Application Icon
-# 2: Network Usage
-# 3: Disk Activity
-# 5: CPU Usage
-# 6: CPU History
+# - `0`: Application Icon
+# - `2`: Network Usage
+# - `3`: Disk Activity
+# - `5`: CPU Usage
+# - `6`: CPU History
 [[defaults]]
 domain = "com.apple.ActivityMonitor"
 key = "IconType"

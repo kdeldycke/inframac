@@ -99,7 +99,7 @@ when = ["filevault"]
 root = true
 roles = ["server", "guest"]
 
-# Tailscale reaches the server from outside, through the open-source tailscaled
+# Tailscale reaches the server from outside, through the open-source `tailscaled`
 # of the formula: it runs before any login, and the server restarts and unlocks
 # FileVault over SSH with no login at its screen.
 [[formula]]
@@ -112,7 +112,7 @@ roles = ["server"]
 
 # The status page of Tailscale for an admin at the screen, like after the server
 # joins a new network: `tailscale web`, read-only, in each session of the
-# account. It listens on localhost:8088 only, so no other machine reads the
+# account. It listens on `localhost:8088` only, so no other machine reads the
 # nodes of the tailnet from it.
 [[file]]
 path = "{home}/Library/LaunchAgents/inframac.tailscale-web.plist"
@@ -236,7 +236,7 @@ roles = ["server"]
 # Finder > Applications. Finder, the Downloads stack and the Trash stay. The
 # Dock adds keys of its own to each tile, like an ID, which `merge` leaves alone.
 # Safari lives in the App cryptex: the tile names the path that
-# /Applications/Safari.app links to, as the Dock stores it.
+# `/Applications/Safari.app` links to, as the Dock stores it.
 [[defaults]]
 domain = "com.apple.dock"
 key = "persistent-apps"
@@ -269,7 +269,7 @@ roles = ["server", "guest"]
 # logging its account in: the agents of a session, like those of
 # `services.toml`, then start only when someone logs in, like through Screen
 # Sharing. SSH, Screen Sharing,
-# Time Machine and the tailscaled of Homebrew run without a session.
+# Time Machine and the `tailscaled` of Homebrew run without a session.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.loginwindow"
 key = "DisableFDEAutoLogin"
@@ -280,7 +280,7 @@ roles = ["server"]
 # Each GUI session idle for 2 hours ends, of any account, administrators
 # included: an idle session holds gigabytes of memory, and an open session is a
 # risk. The built-in automatic logout watches only the session at the screen,
-# and an app with unsaved work stops it. SSH sessions are no GUI session. launchd
+# and an app with unsaved work stops it. SSH sessions are no GUI session. `launchd`
 # loads the LaunchDaemon at the next restart.
 [[file]]
 path = "/Library/Application Support/inframac/idle-logout"
@@ -398,7 +398,7 @@ content = '''
 </plist>
 '''
 
-# The keyboard light stays off. Servers turn corebrightnessd off, and with it the
+# The keyboard light stays off. Servers turn `corebrightnessd` off, and with it the
 # settings of the keyboard light: this LaunchDaemon turns the light off at each
 # start and every 10 minutes.
 [[file]]

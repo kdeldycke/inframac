@@ -1,6 +1,6 @@
 # The weekly ClamAV scan: its script, then the LaunchAgent that starts it. The
 # agent starts the script, not zsh with the script inline, so Background Items
-# lists the agent under the name of the script. macos-config.sh writes the
+# lists the agent under the name of the script. `macos-config.sh` writes the
 # configuration of ClamAV and fetches its first signatures.
 [[file]]
 path = "{home}/.local/bin/clamav-weekly-scan"
@@ -117,12 +117,12 @@ exit ${scan_status}
 '''
 
 # Every night at 03:00, when a scan competes with nothing. On AC power the Mac
-# stays awake (`pmset -c sleep 0`). On battery it sleeps through 03:00, launchd
+# stays awake (`pmset -c sleep 0`). On battery it sleeps through 03:00, `launchd`
 # runs the missed check at the next wake, and the script skips the scan until a
 # night on AC power. Never at login, where a scan would compete with the login.
 # The low priority yields to everything else: a background scan should be
 # invisible. A failure to start the script lands in the unified log, under the
-# com.apple.xpc.launchd subsystem.
+# `com.apple.xpc.launchd` subsystem.
 #
 # The script exits with the status of the scan, 1 when it finds an infected
 # file. A non-zero exit does not stop the schedule: on macOS 27.2.1, a test

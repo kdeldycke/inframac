@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import io
+import itertools
 import re
 import tomllib
 from collections import Counter
@@ -226,6 +227,80 @@ def test_each_record_block_is_the_toml_of_its_record():
                 assert list(document) == [block.kind], name
                 found.setdefault(block.kind, []).extend(document[block.kind])
         assert found == tomllib.loads(text), name
+
+
+CODE_TERM_RE = re.compile(
+    r"(?<![\w./-])(?:"
+    r"[A-Za-z0-9]+(?:_[A-Za-z0-9]+)+"
+    r"|(?:com|io|net|org)\.[\w-]+(?:\.[\w-]+)+"
+    r"|~?/(?:Applications|Library|System|Users|private|usr)/\S+"
+    r")"
+)
+"""A term of code in a note: a snake-case ID, like the ID of an mSCP rule, a
+reverse-DNS domain, or a path."""
+
+NOTE_CODE_RE = re.compile(r"`[^`]*`|\]\([^)]*\)|<https?://[^>]*>|https?://\S+")
+"""The code spans, link targets and URLs of a note."""
+
+VALUE_LINE_RE = re.compile(
+    r"^\s*(?:-?\d+|true|false)(?:\s*,\s*(?:true|false))?(?:\s*:|\s{2,})\s"
+)
+"""A line of a note that opens on a value, then gives its meaning."""
+
+
+def _notes() -> list[tuple[str, str]]:
+    """The notes and the loose comments of each bundled file of records."""
+    return [
+        (name, block.notes if isinstance(block, RecordBlock) else block)
+        for name, text in bundled_files()
+        for block in record_blocks(text)
+    ]
+
+
+def _prose(note: str) -> list[str]:
+    """The lines of `note`, with its fences, code spans, links and URLs blanked."""
+    kept = []
+    fence = False
+    for line in note.split("\n"):
+        mark = line.strip()
+        if mark.startswith("```"):
+            if fence and not mark.strip("`"):
+                fence = False
+            elif not fence and mark.strip("`") and not mark.startswith("```{"):
+                fence = True
+            kept.append("")
+        else:
+            kept.append("" if fence else line)
+    blank = NOTE_CODE_RE.sub(
+        lambda match: re.sub(r"[^\n]", " ", match.group()), "\n".join(kept)
+    )
+    return blank.split("\n")
+
+
+def test_the_notes_of_the_records_quote_their_terms_of_code():
+    """An mSCP rule, a domain or a path in a note renders as code."""
+    unquoted = [
+        f"{name}: {match.group()}"
+        for name, note in _notes()
+        for line in _prose(note)
+        for match in CODE_TERM_RE.finditer(line)
+    ]
+    assert not unquoted
+
+
+def test_the_notes_of_the_records_list_their_values():
+    """Lines that each give a value and its meaning form a Markdown list.
+
+    Markdown joins the lines of a paragraph: without the list, they render as one
+    line.
+    """
+    joined = [
+        f"{name}: {first.strip()}"
+        for name, note in _notes()
+        for first, second in itertools.pairwise(_prose(note))
+        if VALUE_LINE_RE.match(first) and VALUE_LINE_RE.match(second)
+    ]
+    assert not joined
 
 
 def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
