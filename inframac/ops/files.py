@@ -139,6 +139,21 @@ class FileState:
 ABSENT: Final = "absent"
 """The state of a path that does not exist."""
 
+MISSING: Final = "No such file or directory"
+"""What `stat` prints for a path that does not exist."""
+
+
+@dataclass(frozen=True)
+class ReadError:
+    """A path whose state did not read, like a file of root when `sudo` refuses.
+
+    A batch whose `sudo` refuses runs no command, so each `stat` fails: only the
+    answer of `stat` itself tells a missing path.
+    """
+
+    message: str
+    """Why the read failed, like `sudo: a password is required`."""
+
 
 def _fact_key(scope: Scope, path: str) -> tuple[Any, ...]:
     return ("file", scope.account, path)
@@ -172,9 +187,15 @@ def _read_states(scope: Scope, records: Sequence[FileRecord]) -> None:
         for index, record in enumerate(group):
             stat, cat = results[2 * index], results[2 * index + 1]
             path = record.expanded_path(scope)
-            parsed = _parse_stat(stat.stdout) if stat.ok else None
-            if parsed is None:
-                state: FileState | str = ABSENT
+            state: FileState | ReadError | str
+            if not stat.ok:
+                if MISSING in stat.stdout or MISSING in stat.stderr:
+                    state = ABSENT
+                else:
+                    lines = (stat.stderr or stat.stdout).strip().splitlines()
+                    state = ReadError(lines[-1] if lines else "no answer")
+            elif (parsed := _parse_stat(stat.stdout)) is None:
+                state = ABSENT
             else:
                 kind, mode, owner, group_name = parsed
                 content = cat.stdout if cat.ok and kind == "Regular File" else None
@@ -273,7 +294,7 @@ class FileRecord(Record):
             scope, [record for record in records if isinstance(record, FileRecord)]
         )
 
-    def _state(self, scope: Scope, path: str) -> FileState | str:
+    def _state(self, scope: Scope, path: str) -> FileState | ReadError | str:
         key = _fact_key(scope, path)
         if not scope.facts.known(key):
             _read_states(scope, [self])
@@ -296,6 +317,10 @@ class FileRecord(Record):
         path = self.expanded_path(scope)
         planned = scope.facts.planned.get(_fact_key(scope, path))
         current = planned if planned is not None else self._state(scope, path)
+        if isinstance(current, ReadError):
+            return scope.outcome(
+                self, Status.ERROR, note=f"{path} did not read: {current.message}"
+            )
         content = self.expanded_content(scope)
         if isinstance(current, FileState) and current.kind == "Symbolic Link":
             return scope.outcome(

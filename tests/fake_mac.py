@@ -354,6 +354,8 @@ class FakeMac(Target):
     signatures: dict[str, str] = field(default_factory=dict)
     """What `codesign -dv --verbose=2` prints on stderr for each signed program,
     by path."""
+    refuse_sudo: bool = False
+    """Whether `sudo` refuses each batch as root, like a run with no password."""
     outputs: dict[tuple[str, ...], tuple[int, str]] = field(default_factory=dict)
     """The exit code and the output of each command that no other field models,
     by argv."""
@@ -376,6 +378,13 @@ class FakeMac(Target):
 
     def run_batch(self, commands, *, root=False, account=None, timeout=None):
         self.round_trips += 1
+        if root and self.refuse_sudo:
+            # Like `Target.run_batch` when `sudo` refuses: no command runs.
+            refusal = "sudo: a password is required\n"
+            return [
+                CommandResult(tuple(argv), 1 if index == 0 else None, "", refusal)
+                for index, argv in enumerate(commands)
+            ]
         results = []
         for argv in commands:
             check_argv(argv)
@@ -633,7 +642,10 @@ class FakeMac(Target):
             case ("/usr/bin/stat", "-f", form, path) if form == STAT_FORMAT:
                 entry = self.files.get(path)
                 if entry is None:
-                    return failure
+                    # A batch joins the standard error of each command to its output.
+                    return CommandResult(
+                        argv, 1, f"stat: {path}: stat: No such file or directory\n", ""
+                    )
                 return ok(f"{entry.kind}|{entry.mode}|{entry.owner}|{entry.group}\n")
             case ("/bin/cat", path):
                 entry = self.files.get(path)

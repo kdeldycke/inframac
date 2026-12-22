@@ -99,6 +99,21 @@ def server(*accounts: Account) -> Machine:
     )
 
 
+@pytest.mark.parametrize(
+    ("refuse_sudo", "status", "shown"),
+    [
+        (False, Status.CHANGE, "absent"),
+        (True, Status.ERROR, "sudo: a password is required"),
+    ],
+)
+def test_a_file_record_tells_a_missing_file_from_a_refused_read(
+    refuse_sudo, status, shown
+):
+    (outcome,) = plan(FakeMac(refuse_sudo=refuse_sudo), RULE, server())
+    assert outcome.status is status
+    assert shown in (outcome.current if status is Status.CHANGE else outcome.note)
+
+
 def test_a_file_record_writes_then_reads_back():
     mac = FakeMac()
     outcomes = apply(mac, RULE, server())
