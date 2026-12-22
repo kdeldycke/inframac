@@ -570,6 +570,31 @@ def test_remove_deletes_the_account_and_its_block(invoke, guest_inventory):
     assert deleted == [("/usr/sbin/sysadminctl", "-deleteUser", "bob")]
 
 
+def test_a_run_of_one_account_names_its_machine_and_account_once(
+    invoke, guest_inventory
+):
+    """Each row of an account run holds the same machine and account: the
+    summary names them once, and only a format that scripts read keeps them."""
+    result = invoke(
+        inframac, "account", "add", "orchard", "bob", input="plum-jam-7\nplum-jam-7\n"
+    )
+    assert result.exit_code == 0, result.output
+    header = next(line for line in result.stdout.splitlines() if "Record" in line)
+    assert "Machine" not in header
+    assert "Account" not in header
+    assert result.stderr.splitlines()[-1].startswith("orchard, bob: ")
+    scripted = invoke(
+        inframac, "--table-format", "json", "account", "add", "orchard", "bob"
+    )
+    assert scripted.exit_code == 0, scripted.output
+    rows = json.loads(scripted.stdout)
+    assert {(row["Machine"], row["Account"]) for row in rows} <= {
+        ("orchard", "bob"),
+        ("orchard", ""),
+    }
+    assert scripted.stderr.splitlines()[-1].startswith("✅ ")
+
+
 def test_add_refuses_an_account_written_by_hand(invoke, guest_inventory):
     path, _ = guest_inventory
     path.write_text(

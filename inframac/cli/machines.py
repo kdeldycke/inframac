@@ -19,6 +19,8 @@ from click_extra import (
     pass_context,
     prompt,
 )
+from click_extra.context import TABLE_FORMAT
+from click_extra.table import CSV_FORMATS, SERIALIZATION_FORMATS, TableFormat
 
 from ..engine.facts import Facts
 from ..engine.plan import DRIFT, FAILURES
@@ -79,6 +81,10 @@ BOOTSTRAP_RECORDS: Final = (
 
 ACCOUNT_NAME_RE: Final = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*$")
 """The short name of an account of `--account`."""
+
+SCRIPT_FORMATS: Final = CSV_FORMATS | SERIALIZATION_FORMATS | {TableFormat.TSV}
+"""The table formats that scripts read: their rows keep every column, so each
+run gives the same fields."""
 
 THIS_MAC_SKIP: Final = ("machine-name:*",)
 """The records that a run on this Mac without the inventory leaves out. No
@@ -210,13 +216,31 @@ def _machines(
     return [_this_mac(ctx, machine_roles, accounts, ask=ask)]
 
 
-def _report(ctx: Context, outcomes: list[Outcome]) -> None:
-    """Print the table of outcomes and their summary."""
+def _report(ctx: Context, outcomes: list[Outcome], account: str | None = None) -> None:
+    """Print the table of outcomes and their summary.
+
+    A column with one value on each row tells nothing row by row. So the table
+    leaves out the machine of a run on one machine, and the account of a run
+    narrowed to `account`, and the summary names each of them once. The
+    formats of {data}`SCRIPT_FORMATS` keep every column.
+    """
     rows = table_rows(outcomes)
+    left_out: dict[str, str] = {}
+    if rows and ctx.meta.get(TABLE_FORMAT) not in SCRIPT_FORMATS:
+        machines = {row[0] for row in rows}
+        if len(machines) == 1:
+            left_out["machine"] = machines.pop()
+        if account is not None:
+            left_out["account"] = account
+    kept = [index for index, spec in enumerate(HEADERS) if spec.id not in left_out]
     if rows:
         with _terminal_width(ctx):
-            ctx.print_table(rows, HEADERS)
-    echo(summary(outcomes), err=True)
+            ctx.print_table(
+                [[row[index] for index in kept] for row in rows],
+                [HEADERS[index] for index in kept],
+            )
+    line = summary(outcomes)
+    echo(f"{', '.join(left_out.values())}: {line}" if left_out else line, err=True)
 
 
 @subcommand(short_help="Prepare a machine whose Remote Login is on.")
