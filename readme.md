@@ -17,7 +17,7 @@ inframac sets up macOS machines and accounts, then checks them for drift. One co
 - [Roles](https://inframac.run/roles) for machines (`desktop`, `server`, `ci`) and for accounts (`owner`, `admin`, `guest`), with bundled records for macOS settings, packages, services, files and login items.
 - Every role but the `owner` of a `desktop` turns off what it does not need: on a server, Spotlight and more than half of the background services of macOS, in the system and in each `admin` and `guest` account.
 - `check` reports the drift of a machine and changes no setting, so a scheduled run cannot change it.
-- `apply` reads each change back. A record that waits on a step done by hand, like a profile that macOS installs only at the screen, reports blocked.
+- `apply` reads each change back. A record that waits on a step done by hand, like a profile that macOS installs only at the screen, reports ✋ blocked.
 - FileVault unlock over SSH after a restart, with the password from the keychain of the controller.
 - `learn` turns a setting changed by hand into a record.
 - A private inventory: one TOML file per machine, outside any public repository.
@@ -51,7 +51,7 @@ $ inframac apply --machine-role server --account alice=admin
 - the background services that a server does not need off, like those of Siri, Wallet, Find My, Messages and Home.
 
 > [!NOTE]
-> The services stay off only while System Integrity Protection (SIP) is off. With SIP on, launchd starts them again at each startup, and their records report blocked. Turning SIP off takes recoveryOS, at the Mac, and is a choice of policy: see [SIP on or off](https://inframac.run/tutorials/server#sip-on-or-off).
+> The services stay off only while System Integrity Protection (SIP) is off. With SIP on, launchd starts them again at each startup, and their records report ✋ blocked. Turning SIP off takes recoveryOS, at the Mac, and is a choice of policy: see [SIP on or off](https://inframac.run/tutorials/server#sip-on-or-off).
 
 Add `--dry-run` to print the plan first. The [server tutorial](https://inframac.run/tutorials/server#what-the-server-role-sets) lists every change.
 

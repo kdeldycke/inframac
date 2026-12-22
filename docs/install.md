@@ -6,7 +6,7 @@
 
 ## Requirements
 
-- A Mac on Apple silicon, with macOS 27, the version that the records target. inframac installs Homebrew in `/opt/homebrew`, the prefix that only Apple silicon uses, and a record that names a macOS version, like `>=27.2.1`, reports skipped on a Mac outside it.
+- A Mac on Apple silicon, with macOS 27, the version that the records target. inframac installs Homebrew in `/opt/homebrew`, the prefix that only Apple silicon uses, and a record that names a macOS version, like `>=27.2.1`, reports ➖ skipped on a Mac outside it.
 - Python 3.11 or later. `uv` fetches one when the Mac has none.
 
 ```{warning}

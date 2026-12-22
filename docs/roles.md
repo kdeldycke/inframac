@@ -24,7 +24,7 @@ No role turns off these:
 | What a root-cause search reads    | The system log, the crash, hang and panic reports, and `sysdiagnose`.                                                                         |
 | What fails without a visible sign | The charge limit of a laptop, the backups of Time Machine, the time zone data and the alerts of the system.                                   |
 
-With SIP on, launchd starts the services of macOS whatever their override, and their records report blocked: see [SIP on or off](tutorials/server.md#sip-on-or-off). On a Mac that keeps SIP on, like most desktops, the `admin` and `guest` accounts then keep their services and get the settings alone.
+With SIP on, launchd starts the services of macOS whatever their override, and their records report ✋ blocked: see [SIP on or off](tutorials/server.md#sip-on-or-off). On a Mac that keeps SIP on, like most desktops, the `admin` and `guest` accounts then keep their services and get the settings alone.
 
 ## Inheritance
 

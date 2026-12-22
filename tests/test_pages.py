@@ -14,7 +14,9 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 from inframac.catalog import Entry, load_catalog
+from inframac.engine.plan import Status
 from inframac.engine.records import Record, load_records
+from inframac.engine.report import STATUS_EMOJIS
 from inframac.engine.run import (
     RECORD_KINDS,
     bundled_files,
@@ -82,6 +84,13 @@ def service_records(*tables: tuple[str, bool, str]) -> list[Record]:
 def server_records(label: str) -> list[Record]:
     """A record that turns the service of `label` off on servers."""
     return service_records((label, False, "server"))
+
+
+def test_the_cli_page_lists_each_status_after_its_emoji():
+    """The statuses of the CLI page show the emoji of the reports, in order."""
+    page = (Path(__file__).parents[1] / "docs" / "cli.md").read_text(encoding="UTF-8")
+    rows = re.findall(r"^\| (\S+) (\w+) +\| ", page, re.MULTILINE)
+    assert rows == [(STATUS_EMOJIS[status], str(status)) for status in Status]
 
 
 def test_render_page_marks_the_roles_that_turn_a_service_on_or_off():

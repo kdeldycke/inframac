@@ -20,7 +20,7 @@ A new Mac starts with Setup Assistant, which runs by hand: without device manage
    | Touch ID                                        | Optional. A finger enrolled here also works on a server: see [Touch ID](server.md#touch-id). |
    | Time Zone                                       | Pick yours.                                                                                  |
 
-4. In System Settings > General > Sharing, turn on Remote Login. In its (i) panel, turn on Allow full disk access for remote users, and allow access for administrators only. Without full disk access, macOS hides the preferences of the sandboxed apps from SSH logins, and their records report blocked.
+4. In System Settings > General > Sharing, turn on Remote Login. In its (i) panel, turn on Allow full disk access for remote users, and allow access for administrators only. Without full disk access, macOS hides the preferences of the sandboxed apps from SSH logins, and their records report ✋ blocked.
 
 5. Reserve the address of the Mac in your router, so that it stays the same.
 

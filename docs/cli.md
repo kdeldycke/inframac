@@ -25,9 +25,21 @@ A launchd agent can run `check --table-format json` once a day. For the privacy 
 
 To run without the first two, leave these records out: `--skip 'login-item:*' --skip 'container:*'`, plus `--skip 'defaults:{container}/*'` for each container that a `defaults` record names. Check them from your own terminal instead.
 
-macOS hides the preferences of a sandboxed app from a process without full disk access, and asks nothing. So the records of such an app name the `full-disk-access` gate: a run without that access reports them blocked, not changed.
+macOS hides the preferences of a sandboxed app from a process without full disk access, and asks nothing. So the records of such an app name the `full-disk-access` gate: a run without that access reports them ✋ blocked, not 🔄 change.
 
-Each run of `apply` and `check` prints a table of every record, then the count of each status. Long values and notes wrap to the width of the terminal. The records that drift, fail or wait on a step done by hand come last, next to the count. Each run also writes its full log to `~/Library/Logs/inframac/`.
+Each run of `apply` and `check` prints a table of every record, then the count of each status. Long values and notes wrap to the width of the terminal. The records that drift, fail or wait on a step done by hand come last, next to the count. Within a status, the rows follow the machine, the account and the record ID. A run on one machine names it once, on the line of the count, in place of its column, and the `account` commands do the same for their account. Each run also writes its full log to `~/Library/Logs/inframac/`.
+
+Each status comes after its emoji: in the table, in the count, and on the [status page](#status-page). JSON, CSV and the other formats that scripts read keep the plain status, and every column:
+
+| Status     | Meaning                                                           |
+| :--------- | :---------------------------------------------------------------- |
+| ✅ ok      | The machine holds the state of the record.                        |
+| 🔄 change  | The machine differs from the record: the plan changes it.         |
+| ✋ blocked | A gate of the record does not hold: a step remains to do by hand. |
+| ➖ skipped | The record does not concern this machine or this account.         |
+| ❗ error   | The record could not be planned.                                  |
+| 🔧 applied | The change ran, and its read-back matches the record.             |
+| ❌ failed  | The change did not run, or its read-back differs from the record. |
 
 After a change as root on a machine reached over SSH, `apply` opens a new connection to it: a change that refuses new connections, like a hardening rule, fails the run while the open connection can still undo it.
 

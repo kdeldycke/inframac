@@ -144,7 +144,7 @@ roles = ["owner"]
 | `remote-access-account`     | An account that Remote Login or Screen Sharing lets in, or keeps out, through the access list of the service.                          |
 | `authorized-keys`           | The SSH keys that log in to a guest: the `ssh-keys` of its account in the machine file.                                                |
 | `spotlight`                 | Whether Spotlight indexes the volumes of the machine, through `mdutil` on all of them.                                                 |
-| `service`                   | A launchd service of the system or of an account, on or off: disabled, then stopped. A service of macOS stays blocked while SIP is on. |
+| `service`                   | A launchd service of the system or of an account, on or off: disabled, then stopped. A macOS service stays ✋ blocked while SIP is on. |
 | `machine-name`              | One name of the machine, which defaults to its name in the inventory.                                                                  |
 | `authorization`             | A right of the authorization database: a rule by name, or keys of its definition.                                                      |
 | `profile`                   | A configuration profile of the system: a missing one waits for someone to install it at the screen.                                    |

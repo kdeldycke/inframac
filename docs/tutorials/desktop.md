@@ -6,7 +6,7 @@ A single-user Mac is the controller itself: one owner uses it every day, and inf
 
 - A Mac out of Setup Assistant, with inframac installed: see [Bootstrap a new Mac](bootstrap.md#a-mac-that-sets-itself-up).
 - An inventory folder on the Mac, that the configuration file or `INFRAMAC_INVENTORY` names.
-- Full Disk Access for the terminal that runs inframac, in System Settings > Privacy & Security > Full Disk Access. Without it, macOS hides the preferences of the sandboxed apps, like Safari, and their records report blocked.
+- Full Disk Access for the terminal that runs inframac, in System Settings > Privacy & Security > Full Disk Access. Without it, macOS hides the preferences of the sandboxed apps, like Safari, and their records report ✋ blocked.
 
 ## Steps
 
