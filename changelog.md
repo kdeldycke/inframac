@@ -13,6 +13,8 @@
 - Add the `tailnet-lock-node` record kind, which signs a device of a guest from the controller, for Tailnet Lock.
 - Make `account add --wait` wait for the first login of a new account, then set again its Dock and the other records that this login overwrites.
 - Show a spinner with the elapsed time while `account add --wait` waits for the guest, then keep a line with the result of each wait.
+- Print a message for the new guest at the end of `account add`, and again on demand with the new `account message` command.
+- Add the `guest-page` key to machine files: the page that the message to a guest sends them to.
 - Turn off the automatic brightness of the external screens of desktops, with the new `display` record kind.
 - Set desktops to High Power Mode on the charger, like servers, and keep desktops without High Power Mode out of Low Power Mode.
 - Add the `time-zone` record kind, which turns the automatic time zone of macOS on or off through `timed`, and turn it off on servers.

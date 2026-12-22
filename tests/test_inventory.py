@@ -37,6 +37,15 @@ def test_parse_machine_reads_the_steps_of_its_status_page():
     assert machine.records == {}
 
 
+def test_parse_machine_reads_its_guest_page():
+    machine = parse_machine(
+        "orchard",
+        'host = "orchard-mac"\nguest-page = "http://orchard-mac.tail1234.ts.net:8080/"\n',
+    )
+    assert machine.guest_page == "http://orchard-mac.tail1234.ts.net:8080/"
+    assert machine.records == {}
+
+
 def test_parse_machine_reads_the_full_name_of_an_account():
     machine = parse_machine(
         "orchard",
@@ -68,6 +77,8 @@ def test_parse_machine_reads_the_full_name_of_an_account():
             'host = "x"\n[status-page]\ntitle = "t"\nsteps = ["a"]\nlink = "b"',
             "title and steps only",
         ),
+        ('host = "x"\nguest-page = "orchard-mac:8080"', "guest-page is the http"),
+        ('host = "x"\nguest-page = 8080', "guest-page is the http"),
         ("host = ", "orchard"),
     ],
 )

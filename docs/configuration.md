@@ -77,6 +77,12 @@ steps = [
 ]
 ```
 
+A `guest-page` key names the web page that the guests of the machine follow, like a page that the machine serves to its tailnet. The message that `inframac account add` prints for a new guest sends them there, in place of the steps of SSH and Screen Sharing. Like `host`, it goes above the first table of the file:
+
+```toml
+guest-page = "http://orchard-mac.tail1234.ts.net:8080/"
+```
+
 A machine file can also hold records, as arrays of tables like `[[defaults]]`, which apply to that machine alone, on top of the records of the package. A value that names a person, a device or a network stays there, out of the public records:
 
 ```toml

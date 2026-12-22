@@ -9,6 +9,7 @@ import time
 
 import pytest
 
+from inframac.cli.accounts import guest_message
 from inframac.cli.main import inframac
 from inframac.engine.plan import Status
 from inframac.engine.records import RecordError, load_records
@@ -582,7 +583,7 @@ def test_a_run_of_one_account_names_its_machine_and_account_once(
     header = next(line for line in result.stdout.splitlines() if "Record" in line)
     assert "Machine" not in header
     assert "Account" not in header
-    assert result.stderr.splitlines()[-1].startswith("orchard, bob: ")
+    assert any(line.startswith("orchard, bob: ") for line in result.stderr.splitlines())
     scripted = invoke(
         inframac, "--table-format", "json", "account", "add", "orchard", "bob"
     )
@@ -593,6 +594,116 @@ def test_a_run_of_one_account_names_its_machine_and_account_once(
         ("orchard", ""),
     }
     assert scripted.stderr.splitlines()[-1].startswith("✅ ")
+
+
+HOST = "orchard-mac.tail1234.ts.net"
+PAGE = "http://orchard-mac.tail1234.ts.net:8080/"
+
+
+@pytest.mark.parametrize(
+    ("changes", "page", "present", "absent"),
+    [
+        (
+            {},
+            PAGE,
+            [
+                "Your account bob on orchard-mac.tail1234.ts.net is ready.",
+                (
+                    "1. Accept the invite in the email from Tailscale, if you have not"
+                    " yet. The Mac then needs a minute to let your device in."
+                ),
+                "2. I send you the password of your account on another channel.",
+                f"3. Open {PAGE} and follow its steps.",
+                f"SSH works with the key you sent: ssh bob@{HOST}",
+            ],
+            ["TigerVNC", "Connect to"],
+        ),
+        (
+            {},
+            None,
+            [
+                f"3. Connect to {HOST}:",
+                (
+                    "   - Desktop from a Mac: open Screen Sharing, choose Connection >"
+                    f" New Connection, type {HOST} as the Server Address and bob as"
+                ),
+                "   - Desktop from Windows or Linux: run the viewer of TigerVNC 1.14.0",
+                f"   - Shell: ssh bob@{HOST}",
+            ],
+            ["Open ", "SSH works"],
+        ),
+        (
+            {"ssh_keys": ()},
+            None,
+            ["   - Shell: send me the public key of an SSH key"],
+            ["SSH works"],
+        ),
+        (
+            {"share": None, "node_keys": ()},
+            None,
+            ["1. I send you the password of your account on another channel."],
+            ["Tailscale"],
+        ),
+        (
+            {"node_keys": ()},
+            PAGE,
+            [
+                "1. Accept the invite in the email from Tailscale, if you have not yet.\n"
+            ],
+            ["needs a minute"],
+        ),
+        (
+            {"services": ("remote-login",), "ssh_keys": ()},
+            None,
+            ["   - Shell: send me the public key"],
+            ["Desktop"],
+        ),
+    ],
+    ids=[
+        "page",
+        "steps",
+        "no key",
+        "no share",
+        "no device",
+        "no screen sharing",
+    ],
+)
+def test_the_message_to_a_guest_follows_the_block(changes, page, present, absent):
+    message = guest_message(block(**changes), HOST, page)
+    for text in present:
+        assert text in message
+    for text in absent:
+        assert text not in message
+
+
+def test_message_prints_the_message_again_from_the_block(invoke, guest_inventory):
+    """The guest connects to the full tailnet name, which Tailscale ends with a dot."""
+    path, mac = guest_inventory
+    mac.tailnet = "Running"
+    write_block(path, "bob", block())
+    result = invoke(inframac, "account", "message", "orchard", "bob")
+    assert result.exit_code == 0, result.output
+    assert result.stdout == guest_message(block(), HOST)
+    mac.tailnet = None
+    without = invoke(inframac, "account", "message", "orchard", "bob")
+    assert without.exit_code == 0, without.output
+    assert "Your account bob on orchard-mac is ready." in without.stdout
+
+
+def test_add_prints_the_message_for_a_new_account_only(invoke, guest_inventory):
+    _, mac = guest_inventory
+    mac.tailnet = "Running"
+    created = invoke(
+        inframac, "account", "add", "orchard", "bob", input="plum-jam-7\nplum-jam-7\n"
+    )
+    assert created.exit_code == 0, created.output
+    assert created.stdout.endswith(
+        guest_message(block(ssh_keys=(), share=None, node_keys=()), HOST)
+    )
+    assert "bob: send this to the guest" in created.stderr
+    again = invoke(inframac, "account", "add", "orchard", "bob")
+    assert again.exit_code == 0, again.output
+    assert "Your account bob" not in again.stdout
 
 
 def test_add_refuses_an_account_written_by_hand(invoke, guest_inventory):

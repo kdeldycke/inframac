@@ -162,6 +162,7 @@ MACHINE_KEYS: Final = frozenset({
     "unlock",
     "skip",
     "status-page",
+    "guest-page",
 })
 """The keys of a machine file that describe the machine. Each other key holds
 records."""
@@ -224,6 +225,11 @@ class Machine:
 
     status_page: StatusPage | None = None
     """A section that the status page of the machine shows above the report."""
+
+    guest_page: str | None = None
+    """The web page that the guests of the machine follow, like a page that the
+    machine serves to its tailnet. The message to a new guest links to it, in
+    place of the steps of SSH and Screen Sharing."""
 
     records: dict[str, list[dict[str, Any]]] = field(default_factory=dict, hash=False)
     """The record tables of the machine file, by kind, which apply to this
@@ -354,8 +360,22 @@ def parse_machine(name: str, text: str, folder: Path | None = None) -> Machine:
         unlock=_unlock(name, document.get("unlock")),
         skip=_strings(document.get("skip", []), f"{name}: skip"),
         status_page=_status_page(name, document.get("status-page")),
+        guest_page=_guest_page(name, document.get("guest-page")),
         records=records,
     )
+
+
+def _guest_page(name: str, value: object) -> str | None:
+    """The `guest-page` of a machine file, if it has one.
+
+    :raises InventoryError: on a value that is not an http or https URL.
+    """
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.startswith(("http://", "https://")):
+        msg = f"{name}: guest-page is the http or https URL of a page."
+        raise InventoryError(msg)
+    return value
 
 
 def _status_page(name: str, table: object) -> StatusPage | None:

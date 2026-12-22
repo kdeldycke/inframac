@@ -182,6 +182,78 @@ def _run(
     return outcomes
 
 
+def guest_message(block: AccountBlock, host: str, page: str | None = None) -> str:
+    """The message to send to a new guest: how to reach their account.
+
+    It holds no password, which inframac never keeps, and says that it comes on
+    another channel. With `page`, the page of the guests of the machine, it sends
+    the guest there. Without one, it lists the steps of each service that the
+    block lets the account in through.
+
+    :param host: the name that the guest connects to, like the full tailnet name.
+    """
+    steps = []
+    if block.share:
+        step = "Accept the invite in the email from Tailscale, if you have not yet."
+        if block.node_keys:
+            step += " The Mac then needs a minute to let your device in."
+        steps.append(step)
+    steps.append("I send you the password of your account on another channel.")
+    ssh = "remote-login" in block.services
+    if page:
+        steps.append(f"Open {page} and follow its steps.")
+    else:
+        ways = []
+        if "screen-sharing" in block.services:
+            ways += [
+                (
+                    "Desktop from a Mac: open Screen Sharing, choose Connection > New"
+                    f" Connection, type {host} as the Server Address and {block.name}"
+                    " as the Username, then pick Standard as the Screen Sharing Type."
+                ),
+                (
+                    "Desktop from Windows or Linux: run the viewer of TigerVNC 1.14.0"
+                    f" or later, from https://tigervnc.org, with {host} as the server,"
+                    f" then type {block.name} and the password. If it shows the login"
+                    " window of the Mac, log in there with the same account and"
+                    " password."
+                ),
+            ]
+        if ssh and block.ssh_keys:
+            ways.append(f"Shell: ssh {block.name}@{host}")
+        elif ssh:
+            ways.append(
+                "Shell: send me the public key of an SSH key, the line of its .pub"
+                f" file, then run ssh {block.name}@{host}"
+            )
+        if ways:
+            steps.append(
+                f"Connect to {host}:\n" + "\n".join(f"   - {way}" for way in ways)
+            )
+    lines = [f"Your account {block.name} on {host} is ready.", ""]
+    lines += [f"{number}. {step}" for number, step in enumerate(steps, start=1)]
+    if page and ssh and block.ssh_keys:
+        lines += ["", f"SSH works with the key you sent: ssh {block.name}@{host}"]
+    return "\n".join(lines) + "\n"
+
+
+def _host_name(machine: Machine, timeout: float) -> str:
+    """The name that a guest connects to: the full tailnet name of the machine.
+
+    A shared machine answers to no shorter name. Without Tailscale on the
+    machine, the name is its SSH host alias.
+    """
+    target = make_target(machine, timeout)
+    target.open()
+    result = target.run((TAILSCALE, "status", "--json"))
+    try:
+        status = json.loads(result.stdout) if result.ok else {}
+    except ValueError:
+        status = {}
+    name = str((status.get("Self") or {}).get("DNSName") or "").rstrip(".")
+    return name or machine.host or machine.name
+
+
 def _waiting(outcomes: list[Outcome]) -> bool:
     """Whether a device of the account waits for its guest to accept the share."""
     return any(
@@ -425,6 +497,17 @@ def add(
     if not dry_run:
         write_block(path, name, block)
     outcomes = _run(ctx, planned, name, apply=not dry_run, timeout=timeout)
+    if not exists:
+        try:
+            host_name = _host_name(planned, timeout)
+        except TransportError as ex:
+            echo(str(ex), err=True)
+            ctx.exit(1)
+        echo(
+            f"{name}: send this to the guest, and the password on another channel:",
+            err=True,
+        )
+        echo(guest_message(block, host_name, planned.guest_page), nl=False)
     deadline = time.monotonic() + wait * 60
     if wait > 0 and not dry_run and _waiting(outcomes):
         try:
@@ -638,5 +721,28 @@ def _revoke(target, login: str) -> bool:
     return True
 
 
-for _command in (add, lock, unlock, remove):
+@subcommand(short_help="Print the message to send to the guest of an account.")
+@argument("host")
+@argument("name")
+@timeout_option
+@pass_context
+def message(ctx: Context, host: str, name: str, timeout: float) -> None:
+    """Print the message that tells the guest NAME how to reach HOST.
+
+    `add` prints it once, for a new account: this prints it again, from the
+    block of the account. It names the account and the share, then the guest
+    page of the machine file, or else the steps of SSH and Screen Sharing. It
+    holds no password: send that on another channel.
+    """
+    machine, path = _machine_file(ctx, host)
+    block = _block(ctx, path, name)
+    try:
+        host_name = _host_name(machine, timeout)
+    except TransportError as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    echo(guest_message(block, host_name, machine.guest_page), nl=False)
+
+
+for _command in (add, lock, message, unlock, remove):
     account.add_command(_command)

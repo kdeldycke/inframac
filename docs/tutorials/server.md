@@ -272,14 +272,16 @@ $ inframac account add orchard-mac bob --full-name 'Bob Apple' --ssh-key 'ssh-ed
 - The run creates the account, writes its keys to its `~/.ssh/authorized_keys`, and lets it in through Remote Login and Screen Sharing, all before its first login. `--no-remote-login` or `--no-screen-sharing` keeps it out of one of them.
 - Run `add` again to change the account: an option that you leave out keeps its value.
 - The first login of a new account resets its Dock to the apps of macOS. With `--wait`, `add` waits for that login, then sets the records of the account again. Without it, run `add` again after that login.
+- For a new account, the run prints a message to send to the guest. It tells them how to reach the account: through the page of the [`guest-page`](../configuration.md#inventory) key of the machine file, or else through the steps of SSH and Screen Sharing. It holds no password: send that on another channel.
 
-The command writes the account and the records of its access in one block of the machine file, between two marker lines: see [Inventory](../configuration.md#inventory). `check` then reports the drift of the account like that of any other record. Three more commands change the account in one run each:
+The command writes the account and the records of its access in one block of the machine file, between two marker lines: see [Inventory](../configuration.md#inventory). `check` then reports the drift of the account like that of any other record. Four more commands act on the account in one run each:
 
-| Command                                   | What it does                                                                                                                                                           |
-| :---------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `inframac account lock orchard-mac bob`   | Disables the password, takes the account out of the access lists, ends its session and stops its processes, its SSH sessions included. Its files and its share stay.   |
-| `inframac account unlock orchard-mac bob` | Enables the password, and lets the account in again.                                                                                                                   |
-| `inframac account remove orchard-mac bob` | Revokes the share, deletes the account and its home folder, then deletes its block. It asks you to type the name of the account first. `--keep-home` keeps the folder. |
+| Command                                    | What it does                                                                                                                                                           |
+| :----------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inframac account message orchard-mac bob` | Prints the message to the guest again, from the block of the account.                                                                                                  |
+| `inframac account lock orchard-mac bob`    | Disables the password, takes the account out of the access lists, ends its session and stops its processes, its SSH sessions included. Its files and its share stay.   |
+| `inframac account unlock orchard-mac bob`  | Enables the password, and lets the account in again.                                                                                                                   |
+| `inframac account remove orchard-mac bob`  | Revokes the share, deletes the account and its home folder, then deletes its block. It asks you to type the name of the account first. `--keep-home` keeps the folder. |
 
 On macOS 27.2.1, a locked account logs in neither at the screen nor over Screen Sharing, and `sshd` closes the connection of its SSH keys too. The new account gets no [secure token](https://support.apple.com/guide/deployment/use-secure-and-bootstrap-tokens-dep24dbdcf9e/web), so it cannot unlock FileVault at startup. The processes of a guest reach the tailnet as the server does: limit what the server reaches in the policy of the tailnet.
 

@@ -292,6 +292,9 @@ class FakeMac(Target):
     """The accounts whose password `pwpolicy -disableuser` disabled."""
     tailnet_node: str = "nOrchard1CNTRL"
     """The stable node ID of the machine in its tailnet, `Self.ID` of the status."""
+    tailnet_name: str = "orchard-mac.tail1234.ts.net."
+    """The full name of the machine in its tailnet, `Self.DNSName` of the status,
+    with the final dot that Tailscale writes."""
     tailnet_lock: dict[str, Any] | None = None
     """What `tailscale lock status --json` prints, or `None` when it fails."""
     access_lists: dict[str, set[str]] = field(
@@ -911,7 +914,7 @@ class FakeMac(Target):
                 return ok(
                     json.dumps({
                         "BackendState": self.tailnet,
-                        "Self": {"ID": self.tailnet_node},
+                        "Self": {"ID": self.tailnet_node, "DNSName": self.tailnet_name},
                     })
                 )
             case ("/opt/homebrew/bin/tailscale", "lock", "status", "--json"):
