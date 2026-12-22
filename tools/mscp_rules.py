@@ -52,20 +52,21 @@ def main() -> None:
         ARCHIVE_URL.format(release=release), headers={"User-Agent": "mscp-rules"}
     )
     with urllib.request.urlopen(request, timeout=120) as response:
-        archive = tarfile.open(fileobj=io.BytesIO(response.read()), mode="r:gz")
+        payload = response.read()
     baselines: dict[str, dict] = {}
     titles: dict[str, str] = {}
-    for member in archive.getmembers():
-        if not member.isfile() or not member.name.endswith(".yaml"):
-            continue
-        path = member.name.partition("/")[2]
-        data = archive.extractfile(member)
-        if path.startswith(BASELINES):
-            name = path.removeprefix(BASELINES)
-            baselines[name.rpartition("_macos_")[0]] = yaml.safe_load(data)
-        elif path.startswith(RULES):
-            rule = yaml.safe_load(data)
-            titles[rule["id"]] = rule["title"]
+    with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as archive:
+        for member in archive.getmembers():
+            if not member.isfile() or not member.name.endswith(".yaml"):
+                continue
+            path = member.name.partition("/")[2]
+            data = archive.extractfile(member)
+            if path.startswith(BASELINES):
+                name = path.removeprefix(BASELINES)
+                baselines[name.rpartition("_macos_")[0]] = yaml.safe_load(data)
+            elif path.startswith(RULES):
+                rule = yaml.safe_load(data)
+                titles[rule["id"]] = rule["title"]
     every = baselines.pop(ALL_RULES)
     sections = {
         rule: part["section"] for part in every["profile"] for rule in part["rules"]
