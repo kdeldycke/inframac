@@ -400,6 +400,7 @@ def test_a_storage_value_changed_by_hand_shows_and_goes_back():
         ({"running_as": {"alice": {"Helium"}}}, "Quit Helium"),
         ({"console": "bob"}, "gui-session"),
         ({"helium_app": False}, "Install Helium"),
+        ({"helium_quarantine": "0181;6b2a2181;Homebrew Cask;"}, "Open Helium once"),
     ],
 )
 def test_a_change_of_the_switches_waits_for_what_it_needs(fields, note):
@@ -408,6 +409,12 @@ def test_a_change_of_the_switches_waits_for_what_it_needs(fields, note):
     assert outcomes[0].status == Status.BLOCKED
     assert note in outcomes[0].note
     assert outcomes[0].current == "absent; differs: not installed"
+
+
+def test_a_change_starts_a_helium_that_gatekeeper_approved():
+    mac = settings_mac(helium_quarantine="01c1;6b2a2181;Homebrew Cask;")
+    outcomes = plan(mac, settings_text())
+    assert outcomes[0].status == Status.CHANGE
 
 
 def test_the_switches_wait_for_the_command_line_tools():

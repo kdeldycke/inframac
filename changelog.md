@@ -72,6 +72,7 @@
 - Add the `chromium-extension` record kind, which installs an extension in Helium from the CRX of a pinned release zip, and `pack-extension`, which signs that zip.
 - Set Helium `0.23.1.1` for every account of desktops: services and crash reports off, Global Privacy Control on, no prompt for the default browser.
 - Set the Incognito access, the toolbar pin, the storage and the uBlock Origin lists of Helium extensions, which `check` reads while Helium runs.
+- Make the Helium extension records wait until Gatekeeper approved Helium: a start without a window before that made Gatekeeper call Helium damaged.
 - Install Consent-O-Matic `1.1.5` in Helium for every account of desktops, allowed in Incognito windows.
 - Install Claude from the Chrome Web Store in Helium for the owner account of desktops, allowed in Incognito windows, with no prompt for tab groups.
 - Add `webstore` to `chromium-extension` records, which install the newest build of the Chrome Web Store, and make `pack-extension` take the key of each extension.

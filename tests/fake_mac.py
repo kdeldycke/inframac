@@ -321,6 +321,8 @@ class FakeMac(Target):
     """The files of bytes, like a CRX, by path."""
     helium_app: bool = True
     """Whether Helium is in /Applications."""
+    helium_quarantine: str | None = None
+    """The `com.apple.quarantine` attribute of Helium, or `None` when it has none."""
     helium: dict[str, dict[str, Any]] = field(default_factory=dict)
     """The extensions of the Helium profile, by ID: their version, their switches,
     their storage under `storage`, and the lists of uBlock Origin under
@@ -601,6 +603,21 @@ class FakeMac(Target):
                 return ok()
             case ("/bin/sh", "-c", script, "inframac", _) if script == WAIT_SCRIPT:
                 return ok()
+            case (
+                "/usr/bin/xattr",
+                "-p",
+                "com.apple.quarantine",
+                "/Applications/Helium.app",
+            ):
+                if self.helium_quarantine is None:
+                    return CommandResult(
+                        argv,
+                        1,
+                        "",
+                        "xattr: /Applications/Helium.app: No such xattr:"
+                        " com.apple.quarantine\n",
+                    )
+                return ok(f"{self.helium_quarantine}\n")
             case ("/usr/bin/csrutil", "status") if self.sip is not None:
                 state = "enabled" if self.sip else "disabled"
                 return ok(f"System Integrity Protection status: {state}.\n")

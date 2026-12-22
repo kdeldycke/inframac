@@ -74,6 +74,16 @@ refuses: see [`remote_debugging_server.cc`](https://github.com/chromium/chromium
 A copy of the profile is no way around the first need: Chromium
 `159.0.8154.112` resets each signed setting of a profile that moved to another
 folder.
+
+The change also waits until Gatekeeper approved Helium, which
+{data}`QUARANTINE_APPROVED` marks. Homebrew installs each release with the
+{data}`QUARANTINE` attribute, and Gatekeeper scans the bundle at its first start.
+A start from Finder goes through Launch Services, which holds Helium suspended
+until Gatekeeper answers, as macOS 27.2.1 shows. A start of the program itself,
+as the change makes, runs Helium during the scan. Helium then links its program
+into a code-signing clone, in `net.imput.helium.code_sign_clone` of the folder of
+the account in `/private/var/folders`. On macOS 27.3, the scan reports that link
+as an external hard link, and Gatekeeper calls Helium damaged.
 """
 
 from __future__ import annotations
@@ -111,11 +121,24 @@ DATA_FOLDER: Final = "Library/Application Support/net.imput.helium"
 EXTERNAL_FOLDER: Final = f"{DATA_FOLDER}/External Extensions"
 """The folder of the external extensions of Helium, in a home folder."""
 
-HELIUM: Final = "/Applications/Helium.app/Contents/MacOS/Helium"
+HELIUM_APP: Final = "/Applications/Helium.app"
+"""The bundle of Helium, which the `helium-browser` cask installs."""
+
+HELIUM: Final = f"{HELIUM_APP}/Contents/MacOS/Helium"
 """The program of Helium, which a change starts without a window."""
 
 HELIUM_PROCESS: Final = "Helium"
 """The name of the process of Helium, which a change waits on."""
+
+QUARANTINE: Final = "com.apple.quarantine"
+"""The extended attribute that marks a download, which Gatekeeper reads."""
+
+QUARANTINE_APPROVED: Final = 0x40
+"""The flag of {data}`QUARANTINE` that Gatekeeper adds once a person opens the app
+and clicks Open. On macOS 27.3, the attribute of a Helium from Homebrew starts
+with `0181` before, and with `01c1` after."""
+
+XATTR: Final = "/usr/bin/xattr"
 
 PYTHON: Final = "/usr/bin/python3"
 """The Python of the Command Line Tools, which runs the scripts of the switches
@@ -1015,6 +1038,26 @@ def _fact_key(scope: Scope, extension: str) -> tuple[Any, ...]:
     return ("chromium-extension", scope.account, extension)
 
 
+def gatekeeper_approved(scope: Scope) -> bool:
+    """Whether Gatekeeper lets a change start Helium, read once per run.
+
+    A Helium with no {data}`QUARANTINE` attribute needs no approval, like a copy
+    that a person built.
+    """
+
+    def read() -> bool:
+        result = scope.target.run((XATTR, "-p", QUARANTINE, HELIUM_APP))
+        if not result.ok:
+            return True
+        flags = result.stdout.split(";", 1)[0].strip()
+        try:
+            return bool(int(flags, 16) & QUARANTINE_APPROVED)
+        except ValueError:
+            return False
+
+    return scope.facts.value(("gatekeeper", HELIUM_APP), read)
+
+
 def _read_states(scope: Scope, records: Sequence[ChromiumExtensionRecord]) -> None:
     """Read the files of `records` in one round trip."""
     if not records:
@@ -1468,6 +1511,12 @@ class ChromiumExtensionRecord(Record):
         gate = CHECKS["gui-session"]
         if gate.test(scope) is not True:
             return f"{gate.name}: {gate.manual_step}"
+        if not gatekeeper_approved(scope):
+            return (
+                "Open Helium once from Finder and click Open: Gatekeeper has not"
+                " approved this copy yet, and a start without a window would make"
+                " it call Helium damaged."
+            )
         user = scope.account or scope.connection_account
         if running(scope, (HELIUM_PROCESS,), scope.run_as, user=user):
             return "Quit Helium: only one Helium at a time can open its profile."

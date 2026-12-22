@@ -11,9 +11,11 @@
 # Helium reads the extensions of the `External Extensions` folder of its data
 # folder when it starts, and installs a new one turned off. A change then starts
 # Helium without a window, to turn the extension on and set its switches, its
-# storage and its lists: it waits until Helium is closed and the account is
-# logged in at the screen. A check reads the files of the profile, and works
-# while Helium is open. See the docstring of `inframac/ops/chromium.py`.
+# storage and its lists: it waits until Helium is closed, the account is logged
+# in at the screen, and Gatekeeper approved Helium. After each install or update
+# of Helium, open it once from Finder and click Open. A check reads the files of
+# the profile, and works while Helium is open. See the docstring of
+# `inframac/ops/chromium.py`.
 #
 # One step stays by hand: sign in to Claude from its side panel, once per Mac.
 #
