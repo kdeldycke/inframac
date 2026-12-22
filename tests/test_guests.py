@@ -10,7 +10,7 @@ from dataclasses import replace
 
 import pytest
 
-from inframac.cli.accounts import guest_message
+from inframac.cli.accounts import PASSWORD_MAX_BYTES, guest_message
 from inframac.cli.main import inframac
 from inframac.engine.plan import Status
 from inframac.engine.records import RecordError, load_records
@@ -529,6 +529,25 @@ def test_add_writes_the_block_then_creates_the_account(invoke, guest_inventory):
     again = invoke(inframac, "account", "add", "orchard", "bob")
     assert again.exit_code == 0, again.output
     assert "Password" not in again.stderr
+
+
+def test_add_asks_again_for_a_password_too_long_for_screen_sharing(
+    invoke, guest_inventory
+):
+    """Screen Sharing logs in with 63 bytes of password at most."""
+    _, mac = guest_inventory
+    long = "p" * (PASSWORD_MAX_BYTES + 1)
+    result = invoke(
+        inframac,
+        "account",
+        "add",
+        "orchard",
+        "bob",
+        input=f"{long}\n{long}\nplum-jam-7\nplum-jam-7\n",
+    )
+    assert result.exit_code == 0, result.output
+    assert f"{PASSWORD_MAX_BYTES} bytes at most" in result.stderr
+    assert mac.created["bob"][1] == "plum-jam-7\n"
 
 
 def test_lock_and_unlock_change_the_block_and_the_mac(invoke, guest_inventory):

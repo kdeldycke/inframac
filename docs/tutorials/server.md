@@ -268,7 +268,7 @@ A guest logs in to a standard account. `inframac account add` writes the account
 $ inframac account add orchard-mac bob --full-name 'Bob Apple' --ssh-key 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrangeTreeInTheGardenOfTheBakery00000000 bob@laptop'
 ```
 
-- The command asks for the password of the new account at a hidden prompt. Screen Sharing asks for that password, while SSH takes the keys alone. The machine file keeps no password.
+- The command asks for the password of the new account at a hidden prompt. Screen Sharing asks for that password, while SSH takes the keys alone. The machine file keeps no password. The prompt asks again for a password longer than 63 bytes: Apple's login of Screen Sharing carries 63 at most, and the TigerVNC viewer refuses a longer one with *Password is too long*.
 - The run creates the account, writes its keys to its `~/.ssh/authorized_keys`, and lets it in through Remote Login and Screen Sharing, all before its first login. `--no-remote-login` or `--no-screen-sharing` keeps it out of one of them.
 - Run `add` again to change the account: an option that you leave out keeps its value.
 - The first login of an account resets its Dock to the apps of macOS. With `--wait`, `add` waits for that login while the account has never logged in, on a later run too, then sets the records of the account again. Without it, run `add` again after that login.

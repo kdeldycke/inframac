@@ -75,6 +75,16 @@ block: `remote-login`, then `screen-sharing`."""
 WAIT_RECORDS: Final = ("tailscale-share:*", "tailnet-lock-node:*")
 """The records that `add --wait` runs again, while the guest accepts the share."""
 
+PASSWORD_MAX_BYTES: Final = 63
+"""The longest password that Screen Sharing logs in with, in bytes of UTF-8.
+
+Apple's Diffie-Hellman login, RFB security type 30, carries the password in a
+field of 64 bytes that ends in a null byte. TigerVNC `1.16.2` refuses a longer
+password with *Password is too long* before it sends anything
+([`common/rfb/CSecurityDH.cxx`](https://github.com/TigerVNC/tigervnc/blob/v1.16.2/common/rfb/CSecurityDH.cxx#L139)):
+the limit is in the protocol, not a bug of TigerVNC.
+"""
+
 POLL_SECONDS: Final = 30
 """How long `add --wait` waits between two reads of the machine."""
 
@@ -92,6 +102,27 @@ def account() -> None:
     Each command writes the block of the account in the machine file, between
     two marker comments, then applies the records of that account alone.
     """
+
+
+def _new_password(name: str) -> str:
+    """Ask for the password of the new account `name`, until Screen Sharing takes it.
+
+    See {data}`PASSWORD_MAX_BYTES`.
+    """
+    while True:
+        typed = prompt(
+            f"Password of the new account {name}",
+            hide_input=True,
+            confirmation_prompt=True,
+            err=True,
+        )
+        if len(typed.encode("UTF-8")) <= PASSWORD_MAX_BYTES:
+            return typed
+        echo(
+            f"Screen Sharing takes a password of {PASSWORD_MAX_BYTES} bytes at most:"
+            " type a shorter one.",
+            err=True,
+        )
 
 
 def _machine_file(ctx: Context, host: str) -> tuple[Machine, Path]:
@@ -516,12 +547,7 @@ def add(
         ctx.exit(1)
     typed = None
     if not exists and not dry_run:
-        typed = prompt(
-            f"Password of the new account {name}",
-            hide_input=True,
-            confirmation_prompt=True,
-            err=True,
-        )
+        typed = _new_password(name)
     planned = replace(
         planned,
         accounts=tuple(
