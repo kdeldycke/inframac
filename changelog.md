@@ -25,6 +25,7 @@
 - Stop the CPU loop of Quick Look on audio files in the `admin` and `guest` accounts, with `translationd` on again.
 - Write the report of each machine to a status page in the home folder of the account that runs inframac: `apply` always, `check` with `--page`.
 - Put an emoji before each status of the status page, and link the ID of each record of inframac to its documentation.
+- Put the same emoji before each count of the summary line that ends a run.
 - List the records to act on first on the status page, and fit its table to the width of the window.
 - Add `once` and `closed` to `file` records, to write a file only where it is absent, and to wait while the app that writes it runs.
 - Add the `privacy` record kind, which reports an access of Privacy & Security blocked until someone grants it at the screen.

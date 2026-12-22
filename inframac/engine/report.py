@@ -88,7 +88,7 @@ STATUS_EMOJIS: Final = {
     Status.APPLIED: "🔧",
     Status.FAILED: "❌",
 }
-"""The emoji before each status on the status page."""
+"""The emoji before each status, on the status page and in the summary of a run."""
 
 
 def log_folder() -> Path:
@@ -123,12 +123,14 @@ def table_rows(outcomes: Sequence[Outcome]) -> list[list[str]]:
 
 
 def summary(outcomes: Sequence[Outcome]) -> str:
-    """The count of each status, like `12 ok, 2 change, 1 blocked`."""
+    """The count of each status, after its emoji, like `✅ 12 ok, 🔄 2 change`."""
     counts = Counter(outcome.status for outcome in outcomes)
     if not counts:
         return "No record applies."
     return ", ".join(
-        f"{counts[status]} {status}" for status in Status if counts[status]
+        f"{STATUS_EMOJIS[status]} {counts[status]} {status}"
+        for status in Status
+        if counts[status]
     )
 
 

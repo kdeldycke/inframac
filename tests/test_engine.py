@@ -26,6 +26,7 @@ from inframac.engine.report import (
     REPORT_ORDER,
     STATUS_EMOJIS,
     render_page,
+    summary,
     table_rows,
 )
 from inframac.engine.run import (
@@ -1154,6 +1155,16 @@ def test_report_order_holds_each_status_once() -> None:
 def test_each_status_has_an_emoji_of_its_own() -> None:
     assert sorted(STATUS_EMOJIS) == sorted(Status)
     assert len(set(STATUS_EMOJIS.values())) == len(Status)
+
+
+def test_the_summary_counts_each_status_after_its_emoji() -> None:
+    outcomes = [
+        Outcome(None, "lab", None, Status.BLOCKED),
+        Outcome(None, "lab", None, Status.OK),
+        Outcome(None, "lab", None, Status.OK),
+    ]
+    assert summary(outcomes) == "✅ 2 ok, ✋ 1 blocked"
+    assert summary([]) == "No record applies."
 
 
 ORCHARD = """\
