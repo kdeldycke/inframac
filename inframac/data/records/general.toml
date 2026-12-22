@@ -47,6 +47,36 @@ key = "NSWindowResizeTime"
 value = 0.0010000000474974513
 roles = ["owner", "admin", "guest"]
 
+# No Caps Lock bubble at the text cursor of a server, from the next restart. The
+# feature flag `redesigned_text_cursor`, which
+# `/System/Library/FeatureFlags/Domain/UIKit.plist` declares, turns the new text
+# cursor off for each account once it reads false: on macOS 27.2.1, after a
+# restart, `CursorUIViewService` never starts and the bubble never shows.
+# `TSMLanguageIndicatorEnabled` set to false in `NSGlobalDomain` left the bubble.
+# As root, `defaults write` would make the missing folder with mode 700 and the
+# file with mode 600, which the apps of the accounts cannot read.
+[[file]]
+path = "/Library/Preferences/FeatureFlags/Domain/UIKit.plist"
+mode = "644"
+owner = "root"
+group = "wheel"
+root = true
+validate = ["/usr/bin/plutil", "-lint", "{path}"]
+roles = ["server"]
+content = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>redesigned_text_cursor</key>
+    <dict>
+        <key>Enabled</key>
+        <false/>
+    </dict>
+</dict>
+</plist>
+'''
+
 # No window animations and no smooth scrolling for the `admin` and `guest`
 # accounts: less to draw, in a Screen Sharing session too.
 #
@@ -55,19 +85,6 @@ roles = ["owner", "admin", "guest"]
 # `NSScrollViewRubberbanding` set to `false` remove the animation of Quick Look
 # and the bounce of a scroll, then add their records. The system binaries of
 # macOS 27.2.1 carry both keys.
-# ```
-#
-# ```{todo}
-# Test in an `admin` session what hides the input source that macOS shows near
-# the text cursor, then add the record that works:
-#
-# - `TSMLanguageIndicatorEnabled` set to `false` in `NSGlobalDomain`, a key that
-#   the system binaries of macOS 27.2.1 carry;
-# - the feature flag `redesigned_text_cursor`, which
-#   `/System/Library/FeatureFlags/Domain/UIKit.plist` of macOS 27.2.1 declares.
-#   A report says that `Enabled` set to `false` in
-#   `/Library/Preferences/FeatureFlags/Domain/UIKit.plist` turns the indicator
-#   off for each account, after a restart.
 # ```
 [[defaults]]
 domain = "NSGlobalDomain"

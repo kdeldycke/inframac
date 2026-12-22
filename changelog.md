@@ -39,6 +39,7 @@
 - Remove the items that sat in the Trash for 30 days, in every account.
 - Show the notification banners in the `admin` and `guest` accounts, with `donotdisturbd` on again.
 - Stop the CPU loop of Quick Look on audio files in the `admin` and `guest` accounts, with `translationd` on again.
+- Hide the Caps Lock bubble of the text cursor on servers from the next restart, with the `redesigned_text_cursor` feature flag.
 - Write the report of each machine to a status page in the home folder of the account that runs inframac: `apply` always, `check` with `--page`.
 - Put an emoji before each status of the status page, and link the ID of each record of inframac to its documentation.
 - Put the same emoji before each status of the terminal table, and before each count of the summary line that ends a run.
