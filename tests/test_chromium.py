@@ -711,6 +711,27 @@ def test_a_real_helium_deletes_the_cookies_of_other_sites_at_quit(tmp_path):
     assert holds_value(json.loads(preferences.read_text(encoding="UTF-8")), values)
 
 
+def write_script_names() -> dict[str, Any]:
+    """The names that the write script defines, without its `main()`."""
+    script: dict[str, Any] = {"__name__": "write_script"}
+    exec(WRITE_SCRIPT, script)
+    return script
+
+
+def test_the_write_script_waits_again_after_a_call_that_times_out():
+    session = object.__new__(write_script_names()["Session"])
+    answers = iter([TimeoutError("Helium did not answer in time."), "complete"])
+
+    def evaluate(page, expression, timeout=60):
+        answer = next(answers)
+        if isinstance(answer, BaseException):
+            raise answer
+        return answer
+
+    session.evaluate = evaluate
+    assert session.wait_for("page", "document.readyState", 30) == "complete"
+
+
 WEBSTORE_ID = "jpignaibiiemhngfjkcpokkamffknabf"
 """An extension ID for a record of the Chrome Web Store."""
 

@@ -698,7 +698,9 @@ class Session:
         while time.monotonic() < deadline:
             try:
                 value = self.evaluate(session, expression, 10)
-            except RuntimeError as error:
+            except (RuntimeError, TimeoutError) as error:
+                # A page that works on something else can miss one call: on a
+                # new profile, the dashboard of uBlock Origin compiles its lists.
                 problem = str(error)
                 value = None
             if value:
