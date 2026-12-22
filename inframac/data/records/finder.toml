@@ -165,7 +165,9 @@ key = "com.apple.springing.delay"
 value = 0.0
 roles = ["owner"]
 
-# Avoid creating .DS_Store files on network or USB volumes
+# Avoid creating .DS_Store files on network volumes. No key covers a USB volume:
+# on macOS 27.3.1, no binary carries `DSDontWriteUSBStores`, where
+# `DSDontWriteNetworkStores` sits in the dyld shared cache.
 [[defaults]]
 domain = "com.apple.desktopservices"
 key = "DSDontWriteNetworkStores"

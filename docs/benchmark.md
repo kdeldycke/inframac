@@ -242,6 +242,7 @@ Another job than setting up and checking Macs:
 - [m-cli](https://github.com/rgcr/m-cli) (~9,900 stars): one command per setting, with no desired state.
 - [laptop](https://github.com/thoughtbot/laptop) (~8,600 stars) and [openboot](https://github.com/openbootdotdev/openboot) (~280 stars): install development tools.
 - [BleachBit](https://github.com/bleachbit/bleachbit) (~7,700 stars): a cleaner for Windows and Linux.
+- [MangoDisk](https://github.com/harry0703/MangoDisk) (~7,500 stars): a disk cleaner for macOS, Windows and Linux, with a startup manager and repair fixes. Read at `3.0.2`, its 71 macOS settings cover the Finder, the Dock, Safari and the keyboard, and its 291 cleanup rules name the cache folders of apps.
 - [munki](https://github.com/munki/munki) (~3,500 stars) and [Installomator](https://github.com/Installomator/Installomator) (~1,500 stars): deploy software.
 - [nudge](https://github.com/macadmins/nudge) (~1,300 stars), [super](https://github.com/Macjutsu/super) (~900 stars) and [SOFA](https://github.com/macadmins/sofa) (~470 stars): prompt for, run and track the updates of macOS.
 - [Zentral](https://github.com/zentralopensource/zentral) (~900 stars): an MDM and inventory server, like Fleet.

@@ -129,6 +129,8 @@
 - Note that UTM `5.0.9` ignores its *Running VMs on quit* setting while the `NoQuitConfirmation` record is on.
 - Note that Music shows `An unknown error occurred (-9405)` at launch on a server, where the audio services are off.
 - Correct the versions of macOS from which the Apple Intelligence restriction keys apply, to match the schema of Apple.
+- Note that no binary of macOS 27.3.1 carries `DSDontWriteUSBStores`, so no key keeps `.DS_Store` off a USB volume.
+- Note that Gatekeeper blocks an app whose Developer ID certificate was revoked, with `CSSMERR_TP_CERT_REVOKED` and no XProtect detection.
 - Move the list of the projects read, with their versions, from the benchmark page to `docs/assets/projects-read.csv`.
 - Note that Safari 27.2 asks once to confirm the file of the status page, at the first click on its favorite.
 - Pin the evidence links of a compared project to its newest release, and compare how it and inframac stop the personal knowledge graph.

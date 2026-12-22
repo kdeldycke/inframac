@@ -794,6 +794,8 @@ role = "Mounts the cryptexes of Safari and of security responses."
 #
 # A report says that, on macOS 15, Gatekeeper called an app damaged when its zip archive left AppleDouble `._` files in its bundle: `spctl --assess --verbose` said `a sealed resource is missing or invalid`. Once those files were deleted, the app opened. `ditto -c -k --sequesterRsrc --keepParent` makes a zip archive of an app without them.
 #
+# A report says that, on macOS 27.2.1, Gatekeeper blocked an app whose Developer ID certificate had been revoked, with the alert `Malware Blocked and Moved to Trash`. `codesign --verify --strict` returned `CSSMERR_TP_CERT_REVOKED` (`0x8001210C`) on each architecture, and the XProtect scan found no malware.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 61 MB, for the system.
 program = "/usr/libexec/syspolicyd"
 starts = ["on an event", "on demand"]
