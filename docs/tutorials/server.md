@@ -378,7 +378,7 @@ So the risk of SIP off depends on who can become root, and on whose sessions roo
 
 Keep SIP on. Each administrator becomes root with their password, so a stolen password or a malicious app in the session of any administrator gives root. With SIP off, the attacker then watches what the other people type and see. Each person who reads mail or browses the web on the server adds a way in.
 
-SIP off fits only when each person trusts each administrator, and nobody uses the server as a desktop.
+SIP off fits only when each person trusts each administrator, and nobody uses the server as a desktop. Examples are a Mac that only serves an API, an MCP server or a language model, and a Mac that only hosts a website.
 
 #### Other people log in with standard accounts
 
