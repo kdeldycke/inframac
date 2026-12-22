@@ -46,6 +46,7 @@ key = "CriticalUpdateInstall"
 value = true
 root = true
 roles = ["desktop"]
+mscp = "system_settings_critical_update_install_enforce"
 
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
@@ -86,7 +87,8 @@ value = false
 root = true
 roles = ["server"]
 
-# Turn on App Store app auto-update (mSCP: `os_software_update_app_update_enforce`)
+# Turn on App Store app auto-update
+# (mSCP: `system_settings_software_update_app_update_enforce`)
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "AutomaticallyInstallAppUpdates"

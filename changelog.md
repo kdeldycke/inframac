@@ -54,6 +54,7 @@
 - Name the roles that apply each record on its record page, each with its emoji and a link to the roles page.
 - Mark the *Off for* field of each service page with 🛑, and link each of its roles to the roles page, after its emoji.
 - Show the terms of code as code in the notes of the records and services, like mSCP rules, keys, daemons and paths, and list values one per line.
+- Add the mSCP rules page, which counts the rules of each baseline of mSCP `release_27.1` that the records apply or decline, by role and by section.
 - Make the Pull sheet of Fork rebase instead of merge.
 - Turn off *Automatically rearrange Spaces based on most recent use* for each account, so the apps in full screen keep their order.
 - Turn on the Adaptive Dark Mode of Safari, which darkens the websites that have no dark appearance of their own.

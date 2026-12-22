@@ -36,7 +36,11 @@ from inframac.pages import (
     REPORT_FORM,
     SERVICE_FOLDER,
     SIP_CAUTION,
+    MscpRelease,
+    MscpRule,
     RecordBlock,
+    load_mscp,
+    mscp_page,
     record_blocks,
     record_pages,
     record_urls,
@@ -453,6 +457,71 @@ def test_the_records_index_counts_the_records_that_each_role_applies():
         "| [`orchard.toml`](records/orchard.md) | 2 |  |  | 1 | 1 |  | 1 |  |" in index
     )
     assert "| [`services.toml`](services.md) | 1 |  |  | 1 | 1 |  |  |  |" in index
+
+
+WEATHER_RELEASE = MscpRelease(
+    "release_1.0",
+    "1.0",
+    {
+        "audit_clouds_configure": MscpRule("Configure the Clouds", "Auditing", ()),
+        "os_raincoat_disable": MscpRule(
+            "Disable the Raincoat", "Operating System", ("cis_lvl1", "cis_lvl2")
+        ),
+        "os_umbrella_enable": MscpRule(
+            "Enable the Umbrella", "Operating System", ("cis_lvl1",)
+        ),
+    },
+)
+"""A release of mSCP with one rule of each state for `WEATHER_RECORDS`."""
+
+WEATHER_RECORDS = (
+    "# Keep the raincoat: `os_raincoat_disable` leaves the walker wet.\n"
+    "[[defaults]]\n"
+    'domain = "org.example.weather"\n'
+    'key = "Umbrella"\n'
+    "value = true\n"
+    'roles = ["desktop"]\n'
+    'mscp = "os_umbrella_enable"\n'
+)
+"""A file of records that applies one rule and declines another."""
+
+
+def test_the_mscp_page_counts_the_rules_of_each_state():
+    files = [("weather.toml", WEATHER_RECORDS)]
+    page = mscp_page(WEATHER_RELEASE, files, load_records(files, RECORD_KINDS))
+    assert "| All the rules | 3 | 1 | 1 | 1 |" in page
+    assert "| `cis_lvl1` | 2 | 1 | 1 |  |" in page
+    assert "| `cis_lvl2` | 1 |  | 1 |  |" in page
+    assert "| Auditing | 1 |  |  | 1 |\n| Operating System | 2 | 1 | 1 |  |\n" in page
+    umbrella = "records/weather.md#defaults-org-example-weather-umbrella"
+    assert f"| [`os_umbrella_enable`]({umbrella}) |  | {APPLY_MARK} |" in page
+    assert (
+        "`os_raincoat_disable`\n: Disable the Raincoat. A note of"
+        f" [`weather.toml`]({umbrella}) names it, and no `mscp` key does."
+    ) in page
+
+
+MSCP_RULE_RE = re.compile(
+    r"(?:audit|auth|icloud|os|pwpolicy|supplemental|system_settings)_[\w-]+"
+)
+"""The shape of the ID of an mSCP rule."""
+
+
+def test_each_mscp_rule_of_the_records_is_a_rule_of_the_release():
+    """The `mscp` keys and the notes of the records name rules that exist.
+
+    A rule that mSCP renamed, or a misspelled one, would leave the mSCP page short
+    of a rule.
+    """
+    rules = load_mscp().rules
+    named = {record.mscp for record in bundled_records() if record.mscp}
+    for name, note in _notes():
+        named.update(
+            span
+            for span in re.findall(r"`([^`\n]+)`", note)
+            if MSCP_RULE_RE.fullmatch(span)
+        )
+    assert sorted(named - set(rules)) == []
 
 
 def test_write_pages_deletes_the_page_of_a_service_gone(tmp_path):

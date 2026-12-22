@@ -14,6 +14,7 @@ note, at its place in the file.
 from __future__ import annotations
 
 import re
+import tomllib
 from collections import Counter
 from dataclasses import dataclass
 from html import escape
@@ -44,6 +45,14 @@ count at its tip takes the rest."""
 DOCS_URL: Final = "https://inframac.run"
 """The published documentation, which `urls.Documentation` of `pyproject.toml`
 names too. The status page of a machine links each record there."""
+
+MSCP_FILE: Final = Path(__file__).parent / "data" / "mscp.toml"
+"""The macOS rules of one release of mSCP, which `tools/mscp_rules.py` writes."""
+
+MSCP_RELEASE_URL: Final = (
+    "https://github.com/usnistgov/macos_security/releases/tag/{release}"
+)
+"""The page of a release of mSCP."""
 
 OFF_MARK: Final = "🛑"
 """The mark of a role that turns a service off and keeps it off, on the page of
@@ -661,6 +670,203 @@ def records_index(records: Iterable[Record]) -> str:
             ))
         )
     return "\n".join(rows)
+
+
+@dataclass(frozen=True)
+class MscpRule:
+    """A macOS rule of mSCP."""
+
+    title: str
+
+    section: str
+    """The section of the baselines that lists the rule, like `Auditing`."""
+
+    baselines: tuple[str, ...]
+    """The baselines that pick the rule, like `cis_lvl1`."""
+
+
+@dataclass(frozen=True)
+class MscpRelease:
+    """The macOS rules of one release of mSCP, by ID."""
+
+    release: str
+    """The tag of the release, like `release_27.1`."""
+
+    macos: str
+    """The version of macOS that the baselines of the release target."""
+
+    rules: dict[str, MscpRule]
+
+
+def load_mscp(path: Path = MSCP_FILE) -> MscpRelease:
+    """Read the macOS rules of the release that {data}`MSCP_FILE` holds."""
+    data = tomllib.loads(path.read_text(encoding="UTF-8"))
+    return MscpRelease(
+        data["release"],
+        data["macos"],
+        {
+            rule: MscpRule(
+                fields["title"], fields["section"], tuple(fields["baselines"])
+            )
+            for rule, fields in data["rules"].items()
+        },
+    )
+
+
+def _file(record: Record) -> str:
+    """The name of the file of records that holds `record`."""
+    return record.source.partition("#")[0]
+
+
+def _doc(name: str, record: Record | None, suffixes: Mapping[str, str]) -> str:
+    """The docs of `record` of the file `name`, from the root of the docs.
+
+    Without a record, the docs of the file itself.
+    """
+    from .ops.services import ServiceRecord
+
+    if name == SERVICES_FILE:
+        if isinstance(record, ServiceRecord):
+            return f"{SERVICE_FOLDER}/{record.label}.md"
+        return "services.md"
+    page = f"{RECORD_FOLDER}/{Path(name).stem}.md"
+    if record is None:
+        return page
+    return f"{page}#{_anchor(record.id + suffixes[record.source])}"
+
+
+def mscp_page(
+    release: MscpRelease, files: Iterable[tuple[str, str]], records: Iterable[Record]
+) -> str:
+    """The rules of `release` that the records apply or decline, in MyST Markdown.
+
+    A record that names a rule in its `mscp` key applies it, through the roles
+    that apply the record. A rule that a note of a file of records names in a code
+    span, while no `mscp` key names it, is declined: the note gives the reason.
+    The other rules of the release are not covered.
+
+    :param files: the name and the text of each file of records.
+    """
+    from .engine.run import bundled_roles
+
+    roles = bundled_roles()
+    found = list(records)
+    suffixes = _suffixes(found)
+    by_source = {record.source: record for record in found}
+    applied: dict[str, list[Record]] = {}
+    for record in found:
+        if record.mscp:
+            applied.setdefault(record.mscp, []).append(record)
+    reach = {
+        rule: {role for record in named for role in roles.applying(record)}
+        for rule, named in applied.items()
+    }
+    declined: dict[str, tuple[str, str]] = {}
+    for name, text in files:
+        counts: Counter[str] = Counter()
+        for block in record_blocks(text):
+            record = None
+            if isinstance(block, RecordBlock):
+                counts[block.kind] += 1
+                record = by_source.get(f"{name}#{block.kind}{counts[block.kind]}")
+            note = block.notes if isinstance(block, RecordBlock) else block
+            for rule in re.findall(r"`([^`\n]+)`", note):
+                if rule in release.rules and rule not in applied:
+                    declined.setdefault(rule, (name, _doc(name, record, suffixes)))
+
+    def tally(label: str, rules: Sequence[str], by_role: bool) -> str:
+        cells = [
+            label,
+            str(len(rules)),
+            *(
+                str(sum(rule in state for rule in rules) or "")
+                for state in (applied, declined)
+            ),
+            str(
+                sum(rule not in applied and rule not in declined for rule in rules)
+                or ""
+            ),
+        ]
+        if by_role:
+            cells.extend(
+                str(sum(role in reach.get(rule, ()) for rule in rules) or "")
+                for role in roles.axes
+            )
+        return _row(cells)
+
+    states = ("All", f"{APPLY_MARK} Applied", "Declined", "Not covered")
+    baselines = sorted({
+        name for rule in release.rules.values() for name in rule.baselines
+    })
+    by_baseline = [
+        _row((corner_header("Baseline", "Rules"), *states, *_role_headers(roles, ""))),
+        _row((":-------", *("---:" for _ in (*states, *roles.axes)))),
+        tally("All the rules", list(release.rules), by_role=True),
+        *(
+            tally(
+                f"`{name}`",
+                [
+                    rule
+                    for rule, info in release.rules.items()
+                    if name in info.baselines
+                ],
+                by_role=True,
+            )
+            for name in baselines
+        ),
+    ]
+    sections = sorted({rule.section for rule in release.rules.values()})
+    by_section = [
+        _row((corner_header("Section", "Rules"), *states)),
+        _row((":------", *("---:" for _ in states))),
+        *(
+            tally(
+                section,
+                [
+                    rule
+                    for rule, info in release.rules.items()
+                    if info.section == section
+                ],
+                by_role=False,
+            )
+            for section in sections
+        ),
+    ]
+    rules = [
+        _row((corner_header("Rule", "Role"), *_role_headers(roles, ""))),
+        _row((":---", *(":-:" for _ in roles.axes))),
+        *(
+            _row((
+                f"[`{rule}`]({_doc(_file(applied[rule][0]), applied[rule][0], suffixes)})",
+                *(APPLY_MARK if role in reach[rule] else "" for role in roles.axes),
+            ))
+            for rule in sorted(applied)
+            if rule in release.rules
+        ),
+    ]
+    reasons = "\n\n".join(
+        f"`{rule}`\n: {release.rules[rule].title}. A note of [`{name}`]({doc})"
+        " names it, and no `mscp` key does."
+        for rule, (name, doc) in sorted(declined.items())
+    )
+    url = MSCP_RELEASE_URL.format(release=release.release)
+    intro = (
+        f"The counts come from mSCP [`{release.release}`]({url}), whose baselines"
+        f" target macOS {release.macos}. Each role column counts the rules that the"
+        " role applies."
+    )
+    return "\n\n".join((
+        intro,
+        "## By baseline",
+        "\n".join(by_baseline),
+        "## By section",
+        "\n".join(by_section),
+        "## Applied rules",
+        f"{APPLY_MARK} marks each role that applies a record that names the rule.",
+        _fence(f"{{container}} {WRAP_CLASS}", "\n".join(rules)),
+        "## Declined rules",
+        _fence(f"{{container}} {WRAP_CLASS}", reasons or "No rule."),
+    ))
 
 
 def write_pages(pages: Mapping[str, str], folder: Path) -> list[Path]:

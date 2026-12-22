@@ -30,6 +30,7 @@ configuration
 roles
 records
 services
+mscp
 ```
 
 ```{toctree}
