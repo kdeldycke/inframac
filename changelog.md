@@ -64,6 +64,7 @@
 - Turn on the advanced tracking and fingerprinting protection of Safari 27.3 in all browsing, not only in Private Browsing.
 - Show hidden files in Finder and in the Open and Save dialogs of each account, with the global `AppleShowAllFiles` key.
 - Open `mpm.app` at login on desktops, in place of SwiftBar.
+- Keep the menu bar position of `mpm.app` from `0.3.0` on, whose bundle identifier is now `run.mpm.app`.
 - Add `absent` to `login-item` records, which removes the login item of an app, even one that a deleted app left.
 - Make `apply --no-sudo` skip each record that writes as root without reading it, and list what it skips in a dry run too.
 - Show the reason of a failed root read in the report, like a `sudo` that asks for a password.
