@@ -21,6 +21,8 @@ from pathlib import Path
 from typing import Final
 from urllib.parse import urlencode
 
+from click_extra import corner_header
+
 from .catalog import KINDS, OTHER, off_for, version_key, write_texts
 
 TYPE_CHECKING = False
@@ -164,12 +166,20 @@ def _role_name(roles: Roles, role: str) -> str:
     return " ".join(filter(None, (roles.emojis.get(role), f"`{role}`")))
 
 
+def _role_link(roles: Roles, role: str, root: str) -> str:
+    """A role, led by its emoji, linked to its definition on the roles page.
+
+    :param root: the path from the page to the root of the docs, like `../`.
+    """
+    return f"[{_role_name(roles, role)}]({root}roles.md#{role})"
+
+
 def role_legend() -> str:
     """The key of the role columns of the page of the catalog, in Markdown."""
     from .engine.run import bundled_roles
 
     roles = bundled_roles()
-    names = [f"[{_role_name(roles, role)}](roles.md#{role})" for role in roles.axes]
+    names = [_role_link(roles, role, "") for role in roles.axes]
     return (
         f"Each table has a column per role: {', '.join(names[:-1])} and {names[-1]}."
         f" {OFF_MARK} marks a role that turns the service off and keeps it off,"
@@ -257,7 +267,7 @@ def render_page(catalog: Catalog, records: Iterable[Record]) -> str:
             "",
             f"{family.does} {family.cost}",
             "",
-            _row(("Service", *headers)),
+            _row((corner_header("Service", "Role"), *headers)),
             _row((":------", *(":-:" for _ in headers))),
         ))
         for label in sorted({label for _, label in family.entries}):
@@ -283,11 +293,13 @@ def _facts(
     found: Sequence[tuple[Family, Entry]],
     off: Mapping[tuple[str, str], list[str]],
     oldest: str | None,
+    roles: Roles,
 ) -> str:
     """The facts of a service, as a definition list.
 
     A fact that differs between the kinds of a label gets one definition per
-    kind, led by the kind.
+    kind, led by the kind. The roles that turn the service off link to their
+    definitions, under the {data}`OFF_MARK` of the table of the catalog.
     """
     facts = {
         "Family": [
@@ -303,10 +315,10 @@ def _facts(
         ],
         "Added": [_added(entry, oldest) for _, entry in found],
         "First seen": [entry.first_seen or "" for _, entry in found],
-        "Off for": [
+        f"{OFF_MARK} Off for": [
             "; ".join(
-                ", ".join(f"`{role}`" for role in roles.split())
-                for roles in off.get((entry.kind, entry.label), [])
+                ", ".join(_role_link(roles, role, "../") for role in group.split())
+                for group in off.get((entry.kind, entry.label), [])
             )
             or "No role"
             for _, entry in found
@@ -350,18 +362,19 @@ def _service_page(
     oldest: str | None,
     *,
     sip: bool,
+    roles: Roles,
 ) -> str:
     """The page of the service of `label`, from its entry of each kind."""
     blocks = [
         f"---\norphan: true\nedit-path: {SERVICE_SOURCE}/{found[0][0].key}.toml\n---",
         f"# {{octicon}}`server` {label}",
     ]
-    roles = dict.fromkeys(entry.role for _, entry in found if entry.role)
-    if roles:
-        blocks.append(" ".join(roles))
+    jobs = dict.fromkeys(entry.role for _, entry in found if entry.role)
+    if jobs:
+        blocks.append(" ".join(jobs))
     if sip:
         blocks.append(SIP_CAUTION)
-    blocks.append(_facts(found, off, oldest))
+    blocks.append(_facts(found, off, oldest, roles))
     blocks.extend(entry.notes.strip() for _, entry in found if entry.notes.strip())
     blocks.append(_report_call(label))
     return "\n\n".join(blocks) + "\n"
@@ -380,8 +393,10 @@ def service_pages(catalog: Catalog, records: Iterable[Record]) -> dict[str, str]
     of pages, and the page of the catalog links to each one. Its `edit-path`
     names the file of the catalog that holds its notes, for its edit link.
     """
+    from .engine.run import bundled_roles
     from .ops.services import MACOS_PREFIX
 
+    roles = bundled_roles()
     off = off_for(records)
     oldest = min(catalog.scans, key=version_key) if catalog.scans else None
     services: dict[str, list[tuple[Family, Entry]]] = {}
@@ -395,6 +410,7 @@ def service_pages(catalog: Catalog, records: Iterable[Record]) -> dict[str, str]
             off,
             oldest,
             sip=label.startswith(MACOS_PREFIX),
+            roles=roles,
         )
         for label, found in sorted(services.items())
     }
@@ -517,7 +533,7 @@ def _record_page(
     adds to some.
     """
     rows = [
-        _row(("Record", *_role_headers(roles, "../"))),
+        _row((corner_header("Record", "Role"), *_role_headers(roles, "../"))),
         _row((":-----", *(":-:" for _ in roles.axes))),
     ]
     parts: list[str] = []
@@ -537,7 +553,15 @@ def _record_page(
                 *(APPLY_MARK if role in applying else "" for role in roles.axes),
             ))
         )
-        body = (_linked(block.notes.strip()), _fence("toml", block.text))
+        names = [
+            _role_link(roles, role, "../") for role in roles.axes if role in applying
+        ]
+        reach = (
+            f"{APPLY_MARK} Applies to {', '.join(names)}."
+            if names
+            else "No role applies it."
+        )
+        body = (reach, _linked(block.notes.strip()), _fence("toml", block.text))
         parts.append(
             f"## {title}\n\n"
             + _fence(f"{{container}} {WRAP_CLASS}", "\n\n".join(filter(None, body)))
@@ -619,7 +643,7 @@ def records_index(records: Iterable[Record]) -> str:
     for record in records:
         files.setdefault(record.source.partition("#")[0], []).append(record)
     rows = [
-        _row(("File", "Records", *_role_headers(roles, ""))),
+        _row((corner_header("File", "Records"), "All", *_role_headers(roles, ""))),
         _row((":---", "---:", *("---:" for _ in roles.axes))),
     ]
     for name, found in sorted(files.items()):

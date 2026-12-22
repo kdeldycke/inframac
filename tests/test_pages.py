@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from click_extra import corner_header
 
 from inframac.catalog import Entry, load_catalog
 from inframac.engine.plan import Status
@@ -118,7 +119,8 @@ def test_render_page_marks_the_roles_that_turn_a_service_on_or_off():
     )
     page = render_page(weather_catalog(), records)
     assert "(services-weather)=\n## Weather\n" in page
-    assert f"| Service | [{bundled_roles().emojis['base']}](roles.md#base) |" in page
+    corner = corner_header("Service", "Role")
+    assert f"| {corner} | [{bundled_roles().emojis['base']}](roles.md#base) |" in page
     # The columns follow roles.toml: base, desktop, server, ci, owner, admin and
     # guest. `ci` includes `server`, so it gets the mark of its record too.
     off = f"|  |  | {OFF_MARK} | {OFF_MARK} |  |  |  |"
@@ -157,7 +159,10 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
     # A fact that both kinds share takes one definition, the others one per kind.
     assert "\n\nFamily\n: {ref}`Weather <services-weather>`\n\n" in page
     assert "\n\nStarts\n: daemon: on demand\n: agent: at load\n\n" in page
-    assert "\n\nOff for\n: daemon: `server`\n: agent: No role\n```\n\n" in page
+    server = f"[{bundled_roles().emojis['server']} `server`](../roles.md#server)"
+    assert (
+        f"\n\n{OFF_MARK} Off for\n: daemon: {server}\n: agent: No role\n```\n\n" in page
+    )
     assert page.endswith(
         "\n\nReads the barometer of the roof.\n\n"
         "```{admonition} Report on this service\n:class: tip\n\n"
@@ -237,10 +242,14 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
         f" |  |  | {APPLY_MARK} | {APPLY_MARK} |  |  |  |"
     )
     assert row in page
+    emojis = bundled_roles().emojis
+    server = f"[{emojis['server']} `server`](../roles.md#server)"
+    ci = f"[{emojis['ci']} `ci`](../roles.md#ci)"
     assert "\n\n```{note}\nPicks the apples before the frost.\n```\n\n" in page
     assert (
         "\n\n## `defaults:org.example.orchard:PickHour`\n\n"
-        "````{container} wrap-code\nPick at dawn.\n\n"
+        "````{container} wrap-code\n"
+        f"{APPLY_MARK} Applies to {server}, {ci}.\n\nPick at dawn.\n\n"
         '```toml\n[[defaults]]\ndomain = "org.example.orchard"\n'
     ) in page
     # The services have pages of their own.

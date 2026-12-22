@@ -49,6 +49,9 @@
 - Chart the records of each role on the roles page, and link each kind of its tables to the list of kinds.
 - Mark a role that keeps a service off with 🛑, and one that keeps it on with 🔒, on the services page.
 - Mark a role that applies a record with ✔️ on the record pages, apart from the ✅ of the `ok` status.
+- Highlight the row and the column under the pointer in the role tables of the services page and of the record pages.
+- Name the roles that apply each record on its record page, each with its emoji and a link to the roles page.
+- Mark the *Off for* field of each service page with 🛑, and link each of its roles to the roles page, after its emoji.
 - Make the Pull sheet of Fork rebase instead of merge.
 - Turn off *Automatically rearrange Spaces based on most recent use* for each account, so the apps in full screen keep their order.
 - Turn on the Adaptive Dark Mode of Safari, which darkens the websites that have no dark appearance of their own.
