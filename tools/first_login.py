@@ -48,6 +48,7 @@ import json
 import re
 import secrets
 import socket
+import string
 import struct
 import subprocess
 import sys
@@ -81,7 +82,7 @@ LOOKUP_LINE = re.compile(
 )
 """A line of `log show --style compact` about an XPC connection."""
 
-PASSWORD_LETTERS = "abcdefghijkmnopqrstuvwxyz23456789"
+PASSWORD_LETTERS = string.ascii_lowercase + string.digits
 """The characters of a test password: a key of each needs no Shift."""
 
 BACKSPACE, TAB, RETURN, END = 0xFF08, 0xFF09, 0xFF0D, 0xFF57

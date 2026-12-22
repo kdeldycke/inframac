@@ -1,0 +1,8 @@
+# Findings of `gitleaks git` that are no secret, one fingerprint each:
+# commit:path:rule:line.
+
+# The characters of the random password of a test account.
+0ab8ff5cea5b7ae5e089c552556af0db59379cc0:tools/first_login.py:generic-api-key:84
+
+# The placeholder node key of a record example, in a docstring.
+ee494dd07478dcb8e45d4d5a316e6721ef71cf3c:inframac/ops/tailnet.py:generic-api-key:12
