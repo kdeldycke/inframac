@@ -171,6 +171,117 @@ def test_a_favorite_server_waits_for_the_tools_and_the_session(mac, note):
     assert note in outcomes[0].note
 
 
+SAFARI_BOOKMARK = """
+[[safari-bookmark]]
+title = "Orchard status"
+url = "http://127.0.0.1:8080/status"
+roles = ["owner"]
+"""
+
+BOOKMARKS = "/Users/alice/Library/Safari/Bookmarks.plist"
+
+
+def bookmarks_file(
+    favorites: tuple[str, ...] = (), menu: tuple[str, ...] = ()
+) -> FakeFile:
+    """A bookmarks file of Safari, with these URLs in its Favorites and its menu."""
+
+    def leaf(url: str) -> dict[str, object]:
+        return {
+            "URIDictionary": {"title": url},
+            "URLString": url,
+            "WebBookmarkType": "WebBookmarkTypeLeaf",
+            "WebBookmarkUUID": "6B9A4F3E-2C1D-4E8B-9A7F-1D2C3B4A5E6F",
+        }
+
+    root = {
+        "Children": [
+            {"Title": "History", "WebBookmarkType": "WebBookmarkTypeProxy"},
+            {
+                "Children": [leaf(url) for url in favorites],
+                "Title": "BookmarksBar",
+                "WebBookmarkType": "WebBookmarkTypeList",
+            },
+            {
+                "Children": [leaf(url) for url in menu],
+                "Title": "BookmarksMenu",
+                "WebBookmarkType": "WebBookmarkTypeList",
+            },
+        ],
+        "Title": "",
+        "WebBookmarkFileVersion": 1,
+        "WebBookmarkType": "WebBookmarkTypeList",
+    }
+    content = plistlib.dumps(root).decode("UTF-8")
+    return FakeFile(content=content, owner="alice", group="staff")
+
+
+def favorites_of(mac: FakeMac) -> list[tuple[str, str]]:
+    """The titles and URLs of the Favorites in the bookmarks file of the fake Mac."""
+    content = mac.files[BOOKMARKS].content
+    assert content is not None
+    root = plistlib.loads(content.encode("UTF-8"))
+    (bar,) = [child for child in root["Children"] if child["Title"] == "BookmarksBar"]
+    return [
+        (leaf["URIDictionary"]["title"], leaf["URLString"]) for leaf in bar["Children"]
+    ]
+
+
+def test_a_safari_bookmark_is_added_once():
+    mac = FakeMac(files={BOOKMARKS: bookmarks_file(("https://example.org/",))})
+    assert [outcome.status for outcome in plan(mac, SAFARI_BOOKMARK)] == [Status.CHANGE]
+    assert [outcome.status for outcome in apply(mac, SAFARI_BOOKMARK)] == [
+        Status.APPLIED
+    ]
+    assert favorites_of(mac) == [
+        ("https://example.org/", "https://example.org/"),
+        ("Orchard status", "http://127.0.0.1:8080/status"),
+    ]
+    assert [outcome.status for outcome in plan(mac, SAFARI_BOOKMARK)] == [Status.OK]
+
+
+def test_two_safari_bookmarks_are_both_added():
+    text = SAFARI_BOOKMARK + SAFARI_BOOKMARK.replace("Orchard", "Pantry").replace(
+        "8080", "8090"
+    )
+    mac = FakeMac(files={BOOKMARKS: bookmarks_file()})
+    assert [outcome.status for outcome in apply(mac, text)] == [
+        Status.APPLIED,
+        Status.APPLIED,
+    ]
+    assert favorites_of(mac) == [
+        ("Orchard status", "http://127.0.0.1:8080/status"),
+        ("Pantry status", "http://127.0.0.1:8090/status"),
+    ]
+
+
+def test_a_bookmarked_url_counts_in_any_folder_while_safari_runs():
+    # The owner moved the bookmark to the menu, and Safari adds a trailing slash.
+    mac = FakeMac(
+        files={BOOKMARKS: bookmarks_file(menu=("http://127.0.0.1:8080/status/",))},
+        running_as={"alice": {"Safari"}},
+    )
+    assert [outcome.status for outcome in plan(mac, SAFARI_BOOKMARK)] == [Status.OK]
+
+
+@pytest.mark.parametrize(
+    ("mac", "note"),
+    [
+        (
+            FakeMac(
+                files={BOOKMARKS: bookmarks_file()}, running_as={"alice": {"Safari"}}
+            ),
+            "Quit Safari",
+        ),
+        (FakeMac(), "Open Safari once"),
+    ],
+)
+def test_a_safari_bookmark_waits_for_safari(mac, note):
+    outcomes = plan(mac, SAFARI_BOOKMARK)
+    assert outcomes[0].status is Status.BLOCKED
+    assert note in outcomes[0].note
+
+
 PROFILE = """
 [[profile]]
 identifier = "org.example.orchard"

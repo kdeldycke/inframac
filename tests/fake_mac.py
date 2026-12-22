@@ -18,7 +18,7 @@ from fnmatch import fnmatchcase
 from typing import Any
 
 from inframac.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
-from inframac.ops import chromium, favorite_servers
+from inframac.ops import chromium, favorite_servers, safari_bookmarks
 from inframac.ops.chromium import (
     CHECK_SCRIPT as CRX_CHECK_SCRIPT,
 )
@@ -1175,6 +1175,13 @@ class FakeMac(Target):
                 script == favorite_servers.WAIT_SCRIPT
             ):
                 return ok()
+            case (safari_bookmarks.PLUTIL, "-convert", "xml1", "-o", "-", path) if (
+                path.endswith("/Library/Safari/Bookmarks.plist")
+            ):
+                entry = self.files.get(path)
+                if entry is None or entry.content is None:
+                    return CommandResult(argv, 1, "", f"{path}: file does not exist\n")
+                return ok(entry.content)
             case ("/usr/bin/stat", "-f", "%Lp", path) if path in self.files:
                 return ok(f"{self.files[path].mode}\n")
             case ("/usr/bin/pgrep", "-x", name):

@@ -296,6 +296,10 @@ roles = ["owner"]
 [`favorite-server`](#kind-favorite-server)
 : A server in the Connect to Server window of Finder: a missing one waits for the account to log in at the screen.
 
+(kind-safari-bookmark)=
+[`safari-bookmark`](#kind-safari-bookmark)
+: A bookmark in the Favorites of Safari, with its title: a missing one waits until Safari quits, as Safari writes its bookmarks itself.
+
 (kind-screen-sharing-connection)=
 [`screen-sharing-connection`](#kind-screen-sharing-connection)
 : A Mac in the connection list of Screen Sharing, with its name and the account to sign in with.

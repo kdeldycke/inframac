@@ -76,6 +76,7 @@ from ..ops.remote_access import (
     RemoteAccessAccountRecord,
     RemoteAccessRecord,
 )
+from ..ops.safari_bookmarks import SafariBookmarkRecord
 from ..ops.screen_sharing import ScreenSharingConnectionRecord
 from ..ops.services import ServiceRecord
 from ..ops.spotlight import SpotlightRecord
@@ -163,6 +164,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         ChromiumExtensionRecord,
         LoginItemRecord,
         FavoriteServerRecord,
+        SafariBookmarkRecord,
         ScreenSharingConnectionRecord,
         CheckoutRecord,
     )
