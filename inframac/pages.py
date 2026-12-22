@@ -298,6 +298,15 @@ def render_page(catalog: Catalog, records: Iterable[Record]) -> str:
     return "\n".join(lines)
 
 
+def _start_link(start: str) -> str:
+    """A value of the *Starts* fact, linked to its definition on the services page.
+
+    Each `every N s` value of `StartInterval` shares one definition.
+    """
+    anchor = "every" if start.startswith("every ") else start.replace(" ", "-")
+    return f"[`{start}`](../services.md#start-{anchor})"
+
+
 def _facts(
     found: Sequence[tuple[Family, Entry]],
     off: Mapping[tuple[str, str], list[str]],
@@ -307,8 +316,9 @@ def _facts(
     """The facts of a service, as a definition list.
 
     A fact that differs between the kinds of a label gets one definition per
-    kind, led by the kind. The roles that turn the service off link to their
-    definitions, under the {data}`OFF_MARK` of the table of the catalog.
+    kind, led by the kind. Each value of *Starts* links to its definition, and the
+    roles that turn the service off link to theirs, under the {data}`OFF_MARK` of
+    the table of the catalog.
     """
     facts = {
         "Family": [
@@ -317,7 +327,10 @@ def _facts(
         "Program": [
             f"`{entry.program}`" if entry.program else "" for _, entry in found
         ],
-        "Starts": [", ".join(entry.starts) for _, entry in found],
+        "Starts": [
+            ", ".join(_start_link(start) for start in entry.starts)
+            for _, entry in found
+        ],
         "Sessions": [
             ", ".join(f"`{session}`" for session in entry.sessions)
             for _, entry in found

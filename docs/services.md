@@ -2,7 +2,7 @@
 
 The roles turn off each service that their [policy](roles.md#policy) does not keep. Each family says what it does, and what turning it off costs.
 
-Each service links to a page of its own, with its facts and its notes on how it behaves. The notes are the comment below the table of the service in `inframac/data/services/`: the edit link of the page opens that file.
+Each service links to a page of its own, with its facts and its notes on how it behaves. Its *Starts* fact names [what starts it](#what-starts-a-service). The notes are the comment below the table of the service in `inframac/data/services/`: the edit link of the page opens that file.
 
 Some services stay off until an override turns them on. On macOS 27.2.1, the property lists of 31 daemons and 1 agent set `Disabled`, like those of `com.apple.smbd`, `com.apple.AEServer` and `com.apple.tftpd`. `launchd` runs such a service only after `launchctl enable` writes an override for it, as for `com.openssh.sshd` once Remote Login is on. A record that turns one off pins that state.
 
@@ -126,4 +126,42 @@ from inframac.engine.run import bundled_records
 from inframac.pages import render_page
 
 print(render_page(load_catalog(), bundled_records()))
+```
+
+## What starts a service
+
+The *Starts* fact of a service names the keys of its property list that make `launchd` start it. The manual page of `launchd.plist` documents each key.
+
+```{container} wrap-code
+(start-at-load)=
+[`at load`](#start-at-load)
+: `RunAtLoad`: `launchd` starts the service once, when it loads its property list, at startup for a daemon and at login for an agent.
+
+(start-kept-alive)=
+[`kept alive`](#start-kept-alive)
+: `KeepAlive`: `launchd` keeps the service running, or starts it again while a condition of the key holds.
+
+(start-every)=
+[`every N s`](#start-every)
+: `StartInterval`: `launchd` starts the service every N seconds.
+
+(start-on-a-schedule)=
+[`on a schedule`](#start-on-a-schedule)
+: `StartCalendarInterval`: `launchd` starts the service at the times of the key, as `cron` does.
+
+(start-on-a-path)=
+[`on a path`](#start-on-a-path)
+: `WatchPaths` or `QueueDirectories`: `launchd` starts the service when one of the paths changes, or while one of the folders holds a file.
+
+(start-on-an-event)=
+[`on an event`](#start-on-an-event)
+: `LaunchEvents`: `launchd` starts the service on an event of another part of the system, like a device that appears in the I/O Registry.
+
+(start-on-demand)=
+[`on demand`](#start-on-demand)
+: `MachServices` or `Sockets`: `launchd` starts the service when a client connects to one of its Mach services or sockets.
+
+(start-on-request)=
+[`on request`](#start-on-request)
+: None of these keys: the service starts only when a process asks `launchd` for it, as `launchctl kickstart` does.
 ```

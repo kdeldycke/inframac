@@ -53,6 +53,7 @@
 - Highlight the row and the column under the pointer in the role tables of the services, records and roles pages.
 - Name the roles that apply each record on its record page, each with its emoji and a link to the roles page.
 - Mark the *Off for* field of each service page with 🛑, and link each of its roles to the roles page, after its emoji.
+- Link each value of the *Starts* field of a service page to its definition, which names the `launchd` keys behind it.
 - Show the terms of code as code in the notes of the records and services, like mSCP rules, keys, daemons and paths, and list values one per line.
 - Add the mSCP rules page, which counts the rules of each baseline of mSCP `release_27.1` that the records apply or decline, by role and by section.
 - Make the Pull sheet of Fork rebase instead of merge.

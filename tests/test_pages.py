@@ -163,7 +163,10 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
     )
     # A fact that both kinds share takes one definition, the others one per kind.
     assert "\n\nFamily\n: {ref}`Weather <services-weather>`\n\n" in page
-    assert "\n\nStarts\n: daemon: on demand\n: agent: at load\n\n" in page
+    assert (
+        "\n\nStarts\n: daemon: [`on demand`](../services.md#start-on-demand)"
+        "\n: agent: [`at load`](../services.md#start-at-load)\n\n"
+    ) in page
     server = f"[{bundled_roles().emojis['server']} `server`](../roles.md#server)"
     assert (
         f"\n\n{OFF_MARK} Off for\n: daemon: {server}\n: agent: No role\n```\n\n" in page
@@ -179,6 +182,27 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
     )
     # SIP protects the services of macOS alone.
     assert SIP_CAUTION not in pages["org.example.weatherd"]
+
+
+def test_each_start_of_the_catalog_has_a_definition_on_the_services_page():
+    """The services page defines each value of *Starts* that the catalog holds."""
+    page = (Path(__file__).parents[1] / "docs" / "services.md").read_text(
+        encoding="UTF-8"
+    )
+    targets = set(re.findall(r"^\(start-([\w-]+)\)=$", page, re.MULTILINE))
+    starts = {
+        start
+        for family in load_catalog().families.values()
+        for entry in family.entries.values()
+        for start in entry.starts
+    }
+    missing = sorted(
+        start
+        for start in starts
+        if ("every" if start.startswith("every ") else start.replace(" ", "-"))
+        not in targets
+    )
+    assert not missing
 
 
 def test_the_call_to_report_fills_the_fields_of_the_service_report_form():
