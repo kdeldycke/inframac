@@ -29,7 +29,9 @@ the extension: launchd starts it again at once, and the extension reads the new
 file. When no new extension keeps running, the change puts the previous file
 back and fails: LuLu stops on rules that it cannot read, and an extension that
 did not stop keeps the old rules, which it writes back at its next change. An
-extension that does not run reads the new file at its next start.
+extension that does not run reads the new file at its next start. On macOS
+27.2.1, LuLu 4.6.0 started again within seconds, wrote the rules back with the
+new rule, and blocked the program of a new block rule at once.
 
 Without a rules file, LuLu never started: its first start writes its default
 rules, and the record waits for it. A LuLu profile keeps its rules in a folder

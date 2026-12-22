@@ -1,7 +1,9 @@
-# LuLu 4.6.0 adds a system extension and a network filter, which a person
-# allows in System Settings at the first start of LuLu. Its app then adds a login
-# item of its own. The records below wait for that first start, which writes the
-# default rules of LuLu.
+# LuLu 4.6.0 adds a system extension and a network filter. At its first start, a
+# person goes through its welcome window, then allows both in System Settings
+# with the password of an administrator. No profile installed by hand can allow
+# the extension: Apple's payload for system extensions needs MDM. The app then
+# adds a login item of its own. The records below wait for that first start,
+# which writes the default rules of LuLu.
 
 # Allow the helper of Helium that connects to the network, which LuLu asks about
 # at the first connection of Helium. The plain, GPU and Aperitif helpers of
