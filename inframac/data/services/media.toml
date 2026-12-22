@@ -1,6 +1,6 @@
 name = "Audio, video and camera"
 does = "Core Audio, system sounds, Now Playing, media keys, video decoding, the camera and its image processor, the clock sync of audio and video, and the head tracking of spatial audio."
-cost = "The Mac plays no sound and has no camera, and a Screen Sharing session has no audio either."
+cost = "The Mac plays no sound and has no camera, and a Screen Sharing session has no audio either. Music shows `An unknown error occurred (-9405)` at launch: it opens no audio output."
 
 [daemon."com.apple.appledepthd"]
 program = "/usr/libexec/appledepthd"
