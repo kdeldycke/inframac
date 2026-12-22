@@ -3,35 +3,35 @@
 domain = "com.adguard.mac.adguard"
 key = "UsefulAdsEnabled"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Activate language-specific filters automatically
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "ActivateFiltersAutomaticEnabled"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Launch AdGuard at Login
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StartAtLogin"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Hide menu bar icon
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "HideMenubarIcon"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Enable filters
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "FilteringEnabled"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # DNS protection. The server choice stays local: it lives in a binary
 # `NSKeyedArchiver` blob (`DnsProxyCustomProviders`) keyed by a machine-specific UUID.
@@ -39,126 +39,126 @@ roles = ["desktop", "owner"]
 domain = "com.adguard.mac.adguard"
 key = "DnsProxyEnabled"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Send anonymized app usage data
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "SendTelemetry"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Advanced tracking protection
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthEnabled"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Block trackers and analytics systems
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthBlockTrackers"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Hide your search queries
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthHideSearchQueries"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Send Do-Not-Track header
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthSendDoNotTrackHeader"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Strip tracking parameters
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthStripUrl"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Self-destruction of third-party cookies after a 10 minutes TTL
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthBlockThirdPartyCookiesMin"
 value = 10
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Self-destruction of first-party cookies
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthBlockFirstPartyCookies"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Disable cache for third-party requests
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthDisableThirdPartyCache"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Block third-party Authorization header
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthBlockThirdPartyAuthorization"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Block WebRTC
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthBlockWebRtc"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Block Push API
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthBlockBrowserPushApi"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Block Location API
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthBlockBrowserLocationApi"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Block Java
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthBlockBrowserJava"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Hide Referrer from third-parties
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthRemoveReferrerFromThirdPartyRequests"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Hide your User-Agent
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthHideUserAgent"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Mask your IP address
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthHideIp"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Hide your TLS SNI. AdGuard cannot rewrite the SNI of a QUIC handshake it does
 # not proxy, so it drops UDP 443 instead. A host advertising `alpn=h3` in its
@@ -170,60 +170,60 @@ roles = ["desktop", "owner"]
 domain = "com.adguard.mac.adguard"
 key = "StealthHideTlsSni"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Remove X-Client-Data header
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "StealthRemoveXClientDataHeader"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Phishing and malware protection
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "SafebrowsingEnabled"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Help us with Browsing security filters development
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "SafebrowsingHelpEnabled"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Extensions
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "UserscriptsEnabled"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # AdGuard Extra
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "ExtraEnabled"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Automaticcally filter applications
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "NetworkFilterEnabled"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Filter HTTPS protocol
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "FilterHttps"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Do not filter websites with EV certificates
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "IgnoreEvSslCertificates"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]

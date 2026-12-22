@@ -12,23 +12,23 @@ value = [
     "widescreen-tall",
     "widescreen-tall-right",
 ]
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Check for updates and install them, without the first-launch question.
 [[defaults]]
 domain = "com.amethyst.Amethyst"
 key = "SUAutomaticallyUpdate"
 value = 1
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "com.amethyst.Amethyst"
 key = "SUEnableAutomaticChecks"
 value = 1
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "com.amethyst.Amethyst"
 key = "SUHasLaunchedBefore"
 value = 1
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]

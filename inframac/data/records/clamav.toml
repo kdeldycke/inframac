@@ -6,7 +6,7 @@
 path = "{home}/.local/bin/clamav-weekly-scan"
 mode = "755"
 validate = ["/bin/zsh", "-n", "{path}"]
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 content = '''
 #!/bin/zsh
 # Refresh the ClamAV signatures, then scan the home folder and the temporary
@@ -132,7 +132,7 @@ exit ${scan_status}
 path = "{home}/Library/LaunchAgents/inframac.clamdscan.plist"
 mode = "644"
 validate = ["/usr/bin/plutil", "-lint", "{path}"]
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 content = '''
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

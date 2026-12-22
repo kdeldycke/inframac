@@ -7,7 +7,7 @@
 [[json]]
 path = "{home}/Library/Application Support/Claude/claude_desktop_config.json"
 closed = ["Claude"]
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [json.values]
 # Desktop extensions update by hand only.

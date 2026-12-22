@@ -4,51 +4,51 @@
 domain = "com.objective-see.KnockKnock"
 key = "startAtLogin"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Skip the welcome screens KnockKnock shows until it has run once.
 [[defaults]]
 domain = "com.objective-see.KnockKnock"
 key = "notFirstTime"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Query VirusTotal, check for updates, keep no output, hide trusted items.
 [[defaults]]
 domain = "com.objective-see.KnockKnock"
 key = "disableVTQueries"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "com.objective-see.KnockKnock"
 key = "noUpdateCheck"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "com.objective-see.KnockKnock"
 key = "saveOutput"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "com.objective-see.KnockKnock"
 key = "showTrustedItems"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "com.objective-see.oversight"
 key = "startAtLogin"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "com.steipete.codexbar"
 key = "launchAtLogin"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Open the others at login. LuLu adds its own login item when it starts, and
 # ProtonVPN follows its `StartOnBoot` key. MonitorControl's Start at Login box
@@ -56,31 +56,24 @@ roles = ["desktop", "owner"]
 # register.
 [[login-item]]
 app = "/Applications/Aerial.app"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[login-item]]
 app = "/Applications/Amethyst.app"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[login-item]]
 app = "/Applications/KnockKnock.app"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[login-item]]
 app = "/Applications/MonitorControl.app"
-roles = ["desktop", "owner"]
-
-# The Launch at login switch of `mpm.app` 0.2.0 registers the app with
-# `SMAppService`, and keeps no key in its domain. On macOS 27.3, that switch
-# stays off beside this login item.
-[[login-item]]
-app = "/Applications/mpm.app"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[login-item]]
 app = "/Applications/OverSight.app"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[login-item]]
 app = "/Applications/Stats.app"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]

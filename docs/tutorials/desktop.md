@@ -21,6 +21,8 @@ A single-user Mac is the controller itself: one owner uses it every day, and inf
    roles = ["owner"]
    ```
 
+   For the full set of apps and tools, write `workstation` in place of `desktop`: see [Roles](../roles.md#workstation).
+
 2. Compare the Mac with its records. `check` changes nothing:
 
    ```shell-session

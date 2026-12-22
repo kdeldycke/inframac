@@ -8,7 +8,7 @@
 [[json]]
 path = "{home}/.claude.json"
 closed = ["claude"]
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [json.values]
 # Claude Code skips the onboarding while this version is recent enough: 2.0.71

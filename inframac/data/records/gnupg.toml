@@ -5,4 +5,4 @@
 domain = "org.gpgtools.common"
 key = "DisableKeychain"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]

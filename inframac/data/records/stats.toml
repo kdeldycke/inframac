@@ -3,13 +3,13 @@
 domain = "eu.exelban.Stats"
 key = "update-interval"
 value = "Silent"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "telemetry"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Each module shows its widgets in one menu bar item when `<module>_oneView` is
 # on, which is the "Merge widgets" switch of the Settings window. The list of
@@ -23,55 +23,55 @@ roles = ["desktop", "owner"]
 domain = "eu.exelban.Stats"
 key = "CPU_widget"
 value = "line_chart,mini"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "CPU_oneView"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "CPU_lineChart_position"
 value = 0
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "CPU_mini_position"
 value = 1
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "CPU_line_chart_box"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "CPU_line_chart_frame"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "CPU_line_chart_value"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "CPU_line_chart_valueColor"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "CPU_line_chart_color"
 value = "utilization"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # GPU: the line chart above the mini widget, in one item. The module is off by
 # default, so these records turn it on and pick its widgets.
@@ -79,31 +79,31 @@ roles = ["desktop", "owner"]
 domain = "eu.exelban.Stats"
 key = "GPU_state"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "GPU_widget"
 value = "mini,line_chart"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "GPU_oneView"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "GPU_lineChart_position"
 value = 0
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "GPU_mini_position"
 value = 1
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # RAM: the line chart above the mini widget, in one item. The line chart shows no
 # value.
@@ -111,31 +111,31 @@ roles = ["desktop", "owner"]
 domain = "eu.exelban.Stats"
 key = "RAM_state"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "RAM_widget"
 value = "mini,line_chart"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "RAM_oneView"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "RAM_lineChart_position"
 value = 0
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "RAM_mini_position"
 value = 1
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Disk widget:
 # - hide removable disks
@@ -143,19 +143,19 @@ roles = ["desktop", "owner"]
 domain = "eu.exelban.Stats"
 key = "Disk_state"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "Disk_widget"
 value = "memory"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "Disk_removable"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Sensors widget, off. Turned on, it shows the temperatures of the first
 # efficiency and performance cores in the small widget.
@@ -163,25 +163,25 @@ roles = ["desktop", "owner"]
 domain = "eu.exelban.Stats"
 key = "Sensors_state"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "Sensors_widget"
 value = "mini"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "sensor_Tp01"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "sensor_Tp09"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Network widget:
 # - arrows pictogram
@@ -189,7 +189,7 @@ roles = ["desktop", "owner"]
 domain = "eu.exelban.Stats"
 key = "Network_speed_icon"
 value = "arrows"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Battery widget:
 # - low level notification at 10%
@@ -199,22 +199,22 @@ roles = ["desktop", "owner"]
 domain = "eu.exelban.Stats"
 key = "Battery_battery_additional"
 value = "percentageAndTime"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "Battery_notifications_low"
 value = "0.1"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "Battery_battery_color"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "Battery_color"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]

@@ -3,7 +3,7 @@
 domain = "com.steipete.codexbar"
 key = "menuBarLayoutV7"
 encoding = "json"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [defaults.value]
 lines = [[{ icon = {} }, { percent = { window = "automatic" } }, { separatorDot = {} }, { resetAbsolute = {} }]]
@@ -12,16 +12,16 @@ lines = [[{ icon = {} }, { percent = { window = "automatic" } }, { separatorDot 
 domain = "com.steipete.codexbar"
 key = "menuBarLayoutGap"
 value = "tight"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "com.steipete.codexbar"
 key = "menuBarLayoutSize"
 value = "small"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "com.steipete.codexbar"
 key = "menuBarShowsBrandIconWithPercent"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]

@@ -28,17 +28,19 @@ With SIP on, `launchd` starts the services of macOS whatever their override, and
 
 ## Inheritance
 
-Machine roles apply once per machine, and account roles once per account. A role brings the roles that it includes: `desktop` and `server` include `base`, and `ci` includes `server`.
+Machine roles apply once per machine, and account roles once per account. A role brings the roles that it includes: `desktop` and `server` include `base`, `workstation` includes `desktop`, and `ci` includes `server`. So a `workstation` is a `desktop`, and each rule about a desktop holds for it.
 
 ```mermaid
 flowchart LR
     subgraph machine["Machine roles"]
         ci["🏗️ <b>ci</b><br/>builds and tests"]
         server["🗄️ <b>server</b><br/>serves the network"]
+        workstation["🧰 <b>workstation</b><br/>the full set of apps"]
         desktop["🖥️ <b>desktop</b><br/>used every day"]
         base["🧱 <b>base</b><br/>every Mac"]
         ci -->|includes| server
         server -->|includes| base
+        workstation -->|includes| desktop
         desktop -->|includes| base
     end
     subgraph account["Account roles"]
@@ -53,12 +55,12 @@ A record names machine roles, account roles, or both. A record of machine roles 
 
 The policy of each pair of roles:
 
-| Policy for           | `desktop` machine    | `server` machine       | `ci` machine           |
-| :------------------- | :------------------- | :--------------------- | :--------------------- |
-| The machine          | Keeps the defaults   | Turns off the unused   | Turns off the unused   |
-| Each `owner` account | Keeps the defaults   | Use `admin` or `guest` | Use `admin` or `guest` |
-| Each `admin` account | Turns off the unused | Turns off the unused   | Turns off the unused   |
-| Each `guest` account | Turns off the unused | Turns off the unused   | Turns off the unused   |
+| Policy for           | `desktop` or `workstation` machine | `server` machine       | `ci` machine           |
+| :------------------- | :--------------------------------- | :--------------------- | :--------------------- |
+| The machine          | Keeps the defaults                 | Turns off the unused   | Turns off the unused   |
+| Each `owner` account | Keeps the defaults                 | Use `admin` or `guest` | Use `admin` or `guest` |
+| Each `admin` account | Turns off the unused               | Turns off the unused   | Turns off the unused   |
+| Each `guest` account | Turns off the unused               | Turns off the unused   | Turns off the unused   |
 
 ## Machine roles
 
@@ -68,7 +70,11 @@ Every Mac gets `base`, through `desktop` or `server`: the names of the machine, 
 
 ### 🖥️ `desktop`
 
-The Mac that its owner uses every day: a laptop or a workstation, with one person at its screen. It keeps the automatic updates and every service of macOS, and sets the preferences of the `owner` account. It installs the apps that the records set up, from the `desktop.toml` package file: Helium for now. See [Set up a single-user Mac](tutorials/desktop.md).
+The Mac that its owner uses every day, with one person at its screen. It keeps the automatic updates and every service of macOS, and sets the preferences of the `owner` account. It installs Helium, from the `desktop.toml` package file. See [Set up a single-user Mac](tutorials/desktop.md).
+
+### 🧰 `workstation`
+
+A `desktop` with the full set of apps and tools. On top of Helium, it installs the `workstation.toml` package file: security tools like LuLu and BlockBlock, apps like Amethyst, Stats and LibreOffice, command-line tools, and developer tools like Visual Studio Code, Fork and Claude Code. The records that set up these apps name `workstation`, so a bare `desktop` gets none of them.
 
 ### 🗄️ `server`
 
@@ -118,48 +124,49 @@ print(
 
 <!-- mirror -->
 
-| ↓ Feature \\ Role →                                                | [🧱](#base) | [🖥️](#desktop) | [🗄️](#server) | [🏗️](#ci) | [👤](#owner) | [🔑](#admin) | [🧳](#guest) |
-| :----------------------------------------------------------------- | :---------: | :------------: | :-----------: | :-------: | :----------: | :----------: | :----------: |
-| **Apps**                                                           |             |                |               |           |              |              |              |
-| Homebrew, mpm and the Command Line Tools                           |     ✔️      |       ✔️       |      ✔️       |    ✔️     |              |              |              |
-| The apps of a desktop, from its package list                       |             |       ✔️       |               |           |              |              |              |
-| Login items of the owner's apps                                    |             |                |               |           |      ✔️      |              |              |
-| Helium with its content blockers                                   |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
-| Dock of the tools of an administrator, on a server                 |             |                |               |           |              |      ✔️      |              |
-| Dock with System Settings alone, on a server                       |             |                |               |           |              |              |      ✔️      |
-| Safari opens the landing page of the server                        |             |                |               |           |              |      ✔️      |      ✔️      |
-| **Privacy**                                                        |             |                |               |           |              |              |              |
-| Crash reports and Mac Analytics off                                |     ✔️      |       ✔️       |      ✔️       |    ✔️     |              |              |              |
-| Siri and its data sharing off                                      |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
-| Personalized ads off                                               |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
-| Apple Intelligence off, by a profile                               |             |                |      ✔️       |    ✔️     |              |              |              |
-| Global Privacy Control in Safari, and no Private Click Measurement |             |                |               |           |      ✔️      |              |              |
-| **Security**                                                       |             |                |               |           |              |              |              |
-| Settings panes locked to administrators                            |     ✔️      |       ✔️       |      ✔️       |    ✔️     |              |              |              |
-| SSH with keys only                                                 |             |                |      ✔️       |    ✔️     |              |              |              |
-| SSH keys from the machine file                                     |             |                |               |           |              |              |      ✔️      |
-| No FileVault unlock at startup                                     |             |                |               |           |              |              |      ✔️      |
-| Screen locked after a few idle minutes                             |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
-| AirPlay receiver and Bluetooth sharing off                         |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
-| Bonjour advertising off                                            |             |       ✔️       |               |           |              |              |              |
-| **Interface**                                                      |             |                |               |           |              |              |              |
-| Animations, motion and transparency off                            |             |                |               |           |              |      ✔️      |      ✔️      |
-| Black wallpaper                                                    |             |                |               |           |              |      ✔️      |      ✔️      |
-| Fast key repeat, no press-and-hold                                 |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
-| Hidden files shown                                                 |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
-| Trash emptied after 30 days                                        |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
-| **Services**                                                       |             |                |               |           |              |              |              |
-| Background services of macOS off                                   |             |                |      ✔️       |    ✔️     |              |      ✔️      |      ✔️      |
-| Spotlight index off                                                |             |                |      ✔️       |    ✔️     |              |              |              |
-| **Remote access**                                                  |             |                |               |           |              |              |              |
-| Remote Login and Screen Sharing on                                 |             |                |      ✔️       |    ✔️     |              |              |              |
-| Tailscale, logged in to the tailnet                                |             |                |      ✔️       |    ✔️     |              |              |              |
-| Status pages in the favorites of Safari                            |             |                |               |           |              |      ✔️      |              |
-| Idle sessions logged out after 2 hours                             |             |                |      ✔️       |    ✔️     |              |              |              |
-| **Updates and power**                                              |             |                |               |           |              |              |              |
-| Updates installed by themselves                                    |             |       ✔️       |               |           |              |              |              |
-| Updates installed by `inframac update` alone                       |             |                |      ✔️       |    ✔️     |              |              |              |
-| High Power Mode on the charger, and a charge limit                 |     ✔️      |       ✔️       |      ✔️       |    ✔️     |              |              |              |
+| ↓ Feature \\ Role →                                                | [🧱](#base) | [🖥️](#desktop) | [🧰](#workstation) | [🗄️](#server) | [🏗️](#ci) | [👤](#owner) | [🔑](#admin) | [🧳](#guest) |
+| :----------------------------------------------------------------- | :---------: | :------------: | :----------------: | :-----------: | :-------: | :----------: | :----------: | :----------: |
+| **Apps**                                                           |             |                |                    |               |           |              |              |              |
+| Homebrew, mpm and the Command Line Tools                           |     ✔️      |       ✔️       |         ✔️         |      ✔️       |    ✔️     |              |              |              |
+| The apps of a desktop, from its package list                       |             |       ✔️       |         ✔️         |               |           |              |              |              |
+| The apps and tools of a workstation, from its package list         |             |                |         ✔️         |               |           |              |              |              |
+| Login items of the owner's apps                                    |             |                |                    |               |           |      ✔️      |              |              |
+| Helium with its content blockers                                   |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Dock of the tools of an administrator, on a server                 |             |                |                    |               |           |              |      ✔️      |              |
+| Dock with System Settings alone, on a server                       |             |                |                    |               |           |              |              |      ✔️      |
+| Safari opens the landing page of the server                        |             |                |                    |               |           |              |      ✔️      |      ✔️      |
+| **Privacy**                                                        |             |                |                    |               |           |              |              |              |
+| Crash reports and Mac Analytics off                                |     ✔️      |       ✔️       |         ✔️         |      ✔️       |    ✔️     |              |              |              |
+| Siri and its data sharing off                                      |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Personalized ads off                                               |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Apple Intelligence off, by a profile                               |             |                |                    |      ✔️       |    ✔️     |              |              |              |
+| Global Privacy Control in Safari, and no Private Click Measurement |             |                |                    |               |           |      ✔️      |              |              |
+| **Security**                                                       |             |                |                    |               |           |              |              |              |
+| Settings panes locked to administrators                            |     ✔️      |       ✔️       |         ✔️         |      ✔️       |    ✔️     |              |              |              |
+| SSH with keys only                                                 |             |                |                    |      ✔️       |    ✔️     |              |              |              |
+| SSH keys from the machine file                                     |             |                |                    |               |           |              |              |      ✔️      |
+| No FileVault unlock at startup                                     |             |                |                    |               |           |              |              |      ✔️      |
+| Screen locked after a few idle minutes                             |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
+| AirPlay receiver and Bluetooth sharing off                         |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Bonjour advertising off                                            |             |       ✔️       |         ✔️         |               |           |              |              |              |
+| **Interface**                                                      |             |                |                    |               |           |              |              |              |
+| Animations, motion and transparency off                            |             |                |                    |               |           |              |      ✔️      |      ✔️      |
+| Black wallpaper                                                    |             |                |                    |               |           |              |      ✔️      |      ✔️      |
+| Fast key repeat, no press-and-hold                                 |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Hidden files shown                                                 |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Trash emptied after 30 days                                        |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
+| **Services**                                                       |             |                |                    |               |           |              |              |              |
+| Background services of macOS off                                   |             |                |                    |      ✔️       |    ✔️     |              |      ✔️      |      ✔️      |
+| Spotlight index off                                                |             |                |                    |      ✔️       |    ✔️     |              |              |              |
+| **Remote access**                                                  |             |                |                    |               |           |              |              |              |
+| Remote Login and Screen Sharing on                                 |             |                |                    |      ✔️       |    ✔️     |              |              |              |
+| Tailscale, logged in to the tailnet                                |             |                |                    |      ✔️       |    ✔️     |              |              |              |
+| Status pages in the favorites of Safari                            |             |                |                    |               |           |              |      ✔️      |              |
+| Idle sessions logged out after 2 hours                             |             |                |                    |      ✔️       |    ✔️     |              |              |              |
+| **Updates and power**                                              |             |                |                    |               |           |              |              |              |
+| Updates installed by themselves                                    |             |       ✔️       |         ✔️         |               |           |              |              |              |
+| Updates installed by `inframac update` alone                       |             |                |                    |      ✔️       |    ✔️     |              |              |              |
+| High Power Mode on the charger, and a charge limit                 |     ✔️      |       ✔️       |         ✔️         |      ✔️       |    ✔️     |              |              |              |
 
 <!-- mirror-end -->
 

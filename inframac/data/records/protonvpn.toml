@@ -29,14 +29,14 @@ domain = "ch.protonvpn.mac"
 container = "ch.protonvpn.mac"
 key = "Firewall"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "ch.protonvpn.mac"
 container = "ch.protonvpn.mac"
 key = "KillSwitchMode"
 value = 0
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Strict NAT, not Moderate NAT.
 [[defaults]]
@@ -44,7 +44,7 @@ domain = "ch.protonvpn.mac"
 container = "ch.protonvpn.mac"
 key = "NATType"
 value = 0
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Stealth, which is WireGuard over TLS, instead of Smart Protocol. Stealth
 # hides the VPN connection to get past network blocks. Smart Protocol picks
@@ -59,7 +59,7 @@ domain = "ch.protonvpn.mac"
 container = "ch.protonvpn.mac"
 key = "smartProtocol"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "ch.protonvpn.mac"
@@ -67,7 +67,7 @@ container = "ch.protonvpn.mac"
 key = "VpnProtocol"
 encoding = "json"
 value = { transportProtocol = "tls", rawValue = 2 }
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Alternative routing on.
 [[defaults]]
@@ -75,7 +75,7 @@ domain = "ch.protonvpn.mac"
 container = "ch.protonvpn.mac"
 key = "alternativeRouting"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Start on boot, minimized. The app syncs its login item with this key.
 [[defaults]]
@@ -83,14 +83,14 @@ domain = "ch.protonvpn.mac"
 container = "ch.protonvpn.mac"
 key = "StartOnBoot"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "ch.protonvpn.mac"
 container = "ch.protonvpn.mac"
 key = "StartMinimized"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # System notifications on, unprotected networks included.
 [[defaults]]
@@ -98,14 +98,14 @@ domain = "ch.protonvpn.mac"
 container = "ch.protonvpn.mac"
 key = "SystemNotifications"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "ch.protonvpn.mac"
 container = "ch.protonvpn.mac"
 key = "UnprotectedNetwork"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Share no crash reports and no usage statistics.
 [[defaults]]
@@ -113,14 +113,14 @@ domain = "ch.protonvpn.mac"
 container = "ch.protonvpn.mac"
 key = "TelemetryCrashReports"
 value = "false"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "ch.protonvpn.mac"
 container = "ch.protonvpn.mac"
 key = "TelemetryUsageData"
 value = "false"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # The other settings are stored per account: each key is the name of the
 # setting followed by the user name of the account, which the app takes from
@@ -135,7 +135,7 @@ key = "excludeLocalNetworks"
 suffix-of = ["excludeLocalNetworks", "NetShield", "TelemetryCrashReports", "TelemetryUsageData", "VpnAcceleratorEnabled"]
 encoding = "json"
 value = "on"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # NetShield level 3: block ads, trackers, malware and adult content.
 [[defaults]]
@@ -144,7 +144,7 @@ container = "ch.protonvpn.mac"
 key = "NetShield"
 suffix-of = ["excludeLocalNetworks", "NetShield", "TelemetryCrashReports", "TelemetryUsageData", "VpnAcceleratorEnabled"]
 value = 3
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # VPN Accelerator on.
 [[defaults]]
@@ -154,7 +154,7 @@ key = "VpnAcceleratorEnabled"
 suffix-of = ["excludeLocalNetworks", "NetShield", "TelemetryCrashReports", "TelemetryUsageData", "VpnAcceleratorEnabled"]
 encoding = "json"
 value = "on"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Port forwarding off. It only helps an app that listens on the port
 # Proton forwards, and Transmission takes a random port at each start.
@@ -164,7 +164,7 @@ container = "ch.protonvpn.mac"
 key = "PortForwarding_"
 suffix-of = ["excludeLocalNetworks", "NetShield", "TelemetryCrashReports", "TelemetryUsageData", "VpnAcceleratorEnabled"]
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Share no crash reports and no usage statistics.
 [[defaults]]
@@ -173,7 +173,7 @@ container = "ch.protonvpn.mac"
 key = "TelemetryCrashReports"
 suffix-of = ["excludeLocalNetworks", "NetShield", "TelemetryCrashReports", "TelemetryUsageData", "VpnAcceleratorEnabled"]
 value = "false"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 [[defaults]]
 domain = "ch.protonvpn.mac"
@@ -181,7 +181,7 @@ container = "ch.protonvpn.mac"
 key = "TelemetryUsageData"
 suffix-of = ["excludeLocalNetworks", "NetShield", "TelemetryCrashReports", "TelemetryUsageData", "VpnAcceleratorEnabled"]
 value = "false"
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # Relaunch Proton VPN at login when it started before the network: the script,
 # then the LaunchAgent that starts it once per login. The agent starts the
@@ -194,7 +194,7 @@ roles = ["desktop", "owner"]
 path = "{home}/.local/bin/protonvpn-relaunch"
 mode = "755"
 validate = ["/bin/zsh", "-n", "{path}"]
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 content = '''
 #!/bin/zsh
 # Relaunch Proton VPN at login when it started before the network.
@@ -251,7 +251,7 @@ exit ${open_status}
 path = "{home}/Library/LaunchAgents/inframac.protonvpn-relaunch.plist"
 mode = "644"
 validate = ["/usr/bin/plutil", "-lint", "{path}"]
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 content = '''
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

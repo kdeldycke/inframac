@@ -11,7 +11,7 @@
 domain = "com.utmapp.UTM"
 key = "KeepRunningAfterLastWindowClosed"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 gates = ["full-disk-access"]
 
 # Quit at once, whatever state the guests are in. UTM 5.0.9 then saves no state
@@ -24,7 +24,7 @@ gates = ["full-disk-access"]
 domain = "com.utmapp.UTM"
 key = "NoQuitConfirmation"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 gates = ["full-disk-access"]
 
 # A full screen guest also fills the area beside the camera housing, which the
@@ -34,7 +34,7 @@ gates = ["full-disk-access"]
 domain = "com.utmapp.UTM"
 key = "FullScreenUseCameraHousingArea"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 gates = ["full-disk-access"]
 
 # No Vulkan and no DirectX for the QEMU guests with GPU acceleration: their GPU
@@ -51,14 +51,14 @@ gates = ["full-disk-access"]
 domain = "com.utmapp.UTM"
 key = "QEMUVulkanDriver"
 value = 1
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 gates = ["full-disk-access"]
 
 [[defaults]]
 domain = "com.utmapp.UTM"
 key = "QEMUDirectXDriver"
 value = 1
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 gates = ["full-disk-access"]
 
 # Send the sound of QEMU guests to CoreAudio, which is output only. With the
@@ -75,7 +75,7 @@ gates = ["full-disk-access"]
 domain = "com.utmapp.UTM"
 key = "QEMUSoundBackend"
 value = 2
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 gates = ["full-disk-access"]
 
 # In the window of a QEMU guest, Command sends Option and Option sends Command.
@@ -85,7 +85,7 @@ gates = ["full-disk-access"]
 domain = "com.utmapp.UTM"
 key = "IsCmdOptSwapped"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 gates = ["full-disk-access"]
 
 # Give a clone new MAC addresses. A clone otherwise keeps the MAC of its
@@ -95,5 +95,5 @@ gates = ["full-disk-access"]
 domain = "com.utmapp.UTM"
 key = "IsRegenerateMACOnClone"
 value = true
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 gates = ["full-disk-access"]

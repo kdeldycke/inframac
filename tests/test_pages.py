@@ -125,6 +125,15 @@ def test_the_cli_page_lists_each_status_after_its_emoji():
     assert rows == [(STATUS_EMOJIS[status], str(status)) for status in Status]
 
 
+def role_cells(values: dict[str, str]) -> str:
+    """The cells of the role columns of a row, in the order of `roles.toml`: the
+    value of each role in `values`, and an empty cell for the others."""
+    return "|" + "".join(
+        f" {values[role]} |" if role in values else "  |"
+        for role in bundled_roles().axes
+    )
+
+
 def test_render_page_marks_the_roles_that_turn_a_service_on_or_off():
     records = service_records(
         ("org.example.weatherd", False, "server"), ("org.example.tides", True, "admin")
@@ -133,11 +142,10 @@ def test_render_page_marks_the_roles_that_turn_a_service_on_or_off():
     assert "(services-weather)=\n## Weather\n" in page
     corner = corner_header("Service", "Role")
     assert f"| {corner} | [{bundled_roles().emojis['base']}](roles.md#base) |" in page
-    # The columns follow roles.toml: base, desktop, server, ci, owner, admin and
-    # guest. `ci` includes `server`, so it gets the mark of its record too.
-    off = f"|  |  | {OFF_MARK} | {OFF_MARK} |  |  |  |"
+    # `ci` includes `server`, so it gets the mark of its record too.
+    off = role_cells(dict.fromkeys(("server", "ci"), OFF_MARK))
     assert f"| [`org.example.weatherd`](services/org.example.weatherd.md) {off}" in page
-    on = f"|  |  |  |  |  | {ON_MARK} |  |"
+    on = role_cells({"admin": ON_MARK})
     assert f"| [`org.example.tides`](services/org.example.tides.md) {on}" in page
 
 
@@ -389,8 +397,8 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
     # `ci` includes `server`, so it applies the record of `server` too.
     row = (
         "| [`defaults:org.example.orchard:PickHour`]"
-        "(#defaults-org-example-orchard-pickhour)"
-        f" |  |  | {APPLY_MARK} | {APPLY_MARK} |  |  |  |"
+        "(#defaults-org-example-orchard-pickhour) "
+        + role_cells(dict.fromkeys(("server", "ci"), APPLY_MARK))
     )
     assert row in page
     emojis = bundled_roles().emojis
@@ -484,10 +492,10 @@ def test_the_records_index_counts_the_records_that_each_role_applies():
         RECORD_KINDS,
     )
     index = records_index(records)
-    assert (
-        "| [`orchard.toml`](records/orchard.md) | 2 |  |  | 1 | 1 |  | 1 |  |" in index
-    )
-    assert "| [`services.toml`](services.md) | 1 |  |  | 1 | 1 |  |  |  |" in index
+    orchard = role_cells({"server": "1", "ci": "1", "admin": "1"})
+    assert f"| [`orchard.toml`](records/orchard.md) | 2 {orchard}" in index
+    services = role_cells({"server": "1", "ci": "1"})
+    assert f"| [`services.toml`](services.md) | 1 {services}" in index
 
 
 WEATHER_RELEASE = MscpRelease(

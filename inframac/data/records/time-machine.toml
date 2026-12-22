@@ -16,4 +16,4 @@ roles = ["base"]
 [[time-machine-exclusion]]
 path = "/Users/Shared/Aerial/Cache"
 root = true
-roles = ["desktop"]
+roles = ["workstation"]

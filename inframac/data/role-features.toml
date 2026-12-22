@@ -16,6 +16,11 @@ records = ["packages:desktop.toml"]
 
 [[feature]]
 theme = "Apps"
+name = "The apps and tools of a workstation, from its package list"
+records = ["packages:workstation.toml"]
+
+[[feature]]
+theme = "Apps"
 name = "Login items of the owner's apps"
 records = ["login-item:*"]
 

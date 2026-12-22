@@ -11,6 +11,11 @@ axis = "machine"
 includes = ["base"]
 emoji = "🖥️"
 
+[workstation]
+axis = "machine"
+includes = ["desktop"]
+emoji = "🧰"
+
 [server]
 axis = "machine"
 includes = ["base"]

@@ -3,7 +3,7 @@
 domain = "app.monitorcontrol.MonitorControl"
 key = "showContrast"
 value = false
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
 
 # The brightness keys act on the screen under the mouse, not on all screens:
 # 0 is the mouse, 1 is all screens, 2 is the focused screen.
@@ -11,4 +11,4 @@ roles = ["desktop", "owner"]
 domain = "app.monitorcontrol.MonitorControl"
 key = "multiKeyboardBrightness"
 value = 0
-roles = ["desktop", "owner"]
+roles = ["workstation", "owner"]
