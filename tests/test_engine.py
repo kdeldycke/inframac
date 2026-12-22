@@ -1131,21 +1131,28 @@ def test_a_root_record_names_the_path_of_its_file():
 
 
 def test_report_lists_each_record_with_the_ones_to_act_on_last() -> None:
+    """Within a status, the rows follow the machine, the account and the record
+    ID, regardless of case, and not the order of the run."""
     outcomes = [
         Outcome(None, "lisbon", None, Status.ERROR),
-        Outcome(None, "oslo", None, Status.OK),
+        Outcome(None, "rome", None, Status.OK),
         Outcome(None, "porto", None, Status.CHANGE),
         Outcome(None, "quito", None, Status.SKIPPED),
-        Outcome(None, "rome", None, Status.OK),
+        Outcome(None, "oslo", "bob", Status.OK),
+        Outcome(None, "oslo", "Alice", Status.OK),
     ]
-    rows = [(row[0], row[3]) for row in table_rows(outcomes)]
+    rows = [(row[0], row[1], row[3]) for row in table_rows(outcomes)]
     assert rows == [
-        ("quito", "skipped"),
-        ("oslo", "ok"),
-        ("rome", "ok"),
-        ("porto", "change"),
-        ("lisbon", "error"),
+        ("quito", "", "skipped"),
+        ("oslo", "Alice", "ok"),
+        ("oslo", "bob", "ok"),
+        ("rome", "", "ok"),
+        ("porto", "", "change"),
+        ("lisbon", "", "error"),
     ]
+    statuses = [row[3] for row in table_rows(outcomes, emoji=True)]
+    assert statuses[0] == "➖ skipped"
+    assert statuses[-1] == "❗ error"
 
 
 def test_report_order_holds_each_status_once() -> None:

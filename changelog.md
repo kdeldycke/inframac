@@ -28,7 +28,8 @@
 - Stop the CPU loop of Quick Look on audio files in the `admin` and `guest` accounts, with `translationd` on again.
 - Write the report of each machine to a status page in the home folder of the account that runs inframac: `apply` always, `check` with `--page`.
 - Put an emoji before each status of the status page, and link the ID of each record of inframac to its documentation.
-- Put the same emoji before each count of the summary line that ends a run.
+- Put the same emoji before each status of the terminal table, and before each count of the summary line that ends a run.
+- Sort the records of each status by machine, account and record ID, in the terminal table and on the status page.
 - Name the machine of a one-machine run, and the account of the `account` commands, once on the summary line, in place of their columns in terminal tables.
 - List the records to act on first on the status page, and fit its table to the width of the window.
 - Add `once` and `closed` to `file` records, to write a file only where it is absent, and to wait while the app that writes it runs.

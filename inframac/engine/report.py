@@ -97,29 +97,46 @@ def log_folder() -> Path:
 
 
 def _in_order(outcomes: Sequence[Outcome], order: Sequence[Status]) -> list[Outcome]:
-    """The outcomes in the order of the statuses of `order`, then of the run."""
-    return sorted(outcomes, key=lambda each: order.index(each.status))
+    """The outcomes in the order of the statuses of `order`, then by machine,
+    account and record ID, regardless of case."""
+    return sorted(
+        outcomes,
+        key=lambda each: (
+            order.index(each.status),
+            each.machine.casefold(),
+            (each.account or "").casefold(),
+            (each.record.id if each.record else "").casefold(),
+        ),
+    )
 
 
-def _cells(outcome: Outcome) -> list[str]:
-    """The text of each column of `HEADERS`, for one outcome."""
+def _cells(outcome: Outcome, *, emoji: bool = False) -> list[str]:
+    """The text of each column of `HEADERS`, for one outcome.
+
+    :param emoji: put the emoji of {data}`STATUS_EMOJIS` before the status.
+    """
+    status = str(outcome.status)
     return [
         outcome.machine,
         outcome.account or "",
         outcome.record.id if outcome.record else "",
-        str(outcome.status),
+        f"{STATUS_EMOJIS[outcome.status]} {status}" if emoji else status,
         outcome.current,
         outcome.desired,
         outcome.note,
     ]
 
 
-def table_rows(outcomes: Sequence[Outcome]) -> list[list[str]]:
+def table_rows(outcomes: Sequence[Outcome], *, emoji: bool = False) -> list[list[str]]:
     """The rows of the report, one per outcome, in the order of `REPORT_ORDER`.
 
-    The sort keeps the order of the run within each status.
+    Within a status, the rows follow the machine, the account and the record ID.
+
+    :param emoji: put the emoji of {data}`STATUS_EMOJIS` before each status.
     """
-    return [_cells(outcome) for outcome in _in_order(outcomes, REPORT_ORDER)]
+    return [
+        _cells(outcome, emoji=emoji) for outcome in _in_order(outcomes, REPORT_ORDER)
+    ]
 
 
 def summary(outcomes: Sequence[Outcome]) -> str:

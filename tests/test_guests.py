@@ -593,11 +593,13 @@ def test_a_run_of_one_account_names_its_machine_and_account_once(
         inframac, "--table-format", "json", "account", "add", "orchard", "bob"
     )
     assert scripted.exit_code == 0, scripted.output
+    assert "🔧 applied" in result.stdout
     rows = json.loads(scripted.stdout)
     assert {(row["Machine"], row["Account"]) for row in rows} <= {
         ("orchard", "bob"),
         ("orchard", ""),
     }
+    assert {row["Status"] for row in rows} <= {str(status) for status in Status}
     assert scripted.stderr.splitlines()[-1].startswith("✅ ")
 
 

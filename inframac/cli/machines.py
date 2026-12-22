@@ -83,8 +83,8 @@ ACCOUNT_NAME_RE: Final = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*$")
 """The short name of an account of `--account`."""
 
 SCRIPT_FORMATS: Final = CSV_FORMATS | SERIALIZATION_FORMATS | {TableFormat.TSV}
-"""The table formats that scripts read: their rows keep every column, so each
-run gives the same fields."""
+"""The table formats that scripts read: their rows keep every column and the
+plain status, so each run gives the same fields and values."""
 
 THIS_MAC_SKIP: Final = ("machine-name:*",)
 """The records that a run on this Mac without the inventory leaves out. No
@@ -221,12 +221,14 @@ def _report(ctx: Context, outcomes: list[Outcome], account: str | None = None) -
 
     A column with one value on each row tells nothing row by row. So the table
     leaves out the machine of a run on one machine, and the account of a run
-    narrowed to `account`, and the summary names each of them once. The
-    formats of {data}`SCRIPT_FORMATS` keep every column.
+    narrowed to `account`, and the summary names each of them once. Each status
+    comes after its emoji. The formats of {data}`SCRIPT_FORMATS` keep every
+    column and the plain status.
     """
-    rows = table_rows(outcomes)
+    script = ctx.meta.get(TABLE_FORMAT) in SCRIPT_FORMATS
+    rows = table_rows(outcomes, emoji=not script)
     left_out: dict[str, str] = {}
-    if rows and ctx.meta.get(TABLE_FORMAT) not in SCRIPT_FORMATS:
+    if rows and not script:
         machines = {row[0] for row in rows}
         if len(machines) == 1:
             left_out["machine"] = machines.pop()
