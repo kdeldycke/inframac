@@ -49,7 +49,7 @@
 - Chart the records of each role on the roles page, and link each kind of its tables to the list of kinds.
 - Mark a role that keeps a service off with 🛑, and one that keeps it on with 🔒, on the services page.
 - Mark a role that applies a record with ✔️ on the record pages, apart from the ✅ of the `ok` status.
-- Highlight the row and the column under the pointer in the role tables of the services page and of the record pages.
+- Highlight the row and the column under the pointer in the role tables of the services, records and roles pages.
 - Name the roles that apply each record on its record page, each with its emoji and a link to the roles page.
 - Mark the *Off for* field of each service page with 🛑, and link each of its roles to the roles page, after its emoji.
 - Show the terms of code in the notes of the records as code, like mSCP rules, keys, processes and paths, and list their values one per line.

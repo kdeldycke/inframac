@@ -65,10 +65,9 @@ test = [
   "pytest-xdist[psutil]>=2.5",
 ]
 docs = [
-  # click-extra 10.2.0 is the first release that reads `click_extra_release_anchors`,
-  # which docs/conf.py sets: below it, each release of the changelog page keeps a
-  # positional `#idN` anchor.
-  "click-extra[sphinx]>=10.2",
+  # click-extra 10.6.0 added `CornerHeader`, which docs/roles.md passes to
+  # `render_table`: it escapes the corner label of a table as mdformat does.
+  "click-extra[sphinx]>=10.6",
   # extra-platforms 3.2.0 added `is_github_ci()`, which the `build-finished` hook
   # of docs/conf.py calls.
   "extra-platforms>=3.2",
@@ -111,6 +110,10 @@ docs = [
 [tool.uv]
 required-version = ">=0.12.22"
 exclude-newer = "1 week"
+# The maintainer of this repository publishes click-extra: the cooldown guards
+# against a compromised upstream, which does not apply here, and it otherwise
+# holds each release back a week from this repository.
+exclude-newer-package.click-extra = "0 days"
 build-backend.module-root = ""
 
 # Nuitka binary build options, which `repomatic run nuitka` turns into flags.

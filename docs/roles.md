@@ -98,7 +98,7 @@ Pick the roles of a machine and of its accounts from this table:
 
 ```{python:render}
 :mirror:
-from click_extra import TableFormat, render_table
+from click_extra import CornerHeader, TableFormat, render_table
 from inframac.engine.run import bundled_records, bundled_roles
 
 roles = bundled_roles()
@@ -110,7 +110,10 @@ scopes = [
 print(
     render_table(
         [[scope, *counts] for scope, counts in zip(scopes, rows.values())],
-        headers=["Records for", *(f"`{role}` machine" for role in columns)],
+        headers=[
+            CornerHeader("Records for", "Machine"),
+            *(f"`{role}`" for role in columns),
+        ],
         table_format=TableFormat.GITHUB,
         colalign=("left", *("right" for _ in columns)),
     )
@@ -119,12 +122,12 @@ print(
 
 <!-- mirror -->
 
-| Records for          | `desktop` machine | `server` machine | `ci` machine |
-| :------------------- | ----------------: | ---------------: | -----------: |
-| The machine          |                57 |              255 |          255 |
-| Each `owner` account |               475 |              158 |          158 |
-| Each `admin` account |               413 |              413 |          413 |
-| Each `guest` account |               409 |              408 |          408 |
+| ↓ Records for \\ Machine → | `desktop` | `server` | `ci` |
+| :------------------------- | --------: | -------: | ---: |
+| The machine                |        57 |      255 |  255 |
+| Each `owner` account       |       475 |      158 |  158 |
+| Each `admin` account       |       413 |      413 |  413 |
+| Each `guest` account       |       409 |      408 |  408 |
 
 <!-- mirror-end -->
 
@@ -189,7 +192,7 @@ for index, role in enumerate(columns):
     parts.append(
         render_table(
             table,
-            headers=["Kind", *scopes],
+            headers=[CornerHeader("Kind", "Records for"), *scopes],
             table_format=TableFormat.GITHUB,
             colalign=("left", *("right" for _ in scopes)),
         )
@@ -201,7 +204,7 @@ print("\n\n".join(parts))
 
 On a `desktop` machine:
 
-| Kind                                                 | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
+| ↓ Kind \\ Records for →                              | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
 | :--------------------------------------------------- | ----------: | -------------------: | -------------------: | -------------------: |
 | [`account`](configuration.md#records)                |           0 |                    1 |                    1 |                    1 |
 | [`authorization`](configuration.md#records)          |           9 |                    0 |                    0 |                    0 |
@@ -231,7 +234,7 @@ On a `desktop` machine:
 
 On a `server` machine:
 
-| Kind                                             | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
+| ↓ Kind \\ Records for →                          | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
 | :----------------------------------------------- | ----------: | -------------------: | -------------------: | -------------------: |
 | [`account`](configuration.md#records)            |           0 |                    1 |                    1 |                    1 |
 | [`authorization`](configuration.md#records)      |           9 |                    0 |                    0 |                    0 |
