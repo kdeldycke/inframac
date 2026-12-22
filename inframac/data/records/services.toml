@@ -1321,11 +1321,6 @@ enabled = false
 roles = ["admin", "guest"]
 
 [[service]]
-label = "com.apple.FileProvider"
-enabled = false
-roles = ["admin", "guest"]
-
-[[service]]
 label = "com.apple.icloudmailagent"
 enabled = false
 roles = ["admin", "guest"]

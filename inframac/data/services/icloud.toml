@@ -41,6 +41,8 @@ first-seen = "27.2.1"
 # A report says that, on macOS 26.5.2, a cleaner deleted the iCloud caches of `~/Library/Caches`, like `com.apple.bird` and `CloudKit`, while [`com.apple.bird`](com.apple.bird.md) kept them open. Finder then took 9 to 23 seconds to copy 36 files out of iCloud Drive, where it took an instant before. The check of `~/Library/Mobile Documents/com~apple~CloudDocs` found `is_on_disk_but_not_in_FS_Snapshot` on 513 of 19,693 files, and the service rebuilt the broken state about 10 seconds after each repair. macOS 27.3 keeps both cache folders in the account of a desktop.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
+#
+# On macOS 27.2.1, with this agent off in an `admin` or `guest` session, Finder retried its lookup of `com.apple.FileProvider` 185,732 times in 14 minutes and used about 65% of a core, for as long as the session ran. With the agent loaded in the same session, Finder went down to 0%. So no record turns it off.
 program = "/System/Library/PrivateFrameworks/FileProvider.framework/Support/fileproviderd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
