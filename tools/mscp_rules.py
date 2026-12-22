@@ -26,7 +26,9 @@ from pathlib import Path
 
 import yaml
 
-ARCHIVE_URL = "https://codeload.github.com/usnistgov/macos_security/tar.gz/refs/tags/{release}"
+ARCHIVE_URL = (
+    "https://codeload.github.com/usnistgov/macos_security/tar.gz/refs/tags/{release}"
+)
 """The archive of a tag of mSCP."""
 
 BASELINES = "src/mscp/data/baselines/macos/"
@@ -86,7 +88,9 @@ def main() -> None:
         "[rules]",
     ]
     for rule in sorted(sections):
-        key = rule if rule.replace("_", "").replace("-", "").isalnum() else _string(rule)
+        key = (
+            rule if rule.replace("_", "").replace("-", "").isalnum() else _string(rule)
+        )
         lines.append(
             f"{key} = {{ title = {_string(titles.get(rule, ''))},"
             f" section = {_string(sections[rule])},"
