@@ -58,6 +58,7 @@ import contextlib
 import hashlib
 import itertools
 import json
+import plistlib
 import re
 import secrets
 import socket
@@ -80,10 +81,9 @@ if TYPE_CHECKING:
 REPOSITORY = Path(__file__).resolve().parents[1]
 """The checkout whose inframac the run calls."""
 
-SESSION_BLOCK = re.compile(
-    r"^\s+\d+ : <dictionary> \{$(.*?)^\s+\}$", re.MULTILINE | re.DOTALL
-)
-"""A session in the `SessionInfo` array of `State:/Users/ConsoleUser`."""
+CONSOLE_USERS = "/usr/sbin/ioreg -n Root -d1 -a | /usr/bin/plutil -extract IOConsoleUsers xml1 -o - -"
+"""Print the `IOConsoleUsers` array of the I/O registry, one session of the
+WindowServer per entry."""
 
 WATCHED = re.compile(
     r"Dock|Finder|SystemUIServer|ControlCenter|Setup Assistant|loginwindow"
@@ -143,22 +143,32 @@ QUIET_SECONDS = 10
 """How long the viewer waits for an update before it asks for the screen again."""
 
 
-def console_account(shown: str) -> str:
-    """Read the account of the console from `show State:/Users/ConsoleUser`.
+def console_account(users: str) -> str:
+    """Read the account of the console from the plist of `CONSOLE_USERS`.
 
-    On macOS 27.2.1, the top-level `Name` names the last account that logged
-    in, in a virtual session too, and keeps it after that account is deleted.
-    `/dev/console` cannot tell it either: the loginwindow of a virtual session
-    also takes that device. The session with `kCGSSessionOnConsoleKey : TRUE`
-    holds the console. At the login window, it has not finished a login, and
-    the result is empty.
+    The session with `kCGSSessionOnConsoleKey` holds the console. At the login
+    window, that session has not finished a login, and the result is empty.
+
+    After a switch to the login window by fast user switching, the account
+    keeps the console until the switch completes. On macOS 27.2.1, three
+    switches completed 52 to 70 seconds after the request, each 1.5 seconds
+    after a wake of the display.
+
+    The other sources of the console fail on macOS 27.2.1:
+
+    - The `SessionInfo` of `show State:/Users/ConsoleUser` in `scutil` keeps the
+      console on an account that fast user switching sent behind the login
+      window, after the switch completes too.
+    - The top-level `Name` of that key names the last account that logged in,
+      in a virtual session too, and keeps it after that account is deleted.
+    - `/dev/console` belongs to the last loginwindow that took it, the one of a
+      virtual session too.
     """
-    for block in SESSION_BLOCK.findall(shown):
-        keys = dict(re.findall(r"^\s+(\w+) : (.*)$", block, re.MULTILINE))
-        if keys.get("kCGSSessionOnConsoleKey") == "TRUE":
-            if keys.get("kCGSessionLoginDoneKey") != "TRUE":
+    for session in plistlib.loads(users.encode()):
+        if session.get("kCGSSessionOnConsoleKey"):
+            if not session.get("kCGSessionLoginDoneKey"):
                 return ""
-            return keys.get("kCGSSessionUserNameKey", "")
+            return str(session.get("kCGSSessionUserNameKey", ""))
     return ""
 
 
@@ -226,11 +236,7 @@ class Mac:
 
     def console(self) -> str:
         """The account that holds the console, or an empty string at the login window."""
-        return console_account(
-            self.run(
-                "echo 'show State:/Users/ConsoleUser' | /usr/sbin/scutil", timeout=60
-            ).stdout
-        )
+        return console_account(self.run(CONSOLE_USERS, timeout=60).stdout)
 
     def wait_for_console(self, account: str, seconds: int) -> bool:
         """Wait until `account` holds the console, for `seconds` at most."""

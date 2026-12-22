@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import plistlib
 from pathlib import Path
 
 import pytest
@@ -27,69 +28,33 @@ LOG = """\
 """
 
 
-LOGIN_WINDOW = """\
-<dictionary> {
-  SessionInfo : <array> {
-    0 : <dictionary> {
-      kCGSSessionOnConsoleKey : TRUE
-      kCGSSessionUserIDKey : 88
-      kCGSSessionUserNameKey : unknown
-      kCGSessionLoginDoneKey : FALSE
-    }
-  }
-}
-"""
-
-SESSION = """\
-<dictionary> {
-  GID : 20
-  Name : alice
-  SessionInfo : <array> {
-    0 : <dictionary> {
-      kCGSSessionOnConsoleKey : TRUE
-      kCGSSessionUserIDKey : 501
-      kCGSSessionUserNameKey : alice
-      kCGSessionLoginDoneKey : TRUE
-    }
-  }
-  UID : 501
-}
-"""
-
-
-VIRTUAL = """\
-<dictionary> {
-  GID : 20
-  Name : bob
-  SessionInfo : <array> {
-    0 : <dictionary> {
-      kCGSSessionIDKey : 259
-      kCGSSessionOnConsoleKey : FALSE
-      kCGSSessionUserIDKey : 502
-      kCGSSessionUserNameKey : bob
-      kCGSessionLoginDoneKey : TRUE
-    }
-    1 : <dictionary> {
-      kCGSSessionIDKey : 257
-      kCGSSessionOnConsoleKey : TRUE
-      kCGSSessionUserIDKey : 501
-      kCGSSessionUserNameKey : alice
-      kCGSessionLoginDoneKey : TRUE
-    }
-  }
-  UID : 502
-}
-"""
+def console_users(*sessions: tuple[str, int, bool, bool]) -> str:
+    """Write the `IOConsoleUsers` plist of a name, user ID, console flag and login flag per session."""
+    return plistlib.dumps([
+        {
+            "kCGSSessionOnConsoleKey": console,
+            "kCGSSessionUserIDKey": uid,
+            "kCGSSessionUserNameKey": name,
+            "kCGSessionLoginDoneKey": done,
+        }
+        for name, uid, console, done in sessions
+    ]).decode()
 
 
 @pytest.mark.parametrize(
-    ("shown", "account"),
-    [(LOGIN_WINDOW, ""), (SESSION, "alice"), (VIRTUAL, "alice")],
-    ids=["login window", "session", "virtual session"],
+    ("users", "account"),
+    [
+        (console_users(("unknown", 88, True, False)), ""),
+        (console_users(("alice", 501, True, True)), "alice"),
+        (console_users(("bob", 502, False, True), ("alice", 501, True, True)), "alice"),
+        (console_users(("alice", 501, False, True), ("root", 0, True, False)), ""),
+        (console_users(), ""),
+    ],
+    ids=["login window", "session", "virtual session", "switched user", "none"],
 )
-def test_the_console_account_is_the_one_of_the_session_on_the_console(shown, account):
-    """The top-level `Name` names the last login, a virtual session too."""
-    assert load("first_login").console_account(shown) == account
+def test_the_console_account_is_the_one_of_the_session_on_the_console(users, account):
+    """A session behind the login window, or in a virtual session, is off the console."""
+    assert load("first_login").console_account(users) == account
 
 
 def test_each_failed_lookup_is_paired_with_the_service_of_its_connection():
