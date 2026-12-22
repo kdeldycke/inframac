@@ -81,8 +81,10 @@ myst_fence_as_directive = ["mermaid"]
 myst_heading_anchors = 6
 myst_heading_slug_func = "docutils"
 
-# Zoom and pan in a diagram, like the dependency graph of the packaging page.
-mermaid_d3_zoom = True
+# Zoom and pan only in a diagram whose fence sets `:zoom:`, like the dependency
+# graph of the packaging page. Over a diagram with zoom, the mouse wheel zooms
+# instead of scrolling the page, which a small diagram does not need.
+mermaid_d3_zoom = False
 
 # Applies to each table with the `sphinx-datatable` class: the binaries catalog.
 # An empty `order` keeps the newest-first row order of the CSV, and a page holds

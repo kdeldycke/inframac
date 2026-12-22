@@ -6,4 +6,5 @@ Each box holds the dependencies that the project declares, for its main set and 
 
 ```mermaid assets/dependencies.mmd
 :align: center
+:zoom:
 ```
