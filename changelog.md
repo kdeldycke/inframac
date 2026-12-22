@@ -45,6 +45,7 @@
 - Make `reboot` and `update --install` refuse to restart a machine when the controller does not reach the address of its FileVault unlock.
 - Document how a server keeps Touch ID, and how to enroll or delete a finger at its screen.
 - Document a prefix of your own for the launchd jobs and profiles of machine files, apart from the `inframac.` prefix of the records.
+- Chart the records of each role on the roles page, and link each kind of its tables to the list of kinds.
 - Make the Pull sheet of Fork rebase instead of merge.
 - Turn off *Automatically rearrange Spaces based on most recent use* for each account, so the apps in full screen keep their order.
 - Turn on the Adaptive Dark Mode of Safari, which darkens the websites that have no dark appearance of their own.

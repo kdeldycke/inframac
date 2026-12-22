@@ -26,6 +26,7 @@ from inframac.engine.run import (
 from inframac.ops.services import ServiceRecord
 from inframac.pages import (
     APPLY_MARK,
+    CHART_BAR_SHARE,
     DOCS_URL,
     OFF_MARK,
     ON_MARK,
@@ -37,6 +38,7 @@ from inframac.pages import (
     record_blocks,
     record_pages,
     record_urls,
+    records_chart,
     records_index,
     render_page,
     service_pages,
@@ -84,6 +86,23 @@ def service_records(*tables: tuple[str, bool, str]) -> list[Record]:
 def server_records(label: str) -> list[Record]:
     """A record that turns the service of `label` off on servers."""
     return service_records((label, False, "server"))
+
+
+def test_the_records_chart_draws_one_bar_per_scope_and_series():
+    """Machine roles with the same counts in every scope share one series, and
+    the longest bar fills its share of the row."""
+    roles, records = bundled_roles(), bundled_records()
+    columns, rows = roles.matrix(records)
+    chart = records_chart(roles, records)
+    distinct = {
+        tuple(counts[index] for counts in rows.values())
+        for index in range(len(columns))
+    }
+    assert chart.count('class="records-chart-key ') == len(distinct)
+    assert chart.count('class="records-chart-row"') == len(rows) * len(distinct)
+    assert f'style="width: {CHART_BAR_SHARE:.1f}%"' in chart
+    # The chart is one HTML block of Markdown: a blank line would end it.
+    assert "\n\n" not in chart
 
 
 def test_the_cli_page_lists_each_status_after_its_emoji():

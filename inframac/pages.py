@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 from dataclasses import dataclass
+from html import escape
 from pathlib import Path
 from typing import Final
 from urllib.parse import urlencode
@@ -33,6 +34,10 @@ if TYPE_CHECKING:
 
 APPLY_MARK: Final = "✅"
 """The mark of a role that applies a record, on the page of its file."""
+
+CHART_BAR_SHARE: Final = 85
+"""The share of its row, in percent, that the longest bar of a chart fills: the
+count at its tip takes the rest."""
 
 DOCS_URL: Final = "https://inframac.run"
 """The published documentation, which `urls.Documentation` of `pyproject.toml`
@@ -169,6 +174,60 @@ def role_legend() -> str:
         " that turns it on. A role also gets the marks of the roles that it"
         " includes."
     )
+
+
+def records_chart(roles: Roles, records: Sequence[Record]) -> str:
+    """A bar chart of the records of each scope, by machine role, in HTML.
+
+    It draws the counts of {meth}`inframac.engine.plan.Roles.matrix`, one group
+    of bars per scope. Machine roles with the same count in every scope share
+    one series, named after each of them, so their bars do not repeat. Each bar
+    shows its count at its tip, and names its case in a tooltip. The classes of
+    `docs/_static/custom.css` give the series the colors of the light and the
+    dark theme.
+    """
+    columns, rows = roles.matrix(records)
+    series: list[tuple[list[str], list[int]]] = []
+    for index, role in enumerate(columns):
+        counts = [row[index] for row in rows.values()]
+        same = next((members for members, kept in series if kept == counts), None)
+        if same is None:
+            series.append(([role], counts))
+        else:
+            same.append(role)
+    top = max((max(counts) for _, counts in series), default=0) or 1
+    lines = ['<div class="records-chart">', '<p class="records-chart-legend">']
+    for number, (members, _) in enumerate(series, start=1):
+        names = " and ".join(
+            " ".join(
+                filter(None, (roles.emojis.get(role), f"<code>{escape(role)}</code>"))
+            )
+            for role in members
+        )
+        lines.append(
+            f'<span><span class="records-chart-key records-chart-series-{number}">'
+            f"</span>{names}</span>"
+        )
+    lines.append("</p>")
+    for row, scope in enumerate(rows):
+        if scope is None:
+            heading, plain = "The machine", "the machine"
+        else:
+            heading = f"Each <code>{escape(scope)}</code> account"
+            plain = f"each {scope} account"
+        lines += ['<div class="records-chart-group">', f"<p>{heading}</p>"]
+        for number, (members, counts) in enumerate(series, start=1):
+            count = counts[row]
+            tooltip = f"{' or '.join(members)} machine, {plain}: {count} records"
+            lines.append(
+                f'<p class="records-chart-row" title="{escape(tooltip)}">'
+                f'<span class="records-chart-bar records-chart-series-{number}"'
+                f' style="width: {CHART_BAR_SHARE * count / top:.1f}%"></span>'
+                f'<span class="records-chart-value">{count}</span></p>'
+            )
+        lines.append("</div>")
+    lines.append("</div>")
+    return "\n".join(lines)
 
 
 def render_page(catalog: Catalog, records: Iterable[Record]) -> str:

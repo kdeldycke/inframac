@@ -128,6 +128,44 @@ print(
 
 <!-- mirror-end -->
 
+```{python:render}
+:mirror:
+from inframac.pages import records_chart
+
+print(records_chart(roles, records))
+```
+
+<!-- mirror -->
+
+<div class="records-chart">
+<p class="records-chart-legend">
+<span><span class="records-chart-key records-chart-series-1"></span>🖥️ <code>desktop</code></span>
+<span><span class="records-chart-key records-chart-series-2"></span>🗄️ <code>server</code> and 🏗️ <code>ci</code></span>
+</p>
+<div class="records-chart-group">
+<p>The machine</p>
+<p class="records-chart-row" title="desktop machine, the machine: 57 records"><span class="records-chart-bar records-chart-series-1" style="width: 10.2%"></span><span class="records-chart-value">57</span></p>
+<p class="records-chart-row" title="server or ci machine, the machine: 255 records"><span class="records-chart-bar records-chart-series-2" style="width: 45.6%"></span><span class="records-chart-value">255</span></p>
+</div>
+<div class="records-chart-group">
+<p>Each <code>owner</code> account</p>
+<p class="records-chart-row" title="desktop machine, each owner account: 475 records"><span class="records-chart-bar records-chart-series-1" style="width: 85.0%"></span><span class="records-chart-value">475</span></p>
+<p class="records-chart-row" title="server or ci machine, each owner account: 158 records"><span class="records-chart-bar records-chart-series-2" style="width: 28.3%"></span><span class="records-chart-value">158</span></p>
+</div>
+<div class="records-chart-group">
+<p>Each <code>admin</code> account</p>
+<p class="records-chart-row" title="desktop machine, each admin account: 413 records"><span class="records-chart-bar records-chart-series-1" style="width: 73.9%"></span><span class="records-chart-value">413</span></p>
+<p class="records-chart-row" title="server or ci machine, each admin account: 413 records"><span class="records-chart-bar records-chart-series-2" style="width: 73.9%"></span><span class="records-chart-value">413</span></p>
+</div>
+<div class="records-chart-group">
+<p>Each <code>guest</code> account</p>
+<p class="records-chart-row" title="desktop machine, each guest account: 409 records"><span class="records-chart-bar records-chart-series-1" style="width: 73.2%"></span><span class="records-chart-value">409</span></p>
+<p class="records-chart-row" title="server or ci machine, each guest account: 408 records"><span class="records-chart-bar records-chart-series-2" style="width: 73.0%"></span><span class="records-chart-value">408</span></p>
+</div>
+</div>
+
+<!-- mirror-end -->
+
 Each kind of record, by machine role:
 
 ```{python:render}
@@ -141,7 +179,7 @@ for index, role in enumerate(columns):
         _, by_scope = roles.matrix([record for record in records if record.kind == kind])
         cells = [counts[index] for counts in by_scope.values()]
         if any(cells):
-            table.append([f"`{kind}`", *cells])
+            table.append([f"[`{kind}`](configuration.md#records)", *cells])
     same = next((other for other, kept in tables.items() if kept == table), None)
     tables[role] = table
     if same:
@@ -163,62 +201,62 @@ print("\n\n".join(parts))
 
 On a `desktop` machine:
 
-| Kind                     | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
-| :----------------------- | ----------: | -------------------: | -------------------: | -------------------: |
-| `account`                |           0 |                    1 |                    1 |                    1 |
-| `authorization`          |           9 |                    0 |                    0 |                    0 |
-| `authorized-keys`        |           0 |                    0 |                    0 |                    1 |
-| `charging`               |           2 |                    0 |                    0 |                    0 |
-| `checkout`               |           0 |                    1 |                    0 |                    0 |
-| `chromium-extension`     |           0 |                    3 |                    2 |                    2 |
-| `command-line-tools`     |           1 |                    0 |                    0 |                    0 |
-| `container`              |           0 |                    2 |                    0 |                    0 |
-| `defaults`               |          28 |                  448 |                   42 |                   37 |
-| `display`                |           0 |                    1 |                    1 |                    1 |
-| `file`                   |           1 |                    4 |                    0 |                    0 |
-| `formula`                |           1 |                    0 |                    0 |                    0 |
-| `homebrew`               |           1 |                    0 |                    0 |                    0 |
-| `json`                   |           0 |                    5 |                    2 |                    2 |
-| `link`                   |           0 |                    3 |                    0 |                    0 |
-| `location-service`       |           1 |                    0 |                    0 |                    0 |
-| `login-item`             |           0 |                    7 |                    0 |                    0 |
-| `machine-name`           |           4 |                    0 |                    0 |                    0 |
-| `network-order`          |           1 |                    0 |                    0 |                    0 |
-| `network-service`        |           1 |                    0 |                    0 |                    0 |
-| `packages`               |           2 |                    0 |                    0 |                    0 |
-| `power`                  |           3 |                    0 |                    0 |                    0 |
-| `service`                |           0 |                    0 |                  365 |                  365 |
-| `time-machine`           |           1 |                    0 |                    0 |                    0 |
-| `time-machine-exclusion` |           1 |                    0 |                    0 |                    0 |
+| Kind                                                 | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
+| :--------------------------------------------------- | ----------: | -------------------: | -------------------: | -------------------: |
+| [`account`](configuration.md#records)                |           0 |                    1 |                    1 |                    1 |
+| [`authorization`](configuration.md#records)          |           9 |                    0 |                    0 |                    0 |
+| [`authorized-keys`](configuration.md#records)        |           0 |                    0 |                    0 |                    1 |
+| [`charging`](configuration.md#records)               |           2 |                    0 |                    0 |                    0 |
+| [`checkout`](configuration.md#records)               |           0 |                    1 |                    0 |                    0 |
+| [`chromium-extension`](configuration.md#records)     |           0 |                    3 |                    2 |                    2 |
+| [`command-line-tools`](configuration.md#records)     |           1 |                    0 |                    0 |                    0 |
+| [`container`](configuration.md#records)              |           0 |                    2 |                    0 |                    0 |
+| [`defaults`](configuration.md#records)               |          28 |                  448 |                   42 |                   37 |
+| [`display`](configuration.md#records)                |           0 |                    1 |                    1 |                    1 |
+| [`file`](configuration.md#records)                   |           1 |                    4 |                    0 |                    0 |
+| [`formula`](configuration.md#records)                |           1 |                    0 |                    0 |                    0 |
+| [`homebrew`](configuration.md#records)               |           1 |                    0 |                    0 |                    0 |
+| [`json`](configuration.md#records)                   |           0 |                    5 |                    2 |                    2 |
+| [`link`](configuration.md#records)                   |           0 |                    3 |                    0 |                    0 |
+| [`location-service`](configuration.md#records)       |           1 |                    0 |                    0 |                    0 |
+| [`login-item`](configuration.md#records)             |           0 |                    7 |                    0 |                    0 |
+| [`machine-name`](configuration.md#records)           |           4 |                    0 |                    0 |                    0 |
+| [`network-order`](configuration.md#records)          |           1 |                    0 |                    0 |                    0 |
+| [`network-service`](configuration.md#records)        |           1 |                    0 |                    0 |                    0 |
+| [`packages`](configuration.md#records)               |           2 |                    0 |                    0 |                    0 |
+| [`power`](configuration.md#records)                  |           3 |                    0 |                    0 |                    0 |
+| [`service`](configuration.md#records)                |           0 |                    0 |                  365 |                  365 |
+| [`time-machine`](configuration.md#records)           |           1 |                    0 |                    0 |                    0 |
+| [`time-machine-exclusion`](configuration.md#records) |           1 |                    0 |                    0 |                    0 |
 
 On a `server` machine:
 
-| Kind                 | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
-| :------------------- | ----------: | -------------------: | -------------------: | -------------------: |
-| `account`            |           0 |                    1 |                    1 |                    1 |
-| `authorization`      |           9 |                    0 |                    0 |                    0 |
-| `authorized-keys`    |           0 |                    0 |                    0 |                    1 |
-| `charging`           |           2 |                    0 |                    0 |                    0 |
-| `checkout`           |           0 |                    1 |                    0 |                    0 |
-| `command-line-tools` |           1 |                    0 |                    0 |                    0 |
-| `defaults`           |          27 |                  153 |                   44 |                   39 |
-| `file`               |          10 |                    0 |                    3 |                    1 |
-| `filevault-user`     |           0 |                    0 |                    0 |                    1 |
-| `formula`            |           2 |                    0 |                    0 |                    0 |
-| `homebrew`           |           1 |                    0 |                    0 |                    0 |
-| `link`               |           0 |                    3 |                    0 |                    0 |
-| `location-service`   |           1 |                    0 |                    0 |                    0 |
-| `machine-name`       |           4 |                    0 |                    0 |                    0 |
-| `network-service`    |           2 |                    0 |                    0 |                    0 |
-| `packages`           |           1 |                    0 |                    0 |                    0 |
-| `power`              |           7 |                    0 |                    0 |                    0 |
-| `profile`            |           2 |                    0 |                    0 |                    0 |
-| `remote-access`      |           2 |                    0 |                    0 |                    0 |
-| `service`            |         180 |                    0 |                  365 |                  365 |
-| `spotlight`          |           1 |                    0 |                    0 |                    0 |
-| `tailscale`          |           1 |                    0 |                    0 |                    0 |
-| `time-machine`       |           1 |                    0 |                    0 |                    0 |
-| `time-zone`          |           1 |                    0 |                    0 |                    0 |
+| Kind                                             | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
+| :----------------------------------------------- | ----------: | -------------------: | -------------------: | -------------------: |
+| [`account`](configuration.md#records)            |           0 |                    1 |                    1 |                    1 |
+| [`authorization`](configuration.md#records)      |           9 |                    0 |                    0 |                    0 |
+| [`authorized-keys`](configuration.md#records)    |           0 |                    0 |                    0 |                    1 |
+| [`charging`](configuration.md#records)           |           2 |                    0 |                    0 |                    0 |
+| [`checkout`](configuration.md#records)           |           0 |                    1 |                    0 |                    0 |
+| [`command-line-tools`](configuration.md#records) |           1 |                    0 |                    0 |                    0 |
+| [`defaults`](configuration.md#records)           |          27 |                  153 |                   44 |                   39 |
+| [`file`](configuration.md#records)               |          10 |                    0 |                    3 |                    1 |
+| [`filevault-user`](configuration.md#records)     |           0 |                    0 |                    0 |                    1 |
+| [`formula`](configuration.md#records)            |           2 |                    0 |                    0 |                    0 |
+| [`homebrew`](configuration.md#records)           |           1 |                    0 |                    0 |                    0 |
+| [`link`](configuration.md#records)               |           0 |                    3 |                    0 |                    0 |
+| [`location-service`](configuration.md#records)   |           1 |                    0 |                    0 |                    0 |
+| [`machine-name`](configuration.md#records)       |           4 |                    0 |                    0 |                    0 |
+| [`network-service`](configuration.md#records)    |           2 |                    0 |                    0 |                    0 |
+| [`packages`](configuration.md#records)           |           1 |                    0 |                    0 |                    0 |
+| [`power`](configuration.md#records)              |           7 |                    0 |                    0 |                    0 |
+| [`profile`](configuration.md#records)            |           2 |                    0 |                    0 |                    0 |
+| [`remote-access`](configuration.md#records)      |           2 |                    0 |                    0 |                    0 |
+| [`service`](configuration.md#records)            |         180 |                    0 |                  365 |                  365 |
+| [`spotlight`](configuration.md#records)          |           1 |                    0 |                    0 |                    0 |
+| [`tailscale`](configuration.md#records)          |           1 |                    0 |                    0 |                    0 |
+| [`time-machine`](configuration.md#records)       |           1 |                    0 |                    0 |                    0 |
+| [`time-zone`](configuration.md#records)          |           1 |                    0 |                    0 |                    0 |
 
 A `ci` machine gets the records of a `server` machine.
 
