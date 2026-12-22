@@ -128,6 +128,7 @@
 - Fix `check` and the dry runs, which reported each record of an account that the machine lacks as an error, not as blocked.
 - Fix Finder in each `admin` and `guest` session, which used about 65% of a core: keep the File Provider agent on for these accounts.
 - Fix the first change of the uBlock Origin lists on a new Helium profile, which failed when one call to Helium took more than 10 seconds.
+- Start Helium with no code-signing clone when a record sets its extensions, so that no first start makes Gatekeeper call Helium damaged.
 - Fix the reads of a file as another account, which failed on the `getcwd` error of the shell when the home folder of the connection is at mode 700.
 - Fix the first login of a new account on a server, which stopped at its wallpaper: keep the `mbusertrampoline` daemon and the `mbuseragent` agent of Setup Assistant on.
 - Fix the access lists of an account with a new user ID, which `dsmemberutil` reported unchanged until a flush of its cache.

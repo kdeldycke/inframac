@@ -7,6 +7,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import sqlite3
 import struct
 import subprocess
@@ -730,6 +731,22 @@ def test_the_write_script_waits_again_after_a_call_that_times_out():
 
     session.evaluate = evaluate
     assert session.wait_for("page", "document.readyState", 30) == "complete"
+
+
+def test_the_write_script_starts_helium_with_no_code_signing_clone(monkeypatch):
+    script = write_script_names()
+    started = []
+
+    def popen(arguments, **_):
+        started.append(arguments)
+
+    monkeypatch.setattr(script["subprocess"], "Popen", popen)
+    session = script["Session"]("profile", True)
+    os.close(session.command_write)
+    os.close(session.result_read)
+    ((program, *switches),) = started
+    assert program == HELIUM
+    assert "--disable-features=MacAppCodeSignClone" in switches
 
 
 WEBSTORE_ID = "jpignaibiiemhngfjkcpokkamffknabf"

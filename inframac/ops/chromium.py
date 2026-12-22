@@ -84,6 +84,11 @@ as the change makes, runs Helium during the scan. Helium then links its program
 into a code-signing clone, in `net.imput.helium.code_sign_clone` of the folder of
 the account in `/private/var/folders`. On macOS 27.3, the scan reports that link
 as an external hard link, and Gatekeeper calls Helium damaged.
+
+So the change also starts Helium with `--disable-features=MacAppCodeSignClone`,
+and Helium 0.23.4.1 then makes no clone: its program keeps one link. Without the
+switch, a clone outlives a session that stops with SIGTERM, and its hard link
+stays until someone deletes it.
 """
 
 from __future__ import annotations
@@ -627,6 +632,8 @@ class Session:
             "--remote-debugging-pipe",
             "--no-first-run",
             "--no-default-browser-check",
+            # No code-signing clone: see the docstring of the module.
+            "--disable-features=MacAppCodeSignClone",
         ]
         if mock_keychain:
             arguments.append("--use-mock-keychain")
