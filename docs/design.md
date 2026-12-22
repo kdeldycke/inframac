@@ -160,3 +160,7 @@ Evaluate an app that quits each app with no window left, like SwiftQuit, for the
 ```{todo}
 Raise `helium-browser` to `0.23.4.1` in `inframac/data/packages/desktop.toml` on 2026-12-25, when that release clears the cooldown. The `packages` record then upgrades Helium on each desktop, and `check` reviews the uBlock Origin that the new release bundles.
 ```
+
+```{todo}
+Evaluate an MDM server for workstations, like a self-hosted one on the homelab, which a Mac joins with one approval at its screen. Its profiles would then allow what a person approves by hand today: the system extension and the network filter of LuLu, and the privacy permissions of the apps of a workstation, like Full Disk Access for BlockBlock and KnockKnock, and Accessibility for Amethyst and MonitorControl. Apple's specifications mark the [System Extensions](https://github.com/apple/device-management/blob/4247d8083a5d86f9e10df303ba5f60d7e5f48f3c/mdm/profiles/com.apple.system-extension-policy.yaml) and the [Privacy Preferences Policy Control](https://github.com/apple/device-management/blob/4247d8083a5d86f9e10df303ba5f60d7e5f48f3c/mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml) payloads `allowmanualinstall: false`: no profile installed by hand carries them.
+```
