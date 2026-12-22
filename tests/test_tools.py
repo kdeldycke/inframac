@@ -101,3 +101,21 @@ def test_each_failed_lookup_is_paired_with_the_service_of_its_connection():
             "com.apple.weather.helper (145)": 1,
         }
     }
+
+
+def test_the_password_of_an_account_comes_from_its_reference_in_the_machine_file():
+    document = {
+        "accounts": [
+            {"name": "alice", "password": "keychain:orchard-mac/alice"},
+            {"name": "bob"},
+        ]
+    }
+    screen = load("screen")
+    assert screen.secret_reference(document, "alice") == "keychain:orchard-mac/alice"
+    with pytest.raises(LookupError, match="--secret"):
+        screen.secret_reference(document, "bob")
+
+
+def test_the_caps_lock_script_compiles_for_the_python_of_the_mac():
+    """The script runs on the Mac, so only its syntax is checked here."""
+    compile(load("screen").CAPS_SCRIPT, "caps", "exec")
