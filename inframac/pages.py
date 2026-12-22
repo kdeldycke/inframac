@@ -17,7 +17,7 @@ import re
 import tomllib
 from collections import Counter
 from dataclasses import dataclass
-from html import escape
+from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Final
 from urllib.parse import urlencode
@@ -37,10 +37,6 @@ if TYPE_CHECKING:
 
 APPLY_MARK: Final = "✔️"
 """The mark of a role that applies a record, on the page of its file."""
-
-CHART_BAR_SHARE: Final = 85
-"""The share of its row, in percent, that the longest bar of a chart fills: the
-count at its tip takes the rest."""
 
 DOCS_URL: Final = "https://inframac.run"
 """The published documentation, which `urls.Documentation` of `pyproject.toml`
@@ -89,6 +85,9 @@ REPORT_FORM: Final = (
 The form is `.github/ISSUE_TEMPLATE/service-report.yml`. GitHub fills each field of
 an issue form from the query parameter named after its `id`.
 """
+
+ROLE_FEATURES_FILE: Final = Path(__file__).parent / "data" / "role-features.toml"
+"""What each role gets, for the roles page: see {func}`role_feature_rows`."""
 
 SERVICE_FOLDER: Final = "services"
 """The folder of the pages of the services, in `docs/`."""
@@ -197,58 +196,69 @@ def role_legend() -> str:
     )
 
 
-def records_chart(roles: Roles, records: Sequence[Record]) -> str:
-    """A bar chart of the records of each scope, by machine role, in HTML.
+@dataclass(frozen=True)
+class Feature:
+    """Something that a role gets, made by some records: a row of the roles page."""
 
-    It draws the counts of {meth}`inframac.engine.plan.Roles.matrix`, one group
-    of bars per scope. Machine roles with the same count in every scope share
-    one series, named after each of them, so their bars do not repeat. Each bar
-    shows its count at its tip, and names its case in a tooltip. The classes of
-    `docs/_static/custom.css` give the series the colors of the light and the
-    dark theme.
+    theme: str
+    """The group of rows of the feature, like `Privacy`."""
+
+    name: str
+
+    records: tuple[str, ...]
+    """Globs of the IDs of the records that make the feature."""
+
+    with_roles: tuple[str, ...] = ()
+    """Roles that each of these records names: they tell apart records of one ID,
+    like the Dock of an administrator and the Dock of a guest."""
+
+    def matches(self, record: Record) -> bool:
+        """Whether `record` makes the feature."""
+        return set(self.with_roles) <= set(record.roles) and any(
+            fnmatchcase(record.id, pattern) for pattern in self.records
+        )
+
+
+def load_features(path: Path = ROLE_FEATURES_FILE) -> list[Feature]:
+    """Read the features of {data}`ROLE_FEATURES_FILE`, in their order."""
+    data = tomllib.loads(path.read_text(encoding="UTF-8"))
+    return [
+        Feature(
+            entry["theme"],
+            entry["name"],
+            tuple(entry["records"]),
+            tuple(entry.get("with", ())),
+        )
+        for entry in data["feature"]
+    ]
+
+
+def role_feature_rows(
+    roles: Roles, records: Iterable[Record], features: Sequence[Feature]
+) -> list[list[str]]:
+    """The rows of the table of what each role gets: a row per feature, with a
+    mark under each role that applies one of its records.
+
+    A bold row names each theme before its features.
     """
-    columns, rows = roles.matrix(records)
-    series: list[tuple[list[str], list[int]]] = []
-    for index, role in enumerate(columns):
-        counts = [row[index] for row in rows.values()]
-        same = next((members for members, kept in series if kept == counts), None)
-        if same is None:
-            series.append(([role], counts))
-        else:
-            same.append(role)
-    top = max((max(counts) for _, counts in series), default=0) or 1
-    lines = ['<div class="records-chart">', '<p class="records-chart-legend">']
-    for number, (members, _) in enumerate(series, start=1):
-        names = " and ".join(
-            " ".join(
-                filter(None, (roles.emojis.get(role), f"<code>{escape(role)}</code>"))
-            )
-            for role in members
-        )
-        lines.append(
-            f'<span><span class="records-chart-key records-chart-series-{number}">'
-            f"</span>{names}</span>"
-        )
-    lines.append("</p>")
-    for row, scope in enumerate(rows):
-        if scope is None:
-            heading, plain = "The machine", "the machine"
-        else:
-            heading = f"Each <code>{escape(scope)}</code> account"
-            plain = f"each {scope} account"
-        lines += ['<div class="records-chart-group">', f"<p>{heading}</p>"]
-        for number, (members, counts) in enumerate(series, start=1):
-            count = counts[row]
-            tooltip = f"{' or '.join(members)} machine, {plain}: {count} records"
-            lines.append(
-                f'<p class="records-chart-row" title="{escape(tooltip)}">'
-                f'<span class="records-chart-bar records-chart-series-{number}"'
-                f' style="width: {CHART_BAR_SHARE * count / top:.1f}%"></span>'
-                f'<span class="records-chart-value">{count}</span></p>'
-            )
-        lines.append("</div>")
-    lines.append("</div>")
-    return "\n".join(lines)
+    found = list(records)
+    rows: list[list[str]] = []
+    theme = None
+    for feature in features:
+        if feature.theme != theme:
+            theme = feature.theme
+            rows.append([f"**{theme}**", *("" for _ in roles.axes)])
+        applying = {
+            role
+            for record in found
+            if feature.matches(record)
+            for role in roles.applying(record)
+        }
+        rows.append([
+            feature.name,
+            *(APPLY_MARK if role in applying else "" for role in roles.axes),
+        ])
+    return rows
 
 
 def render_page(catalog: Catalog, records: Iterable[Record]) -> str:

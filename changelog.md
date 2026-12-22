@@ -50,7 +50,8 @@
 - Document how a server keeps Touch ID, and how to enroll or delete a finger at its screen.
 - Document a prefix of your own for the launchd jobs and profiles of machine files, apart from the `inframac.` prefix of the records.
 - Document the charger that a laptop server needs, and what macOS 27.3 does when the load exceeds it.
-- Chart the records of each role on the roles page, and link each kind of its tables to its own anchor on the configuration page.
+- Show what each role gets on the roles page, feature by feature: its apps, privacy, security, interface, services, remote access, updates and power.
+- Give each record kind of the configuration page an anchor of its own.
 - Mark a role that keeps a service off with 🛑, and one that keeps it on with 🔒, on the services page.
 - Mark a role that applies a record with ✔️ on the record pages, apart from the ✅ of the `ok` status.
 - Highlight the row and the column under the pointer in the role tables of the services, records and roles pages.
@@ -125,6 +126,7 @@
 - Fix the Apple Pay check of Safari, which stayed allowed on macOS 27.3: its checkbox reads a newer key.
 - Fix the new accounts that started with the services of a deleted account off: each takes a user ID that launchd keeps no overrides for.
 - Fix `check` and the dry runs, which reported each record of an account that the machine lacks as an error, not as blocked.
+- Fix Finder in each `admin` and `guest` session, which used about 65% of a core: keep the File Provider agent on for these accounts.
 - Fix the reads of a file as another account, which failed on the `getcwd` error of the shell when the home folder of the connection is at mode 700.
 - Fix the first login of a new account on a server, which stopped at its wallpaper: keep the `mbusertrampoline` daemon and the `mbuseragent` agent of Setup Assistant on.
 - Fix the access lists of an account with a new user ID, which `dsmemberutil` reported unchanged until a flush of its cache.

@@ -1,0 +1,182 @@
+# What each role gets, for the roles page: `role_feature_rows` of
+# `inframac/pages.py` marks each role that applies a record of each feature. A
+# feature names its records by the glob of their IDs, and `with` keeps the
+# records that name all of these roles. A test fails when a feature matches no
+# record.
+
+[[feature]]
+theme = "Apps"
+name = "Homebrew, mpm and the Command Line Tools"
+records = ["command-line-tools", "homebrew", "packages:base.toml"]
+
+[[feature]]
+theme = "Apps"
+name = "The apps of a desktop, from its package list"
+records = ["packages:desktop.toml"]
+
+[[feature]]
+theme = "Apps"
+name = "Login items of the owner's apps"
+records = ["login-item:*"]
+
+[[feature]]
+theme = "Apps"
+name = "Helium with its content blockers"
+records = ["chromium-extension:*"]
+
+[[feature]]
+theme = "Apps"
+name = "Dock of the tools of an administrator, on a server"
+records = ["defaults:com.apple.dock:persistent-apps"]
+with = ["server", "admin"]
+
+[[feature]]
+theme = "Apps"
+name = "Dock with System Settings alone, on a server"
+records = ["defaults:com.apple.dock:persistent-apps"]
+with = ["server", "guest"]
+
+[[feature]]
+theme = "Apps"
+name = "Safari opens the landing page of the server"
+records = ["defaults:com.apple.Safari:HomePage"]
+with = ["server"]
+
+[[feature]]
+theme = "Privacy"
+name = "Crash reports and Mac Analytics off"
+records = ["defaults:*DiagnosticMessagesHistory:*", "location-service:*"]
+
+[[feature]]
+theme = "Privacy"
+name = "Siri and its data sharing off"
+records = ["defaults:com.apple.assistant.support:*"]
+
+[[feature]]
+theme = "Privacy"
+name = "Personalized ads off"
+records = ["defaults:com.apple.AdLib:*"]
+
+[[feature]]
+theme = "Privacy"
+name = "Apple Intelligence off, by a profile"
+records = ["profile:inframac.apple-intelligence"]
+
+[[feature]]
+theme = "Privacy"
+name = "Global Privacy Control in Safari, and no Private Click Measurement"
+records = ["defaults:com.apple.Safari:*Privacy*", "defaults:com.apple.Safari:*rivateClick*"]
+
+[[feature]]
+theme = "Security"
+name = "Settings panes locked to administrators"
+records = ["authorization:system.preferences*"]
+
+[[feature]]
+theme = "Security"
+name = "SSH with keys only"
+records = ["file:/etc/ssh/sshd_config.d/010-key-only.conf"]
+
+[[feature]]
+theme = "Security"
+name = "SSH keys from the machine file"
+records = ["authorized-keys"]
+
+[[feature]]
+theme = "Security"
+name = "No FileVault unlock at startup"
+records = ["filevault-user:*"]
+
+[[feature]]
+theme = "Security"
+name = "Screen locked after a few idle minutes"
+records = ["defaults:com.apple.screensaver@current-host:idleTime"]
+
+[[feature]]
+theme = "Security"
+name = "AirPlay receiver and Bluetooth sharing off"
+records = [
+  "defaults:com.apple.controlcenter@current-host:AirplayReceiverEnabled",
+  "defaults:com.apple.Bluetooth@current-host:PrefKeyServicesEnabled",
+]
+
+[[feature]]
+theme = "Security"
+name = "Bonjour advertising off"
+records = ["defaults:*com.apple.mDNSResponder:NoMulticastAdvertisements"]
+
+[[feature]]
+theme = "Interface"
+name = "Animations, motion and transparency off"
+records = [
+  "defaults:NSGlobalDomain:NSAutomaticWindowAnimationsEnabled",
+  "defaults:com.apple.universalaccess:reduceMotion",
+  "defaults:com.apple.universalaccess:reduceTransparency",
+]
+
+[[feature]]
+theme = "Interface"
+name = "Black wallpaper"
+records = ["defaults:*com.apple.wallpaper/Store/Index.plist:*"]
+
+[[feature]]
+theme = "Interface"
+name = "Fast key repeat, no press-and-hold"
+records = ["defaults:NSGlobalDomain:*KeyRepeat", "defaults:NSGlobalDomain:ApplePressAndHoldEnabled"]
+
+[[feature]]
+theme = "Interface"
+name = "Hidden files shown"
+records = ["defaults:NSGlobalDomain:AppleShowAllFiles"]
+
+[[feature]]
+theme = "Interface"
+name = "Trash emptied after 30 days"
+records = ["defaults:com.apple.finder:FXRemoveOldTrashItems"]
+
+[[feature]]
+theme = "Services"
+name = "Background services of macOS off"
+records = ["service:*"]
+
+[[feature]]
+theme = "Services"
+name = "Spotlight index off"
+records = ["spotlight"]
+
+[[feature]]
+theme = "Remote access"
+name = "Remote Login and Screen Sharing on"
+records = ["remote-access:*"]
+
+[[feature]]
+theme = "Remote access"
+name = "Tailscale, logged in to the tailnet"
+records = ["tailscale", "formula:tailscale"]
+
+[[feature]]
+theme = "Remote access"
+name = "Status pages in the favorites of Safari"
+records = ["file:{home}/Library/Safari/Bookmarks.plist"]
+
+[[feature]]
+theme = "Remote access"
+name = "Idle sessions logged out after 2 hours"
+records = ["file:*idle-logout*"]
+
+[[feature]]
+theme = "Updates and power"
+name = "Updates installed by themselves"
+records = ["defaults:*com.apple.SoftwareUpdate:AutomaticallyInstallMacOSUpdates"]
+with = ["desktop"]
+
+[[feature]]
+theme = "Updates and power"
+name = "Updates installed by `inframac update` alone"
+records = ["defaults:*com.apple.SoftwareUpdate:AutomaticallyInstallMacOSUpdates"]
+with = ["server"]
+
+[[feature]]
+theme = "Updates and power"
+name = "High Power Mode on the charger, and a charge limit"
+records = ["power:ac:powermode", "charging:*"]

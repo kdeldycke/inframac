@@ -28,7 +28,6 @@ from inframac.engine.run import (
 from inframac.ops.services import ServiceRecord
 from inframac.pages import (
     APPLY_MARK,
-    CHART_BAR_SHARE,
     DOCS_URL,
     OFF_MARK,
     ON_MARK,
@@ -36,17 +35,19 @@ from inframac.pages import (
     REPORT_FORM,
     SERVICE_FOLDER,
     SIP_CAUTION,
+    Feature,
     MscpRelease,
     MscpRule,
     RecordBlock,
+    load_features,
     load_mscp,
     mscp_page,
     record_blocks,
     record_pages,
     record_urls,
-    records_chart,
     records_index,
     render_page,
+    role_feature_rows,
     service_pages,
     write_pages,
 )
@@ -94,21 +95,27 @@ def server_records(label: str) -> list[Record]:
     return service_records((label, False, "server"))
 
 
-def test_the_records_chart_draws_one_bar_per_scope_and_series():
-    """Machine roles with the same counts in every scope share one series, and
-    the longest bar fills its share of the row."""
-    roles, records = bundled_roles(), bundled_records()
-    columns, rows = roles.matrix(records)
-    chart = records_chart(roles, records)
-    distinct = {
-        tuple(counts[index] for counts in rows.values())
-        for index in range(len(columns))
-    }
-    assert chart.count('class="records-chart-key ') == len(distinct)
-    assert chart.count('class="records-chart-row"') == len(rows) * len(distinct)
-    assert f'style="width: {CHART_BAR_SHARE:.1f}%"' in chart
-    # The chart is one HTML block of Markdown: a blank line would end it.
-    assert "\n\n" not in chart
+def test_each_feature_of_the_roles_page_names_records():
+    """Each feature of the roles page matches records, or it would mark no role."""
+    records = bundled_records()
+    assert [
+        feature.name
+        for feature in load_features()
+        if not any(feature.matches(record) for record in records)
+    ] == []
+
+
+def test_a_role_gets_a_feature_through_the_records_it_applies():
+    records = load_records([("orchard.toml", ORCHARD_RECORDS)], RECORD_KINDS)
+    feature = Feature("Orchard", "Picks at dawn", ("defaults:*:PickHour",))
+    roles = bundled_roles()
+    theme, row = role_feature_rows(roles, records, [feature])
+    assert theme == ["**Orchard**", *("" for _ in roles.axes)]
+    # `ci` includes `server`, so it gets the feature of `server` too.
+    assert row == [
+        "Picks at dawn",
+        *(APPLY_MARK if role in {"server", "ci"} else "" for role in roles.axes),
+    ]
 
 
 def test_the_cli_page_lists_each_status_after_its_emoji():

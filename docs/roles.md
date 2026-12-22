@@ -92,176 +92,74 @@ An account kept to administer the machine: the account that the controller conne
 
 A standard account, for a person who logs in now and then, at the screen or through Screen Sharing. It gets the same records as `admin` to turn things off. On a server, its Dock holds System Settings alone, it opens its apps from Finder > Applications, and it cannot unlock FileVault at startup.
 
-## Records per role
+## What each role gets
 
-Pick the roles of a machine and of its accounts from this table:
+Each row names a feature, and ✔️ marks each role whose records give it. A role also gets the marks of the roles that it includes:
 
 ```{python:render}
 :mirror:
 from click_extra import CornerHeader, TableFormat, render_table
 from inframac.engine.run import bundled_records, bundled_roles
+from inframac.pages import load_features, role_feature_rows
 
 roles = bundled_roles()
-records = bundled_records()
-columns, rows = roles.matrix(records)
-scopes = [
-    "The machine" if scope is None else f"Each `{scope}` account" for scope in rows
-]
 print(
     render_table(
-        [[scope, *counts] for scope, counts in zip(scopes, rows.values())],
+        role_feature_rows(roles, bundled_records(), load_features()),
         headers=[
-            CornerHeader("Records for", "Machine"),
-            *(f"`{role}`" for role in columns),
+            CornerHeader("Feature", "Role"),
+            *(f"[{roles.emojis[role]}](#{role})" for role in roles.axes),
         ],
         table_format=TableFormat.GITHUB,
-        colalign=("left", *("right" for _ in columns)),
+        colalign=("left", *("center" for _ in roles.axes)),
     )
 )
 ```
 
 <!-- mirror -->
 
-| ↓ Records for \\ Machine → | `desktop` | `server` | `ci` |
-| :------------------------- | --------: | -------: | ---: |
-| The machine                |        57 |      255 |  255 |
-| Each `owner` account       |       475 |      158 |  158 |
-| Each `admin` account       |       413 |      415 |  415 |
-| Each `guest` account       |       409 |      410 |  410 |
-
-<!-- mirror-end -->
-
-```{python:render}
-:mirror:
-from inframac.pages import records_chart
-
-print(records_chart(roles, records))
-```
-
-<!-- mirror -->
-
-<div class="records-chart">
-<p class="records-chart-legend">
-<span><span class="records-chart-key records-chart-series-1"></span>🖥️ <code>desktop</code></span>
-<span><span class="records-chart-key records-chart-series-2"></span>🗄️ <code>server</code> and 🏗️ <code>ci</code></span>
-</p>
-<div class="records-chart-group">
-<p>The machine</p>
-<p class="records-chart-row" title="desktop machine, the machine: 57 records"><span class="records-chart-bar records-chart-series-1" style="width: 10.2%"></span><span class="records-chart-value">57</span></p>
-<p class="records-chart-row" title="server or ci machine, the machine: 255 records"><span class="records-chart-bar records-chart-series-2" style="width: 45.6%"></span><span class="records-chart-value">255</span></p>
-</div>
-<div class="records-chart-group">
-<p>Each <code>owner</code> account</p>
-<p class="records-chart-row" title="desktop machine, each owner account: 475 records"><span class="records-chart-bar records-chart-series-1" style="width: 85.0%"></span><span class="records-chart-value">475</span></p>
-<p class="records-chart-row" title="server or ci machine, each owner account: 158 records"><span class="records-chart-bar records-chart-series-2" style="width: 28.3%"></span><span class="records-chart-value">158</span></p>
-</div>
-<div class="records-chart-group">
-<p>Each <code>admin</code> account</p>
-<p class="records-chart-row" title="desktop machine, each admin account: 413 records"><span class="records-chart-bar records-chart-series-1" style="width: 73.9%"></span><span class="records-chart-value">413</span></p>
-<p class="records-chart-row" title="server or ci machine, each admin account: 415 records"><span class="records-chart-bar records-chart-series-2" style="width: 74.3%"></span><span class="records-chart-value">415</span></p>
-</div>
-<div class="records-chart-group">
-<p>Each <code>guest</code> account</p>
-<p class="records-chart-row" title="desktop machine, each guest account: 409 records"><span class="records-chart-bar records-chart-series-1" style="width: 73.2%"></span><span class="records-chart-value">409</span></p>
-<p class="records-chart-row" title="server or ci machine, each guest account: 410 records"><span class="records-chart-bar records-chart-series-2" style="width: 73.4%"></span><span class="records-chart-value">410</span></p>
-</div>
-</div>
-
-<!-- mirror-end -->
-
-Each kind of record, by machine role:
-
-```{python:render}
-:mirror:
-kinds = sorted({record.kind for record in records})
-tables = {}
-parts = []
-for index, role in enumerate(columns):
-    table = []
-    for kind in kinds:
-        _, by_scope = roles.matrix([record for record in records if record.kind == kind])
-        cells = [counts[index] for counts in by_scope.values()]
-        if any(cells):
-            table.append([f"[`{kind}`](configuration.md#kind-{kind})", *cells])
-    same = next((other for other, kept in tables.items() if kept == table), None)
-    tables[role] = table
-    if same:
-        parts.append(f"A `{role}` machine gets the records of a `{same}` machine.")
-        continue
-    parts.append(f"On a `{role}` machine:")
-    parts.append(
-        render_table(
-            table,
-            headers=[CornerHeader("Kind", "Records for"), *scopes],
-            table_format=TableFormat.GITHUB,
-            colalign=("left", *("right" for _ in scopes)),
-        )
-    )
-print("\n\n".join(parts))
-```
-
-<!-- mirror -->
-
-On a `desktop` machine:
-
-| ↓ Kind \\ Records for →                                                  | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
-| :----------------------------------------------------------------------- | ----------: | -------------------: | -------------------: | -------------------: |
-| [`account`](configuration.md#kind-account)                               |           0 |                    1 |                    1 |                    1 |
-| [`authorization`](configuration.md#kind-authorization)                   |           9 |                    0 |                    0 |                    0 |
-| [`authorized-keys`](configuration.md#kind-authorized-keys)               |           0 |                    0 |                    0 |                    1 |
-| [`charging`](configuration.md#kind-charging)                             |           2 |                    0 |                    0 |                    0 |
-| [`checkout`](configuration.md#kind-checkout)                             |           0 |                    1 |                    0 |                    0 |
-| [`chromium-extension`](configuration.md#kind-chromium-extension)         |           0 |                    3 |                    2 |                    2 |
-| [`command-line-tools`](configuration.md#kind-command-line-tools)         |           1 |                    0 |                    0 |                    0 |
-| [`container`](configuration.md#kind-container)                           |           0 |                    2 |                    0 |                    0 |
-| [`defaults`](configuration.md#kind-defaults)                             |          28 |                  448 |                   42 |                   37 |
-| [`display`](configuration.md#kind-display)                               |           0 |                    1 |                    1 |                    1 |
-| [`file`](configuration.md#kind-file)                                     |           1 |                    4 |                    0 |                    0 |
-| [`formula`](configuration.md#kind-formula)                               |           1 |                    0 |                    0 |                    0 |
-| [`homebrew`](configuration.md#kind-homebrew)                             |           1 |                    0 |                    0 |                    0 |
-| [`json`](configuration.md#kind-json)                                     |           0 |                    5 |                    2 |                    2 |
-| [`link`](configuration.md#kind-link)                                     |           0 |                    3 |                    0 |                    0 |
-| [`location-service`](configuration.md#kind-location-service)             |           1 |                    0 |                    0 |                    0 |
-| [`login-item`](configuration.md#kind-login-item)                         |           0 |                    7 |                    0 |                    0 |
-| [`machine-name`](configuration.md#kind-machine-name)                     |           4 |                    0 |                    0 |                    0 |
-| [`network-order`](configuration.md#kind-network-order)                   |           1 |                    0 |                    0 |                    0 |
-| [`network-service`](configuration.md#kind-network-service)               |           1 |                    0 |                    0 |                    0 |
-| [`packages`](configuration.md#kind-packages)                             |           2 |                    0 |                    0 |                    0 |
-| [`power`](configuration.md#kind-power)                                   |           3 |                    0 |                    0 |                    0 |
-| [`service`](configuration.md#kind-service)                               |           0 |                    0 |                  365 |                  365 |
-| [`time-machine`](configuration.md#kind-time-machine)                     |           1 |                    0 |                    0 |                    0 |
-| [`time-machine-exclusion`](configuration.md#kind-time-machine-exclusion) |           1 |                    0 |                    0 |                    0 |
-
-On a `server` machine:
-
-| ↓ Kind \\ Records for →                                          | The machine | Each `owner` account | Each `admin` account | Each `guest` account |
-| :--------------------------------------------------------------- | ----------: | -------------------: | -------------------: | -------------------: |
-| [`account`](configuration.md#kind-account)                       |           0 |                    1 |                    1 |                    1 |
-| [`authorization`](configuration.md#kind-authorization)           |           9 |                    0 |                    0 |                    0 |
-| [`authorized-keys`](configuration.md#kind-authorized-keys)       |           0 |                    0 |                    0 |                    1 |
-| [`charging`](configuration.md#kind-charging)                     |           2 |                    0 |                    0 |                    0 |
-| [`checkout`](configuration.md#kind-checkout)                     |           0 |                    1 |                    0 |                    0 |
-| [`command-line-tools`](configuration.md#kind-command-line-tools) |           1 |                    0 |                    0 |                    0 |
-| [`defaults`](configuration.md#kind-defaults)                     |          27 |                  153 |                   46 |                   41 |
-| [`file`](configuration.md#kind-file)                             |          10 |                    0 |                    3 |                    1 |
-| [`filevault-user`](configuration.md#kind-filevault-user)         |           0 |                    0 |                    0 |                    1 |
-| [`formula`](configuration.md#kind-formula)                       |           2 |                    0 |                    0 |                    0 |
-| [`homebrew`](configuration.md#kind-homebrew)                     |           1 |                    0 |                    0 |                    0 |
-| [`link`](configuration.md#kind-link)                             |           0 |                    3 |                    0 |                    0 |
-| [`location-service`](configuration.md#kind-location-service)     |           1 |                    0 |                    0 |                    0 |
-| [`machine-name`](configuration.md#kind-machine-name)             |           4 |                    0 |                    0 |                    0 |
-| [`network-service`](configuration.md#kind-network-service)       |           2 |                    0 |                    0 |                    0 |
-| [`packages`](configuration.md#kind-packages)                     |           1 |                    0 |                    0 |                    0 |
-| [`power`](configuration.md#kind-power)                           |           7 |                    0 |                    0 |                    0 |
-| [`profile`](configuration.md#kind-profile)                       |           2 |                    0 |                    0 |                    0 |
-| [`remote-access`](configuration.md#kind-remote-access)           |           2 |                    0 |                    0 |                    0 |
-| [`service`](configuration.md#kind-service)                       |         180 |                    0 |                  365 |                  365 |
-| [`spotlight`](configuration.md#kind-spotlight)                   |           1 |                    0 |                    0 |                    0 |
-| [`tailscale`](configuration.md#kind-tailscale)                   |           1 |                    0 |                    0 |                    0 |
-| [`time-machine`](configuration.md#kind-time-machine)             |           1 |                    0 |                    0 |                    0 |
-| [`time-zone`](configuration.md#kind-time-zone)                   |           1 |                    0 |                    0 |                    0 |
-
-A `ci` machine gets the records of a `server` machine.
+| ↓ Feature \\ Role →                                                | [🧱](#base) | [🖥️](#desktop) | [🗄️](#server) | [🏗️](#ci) | [👤](#owner) | [🔑](#admin) | [🧳](#guest) |
+| :----------------------------------------------------------------- | :---------: | :------------: | :-----------: | :-------: | :----------: | :----------: | :----------: |
+| **Apps**                                                           |             |                |               |           |              |              |              |
+| Homebrew, mpm and the Command Line Tools                           |     ✔️      |       ✔️       |      ✔️       |    ✔️     |              |              |              |
+| The apps of a desktop, from its package list                       |             |       ✔️       |               |           |              |              |              |
+| Login items of the owner's apps                                    |             |                |               |           |      ✔️      |              |              |
+| Helium with its content blockers                                   |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Dock of the tools of an administrator, on a server                 |             |                |               |           |              |      ✔️      |              |
+| Dock with System Settings alone, on a server                       |             |                |               |           |              |              |      ✔️      |
+| Safari opens the landing page of the server                        |             |                |               |           |              |      ✔️      |      ✔️      |
+| **Privacy**                                                        |             |                |               |           |              |              |              |
+| Crash reports and Mac Analytics off                                |     ✔️      |       ✔️       |      ✔️       |    ✔️     |              |              |              |
+| Siri and its data sharing off                                      |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Personalized ads off                                               |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Apple Intelligence off, by a profile                               |             |                |      ✔️       |    ✔️     |              |              |              |
+| Global Privacy Control in Safari, and no Private Click Measurement |             |                |               |           |      ✔️      |              |              |
+| **Security**                                                       |             |                |               |           |              |              |              |
+| Settings panes locked to administrators                            |     ✔️      |       ✔️       |      ✔️       |    ✔️     |              |              |              |
+| SSH with keys only                                                 |             |                |      ✔️       |    ✔️     |              |              |              |
+| SSH keys from the machine file                                     |             |                |               |           |              |              |      ✔️      |
+| No FileVault unlock at startup                                     |             |                |               |           |              |              |      ✔️      |
+| Screen locked after a few idle minutes                             |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
+| AirPlay receiver and Bluetooth sharing off                         |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Bonjour advertising off                                            |             |       ✔️       |               |           |              |              |              |
+| **Interface**                                                      |             |                |               |           |              |              |              |
+| Animations, motion and transparency off                            |             |                |               |           |              |      ✔️      |      ✔️      |
+| Black wallpaper                                                    |             |                |               |           |              |      ✔️      |      ✔️      |
+| Fast key repeat, no press-and-hold                                 |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Hidden files shown                                                 |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Trash emptied after 30 days                                        |             |                |               |           |      ✔️      |      ✔️      |      ✔️      |
+| **Services**                                                       |             |                |               |           |              |              |              |
+| Background services of macOS off                                   |             |                |      ✔️       |    ✔️     |              |      ✔️      |      ✔️      |
+| Spotlight index off                                                |             |                |      ✔️       |    ✔️     |              |              |              |
+| **Remote access**                                                  |             |                |               |           |              |              |              |
+| Remote Login and Screen Sharing on                                 |             |                |      ✔️       |    ✔️     |              |              |              |
+| Tailscale, logged in to the tailnet                                |             |                |      ✔️       |    ✔️     |              |              |              |
+| Status pages in the favorites of Safari                            |             |                |               |           |              |      ✔️      |              |
+| Idle sessions logged out after 2 hours                             |             |                |      ✔️       |    ✔️     |              |              |              |
+| **Updates and power**                                              |             |                |               |           |              |              |              |
+| Updates installed by themselves                                    |             |       ✔️       |               |           |              |              |              |
+| Updates installed by `inframac update` alone                       |             |                |      ✔️       |    ✔️     |              |              |              |
+| High Power Mode on the charger, and a charge limit                 |     ✔️      |       ✔️       |      ✔️       |    ✔️     |              |              |              |
 
 <!-- mirror-end -->
 
