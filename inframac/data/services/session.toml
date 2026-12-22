@@ -39,7 +39,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.Dock.agent"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 80 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"
@@ -53,7 +53,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.Finder"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
 # On macOS 27.2.1, each account keeps its Trash in `~/.Trash`. On a desktop, that folder carried the access control entry `group:everyone deny delete`. A report says that, on macOS 10.13.6, once a script had deleted that folder, Finder deleted each file at once, without the Trash.
 #
@@ -64,7 +64,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.FolderActionsDispatcher"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/FolderActionsDispatcher.app/Contents/MacOS/FolderActionsDispatcher"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
@@ -84,7 +84,7 @@ sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.ScriptMenuApp"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/Script Menu.app/Contents/MacOS/Script Menu"
 starts = ["at load", "kept alive"]
 sessions = ["Aqua"]

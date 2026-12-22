@@ -303,6 +303,47 @@ def test_the_notes_of_the_records_list_their_values():
     assert not joined
 
 
+ENGLISH_DAEMONS = frozenset({
+    "bird",
+    "deleted",
+    "gamed",
+    "heard",
+    "homed",
+    "scrod",
+    "timed",
+})
+"""Daemons whose names are also English words, which a note can use as prose."""
+
+
+def test_the_notes_name_each_daemon_as_code():
+    """A daemon of the catalog, or `launchd`, in a note renders as code.
+
+    The notes of the records and of the services count, and a daemon is a program
+    of the catalog whose name ends in `d`, like `logd`.
+    """
+    catalog = load_catalog()
+    entries = [
+        (f"{family.key}.toml", entry)
+        for family in catalog.families.values()
+        for entry in family.entries.values()
+    ]
+    daemons = {
+        name
+        for _, entry in entries
+        if re.fullmatch(r"[a-z]+d", name := entry.program.rpartition("/")[2])
+    }
+    names = "|".join(sorted(daemons - ENGLISH_DAEMONS | {"launchd"}))
+    daemon_re = re.compile(rf"(?<![\w./'-])(?:{names})(?![\w/-]|\.\w)")
+    notes = [*_notes(), *((name, entry.notes) for name, entry in entries)]
+    bare = [
+        f"{name}: {match.group()}"
+        for name, note in notes
+        for line in _prose(note)
+        for match in daemon_re.finditer(line)
+    ]
+    assert not bare
+
+
 def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
     records = load_records([("orchard.toml", ORCHARD_RECORDS)], RECORD_KINDS)
     page = record_pages([("orchard.toml", ORCHARD_RECORDS)], records)["orchard"]

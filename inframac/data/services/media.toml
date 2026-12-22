@@ -188,7 +188,7 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.rcd"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/rcd.app/Contents/MacOS/rcd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]

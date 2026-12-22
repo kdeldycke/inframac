@@ -21,7 +21,7 @@ removed = "26.7.2"
 role = "Installs the profiles of Device Enrollment."
 
 [daemon."com.apple.ODSAgent"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/ODSAgent.app/Contents/MacOS/ODSAgent"
 starts = ["kept alive"]
 added = "15.8.2"

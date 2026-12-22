@@ -9,7 +9,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.eligibilityd"]
-# On macOS 27.0.1, it keeps the eligibility of Apple Intelligence in the domain `OS_ELIGIBILITY_DOMAIN_GREYMATTER` of `/private/var/db/eligibilityd/eligibility.plist`, which depends on inputs like `DEVICE_AND_SIRI_LANGUAGE_MATCH`. A report says that with a Siri language other than that of the Mac, the Mac was not eligible and downloaded no model in 26 minutes, and that the downloads started within 5 minutes of the match. assistantd refuses a change of the Siri language from a process that Apple did not sign.
+# On macOS 27.0.1, it keeps the eligibility of Apple Intelligence in the domain `OS_ELIGIBILITY_DOMAIN_GREYMATTER` of `/private/var/db/eligibilityd/eligibility.plist`, which depends on inputs like `DEVICE_AND_SIRI_LANGUAGE_MATCH`. A report says that with a Siri language other than that of the Mac, the Mac was not eligible and downloaded no model in 26 minutes, and that the downloads started within 5 minutes of the match. `assistantd` refuses a change of the Siri language from a process that Apple did not sign.
 #
 # On macOS 27.2.1, it writes its answers to `/private/var/db/eligibilityd/eligibility.plist` and `/private/var/db/os_eligibility/eligibility.plist`, which belong to root and the group `_eligibilityd`. Each domain holds an answer, `os_eligibility_answer_t`, its source, `os_eligibility_answer_source_t`, and the status of each input, like `OS_ELIGIBILITY_INPUT_COUNTRY_BILLING`, `OS_ELIGIBILITY_INPUT_COUNTRY_LOCATION` or `OS_ELIGIBILITY_INPUT_DEVICE_REGION_CODE`. Reports read the answer 0 as not valid, 1 as not available yet, 2 as not eligible, 3 as maybe and 4 as eligible. They read the source 1 as computed and 2 as forced, and the status 3 of an input as eligible and 2 as not eligible. The notification `com.apple.os-eligibility-domain.change.greymatter` announces a change of the domain of Apple Intelligence.
 #
@@ -29,7 +29,7 @@ first-seen = "27.2.1"
 #
 # Reports say that a write as root to these files fails with `Operation not permitted` while SIP is on, on macOS 26.5 and on a beta of macOS 27.
 #
-# On macOS 27.2.1, launchd knows no `com.apple.eligibilityd` in the `gui` domain of an account. A report says that a beta of macOS 27 ran one there, and that Siri then failed with bootstrap error 159.
+# On macOS 27.2.1, `launchd` knows no `com.apple.eligibilityd` in the `gui` domain of an account. A report says that a beta of macOS 27 ran one there, and that Siri then failed with bootstrap error 159.
 program = "/usr/libexec/eligibilityd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
@@ -83,7 +83,7 @@ role = "The catalog of the models of Apple Intelligence, for the account."
 [agent."com.apple.Siri.agent"]
 # On macOS 26, the iCloud sign-in dialog calls its Mach services, even with Siri off: without it, the sign-in fails with `AKAnisetteError Code=-8025`.
 #
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/Siri.app/Contents/MacOS/Siri"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -109,11 +109,11 @@ added = "15.8.2"
 role = "Runs the requests of Siri."
 
 [agent."com.apple.assistantd"]
-# On macOS 27.2.1, it keeps the state of Siri in `SiriAvailability` of `com.apple.assistant.backedup`, with `isAvailable`, `desiredOrchestrationMode`, `unavailabilityReasons` and the capabilities of each mode. Reports say that the mode 4 runs Siri with Apple Intelligence on macOS 26.5, and that 5 runs Siri AI on macOS 27, where assistantd computes the mode itself.
+# On macOS 27.2.1, it keeps the state of Siri in `SiriAvailability` of `com.apple.assistant.backedup`, with `isAvailable`, `desiredOrchestrationMode`, `unavailabilityReasons` and the capabilities of each mode. Reports say that the mode 4 runs Siri with Apple Intelligence on macOS 26.5, and that 5 runs Siri AI on macOS 27, where `assistantd` computes the mode itself.
 #
 # A report says that the key `Enable Offline Mode For Apple Intelligence` of the same domain chooses the version of Siri of the account, on macOS 27. True selects Siri Classic, and false allows Siri AI, whose beta setup stays a separate step. The Darwin notification `com.apple.siri.appleIntelligenceFallback.didChange` announces a change, and the binaries of macOS 27.3 carry both names. The key turns neither Siri nor Apple Intelligence on or off. Siri Classic cannot read the screen or summarize, the same report says.
 #
-# A report says that a restart of assistantd, of [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md) or of cfprefsd cuts the replies of Siri AI in progress, on macOS 27: assistantd holds the connections of its requests.
+# A report says that a restart of `assistantd`, of [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md) or of `cfprefsd` cuts the replies of Siri AI in progress, on macOS 27: `assistantd` holds the connections of its requests.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 59 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/Support/assistantd"
@@ -127,7 +127,7 @@ role = "The core of Siri."
 #
 # On macOS 27, the four-finger pinch that opens Apps needs it too. With the Spotlight index off, Command-Space still finds an app from its typed name, through Launch Services, and the empty panel lists no app.
 #
-# On macOS 27.2.1, its property list sets `Disabled` while the feature flag `IntelligenceFlow/Campo` is off. A report says that an override of that flag to false, in `/Library/Preferences/FeatureFlags/Domain/IntelligenceFlow.plist`, kept launchd from loading Siri AI after a restart, with SIP on, on a beta of macOS 27.2. [`com.apple.Spotlight`](com.apple.Spotlight.md) then drew the panel of Command-Space again.
+# On macOS 27.2.1, its property list sets `Disabled` while the feature flag `IntelligenceFlow/Campo` is off. A report says that an override of that flag to `false`, in `/Library/Preferences/FeatureFlags/Domain/IntelligenceFlow.plist`, kept `launchd` from loading Siri AI after a restart, with SIP on, on a beta of macOS 27.2. [`com.apple.Spotlight`](com.apple.Spotlight.md) then drew the panel of Command-Space again.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 186 MB, in the sessions of 2 accounts.
 program = "/System/Applications/Siri AI.app/Contents/MacOS/Siri AI"
@@ -299,7 +299,7 @@ starts = ["on an event", "on demand"]
 added = "26.7.2"
 
 [agent."com.apple.visualintelligenced"]
-# On macOS 27.2.1, its property list sets `Disabled` while the feature flag `Tamale/DaemonEnabled` is off. A report says that an override of that flag to false kept launchd from loading it after a restart, with SIP on, on a beta of macOS 27.2.
+# On macOS 27.2.1, its property list sets `Disabled` while the feature flag `Tamale/DaemonEnabled` is off. A report says that an override of that flag to `false` kept `launchd` from loading it after a restart, with SIP on, on a beta of macOS 27.2.
 program = "/System/Library/PrivateFrameworks/VisualIntelligenceServices.framework/visualintelligenced"
 starts = ["on an event", "on demand"]
 added = "27.0.1"

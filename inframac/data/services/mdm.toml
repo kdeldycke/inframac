@@ -56,7 +56,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.lightsoutmanagementd"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/lightsoutmanagementd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
@@ -76,7 +76,7 @@ added = "15.8.2"
 [daemon."com.apple.mdmclient.daemon.runatboot"]
 # macOS 26.5 turns it off by default: `launchctl print-disabled system` lists it as disabled.
 #
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/mdmclient"
 starts = ["at load"]
 added = "15.8.2"
@@ -88,7 +88,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.security.FDERecoveryAgent"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/FDERecoveryAgent"
 starts = ["at load"]
 added = "15.8.2"
@@ -114,7 +114,7 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.ManagedClientAgent.enrollagent"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/ManagedClient.app/Contents/Resources/ManagedClientAgent"
 starts = ["every 7200 s"]
 added = "15.8.2"

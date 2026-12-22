@@ -89,7 +89,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.translationd"]
-# Quick Look of an audio or video file in Finder loops without it. On macOS 27.2.1, with SIP off, `QuickLookUIService` retried `com.apple.translation.text`, a Mach service of this agent, at 81 to 84% CPU, with launchd at about 30% and logd at 12 to 18%. The loop went on after the Quick Look panel closed. A report says the same of macOS 27.0, at about 85% CPU. A text file does not start the loop: Finder draws its preview itself.
+# Quick Look of an audio or video file in Finder loops without it. On macOS 27.2.1, with SIP off, `QuickLookUIService` retried `com.apple.translation.text`, a Mach service of this agent, at 81 to 84% CPU, with `launchd` at about 30% and `logd` at 12 to 18%. The loop went on after the Quick Look panel closed. A report says the same of macOS 27.0, at about 85% CPU. A text file does not start the loop: Finder draws its preview itself.
 #
 # On a beta of macOS 27, another report says that the Music app loops the same way, at about 90% CPU, with no pause between its retries. On macOS 27.2.1, Music stayed near 1% CPU without this agent.
 #

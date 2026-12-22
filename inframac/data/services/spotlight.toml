@@ -28,7 +28,7 @@ first-seen = "27.2.1"
 role = "Tracks the activity for proactive features."
 
 [daemon."com.apple.metadata.mds"]
-# `mdutil -a -d` stops the indexing, yet launchd keeps this daemon running. On macOS 26, turning it off with `launchctl` made a typed search of Command-Space find nothing, where macOS 27 still finds the app.
+# `mdutil -a -d` stops the indexing, yet `launchd` keeps this daemon running. On macOS 26, turning it off with `launchctl` made a typed search of Command-Space find nothing, where macOS 27 still finds the app.
 #
 # On macOS 27.2.1, Recents in the sidebar of Finder is a saved Spotlight query on `kMDItemLastUsedDate`, in `Contents/Resources/MyLibraries/myDocuments.cannedSearch` of Finder. With the indexing off, Recents lists nothing.
 #
@@ -132,7 +132,7 @@ first-seen = "27.2.1"
 [agent."com.apple.hybridsearchd"]
 # On macOS 27.2.1, its property list sets `Disabled` only while the feature flags `PlatformDaemons`, `ObservationIndexing` and `MailIndexing` of `GenerativeLearningPlatform` are all off. macOS 27.2.1 declares no `PlatformDaemons`, which then reads off, so the other two decide.
 #
-# A report says that with overrides of these flags to false, Mail finds no message, with Apple Intelligence on or off, on a beta of macOS 27.2. Mail logs `MailSearchClient: Not ready since Generative Search feature flags are disabled`, and searches only the messages that it gave to Spotlight. With the overrides gone and a restart, the search worked again.
+# A report says that with overrides of these flags to `false`, Mail finds no message, with Apple Intelligence on or off, on a beta of macOS 27.2. Mail logs `MailSearchClient: Not ready since Generative Search feature flags are disabled`, and searches only the messages that it gave to Spotlight. With the overrides gone and a restart, the search worked again.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 97 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/hybridsearchd"

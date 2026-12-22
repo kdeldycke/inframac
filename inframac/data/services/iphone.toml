@@ -101,7 +101,7 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.mbuseragent"]
-# On macOS 27.2.1, while it is off, Setup Assistant ends at the first login of a new account, but loginwindow never starts the Dock, Finder and the menu bar.
+# On macOS 27.2.1, while it is off, Setup Assistant ends at the first login of a new account, but `loginwindow` never starts the Dock, Finder and the menu bar.
 program = "/System/Library/CoreServices/Setup Assistant.app/Contents/Resources/mbuseragent"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]

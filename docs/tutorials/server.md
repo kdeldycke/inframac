@@ -131,7 +131,7 @@ A server keeps Touch ID on, for the password prompts at its screen, like the ins
 
 A finger acts only at the sensor of the Mac: it unlocks the screen and answers the administrator prompts. It never acts over SSH or Screen Sharing. macOS still asks for the password at the first login after a restart, which unlocks FileVault, after 48 hours without an unlock, and to add or delete a finger. An account holds up to 3 fingers, and a Mac up to 5.
 
-The Touch ID & Password pane of System Settings needs the `com.apple.commerce` agent, which the records turn off in the sessions of the `admin` account and the guests. Without it, on macOS 27.2.1, the pane dims its Touch ID settings and shows each one off, while `bioutil -r` still reads them as set, and an enrolled finger still unlocks the screen. With SIP on, launchd loads the agent whatever its override: skip steps 3 and 6.
+The Touch ID & Password pane of System Settings needs the `com.apple.commerce` agent, which the records turn off in the sessions of the `admin` account and the guests. Without it, on macOS 27.2.1, the pane dims its Touch ID settings and shows each one off, while `bioutil -r` still reads them as set, and an enrolled finger still unlocks the screen. With SIP on, `launchd` loads the agent whatever its override: skip steps 3 and 6.
 
 To add or delete a finger of an account:
 
@@ -200,7 +200,7 @@ On macOS 27.2.1:
 
 ## Idle sessions
 
-Every 10 minutes, the LaunchDaemon `inframac.idle-logout` ends each GUI session idle for 2 hours, of any account, administrators included, with `launchctl bootout gui/UID`. The work that its apps did not save is lost. launchd loads the LaunchDaemon at the next restart.
+Every 10 minutes, the LaunchDaemon `inframac.idle-logout` ends each GUI session idle for 2 hours, of any account, administrators included, with `launchctl bootout gui/UID`. The work that its apps did not save is lost. `launchd` loads the LaunchDaemon at the next restart.
 
 - The session at the screen is idle since the last input of its keyboard or mouse.
 - A session in the background, behind the one at the screen, is idle since the daemon first saw it there.
@@ -347,7 +347,7 @@ Set it to the memory of the Mac minus what macOS uses at the login window, plus 
 
 ## SIP on or off
 
-Servers and their `admin` and `guest` accounts turn off more than half of the background services of macOS 27.2.1, and Spotlight. launchd keeps them off only while System Integrity Protection is off, apart from 12 daemons and 3 agents that its `RemovableServices` lists, whose records apply with SIP on too. With SIP on, it loads them at each startup whatever their override, and their records report ✋ blocked, which a drift check does not count as a change. A LaunchDaemon that writes the overrides again at each startup does not help: launchd refuses to stop a service that it loaded. A kill does not help either: on macOS 27.2.1, 34 of the 56 daemons that root killed ran again within 10 seconds, and launchd starts the others at the next call of a client. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
+Servers and their `admin` and `guest` accounts turn off more than half of the background services of macOS 27.2.1, and Spotlight. `launchd` keeps them off only while System Integrity Protection is off, apart from 12 daemons and 3 agents that its `RemovableServices` lists, whose records apply with SIP on too. With SIP on, it loads them at each startup whatever their override, and their records report ✋ blocked, which a drift check does not count as a change. A LaunchDaemon that writes the overrides again at each startup does not help: `launchd` refuses to stop a service that it loaded. A kill does not help either: on macOS 27.2.1, 34 of the 56 daemons that root killed ran again within 10 seconds, and `launchd` starts the others at the next call of a client. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
 
 On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1, with 68 of these services off:
 
@@ -373,7 +373,7 @@ Reports say that iPhone and iPad apps open only under Full Security or Reduced S
 Each change of SIP takes recoveryOS, at the Mac itself: no command changes it over SSH. Turning SIP back on resets the overrides: the services start again at the next startup.
 
 ```{todo}
-Test `csrutil enable --without fs` on a server, which turns SIP on apart from its file system protection. A report says that launchd then keeps the overrides of the services of macOS, as with SIP off, on macOS 26 on Intel and on macOS 27.2 on Apple silicon. The same report says that this partial SIP sets Permissive Security, that iPhone and iPad apps then stop opening, and that macOS warns of an unsupported configuration.
+Test `csrutil enable --without fs` on a server, which turns SIP on apart from its file system protection. A report says that `launchd` then keeps the overrides of the services of macOS, as with SIP off, on macOS 26 on Intel and on macOS 27.2 on Apple silicon. The same report says that this partial SIP sets Permissive Security, that iPhone and iPad apps then stop opening, and that macOS warns of an unsupported configuration.
 ```
 
 ```{todo}

@@ -14,7 +14,7 @@ $ inframac apply --machine-role server --account alice=admin
 
 ### Scheduled drift runs
 
-A launchd agent can run `check --table-format json` once a day. For the privacy controls of macOS, it is a new process: at its first run, macOS asks again for each permission that its records need. macOS gives each permission to the program that launchd starts, and each other job that starts the same program gets it too.
+A `launchd` agent can run `check --table-format json` once a day. For the privacy controls of macOS, it is a new process: at its first run, macOS asks again for each permission that its records need. macOS gives each permission to the program that `launchd` starts, and each other job that starts the same program gets it too.
 
 | Records                                                         | Permission                  |
 | :-------------------------------------------------------------- | :-------------------------- |

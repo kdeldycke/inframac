@@ -56,9 +56,9 @@ starts = ["kept alive", "on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.ReportCrash.Root"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
-# On macOS 27.2.1, launchd also marks it `force-enabled`, and starts it whatever that override. A report saw it run after a restart with the override in place and SIP on, on a beta of macOS 27.2.
+# On macOS 27.2.1, `launchd` also marks it `force-enabled`, and starts it whatever that override. A report saw it run after a restart with the override in place and SIP on, on a beta of macOS 27.2.
 program = "/System/Library/CoreServices/ReportCrash"
 starts = ["on demand"]
 added = "15.8.2"
@@ -89,7 +89,7 @@ role = "Sends the diagnostics to Apple."
 
 [daemon."com.apple.analyticsd"]
 # ```{warning}
-# This daemon never stays off: launchd marks it `force-enabled` on macOS 27.2.1, and loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
+# This daemon never stays off: `launchd` marks it `force-enabled` on macOS 27.2.1, and loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
 # ```
 #
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, for the system.
@@ -206,7 +206,7 @@ first-seen = "27.2.1"
 
 [daemon."com.apple.osanalytics.osanalyticshelper"]
 # ```{warning}
-# This daemon never stays off: launchd marks it `force-enabled` on macOS 27.2.1, and loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
+# This daemon never stays off: `launchd` marks it `force-enabled` on macOS 27.2.1, and loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
 # ```
 program = "/System/Library/CoreServices/osanalyticshelper"
 starts = ["on an event", "on demand"]
@@ -267,7 +267,7 @@ first-seen = "27.2.1"
 
 [daemon."com.apple.symptomsd-diag"]
 # ```{warning}
-# This daemon never stays off: launchd loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
+# This daemon never stays off: `launchd` loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
 # ```
 program = "/usr/libexec/symptomsd-diag"
 starts = ["on an event", "on demand"]
@@ -331,18 +331,18 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.DiagnosticsReporter"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
-# A report says that its override and that of [`com.apple.ReportGPURestart`](com.apple.ReportGPURestart.md) kept launchd from loading either one after a restart, with SIP on, on a beta of macOS 27.2. The crash reports go on: [`com.apple.ReportCrash`](com.apple.ReportCrash.md) still writes them.
+# A report says that its override and that of [`com.apple.ReportGPURestart`](com.apple.ReportGPURestart.md) kept `launchd` from loading either one after a restart, with SIP on, on a beta of macOS 27.2. The crash reports go on: [`com.apple.ReportCrash`](com.apple.ReportCrash.md) still writes them.
 program = "/System/Library/CoreServices/Diagnostics Reporter.app/Contents/MacOS/Diagnostics Reporter"
 starts = ["on a path"]
 added = "15.8.2"
 role = "Shows the dialog of an app that quit unexpectedly, with its Report button."
 
 [agent."com.apple.ReportCrash"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
-# On macOS 27.2.1, launchd also marks it `force-enabled`, and starts it whatever that override. A report saw it run after a restart with the override in place and SIP on, on a beta of macOS 27.2.
+# On macOS 27.2.1, `launchd` also marks it `force-enabled`, and starts it whatever that override. A report saw it run after a restart with the override in place and SIP on, on a beta of macOS 27.2.
 #
 # On macOS 27.2.1, the reports go to `~/Library/Logs/DiagnosticReports` of the account, and to `/Library/Logs/DiagnosticReports` for the system. Only the owner of these folders and the group `_analyticsusers` can open them. Beside the crash reports, `.ips` files, they hold other reports, like `cpu_resource.diag` files for the CPU use of a process, and `.shutdownStall` files for the stalls of a shutdown.
 program = "/System/Library/CoreServices/ReportCrash"
@@ -372,7 +372,7 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.diagnosticextensionsd"]
-# On macOS 27.2.1, launchd marks it `force-enabled`, like [`com.apple.analyticsd`](com.apple.analyticsd.md), which starts whatever its override.
+# On macOS 27.2.1, `launchd` marks it `force-enabled`, like [`com.apple.analyticsd`](com.apple.analyticsd.md), which starts whatever its override.
 #
 # ```{todo}
 # In an `admin` session, after a restart, check whether this agent runs while its override is off. If it runs, delete its record of `inframac/data/records/services.toml`, as for [`com.apple.analyticsd`](com.apple.analyticsd.md).

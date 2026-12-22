@@ -57,7 +57,7 @@ added = "15.8.2"
 role = "The local Kerberos realm, which Screen Sharing and file sharing can use."
 
 [daemon."com.apple.Kerberos.kdc"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/PrivateFrameworks/Heimdal.framework/Helpers/kdc"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -202,7 +202,7 @@ first-seen = "27.2.1"
 role = "Keybags and keys of FileVault and data protection."
 
 [daemon."com.apple.aslmanager"]
-# On macOS 27.2.1, [`com.apple.syslogd`](com.apple.syslogd.md) still writes the store of the Apple System Log in `/private/var/log/asl`. On a desktop, the store held one file a day of 5 to 50 KB, and two `BB` files of 520 and 610 KB, named after a month one year ahead. The manual page of aslmanager says that it removes the files of the store after 7 days by default, removes a file of messages with an expiry date once they all expire, and keeps the store under 150 MB.
+# On macOS 27.2.1, [`com.apple.syslogd`](com.apple.syslogd.md) still writes the store of the Apple System Log in `/private/var/log/asl`. On a desktop, the store held one file a day of 5 to 50 KB, and two `BB` files of 520 and 610 KB, named after a month one year ahead. The manual page of `aslmanager` says that it removes the files of the store after 7 days by default, removes a file of messages with an expiry date once they all expire, and keeps the store under 150 MB.
 #
 # The unified log, which `log show` reads, is elsewhere: on macOS 27.2.1, the manual page of `log` names `/var/db/diagnostics`.
 program = "/usr/sbin/aslmanager"
@@ -230,7 +230,7 @@ first-seen = "27.2.1"
 role = "Time Machine backups to the NAS."
 
 [daemon."com.apple.backupd-helper"]
-# A report says that its CacheDelete service, `com.apple.TMCacheDelete`, reports the space of the local snapshots of Time Machine about a minute after a snapshot, and still reports it for a while after their delete, on a beta of macOS 27.2. On macOS 27.2.1, `com.apple.TMCacheDeleteService.plist` of `/System/Library/CacheDelete` defines that service.
+# A report says that its `CacheDelete` service, `com.apple.TMCacheDelete`, reports the space of the local snapshots of Time Machine about a minute after a snapshot, and still reports it for a while after their delete, on a beta of macOS 27.2. On macOS 27.2.1, `com.apple.TMCacheDeleteService.plist` of `/System/Library/CacheDelete` defines that service.
 #
 # On macOS 27.2.1, the manual page of `tmutil` says that `tmutil thinlocalsnapshots {volume} {bytes} {urgency}` deletes local snapshots of the volume to try to free that many bytes, at an urgency from 1 to 4. It also says that `tmutil deletelocalsnapshots {volume}` deletes all of them.
 #
@@ -523,7 +523,7 @@ first-seen = "27.2.1"
 role = "Checks the ports for liquid, a hardware safety check."
 
 [daemon."com.apple.logd"]
-# A report says that the system log held 2.9 GB on a beta of macOS 27.2: 1.6 GB of entries in `/private/var/db/diagnostics`, and 1.3 GB of format strings in `/private/var/db/uuidtext`. There, `Persist` rotated by size, after about a day, and `Special` kept its entries for up to 30 days. In that report, its CacheDelete service, `com.apple.logd.cachedelete`, answered 0 bytes at each urgency, so macOS never frees the log for space. `log erase --all`, then `log erase --uuidtext`, as root, took the two folders to 555 MB, and logd wrote new entries at once.
+# A report says that the system log held 2.9 GB on a beta of macOS 27.2: 1.6 GB of entries in `/private/var/db/diagnostics`, and 1.3 GB of format strings in `/private/var/db/uuidtext`. There, `Persist` rotated by size, after about a day, and `Special` kept its entries for up to 30 days. In that report, its `CacheDelete` service, `com.apple.logd.cachedelete`, answered 0 bytes at each urgency, so macOS never frees the log for space. `log erase --all`, then `log erase --uuidtext`, as root, took the two folders to 555 MB, and `logd` wrote new entries at once.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 90 MB, for the system.
 program = "/usr/libexec/logd"
@@ -561,7 +561,7 @@ role = "The login window, and the session of each account that is logged in."
 [daemon."com.apple.lsd"]
 # On macOS 27.2.1, the help of `lsregister` lists no `-kill` and no `-domain`, the options that setup scripts pass to rebuild the database of Launch Services. Its `-delete` deletes the database file, then asks for a restart. The tool is in `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/`.
 #
-# A report says that, from macOS 26.6.2 to 27.2.1, `lsregister -f {app}` failed with `failed to scan {app}: -10822`, the `kLSServerCommunicationErr` of Launch Services, in the sandbox where Homebrew 7 runs the install steps of a cask. That sandbox lets a process reach `com.apple.lsd.mapdb` and not `com.apple.lsd.modifydb`, two Mach services that launchd lists for lsd on macOS 27.3. The same command succeeded outside the sandbox.
+# A report says that, from macOS 26.6.2 to 27.2.1, `lsregister -f {app}` failed with `failed to scan {app}: -10822`, the `kLSServerCommunicationErr` of Launch Services, in the sandbox where Homebrew 7 runs the install steps of a cask. That sandbox lets a process reach `com.apple.lsd.mapdb` and not `com.apple.lsd.modifydb`, two Mach services that `launchd` lists for `lsd` on macOS 27.3. The same command succeeded outside the sandbox.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 92 MB, for the system and in the sessions of 3 accounts.
 program = "/usr/libexec/lsd"
@@ -571,7 +571,7 @@ first-seen = "27.2.1"
 role = "Finds and opens apps and documents (Launch Services)."
 
 [daemon."com.apple.mDNSResponder.reloaded"]
-# Setup scripts empty the DNS cache with `dscacheutil -flushcache`, then `killall -HUP mDNSResponder`, as root. On macOS 27.2.1, the manual page of `dscacheutil` says that `-flushcache` empties the cache of Directory Service, and that only extreme cases need it. The manual page of mDNSResponder documents the signals USR1, USR2 and INFO, and not HUP.
+# Setup scripts empty the DNS cache with `dscacheutil -flushcache`, then `killall -HUP mDNSResponder`, as root. On macOS 27.2.1, the manual page of `dscacheutil` says that `-flushcache` empties the cache of Directory Service, and that only extreme cases need it. The manual page of `mDNSResponder` documents the signals `USR1`, `USR2` and `INFO`, and not `HUP`.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/usr/sbin/mDNSResponder"
@@ -748,7 +748,7 @@ first-seen = "27.2.1"
 role = "Part of the app sandbox."
 
 [daemon."com.apple.screensharing"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/RemoteManagement/screensharingd.bundle/Contents/MacOS/screensharingd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -966,7 +966,7 @@ first-seen = "27.2.1"
 role = "Registers privileged helpers and login items."
 
 [daemon."com.openssh.sshd"]
-# On macOS 27.2.1, launchd lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/sshd-keygen-wrapper"
 starts = ["on demand"]
 added = "15.8.2"
@@ -1104,7 +1104,7 @@ added = "15.8.2"
 role = "Tracks login items and third-party daemons, like tailscaled."
 
 [agent."com.apple.cache_delete"]
-# On macOS 27.2.1, it runs `deleted`, which asks the services that `/System/Library/CacheDelete` defines to free space when the disk fills: 28 of them, like those of logd, revisiond, Spotlight, Time Machine and MobileAsset. A report says that the files that apps flag purgeable belong to [`com.apple.deleted_helper`](com.apple.deleted_helper.md), as `fspurgeable_data` and `fspurgeable_document`, on a beta of macOS 27.2. The local copies of the files of a File Provider app, like OneDrive, are such files.
+# On macOS 27.2.1, it runs `deleted`, which asks the services that `/System/Library/CacheDelete` defines to free space when the disk fills: 28 of them, like those of `logd`, `revisiond`, Spotlight, Time Machine and `MobileAsset`. A report says that the files that apps flag purgeable belong to [`com.apple.deleted_helper`](com.apple.deleted_helper.md), as `fspurgeable_data` and `fspurgeable_document`, on a beta of macOS 27.2. The local copies of the files of a File Provider app, like OneDrive, are such files.
 #
 # `purge` frees none of that space. On macOS 27.2.1, its manual page says that it empties the disk cache in memory, and that it does not touch the memory that apps allocate. It needs root: an account that runs it gets `Unable to purge disk buffers: Operation not permitted`.
 #
@@ -1435,7 +1435,7 @@ role = "Registers the login items of apps."
 [agent."com.apple.xtyped"]
 # On macOS 27.2.1, `atsutil server -ping` and `atsutil server -shutdown` only print `ATS is not supported starting macOS 14.`
 #
-# The manual page of `atsutil` says that `sudo atsutil databases -remove` deletes the font databases and caches of fontd, for the system and the current account. It adds that fontd builds them again from the standard font folders at the next logout, restart or start of fontd. The removal can lose the fonts turned on outside those folders, the font faces turned off and the font libraries.
+# The manual page of `atsutil` says that `sudo atsutil databases -remove` deletes the font databases and caches of `fontd`, for the system and the current account. It adds that `fontd` builds them again from the standard font folders at the next logout, restart or start of `fontd`. The removal can lose the fonts turned on outside those folders, the font faces turned off and the font libraries.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 56 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd"

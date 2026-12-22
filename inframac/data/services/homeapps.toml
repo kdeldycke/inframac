@@ -74,7 +74,7 @@ added = "15.8.2"
 role = "Predicts the time to leave and the commutes."
 
 [agent."com.apple.newsd"]
-# A report says that the restrictions `allowNews` and `allowNewsToday` of a profile hide News from Launch Services, on a beta of macOS 27.2: `open -a News` fails, but News.app still opens from its path.
+# A report says that the restrictions `allowNews` and `allowNewsToday` of a profile hide News from Launch Services, on a beta of macOS 27.2: `open -a News` fails, but `News.app` still opens from its path.
 program = "/System/Library/PrivateFrameworks/NewsDaemon.framework/newsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

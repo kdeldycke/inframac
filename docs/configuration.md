@@ -94,7 +94,7 @@ root = true
 roles = ["base"]
 ```
 
-Name each launchd job and each profile that a machine file adds with a prefix of your own, like `com.alice.` for the files of Alice. Name the file of a LaunchAgent after its label. The records of the package keep the `inframac.` prefix for theirs. A name alone then tells which jobs and profiles are yours: in `launchctl list`, in `sudo profiles list`, and in the Record column of the report.
+Name each `launchd` job and each profile that a machine file adds with a prefix of your own, like `com.alice.` for the files of Alice. Name the file of a LaunchAgent after its label. The records of the package keep the `inframac.` prefix for theirs. A name alone then tells which jobs and profiles are yours: in `launchctl list`, in `sudo profiles list`, and in the Record column of the report.
 
 `skip` leaves out records of the package, by glob patterns of the IDs that the Record column of the report shows, like `--skip`. The machine then keeps the value it has, or takes the value of a record of the machine file for the same key. Here, the Dock of the `owner` account goes back to the default of macOS, which shows it at all times:
 

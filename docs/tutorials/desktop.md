@@ -54,7 +54,7 @@ $ inframac learn orchard-laptop --domain com.apple.dock
 A LaunchAgent can run `check` each day and open an alert window when the Mac drifts. Write it with two `file` records in the machine file: a script in `~/.local/bin`, then the LaunchAgent that starts it. `{home}` in their paths and content stands for the home folder of the account.
 
 - Give the agent a label with a prefix of your own, like `com.alice.drift-check`, and name its file after that label. Its name then tells it apart from the `inframac.` agents of the package: see [Inventory](../configuration.md#inventory).
-- Start the script itself, not a shell with the script inline: System Settings lists a background item under the name of the program that launchd starts.
+- Start the script itself, not a shell with the script inline: System Settings lists a background item under the name of the program that `launchd` starts.
 - Start it with a shell that no other agent of the Mac starts. macOS gives each permission to that program, so each other job that starts it gets the permission too.
 - Leave out, with `--skip`, the records that need a permission the agent lacks: see [Scheduled drift runs](../cli.md#scheduled-drift-runs).
 - Open an alert window when `check` exits with a non-zero status: a report that only reaches a log file goes unread.
