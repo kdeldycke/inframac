@@ -28,15 +28,19 @@ inframac manages* in `AGENTS.md`.
     uv run --script tools/first_login.py --inventory DIR MACHINE NAME
         [--enable-system LABEL]... [--disable-system LABEL]...
         [--enable-user LABEL]... [--write DOMAIN KEY TYPE VALUE]...
-        [--save DOMAIN]... [--frames 15,45,90] [--keep] [--out DIR]
+        [--save DOMAIN]... [--frames 15,45,90] [--relogin] [--keep] [--out DIR]
 
 `--enable-system` enables a daemon and loads it, `--disable-system` stops and
 disables one, and `--enable-user` enables an agent in the `user` domain of the
 account, which holds its overrides before its first login. `--write` runs
 `defaults write` as the account before the login, and `--save` exports a domain
 of the account before the login and after it. `--keep` keeps the account and
-its session: a second run then tests a console that another account holds. The
-run writes its frames, its exports and `report.json` to `--out`.
+its session: a second run then tests a console that another account holds.
+`--relogin` ends the session after the first login, as `inframac account lock`
+does, then logs in again: the report times both logins from the log of Screen
+Sharing, from the start of the login to the check-in of the agent of the
+session, and counts the display gaps before it. The run writes its frames, its
+exports and `report.json` to `--out`.
 """
 
 from __future__ import annotations
@@ -44,6 +48,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
+import itertools
 import json
 import re
 import secrets
@@ -57,6 +62,7 @@ import threading
 import time
 import tomllib
 import zlib
+from datetime import datetime
 from pathlib import Path
 
 TYPE_CHECKING = False
@@ -91,6 +97,10 @@ BACKSPACE, TAB, RETURN, END = 0xFF08, 0xFF09, 0xFF0D, 0xFF57
 LOGIN_SECONDS = 60
 """How long a typed login may take to give the console to the account: a
 first login took 30 to 40 seconds on macOS 27.2.1."""
+
+INIT_SECONDS = 180
+"""How long a read of the Screen Sharing login may wait: the init of a virtual
+session comes once the session has logged the account in."""
 
 QUIET_SECONDS = 10
 """How long the viewer waits for an update before it asks for the screen again."""
@@ -214,7 +224,8 @@ def login(address: str, account: str, password: str) -> tuple[socket.socket, int
     128 bytes with the account at 0 and the password at 64, each ending in NUL.
 
     For a virtual session, the server sends its init only once the session has
-    logged the account in: about 25 seconds for a first login.
+    logged the account in: from 25 seconds to more than a minute for a first
+    login on macOS 27.2.1. Each read waits up to {data}`INIT_SECONDS`.
     """
     # A dependency of this script alone, from its inline metadata.
     from cryptography.hazmat.primitives.ciphers import (  # ty: ignore[import-not-found]
@@ -223,7 +234,7 @@ def login(address: str, account: str, password: str) -> tuple[socket.socket, int
         modes,
     )
 
-    sock = socket.create_connection((address, 5900), timeout=60)
+    sock = socket.create_connection((address, 5900), timeout=INIT_SECONDS)
     receive(sock, 12)
     sock.sendall(b"RFB 003.008\n")
     types = list(receive(sock, receive(sock, 1)[0]))
@@ -461,6 +472,123 @@ def watch(mac: Mac, account: str, stop: threading.Event, timeline: list) -> None
         stop.wait(10)
 
 
+def log_in(
+    mac: Mac, account: str, password: str, prefix: Path, frames_at: list[int]
+) -> dict:
+    """Log in to Screen Sharing as `account`, then save frames of its session.
+
+    :param prefix: the start of the path of each frame, like `out/t`.
+    :return: the console before the login, the session that the login got, the
+        time on the Mac when the login started, the frames and the errors met.
+    """
+    console = mac.console()
+    virtual = bool(console) and console != account
+    result: dict = {
+        "console": console or "login window",
+        "session": "virtual" if virtual else "console",
+        "started": mac.run("date '+%Y-%m-%d %H:%M:%S'").stdout.strip(),
+    }
+    frames: list[dict] = []
+    viewer = None
+    try:
+        sock, width, height = login(mac.address, account, password)
+        viewer = Viewer(sock, width, height)
+        viewer.start()
+        if not viewer.first.wait(30):
+            # A new virtual session can start no capture: see `Viewer`.
+            result["reconnected"] = "no update in 30 s"
+            viewer.close()
+            sock, width, height = login(mac.address, account, password)
+            viewer = Viewer(sock, width, height)
+            viewer.start()
+            viewer.first.wait(30)
+        frames.append({"at": 0, **viewer.snapshot(Path(f"{prefix}000.png"))})
+        if not virtual:
+            for attempt in (1, 2):
+                type_at_login_window(viewer.send, account, password)
+                result["typed logins"] = attempt
+                if mac.wait_for_console(account, LOGIN_SECONDS):
+                    break
+        start = time.monotonic()
+        for at in frames_at:
+            time.sleep(max(0, at - (time.monotonic() - start)))
+            frames.append({"at": at, **viewer.snapshot(Path(f"{prefix}{at:03d}.png"))})
+    except (OSError, RuntimeError) as ex:
+        result["vnc error"] = repr(ex)
+    finally:
+        if viewer:
+            viewer.close()
+            if viewer.error:
+                result["viewer error"] = repr(viewer.error)
+    result["frames"] = frames
+    return result
+
+
+def log_out(mac: Mac, account: str, uid: str) -> bool:
+    """End the session of `account` as `inframac account lock` does, by stopping
+    each process of the account, then wait until its `gui` domain is gone.
+
+    launchd starts some processes of the account again in its `user` domain,
+    so a process of the account can outlive the session.
+
+    :return: whether the session ended within 2 minutes.
+    """
+    mac.run(f"sudo -n /usr/bin/pkill -u {account}")
+    deadline = time.monotonic() + 120
+    while time.monotonic() < deadline:
+        if mac.run(
+            f"sudo -n /bin/launchctl print gui/{uid} >/dev/null 2>&1"
+        ).returncode:
+            return True
+        time.sleep(3)
+    return False
+
+
+def check_ins(log: str, uid: str, starts: list[str]) -> list[dict]:
+    """Time each login from the log of Screen Sharing.
+
+    Screen Sharing waits for the agent of the session of the account to check in
+    before it can read the screen: the line `SSDaemon_Checkin` with the user ID
+    of the account and `loginwindow 0`. On macOS 27.2.1, each login in a
+    virtual session, the first one or a later one, checked in 107 seconds after
+    its start, after a gap of about a minute once the agent of its login window
+    had quit: Screen Sharing logged `unable to get width and height of
+    display`, and sent a screen layout that TigerVNC refused with *Attempted to
+    configure an invalid screen layout*. A login at the console checked in
+    after 50 seconds, with no gap.
+
+    :param log: the log of `screensharingd`, from `log show --style compact`.
+    :param starts: the time on the Mac when each login started.
+    :return: for each login, the seconds until the agent checked in, and the
+        display gaps before then.
+    """
+    events = []
+    for line in log.splitlines():
+        try:
+            when = datetime.strptime(line[:23], "%Y-%m-%d %H:%M:%S.%f")
+        except ValueError:
+            continue
+        if f"effectiveUID {uid} " in line and "loginwindow 0" in line:
+            events.append((when, "agent"))
+        elif "unable to get width and height of display" in line:
+            events.append((when, "gap"))
+    bounds = [datetime.strptime(start, "%Y-%m-%d %H:%M:%S") for start in starts]
+    timings = []
+    for begin, end in itertools.pairwise([*bounds, datetime.max]):
+        inside = [(when, kind) for when, kind in events if begin <= when < end]
+        agent = next((when for when, kind in inside if kind == "agent"), None)
+        timings.append({
+            "agent after": None
+            if agent is None
+            else round((agent - begin).total_seconds()),
+            "display gaps": sum(
+                kind == "gap" and (agent is None or when < agent)
+                for when, kind in inside
+            ),
+        })
+    return timings
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -483,6 +611,11 @@ def main() -> int:
     parser.add_argument("--save", action="append", default=[], metavar="DOMAIN")
     parser.add_argument(
         "--frames", default="15,45,90", help="seconds after the login, comma-separated"
+    )
+    parser.add_argument(
+        "--relogin",
+        action="store_true",
+        help="end the session after the first login, then time a second login",
     )
     parser.add_argument(
         "--keep", action="store_true", help="keep the account and its session"
@@ -542,49 +675,18 @@ def main() -> int:
             f"sudo -n -u {account} -H /usr/bin/defaults export {domain} -"
         )
         (out / f"{domain}.before.plist").write_text(exported.stdout, encoding="UTF-8")
-    console = mac.console()
-    virtual = bool(console) and console != account
-    report["console"] = console or "login window"
-    report["session"] = "virtual" if virtual else "console"
     since = mac.run("date '+%Y-%m-%d %H:%M:%S'").stdout.strip()
     stop, timeline = threading.Event(), []
     watcher = threading.Thread(
         target=watch, args=(mac, account, stop, timeline), daemon=True
     )
     watcher.start()
-    frames: list[dict] = []
-    viewer = None
-    try:
-        sock, width, height = login(mac.address, account, password)
-        viewer = Viewer(sock, width, height)
-        viewer.start()
-        if not viewer.first.wait(30):
-            # A new virtual session can start no capture: see `Viewer`.
-            report["reconnected"] = "no update in 30 s"
-            viewer.close()
-            sock, width, height = login(mac.address, account, password)
-            viewer = Viewer(sock, width, height)
-            viewer.start()
-            viewer.first.wait(30)
-        frames.append({"at": 0, **viewer.snapshot(out / "t000.png")})
-        if not virtual:
-            for attempt in (1, 2):
-                type_at_login_window(viewer.send, account, password)
-                report["typed logins"] = attempt
-                if mac.wait_for_console(account, LOGIN_SECONDS):
-                    break
-        start = time.monotonic()
-        for at in (int(value) for value in args.frames.split(",")):
-            time.sleep(max(0, at - (time.monotonic() - start)))
-            frames.append({"at": at, **viewer.snapshot(out / f"t{at:03d}.png")})
-    except (OSError, RuntimeError) as ex:
-        report["vnc error"] = repr(ex)
-    finally:
-        if viewer:
-            viewer.close()
-            if viewer.error:
-                report["viewer error"] = repr(viewer.error)
-    report["frames"] = frames
+    frames_at = [int(value) for value in args.frames.split(",")]
+    logins = [log_in(mac, account, password, out / "t", frames_at)]
+    if args.relogin:
+        report["logged out"] = log_out(mac, account, uid)
+        logins.append(log_in(mac, account, password, out / "r", frames_at))
+    report["logins"] = logins
     stop.set()
     watcher.join(timeout=70)
     report["timeline"] = timeline
@@ -599,6 +701,15 @@ def main() -> int:
         timeout=600,
     ).stdout
     report["failed lookups"] = failed_lookups(log)
+    sharing = mac.run(
+        f"/usr/bin/log show --start '{since}' --style compact --predicate "
+        '\'process == "screensharingd" AND (eventMessage CONTAINS "SSDaemon_Checkin"'
+        ' OR eventMessage CONTAINS "unable to get width")\'',
+        timeout=600,
+    ).stdout
+    starts = [entry["started"] for entry in logins]
+    for entry, timing in zip(logins, check_ins(sharing, uid, starts), strict=True):
+        entry.update(timing)
     disabled = mac.run(
         f"sudo -n launchctl print-disabled system; sudo -n launchctl print-disabled user/{uid}"
     ).stdout
@@ -620,26 +731,19 @@ def main() -> int:
         )
         report["account remove"] = removed.stderr.strip().splitlines()[-2:]
     (out / "report.json").write_text(json.dumps(report, indent=1), encoding="UTF-8")
-    for key in (
-        "account add",
-        "session",
-        "console",
-        "reconnected",
-        "typed logins",
-        "vnc error",
-        "viewer error",
-        "failed and off",
-        "account remove",
-    ):
+    for key in ("account add", "logged out", "failed and off", "account remove"):
         if key in report:
             print(f"{key}: {report[key]}")
-    print(
-        "frames:",
-        ", ".join(
-            f"t{frame['at']:03d} ({frame['updates']} updates, last {frame['age']} s ago)"
-            for frame in frames
-        ),
-    )
+    for number, entry in enumerate(logins, 1):
+        shown = {key: value for key, value in entry.items() if key != "frames"}
+        print(f"login {number}: {shown}")
+        print(
+            "  frames:",
+            ", ".join(
+                f"{frame['at']} s ({frame['updates']} updates, last {frame['age']} s ago)"
+                for frame in entry["frames"]
+            ),
+        )
     print(
         "timeline:",
         " | ".join(f"{at}s {owner}: {','.join(seen)}" for at, owner, seen in timeline),

@@ -103,6 +103,26 @@ def test_each_failed_lookup_is_paired_with_the_service_of_its_connection():
     }
 
 
+SHARING = """\
+2026-12-22 10:39:25.991 Df screensharingd[90153:ae495] SSDaemon_Checkin  port = 9475 agentPort 4383 effectiveUID 0 sessionID 258 agent pid 90254 onconsole 0 vfb 1 loginwindow 1 postEventFlag 1 screenCaptureFlag 1
+2026-12-22 10:40:26.001 E  screensharingd[90153:ae494] unable to get width and height of display.
+2026-12-22 10:41:20.485 Df screensharingd[90153:ae495] SSDaemon_Checkin  port = 9475 agentPort 19323 effectiveUID 513 sessionID 258 agent pid 90490 onconsole 0 vfb 1 loginwindow 0 postEventFlag 1 screenCaptureFlag 1
+2026-12-22 10:50:13.100 Df screensharingd[90153:ae495] SSDaemon_Checkin  port = 9475 agentPort 20001 effectiveUID 513 sessionID 270 agent pid 91000 onconsole 0 vfb 1 loginwindow 0 postEventFlag 1 screenCaptureFlag 1
+"""
+"""The log of Screen Sharing for a first login with a gap, then a second login."""
+
+
+def test_each_login_is_timed_until_the_agent_of_its_session_checks_in():
+    tool = load("first_login")
+    timings = tool.check_ins(
+        SHARING, "513", ["2026-12-22 10:39:12", "2026-12-22 10:50:00"]
+    )
+    assert timings == [
+        {"agent after": 128, "display gaps": 1},
+        {"agent after": 13, "display gaps": 0},
+    ]
+
+
 def test_the_password_of_an_account_comes_from_its_reference_in_the_machine_file():
     document = {
         "accounts": [
