@@ -144,6 +144,10 @@ roles = ["owner"]
 [`homebrew`](#kind-homebrew)
 : Homebrew, from the installer package of a pinned release, checked against its SHA-256.
 
+(kind-homebrew-tap)=
+[`homebrew-tap`](#kind-homebrew-tap)
+: A tap of Homebrew outside the official ones, and the formulae and casks of it that Homebrew trusts.
+
 (kind-formula)=
 [`formula`](#kind-formula)
 : One Homebrew formula, like mpm.

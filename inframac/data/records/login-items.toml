@@ -70,6 +70,13 @@ roles = ["workstation", "owner"]
 app = "/Applications/MonitorControl.app"
 roles = ["workstation", "owner"]
 
+# The Launch at login switch of `mpm.app` 0.2.0 registers the app with
+# `SMAppService`, and keeps no key in its domain. On macOS 27.3, that switch
+# stays off beside this login item.
+[[login-item]]
+app = "/Applications/mpm.app"
+roles = ["workstation", "owner"]
+
 [[login-item]]
 app = "/Applications/OverSight.app"
 roles = ["workstation", "owner"]

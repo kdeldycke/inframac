@@ -1,5 +1,5 @@
 # The tools each Mac needs before its packages: the Command Line Tools, then
-# Homebrew, then mpm.
+# Homebrew, its taps, then mpm.
 [[command-line-tools]]
 roles = ["base"]
 
@@ -26,6 +26,25 @@ owner = "root"
 group = "wheel"
 root = true
 roles = ["base"]
+
+# The two taps of the workstation packages that no official tap carries.
+# mpm.app, the menu bar app of mpm, ships its cask from its own repository,
+# whose name does not start with `homebrew-`: the tap needs its URL. Its build is
+# not notarized, so its first launch waits for Open Anyway in System Settings >
+# Privacy & Security.
+[[homebrew-tap]]
+name = "kdeldycke/mpm-app"
+url = "https://github.com/kdeldycke/mpm-app"
+casks = ["mpm"]
+roles = ["workstation"]
+
+# pinentry-touchid reads the passphrase of GnuPG with Touch ID: without it, a
+# signature waits for the passphrase typed by hand. It is not in homebrew-core,
+# and its last release is 0.0.3, from 2022.
+[[homebrew-tap]]
+name = "jorgelbg/tap"
+formulae = ["pinentry-touchid"]
+roles = ["workstation"]
 
 [[formula]]
 name = "meta-package-manager"

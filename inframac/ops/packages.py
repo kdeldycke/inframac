@@ -1,4 +1,5 @@
-"""Package records: the Command Line Tools, Homebrew, formulae and mpm files.
+"""Package records: the Command Line Tools, Homebrew, its taps, formulae and mpm
+files.
 
 ```{code-block} toml
 [[command-line-tools]]
@@ -8,6 +9,11 @@ roles = ["base"]
 version = "7.0.16"
 sha256 = "577808c0d0102681ff2aa196d4b27ce64d6a07e32b44cfbad2a2a490c85a4e37"
 roles = ["base"]
+
+[[homebrew-tap]]
+name = "orchard/tap"
+formulae = ["cider"]
+roles = ["workstation"]
 
 [[formula]]
 name = "meta-package-manager"
@@ -27,6 +33,15 @@ Homebrew release, which the machine downloads from GitHub and checks against
 `sha256` before it opens it. The package installs Homebrew for `account`, by
 default the account of the connection. `formula` installs one formula with
 `brew`, which never runs as root.
+
+`homebrew-tap` adds a tap outside the official ones with `brew tap`, from `url`
+when its repository is not named `homebrew-{name}`. It then trusts the formulae
+and casks of the tap that it names, with `brew trust`: Homebrew 7.0.22 loads no
+package of a tap that it does not trust. Homebrew keeps that trust for each
+account, in `~/.homebrew/trust.json`. It files a package under the tap and its
+name, like `orchard/tap/cider`, or, for a tap with a URL of its own, under that
+URL and the name. The facts are the output of `brew tap` and of
+`brew trust --json=v1`.
 
 On macOS 27.2.1, Software Update downloads the packages of the Command Line
 Tools to `/Library/Updates`, in a folder named after the product key of the
@@ -488,6 +503,148 @@ class HomebrewRecord(Record):
             current="absent",
             desired=f"{self.version} for {account}",
             steps=(step,),
+        )
+
+
+TAP_RE: Final = re.compile(r"^[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+$")
+"""The name of a tap: its owner and its repository, like `orchard/tap`."""
+
+PACKAGE_RE: Final = re.compile(r"^[a-z0-9][a-z0-9@+._-]*$")
+"""The name of a formula or a cask in a tap."""
+
+
+@dataclass(frozen=True, kw_only=True)
+class HomebrewTapRecord(Record):
+    """A tap of Homebrew outside the official ones, and the packages of it that
+    Homebrew trusts."""
+
+    kind: ClassVar[str] = "homebrew-tap"
+
+    name: str
+    """The tap, like `orchard/tap`, which `brew tap` clones from
+    `https://github.com/orchard/homebrew-tap` with no `url`."""
+
+    url: str | None = None
+    """The Git URL of a tap whose repository is not named `homebrew-{name}`."""
+
+    formulae: tuple[str, ...] = ()
+    """The formulae of the tap that Homebrew trusts."""
+
+    casks: tuple[str, ...] = ()
+    """The casks of the tap that Homebrew trusts."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not TAP_RE.fullmatch(self.name):
+            msg = f"name {self.name!r} is not a tap, like orchard/tap."
+            raise ValueError(msg)
+        if self.url is not None and not self.url.startswith("https://"):
+            msg = "url must start with https://."
+            raise ValueError(msg)
+        if not self.formulae and not self.casks:
+            msg = "A tap needs a formula or a cask to trust."
+            raise ValueError(msg)
+        for package in (*self.formulae, *self.casks):
+            if not PACKAGE_RE.fullmatch(package):
+                msg = f"{package!r} is not the name of a formula or a cask."
+                raise ValueError(msg)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("homebrew-tap", self.name.lower())
+
+    @property
+    def id(self) -> str:
+        return f"homebrew-tap:{self.name}"
+
+    def _state(self, scope: Scope) -> tuple[set[str], dict[str, set[str]]]:
+        """The taps of the account, and the packages that Homebrew trusts, by kind."""
+
+        def read() -> tuple[set[str], dict[str, set[str]]]:
+            if not scope.facts.basics().get("homebrew"):
+                return set(), {}
+            taps, trust = scope.target.run_batch([
+                (BREW, "tap"),
+                (BREW, "trust", "--json=v1"),
+            ])
+            tapped = (
+                {line.strip().lower() for line in taps.stdout.splitlines()}
+                if taps.ok
+                else set()
+            )
+            try:
+                document = json.loads(trust.stdout) if trust.ok else {}
+            except json.JSONDecodeError:
+                document = {}
+            return tapped - {""}, {
+                kind: {str(entry).lower() for entry in document.get(kind, ())}
+                for kind in ("formulae", "casks")
+            }
+
+        return scope.facts.value(("homebrew-taps", scope.account), read)
+
+    def _trust_names(self, package: str) -> set[str]:
+        """The names under which Homebrew may file the trust of `package`."""
+        names = {f"{self.name}/{package}".lower()}
+        if self.url:
+            remote = self.url.removesuffix(".git").rstrip("/")
+            names.add(f"{remote}/{package}".lower())
+        return names
+
+    def resolve(self, scope: Scope) -> Outcome:
+        gate = CHECKS["homebrew"]
+        if gate.test(scope) is not True:
+            return scope.outcome(
+                self, Status.BLOCKED, note=f"{gate.name}: {gate.manual_step}"
+            )
+        tapped, trusted = self._state(scope)
+        wanted = [
+            (flag, kind, package)
+            for flag, kind, packages in (
+                ("--formula", "formulae", self.formulae),
+                ("--cask", "casks", self.casks),
+            )
+            for package in packages
+        ]
+        total = f"tapped, {len(wanted)} trusted"
+        if scope.facts.planned.get(("homebrew-tap", self.name.lower())):
+            return scope.outcome(self, Status.OK, current=total, desired=total)
+        missing = self.name.lower() not in tapped
+        untrusted = [
+            (flag, package)
+            for flag, kind, package in wanted
+            if not self._trust_names(package) & trusted.get(kind, set())
+        ]
+        if not missing and not untrusted:
+            return scope.outcome(self, Status.OK, current=total, desired=total)
+        scope.facts.planned["homebrew-tap", self.name.lower()] = True
+        steps: list[Step] = []
+        if missing:
+            steps.append(
+                Step(
+                    (
+                        "/usr/bin/env",
+                        "HOMEBREW_NO_AUTO_UPDATE=1",
+                        BREW,
+                        "tap",
+                        self.name,
+                        *((self.url,) if self.url else ()),
+                    ),
+                    account=scope.run_as,
+                    timeout=INSTALL_TIMEOUT,
+                )
+            )
+        steps.extend(
+            Step((BREW, "trust", flag, f"{self.name}/{package}"), account=scope.run_as)
+            for flag, package in untrusted
+        )
+        current = (
+            "absent"
+            if missing
+            else "untrusted: " + ", ".join(package for _, package in untrusted)
+        )
+        return scope.outcome(
+            self, Status.CHANGE, current=current, desired=total, steps=tuple(steps)
         )
 
 

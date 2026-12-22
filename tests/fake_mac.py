@@ -336,6 +336,14 @@ class FakeMac(Target):
     webstore: dict[str, tuple[str, bytes]] = field(default_factory=dict)
     """The newest build that the Chrome Web Store serves, by extension ID: its
     version and its CRX."""
+    taps: dict[str, str | None] = field(default_factory=dict)
+    """The taps of Homebrew, by name, with the URL of a tap that has one of its
+    own."""
+    trusted: dict[str, set[str]] = field(
+        default_factory=lambda: {"formulae": set(), "casks": set()}
+    )
+    """The packages that Homebrew trusts, by kind, as `brew trust --json=v1`
+    lists them."""
     lulu_rules: bytes | None = None
     """The rules file of LuLu, a binary keyed archive, or `None` before LuLu
     ever started."""
@@ -568,6 +576,32 @@ class FakeMac(Target):
                 if not self.command_line_tools:
                     return failure
                 return ok("/Library/Developer/CommandLineTools\n")
+            case (program, "tap") if program == BREW:
+                return ok("".join(f"{name}\n" for name in sorted(self.taps)))
+            case (program, "trust", "--json=v1") if program == BREW:
+                document = {kind: sorted(names) for kind, names in self.trusted.items()}
+                return ok(json.dumps({"taps": [], **document, "commands": []}))
+            case (
+                "/usr/bin/env",
+                "HOMEBREW_NO_AUTO_UPDATE=1",
+                program,
+                "tap",
+                name,
+                *url,
+            ) if program == BREW:
+                self.taps[name.lower()] = url[0] if url else None
+                return ok()
+            case (program, "trust", flag, target) if program == BREW and flag in {
+                "--formula",
+                "--cask",
+            }:
+                # Homebrew 7.0.22 files the trust of a package of a tap with a URL
+                # of its own under that URL.
+                tap, _, package = target.rpartition("/")
+                url = self.taps.get(tap.lower())
+                kind = "formulae" if flag == "--formula" else "casks"
+                self.trusted[kind].add(f"{url}/{package}" if url else target)
+                return ok()
             case (program, "list", "--formula", "-1") if program == BREW:
                 return ok("".join(f"{name}\n" for name in sorted(self.formulae)))
             case (program, "install", "--formula", name) if program == BREW:

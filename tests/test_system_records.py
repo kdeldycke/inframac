@@ -10,12 +10,13 @@ from importlib.resources import files
 import pytest
 
 from inframac.catalog import load_catalog
+from inframac.engine.facts import MPM
 from inframac.engine.plan import Status
 from inframac.engine.records import RecordError
 from inframac.inventory import Account, Machine
 from inframac.ops.defaults import KEEP_MODE_SCRIPT, parse_export
 from inframac.ops.files import WRITE_SCRIPT
-from inframac.ops.packages import HOMEBREW_SCRIPT
+from inframac.ops.packages import BREW, HOMEBREW_SCRIPT
 from inframac.ops.spotlight import parse_status
 from inframac.ops.system import CHARGING_READ_SCRIPT, parse_custom
 from inframac.ops.time_machine import AFP_REMOVED
@@ -834,6 +835,87 @@ def test_a_formula_waits_for_homebrew():
     outcomes = plan(FakeMac(executables=set()), text, server())
     assert outcomes[0].status is Status.BLOCKED
     assert outcomes[0].note.startswith("homebrew:")
+
+
+TAP = """
+[[homebrew-tap]]
+name = "orchard/tap"
+formulae = ["cider", "perry"]
+roles = ["server"]
+"""
+
+CUSTOM_TAP = """
+[[homebrew-tap]]
+name = "orchard/cider-app"
+url = "https://github.com/orchard/cider-app"
+casks = ["cider"]
+roles = ["server"]
+"""
+
+
+def homebrew_mac(**fields) -> FakeMac:
+    """A Mac with Homebrew and mpm."""
+    return FakeMac(executables={MPM, BREW}, **fields)
+
+
+def test_a_tap_record_taps_then_trusts_its_packages():
+    mac = homebrew_mac()
+    (planned,) = plan(mac, TAP, server())
+    assert [step.argv[-2:] for step in planned.steps] == [
+        ("tap", "orchard/tap"),
+        ("--formula", "orchard/tap/cider"),
+        ("--formula", "orchard/tap/perry"),
+    ]
+    assert not any(step.root for step in planned.steps)
+    (outcome,) = apply(mac, TAP, server())
+    assert outcome.status is Status.APPLIED
+    assert mac.taps == {"orchard/tap": None}
+    assert mac.trusted["formulae"] == {"orchard/tap/cider", "orchard/tap/perry"}
+
+
+def test_a_tap_with_a_url_of_its_own_reads_its_trust_under_that_url():
+    mac = homebrew_mac()
+    (outcome,) = apply(mac, CUSTOM_TAP, server())
+    assert outcome.status is Status.APPLIED
+    assert mac.trusted["casks"] == {"https://github.com/orchard/cider-app/cider"}
+    (again,) = plan(mac, CUSTOM_TAP, server())
+    assert again.status is Status.OK
+
+
+def test_a_tap_record_trusts_only_what_is_missing():
+    mac = homebrew_mac(
+        taps={"orchard/tap": None},
+        trusted={"formulae": {"orchard/tap/cider"}, "casks": set()},
+    )
+    (outcome,) = plan(mac, TAP, server())
+    assert outcome.status is Status.CHANGE
+    assert outcome.current == "untrusted: perry"
+    assert [step.argv[1:] for step in outcome.steps] == [
+        ("trust", "--formula", "orchard/tap/perry")
+    ]
+
+
+def test_a_tap_waits_for_homebrew():
+    (outcome,) = plan(FakeMac(executables=set()), TAP, server())
+    assert outcome.status is Status.BLOCKED
+    assert outcome.note.startswith("homebrew:")
+
+
+@pytest.mark.parametrize(
+    ("fields", "message"),
+    [
+        ('name = "orchard"\nformulae = ["cider"]', "not a tap"),
+        ('name = "orchard/tap"', "a formula or a cask"),
+        ('name = "orchard/tap"\nformulae = ["Cider!"]', "not the name"),
+        (
+            'name = "orchard/tap"\nurl = "git@example.com:orchard/tap"\ncasks = ["cider"]',
+            "https",
+        ),
+    ],
+)
+def test_a_tap_record_refuses_a_bad_field(fields, message):
+    with pytest.raises(RecordError, match=message):
+        records(f'[[homebrew-tap]]\n{fields}\nroles = ["server"]\n')
 
 
 @pytest.mark.parametrize(
