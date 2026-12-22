@@ -126,8 +126,8 @@ print(
 | :------------------------- | --------: | -------: | ---: |
 | The machine                |        57 |      255 |  255 |
 | Each `owner` account       |       475 |      158 |  158 |
-| Each `admin` account       |       413 |      413 |  413 |
-| Each `guest` account       |       409 |      408 |  408 |
+| Each `admin` account       |       413 |      415 |  415 |
+| Each `guest` account       |       409 |      410 |  410 |
 
 <!-- mirror-end -->
 
@@ -158,12 +158,12 @@ print(records_chart(roles, records))
 <div class="records-chart-group">
 <p>Each <code>admin</code> account</p>
 <p class="records-chart-row" title="desktop machine, each admin account: 413 records"><span class="records-chart-bar records-chart-series-1" style="width: 73.9%"></span><span class="records-chart-value">413</span></p>
-<p class="records-chart-row" title="server or ci machine, each admin account: 413 records"><span class="records-chart-bar records-chart-series-2" style="width: 73.9%"></span><span class="records-chart-value">413</span></p>
+<p class="records-chart-row" title="server or ci machine, each admin account: 415 records"><span class="records-chart-bar records-chart-series-2" style="width: 74.3%"></span><span class="records-chart-value">415</span></p>
 </div>
 <div class="records-chart-group">
 <p>Each <code>guest</code> account</p>
 <p class="records-chart-row" title="desktop machine, each guest account: 409 records"><span class="records-chart-bar records-chart-series-1" style="width: 73.2%"></span><span class="records-chart-value">409</span></p>
-<p class="records-chart-row" title="server or ci machine, each guest account: 408 records"><span class="records-chart-bar records-chart-series-2" style="width: 73.0%"></span><span class="records-chart-value">408</span></p>
+<p class="records-chart-row" title="server or ci machine, each guest account: 410 records"><span class="records-chart-bar records-chart-series-2" style="width: 73.4%"></span><span class="records-chart-value">410</span></p>
 </div>
 </div>
 
@@ -242,7 +242,7 @@ On a `server` machine:
 | [`charging`](configuration.md#kind-charging)                     |           2 |                    0 |                    0 |                    0 |
 | [`checkout`](configuration.md#kind-checkout)                     |           0 |                    1 |                    0 |                    0 |
 | [`command-line-tools`](configuration.md#kind-command-line-tools) |           1 |                    0 |                    0 |                    0 |
-| [`defaults`](configuration.md#kind-defaults)                     |          27 |                  153 |                   44 |                   39 |
+| [`defaults`](configuration.md#kind-defaults)                     |          27 |                  153 |                   46 |                   41 |
 | [`file`](configuration.md#kind-file)                             |          10 |                    0 |                    3 |                    1 |
 | [`filevault-user`](configuration.md#kind-filevault-user)         |           0 |                    0 |                    0 |                    1 |
 | [`formula`](configuration.md#kind-formula)                       |           2 |                    0 |                    0 |                    0 |

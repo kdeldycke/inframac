@@ -483,6 +483,26 @@ def test_a_value_that_names_an_unknown_version_of_macos_fails():
     assert "sw_vers" in outcome.note
 
 
+GUEST_PAGE_KEY = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Forecast"
+value = "{guest-page}"
+roles = ["owner"]
+when = ["guest-page"]
+"""
+
+
+def test_a_value_can_name_the_guest_page_of_the_machine():
+    page = "http://orchard-mac.tail1234.ts.net:8080/"
+    mac = FakeMac()
+    outcomes = apply(mac, GUEST_PAGE_KEY, replace(machine(), guest_page=page))
+    assert [outcome.status for outcome in outcomes] == [Status.APPLIED]
+    assert mac.domains["org.example.weather"] == {"Forecast": page}
+    (skipped,) = plan(FakeMac(), GUEST_PAGE_KEY)
+    assert skipped.status is Status.SKIPPED
+
+
 def test_once_sets_only_what_the_domain_lacks():
     text = """
 [[defaults]]

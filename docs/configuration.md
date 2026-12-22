@@ -77,7 +77,7 @@ steps = [
 ]
 ```
 
-A `guest-page` key names the web page that the guests of the machine follow, like a page that the machine serves to its tailnet. The message that `inframac account add` prints for a new guest sends them there, in place of the steps of SSH and Screen Sharing. Like `host`, it goes above the first table of the file:
+A `guest-page` key names the web page that the guests of the machine follow, like a page that the machine serves to its tailnet. The message that `inframac account add` prints for a new guest sends them there, in place of the steps of SSH and Screen Sharing. On a server, Safari also opens it in each new window, for every account: a record names it as `{guest-page}`. Like `host`, it goes above the first table of the file:
 
 ```toml
 guest-page = "http://orchard-mac.tail1234.ts.net:8080/"

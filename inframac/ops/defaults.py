@@ -17,8 +17,9 @@ on macOS 27.2.1, `defaults write {domain} {key} -dict {name} -array {item}`
 stops with
 `Error: Cannot nest composite types (arrays and dictionaries); exiting`.
 A string value can name `{home}`, the home folder of the
-account on the machine, and `{macos-version}`, the version of macOS there, like
-`27.2.1`. A `~` stays as written, for the apps that store it.
+account on the machine, `{macos-version}`, the version of macOS there, like
+`27.2.1`, and `{guest-page}`, the `guest-page` of the machine file. A `~` stays
+as written, for the apps that store it.
 
 With `merge = true`, a table sets only the keys it names: the other keys of the
 dictionary in the domain stay as they are, like the keys that Finder and Safari
@@ -131,6 +132,13 @@ exist keeps the mode the command gave it."""
 
 HOME_PLACEHOLDER: Final = "{home}"
 """Stands for the home folder of the account in a string value."""
+
+GUEST_PAGE_PLACEHOLDER: Final = "{guest-page}"
+"""The landing page of the machine, from the `guest-page` key of its machine file.
+
+A record that names it runs `when = ["guest-page"]`, so that a machine file
+without that key skips it.
+"""
 
 MACOS_VERSION_PLACEHOLDER: Final = "{macos-version}"
 """Stands for the version of macOS on the machine in a string value."""
@@ -675,6 +683,13 @@ class DefaultsRecord(Record):
                     self, Status.ERROR, note="sw_vers did not tell the macOS version."
                 )
             placeholders[MACOS_VERSION_PLACEHOLDER] = version
+        if _names(self.value, GUEST_PAGE_PLACEHOLDER):
+            page = scope.inventory.guest_page if scope.inventory else None
+            if not page:
+                return scope.outcome(
+                    self, Status.ERROR, note="The machine file sets no `guest-page`."
+                )
+            placeholders[GUEST_PAGE_PLACEHOLDER] = page
         desired = ABSENT if self.absent else _expanded(self.value, placeholders)
         if self.container and not container_ready(scope, self.container, planned=False):
             # The container comes from a change planned before this record: the

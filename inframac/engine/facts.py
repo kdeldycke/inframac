@@ -263,6 +263,12 @@ CHECKS: Final[dict[str, Check]] = {
             " only in a session.",
         ),
         Check(
+            "guest-page",
+            lambda scope: bool(scope.inventory and scope.inventory.guest_page),
+            "Name the landing page of the machine in the `guest-page` key of its"
+            " machine file.",
+        ),
+        Check(
             "homebrew",
             _basic("homebrew"),
             "Install Homebrew on the machine.",

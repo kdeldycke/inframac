@@ -206,6 +206,29 @@ content = '''
 </plist>
 '''
 
+# Safari opens the landing page of the server in each new window, for every
+# account: the `guest-page` of the machine file, which tells an account what the
+# server offers. A machine file without a `guest-page` skips these records. A
+# server has no other browser.
+[[defaults]]
+domain = "com.apple.Safari"
+key = "HomePage"
+value = "{guest-page}"
+roles = ["server", "admin", "guest"]
+when = ["guest-page"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
+
+# `0` opens the home page in a new window.
+[[defaults]]
+domain = "com.apple.Safari"
+key = "NewWindowBehavior"
+value = 0
+roles = ["server", "admin", "guest"]
+when = ["guest-page"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
+
 # A server reaches its network through Ethernet only. With the Wi-Fi service
 # off, a standard account cannot join a nearby network, and with the radio off,
 # AirDrop's link stops too. The Thunderbolt Bridge links two Macs by a cable.
