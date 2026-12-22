@@ -225,7 +225,16 @@ def log_out(session: Session) -> int:
 
 
 def run_in_session(session: Session, argv: list[str]) -> int:
-    """Run a command as the account, in the bootstrap of its GUI session."""
+    """Run a command as the account, in the bootstrap of its GUI session.
+
+    On macOS 27.2.1, `open` of a quarantined app waits on the prompt of its
+    first launch. `CoreServicesUIAgent` shows that prompt after the XProtect
+    check of the app, and logs `XProtect suppress first launch warning: false`
+    under `GKQuarantineResolver`. syspolicyd logs nothing on that path. The app
+    stays stopped, in the state `T` of `ps`, until someone answers, and `run`
+    stops at the timeout of 300 seconds of its SSH call. A shot of the session
+    does not show the prompt: see {func}`save_shot`.
+    """
     result = session.mac.run(
         f"sudo -n /bin/launchctl asuser {session.uid()}"
         f" sudo -n -u {shlex.quote(session.account)} {shlex.join(argv)}"
@@ -243,7 +252,13 @@ def set_caps_lock(session: Session, state: str) -> int:
 
 
 def save_shot(session: Session, path: Path) -> int:
-    """Save the screen as a PNG at half size."""
+    """Save the screen as a PNG at half size.
+
+    On macOS 27.2.1, the login window showed, but the shots of the sessions of
+    `guest` and `admin` accounts came out black. Their Dock and Finder ran, and
+    the display was awake. A dialog in such a session is invisible: read the
+    state of the processes of the account and the log instead.
+    """
     viewer = session.connect()
     try:
         frame = viewer.snapshot(path)
