@@ -16,6 +16,7 @@
 - Show a spinner with the elapsed time while `account add --wait` waits for the guest, then keep a line with the result of each wait.
 - Print a message for the new guest at the end of `account add`, and again on demand with the new `account message` command.
 - Make `account add` ask again for a password longer than 63 bytes, which the login of Screen Sharing cannot carry.
+- Give each run its own SSH master connection, so that a run that ends no longer cuts the commands of another run on the same machine.
 - Add the `guest-page` key to machine files: the page that the message to a guest sends them to.
 - Turn off the automatic brightness of the external screens of desktops, with the new `display` record kind.
 - Set desktops to High Power Mode on the charger, like servers, and keep desktops without High Power Mode out of Low Power Mode.

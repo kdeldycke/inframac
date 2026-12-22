@@ -17,6 +17,7 @@ behind the first one's prompt.
 from __future__ import annotations
 
 import logging
+import os
 import shlex
 import subprocess
 import tempfile
@@ -38,8 +39,11 @@ SSH: Final = "/usr/bin/ssh"
 DEFAULT_CONTROL_DIR: Final = Path.home() / "Library" / "Caches" / "inframac" / "ssh"
 """Folder of the control sockets.
 
-Each socket is named by `%C`, the hash of the connection, which keeps the path
-under the 104 bytes a Unix socket path may hold on macOS.
+Each socket is named by `%C`, the hash of the connection, then by the ID of the
+process, which keeps the path under the 104 bytes a Unix socket path may hold on
+macOS. Two runs on the same machine at once each keep a master of their own: a
+run that ends closes its master, and with it every command still running
+through that master, which would fail with exit code 255.
 """
 
 CONTROL_PERSIST: Final = "10m"
@@ -80,7 +84,7 @@ class SSHTarget(Target):
         super().__init__(name, timeout=timeout)
         self.host = host
         self.control_dir = control_dir
-        self.control_path = control_dir / "%C"
+        self.control_path = control_dir / f"%C-{os.getpid()}"
 
     def _options(self, master: str) -> list[str]:
         """The options of every `ssh` call, with `ControlMaster` set to `master`."""
@@ -110,7 +114,7 @@ class SSHTarget(Target):
         ).returncode
 
     def open(self) -> None:
-        """Start the master connection, unless one is already up.
+        """Start the master connection, unless this process already started it.
 
         The master goes to the background once authenticated (`-f`). Its
         standard output and error point to a file, not to a pipe: a pipe that a

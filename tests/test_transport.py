@@ -210,6 +210,34 @@ def test_ssh_quotes_each_argument_for_the_remote_shell(monkeypatch):
     assert result.stdout == "ok\n"
 
 
+def test_each_run_keeps_a_master_connection_of_its_own(monkeypatch, tmp_path):
+    """A run that ends closes its master: another run must never share it.
+
+    Two runs on the same machine at once each start a master, and each closes
+    only its own.
+    """
+    controls = []
+
+    def fake_run(argv, **kwargs):
+        controls.append(argv)
+        return subprocess.CompletedProcess(argv, 1 if "check" in argv else 0)
+
+    monkeypatch.setattr(ssh.subprocess, "run", fake_run)
+    paths = []
+    for pid in (101, 202):
+        monkeypatch.setattr(ssh.os, "getpid", lambda pid=pid: pid)
+        target = SSHTarget("lab", "lab-mac", control_dir=tmp_path)
+        target.open()
+        target.close()
+        paths.append(target.control_path)
+    assert paths[0] != paths[1]
+    exits = [argv for argv in controls if "exit" in argv]
+    assert [f"ControlPath={path}" in argv for argv, path in zip(exits, paths)] == [
+        True,
+        True,
+    ]
+
+
 def test_ssh_raises_on_its_own_failures(monkeypatch):
     monkeypatch.setattr(
         ssh,
