@@ -38,6 +38,9 @@ from inframac.ops.location_services import (
     SERVICES as LOCATION_SERVICES,
 )
 from inframac.ops.login_items import ADD_SCRIPT, DELETE_SCRIPT, READ_SCRIPT
+from inframac.ops.lulu import PREFERENCES as LULU_PREFERENCES
+from inframac.ops.lulu import RULES as LULU_RULES
+from inframac.ops.lulu import WRITE_SCRIPT as LULU_WRITE_SCRIPT
 from inframac.ops.packages import (
     BREW,
     COMMAND_LINE_TOOLS_SCRIPT,
@@ -333,6 +336,16 @@ class FakeMac(Target):
     webstore: dict[str, tuple[str, bytes]] = field(default_factory=dict)
     """The newest build that the Chrome Web Store serves, by extension ID: its
     version and its CRX."""
+    lulu_rules: bytes | None = None
+    """The rules file of LuLu, a binary keyed archive, or `None` before LuLu
+    ever started."""
+    lulu_profile: str | None = None
+    """The folder of the active profile of LuLu, or `None` for no profile."""
+    lulu_restarts: int = 0
+    """How many times a change stopped the extension of LuLu."""
+    signatures: dict[str, str] = field(default_factory=dict)
+    """What `codesign -dv --verbose=2` prints on stderr for each signed program,
+    by path."""
     outputs: dict[tuple[str, ...], tuple[int, str]] = field(default_factory=dict)
     """The exit code and the output of each command that no other field models,
     by argv."""
@@ -1084,6 +1097,32 @@ class FakeMac(Target):
             return CommandResult(argv, 0, output, "")
 
         match argv:
+            case (
+                "/usr/bin/plutil",
+                "-extract",
+                "currentProfile",
+                "raw",
+                "-o",
+                "-",
+                path,
+            ) if path == LULU_PREFERENCES:
+                if self.lulu_profile is None:
+                    return CommandResult(argv, 1, "", "No value at that key path.\n")
+                return ok(f"{self.lulu_profile}\n")
+            case ("/usr/bin/base64", "-i", path) if path == LULU_RULES:
+                if self.lulu_rules is None:
+                    return CommandResult(argv, 1, "", f"base64: {path}: No such file\n")
+                return ok(base64.b64encode(self.lulu_rules).decode() + "\n")
+            case ("/usr/bin/codesign", "-dv", "--verbose=2", path):
+                if path not in self.signatures:
+                    return CommandResult(argv, 1, "", f"{path}: No such file\n")
+                return CommandResult(argv, 0, "", self.signatures[path])
+            case ("/bin/sh", "-c", script, "inframac", path) if (
+                script == LULU_WRITE_SCRIPT and path == LULU_RULES
+            ):
+                self.lulu_rules = base64.b64decode(input or "")
+                self.lulu_restarts += 1
+                return ok()
             case ("/bin/sh", "-c", script, "inframac", service, account) if (
                 script == DIGEST_SCRIPT
             ):

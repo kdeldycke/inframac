@@ -50,6 +50,7 @@ from ..ops.filevault import FileVaultUserRecord
 from ..ops.keychain import KeychainRecord
 from ..ops.location_services import LocationServiceRecord
 from ..ops.login_items import LoginItemRecord
+from ..ops.lulu import LuluRuleRecord
 from ..ops.network import (
     NetworkOrderRecord,
     NetworkServiceRecord,
@@ -166,6 +167,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         FavoriteServerRecord,
         SafariBookmarkRecord,
         ScreenSharingConnectionRecord,
+        LuluRuleRecord,
         CheckoutRecord,
     )
 }
@@ -177,8 +179,8 @@ of the system go in before the services that read them, Spotlight stops indexing
 before a `service` record turns `mds` off, a first launch creates
 the containers of the apps, then the settings go in. The System Services of
 Location Services go in before the automatic time zone, which needs one of them.
-The login items come once their apps hold their settings, and the checks of the
-checkouts come last.
+The login items come once their apps hold their settings. The rules of LuLu
+come after the apps that they name, and the checks of the checkouts come last.
 """
 
 

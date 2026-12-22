@@ -9,6 +9,7 @@
 - **Breaking:** Rename the identifiers of the Apple Intelligence profile and of the `clamdscan` and `protonvpn-relaunch` LaunchAgents to `inframac.apple-intelligence`, `inframac.clamdscan` and `inframac.protonvpn-relaunch`. Remove the old profile from each server and the old agents from each desktop, then apply.
 - **Breaking:** Move the records of Amethyst, Stats, ProtonVPN and the other apps that a bare desktop does not install to the new `workstation` role. Set `roles = ["workstation"]` in the machine file of each Mac that keeps them.
 - Add the `workstation` machine role, which includes `desktop` and installs the apps and tools of its `workstation.toml` package file.
+- Add the `lulu-rule` record kind, which adds a rule of the LuLu firewall for a signed program once, and allow the network helper of Helium on each workstation.
 - Add the `inframac account` commands, whose `add`, `lock`, `unlock` and `remove` each change one account of a machine in one run, through a block of its machine file.
 - Add `ssh-keys` and `locked` to the accounts of machine files, and the `authorized-keys` record kind, which writes the SSH keys of a guest.
 - Add the `tailscale-share` record kind, which shares a machine with the tailnet login of a guest through the Tailscale API.

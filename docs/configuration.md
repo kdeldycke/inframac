@@ -304,6 +304,10 @@ roles = ["owner"]
 [`screen-sharing-connection`](#kind-screen-sharing-connection)
 : A Mac in the connection list of Screen Sharing, with its name and the account to sign in with.
 
+(kind-lulu-rule)=
+[`lulu-rule`](#kind-lulu-rule)
+: A rule of the LuLu firewall that allows or blocks a signed program, added once: a rule that the person changes in LuLu stays.
+
 (kind-checkout)=
 [`checkout`](#kind-checkout)
 : A git checkout that a run must leave as it found it.
