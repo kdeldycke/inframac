@@ -13,37 +13,29 @@ setting = "optimized"
 value = true
 roles = ["base"]
 
-# A desktop leaves the energy mode to macOS, on the charger and on battery. The
-# record undoes the High Power Mode of a laptop that served as a server for a
-# while. On a Mac without High Power Mode, `pmset` lists no `powermode`, and the
-# `powermode` records skip.
-[[power]]
-supply = "all"
-setting = "powermode"
-value = 0
-roles = ["desktop"]
-
-# A server runs in High Power Mode on its charger: the fans may run faster, so
-# that long, heavy work keeps its speed. On battery, which carries a server
-# through a power cut, the mode stays Automatic, so that the battery lasts.
+# Every Mac runs in High Power Mode on its charger, a desktop included: the fans
+# may run faster, so that long, heavy work keeps its speed. On battery, which
+# carries a server through a power cut, the mode stays Automatic, so that the
+# battery lasts. On a Mac without High Power Mode, `pmset` lists no `powermode`,
+# and the `powermode` records skip.
 [[power]]
 supply = "ac"
 setting = "powermode"
 value = 2
-roles = ["server"]
+roles = ["base"]
 
 [[power]]
 supply = "battery"
 setting = "powermode"
 value = 0
-roles = ["server"]
+roles = ["base"]
 
 # On a Mac without High Power Mode, `pmset` lists the energy mode as
-# `lowpowermode`: 0 for Automatic, 1 for Low Power. A server keeps it at 0, on
+# `lowpowermode`: 0 for Automatic, 1 for Low Power. Every Mac keeps it at 0, on
 # the charger and on battery: Low Power Mode would slow its work. A Mac with
 # High Power Mode lists no `lowpowermode`, and skips this record.
 [[power]]
 supply = "all"
 setting = "lowpowermode"
 value = 0
-roles = ["server"]
+roles = ["base"]

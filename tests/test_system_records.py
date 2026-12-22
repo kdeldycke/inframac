@@ -641,27 +641,25 @@ LOW_POWER_LAPTOP = {
 DESKTOP = Machine("lab", ("desktop",), "ssh", host="lab")
 
 
+@pytest.mark.parametrize("target", [server(), DESKTOP])
 @pytest.mark.parametrize(
-    ("target", "power", "steps"),
+    ("power", "steps"),
     [
         (
-            server(),
             HIGH_POWER_LAPTOP,
             [
                 ("/usr/bin/pmset", "-c", "powermode", "2"),
                 ("/usr/bin/pmset", "-b", "powermode", "0"),
             ],
         ),
-        (DESKTOP, HIGH_POWER_LAPTOP, [("/usr/bin/pmset", "-a", "powermode", "0")]),
-        (server(), LOW_POWER_LAPTOP, [("/usr/bin/pmset", "-a", "lowpowermode", "0")]),
-        (DESKTOP, LOW_POWER_LAPTOP, []),
+        (LOW_POWER_LAPTOP, [("/usr/bin/pmset", "-a", "lowpowermode", "0")]),
     ],
 )
 def test_the_bundled_energy_modes_of_a_laptop(target, power, steps):
-    """High Power on the charger of a server that has it, and Automatic elsewhere.
+    """High Power on the charger and Automatic on battery, on every Mac.
 
-    A Mac without High Power Mode lists `lowpowermode`, which a server keeps at
-    0, and a desktop leaves as it is.
+    A Mac without High Power Mode lists `lowpowermode`, which every Mac keeps
+    at 0.
     """
     mac = FakeMac(power=power, charge_limit=80, optimized_charging=True)
     text = (files("inframac") / "data" / "records" / "battery.toml").read_text(

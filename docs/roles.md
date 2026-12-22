@@ -64,7 +64,7 @@ The policy of each pair of roles:
 
 ### 🧱 `base`
 
-Every Mac gets `base`, through `desktop` or `server`: the names of the machine, the security settings, the opt-outs of analytics, a charge limit of 80% with optimized battery charging, the Command Line Tools, Homebrew and the base packages. Since each `desktop` includes it, its records keep to what an everyday Mac accepts.
+Every Mac gets `base`, through `desktop` or `server`: the names of the machine, the security settings, the opt-outs of analytics, a charge limit of 80% with optimized battery charging, High Power Mode on the charger and Automatic on battery, the Command Line Tools, Homebrew and the base packages. Since each `desktop` includes it, its records keep to what an everyday Mac accepts.
 
 ### 🖥️ `desktop`
 
@@ -121,7 +121,7 @@ print(
 
 | Records for          | `desktop` machine | `server` machine | `ci` machine |
 | :------------------- | ----------------: | ---------------: | -----------: |
-| The machine          |                55 |              255 |          255 |
+| The machine          |                57 |              255 |          255 |
 | Each `owner` account |               475 |              158 |          158 |
 | Each `admin` account |               413 |              413 |          413 |
 | Each `guest` account |               409 |              408 |          408 |
@@ -186,7 +186,7 @@ On a `desktop` machine:
 | `network-order`          |           1 |                    0 |                    0 |                    0 |
 | `network-service`        |           1 |                    0 |                    0 |                    0 |
 | `packages`               |           2 |                    0 |                    0 |                    0 |
-| `power`                  |           1 |                    0 |                    0 |                    0 |
+| `power`                  |           3 |                    0 |                    0 |                    0 |
 | `service`                |           0 |                    0 |                  365 |                  365 |
 | `time-machine`           |           1 |                    0 |                    0 |                    0 |
 | `time-machine-exclusion` |           1 |                    0 |                    0 |                    0 |

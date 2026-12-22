@@ -13,6 +13,7 @@
 - Add the `tailnet-lock-node` record kind, which signs a device of a guest from the controller, for Tailnet Lock.
 - Make `account add --wait` wait for the first login of a new account, then set again its Dock and the other records that this login overwrites.
 - Turn off the automatic brightness of the external screens of desktops, with the new `display` record kind.
+- Set desktops to High Power Mode on the charger, like servers, and keep desktops without High Power Mode out of Low Power Mode.
 - Add the `time-zone` record kind, which turns the automatic time zone of macOS on or off through `timed`, and turn it off on servers.
 - Add the `location-service` record kind, which turns a System Service of Location Services on or off, and turn off the location of Mac Analytics.
 - Serve the read-only status page of `tailscale web` on `localhost:8088` in each admin session of a server.
