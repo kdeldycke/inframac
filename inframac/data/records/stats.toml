@@ -1,15 +1,16 @@
-# Install updates without asking, and send no telemetry.
+# Install updates without asking.
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "update-interval"
 value = "Silent"
 roles = ["workstation", "owner"]
 
+# Send no telemetry, in every account.
 [[defaults]]
 domain = "eu.exelban.Stats"
 key = "telemetry"
 value = false
-roles = ["workstation", "owner"]
+roles = ["workstation", "owner", "admin", "guest"]
 
 # Each module shows its widgets in one menu bar item when `<module>_oneView` is
 # on, which is the "Merge widgets" switch of the Settings window. The list of
@@ -218,3 +219,21 @@ domain = "eu.exelban.Stats"
 key = "Battery_color"
 value = true
 roles = ["workstation", "owner"]
+
+# The network module pings 1.1.1.1 each second to test the connection, and asks
+# ip.mac-stats.com for the public address. Behind a VPN, both measure the path of
+# the VPN, not the link of the Mac, and the lookup tells a third party the exit
+# address. An empty host turns the ping off. Stats reads both keys at launch.
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "Network_ICMPHost"
+value = ""
+roles = ["workstation", "owner", "admin", "guest"]
+restart = ["Stats"]
+
+[[defaults]]
+domain = "eu.exelban.Stats"
+key = "Network_publicIP"
+value = false
+roles = ["workstation", "owner", "admin", "guest"]
+restart = ["Stats"]

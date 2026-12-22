@@ -11,6 +11,7 @@
 - Add the `workstation` machine role, which includes `desktop` and installs the apps and tools of its `workstation.toml` package file.
 - Add the `lulu-rule` record kind, which adds a rule of the LuLu firewall for a signed program once, and allow the network helper of Helium on each workstation.
 - Add the `homebrew-tap` record kind, which adds a tap and trusts the formulae and casks of it that it names, and install mpm.app and pinentry-touchid on each workstation.
+- Set IINA, the quota warnings of CodexBar, the icon and column views of Finder, and the network checks of Stats on each workstation.
 - Add the `inframac account` commands, whose `add`, `lock`, `unlock` and `remove` each change one account of a machine in one run, through a block of its machine file.
 - Add `ssh-keys` and `locked` to the accounts of machine files, and the `authorized-keys` record kind, which writes the SSH keys of a guest.
 - Add the `tailscale-share` record kind, which shares a machine with the tailnet login of a guest through the Tailscale API.

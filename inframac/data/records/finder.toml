@@ -238,3 +238,65 @@ domain = "NSGlobalDomain"
 key = "AppleWindowTabbingMode"
 value = "always"
 roles = ["owner"]
+
+# Icon views, on the desktop and in windows: the item info under each name,
+# labels at the right of the icons, a snap to the grid, a wider grid and smaller
+# icons. Finder writes these dictionaries at the first change of a view option,
+# with keys of its own, which the merge keeps.
+[[defaults]]
+domain = "com.apple.finder"
+key = "DesktopViewSettings"
+merge = true
+roles = ["workstation", "owner"]
+restart = ["Finder"]
+
+[defaults.value.IconViewSettings]
+showItemInfo = true
+labelOnBottom = false
+arrangeBy = "grid"
+gridSpacing = 100.0
+iconSize = 32.0
+
+[[defaults]]
+domain = "com.apple.finder"
+key = "FK_StandardViewSettings"
+merge = true
+roles = ["workstation", "owner"]
+restart = ["Finder"]
+
+[defaults.value.IconViewSettings]
+showItemInfo = true
+labelOnBottom = false
+arrangeBy = "grid"
+gridSpacing = 100.0
+iconSize = 32.0
+
+[[defaults]]
+domain = "com.apple.finder"
+key = "StandardViewSettings"
+merge = true
+roles = ["workstation", "owner"]
+restart = ["Finder"]
+
+[defaults.value.IconViewSettings]
+showItemInfo = true
+labelOnBottom = false
+arrangeBy = "grid"
+gridSpacing = 100.0
+iconSize = 32.0
+
+# Column view: icons in the columns, a preview column with the previews of the
+# icons, names sorted by name (`dnam`), and text of 11 points.
+[[defaults]]
+domain = "com.apple.finder"
+key = "StandardViewOptions"
+merge = true
+roles = ["workstation", "owner"]
+restart = ["Finder"]
+
+[defaults.value.ColumnViewOptions]
+ColumnShowIcons = true
+FontSize = 11
+ShowPreview = true
+ShowIconThumbnails = true
+ArrangeBy = "dnam"

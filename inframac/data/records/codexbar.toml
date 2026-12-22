@@ -25,3 +25,56 @@ domain = "com.steipete.codexbar"
 key = "menuBarShowsBrandIconWithPercent"
 value = true
 roles = ["workstation", "owner"]
+
+# Usage bars show what is used, not what is left. Confetti when the weekly limit
+# resets. CodexBar 0.87.0 defaults each of them to false.
+[[defaults]]
+domain = "com.steipete.codexbar"
+key = "usageBarsShowUsed"
+value = true
+roles = ["workstation", "owner"]
+
+[[defaults]]
+domain = "com.steipete.codexbar"
+key = "confettiOnWeeklyLimitResetsEnabled"
+value = true
+roles = ["workstation", "owner"]
+
+# Quota warnings: a notification and an alert on screen, with no sound, at 20%
+# and 10% left of the session and of the week, in place of 50% and 20%. Plus a
+# warning when the pace of use would reach the limit before its reset.
+[[defaults]]
+domain = "com.steipete.codexbar"
+key = "quotaWarningNotificationsEnabled"
+value = true
+roles = ["workstation", "owner"]
+
+[[defaults]]
+domain = "com.steipete.codexbar"
+key = "quotaWarningOnScreenAlertEnabled"
+value = true
+roles = ["workstation", "owner"]
+
+[[defaults]]
+domain = "com.steipete.codexbar"
+key = "quotaWarningSoundEnabled"
+value = false
+roles = ["workstation", "owner"]
+
+[[defaults]]
+domain = "com.steipete.codexbar"
+key = "quotaWarningSessionThresholds"
+value = [20, 10]
+roles = ["workstation", "owner"]
+
+[[defaults]]
+domain = "com.steipete.codexbar"
+key = "quotaWarningWeeklyThresholds"
+value = [20, 10]
+roles = ["workstation", "owner"]
+
+[[defaults]]
+domain = "com.steipete.codexbar"
+key = "predictivePaceWarningNotificationsEnabled"
+value = true
+roles = ["workstation", "owner"]
