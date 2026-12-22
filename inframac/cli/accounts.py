@@ -42,6 +42,7 @@ from ..inventory import (
     write_block,
 )
 from ..ops.accounts import DSCL, LAUNCHCTL, NO_PROCESS, NO_SESSION, PKILL, SYSADMINCTL
+from ..ops.defaults import DEFAULTS, parse_export
 from ..ops.network import TAILSCALE
 from ..ops.remote_access import ACCESS_LISTS
 from ..ops.tailnet import (
@@ -80,7 +81,7 @@ POLL_SECONDS: Final = 30
 PGREP: Final = "/usr/bin/pgrep"
 
 SETTLE_SECONDS: Final = 15
-"""How long `add --wait` lets the Dock of a new account write its first settings,
+"""How long `add --wait` lets the Dock of an account write its first settings,
 once it runs, before the run sets again what that first launch overwrote."""
 
 
@@ -312,10 +313,28 @@ def _wait_for_devices(
         time.sleep(POLL_SECONDS)
 
 
+def _dock_never_ran(machine: Machine, name: str, timeout: float) -> bool:
+    """Whether the Dock of the account `name` never ran: its first login, which
+    resets the Dock, is still to come.
+
+    On macOS 27.2.1, the Dock writes `version` in `com.apple.dock` at its first
+    launch, and no record writes that key. A domain that does not read counts
+    as one that the Dock never wrote.
+    """
+    target = make_target(machine, timeout)
+    target.open()
+    result = target.run((DEFAULTS, "export", "com.apple.dock", "-"), account=name)
+    try:
+        dock = parse_export(result.stdout) if result.ok else {}
+    except (TypeError, ValueError):
+        dock = {}
+    return "version" not in dock
+
+
 def _wait_for_first_login(
     machine: Machine, name: str, deadline: float, timeout: float
 ) -> bool:
-    """Wait until the Dock of the new account `name` runs, then let it settle.
+    """Wait until the Dock of the account `name` runs, then let it settle.
 
     On macOS 27.2.1, the first login of an account resets its Dock: with no
     `version` in `com.apple.dock`, the Dock writes the default apps of macOS
@@ -385,8 +404,8 @@ def _wait_for_first_login(
     show_default=True,
     metavar="MINUTES",
     help="Wait up to this long for the guest: for the share and the signature of"
-    " the devices, then, for a new account, for its first login, after which the"
-    " run sets again what that login overwrote, like the Dock.",
+    " the devices, then, for an account that never logged in, for its first login,"
+    " after which the run sets again what that login overwrote, like the Dock.",
 )
 @option("--dry-run", is_flag=True, help="Print the block and the plan, change nothing.")
 @timeout_option
@@ -412,10 +431,11 @@ def add(
     the services that let it in, the tailnet login that HOST is shared with,
     and the devices that Tailnet Lock lets in. An option left out keeps the
     value of the block. A new account asks for its password at a hidden prompt:
-    Screen Sharing asks for it, and the block keeps none. The first login of a
-    new account resets its Dock: with --wait, the run waits for that login,
-    then sets the records again, and without it, run the same command again
-    after that login. Exit with 1 when a change fails.
+    Screen Sharing asks for it, and the block keeps none. The first login of an
+    account resets its Dock: with --wait, the run waits for that login while
+    the account has never logged in, then sets the records again. Without it,
+    run the same command again after that login. Exit with 1 when a change
+    fails.
     """
     machine, path = _machine_file(ctx, host)
     if not ACCOUNT_NAME_RE.match(name):
@@ -548,7 +568,15 @@ def add(
             outcomes = _run(
                 ctx, planned, name, apply=True, timeout=timeout, only=WAIT_RECORDS
             )
-    if wait > 0 and not dry_run and not exists:
+    if wait > 0 and not dry_run:
+        try:
+            first_login = not exists or _dock_never_ran(planned, name, timeout)
+        except TransportError as ex:
+            echo(str(ex), err=True)
+            ctx.exit(1)
+    else:
+        first_login = False
+    if first_login:
         try:
             with Spinner(
                 f"{name}: waiting for the first login of the account", timer=True

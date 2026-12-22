@@ -271,7 +271,7 @@ $ inframac account add orchard-mac bob --full-name 'Bob Apple' --ssh-key 'ssh-ed
 - The command asks for the password of the new account at a hidden prompt. Screen Sharing asks for that password, while SSH takes the keys alone. The machine file keeps no password.
 - The run creates the account, writes its keys to its `~/.ssh/authorized_keys`, and lets it in through Remote Login and Screen Sharing, all before its first login. `--no-remote-login` or `--no-screen-sharing` keeps it out of one of them.
 - Run `add` again to change the account: an option that you leave out keeps its value.
-- The first login of a new account resets its Dock to the apps of macOS. With `--wait`, `add` waits for that login, then sets the records of the account again. Without it, run `add` again after that login.
+- The first login of an account resets its Dock to the apps of macOS. With `--wait`, `add` waits for that login while the account has never logged in, on a later run too, then sets the records of the account again. Without it, run `add` again after that login.
 - For a new account, the run prints a message to send to the guest. It tells them how to reach the account: through the page of the [`guest-page`](../configuration.md#inventory) key of the machine file, or else through the steps of SSH and Screen Sharing. It holds no password: send that on another channel.
 
 The command writes the account and the records of its access in one block of the machine file, between two marker lines: see [Inventory](../configuration.md#inventory). `check` then reports the drift of the account like that of any other record. Four more commands act on the account in one run each:

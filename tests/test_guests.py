@@ -859,6 +859,27 @@ def test_add_wait_keeps_the_last_line_of_its_spinner(
     assert line in result.stderr
 
 
+@pytest.mark.parametrize(("dock", "waits"), [({}, True), ({"version": 1}, False)])
+def test_add_wait_waits_for_an_account_that_never_logged_in(
+    invoke, guest_inventory, monkeypatch, dock, waits
+):
+    """A second run waits for the first login too, while the Dock of the account
+    never ran: the Dock writes `version` at its first launch."""
+    from inframac.cli import accounts
+
+    _, mac = guest_inventory
+    monkeypatch.setattr(accounts, "POLL_SECONDS", 0)
+    monkeypatch.setattr(accounts, "SETTLE_SECONDS", 0)
+    created = invoke(
+        inframac, "account", "add", "orchard", "bob", input="plum-jam-7\nplum-jam-7\n"
+    )
+    assert created.exit_code == 0, created.output
+    mac.domains["com.apple.dock"] = {**mac.domains.get("com.apple.dock", {}), **dock}
+    again = invoke(inframac, "account", "add", "orchard", "bob", "--wait", "0.001")
+    assert again.exit_code == 0, again.output
+    assert ("bob: no first login yet" in again.stderr) is waits
+
+
 def test_a_change_of_access_list_flushes_the_membership_cache():
     """On macOS 27.2.1, `dsmemberutil` can answer "not a member" after
     `dseditgroup` for an account with a new user ID, until the cache flush."""
