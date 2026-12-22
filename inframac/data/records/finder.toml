@@ -206,6 +206,16 @@ value = false
 roles = ["owner"]
 restart = ["Finder"]
 
+# Remove the items that sat in the Trash for 30 days, in every account: the
+# "Remove items from the Trash after 30 days" option of the Advanced settings of
+# Finder.
+[[defaults]]
+domain = "com.apple.finder"
+key = "FXRemoveOldTrashItems"
+value = true
+roles = ["owner", "admin", "guest"]
+restart = ["Finder"]
+
 # Enable AirDrop over Ethernet and on unsupported Macs running Lion
 [[defaults]]
 domain = "com.apple.NetworkBrowser"

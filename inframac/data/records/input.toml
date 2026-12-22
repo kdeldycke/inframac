@@ -126,25 +126,29 @@ key = "closeViewZoomFollowsFocus"
 value = true
 roles = ["owner"]
 
-# Disable press-and-hold for keys in favor of key repeat
+# Disable press-and-hold for keys in favor of key repeat, in every account. In
+# an `admin` account with press-and-hold on, a held key did not repeat, and
+# TextEdit asked launchd again and again for
+# `com.apple.inputmethodkit.getxpcendpoint`, a service of `imklaunchagent`, which
+# the role turns off (macOS 27.2.1).
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "ApplePressAndHoldEnabled"
 value = false
-roles = ["owner"]
+roles = ["owner", "admin", "guest"]
 
-# Set a blazingly fast keyboard repeat rate
+# A fast key repeat in every account: a repeat every 1/60 s, after 10/60 s.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "KeyRepeat"
 value = 1
-roles = ["owner"]
+roles = ["owner", "admin", "guest"]
 
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "InitialKeyRepeat"
 value = 10
-roles = ["owner"]
+roles = ["owner", "admin", "guest"]
 
 # Set language and text formats
 # Note: if you’re in the US, replace `EUR` with `USD`, `Centimeters` with
@@ -246,9 +250,9 @@ value = "com.apple.keylayout.ABC"
 root = true
 roles = ["base"]
 
-# The key repeat of the login window, as fast as the owner's: a repeat every
-# 1/60 s, after 10/60 s. The login window reads it from the preferences of root,
-# not from the system-wide ones (macOS 27.2.1).
+# The key repeat of the login window, as fast as that of the accounts: a repeat
+# every 1/60 s, after 10/60 s. The login window reads it from the preferences of
+# root, not from the system-wide ones (macOS 27.2.1).
 [[defaults]]
 domain = "/var/root/Library/Preferences/.GlobalPreferences"
 key = "KeyRepeat"

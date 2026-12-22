@@ -18,6 +18,10 @@
 - Serve the read-only status page of `tailscale web` on `localhost:8088` in each admin session of a server.
 - Make that status page and the status page of inframac the Safari favorites of each admin account of a server, in place of the favorites that Safari ships.
 - Add Safari to the Dock of each admin account of a server, to open the status pages of its favorites.
+- Turn press-and-hold off and set the fast key repeat in every account, not only in the `owner` account.
+- Remove the items that sat in the Trash for 30 days, in every account.
+- Show the notification banners in the `admin` and `guest` accounts, with `donotdisturbd` on again.
+- Stop the CPU loop of Quick Look on audio files in the `admin` and `guest` accounts, with `translationd` on again.
 - Write the report of each machine to a status page in the home folder of the account that runs inframac: `apply` always, `check` with `--page`.
 - Put an emoji before each status of the status page, and link the ID of each record of inframac to its documentation.
 - List the records to act on first on the status page, and fit its table to the width of the window.

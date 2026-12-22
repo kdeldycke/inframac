@@ -43,11 +43,7 @@ first-seen = "27.2.1"
 role = "Hosts the widgets, which Notification Center loads on demand."
 
 [agent."com.apple.donotdisturbd"]
-# On macOS 26, a report says that Notification Center stops working without it.
-#
-# ```{todo}
-# Post a notification in an `admin` session, where this service is off, with `osascript -e 'display notification "test"'`. If none shows, turn the service back on for the `admin` and `guest` accounts: the policy keeps the alerts of the system.
-# ```
+# On macOS 27.2.1, without it, Notification Center keeps each notification in its list but shows no banner. `NotificationCenter` logs that it failed to get the suppression info of the notification, then mutes its banner as if Do Not Disturb were on: `muted by DND suppression: silence`. Once the agent runs, the banner shows. A report says that on macOS 26, Notification Center stops working without it.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 43 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/DoNotDisturbServer.framework/Support/donotdisturbd"

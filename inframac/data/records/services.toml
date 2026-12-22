@@ -1860,9 +1860,12 @@ label = "com.apple.chronod"
 enabled = false
 roles = ["admin", "guest"]
 
+# Without this agent, Notification Center shows no banner: it mutes each one as
+# if Do Not Disturb were on (macOS 27.2.1). The record enables the agent, which
+# clears a `disabled` override.
 [[service]]
 label = "com.apple.donotdisturbd"
-enabled = false
+enabled = true
 roles = ["admin", "guest"]
 
 [[service]]
@@ -2581,9 +2584,12 @@ label = "com.apple.TextInputSwitcher"
 enabled = false
 roles = ["admin", "guest"]
 
+# Without this agent, Quick Look of an audio file loops at more than 80% CPU
+# (macOS 27.2.1). The record enables the agent, which clears a `disabled`
+# override.
 [[service]]
 label = "com.apple.translationd"
-enabled = false
+enabled = true
 roles = ["admin", "guest"]
 
 # Touch ID and Lockdown Mode.
