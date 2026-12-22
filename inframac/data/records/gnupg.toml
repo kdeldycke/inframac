@@ -6,3 +6,15 @@ domain = "org.gpgtools.common"
 key = "DisableKeychain"
 value = true
 roles = ["workstation", "owner"]
+
+# pinentry-touchid asks pinentry-mac for a passphrase that it has not stored
+# yet, through the `pinentry` program that `gpgconf` names: the link in the
+# `pinentry` formula of Homebrew. That link points to pinentry-curses, which has
+# no terminal behind gpg-agent, so the first signature on a new Mac fails with
+# `Operation cancelled`. The link to pinentry-mac does what `pinentry-touchid
+# -fix` does. A `brew upgrade` of pinentry puts the old link back, and the next
+# run of the record corrects it.
+[[link]]
+path = "/opt/homebrew/opt/pinentry/bin/pinentry"
+target = "/opt/homebrew/bin/pinentry-mac"
+roles = ["workstation"]

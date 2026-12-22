@@ -79,6 +79,11 @@ records = ["authorization:system.preferences*"]
 
 [[feature]]
 theme = "Security"
+name = "Touch ID for sudo"
+records = ["file:/etc/pam.d/sudo_local"]
+
+[[feature]]
+theme = "Security"
 name = "SSH with keys only"
 records = ["file:/etc/ssh/sshd_config.d/010-key-only.conf"]
 
@@ -153,6 +158,13 @@ records = ["spotlight"]
 theme = "Remote access"
 name = "Remote Login and Screen Sharing on"
 records = ["remote-access:*"]
+with = ["server"]
+
+[[feature]]
+theme = "Remote access"
+name = "Remote Login and Screen Sharing off"
+records = ["remote-access:*"]
+with = ["workstation"]
 
 [[feature]]
 theme = "Remote access"

@@ -247,3 +247,48 @@ shared = false
 authenticate-user = true
 session-owner = false
 group = "admin"
+
+# A workstation lets nobody in from the network: no Remote Login and no Screen
+# Sharing, which a server turns on.
+[[remote-access]]
+service = "remote-login"
+enabled = false
+roles = ["workstation"]
+
+[[remote-access]]
+service = "screen-sharing"
+enabled = false
+roles = ["workstation"]
+
+# Touch ID for `sudo`, in the file that macOS keeps across its updates: the
+# template of macOS with its one line turned on. Without a sensor, `pam_tid.so`
+# fails, and `sudo` asks for the password as before.
+[[file]]
+path = "/etc/pam.d/sudo_local"
+content = """
+# sudo_local: local config file which survives system update and is included for sudo
+# uncomment following line to enable Touch ID for sudo
+auth       sufficient     pam_tid.so
+"""
+mode = "444"
+owner = "root"
+group = "wheel"
+root = true
+roles = ["workstation"]
+
+# `sudo` keeps a password for 5 minutes, the default of macOS, pinned, and logs
+# each command that it allows (mSCP: `os_sudo_timeout_configure` and
+# `os_sudo_log_enforce`). `visudo` checks the file before it goes in: a broken
+# file in `/etc/sudoers.d` locks `sudo` out.
+[[file]]
+path = "/etc/sudoers.d/mscp"
+content = """
+Defaults timestamp_timeout=5
+Defaults log_allowed
+"""
+mode = "440"
+owner = "root"
+group = "wheel"
+validate = ["/usr/sbin/visudo", "-c", "-q", "-f", "{path}"]
+root = true
+roles = ["workstation"]

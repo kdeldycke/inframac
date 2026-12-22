@@ -39,3 +39,38 @@ supply = "all"
 setting = "lowpowermode"
 value = 0
 roles = ["base"]
+
+# A workstation sleeps by the rules of its owner: no Power Nap and no wake for
+# network access, on any supply, and the display off after 10 minutes. On the
+# charger it never sleeps, and on battery it sleeps after 5 minutes. On Apple
+# silicon with macOS 27.3, `pmset -g custom` lists no `lidwake`, `autorestart`,
+# `standbydelay` or `ring`, so no record sets them.
+[[power]]
+supply = "all"
+setting = "powernap"
+value = 0
+roles = ["workstation"]
+
+[[power]]
+supply = "all"
+setting = "womp"
+value = 0
+roles = ["workstation"]
+
+[[power]]
+supply = "all"
+setting = "displaysleep"
+value = 10
+roles = ["workstation"]
+
+[[power]]
+supply = "ac"
+setting = "sleep"
+value = 0
+roles = ["workstation"]
+
+[[power]]
+supply = "battery"
+setting = "sleep"
+value = 5
+roles = ["workstation"]

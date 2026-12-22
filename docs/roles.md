@@ -143,6 +143,7 @@ print(
 | Global Privacy Control in Safari, and no Private Click Measurement |             |                |                    |               |           |      ✔️      |              |              |
 | **Security**                                                       |             |                |                    |               |           |              |              |              |
 | Settings panes locked to administrators                            |     ✔️      |       ✔️       |         ✔️         |      ✔️       |    ✔️     |              |              |              |
+| Touch ID for sudo                                                  |             |                |         ✔️         |               |           |              |              |              |
 | SSH with keys only                                                 |             |                |                    |      ✔️       |    ✔️     |              |              |              |
 | SSH keys from the machine file                                     |             |                |                    |               |           |              |              |      ✔️      |
 | No FileVault unlock at startup                                     |             |                |                    |               |           |              |              |      ✔️      |
@@ -160,6 +161,7 @@ print(
 | Spotlight index off                                                |             |                |                    |      ✔️       |    ✔️     |              |              |              |
 | **Remote access**                                                  |             |                |                    |               |           |              |              |              |
 | Remote Login and Screen Sharing on                                 |             |                |                    |      ✔️       |    ✔️     |              |              |              |
+| Remote Login and Screen Sharing off                                |             |                |         ✔️         |               |           |              |              |              |
 | Tailscale, logged in to the tailnet                                |             |                |                    |      ✔️       |    ✔️     |              |              |              |
 | Status pages in the favorites of Safari                            |             |                |                    |               |           |              |      ✔️      |              |
 | Idle sessions logged out after 2 hours                             |             |                |                    |      ✔️       |    ✔️     |              |              |              |
