@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Final
 
 from click_extra import (
+    Spinner,
     UsageError,
     argument,
     echo,
@@ -426,12 +427,20 @@ def add(
     outcomes = _run(ctx, planned, name, apply=not dry_run, timeout=timeout)
     deadline = time.monotonic() + wait * 60
     if wait > 0 and not dry_run and _waiting(outcomes):
-        echo(
-            f"{name}: waiting up to {wait:g} minutes for the guest to accept the share.",
-            err=True,
-        )
         try:
-            listed = _wait_for_devices(planned, block, deadline, timeout)
+            with Spinner(
+                f"{name}: waiting up to {wait:g} minutes for the guest to accept the share",
+                timer=True,
+            ) as spinner:
+                listed = _wait_for_devices(planned, block, deadline, timeout)
+                if listed:
+                    spinner.label = f"{name}: the guest accepted the share"
+                    spinner.ok()
+                else:
+                    spinner.label = (
+                        f"{name}: no device yet: run the same command again later"
+                    )
+                    spinner.skip()
         except TransportError as ex:
             echo(str(ex), err=True)
             ctx.exit(1)
@@ -439,22 +448,26 @@ def add(
             outcomes = _run(
                 ctx, planned, name, apply=True, timeout=timeout, only=WAIT_RECORDS
             )
-        else:
-            echo(f"{name}: no device yet: run the same command again later.", err=True)
     if wait > 0 and not dry_run and not exists:
-        echo(f"{name}: waiting for the first login of the account.", err=True)
         try:
-            logged_in = _wait_for_first_login(planned, name, deadline, timeout)
+            with Spinner(
+                f"{name}: waiting for the first login of the account", timer=True
+            ) as spinner:
+                logged_in = _wait_for_first_login(planned, name, deadline, timeout)
+                if logged_in:
+                    spinner.label = f"{name}: the account logged in for the first time"
+                    spinner.ok()
+                else:
+                    spinner.label = (
+                        f"{name}: no first login yet: run the same command again"
+                        " after it"
+                    )
+                    spinner.skip()
         except TransportError as ex:
             echo(str(ex), err=True)
             ctx.exit(1)
         if logged_in:
             outcomes = _run(ctx, planned, name, apply=True, timeout=timeout)
-        else:
-            echo(
-                f"{name}: no first login yet: run the same command again after it.",
-                err=True,
-            )
     if any(outcome.status in FAILURES for outcome in outcomes):
         ctx.exit(1)
 

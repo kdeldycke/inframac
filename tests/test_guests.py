@@ -659,6 +659,44 @@ def test_wait_finds_the_first_login_of_a_new_account_by_its_dock(
     assert len(reads) >= (3 if logs_in else 1)
 
 
+@pytest.mark.parametrize(
+    ("logs_in", "line"),
+    [
+        (True, "bob: the account logged in for the first time"),
+        (False, "bob: no first login yet: run the same command again after it"),
+    ],
+)
+def test_add_wait_keeps_the_last_line_of_its_spinner(
+    invoke, guest_inventory, monkeypatch, logs_in, line
+):
+    """Off a terminal, the spinner draws nothing, but its last line stays."""
+    from inframac.cli import accounts
+
+    _, mac = guest_inventory
+    monkeypatch.setattr(accounts, "POLL_SECONDS", 0)
+    monkeypatch.setattr(accounts, "SETTLE_SECONDS", 0)
+    answer = mac._answer
+
+    def dock(argv, root, account, input):
+        if argv == (accounts.PGREP, "-u", "bob", "-x", "Dock"):
+            return CommandResult(argv, 0 if logs_in else 1, "", "")
+        return answer(argv, root, account, input)
+
+    mac._answer = dock
+    result = invoke(
+        inframac,
+        "account",
+        "add",
+        "orchard",
+        "bob",
+        "--wait",
+        "0.001",
+        input="plum-jam-7\nplum-jam-7\n",
+    )
+    assert result.exit_code == 0, result.output
+    assert line in result.stderr
+
+
 def test_a_change_of_access_list_flushes_the_membership_cache():
     """On macOS 27.2.1, `dsmemberutil` can answer "not a member" after
     `dseditgroup` for an account with a new user ID, until the cache flush."""
