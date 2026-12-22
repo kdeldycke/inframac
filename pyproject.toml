@@ -107,7 +107,7 @@ docs = [
 [tool.uv]
 required-version = ">=0.12.22"
 exclude-newer = "1 week"
-exclude-newer-package = { click-extra = "2026-12-23T00:00:00Z" }
+exclude-newer-package = { click-extra = "2026-12-23T00:00:00Z", docutils = "2026-12-19T00:00:00Z", soupsieve = "2026-12-21T00:00:00Z" }
 build-backend.module-root = ""
 
 # Nuitka binary build options, which `repomatic run nuitka` turns into flags.
