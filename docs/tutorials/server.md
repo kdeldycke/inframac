@@ -317,6 +317,21 @@ The policy of the tailnet that owns the server applies to the users who accept t
 
 Anyone who holds the link of an invite can accept it. The `tailscale-share` record reports an invite that another login accepted as an error: revoke it on the [Machines page](https://console.tailscale.com/admin/machines). To pause the access, `inframac account lock` the account. To end it, `inframac account remove` it: the third party loses the server as soon as the share is revoked.
 
+## Charger of a laptop server
+
+A laptop server needs a charger that covers its sustained load. The battery then stays at the charge limit of 80%, and carries the server through a power cut.
+
+With a smaller charger, a Mac on macOS 27.3 takes the rest of the load from the battery. Near 6%, the Mac cuts its load to the power of the charger, and the battery stays at 5 to 6%. The server keeps running, but its battery no longer carries it through a power cut.
+
+A MacBook Pro in High Power Mode showed this under a median load of 126 W:
+
+| Charger                         | Power to the Mac | Battery                                                        |
+| :------------------------------ | ---------------: | :------------------------------------------------------------- |
+| 96W, through USB-C              |             76 W | From 80% to 6% in 84 minutes, then 5 to 6%, at a load of 70 W. |
+| 140W, through MagSafe 3 at 28 V |            131 W | Charges from 7%, under load.                                   |
+
+To compare a charger with the load, read the `Wattage` that `pmset -g ac` prints, and the `SystemLoad` in the `PowerTelemetryData` that `ioreg -rn AppleSmartBattery` prints, in milliwatts.
+
 ## Memory for a language model
 
 On Apple Silicon, the GPU shares the memory of the Mac, and macOS limits the share that it can wire. With the default, `0`, macOS chooses that share itself. A `sysctl` record in the machine file sets it, now and at each startup:
