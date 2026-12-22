@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import time
+from dataclasses import replace
 
 import pytest
 
@@ -57,17 +58,19 @@ roles = ["admin"]
 
 
 def block(**changes) -> AccountBlock:
-    values = {
-        "name": "bob",
-        "roles": ("guest",),
-        "machine_roles": ("server",),
-        "full_name": "Bob Apple",
-        "ssh_keys": (KEY,),
-        "services": ("remote-login", "screen-sharing"),
-        "share": "bob@example.com",
-        "node_keys": ((NODE, ROTATION),),
-    }
-    return AccountBlock(**(values | changes))
+    return replace(
+        AccountBlock(
+            name="bob",
+            roles=("guest",),
+            machine_roles=("server",),
+            full_name="Bob Apple",
+            ssh_keys=(KEY,),
+            services=("remote-login", "screen-sharing"),
+            share="bob@example.com",
+            node_keys=((NODE, ROTATION),),
+        ),
+        **changes,
+    )
 
 
 def records(text: str):
@@ -540,7 +543,9 @@ def test_lock_and_unlock_change_the_block_and_the_mac(invoke, guest_inventory):
     }
     result = invoke(inframac, "account", "lock", "orchard", "bob")
     assert result.exit_code == 0, result.output
-    assert read_block(path.read_text(encoding="UTF-8"), "bob").locked
+    written = read_block(path.read_text(encoding="UTF-8"), "bob")
+    assert written is not None
+    assert written.locked
     assert mac.locked_users == {"bob"}
     assert mac.access_lists == {
         "com.apple.access_screensharing": set(),
@@ -734,7 +739,9 @@ def test_add_reads_a_node_key_in_each_form(invoke, guest_inventory, value, expec
         inframac, "account", "add", "orchard", "bob", "--node-key", value, "--dry-run"
     )
     assert result.exit_code == 0, result.output
-    assert read_block(result.stdout, "bob").node_keys == expected
+    written = read_block(result.stdout, "bob")
+    assert written is not None
+    assert written.node_keys == expected
     assert path.read_text(encoding="UTF-8") == ORCHARD
 
 
