@@ -28,7 +28,8 @@ inframac manages* in `AGENTS.md`.
     uv run --script tools/first_login.py --inventory DIR MACHINE NAME
         [--enable-system LABEL]... [--disable-system LABEL]...
         [--enable-user LABEL]... [--write DOMAIN KEY TYPE VALUE]...
-        [--save DOMAIN]... [--frames 15,45,90] [--relogin] [--keep] [--out DIR]
+        [--save DOMAIN]... [--frames 15,45,90] [--relogin] [--mode auto|WxH]
+        [--keep] [--out DIR]
 
 `--enable-system` enables a daemon and loads it, `--disable-system` stops and
 disables one, and `--enable-user` enables an agent in the `user` domain of the
@@ -39,8 +40,15 @@ its session: a second run then tests a console that another account holds.
 `--relogin` ends the session after the first login, as `inframac account lock`
 does, then logs in again: the report times both logins from the log of Screen
 Sharing, from the start of the login to the check-in of the agent of the
-session, and counts the display gaps before it. The run writes its frames, its
-exports and `report.json` to `--out`.
+session, and counts the display gaps before it. `--mode` sets the display mode
+of the session after the first login, with `MODE_SCRIPT`, then connects again:
+`auto` takes one pixel per point at the size in points of the session. On
+macOS 27.2.1, the display of a virtual session had one mode alone, 1728 x 1117
+points at 3456 x 2234 pixels, so no smaller mode exists to choose. Each login
+reports the sizes of the screen that the viewer got: a viewer that asks for the
+pseudo-encodings of a new size, like TigerVNC, gets each change, and TigerVNC
+got 3456 x 2234 for that session. The
+run writes its frames, its exports and `report.json` to `--out`.
 """
 
 from __future__ import annotations
@@ -101,6 +109,35 @@ first login took 30 to 40 seconds on macOS 27.2.1."""
 INIT_SECONDS = 180
 """How long a read of the Screen Sharing login may wait: the init of a virtual
 session comes once the session has logged the account in."""
+
+DESKTOP_SIZE, EXTENDED_DESKTOP_SIZE = -223, -308
+"""The pseudo-encodings of a new size of the screen."""
+
+MODE_SCRIPT = r"""import CoreGraphics
+import Foundation
+
+let display = CGMainDisplayID()
+let options = [kCGDisplayShowDuplicateLowResolutionModes as String: true] as CFDictionary
+let modes = (CGDisplayCopyAllDisplayModes(display, options) as? [CGDisplayMode]) ?? []
+guard let current = CGDisplayCopyDisplayMode(display) else { print("no display"); exit(1) }
+func describe(_ mode: CGDisplayMode) -> String {
+    "\(mode.width)x\(mode.height) points, \(mode.pixelWidth)x\(mode.pixelHeight) pixels"
+}
+print("display \(display), current: \(describe(current))")
+for mode in modes where mode.isUsableForDesktopGUI() { print("mode: \(describe(mode))") }
+let wanted = CommandLine.arguments.dropFirst().first ?? "list"
+if wanted == "list" { exit(0) }
+let size = wanted == "auto" ? [current.width, current.height] : wanted.split(separator: "x").compactMap { Int($0) }
+let target = modes.first { $0.width == size[0] && $0.height == size[1] && $0.pixelWidth == size[0] }
+guard let mode = target else { print("no mode of one pixel per point at \(size)"); exit(2) }
+var config: CGDisplayConfigRef?
+CGBeginDisplayConfiguration(&config)
+CGConfigureDisplayWithDisplayMode(config, display, mode, nil)
+print("set: \(describe(mode)), error \(CGCompleteDisplayConfiguration(config, .permanently).rawValue)")
+"""
+"""A Swift script that lists the display modes of the session it runs in, then
+sets the mode of one pixel per point at the size its argument names: `auto`
+takes the current size in points."""
 
 QUIET_SECONDS = 10
 """How long the viewer waits for an update before it asks for the screen again."""
@@ -270,7 +307,12 @@ def login(address: str, account: str, password: str) -> tuple[socket.socket, int
         struct.pack(">Bxxx", 0)
         + struct.pack(">BBBBHHHBBBxxx", 32, 24, 0, 1, 255, 255, 255, 16, 8, 0)
     )
-    sock.sendall(struct.pack(">BxHi", 2, 1, 0))
+    # Raw, then the pseudo-encodings by which the server tells a new size of the
+    # screen, which TigerVNC asks for too.
+    sock.sendall(
+        struct.pack(">BxH", 2, 3)
+        + struct.pack(">iii", 0, DESKTOP_SIZE, EXTENDED_DESKTOP_SIZE)
+    )
     return sock, width, height
 
 
@@ -328,6 +370,9 @@ class Viewer:
         self.updates = 0
         self.last_update: float | None = None
         self.first = threading.Event()
+        self.started = time.monotonic()
+        self.sizes: list[tuple[float, int, int]] = [(0.0, width, height)]
+        """The size of the screen when the viewer started, then at each change."""
         self.error: Exception | None = None
         self._closing = False
         self._lock = threading.Lock()
@@ -356,9 +401,10 @@ class Viewer:
         with self._lock:
             screen = bytes(self.screen)
             updates, last = self.updates, self.last_update
-        write_png(screen, self.width, self.height, path)
+            width, height = self.width, self.height
+        write_png(screen, width, height, path)
         age = round(time.monotonic() - last, 1) if last is not None else None
-        return {"updates": updates, "age": age}
+        return {"updates": updates, "age": age, "size": f"{width}x{height}"}
 
     def _request(self, incremental: bool) -> None:
         self.send(
@@ -405,6 +451,15 @@ class Viewer:
 
     def _rectangle(self) -> None:
         x, y, w, h, encoding = struct.unpack(">HHHHi", receive(self.sock, 12))
+        if encoding in {DESKTOP_SIZE, EXTENDED_DESKTOP_SIZE}:
+            if encoding == EXTENDED_DESKTOP_SIZE:
+                screens = receive(self.sock, 4)[0]
+                receive(self.sock, 16 * screens)
+            with self._lock:
+                self.width, self.height = w, h
+                self.screen = bytearray(w * h * 4)
+                self.sizes.append((round(time.monotonic() - self.started, 1), w, h))
+            return
         if encoding != 0:
             msg = f"encoding {encoding}"
             raise RuntimeError(msg)
@@ -513,6 +568,7 @@ def log_in(
         for at in frames_at:
             time.sleep(max(0, at - (time.monotonic() - start)))
             frames.append({"at": at, **viewer.snapshot(Path(f"{prefix}{at:03d}.png"))})
+        result["sizes"] = list(viewer.sizes)
     except (OSError, RuntimeError) as ex:
         result["vnc error"] = repr(ex)
     finally:
@@ -522,6 +578,21 @@ def log_in(
                 result["viewer error"] = repr(viewer.error)
     result["frames"] = frames
     return result
+
+
+def set_mode(mac: Mac, account: str, uid: str, mode: str) -> list[str]:
+    """Set the display mode of the session of `account` with {data}`MODE_SCRIPT`.
+
+    :return: what the script printed.
+    """
+    script = "/private/tmp/inframac-mode.swift"
+    mac.run(f"cat > {script}", input=MODE_SCRIPT)
+    ran = mac.run(
+        f"sudo -n launchctl asuser {uid} sudo -n -u {account} -H"
+        f" /usr/bin/swift {script} {mode}",
+        timeout=600,
+    )
+    return (ran.stdout + ran.stderr).strip().splitlines()
 
 
 def log_out(mac: Mac, account: str, uid: str) -> bool:
@@ -618,6 +689,10 @@ def main() -> int:
         help="end the session after the first login, then time a second login",
     )
     parser.add_argument(
+        "--mode",
+        help="after the first login, set the display mode of the session, then connect again",
+    )
+    parser.add_argument(
         "--keep", action="store_true", help="keep the account and its session"
     )
     parser.add_argument("--out", type=Path, help="where the frames and the report go")
@@ -683,6 +758,9 @@ def main() -> int:
     watcher.start()
     frames_at = [int(value) for value in args.frames.split(",")]
     logins = [log_in(mac, account, password, out / "t", frames_at)]
+    if args.mode:
+        report["mode"] = set_mode(mac, account, uid, args.mode)
+        logins.append(log_in(mac, account, password, out / "m", frames_at))
     if args.relogin:
         report["logged out"] = log_out(mac, account, uid)
         logins.append(log_in(mac, account, password, out / "r", frames_at))
@@ -731,7 +809,13 @@ def main() -> int:
         )
         report["account remove"] = removed.stderr.strip().splitlines()[-2:]
     (out / "report.json").write_text(json.dumps(report, indent=1), encoding="UTF-8")
-    for key in ("account add", "logged out", "failed and off", "account remove"):
+    for key in (
+        "account add",
+        "mode",
+        "logged out",
+        "failed and off",
+        "account remove",
+    ):
         if key in report:
             print(f"{key}: {report[key]}")
     for number, entry in enumerate(logins, 1):
