@@ -32,7 +32,7 @@ if TYPE_CHECKING:
     from .engine.records import Record
 
 
-APPLY_MARK: Final = "✅"
+APPLY_MARK: Final = "✔️"
 """The mark of a role that applies a record, on the page of its file."""
 
 CHART_BAR_SHARE: Final = 85

@@ -48,6 +48,7 @@
 - Document the charger that a laptop server needs, and what macOS 27.3 does when the load exceeds it.
 - Chart the records of each role on the roles page, and link each kind of its tables to the list of kinds.
 - Mark a role that keeps a service off with 🛑, and one that keeps it on with 🔒, on the services page.
+- Mark a role that applies a record with ✔️ on the record pages, apart from the ✅ of the `ok` status.
 - Make the Pull sheet of Fork rebase instead of merge.
 - Turn off *Automatically rearrange Spaces based on most recent use* for each account, so the apps in full screen keep their order.
 - Turn on the Adaptive Dark Mode of Safari, which darkens the websites that have no dark appearance of their own.
