@@ -100,7 +100,7 @@ from ..ops.time_machine import (
 from ..ops.time_zone import TimeZoneRecord
 from ..transport.base import SUDO, CommandResult, TransportError
 from ..transport.local import LocalTarget
-from ..transport.ssh import SSHTarget
+from ..transport.ssh import SSHTarget, agent_refusal
 from .facts import Facts
 from .plan import (
     NEEDS_ROOT,
@@ -609,7 +609,21 @@ def _run(
         read_back(machine, target, facts, applied, roles)
     if any(step.root for outcome in applied for step in outcome.steps):
         problem = target.reconnect_problem()
-        if problem is not None:
+        refusal = None if problem is None else agent_refusal(problem)
+        if refusal is not None:
+            outcomes.append(
+                Outcome(
+                    None,
+                    machine.name,
+                    None,
+                    Status.BLOCKED,
+                    note="After the changes, the key agent of the controller"
+                    " signed no new connection, so the run did not test one:"
+                    f" {refusal}. Check by hand that `ssh {machine.host} true`"
+                    " connects.",
+                )
+            )
+        elif problem is not None:
             outcomes.append(
                 Outcome(
                     None,

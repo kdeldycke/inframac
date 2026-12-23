@@ -210,6 +210,34 @@ def test_ssh_quotes_each_argument_for_the_remote_shell(monkeypatch):
     assert result.stdout == "ok\n"
 
 
+SIGNATURE_REFUSED = (
+    'sign_and_send_pubkey: signing failed for ECDSA "alice@orchard-mac" from agent:'
+    " agent refused operation"
+)
+"""The line of `ssh` when a Secretive key at Require Authentication gets no Touch ID."""
+
+AGENT_GONE = (
+    "sign_and_send_pubkey: signing failed for ED25519"
+    ' "/Users/alice/.ssh/id_ed25519" from agent: communication with agent failed'
+)
+
+
+@pytest.mark.parametrize(
+    ("problem", "refusal"),
+    [
+        (f"{SIGNATURE_REFUSED}\nPermission denied (publickey).", SIGNATURE_REFUSED),
+        (
+            f"+---[ED25519 256]--+\n{AGENT_GONE}\nPermission denied (publickey).",
+            AGENT_GONE,
+        ),
+        ("Permission denied (publickey).", None),
+        ("ssh: connect to host orchard-mac port 22: Connection refused", None),
+    ],
+)
+def test_a_refused_signature_is_told_from_a_refused_connection(problem, refusal):
+    assert ssh.agent_refusal(problem) == refusal
+
+
 def test_each_run_keeps_a_master_connection_of_its_own(monkeypatch, tmp_path):
     """A run that ends closes its master: another run must never share it.
 

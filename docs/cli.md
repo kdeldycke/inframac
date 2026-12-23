@@ -49,7 +49,7 @@ Each status comes after its emoji: in the table, in the count, and on the [statu
 | 🔧 applied | The change ran, and its read-back matches the record.             |
 | ❌ failed  | The change did not run, or its read-back differs from the record. |
 
-After a change as root on a machine reached over SSH, `apply` opens a new connection to it: a change that refuses new connections, like a hardening rule, fails the run while the open connection can still undo it.
+After a change as root on a machine reached over SSH, `apply` opens a new connection to it: a change that refuses new connections, like a hardening rule, fails the run while the open connection can still undo it. When the key agent of the controller signs nothing, like a Secretive key whose Touch ID prompt nobody answers, the report marks the test as blocked: the run did not test the connection, and does not fail.
 
 ### Status page
 

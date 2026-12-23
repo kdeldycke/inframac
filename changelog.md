@@ -37,6 +37,7 @@
 - Fix the `container` records of each account but the one of the connection, which failed to open their app: they open it through `launchctl asuser`.
 - Fix `screen-sharing-connection` records, which failed on a connection list that holds the `distantPast` date of a connection that never reached its Mac.
 - Fix the black wallpaper of each new `admin` and `guest` account, which `WallpaperAgent` replaced with the default one at the first login.
+- Fix `apply` and `account add`, which failed when the key agent of the controller signed no test connection after a change as root.
 - Add a section to the page of each service that a record names, with one-line `check` and `apply` commands that run the records of this service on this Mac.
 - Add an *On for* fact to the page of each service that a role turns on, like `com.apple.FileProvider`.
 - End the section of each record, on the page of its file, with a one-line `check` command that runs this record on this Mac.

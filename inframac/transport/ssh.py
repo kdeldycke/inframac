@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import shlex
 import subprocess
 import tempfile
@@ -59,6 +60,27 @@ RECONNECT_TIMEOUT: Final = 15
 
 TRANSPORT_EXIT_CODE: Final = 255
 """The exit code `ssh` uses for its own failures, like a refused connection."""
+
+AGENT_REFUSAL_RE: Final = re.compile(
+    r"^.*(?:agent refused operation|communication with agent failed).*$",
+    re.MULTILINE,
+)
+"""A line of `ssh` that says the key agent of the controller signed nothing.
+
+With a Secretive key at Require Authentication, a connection that nobody
+approves with Touch ID fails with `sign_and_send_pubkey: signing failed for
+ECDSA "{key}" from agent: agent refused operation`, then `Permission denied
+(publickey).` The connection then stopped on the controller, before the machine
+could accept or refuse the key."""
+
+
+def agent_refusal(problem: str) -> str | None:
+    """The line of `problem` that says the key agent refused to sign, if any.
+
+    :param problem: what {meth}`SSHTarget.reconnect_problem` returned.
+    """
+    match = AGENT_REFUSAL_RE.search(problem)
+    return match.group(0).strip() if match else None
 
 
 class SSHTarget(Target):

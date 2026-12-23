@@ -1138,6 +1138,26 @@ def test_a_root_change_tests_a_new_connection(problem, errors):
     assert len(notes) == len(errors)
 
 
+REFUSED_SIGNATURE = """\
++---[ECDSA 256]---+
+|      .o=+.      |
++----[SHA256]-----+
+sign_and_send_pubkey: signing failed for ECDSA "alice@orchard-mac" from agent: agent refused operation
+Permission denied (publickey).
+"""
+"""What `ssh` prints when the key agent of the controller signs nothing."""
+
+
+def test_a_refused_signature_leaves_the_new_connection_untested():
+    mac = FakeMac(remote=True)
+    mac.reconnect_problem = lambda: REFUSED_SIGNATURE
+    outcomes = apply(mac, ROOT_RECORD)
+    (untested,) = [outcome for outcome in outcomes if outcome.record is None]
+    assert untested.status is Status.BLOCKED
+    assert "did not test one: sign_and_send_pubkey:" in untested.note
+    assert "agent refused operation. Check by hand that `ssh lab true`" in untested.note
+
+
 def test_a_root_write_keeps_the_mode_of_its_file():
     mac = FakeMac()
     (outcome,) = apply(mac, ROOT_RECORD)
