@@ -95,6 +95,8 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.coreservices.useractivityd"]
+# On macOS 27.3.1, Universal Clipboard keeps its files in `~/Library/Group Containers/group.com.apple.coreservices.useractivityd/shared-pasteboard`, in the folders `archives`, `items` and `type-clone`. A report that names no version of macOS says that `archives` held 2 files of 73.89 GB in all, each named by a UUID.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 15 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/UserActivity.framework/Agents/useractivityd"
 starts = ["on demand"]

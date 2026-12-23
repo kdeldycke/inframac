@@ -41,6 +41,14 @@
 - Add a section to the page of each service that a record names, with one-line `check` and `apply` commands that run the records of this service on this Mac.
 - Add an *On for* fact to the page of each service that a role turns on, like `com.apple.FileProvider`.
 - End the section of each record, on the page of its file, with a one-line `check` command that runs this record on this Mac.
+- Note that macOS 27.3.1 has no `periodic` command and no daily, weekly or monthly maintenance scripts, and what `tmp_cleaner` cleans each day.
+- Note where macOS 27.3.1 keeps a second copy of the XProtect definitions, which `xprotect version` reports, and their list of blocked Safari extensions.
+- Note that Safari sits in a cryptex on macOS 27.3.1, so `du` gives 0 for `/Applications/Safari.app`.
+- Note where Universal Clipboard keeps its archives, which a report says can take tens of gigabytes.
+- Note that `df` leaves the purgeable space out of the free space on macOS 27.3.1.
+- Note that three caches that a report calls data vaults carry no file flag on macOS 27.3.1.
+- Note that `launchd` looks up a bare command of `ProgramArguments` in the standard folders of commands.
+- Note where Launch Services keeps the default apps of each account, on macOS 27.3.1.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

@@ -29,6 +29,13 @@ client. Another report says that a check of metadata, like `isReadableFile`,
 does not add the app to the list, where a read of a protected file does. TCC
 also ties a grant to the code signature of the app: a report says that, on
 macOS 26.5.2, an app signed again ad hoc lost its grants, and macOS asked again.
+
+A report says that the kernel refuses a write in
+`~/Library/Caches/com.apple.containermanagerd`, `com.apple.ap.adprivacyd` and
+`com.apple.Safari.SafeBrowsing` with `EPERM`, even to root with full disk
+access, as these folders carry the `UF_DATAVAULT` flag. The report names no
+version of macOS. On macOS 27.3.1, no file of these folders carried a flag, and
+`access` allowed a write to each one for a process with full disk access.
 """
 
 from __future__ import annotations

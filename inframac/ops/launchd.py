@@ -197,7 +197,13 @@ def starts_of(plist: dict[str, Any]) -> tuple[str, ...]:
 
 
 def parse_plist(path: str, text: str) -> Plist | None:
-    """The service of a property list, or `None` for one without a label."""
+    """The service of a property list, or `None` for one without a label.
+
+    On macOS 27.3.1, the manual page of `launchd.plist` says that `Program` must
+    be an absolute path. Without it, `launchd` resolves a relative first element
+    of `ProgramArguments`, like `open`, with `_PATH_STDPATH`:
+    `/usr/bin:/bin:/usr/sbin:/sbin`. So `program` can be a bare command.
+    """
     folder = path.rsplit("/", 1)[0]
     try:
         data = plistlib.loads(text.strip().encode("UTF-8"))

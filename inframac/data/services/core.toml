@@ -161,6 +161,10 @@ role = "Draws the login window and every session, Screen Sharing included."
 
 [daemon."com.apple.XProtect.daemon.scan"]
 # On macOS 27.3, the definitions of XProtect sit in `XProtect.bundle`, beside `XProtect.app` in `/Library/Apple/System/Library/CoreServices`. The `CFBundleShortVersionString` of each names its version: on a desktop, 171 for the app and 5380 for the definitions.
+#
+# On macOS 27.3.1, a second copy of the definitions sits in `/private/var/protected/xprotect/XProtect.bundle`. A report says that, from macOS 15, macOS also installs the updates of the definitions there. On a desktop, both copies had version 5380, and `xprotect version` printed the date of install of the second copy.
+#
+# The `ExtensionBlacklist` of `XProtect.meta.plist`, in the `Resources` folder of each copy, lists Safari extensions to block, each with its `CFBundleIdentifier` and `Developer Identifier`. On a desktop under macOS 27.3.1, it listed 129 of them.
 program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacOS/XProtect"
 starts = ["on an event"]
 added = "15.8.2"
@@ -797,6 +801,9 @@ added = "15.8.2"
 role = "Draws the password prompts of the login window and of admin actions."
 
 [daemon."com.apple.security.cryptexd"]
+# On macOS 27.3.1, `/Applications/Safari.app` is a symbolic link to `../System/Cryptexes/App/System/Applications/Safari.app`, and `/System/Cryptexes/App` is a link to the cryptex in `/System/Volumes/Preboot/Cryptexes/App`. So `du -sk /Applications/Safari.app` gives 0, and only `du -skL`, which follows the links, measures Safari.
+#
+# On a desktop under macOS 27.3.1, `du -skL` gave 35,744 KB for Safari 27.3.1.
 program = "/usr/libexec/cryptexd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -925,6 +932,9 @@ first-seen = "27.2.1"
 role = "Sets the clock over the network (NTP)."
 
 [daemon."com.apple.tmp_cleaner"]
+# On macOS 27.3.1, its manual page says that it removes old content from `/tmp` each day, and that it first appeared in macOS 14.0.
+#
+# On macOS 27.3.1, the `periodic` command and its daily, weekly and monthly maintenance scripts are gone: `/usr/sbin/periodic`, `/etc/periodic` and `/etc/defaults/periodic.conf` do not exist. No scan of the catalog, from macOS 15.8.2 on, found a `com.apple.periodic-*` daemon. A report says that, on macOS 26.5.2, a cleaner that runs these scripts gets `/bin/sh: /usr/sbin/periodic: No such file or directory`.
 program = "/usr/libexec/tmp_cleaner"
 starts = ["on a schedule"]
 added = "15.8.2"
@@ -1127,6 +1137,8 @@ role = "Tracks login items and third-party daemons, like tailscaled."
 # `purge` frees none of that space. On macOS 27.2.1, its manual page says that it empties the disk cache in memory, and that it does not touch the memory that apps allocate. It needs root: an account that runs it gets `Unable to purge disk buffers: Operation not permitted`.
 #
 # Cleaners show as purgeable the difference between two values of Foundation, `volumeAvailableCapacityForImportantUsage` and `volumeAvailableCapacity`. To free it, they run `diskutil apfs purgePurgeable /`. On macOS 27.3, `diskutil` has no such verb: it answers `diskutil: did not recognize APFS verb "purgePurgeable"; type "diskutil apfs" for a list`, and its manual page names none. A report on macOS 26.2 says that the purgeable space stayed the same after the command.
+#
+# On macOS 27.3.1, `df` shows the same free space as `volumeAvailableCapacity`: the free blocks of the volume, without the purgeable space. A report that names no version of macOS says that Finder and System Settings show `volumeAvailableCapacityForImportantUsage` as available, which counts the purgeable space.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 42 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CacheDelete.framework/deleted"
