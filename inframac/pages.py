@@ -29,7 +29,7 @@ from .catalog import KINDS, OTHER, turned_by, version_key, write_texts
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping, Sequence
+    from collections.abc import Iterable, Iterator, Mapping, Sequence
 
     from .catalog import Catalog, Entry, Family
     from .engine.plan import Roles
@@ -44,8 +44,8 @@ DOCS_URL: Final = "https://inframac.run"
 names too. The status page of a machine links each record there."""
 
 EXAMPLE_HOST: Final = "orchard-mac"
-"""The machine of the inventory that the commands of the pages run on: the name
-that the server tutorial gives its Mac."""
+"""The machine of an inventory that the pages name, to run their commands there:
+the name that the server tutorial gives its Mac."""
 
 GLOB_RE: Final = re.compile(r"[*?[]")
 """A character that `--only` reads as a part of a glob, like the `[` of a key path
@@ -99,19 +99,33 @@ ROLE_FEATURES_FILE: Final = Path(__file__).parent / "data" / "role-features.toml
 """What each role gets, for the roles page: see {func}`role_feature_rows`."""
 
 RUN_SCOPE: Final = (
-    "A record acts only where the machine file gives one of its roles. Without an"
-    " inventory, describe this Mac with `--machine-role` and `--account` in place"
-    f" of `{EXAMPLE_HOST}`: see [CLI](../cli.md#commands)."
+    "Without an inventory, these commands run on this Mac: the Mac takes the"
+    " machine roles of the records, and your account their account roles. With an"
+    " inventory, they run on each of its machines, or on the one that you add, like"
+    f" `{EXAMPLE_HOST}`. `uvx` runs inframac without installing it: see"
+    " [CLI](../cli.md#commands)."
 )
-"""Where the commands of a page act, and how to run them without an inventory."""
+"""Where the commands of a page run, with or without an inventory."""
 
 RECORD_CHECK: Final = (
-    "The section of each record ends with a `check` command. It compares a machine"
-    f" of your inventory, here `{EXAMPLE_HOST}`, with that record alone, and"
-    " changes nothing. To apply the record, replace `check` with `apply`."
-    f" {RUN_SCOPE}"
+    "The section of each record ends with a `check` command. It compares this Mac"
+    " with the records of its ID, and changes nothing. To apply them, replace"
+    f" `check` with `apply`. {RUN_SCOPE}"
 )
 """What the command of each record does, above the records of the page of a file."""
+
+ROLE_CHECK: Final = (
+    "When records of other roles set the same thing, the command names the roles of"
+    " its record with `--machine-role` and `--account`."
+)
+"""Why some commands of the page of a file name roles: see {func}`_run_options`."""
+
+HOST_CHECK: Final = (
+    "A run on this Mac leaves out the records of its names: only an inventory names"
+    " a Mac. Their commands run on a machine of an inventory, like"
+    f" `{EXAMPLE_HOST}`."
+)
+"""Why some commands of the page of a file name a machine: see {func}`_run_options`."""
 
 SERVICE_FOLDER: Final = "services"
 """The folder of the pages of the services, in `docs/`."""
@@ -433,34 +447,65 @@ def _only_pattern(record_id: str) -> str:
     return shlex.quote(GLOB_RE.sub(r"[\g<0>]", record_id))
 
 
-def _command(command: str, record_id: str) -> str:
-    """The block of `command` on {data}`EXAMPLE_HOST`, narrowed to `record_id`.
+def _command(command: str, record_id: str, options: str = "", host: str = "") -> str:
+    """The block of `command`, narrowed to `record_id`, which `uvx` runs.
 
-    Each command gets a block of its own: the copy button of a block copies each of
-    its commands, so one block would paste `apply` with `check`.
+    `options` go before `--only`, and `host` after it. Each command gets a block of
+    its own: the copy button of a block copies each of its commands, so one block
+    would paste `apply` with `check`.
     """
+    machine = f" {host}" if host else ""
     return _fence(
         "shell-session",
-        f"$ inframac {command} --only {_only_pattern(record_id)} {EXAMPLE_HOST}",
+        f"$ uvx inframac {command}{options} --only {_only_pattern(record_id)}{machine}",
     )
+
+
+def _run_options(
+    record: Record, rivals: Sequence[Record], roles: Roles
+) -> tuple[str, str]:
+    """The options of the command of `record` that come before `--only`, and the
+    machine that comes after it.
+
+    The command runs on this Mac, with no inventory. The records of one ID usually
+    agree on a Mac that takes all their roles, and the command needs no option. Else
+    it names the roles of `record`: its first machine role, or the first of
+    `roles.toml`, and its first account role, for the account that runs.
+
+    A run on this Mac leaves out the records of
+    {data}`~inframac.cli.machines.THIS_MAC_SKIP`, so their command names
+    {data}`EXAMPLE_HOST`, a machine of an inventory, in place of this Mac.
+
+    :param rivals: the records of the ID of `record`, `record` included.
+    """
+    from .cli.machines import THIS_MAC_SKIP
+    from .engine.plan import conflicts, machine_of_records, named_roles, select
+
+    if not select([record], skip=THIS_MAC_SKIP):
+        return "", EXAMPLE_HOST
+    machine = machine_of_records(rivals, roles, name="this-mac", account="alice")
+    if not conflicts(rivals, roles, machine):
+        return "", ""
+    machine_roles, account_roles = named_roles([record], roles)
+    first = next(role for role, axis in roles.axes.items() if axis == "machine")
+    options = f" --machine-role {(*machine_roles, first)[0]}"
+    if account_roles:
+        options += f' --account "$USER={account_roles[0]}"'
+    return options, ""
 
 
 def _run_call(record_id: str) -> str:
     """The section of the commands that check, then apply, the records of a service
-    on one machine.
+    on this Mac.
 
     `--only` keeps the records of `record_id` alone: the records of the daemon and
     of the agent of one label share it.
     """
-    check = (
-        f"`check` compares a machine of your inventory, here `{EXAMPLE_HOST}`, with"
-        " the records of this service, and changes nothing:"
-    )
     return "\n\n".join((
         "## Check and apply this service",
-        check,
+        "`check` compares this Mac with the records of this service, and changes nothing:",
         _command("check", record_id),
-        "`apply` changes the machine to match them:",
+        "`apply` changes this Mac to match them:",
         _command("apply", record_id),
         RUN_SCOPE,
     ))
@@ -506,8 +551,8 @@ def service_pages(catalog: Catalog, records: Iterable[Record]) -> dict[str, str]
     warns that launchd keeps the service on while SIP is on. A definition list
     gives the facts of each kind of the label, and the notes of the catalog
     follow. When a record names the service, the commands that check, then
-    apply, its records on {data}`EXAMPLE_HOST` come next: a page without one
-    would give commands that select no record. A link to {data}`REPORT_FORM`,
+    apply, its records on this Mac come next: a page without one would give
+    commands that select no record. A link to {data}`REPORT_FORM`,
     with the label filled in, closes the page.
 
     The page of a service is an orphan: no table of contents lists the hundreds
@@ -676,6 +721,7 @@ def _record_page(
     records: Mapping[str, Record],
     suffixes: Mapping[str, str],
     roles: Roles,
+    options: Mapping[str, tuple[str, str]],
 ) -> str:
     """The page of the file of records `name`: a table of its records, then the file.
 
@@ -684,13 +730,16 @@ def _record_page(
     `check` command of its ID, and {data}`RECORD_CHECK` explains these commands
     once, above the records. A record that no role applies gets no command: it
     would select a record that acts nowhere.
+
+    :param options: the options and the machine of the command of each record, by
+        source: see {func}`_run_options`.
     """
     rows = [
         _row((corner_header("Record", "Role"), *_role_headers(roles, "../"))),
         _row((":-----", *(":-:" for _ in roles.axes))),
     ]
     parts: list[str] = []
-    checked = False
+    checked = named = hosted = False
     counts: Counter[str] = Counter()
     for block in blocks:
         if isinstance(block, str):
@@ -715,8 +764,11 @@ def _record_page(
             if names
             else "No role applies it."
         )
-        command = _command("check", record.id) if names else ""
+        flags, host = options[record.source]
+        command = _command("check", record.id, flags, host) if names else ""
         checked = checked or bool(command)
+        named = named or bool(command and flags)
+        hosted = hosted or bool(command and host)
         body = (
             reach,
             _linked(block.notes.strip()),
@@ -737,11 +789,24 @@ def _record_page(
             f"# {{octicon}}`checklist` {name}",
             legend,
             _fence(f"{{container}} {WRAP_CLASS}", "\n".join(rows)),
-            *([RECORD_CHECK] if checked else []),
+            *([" ".join(_explained(named=named, hosted=hosted))] if checked else []),
             *parts,
         ))
         + "\n"
     )
+
+
+def _explained(*, named: bool, hosted: bool) -> Iterator[str]:
+    """The sentences that explain the commands of the page of a file of records.
+
+    :param named: whether a command names roles.
+    :param hosted: whether a command names a machine.
+    """
+    yield RECORD_CHECK
+    if named:
+        yield ROLE_CHECK
+    if hosted:
+        yield HOST_CHECK
 
 
 def record_pages(
@@ -760,9 +825,16 @@ def record_pages(
     roles = bundled_roles()
     by_source = {record.source: record for record in records}
     suffixes = _suffixes(by_source.values())
+    by_id: dict[str, list[Record]] = {}
+    for record in by_source.values():
+        by_id.setdefault(record.id, []).append(record)
+    options = {
+        source: _run_options(record, by_id[record.id], roles)
+        for source, record in by_source.items()
+    }
     return {
         Path(name).stem: _record_page(
-            name, record_blocks(text), by_source, suffixes, roles
+            name, record_blocks(text), by_source, suffixes, roles, options
         )
         for name, text in files
         if name != SERVICES_FILE

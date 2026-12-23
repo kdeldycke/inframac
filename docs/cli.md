@@ -4,7 +4,15 @@
 
 `check` changes no setting, so a scheduled drift run cannot change a machine, even with a wrong flag: with `--page`, it writes only the status page. `apply` and `check` take `--only PATTERN` and `--skip PATTERN`, globs on the record IDs, and `--role ROLE` to run part of the records.
 
-Without an inventory, `--machine-role ROLE` and `--account NAME=ROLE` describe this Mac to `apply` and `check`:
+Without an inventory, `--only` runs its records on this Mac. The Mac takes the machine roles that these records name, and the account that runs inframac takes their account roles. So one line checks a record, or sets it from a script, like a dotfile or a CI step:
+
+```shell-session
+$ inframac check --only service:com.apple.KeyboardAccessAgent
+```
+
+When records of one ID set the same thing for different roles, the run stops and names these roles: choose one with `--machine-role` and `--account`.
+
+`--machine-role ROLE` and `--account NAME=ROLE` describe this Mac to `apply` and `check` in place of an inventory, and run each record of these roles:
 
 ```shell-session
 $ inframac apply --machine-role server --account alice=admin

@@ -332,6 +332,76 @@ def select(
     ]
 
 
+def named_roles(
+    records: Iterable[Record], roles: Roles
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """The machine roles, then the account roles, that `records` name, in the order
+    of `roles.toml`."""
+    named = {role for record in records for role in record.roles}
+
+    def of(axis: str) -> tuple[str, ...]:
+        return tuple(
+            role
+            for role, found in roles.axes.items()
+            if found == axis and role in named
+        )
+
+    return of("machine"), of("account")
+
+
+def machine_of_records(
+    records: Iterable[Record],
+    roles: Roles,
+    *,
+    name: str,
+    account: str,
+    skip: tuple[str, ...] = (),
+) -> Machine:
+    """A Mac with the roles that `records` name, which no inventory describes.
+
+    The Mac takes their machine roles, and its account `account` their account
+    roles. {func}`conflicts` tells whether the records agree on it.
+    """
+    machine_roles, account_roles = named_roles(records, roles)
+    return Machine(
+        name=name,
+        roles=machine_roles,
+        transport="local",
+        accounts=(Account(account, account_roles),) if account_roles else (),
+        skip=skip,
+    )
+
+
+def _owners(
+    pairs: Iterable[tuple[Record, str | None]],
+) -> dict[tuple[object, ...], list[Record]]:
+    """The records that set each thing of each scope, from the pairs of a record and
+    the account of a scope where it applies."""
+    owners: dict[tuple[object, ...], list[Record]] = defaultdict(list)
+    for record, account in pairs:
+        for identity in record.identities:
+            owners[(account, *identity)].append(record)
+    return owners
+
+
+def conflicts(
+    records: Sequence[Record], roles: Roles, machine: Machine
+) -> list[list[Record]]:
+    """The groups of `records` that set the same thing on the same scope of
+    `machine`, each group once. {func}`plan_machine` resolves each record of such
+    a group to an error."""
+    owners = _owners(
+        (record, account)
+        for record in records
+        for account in roles.scopes(record, machine)
+    )
+    groups: list[list[Record]] = []
+    for group in owners.values():
+        if len(group) > 1 and all(group != seen for seen in groups):
+            groups.append(group)
+    return groups
+
+
 def plan_machine(
     machine: Machine,
     target: Target,
@@ -359,10 +429,7 @@ def plan_machine(
                 scopes[account] = Scope(machine.name, target, facts, account, machine)
             pairs.append((record, scopes[account]))
 
-    owners: dict[tuple[object, ...], list[Record]] = defaultdict(list)
-    for record, scope in pairs:
-        for identity in record.identities:
-            owners[(scope.account, *identity)].append(record)
+    owners = _owners((record, scope.account) for record, scope in pairs)
 
     by_kind: dict[tuple[str | None, type[Record]], list[Record]] = defaultdict(list)
     for record, scope in pairs:

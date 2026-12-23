@@ -16,11 +16,12 @@ from urllib.parse import parse_qs, urlsplit
 
 import click
 import pytest
-from click_extra import corner_header
+from click_extra import Context, corner_header
 
 from inframac.catalog import Entry, load_catalog
+from inframac.cli.machines import THIS_MAC_SKIP, _machines
 from inframac.cli.main import inframac
-from inframac.engine.plan import Status, select
+from inframac.engine.plan import Status, conflicts, select
 from inframac.engine.records import Record, load_records
 from inframac.engine.report import STATUS_EMOJIS
 from inframac.engine.run import (
@@ -35,11 +36,13 @@ from inframac.pages import (
     APPLY_MARK,
     DOCS_URL,
     EXAMPLE_HOST,
+    HOST_CHECK,
     OFF_MARK,
     ON_MARK,
     RECORD_CHECK,
     RECORD_FOLDER,
     REPORT_FORM,
+    ROLE_CHECK,
     SERVICE_FOLDER,
     SIP_CAUTION,
     Feature,
@@ -85,6 +88,22 @@ ORCHARD_RECORDS = (
     'roles = ["admin"]\n'
 )
 """A file of records with notes, loose comments and a multi-line string."""
+
+RIVAL_RECORDS = (
+    "\n".join(
+        f'[[defaults]]\ndomain = "org.example.orchard"\nkey = "{key}"\n'
+        f'value = {value}\nroles = ["{role}"]\n'
+        for key, value, role in (
+            ("PickHour", 6, "server"),
+            ("PickHour", 9, "desktop"),
+            ("Recipe", '"pie"', "admin"),
+            ("Recipe", '"tart"', "guest"),
+            ("Basket", '"wicker"', "admin"),
+        )
+    )
+    + '\n[[machine-name]]\nsetting = "ComputerName"\nroot = true\nroles = ["base"]\n'
+)
+"""A file of records whose IDs set one thing for two roles, and the name of a Mac."""
 
 
 def service_records(*tables: tuple[str, bool, str]) -> list[Record]:
@@ -195,16 +214,18 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
     )
     run = (
         "## Check and apply this service\n\n"
-        "`check` compares a machine of your inventory, here `orchard-mac`, with the"
-        " records of this service, and changes nothing:\n\n"
+        "`check` compares this Mac with the records of this service, and changes"
+        " nothing:\n\n"
         "```shell-session\n"
-        "$ inframac check --only service:com.apple.weatherd orchard-mac\n```\n\n"
-        "`apply` changes the machine to match them:\n\n"
+        "$ uvx inframac check --only service:com.apple.weatherd\n```\n\n"
+        "`apply` changes this Mac to match them:\n\n"
         "```shell-session\n"
-        "$ inframac apply --only service:com.apple.weatherd orchard-mac\n```\n\n"
-        "A record acts only where the machine file gives one of its roles. Without"
-        " an inventory, describe this Mac with `--machine-role` and `--account` in"
-        " place of `orchard-mac`: see [CLI](../cli.md#commands)."
+        "$ uvx inframac apply --only service:com.apple.weatherd\n```\n\n"
+        "Without an inventory, these commands run on this Mac: the Mac takes the"
+        " machine roles of the records, and your account their account roles. With an"
+        " inventory, they run on each of its machines, or on the one that you add, like"
+        " `orchard-mac`. `uvx` runs inframac without installing it: see"
+        " [CLI](../cli.md#commands)."
     )
     assert page.endswith(
         f"\n\nReads the barometer of the roof.\n\n{run}\n\n"
@@ -275,26 +296,58 @@ def test_the_call_to_report_fills_the_fields_of_the_service_report_form():
 
 
 def page_commands(text: str) -> list[tuple[str, dict[str, Any]]]:
-    """The name and the parsed parameters of each `inframac` command of `text`.
+    """The name and the parsed parameters of each `uvx inframac` command of `text`.
 
-    The shell splits each line, then the command of the CLI parses its arguments,
-    as in a terminal.
+    The shell expands `$USER` and splits each line, then the command of the CLI
+    parses its arguments, as in a terminal.
     """
     found = []
-    for line in re.findall(r"^\$ inframac (.+)$", text, re.MULTILINE):
-        name, *args = shlex.split(line)
+    for line in re.findall(r"^\$ uvx inframac (.+)$", text, re.MULTILINE):
+        name, *args = shlex.split(line.replace("$USER", "alice"))
         command = inframac.get_command(click.Context(inframac), name)
         assert command is not None, line
         found.append((name, command.make_context(name, args).params))
     return found
 
 
-def test_the_commands_of_the_page_of_a_service_run_its_records_alone():
-    """Each command parses, and keeps the records of the service of its page.
+def run_on_this_mac(
+    name: str, params: dict[str, Any], records: list[Record]
+) -> list[Record]:
+    """The records that the command `name` runs on this Mac, with no inventory.
+
+    The Mac is the one that the CLI builds from `params`. Its records must agree:
+    two that set the same thing would resolve to errors.
+    """
+    command = inframac.get_command(click.Context(inframac), name)
+    assert command is not None
+    selection = {key: params[key] for key in ("only", "skip", "roles")}
+    (machine,) = _machines(
+        Context(command),
+        params["hosts"],
+        params["machine_roles"],
+        params["accounts"],
+        ask=False,
+        **selection,
+    )
+    roles = bundled_roles()
+    kept = select(
+        records,
+        only=params["only"],
+        skip=(*params["skip"], *machine.skip),
+        roles=params["roles"],
+    )
+    assert conflicts(kept, roles, machine) == [], params["only"]
+    return [record for record in kept if roles.scopes(record, machine)]
+
+
+def test_the_commands_of_the_page_of_a_service_run_its_records_alone(monkeypatch):
+    """Each command parses, and runs the records of the service of its page on this
+    Mac, with no inventory.
 
     The page of a service that no record names gives no command.
     """
     records = bundled_records()
+    monkeypatch.setattr("inframac.cli.machines.bundled_records", lambda: records)
     labels: dict[str, list[Record]] = {}
     for record in records:
         if isinstance(record, ServiceRecord):
@@ -303,9 +356,9 @@ def test_the_commands_of_the_page_of_a_service_run_its_records_alone():
         commands = page_commands(page)
         expected = ["check", "apply"] if label in labels else []
         assert [name for name, _ in commands] == expected, label
-        for _, params in commands:
-            assert params["hosts"] == (EXAMPLE_HOST,), label
-            assert select(records, only=params["only"]) == labels[label], label
+        for name, params in commands:
+            assert params["hosts"] == (), label
+            assert run_on_this_mac(name, params, records) == labels[label], label
 
 
 def test_record_blocks_part_the_notes_from_the_loose_comments():
@@ -484,7 +537,7 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
     # records explains once.
     assert (
         'roles = ["server"]\n```\n\n```shell-session\n'
-        "$ inframac check --only defaults:org.example.orchard:PickHour orchard-mac\n"
+        "$ uvx inframac check --only defaults:org.example.orchard:PickHour\n"
         "```\n````"
     ) in page
     assert (
@@ -494,25 +547,82 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
     assert record_pages([("services.toml", "")], []) == {}
 
 
-def test_the_section_of_each_record_checks_the_records_of_its_id_alone():
-    """Each section of a page of a file of records ends with a `check` command that
-    parses, and keeps the records of the ID of its title.
+def test_a_command_names_the_roles_or_the_machine_that_its_record_needs():
+    """Records of one ID that set the same thing for two roles get commands that
+    name the roles of their record. A record that a run on this Mac leaves out gets
+    a command that names a machine of an inventory. The text above the records
+    explains both, once.
+    """
+    records = load_records([("orchard.toml", RIVAL_RECORDS)], RECORD_KINDS)
+    page = record_pages([("orchard.toml", RIVAL_RECORDS)], records)["orchard"]
+    commands = re.findall(
+        r"^\$ uvx inframac check(.*) --only (\S+)(.*)$", page, re.MULTILINE
+    )
+    assert commands == [
+        (" --machine-role server", "defaults:org.example.orchard:PickHour", ""),
+        (" --machine-role desktop", "defaults:org.example.orchard:PickHour", ""),
+        (
+            ' --machine-role base --account "$USER=admin"',
+            "defaults:org.example.orchard:Recipe",
+            "",
+        ),
+        (
+            ' --machine-role base --account "$USER=guest"',
+            "defaults:org.example.orchard:Recipe",
+            "",
+        ),
+        ("", "defaults:org.example.orchard:Basket", ""),
+        ("", "machine-name:ComputerName", f" {EXAMPLE_HOST}"),
+    ]
+    assert page.count(f"{RECORD_CHECK} {ROLE_CHECK} {HOST_CHECK}\n") == 1
 
-    `--only` reads a glob, which the ID of a key path with brackets breaks: the
-    pattern escapes it.
+
+def test_the_section_of_each_record_checks_its_records_on_this_mac(monkeypatch):
+    """Each section of a page of a file of records ends with a `check` command that
+    parses, and runs records of the ID of its title on this Mac, with no inventory.
+    Together, the sections of an ID run each of its records that a role applies.
+
+    A run on this Mac leaves out some records, like the names of the Mac: their
+    command runs on a machine of an inventory. `--only` reads a glob, which the ID of
+    a key path with brackets breaks: the pattern escapes it. A page explains the
+    roles and the machines that its commands name.
     """
     records = bundled_records()
-    by_id: dict[str, list[Record]] = {}
+    monkeypatch.setattr("inframac.cli.machines.bundled_records", lambda: records)
+    roles = bundled_roles()
+    applied: dict[str, list[Record]] = {}
     for record in records:
-        by_id.setdefault(record.id, []).append(record)
+        if roles.applying(record):
+            applied.setdefault(record.id, []).append(record)
+    ran: dict[str, list[Record]] = {}
     for stem, page in record_pages(bundled_files(), records).items():
         assert page.count(RECORD_CHECK) == 1, stem
+        commands = page_commands(page)
+        assert (ROLE_CHECK in page) == any(
+            params["machine_roles"] for _, params in commands
+        ), stem
+        assert (HOST_CHECK in page) == any(params["hosts"] for _, params in commands), (
+            stem
+        )
         for section in page.split("\n## ")[1:]:
             record_id = section.split("`")[1]
             ((name, params),) = page_commands(section)
             assert name == "check", record_id
-            assert params["hosts"] == (EXAMPLE_HOST,), record_id
-            assert select(records, only=params["only"]) == by_id[record_id], record_id
+            if select(applied[record_id], skip=THIS_MAC_SKIP):
+                assert params["hosts"] == (), record_id
+                found = run_on_this_mac(name, params, records)
+            else:
+                assert params["hosts"] == (EXAMPLE_HOST,), record_id
+                assert params["machine_roles"] == (), record_id
+                found = select(records, only=params["only"])
+            assert found, record_id
+            assert {record.id for record in found} == {record_id}, record_id
+            ran.setdefault(record_id, []).extend(found)
+    for record_id, expected in applied.items():
+        if record_id in ran:
+            assert {id(record) for record in ran[record_id]} == {
+                id(record) for record in expected
+            }, record_id
 
 
 def test_the_records_of_one_id_add_their_roles_to_their_titles():

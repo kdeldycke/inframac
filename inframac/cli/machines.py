@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import getpass
 import logging
 import re
 import shlex
@@ -23,7 +24,14 @@ from click_extra.context import TABLE_FORMAT
 from click_extra.table import CSV_FORMATS, SERIALIZATION_FORMATS, TableFormat
 
 from ..engine.facts import Facts
-from ..engine.plan import DRIFT, FAILURES
+from ..engine.plan import (
+    DRIFT,
+    FAILURES,
+    conflicts,
+    machine_of_records,
+    named_roles,
+    select,
+)
 from ..engine.report import HEADERS, open_log, summary, table_rows
 from ..engine.run import (
     RunOptions,
@@ -50,6 +58,7 @@ from ..secrets import TypedSecret
 from ..transport.base import TransportError
 from ..transport.local import LocalTarget
 from .main import (
+    INVENTORY,
     account_option,
     hosts_argument,
     machine_role_option,
@@ -136,6 +145,11 @@ def _exists(account: str) -> bool:
     return True
 
 
+def _this_mac_name() -> str:
+    """The name of this Mac, from its host name: no inventory names it."""
+    return socket.gethostname().split(".")[0]
+
+
 def _this_mac(
     ctx: Context,
     machine_roles: tuple[str, ...],
@@ -183,12 +197,49 @@ def _this_mac(
             )
         members.append(Account(name, (role,), TypedSecret(name, typed)))
     return Machine(
-        name=socket.gethostname().split(".")[0],
+        name=_this_mac_name(),
         roles=machine_roles,
         transport="local",
         accounts=tuple(members),
         skip=THIS_MAC_SKIP,
     )
+
+
+def _records_mac(
+    ctx: Context, only: tuple[str, ...], skip: tuple[str, ...], roles: tuple[str, ...]
+) -> Machine:
+    """This Mac, with the roles that the records of `--only` name.
+
+    The Mac takes their machine roles, and the account that runs inframac takes
+    their account roles. So a one-line `inframac apply --only ID` sets the records
+    of `ID` on this Mac, with no inventory.
+
+    :param skip: the patterns of `--skip`. `roles` holds those of `--role`.
+    :raises UsageError: when two of these records set the same thing for different
+        roles: `--machine-role` and `--account` choose between them.
+    """
+    known = bundled_roles()
+    kept = select(
+        bundled_records(), only=only, skip=(*skip, *THIS_MAC_SKIP), roles=roles
+    )
+    machine = machine_of_records(
+        kept,
+        known,
+        name=_this_mac_name(),
+        account=getpass.getuser(),
+        skip=THIS_MAC_SKIP,
+    )
+    clashes = conflicts(kept, known, machine)
+    if clashes:
+        ids = sorted({record.id for group in clashes for record in group})
+        between = named_roles((record for group in clashes for record in group), known)
+        msg = (
+            f"The records of {', '.join(ids)} set the same thing for the roles"
+            f" {', '.join((*between[0], *between[1]))}: choose the roles of this Mac"
+            " with --machine-role and --account."
+        )
+        raise UsageError(msg, ctx=ctx)
+    return machine
 
 
 def _machines(
@@ -198,10 +249,18 @@ def _machines(
     accounts: tuple[str, ...],
     *,
     ask: bool,
+    only: tuple[str, ...] = (),
+    skip: tuple[str, ...] = (),
+    roles: tuple[str, ...] = (),
 ) -> Sequence[Machine]:
     """The machines of the inventory that `hosts` select, or this Mac alone.
 
+    Without an inventory, the records of `--only` run on this Mac: see
+    {func}`_records_mac`.
+
     :param ask: ask for the password of each account that this Mac lacks.
+    :param only: the patterns of `--only`. `skip` and `roles` hold those of
+        `--skip` and `--role`.
     :raises UsageError: on `--account` without `--machine-role`, or on a HOST
         with it.
     """
@@ -209,6 +268,8 @@ def _machines(
         if accounts:
             msg = "--account needs --machine-role."
             raise UsageError(msg, ctx=ctx)
+        if only and not hosts and ctx.meta.get(INVENTORY) is None:
+            return [_records_mac(ctx, only, skip, roles)]
         return machines_for(ctx, hosts)
     if hosts:
         msg = "--machine-role runs on this Mac: give no HOST."
@@ -328,10 +389,21 @@ def apply(
 
     Without HOST, apply every machine of the inventory. With --machine-role,
     apply the roles to this Mac instead, and to the accounts of --account: a
-    missing account is created with the password typed at the prompt. Exit
+    missing account is created with the password typed at the prompt. Without
+    an inventory, --only applies its records to this Mac, with the roles that
+    they name: the account that runs inframac takes their account roles. Exit
     with 1 when a change fails or a record cannot be planned.
     """
-    machines = _machines(ctx, hosts, machine_roles, accounts, ask=not dry_run)
+    machines = _machines(
+        ctx,
+        hosts,
+        machine_roles,
+        accounts,
+        ask=not dry_run,
+        only=only,
+        skip=skip,
+        roles=roles,
+    )
     log_path, close_log = open_log("apply")
     ctx.call_on_close(close_log)
     logging.info(f"Log of this run: {log_path}")
@@ -377,11 +449,22 @@ def check(
     """Compare each machine with its records, and change no setting.
 
     Without HOST, check every machine of the inventory, or this Mac with
-    --machine-role. Exit with 1 when a record drifts or cannot be planned. A
-    ✋ blocked record does not count as drift: it waits on a step done by hand.
-    With --page, write the report to the status page of each machine.
+    --machine-role. Without an inventory, --only checks its records on this
+    Mac, with the roles that they name. Exit with 1 when a record drifts or
+    cannot be planned. A ✋ blocked record does not count as drift: it waits on
+    a step done by hand. With --page, write the report to the status page of
+    each machine.
     """
-    machines = _machines(ctx, hosts, machine_roles, accounts, ask=False)
+    machines = _machines(
+        ctx,
+        hosts,
+        machine_roles,
+        accounts,
+        ask=False,
+        only=only,
+        skip=skip,
+        roles=roles,
+    )
     log_path, close_log = open_log("check")
     ctx.call_on_close(close_log)
     logging.info(f"Log of this run: {log_path}")

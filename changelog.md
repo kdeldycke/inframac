@@ -15,6 +15,7 @@
 - Turn off the telemetry of Wrangler `4.176.1`, and its notice, in every account of each desktop.
 - Turn off Live Text in the `admin` and `guest` accounts, and write the keys that System Settings adds for reduced motion and transparency.
 - Add `launch` to `container` records: `launch = false` creates the folder of the container without opening the app, which takes it at its first start.
+- Run `apply` and `check` on this Mac, with no inventory, when `--only` selects records: the Mac takes the roles of these records.
 - Draw the logo of inframac beside its version, the Python, the platform and the address of the docs, when `inframac --version` prints in color.
 - Apply the `app-extension` records of every account, not only the one of the connection: `pluginkit` runs through `launchctl asuser` for the others.
 - Fix `account remove`, which left the name of the account in the access lists of Remote Login and Screen Sharing, where a new account of that name got in.
@@ -22,9 +23,9 @@
 - Fix `apply`, which left a registered service that does not run loaded when it turned the service off, so a client could start it on demand.
 - Fix the `container` records of each account but the one of the connection, which failed to open their app: they open it through `launchctl asuser`.
 - Fix `screen-sharing-connection` records, which failed on a connection list that holds the `distantPast` date of a connection that never reached its Mac.
-- Add a section to the page of each service that a record names, with the `check` and `apply` commands that run the records of this service alone.
+- Add a section to the page of each service that a record names, with one-line `check` and `apply` commands that run the records of this service on this Mac.
 - Add an *On for* fact to the page of each service that a role turns on, like `com.apple.FileProvider`.
-- End the section of each record, on the page of its file, with the `check` command that runs this record alone.
+- End the section of each record, on the page of its file, with a one-line `check` command that runs this record on this Mac.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

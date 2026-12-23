@@ -276,6 +276,90 @@ def test_machine_role_refuses_bad_options(invoke, this_mac, args, message):
     assert this_mac == []
 
 
+ORCHARD = "\n".join(
+    f'[[defaults]]\ndomain = "org.example.orchard"\nkey = "{key}"\n'
+    f"value = {value}\nroles = {roles}\n"
+    for key, value, roles in (
+        ("PickHour", 6, '["server"]'),
+        ("PickHour", 9, '["desktop"]'),
+        ("Basket", '"wicker"', '["admin", "guest"]'),
+    )
+)
+"""Records of an orchard: two of them set the pick hour for different roles."""
+
+
+@pytest.fixture
+def orchard_mac(this_mac, monkeypatch):
+    """This Mac, with the records of {data}`ORCHARD` in place of those of the
+    package, and alice as the account that runs inframac.
+
+    Return the list of the machines that a run gets.
+    """
+    records = load_records([("orchard.toml", ORCHARD)], RECORD_KINDS)
+    monkeypatch.setattr("inframac.cli.machines.bundled_records", lambda: records)
+    monkeypatch.setattr("getpass.getuser", lambda: "alice")
+    return this_mac
+
+
+@pytest.mark.parametrize("command", [("apply",), ("apply", "--dry-run"), ("check",)])
+def test_only_runs_on_this_mac_with_the_roles_of_its_records(
+    invoke, orchard_mac, command
+):
+    """Without an inventory, the Mac takes the machine roles of the records of
+    `--only`, and the account that runs inframac their account roles."""
+    result = invoke(inframac, *command, "--only", "defaults:*:Basket")
+    assert result.exit_code == 0, result.stderr
+    assert orchard_mac == [
+        Machine(
+            name="orchard-mac",
+            roles=(),
+            transport="local",
+            accounts=(Account("alice", ("admin", "guest")),),
+            skip=("machine-name:*",),
+        )
+    ]
+
+
+def test_only_stops_on_records_that_set_the_same_thing_for_two_roles(
+    invoke, orchard_mac
+):
+    result = invoke(inframac, "check", "--only", "defaults:*")
+    assert result.exit_code == 2
+    assert (
+        "The records of defaults:org.example.orchard:PickHour set the same thing for"
+        " the roles desktop, server: choose the roles of this Mac with --machine-role"
+        " and --account."
+    ) in result.stderr
+    assert orchard_mac == []
+
+
+@pytest.mark.parametrize(
+    ("args", "roles"),
+    [
+        (("--role", "server"), ("server",)),
+        (("--skip", "defaults:*:Basket", "--role", "desktop"), ("desktop",)),
+        (("--machine-role", "desktop"), ("desktop",)),
+    ],
+)
+def test_only_runs_the_roles_that_the_options_choose(invoke, orchard_mac, args, roles):
+    result = invoke(inframac, "check", "--only", "defaults:*", *args)
+    assert result.exit_code == 0, result.stderr
+    assert [machine.roles for machine in orchard_mac] == [roles]
+
+
+def test_only_runs_on_the_machines_of_an_inventory(invoke, inventory, monkeypatch):
+    machines = []
+
+    def run_machines(selected, options):
+        machines.extend(selected)
+        return []
+
+    monkeypatch.setattr("inframac.cli.machines.run_machines", run_machines)
+    result = invoke(inframac, "check", "--only", "defaults:*")
+    assert result.exit_code == 0, result.stderr
+    assert [machine.name for machine in machines] == ["desk"]
+
+
 @pytest.mark.skipif(sys.platform != "darwin", reason="Runs the defaults of macOS.")
 def test_a_local_round_trip_through_defaults(tmp_path):
     """Apply a key with the real `defaults`, check it again, change it by hand.
