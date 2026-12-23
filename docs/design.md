@@ -110,10 +110,6 @@ Let `check` report the Screen Sharing `remote-access` record ✋ blocked while `
 ```
 
 ```{todo}
-Run `learn` on the App Store domains while the owner toggles App Store > Settings > Automatic Updates, then keep or delete the `AutomaticallyInstallAppUpdates` records: the App Store of macOS 27.2.1 reads `AutomaticAppUpdates` payloads, and the Software Update dialog has no App Store toggle.
-```
-
-```{todo}
 Let the `time-machine-destination` record add a missing destination with `tmutil setdestination -p`, the password of the share from the keychain on stdin. On macOS 27.2.1, the command saved the password of a share typed at its prompt over SSH, where the dotfiles met error `-50`: test stdin first.
 ```
 

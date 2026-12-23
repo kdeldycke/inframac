@@ -88,28 +88,22 @@ root = true
 roles = ["server"]
 
 # Turn on App Store app auto-update
-# (mSCP: `system_settings_software_update_app_update_enforce`)
-[[defaults]]
-domain = "/Library/Preferences/com.apple.SoftwareUpdate"
-key = "AutomaticallyInstallAppUpdates"
-value = true
-root = true
-roles = ["desktop"]
-mscp = "system_settings_software_update_app_update_enforce"
-
-[[defaults]]
-domain = "/Library/Preferences/com.apple.SoftwareUpdate"
-key = "AutomaticallyInstallAppUpdates"
-value = false
-root = true
-roles = ["server"]
-
+# (mSCP: `system_settings_software_update_app_update_enforce`).
+#
+# On macOS 27.2.1, the Automatic Updates switch of App Store > Settings reads
+# and writes `AutoUpdate` here. It also writes `autoUpdatesManuallyDisabled` in
+# the `com.apple.AppStore` domain of the account. Turning it on asks for an
+# administrator, and turning it off does not. The switch follows a value that
+# `defaults write` gave this key. No system binary carries
+# `AutomaticallyInstallAppUpdates` of `com.apple.SoftwareUpdate`, the key of the
+# mSCP rule, and the switch ignores it.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.commerce"
 key = "AutoUpdate"
 value = true
 root = true
 roles = ["desktop"]
+mscp = "system_settings_software_update_app_update_enforce"
 
 [[defaults]]
 domain = "/Library/Preferences/com.apple.commerce"
