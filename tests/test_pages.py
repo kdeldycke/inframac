@@ -595,7 +595,8 @@ def test_the_section_of_each_record_checks_its_records_on_this_mac(monkeypatch):
         if roles.applying(record):
             applied.setdefault(record.id, []).append(record)
     ran: dict[str, list[Record]] = {}
-    for stem, page in record_pages(bundled_files(), records).items():
+    pages = record_pages(bundled_files(), bundled_records(retired=True))
+    for stem, page in pages.items():
         assert page.count(RECORD_CHECK) == 1, stem
         commands = page_commands(page)
         assert (ROLE_CHECK in page) == any(
@@ -606,6 +607,10 @@ def test_the_section_of_each_record_checks_its_records_on_this_mac(monkeypatch):
         )
         for section in page.split("\n## ")[1:]:
             record_id = section.split("`")[1]
+            if section.split("\n", 1)[0].endswith("retired)"):
+                # No run applies a retired record: its section checks nothing.
+                assert page_commands(section) == [], record_id
+                continue
             ((name, params),) = page_commands(section)
             assert name == "check", record_id
             if select(applied[record_id], skip=THIS_MAC_SKIP):

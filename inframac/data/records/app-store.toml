@@ -112,6 +112,28 @@ value = false
 root = true
 roles = ["server"]
 
+# The key of the mSCP rule, which the Automatic Updates switch ignores on macOS
+# 27.2.1: see above. The mSCP rule sets it with a configuration profile: no test
+# of that profile ran.
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "AutomaticallyInstallAppUpdates"
+value = true
+root = true
+roles = ["desktop"]
+mscp = "system_settings_software_update_app_update_enforce"
+retired = "0.4.0"
+tested = { "27.2.1" = "ignored" }
+
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "AutomaticallyInstallAppUpdates"
+value = false
+root = true
+roles = ["server"]
+retired = "0.4.0"
+tested = { "27.2.1" = "ignored" }
+
 # Turn off video autoplay.
 [[defaults]]
 domain = "com.apple.AppStore"
