@@ -10,6 +10,7 @@
 - Retire a record that a test revised in place, with the new `retired`, `successor` and `tested` keys: no run applies it.
 - Add `revive` to machine files, which runs retired records again, like on a Mac whose version of macOS still reads their keys.
 - Retire the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates`, a key that the App Store ignores on macOS 27.2.1.
+- Add `--save`, `--load` and `--update` to `lint-records`, which keep in `inframac/data/keys.toml` the versions of macOS whose binaries carry each key.
 - Add the `nvram` record kind, which sets a variable of the firmware, and turn off the startup chime of each server.
 - Turn off App Nap for the apps of the `admin` account of each server, which App Nap slowed once the display slept.
 - Keep `mobileassetd` on in each server, which brings the trust store, revoked keys, refused kernel extensions and time zone data between macOS updates.

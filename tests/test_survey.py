@@ -3,13 +3,30 @@
 from __future__ import annotations
 
 import os
+import sys
 import tomllib
 from datetime import UTC, datetime
 
 import pytest
 
-from inframac.engine.lint import collect_binaries, lint
-from inframac.engine.run import RECORD_KINDS, bundled_roles
+from inframac.cli.main import inframac
+from inframac.engine import lint as lint_module
+from inframac.engine.lint import (
+    KEYS_HEADER,
+    KeyScan,
+    collect_binaries,
+    default_keys_file,
+    dump_key_history,
+    dump_key_scan,
+    key_scan,
+    lint,
+    load_key_history,
+    load_key_scan,
+    macos_build,
+    merge_keys,
+    scanned_keys,
+)
+from inframac.engine.run import RECORD_KINDS, bundled_records, bundled_roles
 from inframac.ops import survey
 from inframac.ops.defaults import ABSENT
 
@@ -240,6 +257,228 @@ def test_collect_binaries_leaves_out_a_file_it_cannot_read(tmp_path):
     finally:
         locked.chmod(0o700)
     assert binaries == [tmp_path / "open" / "orchard"]
+
+
+KEY_SCAN_RECORDS = """
+[[defaults]]
+domain = "com.apple.weather"
+key = "TemperatureUnitPreference"
+value = "celsius"
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.weather"
+key = "ShowRadarOverlay"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.weather"
+key = "Days"
+value = 5
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.weather"
+key = "LegacyForecastSource"
+absent = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.Weather"
+key = "PrecipitationAlerts"
+value = false
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.weather"
+key = "NSWindow Frame Main"
+value = "0 0 800 600"
+roles = ["owner"]
+
+[[defaults]]
+domain = "org.example.orchard"
+key = "ApplesPerBasket"
+value = 12
+roles = ["owner"]
+"""
+
+
+@pytest.mark.parametrize(
+    ("bundle_ids", "alerts"), [(set(), None), ({"com.apple.Weather"}, False)]
+)
+def test_a_key_scan_tells_carried_missing_and_unknown_keys(bundle_ids, alerts):
+    """A short key, or one of an app that is not installed, is unknown when missing.
+
+    A key that AppKit builds, and a domain of another vendor, are left out.
+    """
+    asked: list[set[str]] = []
+
+    def scan(keys: set[str]) -> set[str]:
+        asked.append(keys)
+        return keys & {"TemperatureUnitPreference", "Days"}
+
+    found = key_scan(records(KEY_SCAN_RECORDS), scan, bundle_ids)
+    assert found == {
+        "Days": True,
+        "LegacyForecastSource": False,
+        "PrecipitationAlerts": alerts,
+        "ShowRadarOverlay": False,
+        "TemperatureUnitPreference": True,
+    }
+    assert asked == [set(found)]
+    assert scanned_keys(records(KEY_SCAN_RECORDS)) == set(found)
+
+
+def test_a_key_scan_round_trips_through_json():
+    scan = KeyScan("27.2.1", "26C91", {"Days": None, "ShowRadarOverlay": False})
+    assert load_key_scan(dump_key_scan(scan)) == scan
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Sunny",
+        "[]",
+        '{"version": "27.2.1"}',
+        '{"version": "Tahoe", "keys": {}}',
+        '{"version": "27.2.1", "keys": {"Days": "yes"}}',
+        '{"version": "27.2.1", "build": 5, "keys": {}}',
+    ],
+)
+def test_a_key_scan_that_does_not_load(text):
+    with pytest.raises(ValueError):
+        load_key_scan(text)
+
+
+def test_merge_keys_rows_each_result_that_differs_from_the_nearest_version():
+    history = {
+        "Days": {"26.7.2": False},
+        "ShowRadarOverlay": {"26.7.2": True},
+        "TemperatureUnitPreference": {"26.7.2": True},
+    }
+    known = {*history, "LegacyForecastSource", "PrecipitationAlerts"}
+    scan = KeyScan(
+        "27.2.1",
+        "26C91",
+        {
+            "LegacyForecastSource": False,
+            "PrecipitationAlerts": None,
+            "ShowRadarOverlay": False,
+            "TemperatureUnitPreference": True,
+            "Thunder": False,
+        },
+    )
+    merged, rows = merge_keys(history, scan, known)
+    assert rows == [
+        ["LegacyForecastSource", "missing"],
+        ["ShowRadarOverlay", "missing, carried on 26.7.2"],
+    ]
+    assert merged == {
+        "Days": {"26.7.2": False},
+        "LegacyForecastSource": {"27.2.1": False},
+        "ShowRadarOverlay": {"26.7.2": True, "27.2.1": False},
+        "TemperatureUnitPreference": {"26.7.2": True, "27.2.1": True},
+    }
+    assert history["ShowRadarOverlay"] == {"26.7.2": True}
+    assert merge_keys(merged, scan, known)[1] == []
+
+    older = KeyScan("15.8.2", "", {"LegacyForecastSource": True, "Days": False})
+    assert merge_keys(merged, older, known)[1] == [
+        ["LegacyForecastSource", "carried, missing on 27.2.1"]
+    ]
+
+
+def test_the_history_of_the_keys_round_trips_through_toml(tmp_path):
+    history = {
+        "ShowRadarOverlay": {"27.2.1": False, "15.8.2": True, "26.7.2": True},
+        "Days": {"27.2.1": True},
+    }
+    text = dump_key_history(history)
+    assert text == KEYS_HEADER + (
+        '"Days" = { carried = ["27.2.1"] }\n'
+        '"ShowRadarOverlay" = { carried = ["15.8.2", "26.7.2"],'
+        ' missing = ["27.2.1"] }\n'
+    )
+    path = tmp_path / "keys.toml"
+    path.write_text(text, encoding="UTF-8")
+    assert load_key_history(path) == history
+    assert load_key_history(tmp_path / "none.toml") == {}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Days = 5",
+        'Days = { found = ["27.2.1"] }',
+        'Days = { carried = "27.2.1" }',
+        'Days = { carried = ["latest"] }',
+        "Days = {",
+    ],
+)
+def test_a_history_of_the_keys_that_does_not_load(tmp_path, text):
+    path = tmp_path / "keys.toml"
+    path.write_text(text, encoding="UTF-8")
+    with pytest.raises(ValueError):
+        load_key_history(path)
+
+
+def test_macos_build_needs_a_version(monkeypatch):
+    """The Python interpreter refuses the flags of `sw_vers`, and prints nothing."""
+    monkeypatch.setattr(lint_module, "SW_VERS", sys.executable)
+    with pytest.raises(ValueError, match="printed no version of macOS"):
+        macos_build()
+
+
+def test_lint_records_merges_key_scans_into_the_file_of_keys(invoke, tmp_path):
+    """The scans merge in version order, and a key that no record names drops out."""
+    key = "AutomaticallyInstallAppUpdates"
+    keys_file = tmp_path / "keys.toml"
+    loads = []
+    for version, found in (("27.2.1", False), ("15.8.2", True)):
+        scan = tmp_path / f"keys-{version}.json"
+        scan.write_text(
+            dump_key_scan(KeyScan(version, "", {key: found, "Thunder": False})),
+            encoding="UTF-8",
+        )
+        loads.extend(("--load", str(scan)))
+    args = ("lint-records", *loads, "--keys", str(keys_file), "--update")
+
+    result = invoke(inframac, *args)
+    assert result.exit_code == 0
+    assert "missing, carried on 15.8.2" in result.stdout
+    assert "Thunder" not in result.stdout
+    assert "1 changes." in result.stderr
+    assert "1 files written." in result.stderr
+    assert keys_file.read_text(encoding="UTF-8") == KEYS_HEADER + (
+        f'"{key}" = {{ carried = ["15.8.2"], missing = ["27.2.1"] }}\n'
+    )
+
+    again = invoke(inframac, *args)
+    assert again.exit_code == 0
+    assert "0 changes." in again.stderr
+    assert "0 files written." in again.stderr
+
+
+@pytest.mark.parametrize(
+    ("args", "message"),
+    [
+        (("--save", "scan.json", "--load", "other.json"), "which --load replaces"),
+        (("--no-scan", "--update"), "--no-scan leaves no scan of this Mac"),
+    ],
+)
+def test_lint_records_refuses_options_that_contradict(invoke, args, message):
+    result = invoke(inframac, "lint-records", *args)
+    assert result.exit_code == 2
+    assert message in result.stderr
+
+
+def test_the_file_of_keys_holds_the_keys_of_the_records_as_update_writes_them():
+    """Delete the line of a key that no record names any more."""
+    path = default_keys_file()
+    history = load_key_history(path)
+    assert dump_key_history(history) == path.read_text(encoding="UTF-8")
+    assert set(history) <= scanned_keys(bundled_records(retired=True))
 
 
 def test_every_kind_has_a_record_class():

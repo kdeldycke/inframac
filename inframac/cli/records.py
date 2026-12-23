@@ -23,9 +23,23 @@ from ..catalog import (
     load_catalog,
     merge,
     running,
+    version_key,
     write_catalog,
+    write_texts,
 )
-from ..engine.lint import collect_binaries, lint, scan_keys
+from ..engine.lint import (
+    collect_binaries,
+    default_keys_file,
+    dump_key_history,
+    dump_key_scan,
+    lint,
+    load_key_history,
+    load_key_scan,
+    merge_keys,
+    scan_keys,
+    scan_this_mac,
+    scanned_keys,
+)
 from ..engine.run import bundled_records, bundled_roles, make_target
 from ..ops import launchd, survey
 from ..ops.chromium import pack
@@ -139,15 +153,58 @@ def learn(
     help="Look for each key of an Apple domain in the system binaries, which"
     " takes a minute and needs the Command Line Tools.",
 )
+@option(
+    "--save",
+    type=Path,
+    default=None,
+    help="Write the key scan of this Mac to this JSON file, to merge it elsewhere"
+    " with --load. The file holds no path, account or host name.",
+)
+@option(
+    "--load",
+    "loads",
+    type=Path,
+    multiple=True,
+    help="Merge a key scan that --save wrote, instead of scanning this Mac. Repeat"
+    " to add one.",
+)
+@option(
+    "--update",
+    is_flag=True,
+    help="Write what the key scans found into the file of keys.",
+)
+@option(
+    "--keys",
+    "keys_file",
+    type=Path,
+    default=None,
+    help="The file of the keys that the scans found. Default: the file of the"
+    " package, which --update writes in a checkout of inframac.",
+)
 @pass_context
-def lint_records(ctx: Context, scan: bool) -> None:
+def lint_records(
+    ctx: Context,
+    scan: bool,
+    save: Path | None,
+    loads: tuple[Path, ...],
+    update: bool,
+    keys_file: Path | None,
+) -> None:
     """Report the records whose domain or key is wrong for this Mac.
 
     The errors are the domains that differ from the bundle ID of their app, the
     records of a sandboxed app without the full-disk-access gate, and the
     records that conflict. The warnings are the keys that no scanned binary
     carries. Exit with 1 on an error.
+
+    With --save, --load or --update, scan the keys of the records instead,
+    retired records included. List each key whose result differs from the
+    nearest version of macOS in the file of keys. Exit with 0: the file follows
+    each version of macOS.
     """
+    if save or loads or update:
+        merge_key_scans(ctx, scan, save, loads, update, keys_file)
+        return
     scanner = None
     if scan:
         binaries = collect_binaries()
@@ -174,6 +231,48 @@ def lint_records(ctx: Context, scan: bool) -> None:
     echo(f"{errors} errors, {len(findings) - errors} warnings.", err=True)
     if errors:
         ctx.exit(1)
+
+
+def merge_key_scans(
+    ctx: Context,
+    scan: bool,
+    save: Path | None,
+    loads: tuple[Path, ...],
+    update: bool,
+    keys_file: Path | None,
+) -> None:
+    """The key scans of `lint-records`: see its help."""
+    if loads and save:
+        msg = "--save writes the scan of this Mac, which --load replaces."
+        raise UsageError(msg)
+    if not loads and not scan:
+        msg = "--no-scan leaves no scan of this Mac for --save and --update."
+        raise UsageError(msg)
+    records = bundled_records(retired=True)
+    known = scanned_keys(records)
+    path = keys_file or default_keys_file()
+    try:
+        history = load_key_history(path)
+        if loads:
+            scans = [load_key_scan(load.read_text(encoding="UTF-8")) for load in loads]
+        else:
+            scans = [scan_this_mac(records)]
+    except (OSError, ValueError) as ex:
+        echo(str(ex), err=True)
+        ctx.exit(1)
+    if save:
+        save.write_text(dump_key_scan(scans[0]), encoding="UTF-8")
+    history = {key: versions for key, versions in history.items() if key in known}
+    rows: list[list[str]] = []
+    for one in sorted(scans, key=lambda one: version_key(one.version)):
+        history, changes = merge_keys(history, one, known)
+        rows.extend([one.version, *change] for change in changes)
+    if rows:
+        ctx.print_table(rows, ("macOS", "Key", "Change"))
+    echo(f"{len(rows)} changes.", err=True)
+    if update:
+        written = write_texts(path.parent, {path.name: dump_key_history(history)})
+        echo(f"{len(written)} files written.", err=True)
 
 
 catalog_option = option(

@@ -28,25 +28,39 @@ macOS version that the records target:
   record of such a domain names the `full-disk-access` gate, so a run without
   that access reports it blocked, not changed. An app is sandboxed when it has
   a container in the home folder of the account that runs `lint-records`.
+
+The scan of the keys also gives a file to merge on another Mac, for the keys of
+every record, retired records included. `lint-records --save` writes the version
+and the build of macOS, and whether a system binary carries each key: `null`
+when the scan cannot tell. The file holds no path, account or host name, so a
+report can attach it. `lint-records --load` merges such files, and `--update`
+writes the result to `inframac/data/keys.toml`. That file lists for each key the
+versions of macOS whose binaries carry it, and the versions whose binaries lack
+it. A key that the binaries of an older version carry, and those of the version
+that retired its record lack, likely worked on that older version.
 """
 
 from __future__ import annotations
 
 import glob
+import json
 import logging
 import plistlib
 import re
 import subprocess
+import tomllib
 from dataclasses import dataclass
+from importlib.resources import files
 from pathlib import Path
 from typing import Final
 
+from ..catalog import VERSION_RE, version_key
 from ..ops.defaults import DefaultsRecord
 from .run import bundled_roles
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 
     from .plan import Roles
     from .records import Record
@@ -96,8 +110,21 @@ APP_DOMAIN_RE: Final = re.compile(r"^com\.apple\.[A-Z][A-Za-z]*$")
 EXCLUDED_SUFFIXES: Final = (".map", ".atlas")
 """Layout files of the shared cache, which hold no string of a key."""
 
+KEYS_FILE: Final = "keys.toml"
+"""The file of the package data that lists the versions of macOS whose binaries
+carry each key."""
+
+KEYS_HEADER: Final = """\
+# The keys of Apple domains that the records name, and the versions of macOS
+# whose system binaries carry each one, or not. `inframac lint-records --update`
+# writes this file: see inframac/engine/lint.py.
+"""
+
 STRINGS: Final = "/usr/bin/strings"
 """The `strings` of the Command Line Tools."""
+
+SW_VERS: Final = "/usr/bin/sw_vers"
+"""The tool that prints the version and the build of macOS."""
 
 FULL_DISK_ACCESS: Final = "full-disk-access"
 """The gate of the records that macOS hides without full disk access."""
@@ -123,9 +150,60 @@ class Finding:
     """Whether the finding can be wrong, and fails nothing."""
 
 
+@dataclass(frozen=True)
+class KeyScan:
+    """Whether the system binaries of one version of macOS carry each key."""
+
+    version: str
+    """The version of macOS, like `27.2.1`."""
+
+    build: str
+    """The build of macOS, like `26C91`."""
+
+    keys: dict[str, bool | None]
+    """Whether a system binary carries each key: `None` when the scan cannot
+    tell, as {func}`judged` says."""
+
+
 def bare_domain(record: DefaultsRecord) -> str:
     """The name of the domain of a record, without a path."""
     return record.domain.rsplit("/", 1)[-1].removesuffix(".plist")
+
+
+def apple_key(record: DefaultsRecord) -> bool:
+    """Whether a system binary holds the whole key of a record.
+
+    The domain is one of Apple, and the key is neither completed by a suffix
+    nor built by AppKit.
+    """
+    return bool(
+        APPLE_DOMAIN_RE.match(bare_domain(record))
+        and not record.suffix_of
+        and not COMPOSED_KEY_RE.match(record.key)
+    )
+
+
+def judged(record: DefaultsRecord, by_lower: Mapping[str, str]) -> bool:
+    """Whether a scan of this Mac can tell that no binary carries the key.
+
+    `strings` can miss a key of {data}`SMALL_STRING_BYTES` or less, and the scan
+    reads no binary of an app that is not installed.
+
+    :param by_lower: the bundle IDs of the installed apps, by their lower case.
+    """
+    domain = bare_domain(record)
+    return len(record.key.encode("UTF-8")) > SMALL_STRING_BYTES and (
+        not APP_DOMAIN_RE.match(domain) or domain.lower() in by_lower
+    )
+
+
+def scanned_keys(records: Iterable[Record]) -> set[str]:
+    """The keys that a key scan looks for: see {func}`apple_key`."""
+    return {
+        record.key
+        for record in records
+        if isinstance(record, DefaultsRecord) and apple_key(record)
+    }
 
 
 def installed_bundle_ids(globs: Sequence[str] = APP_GLOBS) -> set[str]:
@@ -204,6 +282,188 @@ def scan_keys(keys: set[str], binaries: Sequence[Path]) -> set[str]:
     return carried
 
 
+def key_scan(
+    records: Iterable[Record],
+    scan: Callable[[set[str]], set[str]],
+    bundle_ids: set[str] | None = None,
+) -> dict[str, bool | None]:
+    """Whether a system binary carries each key of {func}`scanned_keys`.
+
+    A key that a binary carries is `True`, even when {func}`judged` says no
+    for it. A key that no binary carries is `False`, or `None` when no record of
+    the key is judged.
+
+    :param scan: maps keys to those that a system binary carries.
+    :param bundle_ids: the bundle IDs of the installed apps. `None` reads them.
+    """
+    installed = installed_bundle_ids() if bundle_ids is None else bundle_ids
+    by_lower = {identifier.lower(): identifier for identifier in installed}
+    sure: dict[str, bool] = {}
+    for record in records:
+        if isinstance(record, DefaultsRecord) and apple_key(record):
+            sure[record.key] = sure.get(record.key, False) or judged(record, by_lower)
+    carried = scan(set(sure))
+    return {
+        key: True if key in carried else (False if sure[key] else None)
+        for key in sorted(sure)
+    }
+
+
+def macos_build() -> tuple[str, str]:
+    """The version and the build of macOS on this Mac.
+
+    :raises ValueError: when `sw_vers` prints no version.
+    """
+    version, build = (
+        subprocess.run(
+            [SW_VERS, flag],
+            capture_output=True,
+            check=False,
+            text=True,
+            encoding="UTF-8",
+        ).stdout.strip()
+        for flag in ("-productVersion", "-buildVersion")
+    )
+    if not VERSION_RE.match(version):
+        msg = f"{SW_VERS} printed no version of macOS."
+        raise ValueError(msg)
+    return version, build
+
+
+def scan_this_mac(records: Iterable[Record]) -> KeyScan:
+    """The key scan of the system binaries of this Mac."""
+    version, build = macos_build()
+    binaries = collect_binaries()
+    logging.info(f"Scanning {len(binaries)} binaries.")
+    return KeyScan(
+        version, build, key_scan(records, lambda keys: scan_keys(keys, binaries))
+    )
+
+
+def dump_key_scan(scan: KeyScan) -> str:
+    """A key scan as JSON, to merge on another Mac."""
+    return json.dumps(
+        {"version": scan.version, "build": scan.build, "keys": scan.keys}, indent=1
+    )
+
+
+def load_key_scan(text: str) -> KeyScan:
+    """A key scan that {func}`dump_key_scan` wrote.
+
+    :raises ValueError: on text that is no such scan.
+    """
+    data = json.loads(text)
+    keys = data.get("keys") if isinstance(data, dict) else None
+    if not (
+        isinstance(data, dict)
+        and isinstance(data.get("version"), str)
+        and VERSION_RE.match(data["version"])
+        and isinstance(data.get("build", ""), str)
+        and isinstance(keys, dict)
+        and all(value is None or isinstance(value, bool) for value in keys.values())
+    ):
+        msg = "A key scan holds a version of macOS, and true, false or null per key."
+        raise ValueError(msg)
+    return KeyScan(data["version"], data.get("build", ""), dict(keys))
+
+
+def default_keys_file() -> Path:
+    """The file of the keys in the package."""
+    return Path(str(files("inframac") / "data" / KEYS_FILE))
+
+
+def load_key_history(path: Path) -> dict[str, dict[str, bool]]:
+    """Whether the binaries of each version of macOS carry a key, by key.
+
+    A file that does not exist holds no key.
+
+    :raises ValueError: on a file that does not load.
+    """
+    if not path.exists():
+        return {}
+    history: dict[str, dict[str, bool]] = {}
+    for key, lists in tomllib.loads(path.read_text(encoding="UTF-8")).items():
+        if not isinstance(lists, dict) or set(lists) - {"carried", "missing"}:
+            msg = f"{path.name}: {key} holds the arrays carried and missing only."
+            raise ValueError(msg)
+        versions: dict[str, bool] = {}
+        for name, carried in (("carried", True), ("missing", False)):
+            listed = lists.get(name, [])
+            if not isinstance(listed, list) or not all(
+                isinstance(version, str) and VERSION_RE.match(version)
+                for version in listed
+            ):
+                msg = (
+                    f"{path.name}: {key}.{name} must be an array of versions of"
+                    " macOS, like 27.2.1."
+                )
+                raise ValueError(msg)
+            versions.update(dict.fromkeys(listed, carried))
+        history[key] = versions
+    return history
+
+
+def dump_key_history(history: Mapping[str, Mapping[str, bool]]) -> str:
+    """The text of the file of the keys, one key per line, in key order."""
+    lines = [KEYS_HEADER.rstrip("\n")]
+    for key in sorted(history, key=lambda key: (key.lower(), key)):
+        versions = history[key]
+        arrays = []
+        for name, carried in (("carried", True), ("missing", False)):
+            listed = sorted(
+                (version for version, found in versions.items() if found == carried),
+                key=version_key,
+            )
+            if listed:
+                arrays.append(f"{name} = {json.dumps(listed)}")
+        if arrays:
+            quoted = json.dumps(key, ensure_ascii=False)
+            lines.append(f"{quoted} = {{ {', '.join(arrays)} }}")
+    return "\n".join(lines) + "\n"
+
+
+def nearest(versions: Iterable[str], version: str) -> str | None:
+    """The version of `versions` nearest to `version`: itself, the one below, else
+    the one above."""
+    key = version_key(version)
+    below = [other for other in versions if version_key(other) <= key]
+    if below:
+        return max(below, key=version_key)
+    above = [other for other in versions if version_key(other) > key]
+    return min(above, key=version_key) if above else None
+
+
+def merge_keys(
+    history: Mapping[str, Mapping[str, bool]], scan: KeyScan, known: Collection[str]
+) -> tuple[dict[str, dict[str, bool]], list[list[str]]]:
+    """The history of the keys with what a key scan found, and a row per change.
+
+    Only the keys of `known` count: a scan from another release of inframac can
+    name keys that no record names. A key that the scan cannot judge changes
+    nothing. A row names each key whose result differs from the version that
+    the history holds nearest to the scan, as {func}`nearest` picks it. A key
+    that the history lacks gets a row when no binary carries it.
+
+    :return: the new history, and rows of key and change.
+    """
+    merged = {key: dict(versions) for key, versions in history.items()}
+    rows: list[list[str]] = []
+    for key, found in sorted(scan.keys.items()):
+        if found is None or key not in known:
+            continue
+        versions = merged.setdefault(key, {})
+        word = "carried" if found else "missing"
+        before = nearest(versions, scan.version)
+        if before is None:
+            if not found:
+                rows.append([key, word])
+        elif versions[before] is not found:
+            was = "carried" if versions[before] else "missing"
+            rows.append([key, f"{word}, {was} on {before}"])
+        versions[scan.version] = found
+    return merged, rows
+
+
 def overlap(first: Record, second: Record, roles: Roles) -> bool:
     """Whether one account of one machine can hold both records.
 
@@ -258,15 +518,7 @@ def lint(
         apple = [
             record
             for record in defaults
-            if APPLE_DOMAIN_RE.match(bare_domain(record))
-            and not record.suffix_of
-            and not record.absent
-            and not COMPOSED_KEY_RE.match(record.key)
-            and len(record.key.encode("UTF-8")) > SMALL_STRING_BYTES
-            and (
-                not APP_DOMAIN_RE.match(bare_domain(record))
-                or bare_domain(record).lower() in by_lower
-            )
+            if apple_key(record) and not record.absent and judged(record, by_lower)
         ]
         carried = scan({record.key for record in apple})
         findings.extend(
