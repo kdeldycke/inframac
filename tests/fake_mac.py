@@ -19,7 +19,7 @@ from fnmatch import fnmatchcase
 from typing import Any
 
 from inframac.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
-from inframac.ops import chromium, favorite_servers, safari_bookmarks
+from inframac.ops import chromium, containers, favorite_servers, safari_bookmarks
 from inframac.ops.defaults import KEEP_MODE_SCRIPT
 from inframac.ops.display import AUTO_BRIGHTNESS_SCRIPT, SCREENS_SCRIPT
 from inframac.ops.files import STAT_FORMAT, WRITE_SCRIPT
@@ -924,8 +924,27 @@ class FakeMac(Target):
                         package, versions.get(package, "")
                     )
                 return ok()
-            case ("/bin/sh", "-c", _, "inframac", _, _, data, _):
-                # The launch script of a container record.
+            case ("/bin/sh", "-c", script, "inframac", _, _, data, _) | (
+                containers.LAUNCHCTL,
+                "asuser",
+                _,
+                containers.SUDO,
+                "-H",
+                "-u",
+                _,
+                "/bin/sh",
+                "-c",
+                script,
+                "inframac",
+                _,
+                _,
+                data,
+                _,
+            ) if script == containers.LAUNCH_SCRIPT and account is None:
+                # The launch script of a container record. Like macOS 27.2.1,
+                # the fake opens no app for a script that runs through `sudo -u`
+                # alone: the script of another account runs through
+                # `launchctl asuser`, as root.
                 self.folders.update({
                     data,
                     f"{data}/Library",

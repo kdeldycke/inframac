@@ -745,6 +745,24 @@ def test_a_container_without_launch_needs_no_session():
     assert f"{CONTAINER}/Library/Preferences" in mac.folders
 
 
+def test_a_container_opens_its_app_in_the_session_of_its_account():
+    """The launch script runs as root in the session of the account at the
+    screen, not in the session of the connection."""
+    mac = FakeMac(console="bob")
+    two = machine(Account("alice", ("owner",)), Account("bob", ("owner",)))
+    outcomes = apply(mac, target_machine=two)
+    containers = {
+        outcome.account: outcome.status
+        for outcome in outcomes
+        if outcome.record.kind == "container"
+    }
+    assert containers == {"alice": Status.BLOCKED, "bob": Status.APPLIED}
+    assert (
+        "/Users/bob/Library/Containers/org.example.Recipes/Data/Library/Preferences"
+        in mac.folders
+    )
+
+
 def test_a_write_that_does_nothing_fails_on_read_back():
     outcomes = apply(FakeMac(ignore_writes=True))
     failed = [outcome for outcome in outcomes if outcome.record.kind == "defaults"]

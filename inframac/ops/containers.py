@@ -14,7 +14,10 @@ roles = ["owner"]
 ```
 
 Opening an app needs the account to be logged in at the screen: without that
-session, the record is blocked.
+session, the record is blocked. For another account than the one of the
+connection, the script runs in that session through `launchctl asuser`, as
+root: on macOS 27.2.1, an `open` that runs through `sudo -u` alone fails with
+`Domain does not support specified action`.
 
 With `launch = false`, the record creates the preferences folder alone, with
 no session, and the app takes that folder as its container at its first
@@ -38,6 +41,9 @@ if TYPE_CHECKING:
 
     from ..engine.plan import Outcome, Scope
 
+
+LAUNCHCTL: Final = "/bin/launchctl"
+SUDO: Final = "/usr/bin/sudo"
 
 READY: Final = "ready"
 """The container and its preferences folder exist."""
@@ -173,19 +179,25 @@ class ContainerRecord(Record):
                     desired=READY,
                     note=f"{gate.name}: {gate.manual_step}",
                 )
-            step = Step(
-                (
-                    "/bin/sh",
-                    "-c",
-                    LAUNCH_SCRIPT,
-                    "inframac",
-                    self.app,
-                    self.process,
-                    data_folder(scope.home, self.app),
-                    str(self.wait),
-                ),
-                account=scope.run_as,
+            launch = (
+                "/bin/sh",
+                "-c",
+                LAUNCH_SCRIPT,
+                "inframac",
+                self.app,
+                self.process,
+                data_folder(scope.home, self.app),
+                str(self.wait),
             )
+            account = scope.run_as
+            if account is None:
+                step = Step(launch)
+            else:
+                uid = str(scope.facts.uid(account))
+                step = Step(
+                    (LAUNCHCTL, "asuser", uid, SUDO, "-H", "-u", account, *launch),
+                    root=True,
+                )
         scope.facts.planned[_fact_key(scope, self.app)] = READY
         return scope.outcome(
             self, Status.CHANGE, current=state, desired=READY, steps=(step,)
