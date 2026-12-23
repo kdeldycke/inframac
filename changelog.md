@@ -1,9 +1,6 @@
 # Changelog
 
-## [`0.3.0.dev0` (unreleased)](https://github.com/kdeldycke/inframac/compare/v0.2.0...main)
-
-> [!WARNING]
-> This version is **not released yet** and is under active development.
+## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 
 - **Breaking:** Rename the profile of the onboarding panes to *New account onboarding*, with the identifier `inframac.onboarding`. Remove the old *Setup panes of new accounts* profile from each server, then install the new one.
 - **Breaking:** Rename the identifiers of the Apple Intelligence profile and of the `clamdscan` and `protonvpn-relaunch` LaunchAgents to `inframac.apple-intelligence`, `inframac.clamdscan` and `inframac.protonvpn-relaunch`. Remove the old profile from each server and the old agents from each desktop, then apply.
