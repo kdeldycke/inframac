@@ -12,7 +12,9 @@ Recording, only at the screen: SIP protects the TCC database, and no
 configuration profile can allow Screen Recording. So the record
 never changes the Mac. It reads the system TCC database as root, and stays
 blocked until someone grants the access to `client`. Opening that database
-needs full disk access, so the record names the `full-disk-access` gate.
+needs full disk access, so the record names the `full-disk-access` gate. With
+SIP off, root can write the database: the open work of the design page says
+what such a write did on macOS 27.2.1.
 
 `service` is the name of the TCC service without its `kTCCService` prefix, like
 `ScreenCapture`, `Accessibility` or `SystemPolicyAllFiles`. `client` is the path

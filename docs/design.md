@@ -101,8 +101,10 @@ The [benchmark](benchmark.md) grades inframac and twelve other tools against eac
 Generate a baseline per machine role from the mSCP rules of `release_27.1`, with its `--check` and `--fix` script, in place of the rules that the records copy by hand.
 ```
 
+On macOS 27.2.1 with SIP off, a privacy permission that root writes with `sqlite3` to `/Library/Application Support/com.apple.TCC/TCC.db` applies at once, with no restart of `tccd`. An Accessibility row for `/usr/libexec/sshd-keygen-wrapper`, which macOS holds responsible for the commands of an SSH session, let a tool started over SSH read the windows of a session and type in it. Right after the row went to deny, `AXIsProcessTrusted()` answered `false` in that tool, and `true` right after the row went back to allow.
+
 ```{todo}
-A `tcc` record kind: test each privacy permission with the action that it protects, open its pane of System Settings, wait, then test again. macOS 27 keeps apps from the TCC database ([release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes)), so test first whether a permission written with `sqlite3`, with SIP off, still works. To take a permission back, name the app. On macOS 27.2.1, the manual page of `tccutil` says that `tccutil reset {service}` resets the decisions of every app, and `tccutil reset {service} {bundle ID}` those of that app alone.
+A `tcc` record kind: test each privacy permission with the action that it protects, open its pane of System Settings, wait, then test again. macOS 27 keeps apps from the TCC database ([release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes)): test whether root can still write it with SIP on. To take a permission back, name the app. On macOS 27.2.1, the manual page of `tccutil` says that `tccutil reset {service}` resets the decisions of every app, and `tccutil reset {service} {bundle ID}` those of that app alone.
 ```
 
 ```{todo}
