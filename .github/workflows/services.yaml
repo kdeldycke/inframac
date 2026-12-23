@@ -24,10 +24,12 @@ jobs:
     # Compare the services that each hosted version of macOS ships with the catalog of
     # inframac/data/services/. The changes go to the job summary, and the scan to an
     # artifact, which `inframac lint-services --load` merges into the catalog. A change
-    # never fails the job: the catalog follows macOS, one scan at a time.
+    # never fails the job: the catalog follows macOS, one scan at a time. The keys of the
+    # records follow the same path into inframac/data/keys.toml, through
+    # `inframac lint-records --load`: see inframac/engine/lint.py.
     name: 🧭 Scan ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 40
     permissions:
       contents: read
     strategy:
@@ -56,3 +58,16 @@ jobs:
         with:
           name: scan-${{ matrix.os }}
           path: scan-${{ matrix.os }}.json
+      - name: Scan the keys of the records
+        # `strings` reads each system binary and the shared cache, which takes minutes.
+        timeout-minutes: 25
+        env:
+          OS: ${{ matrix.os }}
+        run: >
+          printf '\n### Keys of the records\n\n' >> "${GITHUB_STEP_SUMMARY}"
+          && uv --no-progress run --frozen -- inframac --table-format github lint-records
+          --save "keys-${OS}.json" >> "${GITHUB_STEP_SUMMARY}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: keys-${{ matrix.os }}
+          path: keys-${{ matrix.os }}.json
