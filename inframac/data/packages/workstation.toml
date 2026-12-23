@@ -92,7 +92,10 @@ mullvad-vpn = "2026.6"
 netnewswire = "7.3.1"
 oversight = "2.4.0"
 proton-drive = "3.1.1"
-proton-pass = "1.44.1"
+# 1.46.0 is the first version with the AutoFill extension of macOS, which Safari
+# fills logins from. Below it, Proton Pass fills no login in Safari. This floor
+# skips the cooldown until 2026-12-23T15:47Z, as 1.46.0 came out on 2026-12-16.
+proton-pass = "1.46.0"
 protonvpn = "6.5.2"
 qlmarkdown = "1.5.7"
 quicklook-video = "3.14"
