@@ -30,6 +30,9 @@
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 
+> [!NOTE]
+> `0.3.0` is available on [🐍 PyPI](https://pypi.org/project/inframac/0.3.0/) and [🐙 GitHub](https://github.com/kdeldycke/inframac/releases/tag/v0.3.0).
+
 - **Breaking:** Rename the profile of the onboarding panes to *New account onboarding*, with the identifier `inframac.onboarding`. Remove the old *Setup panes of new accounts* profile from each server, then install the new one.
 - **Breaking:** Rename the identifiers of the Apple Intelligence profile and of the `clamdscan` and `protonvpn-relaunch` LaunchAgents to `inframac.apple-intelligence`, `inframac.clamdscan` and `inframac.protonvpn-relaunch`. Remove the old profile from each server and the old agents from each desktop, then apply.
 - **Breaking:** Move the records of Amethyst, Stats, ProtonVPN and the other apps of the new `workstation.toml` package file to the new `workstation` role. Set `roles = ["workstation"]` in the machine file of each Mac that keeps them.
