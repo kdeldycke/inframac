@@ -161,6 +161,9 @@ key = "AppleLanguages"
 value = ["en", "fr"]
 roles = ["owner"]
 
+# A report says that from macOS 14, System Settings writes a region that
+# differs from the one of the language as an `rg` tag, like
+# `en_US@rg=jpzzzz`, and that this region wins over the one of the locale.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleLocale"

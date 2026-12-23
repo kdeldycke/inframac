@@ -4,6 +4,10 @@ cost = "Location, the time zone by location and Find My stop."
 
 [daemon."com.apple.countryd"]
 # On macOS 27.2.1, it keeps its estimates in `/private/var/db/com.apple.countryd/countryCodeCache.plist`, which every account reads, in a read-only folder that root owns.
+#
+# On macOS 27.3.1, this file is an archive of `NSKeyedArchiver`, with the mode 0444. It keeps the estimates of each source apart, like `LocalCountryEstimatesGeoIP`, `LocalCountryEstimatesLocation`, `LocalCountryEstimatesWiFiAPs` and `PeerEstimates`, and their result in `CombinedEstimate`. Each estimate, of the class `RDEstimate`, holds a country code, a priority and a time. `countryd` gives the located country to [`com.apple.eligibilityd`](com.apple.eligibilityd.md), with the entitlement `com.apple.private.eligibilityd.setInput`.
+#
+# A report says that root wrote another country into this file and locked it with `chflags uchg`, while SIP was on, on macOS 27.2.1, and that the lock held. A report that names no version of macOS says that `countryd` still gives China as the located country after each restart in mainland China. It takes it from the country codes that the Wi-Fi access points nearby broadcast, under 802.11d.
 program = "/usr/libexec/countryd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -45,6 +49,8 @@ first-seen = "27.2.1"
 role = "The daemon of Find My."
 
 [daemon."com.apple.locationd"]
+# On macOS 27.3.1, its binary carries the keys `SimulatedLocationLatitude`, `SimulatedLocationLongitude` and `SimulatedLocationAccuracy`, and the domain `com.apple.locationd.notbackedup`. A report that names no version of macOS says that the account `_locationd` can hold these keys, in its ByHost preferences of `com.apple.locationd` or `com.apple.locationd.notbackedup`. `locationd` then gives that location to the apps that use Core Location, in place of the real one. The report writes the keys as root, with `launchctl asuser` and `sudo -u _locationd defaults -currentHost write`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 21 MB, for the system.
 program = "/usr/libexec/locationd"
 starts = ["kept alive", "every 86400 s", "on an event", "on demand"]
@@ -78,6 +84,7 @@ sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.geodMachServiceBridge"]
+# On macOS 27.3.1, the map services of GeoServices keep the country of the Mac in `~/Library/Caches/GeoServices/DirectReadConfigStore.plist`, under `DeviceCountryCodeSourced`, with its source and its date. A report says that Maps keeps that country until `Maps` and `geod` quit and that folder is empty. Another report says that Maps follows the country of the public IP address: it stayed in the country of a proxy while the proxy was on.
 program = "/System/Library/PrivateFrameworks/GeoServices.framework/geodMachServiceBridge"
 starts = ["on demand"]
 added = "15.8.2"

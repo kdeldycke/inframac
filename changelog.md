@@ -77,6 +77,16 @@
 - Note that macOS 27.3.1 keeps no `/Library/Preferences/com.apple.alf.plist`, whose `globalstate` held the state of the firewall on macOS 10.14.4.
 - Note where macOS 10.14.5 listed the known Wi-Fi networks, a file that lists none on macOS 27.3.1.
 - Note how macOS 27.3.1 declares the URL that opens each pane of System Settings, and the anchors of the lists of Privacy & Security.
+- Note when `launchd` starts `eligibilityd`, which daemons set its inputs, and which domains read the country, on macOS 27.3.1.
+- Note how `countryd` keeps its estimates of the country on macOS 27.3.1, and that root can lock its cache file with SIP on.
+- Note the keys of a simulated location that the binary of `locationd` carries on macOS 27.3.1.
+- Note where the map services of GeoServices keep the country of the Mac, on macOS 27.3.1.
+- Give `networkserviceproxy` a role, and note where Private Relay gets its configuration and how the ChatGPT requests leave the Mac.
+- Note that the model extensions of other providers refuse a TLS chain that ends at no root of macOS, from macOS 27.3.1.
+- Note how `modelcatalogd` and `modelmanagerd` answer `SIGTERM`, on macOS 27.
+- Note where System Settings asks to approve a new kernel extension, on macOS 15 and later.
+- Note that `csrutil enable --without kext` also stops iPhone and iPad apps, on macOS 27.
+- Note how System Settings writes a region that differs from the language in `AppleLocale`, from macOS 14.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

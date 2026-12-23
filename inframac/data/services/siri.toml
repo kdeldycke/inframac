@@ -13,21 +13,31 @@ first-seen = "27.2.1"
 #
 # On macOS 27.2.1, it writes its answers to `/private/var/db/eligibilityd/eligibility.plist` and `/private/var/db/os_eligibility/eligibility.plist`, which belong to root and the group `_eligibilityd`. Each domain holds an answer, `os_eligibility_answer_t`, its source, `os_eligibility_answer_source_t`, and the status of each input, like `OS_ELIGIBILITY_INPUT_COUNTRY_BILLING`, `OS_ELIGIBILITY_INPUT_COUNTRY_LOCATION` or `OS_ELIGIBILITY_INPUT_DEVICE_REGION_CODE`. Reports read the answer 0 as not valid, 1 as not available yet, 2 as not eligible, 3 as maybe and 4 as eligible. They read the source 1 as computed and 2 as forced, and the status 3 of an input as eligible and 2 as not eligible. The notification `com.apple.os-eligibility-domain.change.greymatter` announces a change of the domain of Apple Intelligence.
 #
+# On macOS 27.3.1, `launchd` keeps it running while one of the two files is missing. It also starts it at a change of the Siri language, of the languages of the Mac or of the session on the console, and when a new asset `com.apple.MobileAsset.OSEligibility` arrives. Its background task `com.apple.eligibility.recompute` runs once a day, at the priority `Maintenance`.
+#
+# On macOS 27.3.1, `/private/var/db/eligibilityd` also holds `eligibility_inputs.plist`, an archive of `NSKeyedArchiver`. For each input, it keeps the value, the status, the time of the last change and the process that set it, under `settingProccessName`. `countryd` sets `OS_ELIGIBILITY_INPUT_COUNTRY_LOCATION`, and `locationd` sets `OS_ELIGIBILITY_INPUT_PRECISE_LOCATION`. `amsaccountsd` sets `OS_ELIGIBILITY_INPUT_COUNTRY_BILLING`, from the countries of the App Store, iCloud and Music, and the inputs of the age of the account, like `OS_ELIGIBILITY_INPUT_IS_CHILD`. `assistantd` sets `OS_ELIGIBILITY_INPUT_HAS_LINWOOD`. These four daemons hold the entitlement `com.apple.private.eligibilityd.setInput`. `eligibilityd` computes the other inputs itself, like the region code and the Siri language. The same folder holds `eligibility_allowlists.plist`, whose `Precise Locations` lists states of the United States and provinces of Canada, like `US-CA` and `CA-BC`, and a SQLite database, `datastore.data`.
+#
 # On macOS 27.2.1, the domain of Apple Intelligence reads 10 inputs, like `OS_ELIGIBILITY_INPUT_SIRI_LANGUAGE`, `OS_ELIGIBILITY_INPUT_GENERATIVE_MODEL_SYSTEM` and `OS_ELIGIBILITY_INPUT_EXTERNAL_BOOT_DRIVE`. The second file holds the domains that reports name for Clean Up, `OS_ELIGIBILITY_DOMAIN_STRONTIUM`, for the code completion of Xcode, `OS_ELIGIBILITY_DOMAIN_XCODE_LLM`, and for iPhone Mirroring, `OS_ELIGIBILITY_DOMAIN_IRON`. The first two read the region code of the Mac. The domain of iPhone Mirroring reads the billing country, the located country and the class of the device.
 #
 # On macOS 27.2.1, the second file also holds `OS_ELIGIBILITY_DOMAIN_SIRI_MODE`, with 9 inputs, like `OS_ELIGIBILITY_INPUT_DEVICE_AND_SIRI_LANGUAGE_MATCH` and `OS_ELIGIBILITY_INPUT_SIRI_LANGUAGE`. A report reads its answer as the eligibility of Apple Intelligence, on a beta of macOS 27.2: 4 while the Siri language and the language of the Mac match, 2 while they differ. In a virtual machine, where `kern.hv_vmm_present` is 1, Apple Intelligence never became eligible.
 #
 # That report changes the Siri language with a write of `Session Language` in `com.apple.assistant.backedup`, then the Darwin notification `AFLanguageCodeDidChangeDarwinNotification`, which the binaries of macOS 27.2.1 carry. The answer then changed within about 10 ms, in both directions. A Siri language other than that of the Mac held across a cold boot, 2 hours online and an update of macOS. A change between two such languages, like en-US to en-GB, kept the models, and an empty `Session Language` made macOS use the language of the Mac again. With the iCloud sync of Siri on, the change also reached the iPhone of the same Apple Account.
 #
-# Reports say that the Macs sold in mainland China carry the region code `CH`, which makes Apple Intelligence, Clean Up and the code completion of Xcode not eligible, on macOS 15. A report says that iPhone Mirroring was not eligible in the European Union, on macOS 15.3.
+# On macOS 27.3.1, the domain of Apple Intelligence reads 7 inputs, like `OS_ELIGIBILITY_INPUT_SIRI_LANGUAGE` and `OS_ELIGIBILITY_INPUT_EXTERNAL_BOOT_DRIVE`, and none of them is a country. Two other domains of the first file read the billing country, the located country and the region code: `OS_ELIGIBILITY_DOMAIN_BEMBIDION` and `OS_ELIGIBILITY_DOMAIN_FOUNDATION_MODELS`. The binary of `eligibilityd` carries the names `ChinaPolicy` and `ChinaAILanguages`.
 #
-# On macOS 27.2.1, `diskutil info /` shows `Removable Media: Fixed` for an internal startup disk, and the input `OS_ELIGIBILITY_INPUT_EXTERNAL_BOOT_DRIVE` is eligible. Reports say that this input reads the flag `MNT_REMOVABLE` of `/`, so a Mac that starts from a removable disk is not eligible for Apple Intelligence, on macOS 15.
+# A report says that from macOS 27.3, the first of these two domains selects the version of Apple Intelligence for mainland China, whose models come from another provider, and the second the version for the other countries. By the same report, a Mac sold outside mainland China also gets the version for mainland China after a restart, when its located country is China and its Media & Purchases account is of China or signed out. That version also accepts English as the language of Siri. On macOS 27.3.1, the key `com.apple.gms.availability.pendingOrOptedInRegion` of the domain `com.apple.gms.availability` holds `RoW` outside mainland China. A Mac on the version for mainland China holds `CN` there, by the same report.
+#
+# On macOS 27.3.1, the first file also holds `OS_ELIGIBILITY_DOMAIN_AMERICIUM`, with 11 inputs. Among them are the same three, the Siri mode and `OS_ELIGIBILITY_INPUT_HAS_LINWOOD`, and its context holds `OS_ELIGIBILITY_CONTEXT_LINWOOD_AVAILABILITY`. A report reads this domain as the eligibility of the new Siri. That report saw it stay not eligible while the Linwood availability was 0, on macOS 27.2.1 and on a beta of macOS 27.3.
+#
+# Reports say that the Macs sold in mainland China carry the region code `CH`, which makes Apple Intelligence, Clean Up and the code completion of Xcode not eligible, on macOS 15. A report says that iPhone Mirroring was not eligible in the European Union, on macOS 15.3. On macOS 27.3.1, `ioreg -rd1 -c IOPlatformExpertDevice` lists the region of sale of the Mac, under `region-info`. Reports say that `OS_ELIGIBILITY_INPUT_DEVICE_REGION_CODE` reads it, like `LL/A` for the United States and `CH/A` for mainland China.
+#
+# On macOS 27.2.1, `diskutil info /` shows `Removable Media: Fixed` for an internal startup disk, and the input `OS_ELIGIBILITY_INPUT_EXTERNAL_BOOT_DRIVE` is eligible. Reports say that this input reads the flag `MNT_REMOVABLE` of `/`, so a Mac that starts from a removable disk is not eligible for Apple Intelligence, on macOS 15. A report saw the same on a beta of macOS 27.3, on a Mac that started from an external SSD.
 #
 # Reports say that these files are a cache that it writes again at any time, on macOS 15. It computes its answers again at each start, so a change in its memory with a debugger lasts until then, and a file deleted with SIP off comes back. By other reports, an edit held once the files were locked with `chflags uchg`, up to a beta of macOS 26. From macOS 26.5, a report says that an edit no longer changes the features.
 #
 # Up to macOS 15.3.1, reports say that it forced the answers that a file `eligibility_overrides.data` holds, in `Data/Library/Caches/NeverRestore/` of its container in `/private/var/root/Library/Daemon Containers/`. From macOS 15.4, it reads that file only on an internal build of Apple, which `os_variant_allows_internal_security_policies` checks.
 #
-# Reports say that a write as root to these files fails with `Operation not permitted` while SIP is on, on macOS 26.5 and on a beta of macOS 27.
+# Reports say that a write as root to these files fails with `Operation not permitted` while SIP is on, on macOS 26.5 and on a beta of macOS 27. On macOS 27.3.1, `ls -lO` lists no flag on these files, and `eligibilityd` holds the entitlements `com.apple.private.security.storage.eligibilityd` and `com.apple.private.security.storage.os_eligibility.readwrite`. A report says that `chflags nouchg` on these files failed with `Operation not permitted` under `csrutil enable --without kext`, on macOS 27, so the locks of an older edit stayed.
 #
 # On macOS 27.2.1, `launchd` knows no `com.apple.eligibilityd` in the `gui` domain of an account. A report says that a beta of macOS 27 ran one there, and that Siri then failed with bootstrap error 159.
 program = "/usr/libexec/eligibilityd"
@@ -45,6 +55,8 @@ role = "Decides which features the Mac can run, like Apple Intelligence."
 #
 # On macOS 27.2.1, it logs under the subsystem `com.apple.GenerativeModels`, with [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md) and `GenerativeExperiencesSafetyInferenceProvider`: `/usr/bin/log show --predicate 'subsystem == "com.apple.GenerativeModels"'` reads them.
 #
+# A report says that it hangs in its exit path on `SIGTERM` and never exits, on macOS 27. `launchctl kickstart -k` stops it with `SIGKILL`, the same report says.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, for the system.
 #
 # On macOS 27.0.1 and 27.3, the foundation models took 12.4 to 13.2 GB.
@@ -55,6 +67,12 @@ first-seen = "27.2.1"
 role = "The catalog of the models of Apple Intelligence."
 
 [daemon."com.apple.modelmanagerd"]
+# On macOS 27.3.1, `BlackPowderInferenceExtension.appex`, in `/System/Library/ExtensionKit/Extensions`, is an extension of the point `com.apple.modelmanager.inferenceprovider`. A report says that it sends the requests to the models of other providers, like ChatGPT and Qwen, and that it runs as `_modelmanagerd`, on macOS 27.3. So a proxy that decrypts this traffic needs a certificate that the System keychain trusts.
+#
+# From macOS 27.3.1, a report says that this extension refuses a TLS chain that ends at no root certificate of macOS. So does `SiriPreferenceExtension.appex`, the Siri pane of System Settings, when it signs in to such a provider. This holds even for a certificate that an administrator trusts in the System keychain, and that `security verify-cert` accepts. The subsystem `com.apple.anvil` then logs `Rejecting TLS chain not anchored to a system root for host:` with the name of the host, and the request ends with `-999`. The binaries of macOS 27.3.1 carry that message. By the same report, macOS 27.3 made no such check.
+#
+# A report says that it exits on `SIGTERM`, and that `launchd` starts it again at once, on macOS 27.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 29 MB, for the system.
 program = "/usr/libexec/modelmanagerd"
 starts = ["on demand"]

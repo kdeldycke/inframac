@@ -510,6 +510,7 @@ added = "15.8.2"
 role = "Loads the calibration of the display at startup."
 
 [daemon."com.apple.kcgend"]
+# A report says that on macOS 15 and later, a kernel extension that `kmutil load` loads for the first time waits for an approval in System Settings > Privacy & Security. The approval opens from `Details…`, under `Some system software requires your attention`. By the same report, the first build of the collection of third-party kernel extensions can restart the Mac twice.
 program = "/usr/libexec/kcgend"
 starts = ["at load"]
 added = "15.8.2"

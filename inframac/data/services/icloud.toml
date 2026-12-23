@@ -128,11 +128,16 @@ starts = ["on an event", "on demand"]
 added = "26.7.2"
 
 [agent."com.apple.networkserviceproxy"]
+# On macOS 27.3.1, its binary carries the address of the configuration of Private Relay, `https://mask-api.icloud.com/v1_1/fetchConfigFile`. A report that names no version of macOS says that its requests to that address went out on the Wi-Fi interface, `en0`, and got `304 Not Modified`. A proxy app on the Mac, with its own virtual interface, saw none of them: only a proxy on the router changed the country that Apple saw.
+#
+# A report says that on macOS 27.3, its configuration sends the requests of the ChatGPT extension of Apple Intelligence through a relay of Apple to an Oblivious HTTP gateway of Cloudflare, `oai-gateway.cloudflare.com`. These requests go to `api.chatgpt.com`, `auth.openai.com` and `api.openai.com`. The extension encrypts them with HPKE first, so `/etc/hosts` and a local certificate authority cannot redirect or read them.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 58 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/networkserviceproxy"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The transparent proxy of the services of Apple, like iCloud Private Relay: it downloads their configuration and carries some of their traffic."
 
 [agent."com.apple.protectedcloudstorage.protectedcloudkeysyncing"]
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, in the sessions of 2 accounts.
