@@ -335,18 +335,9 @@ The kinds run in that order: the accounts come first, then the Command Line Tool
 
 Two records that set the same key on the same account are an error.
 
-On macOS 27.3, reports say a `CFPreferences` write can be rejected. The getter can return the unsaved value.
+On macOS 27.2.1, `cfprefsd` rejects the write of a sandboxed app outside its container, like a key of the global domain: it logs that such a write "requires user-preference-write or file-write-data sandbox access". `CFPreferencesAppSynchronize` then returns false, but the getter of that app still returns the unsaved value. A fresh process reads what `cfprefsd` saved, so a record reads its domain with `defaults export`, in a new process.
 
-The reported sandbox error is "requires user-preference-write or file-write-data sandbox access".
-
-A fresh process reads the saved value through `cfprefsd`.
-
-On macOS 27.3.1, a raw read of `group.com.apple.controlcenter.plist` finds `trackedApplications`. `defaults export` of `group.com.apple.controlcenter` does not return the key.
-
-```{todo}
-Test on a Mac that inframac manages whether a rejected write leaves the getter with an unsaved value.
-Test why the raw Control Center key is absent from the defaults view.
-```
+A domain in a group container takes its full path, like `{home}/Library/Group Containers/group.com.apple.controlcenter/Library/Preferences/group.com.apple.controlcenter`. On macOS 27.2.1, Control Center holds that group in its `com.apple.security.application-groups` entitlement, and keeps `trackedApplications` in the group container. `defaults` holds no such entitlement: given the name `group.com.apple.controlcenter` alone, it reads and writes `~/Library/Preferences/group.com.apple.controlcenter.plist`, which holds none of these keys.
 
 ```{todo}
 Add a `group` field to `screen-sharing-connection` records once a connection group of Screen Sharing 7.1 has been read: the app keeps its groups in `connectionGroups`, beside the connections, in a form not seen yet.
