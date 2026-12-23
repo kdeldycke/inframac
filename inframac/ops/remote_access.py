@@ -70,6 +70,7 @@ from ..secrets import SecretReference, askpass_program
 from ..transport.ssh import SSH
 from .accounts import DSCL, DSMEMBERUTIL, MEMBER, NOT_MEMBER
 from .files import ACCOUNT_PLACEHOLDER, FileRecord
+from .launchd import service_is_running
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -152,7 +153,9 @@ def _read_states(scope: Scope) -> None:
     for (service, (label, _)), loaded in zip(
         SERVICES.items(), results[1:], strict=True
     ):
-        states[service] = (disabled.get(label) is not True) and loaded.ok
+        states[service] = (disabled.get(label) is not True) and service_is_running(
+            loaded
+        )
     scope.facts.store(_FACT_KEY, states)
 
 

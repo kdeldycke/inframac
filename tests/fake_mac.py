@@ -697,9 +697,9 @@ class FakeMac(Target):
                 ]
                 return ok("disabled services = {\n" + "\n".join(lines) + "\n}\n")
             case ("/bin/launchctl", "print", service):
-                return (
-                    ok() if service.removeprefix("system/") in self.loaded else failure
-                )
+                if service.removeprefix("system/") in self.loaded:
+                    return ok("\tstate = running\n")
+                return failure
             case ("/bin/launchctl", "enable" | "disable" as verb, service):
                 self.disabled[service.removeprefix("system/")] = verb == "disable"
                 return ok()

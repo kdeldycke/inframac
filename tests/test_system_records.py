@@ -226,6 +226,24 @@ def test_services_turn_on_with_launchctl():
     assert mac.disabled["com.apple.screensharing"] is False
 
 
+def test_remote_access_reads_a_registered_service_that_is_not_running():
+    report = (
+        "system/com.openssh.sshd = {\n"
+        "\tstate = not running\n"
+        "\tresource = {\n"
+        "\t\tstate = active\n"
+        "\t}\n"
+        "}\n"
+    )
+    mac = FakeMac(
+        disabled={"com.openssh.sshd": False},
+        loaded={"com.apple.screensharing"},
+        outputs={("/bin/launchctl", "print", "system/com.openssh.sshd"): (0, report)},
+    )
+    outcomes = plan(mac, SERVICES.format(enabled="false"), server())
+    assert [outcome.status for outcome in outcomes] == [Status.OK, Status.OK]
+
+
 def test_remote_login_stays_on_over_a_connection_it_carries():
     mac = FakeMac(
         disabled={"com.openssh.sshd": False}, loaded={"com.openssh.sshd"}, remote=True
@@ -354,6 +372,28 @@ def test_a_background_service_of_an_account_stops_in_its_user_domain():
     assert "user/501/org.example.weather" not in mac.loaded
     bootouts = [call.argv[-1] for call in mac.calls if "bootout" in call.argv]
     assert bootouts == ["user/501/org.example.weather"]
+
+
+def test_a_registered_service_that_is_not_running_is_off():
+    report = (
+        "user/501/org.example.weather = {\n"
+        "\tstate = not running\n"
+        "\tresource = {\n"
+        "\t\tstate = active\n"
+        "\t}\n"
+        "}\n"
+    )
+    mac = FakeMac(
+        disabled={"user/501/org.example.weather": True},
+        outputs={
+            ("/bin/launchctl", "print", "gui/501/org.example.weather"): (0, report),
+            ("/bin/launchctl", "print", "user/501/org.example.weather"): (0, report),
+        },
+    )
+    text = SERVICE.format(enabled="false", roles='["server", "admin"]')
+    (outcome,) = apply(mac, text, server(ADMIN))
+    assert outcome.status is Status.OK
+    assert not any("bootout" in call.argv for call in mac.calls)
 
 
 def test_a_service_of_an_account_without_a_session_turns_off_its_override():

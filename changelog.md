@@ -16,6 +16,7 @@
 - Set Aerial as the wallpaper and the screen saver of each workstation, with its settings, and set the Dock of a new workstation account.
 - Report the privacy accesses that the apps of a workstation wait for, and seed the configuration of freshclam there.
 - Fix the `file` records of root, which a run with no `sudo` reported as absent: they now report the error of `sudo`.
+- Fix service and update checks that treated a registered but stopped launchd job as running.
 - Add the `inframac account` commands, whose `add`, `lock`, `unlock` and `remove` each change one account of a machine in one run, through a block of its machine file.
 - Add `ssh-keys` and `locked` to the accounts of machine files, and the `authorized-keys` record kind, which writes the SSH keys of a guest.
 - Add the `tailscale-share` record kind, which shares a machine with the tailnet login of a guest through the Tailscale API.

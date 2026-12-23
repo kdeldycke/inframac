@@ -15,8 +15,8 @@ background too, like `contactsd`. For an account with no session, `launchctl`
 answers `Could not find domain for user gui: 501` about the `gui` domain, with
 the exit code 112 on macOS 27.2.1. A record of machine roles only acts in the
 `system` domain, as root. The facts are the overrides of `launchctl
-print-disabled`, and whether each service is loaded: a service is off when it
-is disabled and not loaded. On macOS 27.2.1, launchd keeps the overrides in
+print-disabled`, and whether each service runs: a service is off when it is
+disabled and not running. On macOS 27.2.1, launchd keeps the overrides in
 `/private/var/db/com.apple.xpc.launchd/`: `disabled.plist` for the system, and
 `disabled.{uid}.plist` for each account. `sysadminctl -deleteUser` leaves the
 file of the account, and launchd keeps its overrides in memory, even after the
@@ -58,6 +58,7 @@ from typing import Any, ClassVar, Final
 
 from ..engine.plan import Status, Step
 from ..engine.records import Record
+from .launchd import service_is_running
 from .remote_access import DISABLED_RE, DISABLED_WORDS, LAUNCHCTL, NOT_LOADED
 
 TYPE_CHECKING = False
@@ -172,7 +173,7 @@ def _read_loaded(scope: Scope, domains: Sequence[str], labels: Sequence[str]) ->
         account=_account(scope, domains[0]),
     )
     for (domain, label), result in zip(missing, results, strict=True):
-        scope.facts.store(("service-loaded", domain, label), result.ok)
+        scope.facts.store(("service-loaded", domain, label), service_is_running(result))
 
 
 def _loaded(scope: Scope, domain: str, label: str) -> bool:

@@ -32,8 +32,10 @@ from inframac.ops.launchd import (
     parse_plist,
     parse_services,
     parse_survey,
+    service_is_running,
     starts_of,
 )
+from inframac.transport.base import CommandResult
 
 
 def test_every_service_record_names_a_service_of_the_catalog():
@@ -326,6 +328,32 @@ def test_parse_services_reads_the_padded_rows_of_launchctl_print():
         "\t}\n}\n"
     )
     assert parse_services(text) == {375: "org.example.weatherd"}
+
+
+@pytest.mark.parametrize(
+    ("output", "returncode", "expected"),
+    [
+        ("gui/501/org.example = {\n\tstate = running\n\tpid = 42\n}\n", 0, True),
+        (
+            (
+                "gui/501/org.example = {\n\tstate = not running\n"
+                "\tresource = {\n\t\tstate = active\n\t}\n}\n"
+            ),
+            0,
+            False,
+        ),
+        ("gui/501/org.example = {\n\tstate = waiting\n}\n", 0, False),
+        ("", 0, False),
+        ("gui/501/org.example = {\n\tstate = running\n}\n", 1, False),
+    ],
+)
+def test_service_is_running_reads_only_the_top_level_state(
+    output, returncode, expected
+):
+    result = CommandResult(
+        ("/bin/launchctl", "print", "system/org.example"), returncode, output, ""
+    )
+    assert service_is_running(result) is expected
 
 
 def test_parse_survey_splits_the_parts_of_the_script():

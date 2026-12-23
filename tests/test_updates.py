@@ -65,6 +65,23 @@ def test_a_run_wakes_the_daemons_that_are_off_then_turns_them_off_again():
     assert mac.disabled["com.apple.cloudd"] is True
 
 
+def test_asleep_reads_a_registered_daemon_that_is_not_running():
+    report = (
+        "system/com.apple.cloudd = {\n"
+        "\tstate = not running\n"
+        "\tresource = {\n"
+        "\t\tstate = active\n"
+        "\t}\n"
+        "}\n"
+    )
+    mac = FakeMac(
+        disabled={"com.apple.cloudd": True, "com.apple.mobileassetd": False},
+        loaded={"com.apple.mobileassetd"},
+        outputs={("/bin/launchctl", "print", "system/com.apple.cloudd"): (0, report)},
+    )
+    assert updates.asleep(mac) == ["com.apple.cloudd"]
+
+
 def test_install_updates_xprotect_then_macos_with_the_password_on_stdin():
     mac = FakeMac(software=LISTING, xprotect=(5377, 5378))
     found = updates.pending(mac)

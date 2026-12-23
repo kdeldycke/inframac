@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from .filevault import Timeouts
+from .launchd import service_is_running
 from .remote_access import DISABLED_RE, DISABLED_WORDS, LAUNCHCTL
 
 TYPE_CHECKING = False
@@ -135,7 +136,7 @@ def parse_xprotect(version: str, check: str) -> Update | None:
 
 
 def asleep(target: Target) -> list[str]:
-    """The daemons of {data}`UPDATE_SERVICES` that are off: disabled, not loaded."""
+    """The daemons of {data}`UPDATE_SERVICES` that are off: disabled, not running."""
     disabled, *loaded = target.run_batch(
         [
             (LAUNCHCTL, "print-disabled", "system"),
@@ -150,7 +151,7 @@ def asleep(target: Target) -> list[str]:
     return [
         label
         for label, result in zip(UPDATE_SERVICES, loaded, strict=True)
-        if overrides.get(label) and not result.ok
+        if overrides.get(label) and not service_is_running(result)
     ]
 
 

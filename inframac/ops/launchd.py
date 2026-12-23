@@ -27,7 +27,7 @@ from xml.parsers.expat import ExpatError
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from ..transport.base import Target
+    from ..transport.base import CommandResult, Target
 
 
 SURVEY_SCRIPT: Final = """\
@@ -76,6 +76,12 @@ KINDS: Final = {
 SERVICE_RE: Final = re.compile(r"^\t\t *(\d+) +(\S+)\s+(\S.*)$")
 """A service in the `services` block of `launchctl print`: its process, the
 exit code of its last run, and its label."""
+
+RUNNING_STATE: Final = "\tstate = running"
+"""The top-level state of a running service in `launchctl print`.
+
+Nested resource groups use a second tab and can report `state = active`.
+"""
 
 FLAG_CONDITIONS: Final = ("#IfFeatureFlagEnabled", "#IfFeatureFlagDisabled")
 """The keys that open a condition on a feature flag, in a property list."""
@@ -229,6 +235,17 @@ def parse_services(text: str) -> dict[int, str]:
             if match and int(match.group(1)):
                 found[int(match.group(1))] = match.group(3).strip()
     return found
+
+
+def service_is_running(result: CommandResult) -> bool:
+    """Whether `launchctl print` reports a running process.
+
+    A registered service can remain in the report with `state = not running`
+    while the command exits 0. Only the top-level running line counts.
+    """
+    if not result.ok:
+        return False
+    return RUNNING_STATE in result.stdout.splitlines()
 
 
 def parse_processes(text: str) -> list[Process]:
