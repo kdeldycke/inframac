@@ -14,6 +14,7 @@ note, at its place in the file.
 from __future__ import annotations
 
 import re
+import shlex
 import tomllib
 from collections import Counter
 from dataclasses import dataclass
@@ -41,6 +42,10 @@ APPLY_MARK: Final = "✔️"
 DOCS_URL: Final = "https://inframac.run"
 """The published documentation, which `urls.Documentation` of `pyproject.toml`
 names too. The status page of a machine links each record there."""
+
+EXAMPLE_HOST: Final = "orchard-mac"
+"""The machine of the inventory that the commands of the page of a service run
+on: the name that the server tutorial gives its Mac."""
 
 MSCP_FILE: Final = Path(__file__).parent / "data" / "mscp.toml"
 """The macOS rules of one release of mSCP, which `tools/mscp_rules.py` writes."""
@@ -387,6 +392,42 @@ def _report_call(label: str) -> str:
     )
 
 
+def _run_call(record_id: str) -> str:
+    """The commands that check, then apply, the records of a service on one machine.
+
+    `--only` keeps the records of `record_id` alone: the records of the daemon and
+    of the agent of one label share it. Each command gets a block of its own, as
+    the copy button of a block copies each of its commands: one block would paste
+    `apply` with `check`.
+    """
+    pattern = shlex.quote(record_id)
+
+    def block(command: str) -> str:
+        return _fence(
+            "shell-session", f"$ inframac {command} --only {pattern} {EXAMPLE_HOST}"
+        )
+
+    check = (
+        f"`check` compares a machine of your inventory, here `{EXAMPLE_HOST}`, with"
+        " the records of this service, and changes nothing:"
+    )
+    scope = (
+        "A record acts only where the machine file gives one of its roles. Without"
+        " an inventory, describe this Mac with `--machine-role` and `--account` in"
+        f" place of `{EXAMPLE_HOST}`: see [CLI](../cli.md#commands)."
+    )
+    body = "\n\n".join((
+        check,
+        block("check"),
+        "`apply` changes the machine to match them:",
+        block("apply"),
+        scope,
+    ))
+    return _fence(
+        "{admonition} Check and apply this service", f":class: note\n\n{body}"
+    )
+
+
 def _service_page(
     label: str,
     found: Sequence[tuple[Family, Entry]],
@@ -395,8 +436,13 @@ def _service_page(
     *,
     sip: bool,
     roles: Roles,
+    record_id: str | None,
 ) -> str:
-    """The page of the service of `label`, from its entry of each kind."""
+    """The page of the service of `label`, from its entry of each kind.
+
+    :param record_id: the ID of the records of the service, or `None` when no
+        record names it.
+    """
     blocks = [
         f"---\norphan: true\nedit-path: {SERVICE_SOURCE}/{found[0][0].key}.toml\n---",
         f"# {{octicon}}`server` {label}",
@@ -408,6 +454,8 @@ def _service_page(
         blocks.append(SIP_CAUTION)
     blocks.append(_facts(found, off, oldest, roles))
     blocks.extend(entry.notes.strip() for _, entry in found if entry.notes.strip())
+    if record_id:
+        blocks.append(_run_call(record_id))
     blocks.append(_report_call(label))
     return "\n\n".join(blocks) + "\n"
 
@@ -418,18 +466,24 @@ def service_pages(catalog: Catalog, records: Iterable[Record]) -> dict[str, str]
     A page opens on the role of the service. For a service of macOS, it then
     warns that launchd keeps the service on while SIP is on. A definition list
     gives the facts of each kind of the label, and the notes of the catalog
-    follow. A link to {data}`REPORT_FORM`, with the label filled in, closes the
-    page.
+    follow. When a record names the service, the commands that check, then
+    apply, its records on {data}`EXAMPLE_HOST` come next: a page without one
+    would give commands that select no record. A link to {data}`REPORT_FORM`,
+    with the label filled in, closes the page.
 
     The page of a service is an orphan: no table of contents lists the hundreds
     of pages, and the page of the catalog links to each one. Its `edit-path`
     names the file of the catalog that holds its notes, for its edit link.
     """
     from .engine.run import bundled_roles
-    from .ops.services import MACOS_PREFIX
+    from .ops.services import MACOS_PREFIX, ServiceRecord
 
     roles = bundled_roles()
-    off = off_for(records)
+    kept = list(records)
+    off = off_for(kept)
+    ids = {
+        record.label: record.id for record in kept if isinstance(record, ServiceRecord)
+    }
     oldest = min(catalog.scans, key=version_key) if catalog.scans else None
     services: dict[str, list[tuple[Family, Entry]]] = {}
     for family in catalog.families.values():
@@ -443,6 +497,7 @@ def service_pages(catalog: Catalog, records: Iterable[Record]) -> dict[str, str]
             oldest,
             sip=label.startswith(MACOS_PREFIX),
             roles=roles,
+            record_id=ids.get(label),
         )
         for label, found in sorted(services.items())
     }

@@ -7,16 +7,19 @@ import dataclasses
 import io
 import itertools
 import re
+import shlex
 import tomllib
 from collections import Counter
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import click
 import pytest
 from click_extra import corner_header
 
 from inframac.catalog import Entry, load_catalog
-from inframac.engine.plan import Status
+from inframac.cli.main import inframac
+from inframac.engine.plan import Status, select
 from inframac.engine.records import Record, load_records
 from inframac.engine.report import STATUS_EMOJIS
 from inframac.engine.run import (
@@ -30,6 +33,7 @@ from inframac.ops.services import ServiceRecord
 from inframac.pages import (
     APPLY_MARK,
     DOCS_URL,
+    EXAMPLE_HOST,
     OFF_MARK,
     ON_MARK,
     RECORD_FOLDER,
@@ -187,8 +191,21 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
     assert (
         f"\n\n{OFF_MARK} Off for\n: daemon: {server}\n: agent: No role\n```\n\n" in page
     )
+    run = (
+        "````{admonition} Check and apply this service\n:class: note\n\n"
+        "`check` compares a machine of your inventory, here `orchard-mac`, with the"
+        " records of this service, and changes nothing:\n\n"
+        "```shell-session\n"
+        "$ inframac check --only service:com.apple.weatherd orchard-mac\n```\n\n"
+        "`apply` changes the machine to match them:\n\n"
+        "```shell-session\n"
+        "$ inframac apply --only service:com.apple.weatherd orchard-mac\n```\n\n"
+        "A record acts only where the machine file gives one of its roles. Without"
+        " an inventory, describe this Mac with `--machine-role` and `--account` in"
+        " place of `orchard-mac`: see [CLI](../cli.md#commands).\n````"
+    )
     assert page.endswith(
-        "\n\nReads the barometer of the roof.\n\n"
+        f"\n\nReads the barometer of the roof.\n\n{run}\n\n"
         "```{admonition} Report on this service\n:class: tip\n\n"
         "To add or correct a fact on this page, like what breaks while the service"
         f" is off, open an issue with the [service report form]({REPORT_FORM}"
@@ -198,6 +215,8 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
     )
     # SIP protects the services of macOS alone.
     assert SIP_CAUTION not in pages["org.example.weatherd"]
+    # No record names this service, so a command would select none.
+    assert "$ inframac" not in pages["org.example.weatherd"]
 
 
 def test_each_start_of_the_catalog_has_a_definition_on_the_services_page():
@@ -238,6 +257,30 @@ def test_the_call_to_report_fills_the_fields_of_the_service_report_form():
     assert query.pop("title") == ["org.example.weatherd"]
     assert query == {"service": ["org.example.weatherd"]}
     assert "service" in fields
+
+
+def test_the_commands_of_the_page_of_a_service_run_its_records_alone():
+    """Each command parses, and keeps the records of the service of its page.
+
+    The page of a service that no record names gives no command.
+    """
+    records = bundled_records()
+    labels: dict[str, list[Record]] = {}
+    for record in records:
+        if isinstance(record, ServiceRecord):
+            labels.setdefault(record.label, []).append(record)
+    group = click.Context(inframac)
+    for label, page in service_pages(load_catalog(), records).items():
+        lines = re.findall(r"^\$ inframac (.+)$", page, re.MULTILINE)
+        expected = ["check", "apply"] if label in labels else []
+        assert [line.split()[0] for line in lines] == expected, label
+        for line in lines:
+            name, *args = shlex.split(line)
+            command = inframac.get_command(group, name)
+            assert command is not None
+            params = command.make_context(name, args).params
+            assert params["hosts"] == (EXAMPLE_HOST,), label
+            assert select(records, only=params["only"]) == labels[label], label
 
 
 def test_record_blocks_part_the_notes_from_the_loose_comments():
