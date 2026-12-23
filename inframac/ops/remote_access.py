@@ -262,7 +262,9 @@ def leave_commands(target: Target, account: str) -> list[tuple[str, ...]]:
     On macOS 27.2.1, `sysadminctl -deleteUser` leaves the name of the account in
     these groups, and a new account with the same name then gets in. Only a
     direct member can leave: a member through a nested group, like the
-    administrators, stays in.
+    administrators, stays in. So the account leaves before its delete: once the
+    account is gone, `dseditgroup` prints `Record was not found.`, exits with
+    200 and keeps the name, which only `dscl . -delete` then takes out.
 
     :raises LookupError: when `dscl` prints no property list.
     """
