@@ -53,6 +53,8 @@ A gist has only files, revisions and comments. Read its files with `gh api gists
 
 Write one collector script, in Python, that saves all of it to one JSON file. Every later step searches that file, never the web. Run it in the background: each issue with comments costs one API call, and each pull request four.
 
+Wait for each GitHub API client's rate-limit reset before retrying. `gh` and direct unauthenticated requests can use different quotas.
+
 The facts hide in four places:
 
 - **The comment beside each item of a list**, in the code: what the item does, and often what breaks without it.
