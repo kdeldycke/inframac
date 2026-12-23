@@ -9,6 +9,7 @@
 - **Breaking:** Replace the record `defaults:com.apple.Spotlight:orderedItems`, which macOS 27 ignores, with `defaults:com.apple.Spotlight:EnabledPreferenceRules`, which also hides related content from Spotlight and Look Up in every account. Update each `skip` and `after` pattern that names the old ID.
 - **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari. Update each `skip` and `after` pattern of a machine file that names one of them.
 - Add the `nvram` record kind, which sets a variable of the firmware, and turn off the startup chime of each server.
+- Add a `group` field to `screen-sharing-connection` records, which lists the connection in a group of the sidebar of Screen Sharing, created when it is missing.
 - Remove the login item of SwiftBar from the `owner` account of workstations, where `mpm.app` replaces it.
 - Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account, not only in the `owner` account.
 - Turn off the telemetry of Wrangler `4.176.1`, and its notice, in every account of each desktop.
@@ -20,6 +21,7 @@
 - Fix the Safari settings of each new account, which the first start of Safari dropped: inframac writes them in the container of Safari before that start.
 - Fix `apply`, which left a registered service that does not run loaded when it turned the service off, so a client could start it on demand.
 - Fix the `container` records of each account but the one of the connection, which failed to open their app: they open it through `launchctl asuser`.
+- Fix `screen-sharing-connection` records, which failed on a connection list that holds the `distantPast` date of a connection that never reached its Mac.
 - Add a section to the page of each service that a record names, with the `check` and `apply` commands that run the records of this service alone.
 - Add an *On for* fact to the page of each service that a role turns on, like `com.apple.FileProvider`.
 - End the section of each record, on the page of its file, with the `check` command that runs this record alone.

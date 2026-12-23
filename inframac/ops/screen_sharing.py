@@ -5,11 +5,12 @@
 address = "orchard-mac.local"
 name = "Orchard Mac"
 username = "alice"
+group = "orchard"
 roles = ["owner"]
 ```
 
-Screen Sharing 7.1, the app of macOS 27.3, keeps its connections in the
-`connectionsStore` key of its domain, `com.apple.ScreenSharing`: a binary
+Screen Sharing 7.1, the app of macOS 27.2.1 and 27.3, keeps its connections in
+the `connectionsStore` key of its domain, `com.apple.ScreenSharing`: a binary
 property list inside a `data` value. The list holds each connection under a
 UUID, with its address, its port, its name and the account to sign in with.
 Beside it, the same value holds the groups and the data of the past sessions,
@@ -17,6 +18,19 @@ like the last connection date. The record adds a connection that the list
 lacks, matched by its address and its port, and leaves everything else as the
 app wrote it. A listed connection with another name or account takes the name
 and the account of the record.
+
+A group of the sidebar keeps the UUIDs of its connections in `members`, under
+`connectionGroups`. On macOS 27.2.1, a connection dragged from one group to
+another stayed in both. A record with a `group` adds its connection to the
+group of that name, and creates the group when the list lacks it. The
+connection stays in the other groups that hold it. On macOS 27.2.1, the app
+showed a group that the record created while it was closed, at its next start.
+
+The app keeps the data of each session under the UUID of its connection, in
+`sessionMetadatas`. On macOS 27.2.1, a connection that never reached its Mac
+had `distantPast` as its `lastConnectedDate`: 63,114,076,800 seconds before
+2001, a date that `datetime` cannot hold. So the record reads each date as a
+{class}`RawDate`, its count of seconds, and writes it back unchanged.
 
 On macOS 27.3, the app listed a connection that the record wrote while it was
 closed, at its next start. Until a first session, the list shows such a
@@ -35,7 +49,9 @@ app opens once.
 
 from __future__ import annotations
 
+import io
 import plistlib
+import struct
 import uuid
 from copy import deepcopy
 from dataclasses import dataclass
@@ -53,6 +69,12 @@ if TYPE_CHECKING:
 APP: Final = "Screen Sharing"
 """The process of the app, which writes its domain back from memory."""
 
+BINARY_HEADER: Final = b"bplist00"
+"""The first bytes of a binary property list."""
+
+DATE_TOKEN: Final = 0x33
+"""The marker of a date in a binary property list, before its 8 bytes."""
+
 DEFAULT_PORT: Final = 5900
 """The port of screen sharing, which a new connection names explicitly."""
 
@@ -64,6 +86,61 @@ STANDARD_DISPLAY: Final = {"displayType": {"compatibilityMode": {}}}
 
 STORE_KEY: Final = "connectionsStore"
 """The key of the domain that holds the connections, as a binary property list."""
+
+
+class RawDate(float):
+    """A date of a binary property list, as its count of seconds since 2001-01-01."""
+
+    __slots__ = ()
+
+
+class _StoreParser(plistlib._BinaryPlistParser):  # ty: ignore[missing-attribute]
+    """The binary parser of `plistlib`, which reads each date as a {class}`RawDate`."""
+
+    def _read_object(self, ref: int) -> Any:
+        self._fp.seek(self._object_offsets[ref])
+        if self._fp.read(1)[0] == DATE_TOKEN:
+            return RawDate(struct.unpack(">d", self._fp.read(8))[0])
+        return super()._read_object(ref)
+
+
+class _StoreWriter(plistlib._BinaryPlistWriter):  # ty: ignore[missing-attribute]
+    """The binary writer of `plistlib`, which writes each {class}`RawDate` as a date."""
+
+    def _write_object(self, value: Any) -> None:
+        if isinstance(value, RawDate):
+            self._object_offsets[self._getrefnum(value)] = self._fp.tell()
+            self._fp.write(struct.pack(">Bd", DATE_TOKEN, value))
+        else:
+            super()._write_object(value)
+
+
+def load_store(data: bytes) -> Any:
+    """Decode a binary property list, with each date as a {class}`RawDate`.
+
+    ```{note}
+    The public functions of `plistlib` turn a date into a `datetime`, which
+    fails on a date before the year 1, like `distantPast`. So the parser and
+    the writer extend the private classes of `plistlib`, `_BinaryPlistParser`
+    and `_BinaryPlistWriter`, which Python 3.11 to 3.15 share.
+    ```
+
+    :raises plistlib.InvalidFileException: when `data` is not a binary property
+        list.
+    """
+    if not data.startswith(BINARY_HEADER):
+        raise plistlib.InvalidFileException
+    return _StoreParser(dict).parse(io.BytesIO(data))
+
+
+def dump_store(value: Any) -> bytes:
+    """Encode `value` as a binary property list, with sorted keys.
+
+    Each {class}`RawDate` goes back as a date, with the seconds it held.
+    """
+    buffer = io.BytesIO()
+    _StoreWriter(buffer, True, False).write(value)
+    return buffer.getvalue()
 
 
 def connection_address(entry: Any) -> dict[str, Any]:
@@ -98,6 +175,9 @@ class ScreenSharingConnectionRecord(Record):
     port: int = DEFAULT_PORT
     """The TCP port of screen sharing on that Mac."""
 
+    group: str | None = None
+    """The name of a group of the sidebar, like `orchard`, that lists the connection."""
+
     gates: tuple[str, ...] = ("full-disk-access",)
 
     def __post_init__(self) -> None:
@@ -107,6 +187,11 @@ class ScreenSharingConnectionRecord(Record):
             raise ValueError(msg)
         if not self.name or not self.username:
             msg = "name and username must not be empty."
+            raise ValueError(msg)
+        if self.group is not None and (
+            not isinstance(self.group, str) or not self.group
+        ):
+            msg = f"group {self.group!r} must be the name of a group."
             raise ValueError(msg)
         if not 0 < self.port < 65536:
             msg = f"port {self.port} is not a TCP port."
@@ -148,6 +233,37 @@ class ScreenSharingConnectionRecord(Record):
             "isManaged": False,
         }
 
+    def _group(self, store: dict[str, Any]) -> dict[str, Any] | None:
+        """The group of {attr}`group` in `store`, or `None` when the list lacks it."""
+        return next(
+            (
+                group
+                for group in store.get("connectionGroups", {}).values()
+                if isinstance(group, dict) and group.get("groupName") == self.group
+            ),
+            None,
+        )
+
+    def _join(self, store: dict[str, Any], connection: str) -> None:
+        """Add `connection` to the group of {attr}`group`, created when it is missing.
+
+        A new group takes the form of Screen Sharing 7.1, under its UUID in
+        `connectionGroups`.
+        """
+        group: dict[str, Any] | None = self._group(store)
+        if group is None:
+            identifier = str(uuid.uuid4()).upper()
+            group = {
+                "groupName": self.group,
+                "id": identifier,
+                "isManaged": False,
+                "members": [],
+            }
+            store.setdefault("connectionGroups", {})[identifier] = group
+        members = group.setdefault("members", [])
+        if connection not in members:
+            members.append(connection)
+
     def _read_store(self, scope: Scope) -> dict[str, Any] | None:
         """The decoded value of {data}`STORE_KEY`, or `None` when the domain lacks it.
 
@@ -171,12 +287,13 @@ class ScreenSharingConnectionRecord(Record):
             msg = f"{STORE_KEY} of {DOMAIN} is not a data value."
             raise RecordError(msg)
         try:
-            store = plistlib.loads(raw)
+            store = load_store(raw)
         except (plistlib.InvalidFileException, ValueError) as ex:
             msg = f"{STORE_KEY} of {DOMAIN} does not decode: {ex}"
             raise RecordError(msg) from None
-        if not isinstance(store, dict) or not isinstance(
-            store.get("connectionDetails", {}), dict
+        if not isinstance(store, dict) or not all(
+            isinstance(store.get(key, {}), dict)
+            for key in ("connectionDetails", "connectionGroups")
         ):
             msg = f"{STORE_KEY} of {DOMAIN} holds no list of connections."
             raise RecordError(msg)
@@ -185,7 +302,8 @@ class ScreenSharingConnectionRecord(Record):
     def resolve(self, scope: Scope) -> Outcome:
         account = scope.account or scope.connection_account
         key = ("screen-sharing", account)
-        desired = f"{self.name}, {self.username}"
+        listed = "" if self.group is None else f", in {self.group}"
+        desired = f"{self.name}, {self.username}{listed}"
         store = scope.facts.planned.get(key)
         if store is None:
             store = self._read_store(scope)
@@ -205,6 +323,9 @@ class ScreenSharingConnectionRecord(Record):
         if match is not None:
             address = connection_address(details[match])
             current = f"{address.get('displayName', '')}, {address.get('username', '')}"
+            group = self._group(store) if self.group is not None else None
+            if group is not None and match in group.get("members", ()):
+                current += listed
             if current == desired:
                 return scope.outcome(self, Status.OK, current=current, desired=desired)
         if running(scope, (APP,)):
@@ -219,13 +340,16 @@ class ScreenSharingConnectionRecord(Record):
         connections = updated.setdefault("connectionDetails", {})
         if match is None:
             entry = self._entry()
-            connections[entry["id"]] = entry
+            match = entry["id"]
+            connections[match] = entry
         else:
             address = connection_address(connections[match])
             address["displayName"] = self.name
             address["username"] = self.username
+        if self.group is not None:
+            self._join(updated, match)
         scope.facts.planned[key] = updated
-        data = plistlib.dumps(updated, fmt=plistlib.FMT_BINARY)
+        data = dump_store(updated)
         step = Step(
             (DEFAULTS, "write", DOMAIN, STORE_KEY, "-data", data.hex()),
             account=scope.run_as,

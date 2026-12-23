@@ -314,7 +314,7 @@ roles = ["owner"]
 
 (kind-screen-sharing-connection)=
 [`screen-sharing-connection`](#kind-screen-sharing-connection)
-: A Mac in the connection list of Screen Sharing, with its name and the account to sign in with.
+: A Mac in the connection list of Screen Sharing, with its name, the account to sign in with, and a group of the sidebar to list it in.
 
 (kind-lulu-rule)=
 [`lulu-rule`](#kind-lulu-rule)
@@ -342,7 +342,3 @@ Two records that set the same key on the same account are an error.
 On macOS 27.2.1, `cfprefsd` rejects the write of a sandboxed app outside its container, like a key of the global domain: it logs that such a write "requires user-preference-write or file-write-data sandbox access". `CFPreferencesAppSynchronize` then returns false, but the getter of that app still returns the unsaved value. A fresh process reads what `cfprefsd` saved, so a record reads its domain with `defaults export`, in a new process.
 
 A domain in a group container takes its full path, like `{home}/Library/Group Containers/group.com.apple.controlcenter/Library/Preferences/group.com.apple.controlcenter`. On macOS 27.2.1, Control Center holds that group in its `com.apple.security.application-groups` entitlement, and keeps `trackedApplications` in the group container. `defaults` holds no such entitlement: given the name `group.com.apple.controlcenter` alone, it reads and writes `~/Library/Preferences/group.com.apple.controlcenter.plist`, which holds none of these keys.
-
-```{todo}
-Add a `group` field to `screen-sharing-connection` records once a connection group of Screen Sharing 7.1 has been read: the app keeps its groups in `connectionGroups`, beside the connections, in a form not seen yet.
-```

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import plistlib
+import struct
 from datetime import datetime
 
 import pytest
@@ -510,7 +511,9 @@ roles = ["owner"]
 PANTRY_ID = "6F2B1D0E-0C4A-4C3B-9E1A-5B7D2E8F1A3C"
 
 
-def screen_sharing_domain(address: str, name: str, username: str) -> dict:
+def screen_sharing_domain(
+    address: str, name: str, username: str, groups: dict | None = None
+) -> dict:
     """The domain of Screen Sharing 7.1 with one connection and its session."""
     store = {
         "connectionDetails": {
@@ -533,7 +536,7 @@ def screen_sharing_domain(address: str, name: str, username: str) -> dict:
                 "isManaged": False,
             }
         },
-        "connectionGroups": {},
+        "connectionGroups": groups or {},
         "connectionsMigrated": True,
         "sessionMetadatas": {
             PANTRY_ID: {"lastConnectedDate": datetime(2026, 6, 1, 8, 30)}
@@ -597,6 +600,97 @@ def test_two_screen_sharing_connections_go_in_together():
         Status.APPLIED,
     ]
     assert len(stored_connections(mac)["connectionDetails"]) == 3
+
+
+DISTANT_PAST = -63114076800.0
+"""The `distantPast` date of Foundation, in seconds since 2001-01-01."""
+
+
+def date_bytes(seconds: float) -> bytes:
+    """A date of a binary property list: its marker, then its seconds."""
+    return b"\x33" + struct.pack(">d", seconds)
+
+
+def test_a_screen_sharing_connection_goes_in_beside_a_date_before_the_year_1():
+    domain = screen_sharing_domain("pantry-mac.local", "Pantry", "bob")
+    session = (datetime(2026, 6, 1, 8, 30) - datetime(2001, 1, 1)).total_seconds()
+    store = domain["com.apple.ScreenSharing"]["connectionsStore"]
+    assert store.count(date_bytes(session)) == 1
+    domain["com.apple.ScreenSharing"]["connectionsStore"] = store.replace(
+        date_bytes(session), date_bytes(DISTANT_PAST)
+    )
+    mac = FakeMac(domains=domain)
+    (outcome,) = plan(mac, SCREEN_SHARING)
+    assert (outcome.status, outcome.current) == (Status.CHANGE, "absent")
+    assert [outcome.status for outcome in apply(mac, SCREEN_SHARING)] == [
+        Status.APPLIED
+    ]
+    written = mac.domains["com.apple.ScreenSharing"]["connectionsStore"]
+    assert written.count(date_bytes(DISTANT_PAST)) == 1
+    assert [outcome.status for outcome in plan(mac, SCREEN_SHARING)] == [Status.OK]
+
+
+SCREEN_SHARING_IN_ORCHARD = SCREEN_SHARING.replace("roles", 'group = "orchard"\nroles')
+
+
+def group(name: str, identifier: str, *members: str) -> dict:
+    """A group of the sidebar of Screen Sharing 7.1."""
+    return {
+        "groupName": name,
+        "id": identifier,
+        "isManaged": False,
+        "members": list(members),
+    }
+
+
+def groups_named(mac: FakeMac, name: str) -> list[dict]:
+    """The stored groups of Screen Sharing on `mac` that take `name`."""
+    groups = stored_connections(mac)["connectionGroups"]
+    assert all(key == value["id"] for key, value in groups.items())
+    return [value for value in groups.values() if value["groupName"] == name]
+
+
+@pytest.mark.parametrize(
+    ("groups", "members"),
+    [
+        ({}, []),
+        ({"A1": group("orchard", "A1", PANTRY_ID)}, [PANTRY_ID]),
+    ],
+)
+def test_a_new_screen_sharing_connection_joins_its_group(groups, members):
+    mac = FakeMac(
+        domains=screen_sharing_domain("pantry-mac.local", "Pantry", "bob", groups)
+    )
+    (outcome,) = plan(mac, SCREEN_SHARING_IN_ORCHARD)
+    assert outcome.desired == "Orchard Mac, alice, in orchard"
+    apply(mac, SCREEN_SHARING_IN_ORCHARD)
+    (added,) = set(stored_connections(mac)["connectionDetails"]) - {PANTRY_ID}
+    (orchard,) = groups_named(mac, "orchard")
+    assert orchard == group("orchard", orchard["id"], *members, added)
+    assert [outcome.status for outcome in plan(mac, SCREEN_SHARING_IN_ORCHARD)] == [
+        Status.OK
+    ]
+
+
+def test_a_listed_screen_sharing_connection_joins_its_group_and_stays_in_others():
+    cellar = group("cellar", "C1", PANTRY_ID)
+    mac = FakeMac(
+        domains=screen_sharing_domain(
+            "orchard-mac.local", "Orchard Mac", "alice", {"C1": cellar}
+        )
+    )
+    assert [outcome.status for outcome in plan(mac, SCREEN_SHARING)] == [Status.OK]
+    (outcome,) = plan(mac, SCREEN_SHARING_IN_ORCHARD)
+    assert (outcome.status, outcome.current) == (Status.CHANGE, "Orchard Mac, alice")
+    apply(mac, SCREEN_SHARING_IN_ORCHARD)
+    assert groups_named(mac, "cellar") == [cellar]
+    (orchard,) = groups_named(mac, "orchard")
+    assert orchard["members"] == [PANTRY_ID]
+    (outcome,) = plan(mac, SCREEN_SHARING_IN_ORCHARD)
+    assert (outcome.status, outcome.current) == (
+        Status.OK,
+        "Orchard Mac, alice, in orchard",
+    )
 
 
 @pytest.mark.parametrize(
