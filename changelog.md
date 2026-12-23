@@ -27,6 +27,7 @@
 - Turn off the telemetry of Wrangler `4.176.1`, and its notice, in every account of each desktop.
 - Turn off Live Text in the `admin` and `guest` accounts, and write the keys that System Settings adds for reduced motion and transparency.
 - Turn off AirDrop in Finder in the `admin` and `guest` accounts, with the `DisableAirDrop` key of `com.apple.NetworkBrowser`.
+- Allow the notifications of Secretive in the `owner` account of each workstation, as temporary banners kept off the lock screen.
 - Add `launch` to `container` records: `launch = false` creates the folder of the container without opening the app, which takes it at its first start.
 - Add `seed` to `defaults` records: keys that the write adds where the domain holds none, and that no check compares.
 - Run `apply` and `check` on this Mac, with no inventory, when `--only` selects records: the Mac takes the roles of these records.

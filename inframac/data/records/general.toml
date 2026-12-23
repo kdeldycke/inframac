@@ -235,6 +235,25 @@ closed = ["usernoted"]
 roles = ["admin", "guest"]
 gates = ["full-disk-access"]
 
+# SecretAgent posts a notification after each signature. Its Leave Unlocked
+# menu keeps a key that requires Touch ID unlocked for up to one day. With its
+# notifications denied, `usernoted` shows none, and logs
+# `authorizationStatus: Denied` and `shouldPresent: false`, on macOS 27.3.1
+# with Secretive 4.1.0. The flags are what System Settings > Notifications >
+# SecretAgent stores with Allow notifications on, the alert style Temporary
+# and Lock Screen off. A temporary banner closes after a few seconds, and
+# Notification Center keeps it with its menu. SecretAgent adds its entry at
+# its first start. Like the record of Tips, the change waits for the end of
+# the session.
+[[defaults]]
+domain = "{home}/Library/Group Containers/group.com.apple.usernoted/Library/Preferences/group.com.apple.usernoted"
+key = "apps"
+item = { bundle-id = "com.maxgoedjen.Secretive.SecretAgent" }
+value = { flags = 310390856 }
+closed = ["usernoted"]
+roles = ["workstation", "owner"]
+gates = ["full-disk-access"]
+
 # Ask to keep changes when closing documents
 [[defaults]]
 domain = "NSGlobalDomain"
