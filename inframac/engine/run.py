@@ -179,10 +179,11 @@ The order is the order the kinds run in: the accounts come first, then the
 Command Line Tools, Homebrew, its taps and mpm before the packages they
 install, the files of the system go in before the services that read them,
 Spotlight stops indexing before a `service` record turns `mds` off, a first
-launch creates the containers of the apps, then the settings go in. The System Services of
-Location Services go in before the automatic time zone, which needs one of them.
-The login items come once their apps hold their settings. The rules of LuLu
-come after the apps that they name, and the checks of the checkouts come last.
+launch creates the containers of the apps, then the settings go in. The System
+Services of Location Services go in before the automatic time zone, which needs
+one of them. The login items come once their apps hold their settings. The rules
+of LuLu come after the apps that they name, and the checks of the checkouts come
+last.
 """
 
 

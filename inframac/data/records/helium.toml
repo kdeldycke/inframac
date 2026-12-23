@@ -22,9 +22,9 @@
 # To move to a new release of Helium, past the cooldown, set its version in
 # `inframac/data/packages/desktop.toml`, then run `apply`: the `packages` record
 # upgrades Helium, and the record of uBlock Origin reports what the new bundle
-# changes, for review. To move an
-# extension to a release past the cooldown, download the zip of that release,
-# run `inframac pack-extension` on it, then paste the keys it prints.
+# changes, for review. To move an extension to a release past the cooldown,
+# download the zip of that release, run `inframac pack-extension` on it, then
+# paste the keys it prints.
 
 # uBlock Origin, which Helium bundles, at version 1.77.4 in Helium 0.23.1.1. Its
 # lists come with the release, since Helium fetches no list with its services

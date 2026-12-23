@@ -32,6 +32,7 @@ from inframac.ops.defaults import (
 from inframac.ops.files import FileRecord
 from inframac.ops.packages import PackagesRecord, package_file
 from inframac.ops.profiles import ProfileRecord
+from inframac.ops.services import ServiceRecord
 
 from .fake_mac import FakeMac
 from .test_engine import plan
@@ -368,6 +369,35 @@ def test_the_bundled_python_scripts_parse_with_python_3_9():
     for record in scripts:
         assert record.content is not None
         ast.parse(record.content, filename=str(record.source), feature_version=(3, 9))
+
+
+@pytest.mark.parametrize(
+    ("label", "roles"),
+    [
+        ("com.apple.FileProvider", {"admin", "guest"}),
+        ("com.apple.biometrickitd", {"server"}),
+        ("com.apple.donotdisturbd", {"admin", "guest"}),
+        ("com.apple.mbuseragent", {"admin", "guest"}),
+        ("com.apple.mbusertrampoline", {"server"}),
+        ("com.apple.translationd", {"admin", "guest"}),
+    ],
+)
+def test_a_service_that_a_role_needs_back_keeps_a_record_that_turns_it_on(label, roles):
+    """An earlier release turned these services off, and the roles need them.
+
+    A deleted record clears no override: each account or machine that the
+    earlier release set up keeps the service off. So the record stays, with
+    `enabled = true`.
+    """
+    enabled_for = {
+        role
+        for record in bundled_records()
+        if isinstance(record, ServiceRecord)
+        and record.label == label
+        and record.enabled
+        for role in record.roles
+    }
+    assert enabled_for >= roles
 
 
 @pytest.mark.parametrize(

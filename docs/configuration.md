@@ -326,7 +326,7 @@ A fresh process reads the saved value through `cfprefsd`.
 On macOS 27.3.1, a raw read of `group.com.apple.controlcenter.plist` finds `trackedApplications`. `defaults export` of `group.com.apple.controlcenter` does not return the key.
 
 ```{todo}
-Test on an inventory Mac whether a rejected write leaves the getter with an unsaved value.
+Test on a Mac that inframac manages whether a rejected write leaves the getter with an unsaved value.
 Test why the raw Control Center key is absent from the defaults view.
 ```
 
@@ -336,14 +336,14 @@ Add a `group` field to `screen-sharing-connection` records once a connection gro
 
 The kinds run in that order: the accounts come first, then the Command Line Tools, Homebrew and mpm before the packages they install, the files of the system go in before the services that read them, the first launch of an app creates its container, then the settings go in. Every record takes these keys:
 
-| Key     | Meaning                                                                                     |
-| :------ | :------------------------------------------------------------------------------------------ |
-| `roles` | The roles that apply the record.                                                            |
-| `when`  | Facts that must hold, or the record is skipped.                                             |
-| `gates` | Facts that must hold, or the record is blocked and the report names the step to do by hand. |
-| `macos` | The macOS versions the record applies to, like `>=27.2.1`.                                  |
-| `mscp`  | The mSCP rule the record implements, like `os_bonjour_disable`.                             |
-| `root`  | Write as root, like a key of `/Library/Preferences/`.                                       |
-| `after` | IDs of records of the same kind that run before this one, as patterns.                      |
+| Key     | Meaning                                                                                        |
+| :------ | :--------------------------------------------------------------------------------------------- |
+| `roles` | The roles that apply the record.                                                               |
+| `when`  | Facts that must hold, or the record is ➖ skipped.                                             |
+| `gates` | Facts that must hold, or the record is ✋ blocked and the report names the step to do by hand. |
+| `macos` | The macOS versions the record applies to, like `>=27.2.1`.                                     |
+| `mscp`  | The mSCP rule the record implements, like `os_bonjour_disable`.                                |
+| `root`  | Write as root, like a key of `/Library/Preferences/`.                                          |
+| `after` | IDs of records of the same kind that run before this one, as patterns.                         |
 
 Two records that set the same key on the same account are an error.

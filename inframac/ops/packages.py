@@ -99,6 +99,7 @@ ACCOUNT_RE: Final = re.compile(r"^[a-z_][a-z0-9_.-]*$")
 """A short name of a macOS account."""
 
 SHA256_RE: Final = re.compile(r"^[0-9a-f]{64}$")
+"""A SHA-256 digest, in lowercase hexadecimal digits."""
 
 COMMAND_LINE_TOOLS_SCRIPT: Final = """\
 set -eu

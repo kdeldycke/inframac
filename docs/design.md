@@ -36,18 +36,18 @@ flowchart TB
 
 Each group of the diagram calls these commands, by their absolute path:
 
-| Group            | Commands                                                                                                                                | What for                                                                                                                              |
-| :--------------- | :-------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------ |
-| Transport        | `ssh`                                                                                                                                   | Reach a Mac. A local machine runs the same commands without it.                                                                       |
-| Secrets          | `security`                                                                                                                              | Read the passwords that the inventory names, from the login keychain of the controller.                                               |
-| Root             | `sudo -n`                                                                                                                               | Run a step as root, or as another account. A prompt fails the step at once.                                                           |
-| Facts            | `sw_vers`, `id`, `printenv`, `stat`, `fdesetup`, `csrutil`, `xcode-select`, `head`, `sqlite3`, `dscl`, `dsmemberutil`, `ipconfig`, `ps` | The facts that gates and conditions test, like the macOS version, FileVault, SIP, full disk access, sign-ins, accounts and addresses. |
-| Preferences      | `defaults`, `plutil`, `killall`                                                                                                         | Read and write preferences domains, then restart the app that holds them.                                                             |
-| Services         | `launchctl`                                                                                                                             | Turn services on or off, and run a script in the session of an account.                                                               |
-| Settings         | `pmset`, `sysctl`, `scutil`, `networksetup`, `tmutil`, `profiles`, `security`, `visudo`, `sysadminctl`, `dseditgroup`, `shutdown`       | Power, kernel, names, network services, Time Machine, profiles, rights, the `sudo` rule, accounts and their remote access, restarts.  |
-| Packages         | `softwareupdate`, `xprotect`, `curl`, `shasum`, `base64`, `tail`, `installer`, `brew`, `mpm`                                            | The Command Line Tools, Homebrew from its checked installer package, the packages, and the CRX of a Chromium extension.               |
-| Files            | `sh`, `cat`, `stat`, `chmod`, `chown`, `mv`, `find`, `readlink`, `ls`, `git`                                                            | Write a file through a checked temporary file, set modes and owners, sweep folders, check a checkout.                                 |
-| Apps and session | `osascript`, `open`, `pgrep`, `xcrun swift`, `system_profiler`, `python3`                                                               | Login items, the first launch of a sandboxed app, the favorite servers of Finder, displays, Chromium extensions.                      |
+| Group            | Commands                                                                                                                                               | What for                                                                                                                                               |
+| :--------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Transport        | `ssh`                                                                                                                                                  | Reach a Mac. A local machine runs the same commands without it.                                                                                        |
+| Secrets          | `security`                                                                                                                                             | Read the passwords that the inventory names, from the login keychain of the controller.                                                                |
+| Root             | `sudo -n`                                                                                                                                              | Run a step as root, or as another account. A prompt fails the step at once.                                                                            |
+| Facts            | `sw_vers`, `id`, `printenv`, `stat`, `fdesetup`, `csrutil`, `xcode-select`, `head`, `sqlite3`, `dscl`, `dsmemberutil`, `ipconfig`, `ps`                | The facts that gates and conditions test, like the macOS version, FileVault, SIP, full disk access, sign-ins, accounts and addresses.                  |
+| Preferences      | `defaults`, `plutil`, `killall`                                                                                                                        | Read and write preferences domains, then restart the app that holds them.                                                                              |
+| Services         | `launchctl`                                                                                                                                            | Turn services on or off, and run a script in the session of an account.                                                                                |
+| Settings         | `pmset`, `sysctl`, `scutil`, `networksetup`, `tmutil`, `profiles`, `security`, `visudo`, `sysadminctl`, `dseditgroup`, `pwpolicy`, `pkill`, `shutdown` | Power, kernel, names, network services, Time Machine, profiles, rights, the `sudo` rule, accounts, their lock and their remote access, restarts.       |
+| Packages         | `softwareupdate`, `xprotect`, `curl`, `shasum`, `base64`, `tail`, `installer`, `brew`, `mpm`                                                           | The Command Line Tools, Homebrew from its checked installer package, the packages, and the CRX of a Chromium extension.                                |
+| Files            | `sh`, `cat`, `stat`, `chmod`, `chown`, `mv`, `find`, `readlink`, `ls`, `git`, `xattr`, `codesign`                                                      | Write a file through a checked temporary file, set modes and owners, sweep folders, check a checkout, read the quarantine and the signature of an app. |
+| Apps and session | `osascript`, `open`, `pgrep`, `xcrun swift`, `system_profiler`, `python3`                                                                              | Login items, the first launch of a sandboxed app, the favorite servers of Finder, displays, Chromium extensions.                                       |
 
 `lint-records` also runs `strings` on the controller, to look for each key in the binaries of macOS, and `pack-extension` runs `openssl` there, to sign the zip of an extension release.
 
@@ -106,7 +106,7 @@ A `tcc` record kind: test each privacy permission with the action that it protec
 ```
 
 ```{todo}
-Let `check` report the Screen Sharing `remote-access` record blocked while `com.apple.screensharing.agent` lacks `kTCCServiceScreenCapture` or `kTCCServicePostEvent` in `/Library/Application Support/com.apple.TCC/TCC.db`, with the switch of [Before you start](tutorials/server.md#before-you-start) as the step to do by hand. A Mac of the inventory read both grants there with `sqlite3` over SSH, with SIP off: test the read with SIP on first.
+Let `check` report the Screen Sharing `remote-access` record ✋ blocked while `com.apple.screensharing.agent` lacks `kTCCServiceScreenCapture` or `kTCCServicePostEvent` in `/Library/Application Support/com.apple.TCC/TCC.db`, with the switch of [Before you start](tutorials/server.md#before-you-start) as the step to do by hand. On a Mac that inframac manages, `sqlite3` over SSH read both grants there with SIP off: test the read with SIP on first.
 ```
 
 ```{todo}
@@ -134,15 +134,15 @@ Read a `password` reference from Proton Pass through `pass-cli`, beside the keyc
 ```
 
 ```{todo}
-Once a click-extra release sizes the `auto` columns of a table from the terminal ([kdeldycke/click-extra@13876ea](https://github.com/kdeldycke/click-extra/commit/13876ea037d08a67c6e3cc4bfe7cc93cda7da9b7)), delete `_terminal_width` from `inframac/cli/machines.py`.
+click-extra `10.6.0` sizes the `auto` columns of a table from the terminal ([kdeldycke/click-extra@13876ea](https://github.com/kdeldycke/click-extra/commit/13876ea037d08a67c6e3cc4bfe7cc93cda7da9b7)). Once that release clears the cooldown, raise the `click-extra` floor to `10.6`, then delete `_terminal_width` from `inframac/cli/machines.py`.
 ```
 
 ```{todo}
-Once a click-extra release exports `mask_secrets()` ([kdeldycke/click-extra@c174bb7](https://github.com/kdeldycke/click-extra/commit/c174bb745107c557354904625ee9d068119d7fe0)), raise the `click-extra` floor to it, and use it in place of the `mask_secrets()` of `inframac/transport/base.py`, which calls private functions of click-extra.
+click-extra `10.6.0` exports `mask_secrets()` ([kdeldycke/click-extra@c174bb7](https://github.com/kdeldycke/click-extra/commit/c174bb745107c557354904625ee9d068119d7fe0)). Once that release clears the cooldown, raise the `click-extra` floor to `10.6`, then delete the fallback of `mask_secrets()` in `inframac/transport/base.py`, which calls private functions of click-extra.
 ```
 
 ```{todo}
-Once an mpm release after `8.3.1` keeps the comments of the file that `dump --update-version` edits, delete the sentence on them from the docstring of `inframac/ops/packages.py`.
+meta-package-manager `8.4.0` keeps the comments of the file that `dump --update-version` edits. The package file `inframac/data/packages/base.toml` pins `8.3.1`, which drops them: the cooldown holds the pin back until `8.4.0` is old enough. Once the file pins `8.4.0` or later, delete the sentence on the comments from the docstring of `inframac/ops/packages.py`.
 ```
 
 ```{todo}
@@ -162,7 +162,7 @@ Raise `helium-browser` to `0.23.4.1` in `inframac/data/packages/desktop.toml` on
 ```
 
 ```{todo}
-Evaluate an MDM server for workstations, like a self-hosted one on the homelab, which a Mac joins with one approval at its screen. Its profiles would then allow what a person approves by hand today: the system extension and the network filter of LuLu, and the privacy permissions of the apps of a workstation, like Full Disk Access for BlockBlock and KnockKnock, and Accessibility for Amethyst and MonitorControl. Apple's specifications mark the [System Extensions](https://github.com/apple/device-management/blob/4247d8083a5d86f9e10df303ba5f60d7e5f48f3c/mdm/profiles/com.apple.system-extension-policy.yaml) and the [Privacy Preferences Policy Control](https://github.com/apple/device-management/blob/4247d8083a5d86f9e10df303ba5f60d7e5f48f3c/mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml) payloads `allowmanualinstall: false`: no profile installed by hand carries them.
+Evaluate an MDM server for workstations, like a self-hosted one, which a Mac joins with one approval at its screen. Its profiles would then allow what a person approves by hand today: the system extension and the network filter of LuLu, and the privacy permissions of the apps of a workstation, like Full Disk Access for BlockBlock and KnockKnock, and Accessibility for Amethyst and MonitorControl. Apple's specifications mark the [System Extensions](https://github.com/apple/device-management/blob/4247d8083a5d86f9e10df303ba5f60d7e5f48f3c/mdm/profiles/com.apple.system-extension-policy.yaml) and the [Privacy Preferences Policy Control](https://github.com/apple/device-management/blob/4247d8083a5d86f9e10df303ba5f60d7e5f48f3c/mdm/profiles/com.apple.TCC.configuration-profile-policy.yaml) payloads `allowmanualinstall: false`: no profile installed by hand carries them.
 ```
 
 ```{todo}

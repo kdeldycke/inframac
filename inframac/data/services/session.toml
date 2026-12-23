@@ -70,37 +70,21 @@ starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.MenuBarAgent"]
-# On macOS 27.0, reports say this agent draws the status items into one bar and reorders them itself.
-# A report measured on macOS 27.0 (26A428) says that per-item windows are gone and a 10,000-point status item is discarded.
-# It also says that MenuBarAgent ignores clicks on its own items while an assessment assertion is live.
-# A discussion report describes a macOS 27 menu bar reflow.
-# It says that changing a status item's length makes MenuBarAgent animate the other items.
+# On macOS 27.0, reports say that this agent draws the status items in one bar, and puts them in order itself. A report on macOS 27.0 (26A428) says that the items no longer have a window each, and that the agent drops a status item 10,000 points wide. It also says that MenuBarAgent ignores the clicks on its own items while an assessment assertion is active. Another report says that on macOS 27, a change of the length of a status item makes MenuBarAgent move the other items with an animation.
 #
-# ```{todo}
-# Test on an inventory Mac whether this agent draws the menu bar as one bar. Check whether its items have separate windows.
-# ```
+# A proof of concept for the public betas 1 and 2 of macOS 27 hides menu bar items with `MBAssessmentModeConfiguration` and `MBAssessmentModeAssertion` of `MenuBarClientCore`. Its report says that the app must keep a strong reference to the assertion: when the app invalidates it, the hidden items come back. It also says that the API works on a whole bundle, so it cannot hide one icon of an app and show another.
 #
-# ```{todo}
-# Test on an inventory Mac whether changing an item's length triggers that reflow.
-# ```
-#
-# A proof-of-concept report for macOS 27 Public Betas 1 and 2 names `MBAssessmentModeConfiguration` and `MBAssessmentModeAssertion` in `MenuBarClientCore`.
-# It says the assertion must remain strongly retained. Invalidating it restores the hidden items.
-# It says the API operates at bundle level, so individual icons of one app cannot be treated separately.
-#
-# On macOS 27.4, reports say macOS no longer allows the assessment-based hiding method.
-# On the macOS 27.4 beta build 26D5036g, a report names `MenuBarClientCore.VisibilityRestrictionError 1` when an assessment assertion is activated.
-#
-# ```{todo}
-# Test on an inventory Mac whether assessment mode still hides menu bar items on macOS 27.4.
-# Test whether the assertion must remain retained and whether invalidation restores items.
-# Test whether the API can distinguish individual icons of one app.
-# ```
+# On macOS 27.4, reports say that macOS no longer lets an app hide items with an assessment assertion. On the beta build 26D5036g of macOS 27.4, a report names the error `MenuBarClientCore.VisibilityRestrictionError 1` when an app activates an assessment assertion.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 63 MB, in the sessions of 2 accounts.
 #
 # ```{todo}
-# Test on an inventory Mac whether a 10,000-point status item is discarded and whether clicks are ignored during an assessment assertion.
+# Test on a Mac that inframac manages:
+#
+# - Whether this agent draws the menu bar as one bar, with no window for each item.
+# - Whether a change of the length of an item moves the other items.
+# - Whether the agent drops a status item 10,000 points wide, and ignores the clicks on its items during an assessment assertion.
+# - Whether an assessment assertion still hides menu bar items on macOS 27.4, whether the app must keep a strong reference to it, whether its end brings the items back, and whether it can hide one icon of an app.
 # ```
 program = "/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent"
 starts = ["at load", "kept alive", "on demand"]
@@ -136,11 +120,13 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.WindowManager.agent"]
-# ```{todo}
-# Test on macOS 27.2.1 whether this agent owns the wallpaper window. A macOS 27.0 report names it as the owner.
-# ```
+# A report on macOS 27.0 says that this agent owns the window of the desktop wallpaper.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 47 MB, in the sessions of 2 accounts.
+#
+# ```{todo}
+# Test on macOS 27.2.1 whether this agent owns the window of the wallpaper.
+# ```
 program = "/System/Library/CoreServices/WindowManager.app/Contents/MacOS/WindowManager"
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua"]
@@ -149,15 +135,17 @@ first-seen = "27.2.1"
 role = "Manages windows and the desktop wallpaper."
 
 [agent."com.apple.controlcenter"]
-# On macOS 26, Control Center owns each menu bar item window. The window owner is not the application that created the item.
+# On macOS 26, Control Center owns the window of each menu bar item, not the app that made the item.
 #
-# On macOS 15.2 and 14.7.1, `NSStatusItemSpacing` and `NSStatusItemSelectionPadding` are global current-host keys. They control menu bar spacing and selection padding. Deleting them restores the default. Apps with menu bar items can need a relaunch for a change to appear.
+# On macOS 15.2 and 14.7.1, `NSStatusItemSpacing` and `NSStatusItemSelectionPadding` of the global domain, for the current host, set the space between the menu bar items and the padding of a selected item. To get the defaults back, delete them. An app with menu bar items can show a change only after it starts again.
 #
-# ```{todo}
-# Test on macOS 27.2.1 whether these spacing keys still apply. Check whether `com.apple.controlcenter.statusitems` is a `launchd` label.
-# ```
+# On macOS 27.3.1, `com.apple.controlcenter.statusitems` is not the label of a `launchd` job: it is a Mach service of this agent, in the `MachServices` of its property list.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 147 MB, in the sessions of 2 accounts.
+#
+# ```{todo}
+# Test on macOS 27.2.1 whether these spacing keys still apply.
+# ```
 program = "/System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter"
 starts = ["kept alive", "on an event", "on demand"]
 sessions = ["Aqua"]

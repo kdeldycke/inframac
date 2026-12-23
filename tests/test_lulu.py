@@ -158,6 +158,24 @@ def test_a_lulu_rule_waits_for_the_first_start_of_lulu():
     assert "open it once" in outcome.note
 
 
+@pytest.mark.parametrize(
+    "rules",
+    [
+        b"",
+        plistlib.dumps(empty_rules(), fmt=plistlib.FMT_BINARY)[:40],
+        plistlib.dumps({"rain": "hail"}, fmt=plistlib.FMT_XML)[:80],
+        plistlib.dumps(["rain", "hail"], fmt=plistlib.FMT_BINARY),
+    ],
+    ids=["empty", "cut-short", "cut-short-xml", "array"],
+)
+def test_a_lulu_rule_reports_rules_that_do_not_read(rules):
+    mac = lulu_mac(empty_rules())
+    mac.lulu_rules = rules
+    (outcome,) = plan(mac, RULE.format(path=ORCHARD))
+    assert outcome.status is Status.ERROR
+    assert "rules.plist holds no keyed archive" in outcome.note
+
+
 def test_a_lulu_rule_waits_for_its_program():
     (outcome,) = plan(
         lulu_mac(empty_rules()), RULE.format(path="/Applications/Hail.app")

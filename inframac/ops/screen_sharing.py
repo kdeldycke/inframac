@@ -207,7 +207,7 @@ class ScreenSharingConnectionRecord(Record):
             current = f"{address.get('displayName', '')}, {address.get('username', '')}"
             if current == desired:
                 return scope.outcome(self, Status.OK, current=current, desired=desired)
-        if running(scope, (APP,), scope.run_as, user=account):
+        if running(scope, (APP,)):
             return scope.outcome(
                 self,
                 Status.BLOCKED,

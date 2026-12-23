@@ -88,6 +88,11 @@ NO_ROTATION_KEY: Final = "tlpub:" + "0" * 64
 """The `WrappingPublicKey` of a signature made without a rotation key, as
 `tailscale lock status --json` shows it."""
 
+NOT_RUNNING: Final = (
+    "tailscaled does not answer: apply the tailscale record first, then run again."
+)
+"""The note of a record that needs the Tailscale daemon of the machine."""
+
 ROTATION_KEY_RE: Final = re.compile(r"^tlpub:[0-9a-f]{64}$")
 
 REFUSED: Final = frozenset({401, 403})
@@ -146,20 +151,16 @@ def invite_login(invite: Mapping[str, Any]) -> str:
 
 def _status(scope: Scope, *args: str) -> dict[str, Any] | None:
     """The JSON of a `tailscale` command on the machine, read once per run."""
-    key = ("tailscale", *args)
-    if not scope.facts.known(key):
+
+    def read() -> dict[str, Any] | None:
         result = scope.target.run((TAILSCALE, *args, "--json"))
         try:
             value = json.loads(result.stdout) if result.ok else None
         except ValueError:
             value = None
-        scope.facts.store(key, value if isinstance(value, dict) else None)
-    return scope.facts.value(key, lambda: None)
+        return value if isinstance(value, dict) else None
 
-
-NOT_RUNNING: Final = (
-    "tailscaled does not answer: apply the tailscale record first, then run again."
-)
+    return scope.facts.value(("tailscale", *args), read)
 
 
 @dataclass(frozen=True, kw_only=True)

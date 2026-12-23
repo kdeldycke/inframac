@@ -213,7 +213,7 @@ def render_page(
     head = "".join(f"<th>{escape(column.label)}</th>" for column in columns)
     rows = []
     for outcome in _in_order(outcomes, PAGE_ORDER):
-        cells = [escape(cell) for cell in _cells(outcome)]
+        cells = [escape(cell) for cell in _cells(outcome, emoji=True)]
         record = outcome.record
         # The records of a machine file named like a file of the package take
         # the sources of its records: only a record that the package holds
@@ -221,7 +221,6 @@ def render_page(
         if record and held.get(record.source) == record and record.source in urls:
             url = escape(urls[record.source])
             cells[at["record"]] = f'<a href="{url}">{cells[at["record"]]}</a>'
-        cells[at["status"]] = f"{STATUS_EMOJIS[outcome.status]} {cells[at['status']]}"
         rows.append(
             f'<tr class="{outcome.status}">'
             + "".join(f"<td>{cells[at[column.id]]}</td>" for column in columns)

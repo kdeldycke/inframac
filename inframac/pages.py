@@ -60,7 +60,7 @@ the catalog."""
 
 SIP_CAUTION: Final = (
     "```{caution}\n"
-    "While SIP is on, launchd loads the services of macOS whatever their override,"
+    "While SIP is on, `launchd` loads the services of macOS whatever their override,"
     " and refuses to stop them, apart from those that its `RemovableServices` lists:"
     " a record that turns off one of the others reports blocked."
     " See [SIP on or off](../tutorials/server.md#sip-on-or-off).\n"
@@ -535,6 +535,28 @@ def _anchor(title: str) -> str:
     return re.sub(r"^[-0-9]+|-+$", "", re.sub(r"[^a-z0-9]+", "-", title.lower()))
 
 
+def _file(record: Record) -> str:
+    """The name of the file of records that holds `record`."""
+    return record.source.partition("#")[0]
+
+
+def _doc(name: str, record: Record | None, suffixes: Mapping[str, str]) -> str:
+    """The docs of `record` of the file `name`, from the root of the docs.
+
+    Without a record, the docs of the file itself.
+    """
+    from .ops.services import ServiceRecord
+
+    if name == SERVICES_FILE:
+        if isinstance(record, ServiceRecord):
+            return f"{SERVICE_FOLDER}/{record.label}.md"
+        return "services.md"
+    page = f"{RECORD_FOLDER}/{Path(name).stem}.md"
+    if record is None:
+        return page
+    return f"{page}#{_anchor(record.id + suffixes[record.source])}"
+
+
 def _suffixes(records: Iterable[Record]) -> dict[str, str]:
     """What the title of each record adds to its ID, by source.
 
@@ -542,7 +564,7 @@ def _suffixes(records: Iterable[Record]) -> dict[str, str]:
     link to the record stays valid when the file gets more records. Records of
     one ID in one file differ by their roles, which their titles add.
     """
-    found = [(record, record.source.partition("#")[0]) for record in records]
+    found = [(record, _file(record)) for record in records]
     ids = Counter((name, record.id) for record, name in found)
     return {
         record.source: f" ({', '.join(record.roles)})"
@@ -652,7 +674,7 @@ def record_urls(records: Iterable[Record]) -> dict[str, str]:
     suffixes = _suffixes(found)
     urls = {}
     for record in found:
-        name = record.source.partition("#")[0]
+        name = _file(record)
         if name != SERVICES_FILE:
             anchor = _anchor(record.id + suffixes[record.source])
             urls[record.source] = (
@@ -673,21 +695,16 @@ def records_index(records: Iterable[Record]) -> str:
     roles = bundled_roles()
     files: dict[str, list[Record]] = {}
     for record in records:
-        files.setdefault(record.source.partition("#")[0], []).append(record)
+        files.setdefault(_file(record), []).append(record)
     rows = [
         _row((corner_header("File", "Records"), "All", *_role_headers(roles, ""))),
         _row((":---", "---:", *("---:" for _ in roles.axes))),
     ]
     for name, found in sorted(files.items()):
-        page = (
-            "services.md"
-            if name == SERVICES_FILE
-            else f"{RECORD_FOLDER}/{Path(name).stem}.md"
-        )
         counts = Counter(role for record in found for role in roles.applying(record))
         rows.append(
             _row((
-                f"[`{name}`]({page})",
+                f"[`{name}`]({_doc(name, None, {})})",
                 str(len(found)),
                 *(str(counts[role] or "") for role in roles.axes),
             ))
@@ -734,28 +751,6 @@ def load_mscp(path: Path = MSCP_FILE) -> MscpRelease:
             for rule, fields in data["rules"].items()
         },
     )
-
-
-def _file(record: Record) -> str:
-    """The name of the file of records that holds `record`."""
-    return record.source.partition("#")[0]
-
-
-def _doc(name: str, record: Record | None, suffixes: Mapping[str, str]) -> str:
-    """The docs of `record` of the file `name`, from the root of the docs.
-
-    Without a record, the docs of the file itself.
-    """
-    from .ops.services import ServiceRecord
-
-    if name == SERVICES_FILE:
-        if isinstance(record, ServiceRecord):
-            return f"{SERVICE_FOLDER}/{record.label}.md"
-        return "services.md"
-    page = f"{RECORD_FOLDER}/{Path(name).stem}.md"
-    if record is None:
-        return page
-    return f"{page}#{_anchor(record.id + suffixes[record.source])}"
 
 
 def mscp_page(

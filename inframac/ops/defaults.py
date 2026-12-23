@@ -261,15 +261,15 @@ def _names(value: Any, placeholder: str) -> bool:
     return False
 
 
-def running(
-    scope: Scope, names: Sequence[str], account: str | None, *, user: str | None
-) -> list[str]:
-    """The processes of `names` that run as `user`, in one round trip.
+def running(scope: Scope, names: Sequence[str], *, root: bool = False) -> list[str]:
+    """The processes of `names` that the account of `scope` runs, in one round trip.
 
-    `pgrep` lists the processes of every account: `-u` keeps those of `user`,
-    so the session of another account blocks nothing. A record of the system,
-    with no `user`, counts every process. `account` runs `pgrep`.
+    `pgrep` lists the processes of every account: `-u` keeps those of the
+    account, so the session of another account blocks nothing. A record of the
+    system, `root`, counts every process.
     """
+    account = None if root else scope.run_as
+    user = None if root else scope.account or scope.connection_account
     owner = ("-u", user) if user else ()
     results = scope.target.run_batch(
         [(PGREP, "-x", *owner, name) for name in names], account=account
@@ -741,8 +741,7 @@ class DefaultsRecord(Record):
             return scope.outcome(
                 self, Status.OK, current=current_text, desired=show(desired)
             )
-        user = None if self.root else scope.account or scope.connection_account
-        names = running(scope, self.closed, account, user=user) if self.closed else []
+        names = running(scope, self.closed, root=self.root) if self.closed else []
         if names:
             return scope.outcome(
                 self,

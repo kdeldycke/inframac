@@ -88,7 +88,7 @@ For each key, keep the domain, the type, the default, each value and what it doe
 
 Write the map in a Markdown file of the scratchpad: a table of the settings, then a list of what the app adds to macOS. Mark the values that the files of other apps set, for the user to confirm: no analytics and no crash reports, updates on, and no question at the first launch. Then ask the user which values to set, and for which roles.
 
-The `owner` account of a `desktop` keeps the defaults of the app, except for the values that the user picks. Their records take `roles = ["desktop", "owner"]`. A value that protects privacy goes to every account that has the app, as `AGENTS.md` says: `roles = ["desktop", "owner", "admin", "guest"]` for an app that desktops install. On any other role, the policy of `AGENTS.md` applies: turn off what the role does not need.
+The `owner` account of a `desktop` keeps the defaults of the app, except for the values that the user picks. Their records take `roles = ["workstation", "owner"]` for an app that the `workstation.toml` package file installs, and `roles = ["desktop", "owner"]` for any other app. A value that protects privacy goes to every account that has the app, as `AGENTS.md` says: add `admin` and `guest` to these roles, like `roles = ["workstation", "owner", "admin", "guest"]`. On any other role, the policy of `AGENTS.md` applies: turn off what the role does not need.
 
 ## Write the knowledge
 
@@ -104,7 +104,7 @@ A key that the user keeps at its default ends nowhere. Tie each behavior to the 
 
 - The keys of the app go in a file of its own, `inframac/data/records/{app}.toml`, named after the app in lowercase, with a hyphen for each space of its name. An item of a feature of macOS goes in the file of that feature: an app that opens at login in `login-items.toml`, a tile in `dock.toml`, and a backup exclusion in `time-machine.toml`.
 - A record sets a value that differs from the default of the app, or that skips a question of the first launch. Every other key stays as the app writes it.
-- The docstring of `inframac/ops/defaults.py` gives each field of a `defaults` record. These fields follow from the map:
+- The docstrings of `inframac/ops/defaults.py` give each field of a `defaults` record, and those of `inframac/engine/records.py` the fields that every record shares, like `gates`. These fields follow from the map:
   - `gates = ["full-disk-access"]` on the domain of a sandboxed app or of a group container: `lint-records` reports an error without it;
   - `container`, after a `container` record, when `defaults` refuses the domain by name;
   - `restart` when the app reads the key only at start, and `closed` when the app writes its domain back from memory;
@@ -114,7 +114,7 @@ A key that the user keeps at its default ends nowhere. Tie each behavior to the 
 - A job of a third-party app is not in the catalog of services, which holds the services of macOS only. Add a `service` record for it only where a role must turn it off.
 - A behavior that holds for many apps, like the guard of macOS on containers, goes once: in the docstring of the module that acts on it, or on the docs page of the mechanism. Never repeat it in the comment of each app.
 - Link the source of a fact at a tag or a commit, never at a branch.
-- The repository is public: write `{home}` for the home folder, and no host, address, account name or private path. A project that `docs/benchmark.md` compares appears on that page only.
+- The repository is public: write `{home}` for the home folder, and no host, address, account name or private path. A project that `docs/benchmark.md` compares appears in the benchmark only: that page, its assets like `docs/assets/projects-read.csv`, and its metrics config in `pyproject.toml`.
 
 **An app of macOS:** its jobs are in the catalog of services, `inframac/data/services/*.toml`. Check that each job of the app has a `role`, and add what the pass found to its notes:
 
@@ -134,7 +134,7 @@ A key that the user keeps at its default ends nowhere. Tie each behavior to the 
 
 ## Check and close
 
-1. Refresh the record counts of the roles page with `uv run --frozen -- click-extra refresh-directives docs`: a test fails on a stale count. Then run the tests: `uv run --frozen --all-extras --all-groups -- python -m pytest`. A test that writes real defaults fails inside the sandbox: run it outside.
+1. Refresh the feature table of the roles page with `uv run --frozen -- click-extra refresh-directives docs`: a test fails when a new record changes its marks. Then run the tests: `uv run --frozen --all-extras --all-groups -- python -m pytest`. A test that writes real defaults fails inside the sandbox: run it outside.
 2. Run `inframac lint-records`. It checks the case of each domain against the bundle ID of its installed app, and the gate of each sandboxed domain.
 3. Build the docs with `--fail-on-warning`, outside the sandbox: the records page of the file shows each comment.
 4. Run `repomatic run mdformat --verify` on each Markdown file that you changed, and `repomatic lint-changelog`.

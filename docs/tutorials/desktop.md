@@ -35,7 +35,7 @@ A single-user Mac is the controller itself: one owner uses it every day, and inf
    $ inframac apply orchard-laptop
    ```
 
-The `login-item` records control System Events. At their first run, macOS asks whether the terminal may do so: allow it.
+On a `workstation`, the `login-item` records control System Events. At their first run, macOS asks whether the terminal may do so: allow it.
 
 ## Settings of your own
 

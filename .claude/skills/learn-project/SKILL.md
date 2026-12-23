@@ -10,7 +10,7 @@ argument-hint: '[project URL or owner/repo]'
 
 Read the whole project at one version, and carry each fact that it holds into inframac: the catalog of services, the records of the roles, and the docs. The goal is coverage. When the pass ends, inframac knows everything that the project knows.
 
-The project itself appears in two places only: the benchmark page, and `docs/assets/projects-read.csv`, with the version read. The pass is a one-time analysis at that version. No note, role, docstring, docs page, changelog entry or commit message names, links or quotes the project.
+The project itself appears in the benchmark only, with the version read: its page, its assets like `docs/assets/projects-read.csv`, and its metrics config in `pyproject.toml` for a project that the page compares. The pass is a one-time analysis at that version. No note, role, docstring, docs page, changelog entry or commit message names, links or quotes the project.
 
 ## Check that the project is new
 

@@ -651,26 +651,29 @@ def read_block(text: str, name: str) -> AccountBlock | None:
         msg = f"The block of account {name} must hold that one account."
         raise InventoryError(msg)
     account = accounts[0]
-    services = tuple(
-        str(table["service"]) for table in document.get("remote-access-account", [])
-    )
     shares = document.get("tailscale-share", [])
     tables = [table for kind in ACCESS_KINDS for table in document.get(kind, ())]
-    machine_roles = tuple(tables[0]["roles"]) if tables else ()
-    return AccountBlock(
-        name=name,
-        roles=tuple(account.get("roles", ())),
-        machine_roles=machine_roles,
-        full_name=account.get("full-name"),
-        ssh_keys=tuple(account.get("ssh-keys", ())),
-        locked=bool(account.get("locked", False)),
-        services=services,
-        share=str(shares[0]["login"]) if shares else None,
-        node_keys=tuple(
-            (str(table["node-key"]), table.get("rotation-key"))
-            for table in document.get("tailnet-lock-node", [])
-        ),
-    )
+    try:
+        return AccountBlock(
+            name=name,
+            roles=tuple(account.get("roles", ())),
+            machine_roles=tuple(tables[0]["roles"]) if tables else (),
+            full_name=account.get("full-name"),
+            ssh_keys=tuple(account.get("ssh-keys", ())),
+            locked=bool(account.get("locked", False)),
+            services=tuple(
+                str(table["service"])
+                for table in document.get("remote-access-account", [])
+            ),
+            share=str(shares[0]["login"]) if shares else None,
+            node_keys=tuple(
+                (str(table["node-key"]), table.get("rotation-key"))
+                for table in document.get("tailnet-lock-node", [])
+            ),
+        )
+    except KeyError as ex:
+        msg = f"The block of account {name} does not read: a table lacks {ex}."
+        raise InventoryError(msg) from None
 
 
 def without_block(text: str, name: str) -> str:
@@ -718,9 +721,9 @@ def with_block(text: str, name: str, block: AccountBlock | None) -> str:
 
     :raises InventoryError: on a block that opens and never closes.
     """
-    span = block_span(text, name)
     if block is None:
         return without_block(text, name)
+    span = block_span(text, name)
     if span is None:
         base = text if text.endswith("\n") or not text else text + "\n"
         return base + ("\n" if base else "") + block.render()

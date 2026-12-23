@@ -216,7 +216,7 @@ An SSH session closes after 2 hours with no traffic. A command that prints nothi
 
 ## New account onboarding
 
-At the first login of each new account, macOS runs its onboarding: panes like Apple Account, Siri and Screen Time. A configuration profile skips them, and macOS installs a profile only at the screen. The server role puts the profile on the Mac, and `check` reports its `profile` record blocked until you install it:
+At the first login of each new account, macOS runs its onboarding: panes like Apple Account, Siri and Screen Time. A configuration profile skips them, and macOS installs a profile only at the screen. The server role puts the profile on the Mac, and `check` reports its `profile` record ✋ blocked until you install it:
 
 1. Log in to the admin account, at the screen or through Screen Sharing, then open the profile:
 
@@ -252,7 +252,7 @@ No profile skips the Age Range pane: a `defaults` record of each account does. S
 
 ## Apple Intelligence
 
-A second profile turns off the features of Apple Intelligence, like Siri, Writing Tools and the summaries. It also restricts the advertising identifier, News, Game Center and the internet results of Spotlight, and keeps dictation and translation on the Mac. Unlike the service records, it holds while SIP is on. The server role puts it on the Mac, and `check` reports its `profile` record blocked until you install it. Install it as the steps above say, from its own file:
+A second profile turns off the features of Apple Intelligence, like Siri, Writing Tools and the summaries. It also restricts the advertising identifier, News, Game Center and the internet results of Spotlight, and keeps dictation and translation on the Mac. Unlike the service records, it holds while SIP is on. The server role puts it on the Mac, and `check` reports its `profile` record ✋ blocked until you install it. Install it as the steps above say, from its own file:
 
 ```shell-session
 $ open '/Library/Application Support/Apple Intelligence off.mobileconfig'
@@ -315,7 +315,7 @@ $ security add-generic-password -U -a "$USER" -s inframac-tailscale-api -w
 
 The policy of the tailnet that owns the server applies to the users who accept the share. A grant from `autogroup:shared` to the server, on `tcp:22` and `tcp:5900` only, limits them to SSH and Screen Sharing. Name the server in the grant by a host alias: in [tailscale/tailscale#14445](https://github.com/tailscale/tailscale/issues/14445), a rule from `autogroup:shared` to a tag did not reach the shared users.
 
-Anyone who holds the link of an invite can accept it. The `tailscale-share` record reports an invite that another login accepted as an error: revoke it on the [Machines page](https://console.tailscale.com/admin/machines). To pause the access, `inframac account lock` the account. To end it, `inframac account remove` it: the third party loses the server as soon as the share is revoked.
+Anyone who holds the link of an invite can accept it. The `tailscale-share` record reports an invite that another login accepted as ❗ error: revoke it on the [Machines page](https://console.tailscale.com/admin/machines). To pause the access, `inframac account lock` the account. To end it, `inframac account remove` it: the third party loses the server as soon as the share is revoked.
 
 ## Charger of a laptop server
 

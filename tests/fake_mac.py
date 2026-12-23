@@ -13,18 +13,13 @@ import json
 import plistlib
 import posixpath
 import shlex
+import tomllib
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from typing import Any
 
 from inframac.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
 from inframac.ops import chromium, favorite_servers, safari_bookmarks
-from inframac.ops.chromium import (
-    CHECK_SCRIPT as CRX_CHECK_SCRIPT,
-)
-from inframac.ops.chromium import (
-    INSTALL_SCRIPT as CRX_INSTALL_SCRIPT,
-)
 from inframac.ops.defaults import KEEP_MODE_SCRIPT
 from inframac.ops.display import AUTO_BRIGHTNESS_SCRIPT, SCREENS_SCRIPT
 from inframac.ops.files import STAT_FORMAT, WRITE_SCRIPT
@@ -473,23 +468,12 @@ class FakeMac(Target):
                 extension,
                 version,
                 header,
-            ) if script == CRX_INSTALL_SCRIPT:
+            ) if script == chromium.INSTALL_SCRIPT:
                 archive = self.downloads.get(url)
                 if archive is None or hashlib.sha256(archive).hexdigest() != digest:
                     return failure
-                self.folders.add(folder)
-                self.blobs[f"{folder}/{extension}.crx"] = (
-                    base64.b64decode(header) + archive
-                )
-                pointer = {
-                    "external_crx": f"{extension}.crx",
-                    "external_version": version,
-                }
-                self.files[f"{folder}/{extension}.json"] = FakeFile(
-                    json.dumps(pointer) + "\n",
-                    owner=account or self.user,
-                    group="staff",
-                )
+                crx = base64.b64decode(header) + archive
+                self._place_crx(folder, extension, version, crx, account)
                 return ok()
             case (python, "-I", "-c", script, _, extension, options) if (
                 python == chromium.PYTHON and script == chromium.READ_SCRIPT
@@ -559,20 +543,10 @@ class FakeMac(Target):
                 if extension not in self.webstore or "prodversion=159" not in url:
                     return failure
                 version, crx = self.webstore[extension]
-                self.folders.add(folder)
-                self.blobs[f"{folder}/{extension}.crx"] = crx
-                pointer = {
-                    "external_crx": f"{extension}.crx",
-                    "external_version": version,
-                }
-                self.files[f"{folder}/{extension}.json"] = FakeFile(
-                    json.dumps(pointer) + "\n",
-                    owner=account or self.user,
-                    group="staff",
-                )
+                self._place_crx(folder, extension, version, crx, account)
                 return ok()
             case ("/bin/sh", "-c", script, "inframac", crx, size) if (
-                script == CRX_CHECK_SCRIPT
+                script == chromium.CHECK_SCRIPT
             ):
                 blob = self.blobs.get(crx)
                 if blob is None:
@@ -878,7 +852,8 @@ class FakeMac(Target):
                 self.locked_users.discard(name)
                 return ok(f"Enabling account for user <{name}>\n")
             case ("/usr/bin/pkill", "-u", _) if root:
-                return CommandResult(argv, 1, "", "")
+                # pkill exits 1 when no process matches.
+                return failure
             case ("/usr/sbin/sysadminctl", "-deleteUser", name, *_) if root:
                 if self.users is not None:
                     self.users.pop(name, None)
@@ -1035,6 +1010,22 @@ class FakeMac(Target):
             case ("/usr/bin/killall", _) | ("/sbin/shutdown", "-r", "now"):
                 return ok()
         return failure
+
+    def _place_crx(
+        self,
+        folder: str,
+        extension: str,
+        version: str,
+        crx: bytes,
+        account: str | None,
+    ) -> None:
+        """Write a CRX and the file that points Helium to it, as both installs do."""
+        self.folders.add(folder)
+        self.blobs[f"{folder}/{extension}.crx"] = crx
+        pointer = {"external_crx": f"{extension}.crx", "external_version": version}
+        self.files[f"{folder}/{extension}.json"] = FakeFile(
+            json.dumps(pointer) + "\n", owner=account or self.user, group="staff"
+        )
 
     def _write_helium(
         self, profile: str, extension: str, settings: dict[str, Any]
@@ -1414,8 +1405,6 @@ class FakeMac(Target):
 
 def _restored(text: str) -> dict[str, list[str]]:
     """The packages of a restore file the engine sent."""
-    import tomllib
-
     return {
         manager: list(packages) for manager, packages in tomllib.loads(text).items()
     }

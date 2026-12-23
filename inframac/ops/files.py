@@ -348,8 +348,7 @@ class FileRecord(Record):
             return scope.outcome(self, Status.OK, current=shown, desired=desired.show())
         account = None if self.root else scope.run_as
         if self.closed:
-            user = None if self.root else scope.account or scope.connection_account
-            names = running(scope, self.closed, account, user=user)
+            names = running(scope, self.closed, root=self.root)
             if names:
                 return scope.outcome(
                     self,
@@ -524,8 +523,7 @@ class JsonRecord(Record):
                 self, Status.OK, current=show(part), desired=show(self.values)
             )
         if self.closed:
-            user = None if self.root else scope.account or scope.connection_account
-            names = running(scope, self.closed, account, user=user)
+            names = running(scope, self.closed, root=self.root)
             if names:
                 return scope.outcome(
                     self,

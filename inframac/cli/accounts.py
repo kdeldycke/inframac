@@ -14,8 +14,9 @@ import json
 import logging
 import time
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
-from typing import Final
+from typing import Any, Final
 
 from click_extra import (
     Spinner,
@@ -41,7 +42,15 @@ from ..inventory import (
     with_block,
     write_block,
 )
-from ..ops.accounts import DSCL, LAUNCHCTL, NO_PROCESS, NO_SESSION, PKILL, SYSADMINCTL
+from ..ops.accounts import (
+    DSCL,
+    LAUNCHCTL,
+    NO_PROCESS,
+    NO_SESSION,
+    PKILL,
+    SYSADMINCTL,
+    AccountRecord,
+)
 from ..ops.defaults import DEFAULTS, parse_export
 from ..ops.network import TAILSCALE
 from ..ops.remote_access import ACCESS_LISTS
@@ -62,10 +71,13 @@ from .main import INVENTORY, machines_for, subcommand, timeout_option
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from click_extra import Context
 
     from ..engine.plan import Outcome
     from ..inventory import Machine
+    from ..transport.base import Target
 
 
 SERVICES: Final = tuple(ACCESS_LISTS)
@@ -269,6 +281,20 @@ def guest_message(block: AccountBlock, host: str, page: str | None = None) -> st
     return "\n".join(lines) + "\n"
 
 
+def _tailscale_json(target: Target, *args: str) -> dict[str, Any]:
+    """The JSON object that `tailscale ARGS --json` prints on the machine.
+
+    :return: an empty object when the command fails or prints no object, like
+        on a machine without Tailscale.
+    """
+    result = target.run((TAILSCALE, *args, "--json"))
+    try:
+        value = json.loads(result.stdout) if result.ok else {}
+    except ValueError:
+        value = {}
+    return value if isinstance(value, dict) else {}
+
+
 def _host_name(machine: Machine, timeout: float) -> str:
     """The name that a guest connects to: the full tailnet name of the machine.
 
@@ -277,11 +303,7 @@ def _host_name(machine: Machine, timeout: float) -> str:
     """
     target = make_target(machine, timeout)
     target.open()
-    result = target.run((TAILSCALE, "status", "--json"))
-    try:
-        status = json.loads(result.stdout) if result.ok else {}
-    except ValueError:
-        status = {}
+    status = _tailscale_json(target, "status")
     name = str((status.get("Self") or {}).get("DNSName") or "").rstrip(".")
     return name or machine.host or machine.name
 
@@ -328,11 +350,7 @@ def _wait_for_devices(
     target = make_target(machine, timeout)
     target.open()
     while True:
-        result = target.run((TAILSCALE, "lock", "status", "--json"))
-        try:
-            status = json.loads(result.stdout) if result.ok else {}
-        except ValueError:
-            status = {}
+        status = _tailscale_json(target, "lock", "status")
         peers = [
             *(status.get("FilteredPeers") or ()),
             *(status.get("VisiblePeers") or ()),
@@ -385,6 +403,64 @@ def _wait_for_first_login(
         time.sleep(POLL_SECONDS)
     time.sleep(SETTLE_SECONDS)
     return True
+
+
+def _spin(label: str, wait: Callable[[], bool], *, done: str, missed: str) -> bool:
+    """Run `wait` under a spinner, then keep the line of its result.
+
+    :param done: the line that stays when `wait` returns true.
+    :param missed: the line that stays when it returns false.
+    :return: what `wait` returned.
+    """
+    with Spinner(label, timer=True) as spinner:
+        found = wait()
+        spinner.label = done if found else missed
+        if found:
+            spinner.ok()
+        else:
+            spinner.skip()
+    return found
+
+
+def _wait(
+    ctx: Context,
+    machine: Machine,
+    block: AccountBlock,
+    minutes: float,
+    *,
+    new: bool,
+    outcomes: list[Outcome],
+    timeout: float,
+) -> list[Outcome]:
+    """Wait up to `minutes` for the guest, and apply records again after each wait.
+
+    While a device waits for the guest to accept the share, the share and the
+    signature of the devices run again once a device shows up. Then, for an
+    account that never logged in, every record of the account runs again after
+    its first login, which overwrites some of them. Both waits share the limit.
+
+    :param new: whether the account did not exist before the run.
+    :return: the outcomes of the last run.
+    """
+    name = block.name
+    deadline = time.monotonic() + minutes * 60
+    if _waiting(outcomes) and _spin(
+        f"{name}: waiting up to {_span(minutes)} for the guest to accept the share",
+        partial(_wait_for_devices, machine, block, deadline, timeout),
+        done=f"{name}: the guest accepted the share",
+        missed=f"{name}: no device yet: run the same command again later",
+    ):
+        outcomes = _run(
+            ctx, machine, name, apply=True, timeout=timeout, only=WAIT_RECORDS
+        )
+    if (new or _dock_never_ran(machine, name, timeout)) and _spin(
+        f"{name}: waiting for the first login of the account",
+        partial(_wait_for_first_login, machine, name, deadline, timeout),
+        done=f"{name}: the account logged in for the first time",
+        missed=f"{name}: no first login yet: run the same command again after it",
+    ):
+        outcomes = _run(ctx, machine, name, apply=True, timeout=timeout)
+    return outcomes
 
 
 @subcommand(short_help="Add an account to a machine, or change it, in one run.")
@@ -529,99 +605,59 @@ def add(
         share=share if share is not None else (old.share if old else None),
         node_keys=devices or (old.node_keys if old else ()),
     )
-    rendered = block.render()
     if dry_run:
-        echo(rendered, nl=False)
+        echo(block.render(), nl=False)
     log_path, close_log = open_log("account")
     ctx.call_on_close(close_log)
     logging.info(f"Log of this run: {log_path}")
     try:
-        new_text = with_block(text, name, block)
-        planned = parse_machine(machine.name, new_text, path.parent)
+        planned = parse_machine(
+            machine.name, with_block(text, name, block), path.parent
+        )
     except InventoryError as ex:
         raise UsageError(str(ex), ctx=ctx) from None
     try:
         exists = _exists(machine, name, timeout)
+        typed = None if exists or dry_run else _new_password(name)
+        planned = replace(
+            planned,
+            accounts=tuple(
+                replace(entry, password=TypedSecret(name, typed))
+                if entry.name == name and not exists
+                else entry
+                for entry in planned.accounts
+            ),
+        )
+        if not dry_run:
+            write_block(path, name, block)
+        outcomes = _run(ctx, planned, name, apply=not dry_run, timeout=timeout)
+        # The message and the wait need an account that the guest can reach: a
+        # failed creation, or an error of the whole machine, gives none.
+        made = not dry_run and not any(
+            outcome.status in FAILURES
+            and (outcome.record is None or isinstance(outcome.record, AccountRecord))
+            for outcome in outcomes
+        )
+        if made and not exists:
+            host_name = _host_name(planned, timeout)
+            echo(
+                f"{name}: send this to the guest, and the password on another channel:",
+                err=True,
+            )
+            echo(guest_message(block, host_name, planned.guest_page), nl=False)
+        if made and wait > 0:
+            outcomes = _wait(
+                ctx,
+                planned,
+                block,
+                wait,
+                new=not exists,
+                outcomes=outcomes,
+                timeout=timeout,
+            )
     except TransportError as ex:
         echo(str(ex), err=True)
         ctx.exit(1)
-    typed = None
-    if not exists and not dry_run:
-        typed = _new_password(name)
-    planned = replace(
-        planned,
-        accounts=tuple(
-            replace(entry, password=TypedSecret(name, typed))
-            if entry.name == name and not exists
-            else entry
-            for entry in planned.accounts
-        ),
-    )
-    if not dry_run:
-        write_block(path, name, block)
-    outcomes = _run(ctx, planned, name, apply=not dry_run, timeout=timeout)
-    if not exists:
-        try:
-            host_name = _host_name(planned, timeout)
-        except TransportError as ex:
-            echo(str(ex), err=True)
-            ctx.exit(1)
-        echo(
-            f"{name}: send this to the guest, and the password on another channel:",
-            err=True,
-        )
-        echo(guest_message(block, host_name, planned.guest_page), nl=False)
-    deadline = time.monotonic() + wait * 60
-    if wait > 0 and not dry_run and _waiting(outcomes):
-        try:
-            with Spinner(
-                f"{name}: waiting up to {_span(wait)} for the guest to accept the share",
-                timer=True,
-            ) as spinner:
-                listed = _wait_for_devices(planned, block, deadline, timeout)
-                if listed:
-                    spinner.label = f"{name}: the guest accepted the share"
-                    spinner.ok()
-                else:
-                    spinner.label = (
-                        f"{name}: no device yet: run the same command again later"
-                    )
-                    spinner.skip()
-        except TransportError as ex:
-            echo(str(ex), err=True)
-            ctx.exit(1)
-        if listed:
-            outcomes = _run(
-                ctx, planned, name, apply=True, timeout=timeout, only=WAIT_RECORDS
-            )
-    if wait > 0 and not dry_run:
-        try:
-            first_login = not exists or _dock_never_ran(planned, name, timeout)
-        except TransportError as ex:
-            echo(str(ex), err=True)
-            ctx.exit(1)
-    else:
-        first_login = False
-    if first_login:
-        try:
-            with Spinner(
-                f"{name}: waiting for the first login of the account", timer=True
-            ) as spinner:
-                logged_in = _wait_for_first_login(planned, name, deadline, timeout)
-                if logged_in:
-                    spinner.label = f"{name}: the account logged in for the first time"
-                    spinner.ok()
-                else:
-                    spinner.label = (
-                        f"{name}: no first login yet: run the same command again"
-                        " after it"
-                    )
-                    spinner.skip()
-        except TransportError as ex:
-            echo(str(ex), err=True)
-            ctx.exit(1)
-        if logged_in:
-            outcomes = _run(ctx, planned, name, apply=True, timeout=timeout)
     if any(outcome.status in FAILURES for outcome in outcomes):
         ctx.exit(1)
 
@@ -754,18 +790,12 @@ def remove(
         ctx.exit(1)
 
 
-def _revoke(target, login: str) -> bool:
+def _revoke(target: Target, login: str) -> bool:
     """Delete each invite of the machine for `login`, accepted or not.
 
     :return: whether each delete went through.
     """
-    status = target.run((TAILSCALE, "status", "--json"))
-    try:
-        node = (
-            json.loads(status.stdout).get("Self", {}).get("ID") if status.ok else None
-        )
-    except ValueError:
-        node = None
+    node = (_tailscale_json(target, "status").get("Self") or {}).get("ID")
     if not node:
         echo(
             f"{target.name}: tailscaled does not answer, so the share stays.", err=True

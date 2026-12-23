@@ -33,6 +33,7 @@ from inframac.inventory import (
     write_block,
 )
 from inframac.ops import tailnet
+from inframac.ops.accounts import FIRST_UID, SYSADMINCTL
 from inframac.ops.tailnet import CONTROLLER_TAILSCALE, CURL, TailnetError
 from inframac.secrets import SecretReference
 from inframac.transport.base import CommandResult
@@ -136,6 +137,27 @@ def test_a_block_that_never_closes_is_refused():
     text = ORCHARD + "\n# >>> inframac account bob\n"
     with pytest.raises(InventoryError, match="never closes"):
         read_block(text, "bob")
+
+
+@pytest.mark.parametrize(
+    ("line", "key"),
+    [
+        ('service = "remote-login"\n', "service"),
+        ('allowed = true\nroles = ["server"]\n', "roles"),
+        ('login = "bob@example.com"\n', "login"),
+        (f'node-key = "{NODE}"\n', "node-key"),
+    ],
+    ids=["service", "roles", "login", "node-key"],
+)
+def test_a_block_with_a_table_that_lacks_a_key_is_refused(line, key):
+    """A hand edit of the block can drop a key that the machine file does not
+    check, but that the account commands read."""
+    text = with_block(ORCHARD, "bob", block())
+    assert line in text
+    edited = text.replace(line, "allowed = true\n" if key == "roles" else "", 1)
+    parse_machine("orchard", edited)
+    with pytest.raises(InventoryError, match=f"a table lacks '{key}'"):
+        read_block(edited, "bob")
 
 
 def test_write_block_refuses_a_file_that_would_not_load(tmp_path):
@@ -759,6 +781,62 @@ def test_add_prints_the_message_for_a_new_account_only(invoke, guest_inventory):
     assert "Your account bob" not in again.stdout
 
 
+def test_add_dry_run_prints_no_message_for_the_guest(invoke, guest_inventory):
+    """A dry run creates no account, so no account is ready for the guest."""
+    path, mac = guest_inventory
+    mac.tailnet = "Running"
+    result = invoke(inframac, "account", "add", "orchard", "bob", "--dry-run")
+    assert result.exit_code == 0, result.output
+    assert "Your account bob" not in result.stdout
+    assert "send this to the guest" not in result.stderr
+    assert "bob" not in mac.users
+    assert path.read_text(encoding="UTF-8") == ORCHARD
+
+
+def test_add_neither_messages_nor_waits_for_an_account_it_could_not_create(
+    invoke, guest_inventory, monkeypatch
+):
+    """A failed creation leaves no account for the guest to reach."""
+    from inframac.cli import accounts
+
+    _, mac = guest_inventory
+    mac.tailnet = "Running"
+    create = (
+        SYSADMINCTL,
+        "-addUser",
+        "bob",
+        "-UID",
+        str(FIRST_UID),
+        "-fullName",
+        "bob",
+        "-password",
+        "-",
+    )
+    mac.outputs[create] = (1, "")
+    waits = []
+    monkeypatch.setattr(
+        accounts,
+        "_wait",
+        lambda *args, **kwargs: waits.append(args) or kwargs["outcomes"],
+    )
+    result = invoke(
+        inframac,
+        "account",
+        "add",
+        "orchard",
+        "bob",
+        "--wait",
+        "1",
+        input="plum-jam-7\nplum-jam-7\n",
+    )
+    assert result.exit_code == 1, result.output
+    assert any(call.argv == create for call in mac.calls)
+    assert "bob" not in mac.users
+    assert "Your account bob" not in result.stdout
+    assert "send this to the guest" not in result.stderr
+    assert waits == []
+
+
 def test_add_refuses_an_account_written_by_hand(invoke, guest_inventory):
     path, _ = guest_inventory
     path.write_text(
@@ -903,6 +981,47 @@ def test_add_wait_keeps_the_last_line_of_its_spinner(
     )
     assert result.exit_code == 0, result.output
     assert line in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("listed", "runs", "line"),
+    [
+        (True, ["", "tailscale-share:*", ""], "bob: the guest accepted the share"),
+        (False, ["", ""], "bob: no device yet: run the same command again later"),
+    ],
+)
+def test_add_wait_runs_the_records_again_after_each_wait(
+    invoke, guest_inventory, monkeypatch, listed, runs, line
+):
+    """The share records run again once a device of the guest shows up, then
+    every record of the account once it logged in for the first time."""
+    from inframac.cli import accounts
+
+    done = []
+    run = accounts._run
+
+    def spy(ctx, machine, name, *, apply, timeout, only=()):
+        done.append(only[0] if only else "")
+        return run(ctx, machine, name, apply=apply, timeout=timeout, only=only)
+
+    monkeypatch.setattr(accounts, "_run", spy)
+    monkeypatch.setattr(accounts, "_waiting", lambda outcomes: True)
+    monkeypatch.setattr(accounts, "_wait_for_devices", lambda *args: listed)
+    monkeypatch.setattr(accounts, "_wait_for_first_login", lambda *args: True)
+    result = invoke(
+        inframac,
+        "account",
+        "add",
+        "orchard",
+        "bob",
+        "--wait",
+        "0.001",
+        input="plum-jam-7\nplum-jam-7\n",
+    )
+    assert result.exit_code == 0, result.output
+    assert done == runs
+    assert line in result.stderr
+    assert "bob: the account logged in for the first time" in result.stderr
 
 
 @pytest.mark.parametrize(("dock", "waits"), [({}, True), ({"version": 1}, False)])

@@ -7,16 +7,15 @@
 
 - **Breaking:** Rename the profile of the onboarding panes to *New account onboarding*, with the identifier `inframac.onboarding`. Remove the old *Setup panes of new accounts* profile from each server, then install the new one.
 - **Breaking:** Rename the identifiers of the Apple Intelligence profile and of the `clamdscan` and `protonvpn-relaunch` LaunchAgents to `inframac.apple-intelligence`, `inframac.clamdscan` and `inframac.protonvpn-relaunch`. Remove the old profile from each server and the old agents from each desktop, then apply.
-- **Breaking:** Move the records of Amethyst, Stats, ProtonVPN and the other apps that a bare desktop does not install to the new `workstation` role. Set `roles = ["workstation"]` in the machine file of each Mac that keeps them.
+- **Breaking:** Move the records of Amethyst, Stats, ProtonVPN and the other apps of the new `workstation.toml` package file to the new `workstation` role. Set `roles = ["workstation"]` in the machine file of each Mac that keeps them.
+- **Breaking:** Remove the records `defaults:com.apple.finder:AppleShowAllFiles`, `defaults:/Library/Preferences/com.apple.timezone.auto:Active`, `power:all:powermode` and `login-item:/Applications/SwiftBar.app`. Update each `skip` and `after` pattern of a machine file that names one of them, or an old ID of a renamed record.
 - Add the `workstation` machine role, which includes `desktop` and installs the apps and tools of its `workstation.toml` package file.
 - Add the `lulu-rule` record kind, which adds a rule of the LuLu firewall for a signed program once, and allow the network helper of Helium on each workstation.
 - Add the `homebrew-tap` record kind, which adds a tap and trusts the formulae and casks of it that it names, and install mpm.app and pinentry-touchid on each workstation.
 - Set IINA, the quota warnings of CodexBar, the icon and column views of Finder, and the network checks of Stats on each workstation.
 - Set the sleep of each workstation and of its display, keep Remote Login and Screen Sharing off there, and use Touch ID for `sudo`.
-- Set Aerial as the wallpaper and the screen saver of each workstation, with its settings, and set the Dock of a new workstation account.
+- Set Aerial as the wallpaper and the screen saver of the `owner` account of each workstation, with its settings, and set the Dock of a new `owner` account there.
 - Report the privacy accesses that the apps of a workstation wait for, and seed the configuration of freshclam there.
-- Fix the `file` records of root, which a run with no `sudo` reported as absent: they now report the error of `sudo`.
-- Fix service and update checks that treated a registered but stopped launchd job as running.
 - Add the `inframac account` commands, whose `add`, `lock`, `unlock` and `remove` each change one account of a machine in one run, through a block of its machine file.
 - Add `ssh-keys` and `locked` to the accounts of machine files, and the `authorized-keys` record kind, which writes the SSH keys of a guest.
 - Add the `tailscale-share` record kind, which shares a machine with the tailnet login of a guest through the Tailscale API.
@@ -27,8 +26,8 @@
 - Print a message for the new guest at the end of `account add`, and again on demand with the new `account message` command.
 - Make `account add` ask again for a password longer than 63 bytes, which the login of Screen Sharing cannot carry.
 - Give each run its own SSH master connection, so that a run that ends no longer cuts the commands of another run on the same machine.
+- Add the `guest-page` key to machine files: the page that the message to a guest sends them to, which a record names as `{guest-page}`.
 - Make Safari open the landing page of a server, the `guest-page` of its machine file, in each new window of every account.
-- Add the `guest-page` key to machine files: the page that the message to a guest sends them to.
 - Turn off the automatic brightness of the external screens of desktops, with the new `display` record kind.
 - Set desktops to High Power Mode on the charger, like servers, and keep desktops without High Power Mode out of Low Power Mode.
 - Add the `time-zone` record kind, which turns the automatic time zone of macOS on or off through `timed`, and turn it off on servers.
@@ -41,7 +40,7 @@
 - Show the notification banners in the `admin` and `guest` accounts, with `donotdisturbd` on again.
 - Stop the CPU loop of Quick Look on audio files in the `admin` and `guest` accounts, with `translationd` on again.
 - Hide the Caps Lock bubble of the text cursor on servers from the next restart, with the `redesigned_text_cursor` feature flag.
-- Write the report of each machine to a status page in the home folder of the account that runs inframac: `apply` always, `check` with `--page`.
+- Write the report of each machine to a status page in the home folder of the account that runs inframac: `apply` by default, `check` with `--page`.
 - Put an emoji before each status of the status page, and link the ID of each record of inframac to its documentation.
 - Put the same emoji before each status of the terminal table, and before each count of the summary line that ends a run.
 - Sort the records of each status by machine, account and record ID, in the terminal table and on the status page.
@@ -49,18 +48,50 @@
 - List the records to act on first on the status page, and fit its table to the width of the window.
 - Add `once` and `closed` to `file` records, to write a file only where it is absent, and to wait while the app that writes it runs.
 - Add the `privacy` record kind, which reports an access of Privacy & Security blocked until someone grants it at the screen.
-- Document the optional Screen Recording access of SSH on servers, for screenshots over SSH.
 - Add 11 restriction keys to the Apple Intelligence profile of servers: 4 of Apple Intelligence, and 7 for the advertising identifier, News, Game Center, Spotlight, dictation and translation.
 - Turn off the transcription of Notes in the Apple Intelligence profile of servers, with the `allowNotesTranscription` restriction key.
 - Add the `screen-sharing-connection` record kind, which adds a Mac to the connection list of Screen Sharing 7.1, with its name and account.
 - Add the `status-page` table to machine files, whose steps the status page of the machine shows above its report.
 - Add the `remote-access-account` record kind, which lets an account in, or keeps it out, through the access list of Remote Login or Screen Sharing.
-- Document how a third party reaches the desktop of a server through a Tailscale share and Screen Sharing.
 - Turn the Touch ID daemon back on for servers, so each account that enrolls a finger can use Touch ID at the screen.
 - Make `reboot` and `update --install` refuse to restart a machine when the controller does not reach the address of its FileVault unlock.
-- Document how a server keeps Touch ID, and how to enroll or delete a finger at its screen.
-- Document a prefix of your own for the launchd jobs and profiles of machine files, apart from the `inframac.` prefix of the records.
-- Document the charger that a laptop server needs, and what macOS 27.3 does when the load exceeds it.
+- Make the Pull sheet of Fork rebase instead of merge.
+- Turn off *Automatically rearrange Spaces based on most recent use* for each account, so the apps in full screen keep their order.
+- Turn on the Adaptive Dark Mode of Safari, which darkens the websites that have no dark appearance of their own.
+- Turn on the Global Privacy Control of Safari, which asks every website to not sell or share personal data.
+- Turn off the Private Click Measurement of Safari, which reports ad clicks to websites outside the reach of content blockers.
+- Turn on the advanced tracking and fingerprinting protection of Safari 27.3 in all browsing, not only in Private Browsing.
+- Show hidden files in Finder and in the Open and Save dialogs of each account, with the global `AppleShowAllFiles` key.
+- Open `mpm.app` at login for the `owner` account of workstations, in place of SwiftBar.
+- Keep the menu bar position of `mpm.app` from `0.3.0` on, whose bundle identifier is now `run.mpm.app`.
+- Add `absent` to `login-item` records, which removes the login item of an app, even one that a deleted app left.
+- Make `apply --no-sudo` skip each record that writes as root without reading it, and list what it skips in a dry run too.
+- Show the reason of a failed root read in the report, like a `sudo` that asks for a password, in place of an absent file for the `file` records of root.
+- Add the `chromium-extension` record kind, which installs an extension in Helium from the CRX of a pinned release zip, or of the Chrome Web Store with `webstore`, and `pack-extension`, which signs that zip with the key of each extension.
+- Set Helium `0.23.1.1` for every account of desktops: services and crash reports off, Global Privacy Control on, no prompt for the default browser.
+- Set the Incognito access, the toolbar pin, the storage and the uBlock Origin lists of Helium extensions, which `check` reads while Helium runs.
+- Install Consent-O-Matic `1.1.5` in Helium for every account of desktops, allowed in Incognito windows.
+- Install Claude from the Chrome Web Store in Helium for the owner account of desktops, allowed in Incognito windows, with no prompt for tab groups.
+- Make Helium delete the site data of each site at quit and block third-party cookies, for every account of desktops: the owner keeps claude.ai.
+- Pin the uBlock Origin that Helium bundles, so `check` reports each change of its defaults and rules, and keep its 9 standard lists on.
+- Install Helium on desktops, from the new `desktop.toml` package file of the `desktop` role.
+- Upgrade each package that is older than its version in its package file, like Helium, which does not update itself with its services off.
+- Keep UTM `5.0.9` running after its last window closes, and let its full screen guests fill the area beside the camera housing, on workstations.
+- Turn off Vulkan and DirectX for the QEMU guests of UTM `5.0.9` on workstations, and swap their Command and Option keys.
+- Let two `json` records set different keys of one file, like a machine file that keeps one more site signed in to Helium.
+- Show only the keys that a `json` record sets in reports, not the whole objects that hold them.
+- Make `learn` wait for the key press when its records go to a file, and stop with an error when stdin is not a terminal.
+- Fix service and update checks that treated a registered but stopped `launchd` job as running.
+- Fix the view link of the page of each service and of each file of records, which returned 404.
+- Fix the crash of `login-item` records when System Events lists a login item with a null path.
+- Correct the versions of macOS from which the Apple Intelligence restriction keys apply, to match the schema of Apple.
+- Fix the sessions of 5 services, which their pages listed as the keys of a condition on a feature flag.
+- Fix the Apple Pay check of Safari, which stayed allowed on macOS 27.3: its checkbox reads a newer key.
+- Fix the new accounts that started with the services of a deleted account off: each takes a user ID that launchd keeps no overrides for.
+- Fix `check` and the dry runs, which reported each record of an account that the machine lacks as an error, not as blocked.
+- Fix Finder in each `admin` and `guest` session, which used about 65% of a core: keep the File Provider agent on for these accounts.
+- Fix the reads of a file as another account, which failed on the `getcwd` error of the shell when the home folder of the connection is at mode 700.
+- Fix the first login of a new account on a server, which stopped at its wallpaper: keep the `mbusertrampoline` daemon and the `mbuseragent` agent of Setup Assistant on.
 - Show what each role gets on the roles page, feature by feature: its apps, privacy, security, interface, services, remote access, updates and power.
 - Give each record kind of the configuration page an anchor of its own.
 - Mark a role that keeps a service off with 🛑, and one that keeps it on with 🔒, on the services page.
@@ -71,39 +102,14 @@
 - Link each value of the *Starts* field of a service page to its definition, which names the `launchd` keys behind it.
 - Show the terms of code as code in the notes of the records and services, like mSCP rules, keys, daemons and paths, and list values one per line.
 - Add the mSCP rules page, which counts the rules of each baseline of mSCP `release_27.1` that the records apply or decline, by role and by section.
-- Make the Pull sheet of Fork rebase instead of merge.
-- Turn off *Automatically rearrange Spaces based on most recent use* for each account, so the apps in full screen keep their order.
-- Turn on the Adaptive Dark Mode of Safari, which darkens the websites that have no dark appearance of their own.
-- Turn on the Global Privacy Control of Safari, which asks every website to not sell or share personal data.
-- Turn off the Private Click Measurement of Safari, which reports ad clicks to websites outside the reach of content blockers.
-- Turn on the advanced tracking and fingerprinting protection of Safari 27.3 in all browsing, not only in Private Browsing.
-- Show hidden files in Finder and in the Open and Save dialogs of each account, with the global `AppleShowAllFiles` key.
-- Open `mpm.app` at login on desktops, in place of SwiftBar.
-- Keep the menu bar position of `mpm.app` from `0.3.0` on, whose bundle identifier is now `run.mpm.app`.
-- Add `absent` to `login-item` records, which removes the login item of an app, even one that a deleted app left.
-- Make `apply --no-sudo` skip each record that writes as root without reading it, and list what it skips in a dry run too.
-- Show the reason of a failed root read in the report, like a `sudo` that asks for a password.
-- List on the services page the services that a feature flag keeps off, and those that launchd starts whatever their override.
+- List on the services page the services that a feature flag keeps off, and those that `launchd` starts whatever their override.
 - End the page of each service with a link to the new service report form, which opens an issue with that service filled in.
 - Title each record on the page of its file with its ID, whose anchor stays the same when the file gets more records.
-- Add the `chromium-extension` record kind, which installs an extension in Helium from the CRX of a pinned release zip, and `pack-extension`, which signs that zip.
-- Set Helium `0.23.1.1` for every account of desktops: services and crash reports off, Global Privacy Control on, no prompt for the default browser.
-- Set the Incognito access, the toolbar pin, the storage and the uBlock Origin lists of Helium extensions, which `check` reads while Helium runs.
-- Make the Helium extension records wait until Gatekeeper approved Helium: a start without a window before that made Gatekeeper call Helium damaged.
-- Install Consent-O-Matic `1.1.5` in Helium for every account of desktops, allowed in Incognito windows.
-- Install Claude from the Chrome Web Store in Helium for the owner account of desktops, allowed in Incognito windows, with no prompt for tab groups.
-- Add `webstore` to `chromium-extension` records, which install the newest build of the Chrome Web Store, and make `pack-extension` take the key of each extension.
-- Make Helium delete the site data of each site at quit and block third-party cookies, for every account of desktops: the owner keeps claude.ai.
-- Pin the uBlock Origin that Helium bundles, so `check` reports each change of its defaults and rules, and keep its 9 standard lists on.
-- Install Helium on desktops, from the new `desktop.toml` package file of the `desktop` role.
-- Upgrade each package that is older than its version in its package file, like Helium, which does not update itself with its services off.
-- Keep UTM `5.0.9` running after its last window closes, and let its full screen guests fill the area beside the camera housing, on desktops.
-- Turn off Vulkan and DirectX for the QEMU guests of UTM `5.0.9` on desktops, and swap their Command and Option keys.
-- Let two `json` records set different keys of one file, like a machine file that keeps one more site signed in to Helium.
-- Show only the keys that a `json` record sets in reports, not the whole objects that hold them.
-- Fix the view link of the page of each service and of each file of records, which returned 404.
-- Make `learn` wait for the key press when its records go to a file, and stop with an error when stdin is not a terminal.
-- Fix the crash of `login-item` records when System Events lists a login item with a null path.
+- Document the optional Screen Recording access of SSH on servers, for screenshots over SSH.
+- Document how a third party reaches the desktop of a server through a Tailscale share and Screen Sharing.
+- Document how a server keeps Touch ID, and how to enroll or delete a finger at its screen.
+- Document a prefix of your own for the launchd jobs and profiles of machine files, apart from the `inframac.` prefix of the records.
+- Document the charger that a laptop server needs, and what macOS 27.3 does when the load exceeds it.
 - Note what `tailspin`, `revisiond`, `coresymbolicationd` and `logd` keep on the disk, and that macOS 27.2.1 leaves `tailspin` off.
 - Note how macOS resets the advertising identifier, how a beta sends analytics, and what the restrictions of Game Center and News leave running.
 - Note how a Siri language other than that of the Mac frees the models of Apple Intelligence, and what keeps them on the disk.
@@ -129,31 +135,18 @@
 - Note that a process with full disk access reads the system TCC database without root, on macOS 27.3.
 - Note that UTM `5.0.9` ignores its *Running VMs on quit* setting while the `NoQuitConfirmation` record is on.
 - Note that Music shows `An unknown error occurred (-9405)` at launch on a server, where the audio services are off.
-- Correct the versions of macOS from which the Apple Intelligence restriction keys apply, to match the schema of Apple.
 - Note that no binary of macOS 27.3.1 carries `DSDontWriteUSBStores`, so no key keeps `.DS_Store` off a USB volume.
 - Note that Gatekeeper blocks an app whose Developer ID certificate was revoked, with `CSSMERR_TP_CERT_REVOKED` and no XProtect detection.
-- Move the list of the projects read, with their versions, from the benchmark page to `docs/assets/projects-read.csv`.
 - Note that Safari 27.2 asks once to confirm the file of the status page, at the first click on its favorite.
-- Pin the evidence links of a compared project to its newest release, and compare how it and inframac stop the personal knowledge graph.
 - Add the Screen Sharing agent `com.apple.screensharing.liveactivityextra`, which macOS 27.2.1 ships, to the catalog.
-- Fix the sessions of 5 services, which their pages listed as the keys of a condition on a feature flag.
-- Fix the Apple Pay check of Safari, which stayed allowed on macOS 27.3: its checkbox reads a newer key.
-- Fix the new accounts that started with the services of a deleted account off: each takes a user ID that launchd keeps no overrides for.
-- Fix `check` and the dry runs, which reported each record of an account that the machine lacks as an error, not as blocked.
-- Fix Finder in each `admin` and `guest` session, which used about 65% of a core: keep the File Provider agent on for these accounts.
-- Fix the first change of the uBlock Origin lists on a new Helium profile, which failed when one call to Helium took more than 10 seconds.
-- Start Helium with no code-signing clone when a record sets its extensions, so that no first start makes Gatekeeper call Helium damaged.
-- Fix the reads of a file as another account, which failed on the `getcwd` error of the shell when the home folder of the connection is at mode 700.
-- Fix the first login of a new account on a server, which stopped at its wallpaper: keep the `mbusertrampoline` daemon and the `mbuseragent` agent of Setup Assistant on.
-- Fix the access lists of an account with a new user ID, which `dsmemberutil` reported unchanged until a flush of its cache.
-- Document macOS menu bar ownership, spacing and autohide behavior in the catalog and records.
+- Document macOS menu bar ownership, spacing and autohide behavior, WindowServer screen capture behavior and the Shazam item restriction in the catalog and records.
 - Document the macOS 27 Protection Override behavior, and correct the agent start conditions in the catalog.
 - Document macOS 27 menu bar reports for status items and assessment assertions.
 - Document that a rejected preference write can look successful on macOS 27.3.
 - Document a Control Center preference container mismatch on macOS 27.3.1.
-- Remove project names from the app-learning skill.
-- Document WindowServer screen capture behavior and the Shazam item restriction.
-- Add a menu bar manager to the read list and the excluded benchmark projects.
+- Move the list of the projects read, with their versions, from the benchmark page to `docs/assets/projects-read.csv`.
+- Pin the evidence links of a compared project to its newest release, and compare how it and inframac stop the personal knowledge graph.
+- Add 8 projects to the read list and the excluded projects of the benchmark page: 5 that manage or hide menu bar items, and 3 developer tools.
 
 ## [`0.2.0` (2026-12-18)](https://github.com/kdeldycke/inframac/compare/v0.1.1...v0.2.0)
 

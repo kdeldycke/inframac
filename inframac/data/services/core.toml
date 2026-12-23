@@ -144,15 +144,15 @@ first-seen = "27.2.1"
 role = "Updates the list of revoked certificates."
 
 [daemon."com.apple.WindowServer"]
-# On macOS 15.7.3, a report shows WindowServer memory growing by 16 kB every few seconds. The menu bar manager has Screen Recording access. The maintainer attributes the leak to the deprecated screen capture API.
+# On macOS 15.7.3, a report says that the memory of WindowServer grew by 16 kB every few seconds while a menu bar manager with Screen Recording access ran. The maintainer of that app says that the deprecated API of screen capture causes the leak.
 #
-# On macOS 26.0 Developer Beta 1, `CGWindowListCopyWindowInfo()` can report a menu bar item window number greater than `UInt32.max`.
-#
-# ```{todo}
-# Test on macOS 27.2.1 whether ScreenCaptureKit can capture offscreen menu bar items.
-# ```
+# On the Developer Beta 1 of macOS 26.0, `CGWindowListCopyWindowInfo()` can give the window of a menu bar item a number greater than `UInt32.max`.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 360 MB, for the system.
+#
+# ```{todo}
+# Test on macOS 27.2.1 whether ScreenCaptureKit can capture the menu bar items that are off screen.
+# ```
 program = "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer"
 starts = ["on demand"]
 added = "15.8.2"

@@ -226,22 +226,44 @@ def test_services_turn_on_with_launchctl():
     assert mac.disabled["com.apple.screensharing"] is False
 
 
-def test_remote_access_reads_a_registered_service_that_is_not_running():
-    report = (
-        "system/com.openssh.sshd = {\n"
-        "\tstate = not running\n"
-        "\tresource = {\n"
-        "\t\tstate = active\n"
-        "\t}\n"
-        "}\n"
-    )
+IDLE_LISTENER = (
+    "system/{label} = {{\n"
+    "\tactive count = 0\n"
+    "\ttype = LaunchDaemon\n"
+    "\tstate = not running\n"
+    "\tsockets = {{\n"
+    '\t\t"Listeners" = {{\n'
+    "\t\t\ttype = stream\n"
+    "\t\t}}\n"
+    "\t}}\n"
+    "}}\n"
+)
+"""What `launchctl print` shows of a loaded service that launchd starts at each
+connection, between two connections."""
+
+
+@pytest.mark.parametrize(
+    ("enabled", "statuses"),
+    [
+        ("true", [Status.OK, Status.OK]),
+        ("false", [Status.CHANGE, Status.OK]),
+    ],
+)
+def test_remote_access_reads_an_idle_listener_as_on(enabled, statuses):
+    labels = ("com.openssh.sshd", "com.apple.screensharing")
     mac = FakeMac(
-        disabled={"com.openssh.sshd": False},
-        loaded={"com.apple.screensharing"},
-        outputs={("/bin/launchctl", "print", "system/com.openssh.sshd"): (0, report)},
+        disabled=dict.fromkeys(labels, False),
+        outputs={
+            ("/bin/launchctl", "print", f"system/{label}"): (
+                0,
+                IDLE_LISTENER.format(label=label),
+            )
+            for label in labels
+        },
     )
-    outcomes = plan(mac, SERVICES.format(enabled="false"), server())
-    assert [outcome.status for outcome in outcomes] == [Status.OK, Status.OK]
+    outcomes = plan(mac, SERVICES.format(enabled=enabled), server())
+    assert [outcome.status for outcome in outcomes] == statuses
+    assert [outcome.current for outcome in outcomes] == ["on", "on"]
 
 
 def test_remote_login_stays_on_over_a_connection_it_carries():

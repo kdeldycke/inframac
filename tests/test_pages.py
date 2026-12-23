@@ -25,6 +25,7 @@ from inframac.engine.run import (
     bundled_records,
     bundled_roles,
 )
+from inframac.inventory import Account, Machine
 from inframac.ops.services import ServiceRecord
 from inframac.pages import (
     APPLY_MARK,
@@ -593,7 +594,7 @@ def test_each_mirror_region_of_the_docs_holds_what_its_code_prints():
     """GitHub shows the region as committed, and the docs build never rewrites it.
 
     `click-extra refresh-directives docs` refreshes a region that drifted, like
-    the counts of the roles page after a new record.
+    the feature table of the roles page after a new record.
     """
     docs = Path(__file__).parents[1] / "docs"
     checked, stale = 0, []
@@ -638,10 +639,16 @@ def test_a_server_turns_off_more_than_half_of_the_services_that_the_docs_say():
         for record in bundled_records()
         if isinstance(record, ServiceRecord) and not record.enabled
     ]
-    columns, rows = bundled_roles().matrix(services)
-    server = columns.index("server")
-    daemons, agents = rows[None][server], rows["admin"][server]
-    assert rows["guest"][server] == agents
+    roles = bundled_roles()
+
+    def count(account: str | None) -> int:
+        """The services that a server turns off for itself, or for one account."""
+        accounts = () if account is None else (Account(account, (account,)),)
+        server = Machine("server", ("server",), "local", accounts=accounts)
+        return sum(account in roles.scopes(record, server) for record in services)
+
+    daemons, agents = count(None), count("admin")
+    assert count("guest") == agents
     catalog = sum(len(family.entries) for family in load_catalog().families.values())
     assert 2 * (daemons + agents) > catalog
     root = Path(__file__).parents[1]

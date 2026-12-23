@@ -151,7 +151,7 @@ class SafariBookmarkRecord(Record):
                 return scope.outcome(self, Status.ERROR, note=f"{path}: {ex}")
         if self.url.rstrip("/") in bookmark_urls(root):
             return scope.outcome(self, Status.OK, current="present", desired="present")
-        if running(scope, SAFARI, scope.run_as, user=account):
+        if running(scope, SAFARI):
             return scope.outcome(
                 self,
                 Status.BLOCKED,

@@ -846,13 +846,6 @@ roles = ["orchard", "gardener"]
 """
 
 
-def test_the_roles_matrix_counts_the_records_of_each_pair_of_roles():
-    """A role that each other machine role includes gets no column."""
-    columns, rows = Roles.load(ORCHARD_ROLES).matrix(records(ORCHARD_RECORDS))
-    assert columns == ["orchard", "greenhouse"]
-    assert rows == {None: [2, 1], "gardener": [2, 1], "visitor": [0, 0]}
-
-
 def test_the_roles_that_apply_a_record_count_the_roles_that_include_another():
     """A record of machine and account roles acts on the accounts alone."""
     roles = Roles.load(ORCHARD_ROLES)

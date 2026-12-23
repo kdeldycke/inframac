@@ -47,8 +47,8 @@ macOS 27.2.1, the display of a virtual session had one mode alone, 1728 x 1117
 points at 3456 x 2234 pixels, so no smaller mode exists to choose. Each login
 reports the sizes of the screen that the viewer got: a viewer that asks for the
 pseudo-encodings of a new size, like TigerVNC, gets each change, and TigerVNC
-got 3456 x 2234 for that session. The
-run writes its frames, its exports and `report.json` to `--out`.
+got 3456 x 2234 for that session. The run writes its frames, its exports and
+`report.json` to `--out`.
 """
 
 from __future__ import annotations
@@ -112,6 +112,9 @@ session comes once the session has logged the account in."""
 
 DESKTOP_SIZE, EXTENDED_DESKTOP_SIZE = -223, -308
 """The pseudo-encodings of a new size of the screen."""
+
+FIRST_UPDATE_SECONDS = 30
+"""How long a new viewer waits for its first update of the screen."""
 
 MODE_SCRIPT = r"""import CoreGraphics
 import Foundation
@@ -203,10 +206,11 @@ class Mac:
     """The Mac of a machine file, over its SSH alias."""
 
     def __init__(self, inventory: Path, machine: str) -> None:
-        document = tomllib.loads(
+        self.document = tomllib.loads(
             (inventory / f"{machine}.toml").read_text(encoding="UTF-8")
         )
-        self.alias = str(document["host"])
+        """The machine file."""
+        self.alias = str(self.document["host"])
         settings = subprocess.run(
             ["/usr/bin/ssh", "-G", self.alias],
             capture_output=True,
@@ -555,14 +559,14 @@ def log_in(
         sock, width, height = login(mac.address, account, password)
         viewer = Viewer(sock, width, height)
         viewer.start()
-        if not viewer.first.wait(30):
+        if not viewer.first.wait(FIRST_UPDATE_SECONDS):
             # A new virtual session can start no capture: see `Viewer`.
-            result["reconnected"] = "no update in 30 s"
+            result["reconnected"] = f"no update in {FIRST_UPDATE_SECONDS} s"
             viewer.close()
             sock, width, height = login(mac.address, account, password)
             viewer = Viewer(sock, width, height)
             viewer.start()
-            viewer.first.wait(30)
+            viewer.first.wait(FIRST_UPDATE_SECONDS)
         frames.append({"at": 0, **viewer.snapshot(Path(f"{prefix}000.png"))})
         if not virtual:
             for attempt in (1, 2):

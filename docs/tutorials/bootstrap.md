@@ -54,7 +54,7 @@ The controller is the Mac that runs inframac, like your laptop.
 4. Continue with [Set up a server](server.md): the machine file, the password in the keychain, then `inframac bootstrap`, which installs the key of the controller and the `sudo` rule.
 
 ```{todo}
-- Make `bootstrap` check that its SSH session has full disk access, and name the toggle of step 4 of *At the Mac* when it has not: today, only the records of the sandboxed apps report it, as blocked.
+- Make `bootstrap` check that its SSH session has full disk access, and name the toggle of step 4 of *At the Mac* when it has not: today, only the records of the sandboxed apps report it, as ✋ blocked.
 - Make `bootstrap` print the fingerprint of the host key that it pins, to compare with the one of step 6 of *At the Mac*.
 - Test whether the `sshd` that unlocks FileVault answers over Wi-Fi: users report that only Ethernet is up before the unlock.
 ```

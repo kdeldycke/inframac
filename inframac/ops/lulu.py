@@ -48,6 +48,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, ClassVar, Final
+from xml.parsers.expat import ExpatError
 
 from ..engine.plan import Status, Step
 from ..engine.records import Record
@@ -327,17 +328,26 @@ def add_rule(
 
 
 def _rules(scope: Scope) -> tuple[str | None, dict[str, Any] | None]:
-    """The active profile of LuLu, and its rules, `None` when absent."""
+    """The active profile of LuLu, and its rules, `None` when absent.
+
+    :raises LookupError: when the rules file holds no keyed archive.
+    """
 
     def read() -> tuple[str | None, dict[str, Any] | None]:
         profile, rules = scope.target.run_batch([
             (PLUTIL, "-extract", "currentProfile", "raw", "-o", "-", PREFERENCES),
             (BASE64, "-i", RULES),
         ])
-        return (
-            profile.stdout.strip() or None if profile.ok else None,
-            plistlib.loads(base64.b64decode(rules.stdout)) if rules.ok else None,
-        )
+        archive = None
+        if rules.ok:
+            try:
+                archive = plistlib.loads(base64.b64decode(rules.stdout))
+            except (ValueError, ExpatError):
+                archive = None
+            if not isinstance(archive, dict) or "$top" not in archive:
+                msg = f"{RULES} holds no keyed archive."
+                raise LookupError(msg)
+        return profile.stdout.strip() or None if profile.ok else None, archive
 
     return scope.facts.value(("lulu", "rules"), read)
 

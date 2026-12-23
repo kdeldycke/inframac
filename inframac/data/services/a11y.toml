@@ -46,52 +46,30 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.accessibility.AXVisualSupportAgent"]
-# On macOS 27.3, reports say this agent presents the System & App Protection Override Live Activity and its fallback menu bar item.
-# On macOS 27.3.1, its property list starts it on `com.apple.coregraphics.eventTapAdded` and on demand.
-# From macOS 27.3, reports place this grant in System & App Protection Override instead of Accessibility.
-# On macOS 27.3, a grant can be limited to chosen apps.
-# Reports say full menu bar control needs `Control Your Entire Mac and All Apps`.
-# On macOS 27.3.1, a release report says macOS creates the Protection Override menu bar icon again on wake, unlock and startup.
-# Another report says the icon can remain after display sleep and sign-in.
+# On macOS 27.3, reports say that this agent shows the Live Activity of System & App Protection Override, and the menu bar item that replaces it. On macOS 27.3.1, its property list starts it on `com.apple.coregraphics.eventTapAdded` and on demand.
 #
-# A report measured on macOS 27.3 (26C62) says that an app with Protection Override and Accessibility access makes the indicator a Live Activity.
-# MenuBarAgent creates it again when an app uses Accessibility.
-# The report names `APIUsageLiveActivityHiddenClients` as the list of clients whose Live Activities are hidden.
-# It says the agent re-reads the list on `com.apple.accessibility.api-usage.live-activity-hidden-clients.changed`.
-# It says `cfprefsd` requires Full Disk Access or a grant for the preferences file for this write.
+# From macOS 27.3, reports say that System Settings lists under System & App Protection Override the grant that it listed under Accessibility. On macOS 27.3, the user can limit a grant to chosen apps. Reports say that an app needs `Control Your Entire Mac and All Apps` to control the whole menu bar. On macOS 27.3.1, the notes of a release say that macOS creates the menu bar icon of Protection Override again at wake, unlock and startup. Another report says that the icon can stay after a display sleep and a login.
 #
-# On macOS 27.3.1, `DisplayInUseState` of `com.apple.universalaccess` is a binary plist.
-# It has `clients`, `session`, `usage` and `version` keys.
+# A report on macOS 27.3 (26C62) says that an app with both Protection Override and Accessibility access turns the indicator into a Live Activity. MenuBarAgent creates the indicator again when an app uses Accessibility. The report names `APIUsageLiveActivityHiddenClients` as the list of the clients whose Live Activity macOS hides. It says that the agent reads the list again at each notification `com.apple.accessibility.api-usage.live-activity-hidden-clients.changed`, and that `cfprefsd` accepts a write of the list only with Full Disk Access or a grant for the preferences file.
 #
-# On macOS 27.3, reports name `NSStatusItem VisibleCC Item-0` in `com.apple.accessibility.AXVisualSupportAgent` as the fallback item's visibility key.
-# They cover current-host and any-host preferences.
-# A local scan on macOS 27.3.1 found the same key in `com.apple.TextInputMenuAgent`.
-# The domain is unresolved.
+# On macOS 27.3.1, `DisplayInUseState` of `com.apple.universalaccess` is a binary property list, with the keys `clients`, `session`, `usage` and `version`.
 #
-# On macOS 27.3.1, `trackedApplications` of `group.com.apple.controlcenter` is a binary plist array of key/value pairs.
-# Values have `isAllowed`, `location` and `menuItemLocations`.
-# On macOS 27.3 and 27.4, reports say MenuBarAgent reads this list for per-app visibility.
-# On macOS 27.3 and 27.4, reports say a per-file App Data grant allows the write without Full Disk Access.
+# On macOS 27.3, reports say that the key `NSStatusItem VisibleCC Item-0` of `com.apple.accessibility.AXVisualSupportAgent` shows or hides the menu bar item that replaces the Live Activity, in the preferences of the current host and of any host. On macOS 27.3.1, a local scan found the same key in `com.apple.TextInputMenuAgent`: which domain holds it is unknown.
+#
+# On macOS 27.3.1, `trackedApplications` of `group.com.apple.controlcenter` is a binary property list: an array of keys and values, where each value has `isAllowed`, `location` and `menuItemLocations`. On macOS 27.3 and 27.4, reports say that MenuBarAgent reads this list to show or hide the items of each app, and that an App Data grant for this one file allows its write without Full Disk Access.
 #
 # ```{todo}
-# Test on an inventory Mac whether adding a client to `APIUsageLiveActivityHiddenClients` hides its Live Activity.
-# Test whether the write needs Full Disk Access or a grant for the preferences file.
-# ```
+# Test on a Mac that inframac manages:
 #
-# ```{todo}
-# Test whether changing `isAllowed` hides the fallback icon with a per-file App Data grant.
-# Also test which domain holds its visibility key and whether the icon returns after wake.
-# ```
-#
-# ```{todo}
-# Test whether disabling this agent for `admin` and `guest` removes the Protection Override indicator.
-# If it does, keep the agent on for those roles.
+# - Whether a client added to `APIUsageLiveActivityHiddenClients` hides its Live Activity, and whether that write needs Full Disk Access or a grant for the preferences file.
+# - Whether a change of `isAllowed`, with an App Data grant for the file, hides the menu bar item that replaces the Live Activity. Also which domain holds the key of that item, and whether the item comes back after a wake.
+# - Whether this agent, turned off for `admin` and `guest`, removes the indicator of Protection Override. If it does, keep the agent on for those roles.
 # ```
 program = "/System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/A/Resources/AXVisualSupportAgent.app/Contents/MacOS/AXVisualSupportAgent"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
-role = "Presents accessibility and Protection Override indicators."
+role = "Shows the indicators of accessibility and of Protection Override."
 
 [agent."com.apple.accessibility.LiveTranscriptionAgent"]
 program = "/System/Library/PrivateFrameworks/AccessibilitySharedSupport.framework/Versions/A/Resources/Live Captions.app/Contents/MacOS/Live Captions"

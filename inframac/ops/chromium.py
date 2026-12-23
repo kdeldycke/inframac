@@ -112,6 +112,7 @@ from ..transport.base import SUDO
 from .defaults import running
 from .favorite_servers import LAUNCHCTL
 from .files import CAT
+from .packages import SHA256_RE
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -200,8 +201,6 @@ EXTENSION_RE: Final = re.compile(r"^[a-p]{32}$")
 
 OPENSSL: Final = "/usr/bin/openssl"
 """The LibreSSL of macOS, on the controller."""
-
-SHA256_RE: Final = re.compile(r"^[0-9a-f]{64}$")
 
 SIGNATURE_CONTEXT: Final = b"CRX3 SignedData\x00"
 """What the signature of a CRX3 file covers first, before its signed data."""
@@ -1526,8 +1525,7 @@ class ChromiumExtensionRecord(Record):
                 " approved this copy yet, and a start without a window would make"
                 " it call Helium damaged."
             )
-        user = scope.account or scope.connection_account
-        if running(scope, (HELIUM_PROCESS,), scope.run_as, user=user):
+        if running(scope, (HELIUM_PROCESS,)):
             return "Quit Helium: only one Helium at a time can open its profile."
         return None
 
@@ -1579,7 +1577,7 @@ class ChromiumExtensionRecord(Record):
                 None,
                 False,
                 None,
-                ("The Chrome Web Store did not answer with a build of the extension."),
+                "The Chrome Web Store did not answer with a build of the extension.",
             )
         held = files.present and files.version == version
         step = Step(

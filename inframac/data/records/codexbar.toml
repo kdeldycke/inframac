@@ -26,8 +26,8 @@ key = "menuBarShowsBrandIconWithPercent"
 value = true
 roles = ["workstation", "owner"]
 
-# Usage bars show what is used, not what is left. Confetti when the weekly limit
-# resets. CodexBar 0.87.0 defaults each of them to false.
+# Usage bars show what is used, not what is left, and confetti shows when the
+# weekly limit resets. CodexBar 0.87.0 defaults each of them to false.
 [[defaults]]
 domain = "com.steipete.codexbar"
 key = "usageBarsShowUsed"
@@ -41,8 +41,8 @@ value = true
 roles = ["workstation", "owner"]
 
 # Quota warnings: a notification and an alert on screen, with no sound, at 20%
-# and 10% left of the session and of the week, in place of 50% and 20%. Plus a
-# warning when the pace of use would reach the limit before its reset.
+# and 10% left of the session and of the week, in place of 50% and 20%. Another
+# warning shows when the pace of use would reach the limit before its reset.
 [[defaults]]
 domain = "com.steipete.codexbar"
 key = "quotaWarningNotificationsEnabled"

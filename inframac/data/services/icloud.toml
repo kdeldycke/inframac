@@ -42,7 +42,7 @@ first-seen = "27.2.1"
 #
 # On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
 #
-# On macOS 27.2.1, with this agent off in an `admin` or `guest` session, Finder retried its lookup of `com.apple.FileProvider` 185,732 times in 14 minutes and used about 65% of a core, for as long as the session ran. With the agent loaded in the same session, Finder went down to 0%. So no record turns it off.
+# On macOS 27.2.1, with this agent off in an `admin` or `guest` session, Finder retried its lookup of `com.apple.FileProvider` 185,732 times in 14 minutes and used about 65% of a core, for as long as the session ran. With the agent loaded in the same session, Finder went down to 0%. So a record turns it on in these sessions, which clears the `disabled` override of an earlier run.
 program = "/System/Library/PrivateFrameworks/FileProvider.framework/Support/fileproviderd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]

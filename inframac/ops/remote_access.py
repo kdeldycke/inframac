@@ -8,8 +8,12 @@ roles = ["server"]
 ```
 
 The fact of a service is its entry in `launchctl print-disabled system`, and
-whether launchd runs it. A change enables and loads the service, or unloads and
-disables it, as root.
+whether launchd holds its job, which `launchctl print` tells. A loaded service
+is on: launchd listens on its port, and starts a process at each connection.
+Between two connections, `launchctl print` shows its job `state = not running`:
+on macOS 27.3.1, it shows the same for each loaded job that launchd starts on
+demand. A change enables and loads the service, or unloads and disables it, as
+root.
 
 Turning Remote Login off over SSH would cut the connection that carries the
 run: the record is blocked, and the report says to do it at the machine.
@@ -70,7 +74,6 @@ from ..secrets import SecretReference, askpass_program
 from ..transport.ssh import SSH
 from .accounts import DSCL, DSMEMBERUTIL, MEMBER, NOT_MEMBER
 from .files import ACCOUNT_PLACEHOLDER, FileRecord
-from .launchd import service_is_running
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -153,9 +156,7 @@ def _read_states(scope: Scope) -> None:
     for (service, (label, _)), loaded in zip(
         SERVICES.items(), results[1:], strict=True
     ):
-        states[service] = (disabled.get(label) is not True) and service_is_running(
-            loaded
-        )
+        states[service] = (disabled.get(label) is not True) and loaded.ok
     scope.facts.store(_FACT_KEY, states)
 
 

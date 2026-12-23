@@ -44,7 +44,6 @@ import argparse
 import shlex
 import sys
 import time
-import tomllib
 from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parents[1]
@@ -124,9 +123,6 @@ class Session:
     ) -> None:
         self.mac = first_login.Mac(inventory, machine)
         self.account = account
-        self._document = tomllib.loads(
-            (inventory / f"{machine}.toml").read_text(encoding="UTF-8")
-        )
         self._secret = secret
 
     def password(self) -> str:
@@ -134,7 +130,7 @@ class Session:
 
         :raises LookupError: when neither `--secret` nor the machine file names it.
         """
-        reference = self._secret or secret_reference(self._document, self.account)
+        reference = self._secret or secret_reference(self.mac.document, self.account)
         return SecretReference.parse(reference).reveal()
 
     def uid(self) -> str:
@@ -178,9 +174,12 @@ class Session:
         )
         viewer = first_login.Viewer(sock, width, height)
         viewer.start()
-        if not viewer.first.wait(30):
+        if not viewer.first.wait(first_login.FIRST_UPDATE_SECONDS):
             viewer.close()
-            msg = "Screen Sharing sent no update of the screen in 30 s."
+            msg = (
+                "Screen Sharing sent no update of the screen in"
+                f" {first_login.FIRST_UPDATE_SECONDS} s."
+            )
             raise SystemExit(msg)
         return viewer
 
