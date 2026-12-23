@@ -25,7 +25,7 @@ from urllib.parse import urlencode
 
 from click_extra import corner_header
 
-from .catalog import KINDS, OTHER, off_for, version_key, write_texts
+from .catalog import KINDS, OTHER, turned_by, version_key, write_texts
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -322,9 +322,22 @@ def _start_link(start: str) -> str:
     return f"[`{start}`](../services.md#start-{anchor})"
 
 
+def _role_groups(groups: Sequence[str], roles: Roles) -> str:
+    """The roles of the records of `groups`, each linked to its definition.
+
+    Each group holds the roles of one record, parted by spaces. A semicolon parts
+    two records.
+    """
+    return "; ".join(
+        ", ".join(_role_link(roles, role, "../") for role in group.split())
+        for group in groups
+    )
+
+
 def _facts(
     found: Sequence[tuple[Family, Entry]],
     off: Mapping[tuple[str, str], list[str]],
+    on: Mapping[tuple[str, str], list[str]],
     oldest: str | None,
     roles: Roles,
 ) -> str:
@@ -332,8 +345,9 @@ def _facts(
 
     A fact that differs between the kinds of a label gets one definition per
     kind, led by the kind. Each value of *Starts* links to its definition, and the
-    roles that turn the service off link to theirs, under the {data}`OFF_MARK` of
-    the table of the catalog.
+    roles that turn the service off, or on, link to theirs, under the
+    {data}`OFF_MARK` or the {data}`ON_MARK` of the table of the catalog. A service
+    that no role turns on gets no *On for* fact.
     """
     facts = {
         "Family": [
@@ -353,11 +367,11 @@ def _facts(
         "Added": [_added(entry, oldest) for _, entry in found],
         "First seen": [entry.first_seen or "" for _, entry in found],
         f"{OFF_MARK} Off for": [
-            "; ".join(
-                ", ".join(_role_link(roles, role, "../") for role in group.split())
-                for group in off.get((entry.kind, entry.label), [])
-            )
-            or "No role"
+            _role_groups(off.get((entry.kind, entry.label), []), roles) or "No role"
+            for _, entry in found
+        ],
+        f"{ON_MARK} On for": [
+            _role_groups(on.get((entry.kind, entry.label), []), roles)
             for _, entry in found
         ],
     }
@@ -432,6 +446,7 @@ def _service_page(
     label: str,
     found: Sequence[tuple[Family, Entry]],
     off: Mapping[tuple[str, str], list[str]],
+    on: Mapping[tuple[str, str], list[str]],
     oldest: str | None,
     *,
     sip: bool,
@@ -452,7 +467,7 @@ def _service_page(
         blocks.append(" ".join(jobs))
     if sip:
         blocks.append(SIP_CAUTION)
-    blocks.append(_facts(found, off, oldest, roles))
+    blocks.append(_facts(found, off, on, oldest, roles))
     blocks.extend(entry.notes.strip() for _, entry in found if entry.notes.strip())
     if record_id:
         blocks.append(_run_call(record_id))
@@ -480,7 +495,8 @@ def service_pages(catalog: Catalog, records: Iterable[Record]) -> dict[str, str]
 
     roles = bundled_roles()
     kept = list(records)
-    off = off_for(kept)
+    off = turned_by(kept, enabled=False)
+    on = turned_by(kept, enabled=True)
     ids = {
         record.label: record.id for record in kept if isinstance(record, ServiceRecord)
     }
@@ -494,6 +510,7 @@ def service_pages(catalog: Catalog, records: Iterable[Record]) -> dict[str, str]
             label,
             sorted(found, key=lambda pair: KINDS.index(pair[1].kind)),
             off,
+            on,
             oldest,
             sip=label.startswith(MACOS_PREFIX),
             roles=roles,

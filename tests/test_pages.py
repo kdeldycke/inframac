@@ -219,6 +219,19 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
     assert "$ inframac" not in pages["org.example.weatherd"]
 
 
+def test_the_page_of_a_service_names_the_roles_that_turn_it_on():
+    """The roles of a record that turns a service on get a fact of their own."""
+    records = service_records(("org.example.tides", True, "admin"))
+    page = service_pages(weather_catalog(), records)["org.example.tides"]
+    admin = f"[{bundled_roles().emojis['admin']} `admin`](../roles.md#admin)"
+    assert (
+        f"\n\n{OFF_MARK} Off for\n: No role\n\n{ON_MARK} On for\n: {admin}\n```\n\n"
+    ) in page
+    # A service that no role turns on gets no such fact.
+    page = service_pages(weather_catalog(), [])["org.example.tides"]
+    assert f"{ON_MARK} On for" not in page
+
+
 def test_each_start_of_the_catalog_has_a_definition_on_the_services_page():
     """The services page defines each value of *Starts* that the catalog holds."""
     page = (Path(__file__).parents[1] / "docs" / "services.md").read_text(

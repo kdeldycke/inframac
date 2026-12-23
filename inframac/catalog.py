@@ -442,11 +442,17 @@ def merge(catalog: Catalog, survey: Survey) -> tuple[Catalog, list[list[str]]]:
     return catalog, changes
 
 
-def off_for(records: Iterable[Record]) -> dict[tuple[str, str], list[str]]:
-    """The roles whose `service` records turn each service off, by kind and label.
+def turned_by(
+    records: Iterable[Record], *, enabled: bool
+) -> dict[tuple[str, str], list[str]]:
+    """The roles whose `service` records turn each service on or off, by kind and
+    label.
 
     A record of machine roles only acts on a daemon, and one that names an
     account role on an agent.
+
+    :param enabled: `True` for the records that turn their service on, `False`
+        for those that turn it off.
     """
     from .engine.run import bundled_roles
     from .ops.services import ServiceRecord
@@ -454,7 +460,7 @@ def off_for(records: Iterable[Record]) -> dict[tuple[str, str], list[str]]:
     axes = bundled_roles().axes
     found: dict[tuple[str, str], list[str]] = {}
     for record in records:
-        if isinstance(record, ServiceRecord) and not record.enabled:
+        if isinstance(record, ServiceRecord) and record.enabled == enabled:
             account = any(axes.get(role) == "account" for role in record.roles)
             kind = "agent" if account else "daemon"
             found.setdefault((kind, record.label), []).append(" ".join(record.roles))

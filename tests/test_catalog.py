@@ -18,9 +18,9 @@ from inframac.catalog import (
     dump_family,
     load_catalog,
     merge,
-    off_for,
     parse_family,
     running,
+    turned_by,
 )
 from inframac.engine.run import bundled_records
 from inframac.ops.launchd import (
@@ -41,7 +41,13 @@ from inframac.transport.base import CommandResult
 def test_every_service_record_names_a_service_of_the_catalog():
     """A record of machine roles acts on a daemon, one of account roles on an agent."""
     catalog = load_catalog()
-    missing = [key for key in off_for(bundled_records()) if catalog.find(*key) is None]
+    records = bundled_records()
+    missing = [
+        key
+        for enabled in (False, True)
+        for key in turned_by(records, enabled=enabled)
+        if catalog.find(*key) is None
+    ]
     assert missing == []
 
 
