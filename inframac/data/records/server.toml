@@ -91,6 +91,18 @@ name = "StartupMute"
 value = "%01"
 roles = ["server"]
 
+# No App Nap for the apps of the admin account, like the app of a language
+# model: the display of a server sleeps after a minute. On macOS 27.2.1, App Nap
+# slowed a regular app about 45 seconds after the display slept, or after the
+# app hid: a sleep of 10 ms then took about 160 ms, and a timer of 0.1 s fired 6
+# to 8 times a second. An app with no window and no Dock icon kept its speed.
+# With `NSAppSleepDisabled` in the global domain, the hidden app kept its speed.
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSAppSleepDisabled"
+value = true
+roles = ["server", "admin"]
+
 # The home folder of each account of a server is private: no other account
 # lists it, the admin's included.
 [[file]]
