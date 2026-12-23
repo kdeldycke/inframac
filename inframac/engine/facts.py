@@ -60,7 +60,16 @@ MPM: Final = f"{HOMEBREW_PREFIX}/bin/mpm"
 """Where Homebrew installs mpm."""
 
 SQLITE: Final = "/usr/bin/sqlite3"
-"""The SQLite shell of the system."""
+"""The SQLite shell of the system.
+
+On macOS 27.3.1, its SQLite 3.54.0 keeps the `-wal` and `-shm` files of a
+database in WAL mode after the last connection closes, where the SQLite 3.55.0
+of Homebrew deletes both. A `-readonly` read of such a database, like
+{data}`ACCOUNTS_DATABASE`, needs its `-wal` file: without it, the read fails
+with `unable to open database file (14)`. A missing `-shm` file does no harm,
+as the read creates it again. {data}`TCC_DATABASE` keeps a rollback journal
+in place of a WAL.
+"""
 
 SYSTEM_PROFILER: Final = "/usr/sbin/system_profiler"
 """The hardware report of the system."""

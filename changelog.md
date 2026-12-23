@@ -91,6 +91,7 @@
 - Note where an account keeps its language models on macOS 27.3.1, which Time Machine skips.
 - Note the folders of `~/Library/iTunes` that the device agent of macOS 27.3.1 names for the firmware of devices.
 - Note the `.inProgress` folders that a report says a failed Time Machine backup leaves on its destination.
+- Note that the SQLite of macOS 27.3.1 needs the `-wal` file of a database to read it with `-readonly`, and keeps that file after the last connection closes.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

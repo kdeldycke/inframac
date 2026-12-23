@@ -251,7 +251,7 @@ Another job than setting up and checking Macs:
 - [mas](https://github.com/mas-cli/mas) (~12,400 stars): installs apps of the Mac App Store.
 - [m-cli](https://github.com/rgcr/m-cli) (~9,900 stars): one command per setting, with no desired state.
 - [laptop](https://github.com/thoughtbot/laptop) (~8,600 stars) and [openboot](https://github.com/openbootdotdev/openboot) (~280 stars): install development tools.
-- [BleachBit](https://github.com/bleachbit/bleachbit) (~7,700 stars): a cleaner for Windows and Linux.
+- [BleachBit](https://github.com/bleachbit/bleachbit) (~7,900 stars): a cleaner for Windows, Linux and macOS. Read at `6.0.7` (prerelease), 58 of its cleaners act on macOS: they delete the caches, histories and logs of apps, rewrite the cookie jar of Safari with a list of sites to keep, and compact SQLite databases.
 - [MangoDisk](https://github.com/harry0703/MangoDisk) (~7,500 stars): a disk cleaner for macOS, Windows and Linux, with a startup manager and repair fixes. Read at `3.0.2`, its 71 macOS settings cover the Finder, the Dock, Safari and the keyboard, and its 291 cleanup rules name the cache folders of apps.
 - [munki](https://github.com/munki/munki) (~3,500 stars) and [Installomator](https://github.com/Installomator/Installomator) (~1,500 stars): deploy software.
 - [Mac Sai](https://github.com/iliyami/MacSai) (~2,300 stars): an app that cleans caches, old files and the leftovers of apps, with an uninstaller, a malware scan and a monitor in the menu bar. Read at `1.33.1`, it also lists the login items, the browser extensions and the default apps, and runs maintenance commands of macOS.
