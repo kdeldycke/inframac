@@ -1,0 +1,23 @@
+# Commits that only reformat files. git blame skips each one, and credits its
+# lines to the commit before. The blame view of GitHub reads this file by
+# itself. For a local git blame, run once in each clone:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# repomatic sync-blame-ignore-revs appends the commit of each merged formatter
+# pull request. It never adds a SHA that this file mentions: to drop an entry
+# for good, comment it out instead of deleting it.
+
+# 2026-12-02 Format `pyproject.toml` (#6)
+9840f4e038930682a5e32a64c86d4d74c2269337
+
+# 2026-12-08 Format Python (#29)
+1287761791bfb7f948317454ad01e83af4a65c79
+
+# 2026-12-16 Format Python (#41)
+2e165a1021b94dec8d1692b8144c7408b4eb6ece
+
+# 2026-12-20 Format Markdown (#53)
+eb90d4644ff4a45a3fb07a6297ed50ecac141b6b
+
+# 2026-12-22 Format Python (#56)
+ec74fa7f05825795191bf84e21645b39a038143a
