@@ -76,15 +76,21 @@ def test_an_app_extension_record_waits_for_its_app():
     ]
 
 
-def test_an_app_extension_record_of_another_account_is_blocked():
-    """`pluginkit` sets the elections of the account that runs it."""
+def test_an_app_extension_record_sets_another_account_through_its_bootstrap():
+    """`sudo -u` alone does not reach the PlugInKit of another account."""
     mac = FakeMac(app_extensions={EXTENSION: "-"})
     target = machine(Account("alice", ("admin",)), Account("bob", ("owner",)))
     (outcome,) = apply(mac, APP_EXTENSION.format(value="true"), target)
-    assert outcome.status is Status.BLOCKED
-    assert "run inframac as bob" in outcome.note
-    assert mac.app_extensions[EXTENSION] == "-"
-    assert not [call for call in mac.calls if call.argv[0] == "/usr/bin/pluginkit"]
+    assert outcome.status is Status.APPLIED
+    assert mac.app_extensions[EXTENSION] == "+"
+    bootstrap = ("/bin/launchctl", "asuser", "501", "/usr/bin/sudo", "-H", "-u", "bob")
+    write = (*bootstrap, "/usr/bin/pluginkit", "-e", "use", "-i", EXTENSION)
+    calls = [call for call in mac.calls if "/usr/bin/pluginkit" in call.argv]
+    assert [(call.argv, call.root, call.account) for call in calls] == [
+        ((*bootstrap, *READ), True, None),
+        (write, True, None),
+        ((*bootstrap, *READ), True, None),
+    ]
 
 
 @pytest.mark.parametrize(

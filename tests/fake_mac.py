@@ -240,8 +240,9 @@ class FakeMac(Target):
     app_extensions: dict[str, str] = field(default_factory=dict)
     """The election of each app extension that an app holds, by bundle
     identifier: the first character of its line of `pluginkit -m`, `+`, `-` or a
-    space. Like PlugInKit, the fake takes a change from the account of the
-    connection only."""
+    space. Like PlugInKit, the fake answers the account of the connection, and
+    another account through `launchctl asuser` as root, but not through `sudo -u`
+    alone."""
     automatic_time_zone: bool = False
     """Whether `timed` sets the time zone from the location. Like `timed`, the
     fake takes a change of it from root only."""
@@ -391,6 +392,22 @@ class FakeMac(Target):
             results.append(self._answer(tuple(argv), root, account, None))
         return results
 
+    def _pluginkit(
+        self, argv: tuple[str, ...], arguments: tuple[str, ...]
+    ) -> CommandResult:
+        """Answer `pluginkit -m -i` and `pluginkit -e` from the elections."""
+        match arguments:
+            case ("-m", "-i", extension) if extension in self.app_extensions:
+                line = f"{self.app_extensions[extension]}    {extension}(1.2.0)\n"
+                return CommandResult(argv, 0, line, "")
+            case ("-e", election, "-i", extension) if extension in self.app_extensions:
+                self.app_extensions[extension] = {
+                    "use": "+",
+                    "ignore": "-",
+                    "default": " ",
+                }[election]
+        return CommandResult(argv, 0, "", "")
+
     def _answer(
         self,
         argv: tuple[str, ...],
@@ -426,18 +443,22 @@ class FakeMac(Target):
                 if root:
                     self.automatic_time_zone = value == "true"
                 return ok()
-            case ("/usr/bin/pluginkit", "-m", "-i", extension):
-                if extension not in self.app_extensions:
-                    return ok()
-                return ok(f"{self.app_extensions[extension]}    {extension}(1.2.0)\n")
-            case ("/usr/bin/pluginkit", "-e", election, "-i", extension):
-                if extension in self.app_extensions and not root and account is None:
-                    self.app_extensions[extension] = {
-                        "use": "+",
-                        "ignore": "-",
-                        "default": " ",
-                    }[election]
-                return ok()
+            case ("/usr/bin/pluginkit", *arguments) if not root:
+                if account is not None:
+                    return CommandResult(argv, 1, "match: Connection interrupted\n", "")
+                return self._pluginkit(argv, tuple(arguments))
+            case (
+                "/bin/launchctl",
+                "asuser",
+                _,
+                "/usr/bin/sudo",
+                "-H",
+                "-u",
+                _,
+                "/usr/bin/pluginkit",
+                *arguments,
+            ) if root:
+                return self._pluginkit(argv, tuple(arguments))
             case ("/usr/bin/plutil", "-convert", "xml1", "-o", "-", path) if (
                 path == CLIENTS
             ):

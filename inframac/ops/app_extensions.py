@@ -13,12 +13,20 @@ AutoFill & Passwords > AutoFill from, or an extension of a category of General >
 Login Items & Extensions.
 
 PlugInKit holds that switch, as the election of the extension: use, ignore, or
-the default when nobody chose. `pluginkit` manages the elections of the account
-that runs it, as its manual says, so the record runs as the account of the
-connection, and is blocked for another account. The fact is the line of
-`pluginkit -m -i`, whose first character is the election: `+` for use, `-` for
-ignore, and a space for the default. The change runs `pluginkit -e use` or
-`pluginkit -e ignore`.
+the default when nobody chose. On macOS 27.2.1, `pluginkit -e use` turned the
+switch of an AutoFill extension on, in a pane of System Settings that was open
+too, and `pluginkit -e ignore` and `pluginkit -e default` turned it off. The
+fact is the line of `pluginkit -m -i`, whose first character is the election:
+`+` for use, `-` for ignore, and a space for the default. The change runs
+`pluginkit -e use` or `pluginkit -e ignore`.
+
+`pluginkit` reaches the elections of the account that runs it, from the
+bootstrap of that account. For an account other than the one of the
+connection, `sudo -u` alone fails with `match: Connection interrupted`, so the
+record runs `pluginkit` through `launchctl asuser`, as root, then `sudo -u`.
+That path works while the account has no session too. On macOS 27.2.1, the
+record set the election of a new account before its first login, and the first
+login kept it.
 
 `pluginkit -m` prints nothing for an extension that no app holds, and
 `pluginkit -e` then exits 0 without a change: the record is blocked until the app
@@ -40,7 +48,9 @@ if TYPE_CHECKING:
     from ..engine.plan import Outcome, Scope
 
 
+LAUNCHCTL: Final = "/bin/launchctl"
 PLUGINKIT: Final = "/usr/bin/pluginkit"
+SUDO: Final = "/usr/bin/sudo"
 
 EXTENSION_RE: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]*")
 """A bundle identifier: letters, digits, dots and hyphens."""
@@ -60,13 +70,28 @@ ELECTIONS: Final = {
 """The state that the report shows for each election of `pluginkit -m`."""
 
 
-def _read(scope: Scope, extension: str) -> dict[str, Any]:
+def _as_account(scope: Scope, argv: tuple[str, ...]) -> tuple[tuple[str, ...], bool]:
+    """The command that runs `argv` as the account of the scope, and whether it
+    runs as root.
+
+    :raises LookupError: when the machine knows no such account.
+    """
+    account = scope.run_as
+    if account is None:
+        return argv, False
+    uid = str(scope.facts.uid(account))
+    return (LAUNCHCTL, "asuser", uid, SUDO, "-H", "-u", account, *argv), True
+
+
+def _read(
+    scope: Scope, extension: str, command: tuple[str, ...], root: bool
+) -> dict[str, Any]:
     """Ask PlugInKit for the election of an extension.
 
     :return: the state of the report under `state`, `None` for an extension
         that no app holds, or an `error` note.
     """
-    result = scope.target.run_batch([(PLUGINKIT, "-m", "-i", extension)])[0]
+    result = scope.target.run_batch([command], root=root)[0]
     if not result.ok:
         output = " ".join(f"{result.stdout} {result.stderr}".split())[:200]
         return {"error": f"pluginkit exited with {result.returncode}: {output}"}
@@ -117,18 +142,17 @@ class AppExtensionRecord(Record):
 
     def resolve(self, scope: Scope) -> Outcome:
         desired = "on" if self.enabled else "off"
-        if scope.run_as is not None:
-            return scope.outcome(
-                self,
-                Status.BLOCKED,
-                desired=desired,
-                note=f"pluginkit sets the elections of its own account: run inframac"
-                f" as {scope.run_as}, or set the switch of {self.extension} in"
-                " System Settings.",
+        election = "use" if self.enabled else "ignore"
+        try:
+            read, root = _as_account(scope, (PLUGINKIT, "-m", "-i", self.extension))
+            write, _ = _as_account(
+                scope, (PLUGINKIT, "-e", election, "-i", self.extension)
             )
+        except LookupError as ex:
+            return scope.outcome(self, Status.ERROR, note=str(ex))
         state = scope.facts.value(
             ("app-extension", scope.account, self.extension),
-            lambda: _read(scope, self.extension),
+            lambda: _read(scope, self.extension, read, root),
         )
         if "error" in state:
             return scope.outcome(self, Status.ERROR, note=state["error"])
@@ -143,13 +167,10 @@ class AppExtensionRecord(Record):
             )
         if current == desired:
             return scope.outcome(self, Status.OK, current=current, desired=desired)
-        step = Step((
-            PLUGINKIT,
-            "-e",
-            "use" if self.enabled else "ignore",
-            "-i",
-            self.extension,
-        ))
         return scope.outcome(
-            self, Status.CHANGE, current=current, desired=desired, steps=(step,)
+            self,
+            Status.CHANGE,
+            current=current,
+            desired=desired,
+            steps=(Step(write, root=root),),
         )

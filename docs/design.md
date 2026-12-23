@@ -124,10 +124,6 @@ Evaluate a record that deletes the models of Apple Intelligence, which the profi
 ```
 
 ```{todo}
-Let an `app-extension` record set the switch of an account other than the one of the connection, through `launchctl asuser`, once a test Mac shows that `pluginkit` then changes the switch of that account in System Settings.
-```
-
-```{todo}
 Map the values of `SidebarViewModeIdentifierV2` of Safari with `learn`, by hand, one view of the sidebar at a time, then add the record of that view.
 ```
 

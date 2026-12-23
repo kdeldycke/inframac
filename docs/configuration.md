@@ -294,7 +294,7 @@ roles = ["owner"]
 
 (kind-app-extension)=
 [`app-extension`](#kind-app-extension)
-: The switch of an app extension in System Settings, like the AutoFill of a password manager, for the account of the connection.
+: The switch of an app extension in System Settings for an account, like the AutoFill of a password manager.
 
 (kind-login-item)=
 [`login-item`](#kind-login-item)
