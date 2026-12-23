@@ -45,6 +45,9 @@ roles = ["base"]
 # charger it never sleeps, and on battery it sleeps after 5 minutes. On Apple
 # silicon with macOS 27.3, `pmset -g custom` lists no `lidwake`, `autorestart`,
 # `standbydelay` or `ring`, so no record sets them.
+# Setup scripts also set `autopoweroff`, `sms` and `thermalstate` to 0. On Apple
+# silicon with macOS 27.3.1, neither `pmset -g custom` nor `pmset -g cap` lists
+# the first two, and the manual page of `pmset` names no `thermalstate`.
 [[power]]
 supply = "all"
 setting = "powernap"

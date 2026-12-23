@@ -14,7 +14,9 @@ value = true
 roles = ["owner"]
 restart = ["Finder"]
 
-# Finder: disable window animations and Get Info animations
+# Finder: disable window animations and Get Info animations. Setup scripts also
+# set the key `OpenWindowAnimation` to `false`: no system binary of macOS 27.3.1
+# carries it, so the write changes nothing.
 [[defaults]]
 domain = "com.apple.finder"
 key = "DisableAllAnimations"

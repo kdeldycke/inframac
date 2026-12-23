@@ -166,3 +166,7 @@ Evaluate whether to merge the macOS capture code of [kdeldycke/mpm-app](https://
 ```{todo}
 Evaluate a scan of Apple's restore images (IPSW) for the versions of macOS that no GitHub-hosted runner has, like `14` and older. Each image holds the system binaries of its version, and a Linux runner can download it. First, test whether a Linux runner can read the system volume and the shared cache of an image. `inframac lint-records --save` reads the binaries and the version of the running Mac: to scan an image, it needs an option that names the root folder of the extracted image. Then a temporary workflow saves one scan per image, and `inframac lint-records --load … --update` merges the scans into `inframac/data/keys.toml`. Delete the workflow after the merge.
 ```
+
+```{todo}
+Test whether `launchd` of macOS 27.3.1 sets at startup the names that `/etc/sysctl.conf` lists, both a name of the kernel and a name that a kernel extension adds. If it does, a `sysctl` record could write one line of that file in place of its LaunchDaemon: see the docstring of `inframac/ops/sysctl.py`.
+```

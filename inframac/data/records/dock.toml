@@ -106,6 +106,8 @@ restart = ["Dock"]
 # `springboard-hide-duration`, `springboard-page-duration`, `springboard-rows`
 # and `springboard-columns` keys of Launchpad: a write of them changes nothing.
 # macOS 27.2.1 ships the Apps app, and no Launchpad app.
+# On macOS 27.3.1, no system binary carries `expose-animation-duration`,
+# `springboard-show-duration` or `springboard-show-animation-duration` either.
 
 # Do not rearrange the Spaces by recent use: by default, a switch to an app in
 # another Space, like with Command-Tab, puts the two Spaces side by side, so

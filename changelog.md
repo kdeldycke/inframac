@@ -52,6 +52,10 @@
 - Note that three caches that a report calls data vaults carry no file flag on macOS 27.3.1.
 - Note that `launchd` looks up a bare command of `ProgramArguments` in the standard folders of commands.
 - Note where Launch Services keeps the default apps of each account, on macOS 27.3.1.
+- Note that macOS 27.3.1 has no `airport` command, and that the binary of `airportd` carries its `prefs` verb.
+- Note that `pmset` on Apple silicon under macOS 27.3.1 has no `autopoweroff`, `sms` or `thermalstate` setting.
+- Note the default of `net.inet.tcp.delayed_ack` on macOS 27.3.1, and when macOS reads `/etc/sysctl.conf`.
+- Note that no binary of macOS 27.3.1 carries the `OpenWindowAnimation`, `springboard-show-animation-duration` or `Quit When Finished` keys.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

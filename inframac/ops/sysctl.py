@@ -19,6 +19,15 @@ The kernel of macOS 27.2.1 lacks some names that setup scripts set:
 `sysctl: unknown oid 'vm.swappiness'` for the first. With no setting of its own,
 a Mac with 128 GB under macOS 27.2.1 has a `kern.maxfiles` of 491520 and a
 `kern.maxfilesperproc` of 245760: a record with a lower value shrinks them.
+
+Setup scripts also set `net.inet.tcp.delayed_ack` to 0. On macOS 27.3.1, it is
+3 by default, and `sysctl -d` describes it as
+`Delay ACK to try and piggyback it onto a data packet`.
+
+Setup scripts also add a line like `kern.maxfiles=65536` to `/etc/sysctl.conf`.
+On macOS 27.3.1, the manual page of `sysctl.conf` says that the system reads
+this file when it goes into multi-user mode, maybe too early for a setting that
+a kernel extension adds. The binary of `launchd` carries the path of the file.
 """
 
 from __future__ import annotations

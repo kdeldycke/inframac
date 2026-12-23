@@ -9,6 +9,14 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.airportd"]
+# On macOS 27.3.1, the `airport` tool that setup scripts run from `/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/` does not exist. They run it to leave the current network, with `airport -z`, or to set a preference, like `airport prefs DisconnectOnLogout=NO`.
+#
+# The binary of `airportd` carries the usage text of a command line, `Usage: airportd <interface> <verb> <options>`, with the verbs `prefs`, `logger` and `sniff`. Its `prefs` verb lists preferences like `DisconnectOnLogout`, `JoinMode`, `RequireAdminNetworkChange` and `RequireAdminPowerToggle`.
+#
+# ```{todo}
+# Test on a Mac that inframac manages whether `sudo /usr/libexec/airportd prefs` reads and sets these preferences. If it does, `RequireAdminPowerToggle=YES` could keep a standard account from turning Wi-Fi off.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 24 MB, for the system.
 program = "/usr/libexec/airportd"
 starts = ["kept alive", "on an event", "on demand"]

@@ -29,6 +29,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.printtool.agent"]
+# Setup scripts set the key `Quit When Finished` of `com.apple.print.PrintingPrefs` to `true`, so that the app of a printer quits when its jobs end. On macOS 27.3.1, no system binary carries this key or its domain, so the write changes nothing. On that version, `printtool` carries the domain `org.cups.PrintingPrefs`.
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/PrintCore.framework/Versions/A/printtool"
 starts = ["on demand"]
 added = "15.8.2"
