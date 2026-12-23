@@ -34,7 +34,7 @@ The limits:
 Add the records of the `ci` role, then build the images on a server, once one can host the virtual machines:
 
 1. `tart create --from-ipsw`, then a first run with `--provisioning-opts`.
-2. The `ci` role over SSH.
+2. The `ci` role over SSH, with a `time-machine-exclusion` record for the disks of the VMs, in `~/.tart/vms`: a backup of running VM disks damaged two Linux guests.
 3. The part for VMs only: SIP off in recoveryOS, the privacy permissions, the automatic login and the runner.
 4. `tart push` to a registry. Each job clones the image, gets a just-in-time configuration of the runner from the GitHub API, runs once, and is deleted.
 
