@@ -112,6 +112,17 @@ def test_unlock_logs_in_once_then_waits_for_macos():
     assert [machine.name for machine in logins] == ["lab"]
 
 
+def test_unlock_needs_no_login_when_macos_starts_with_no_unlock():
+    logins = []
+    unlock(
+        parse_machine("lab", MACHINE),
+        FAST,
+        probes(State.DOWN, State.DOWN, State.RUNNING),
+        logins.append,
+    )
+    assert logins == []
+
+
 def test_unlock_does_nothing_on_a_running_machine():
     logins = []
     unlock(parse_machine("lab", MACHINE), FAST, probes(State.RUNNING), logins.append)

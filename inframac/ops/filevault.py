@@ -189,19 +189,20 @@ def wait_for(
     timeout: float,
     interval: float,
     probe: Callable[[Machine], State] = probe,
-) -> bool:
+) -> State | None:
     """Probe the machine until it reaches a state of `wanted`.
 
-    :return: `False` when `timeout` runs out first.
+    :return: the state of `wanted` that the machine reached, or `None` when
+        `timeout` runs out first.
     """
     deadline = time.monotonic() + timeout
     while True:
         state = probe(machine)
         logging.info(f"{machine.name}: {state}.")
         if state in wanted:
-            return True
+            return state
         if time.monotonic() >= deadline:
-            return False
+            return None
         time.sleep(interval)
 
 
@@ -239,23 +240,36 @@ def unlock(
 ) -> None:
     """Unlock a machine that waits for its FileVault password.
 
-    Then wait for macOS to run.
+    Then wait for macOS to run. A machine that starts macOS with no unlock, like
+    after the restart of an update, needs none: on macOS 27.2.1, the restart of
+    `softwareupdate --restart --user {account} --stdinpass` went from no `sshd`
+    to the `sshd` of macOS 27.3.1, with no `sshd` before the unlock between them.
 
-    :raises FileVaultError: when the machine has no `unlock` table, when its
-        `sshd` before the unlock never answers, or when macOS does not start.
+    :raises FileVaultError: when the machine has no `unlock` table, when neither
+        its `sshd` before the unlock nor the one of macOS answers, or when macOS
+        does not start.
     """
     if machine.unlock is None:
         msg = f"{machine.name}: the inventory gives no [unlock] table."
         raise FileVaultError(msg)
     state = probe(machine)
+    if state is not State.LOCKED and state is not State.RUNNING:
+        state = wait_for(
+            machine,
+            {State.LOCKED, State.RUNNING},
+            timeouts.locked,
+            timeouts.interval,
+            probe,
+        )
+        if state is None:
+            msg = (
+                f"{machine.name}: no sshd before the unlock after"
+                f" {timeouts.locked:.0f}s."
+            )
+            raise FileVaultError(msg)
     if state is State.RUNNING:
-        logging.info(f"{machine.name}: already unlocked and running.")
+        logging.info(f"{machine.name}: unlocked and running.")
         return
-    if state is not State.LOCKED and not wait_for(
-        machine, {State.LOCKED}, timeouts.locked, timeouts.interval, probe
-    ):
-        msg = f"{machine.name}: no sshd before the unlock after {timeouts.locked:.0f}s."
-        raise FileVaultError(msg)
     login(machine)
     if not wait_for(
         machine, {State.RUNNING}, timeouts.running, timeouts.interval, probe
