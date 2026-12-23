@@ -2244,7 +2244,8 @@ roles = ["admin", "guest"]
 
 # Software updates and assets.
 # `inframac update` installs the updates by hand: the bridgeOS proxy, the
-# recoveryOS updates, the install progress and the time zone data stay on.
+# recoveryOS updates, the install progress, the time zone data and `mobileassetd`
+# stay on.
 [[service]]
 label = "com.apple.AssetCache.builtin"
 enabled = false
@@ -2275,9 +2276,19 @@ label = "com.apple.betaenrollmentd"
 enabled = false
 roles = ["server"]
 
+# The trust store, a list of revoked keys, the kernel extensions that macOS
+# refuses and the time zone data arrive through it, between two updates of
+# macOS. On macOS 27.2.1, `trustd` asked for its assets every 12 hours, and `tzd`
+# reads its data through it. While it was off, these assets kept their versions
+# of the day it went off, and only the log showed the failures. A run of
+# `inframac update` lasts seconds, and in that time it only served
+# `softwareupdated`. The record enables the daemon, which clears a `disabled`
+# override on a server, and `launchd` loads it at the next restart. `sudo
+# launchctl bootstrap system
+# /System/Library/LaunchDaemons/com.apple.mobileassetd.plist` loads it now.
 [[service]]
 label = "com.apple.mobileassetd"
-enabled = false
+enabled = true
 roles = ["server"]
 
 [[service]]

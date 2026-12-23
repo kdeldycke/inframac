@@ -76,9 +76,9 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.mobileassetd"]
-# macOS gets its assets through it. `inframac update` starts it for its run, then turns it off again.
+# macOS gets its assets through it. `inframac update` starts it for its run when it is off, then turns it off again.
 #
-# It also brings the `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2` and `KextDenyList` assets: the trusted certificates, a revocation list and the kernel extensions that macOS refuses.
+# It also brings the `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2` and `KextDenyList` assets: the trusted certificates, a revocation list and the kernel extensions that macOS refuses. On macOS 27.2.1, `trustd` asked for its assets every 12 hours, and `tzd` reads the `TimeZoneUpdate` asset through it. While it was off, the catalogs of these assets kept the dates of the day it went off. During a run of `inframac update`, it only served `softwareupdated`.
 #
 # A forced key `DownloadServerBaseURLOverride-{asset type}` in `com.apple.MobileAsset` sends the downloads of that asset type to another server, and a closed local port, like `https://127.0.0.1:9/`, blocks them. On macOS 27.2, macOS retries such a download with growing delays, and the resource timeout of its task is 3730 seconds. A report says that a folder that does not exist on Apple's download server, `updates.cdn-apple.com`, blocks them too, and that macOS then gives up within about 2 seconds, on macOS 27.2.1. With such a block, an update from 27.2.3 to 27.3 paused for about a minute, a report says.
 #

@@ -86,14 +86,14 @@ $ inframac update orchard-mac
 $ inframac update orchard-mac --install
 ```
 
-The service records of a server stop daemons that the updates need: `cloudd`, through which XProtect gets its data, and `mobileassetd`, without which `softwareupdate --list` leaves out the updates of macOS. `update` starts them for the run, then turns them off again. An update that restarts the Mac takes the password of the account on stdin, then ends with the unlock of FileVault over SSH, as `reboot` does.
+The service records of a server stop `cloudd`, through which XProtect gets its data: `update` starts it for the run, then turns it off again. They keep `mobileassetd` on, without which `softwareupdate --list` leaves out the updates of macOS. It also brings the trust store, a list of revoked keys, the kernel extensions that macOS refuses and the time zone data, which macOS asks for on a schedule of its own. An update that restarts the Mac takes the password of the account on stdin, then ends with the unlock of FileVault over SSH, as `reboot` does.
 
 ```{todo}
 Run `update --install` on a server with a pending update that restarts it: no install has run yet, since nothing was pending.
 ```
 
 ```{todo}
-Check that `inframac update` brings the `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2` and `KextDenyList` assets while it runs `mobileassetd`: the trusted certificates, a revocation list and the kernel extensions that macOS refuses arrive through that daemon, which servers turn off.
+Check that the catalogs of `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2`, `KextDenyList` and `TimeZoneUpdate` in `/System/Library/AssetsV2` get a new date within a day after `mobileassetd` goes back on in a server.
 ```
 
 ## At the console

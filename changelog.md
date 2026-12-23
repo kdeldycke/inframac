@@ -10,6 +10,7 @@
 - **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari. Update each `skip` and `after` pattern of a machine file that names one of them.
 - Add the `nvram` record kind, which sets a variable of the firmware, and turn off the startup chime of each server.
 - Turn off App Nap for the apps of the `admin` account of each server, which App Nap slowed once the display slept.
+- Keep `mobileassetd` on in each server, which brings the trust store, revoked keys, refused kernel extensions and time zone data between macOS updates.
 - Add a `group` field to `screen-sharing-connection` records, which lists the connection in a group of the sidebar of Screen Sharing, created when it is missing.
 - Add a `password` field to `time-machine-destination` records, which adds a missing destination with the password of its share from the keychain of the controller.
 - Remove the login item of SwiftBar from the `owner` account of workstations, where `mpm.app` replaces it.
