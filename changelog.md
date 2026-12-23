@@ -61,6 +61,7 @@
 - Turn on the Global Privacy Control of Safari, which asks every website to not sell or share personal data.
 - Turn off the Private Click Measurement of Safari, which reports ad clicks to websites outside the reach of content blockers.
 - Turn on the advanced tracking and fingerprinting protection of Safari 27.3 in all browsing, not only in Private Browsing.
+- Turn the AutoFill of passwords in Safari back on for the `owner` account of desktops, and drop the Proton Pass button from its toolbar.
 - Show hidden files in Finder and in the Open and Save dialogs of each account, with the global `AppleShowAllFiles` key.
 - Open `mpm.app` at login for the `owner` account of workstations, in place of SwiftBar.
 - Keep the menu bar position of `mpm.app` from `0.3.0` on, whose bundle identifier is now `run.mpm.app`.

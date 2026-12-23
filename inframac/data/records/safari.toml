@@ -230,8 +230,8 @@ gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Compact tab bar, with these toolbar buttons: back, the tabs, downloads, website
-# settings, uBlock Origin Lite, AdGuard, Proton Pass and a new tab. A running
-# Safari writes its own toolbar back when it quits, so quit it first.
+# settings, uBlock Origin Lite, AdGuard and a new tab. A running Safari writes
+# its own toolbar back when it quits, so quit it first.
 [[defaults]]
 domain = "com.apple.Safari"
 key = "ShowStandaloneTabBar"
@@ -241,10 +241,10 @@ gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Compact tab bar, with these toolbar buttons: back, the tabs, website settings,
-# uBlock Origin Lite, AdGuard, Proton Pass and a new tab. Safari adds keys of
-# its own to this dictionary, which the merge keeps, and hides the Downloads
-# button while its list of downloads is empty. A running Safari writes its own
-# toolbar back when it quits.
+# uBlock Origin Lite, AdGuard and a new tab. Safari adds keys of its own to this
+# dictionary, which the merge keeps, and hides the Downloads button while its
+# list of downloads is empty. A running Safari writes its own toolbar back when
+# it quits.
 [[defaults]]
 domain = "com.apple.Safari"
 key = "NSToolbar Configuration BrowserToolbarIdentifier-v6"
@@ -256,7 +256,7 @@ restart = ["Safari"]
 [defaults.value]
 "TB Is Shown" = true
 "TB Icon Size Mode" = 1
-"TB Item Identifiers" = ["SidebarSeparatorToolbarItemIdentifier", "BackForwardToolbarIdentifier", "UnifiedTabBarToolbarIdentifier", "PerSitePreferencesToolbarIdentifier", "WebExtension-net.raymondhill.uBlock-Origin-Lite.Extension (WY4R6PNRF6)", "com.adguard.mac.adguard.safari-assistant (TC3Q7MAJXF) Button", "WebExtension-me.proton.pass.catalyst.safari-extension (2SB5Z68H26)", "NewTabToolbarIdentifier"]
+"TB Item Identifiers" = ["SidebarSeparatorToolbarItemIdentifier", "BackForwardToolbarIdentifier", "UnifiedTabBarToolbarIdentifier", "PerSitePreferencesToolbarIdentifier", "WebExtension-net.raymondhill.uBlock-Origin-Lite.Extension (WY4R6PNRF6)", "com.adguard.mac.adguard.safari-assistant (TC3Q7MAJXF) Button", "NewTabToolbarIdentifier"]
 "TB Size Mode" = 1
 "TB Display Mode" = 2
 
@@ -461,11 +461,14 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
-# Disable AutoFill
+# Keep the AutoFill of user names and passwords on. Proton Pass fills them, with
+# passkeys and verification codes, through the AutoFill extension of its app
+# since version 1.46.0. Turn Proton Pass on by hand in `System Settings` >
+# `General` > `AutoFill & Passwords` > `AutoFill from`.
 [[defaults]]
 domain = "com.apple.Safari"
 key = "AutoFillPasswords"
-value = false
+value = true
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
