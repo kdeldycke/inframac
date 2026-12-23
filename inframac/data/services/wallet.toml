@@ -3,6 +3,7 @@ does = "Wallet, Apple Pay, NFC and the Secure Element, Apple Card data, and the 
 cost = "Apple Pay, Wallet and the AutoFill of passwords and passkeys stop."
 
 [daemon."com.apple.nfcd"]
+# An update of macOS needs it: on a laptop under macOS 27.2.1, the update service looked up its `com.apple.nfcd.hwmanager` before the download, and the update failed while it was off, with `failed to copy firmware identity`. `inframac update` starts it for its run when it is off, then turns it off again.
 program = "/usr/libexec/nfcd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

@@ -46,10 +46,20 @@ SOFTWAREUPDATE: Final = "/usr/sbin/softwareupdate"
 
 XPROTECT: Final = "/usr/bin/xprotect"
 
-UPDATE_SERVICES: Final = ("com.apple.cloudd", "com.apple.mobileassetd")
+UPDATE_SERVICES: Final = (
+    "com.apple.cloudd",
+    "com.apple.mobileassetd",
+    "com.apple.nfcd",
+)
 """The system daemons that the updates need, and that a server can have off:
 XProtect gets its data through CloudKit, which the service records of a server
 stop, and macOS its assets through `mobileassetd`, which they keep on.
+
+On a laptop under macOS 27.2.1, an update of macOS also needed
+`nfcd`, which the service records of a server stop. Without it, the update
+service failed to look up `com.apple.nfcd.hwmanager`, and the update stopped
+before its download with `SUMacControllerErrorPreflightPersonalizeFailed=7723`
+and `failed to copy firmware identity`.
 
 On macOS 27.2.1 with SIP off, `softwareupdate --list` lists an update of macOS
 only while `mobileassetd` runs: with it stopped, the list held the Command Line
