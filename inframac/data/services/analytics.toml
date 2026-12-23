@@ -372,10 +372,8 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.diagnosticextensionsd"]
-# On macOS 27.2.1, `launchd` marks it `force-enabled`, like [`com.apple.analyticsd`](com.apple.analyticsd.md), which starts whatever its override.
-#
-# ```{todo}
-# In an `admin` session, after a restart, check whether this agent runs while its override is off. If it runs, delete its record of `inframac/data/records/services.toml`, as for [`com.apple.analyticsd`](com.apple.analyticsd.md).
+# ```{warning}
+# This agent never stays off: `launchd` marks it `force-enabled` on macOS 27.2.1, like [`com.apple.analyticsd`](com.apple.analyticsd.md). After a restart, it ran in the session of an `admin` account with its override off, with SIP off. inframac cannot turn it off, so its record is retired.
 # ```
 #
 # On a server under macOS 27.2.1, with SIP on, it held 28 MB, in the sessions of 2 accounts.

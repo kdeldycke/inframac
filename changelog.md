@@ -10,6 +10,7 @@
 - Retire a record that a test revised in place, with the new `retired`, `successor` and `tested` keys: no run applies it.
 - Add `revive` to machine files, which runs retired records again, like on a Mac whose version of macOS still reads their keys.
 - Retire the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates`, a key that the App Store ignores on macOS 27.2.1.
+- Retire the record `service:com.apple.diagnosticextensionsd`, an agent that `launchd` of macOS 27.2.1 starts whatever its override.
 - Add `--save`, `--load` and `--update` to `lint-records`, which keep in `inframac/data/keys.toml` the versions of macOS whose binaries carry each key.
 - Scan the keys of the records each week on the macOS runners, beside the services.
 - Note in the reports of `check` and `apply` each record whose key no scanned binary of the macOS of the machine carries.

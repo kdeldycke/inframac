@@ -280,6 +280,8 @@ roles = ["admin", "guest"]
 label = "com.apple.diagnosticextensionsd"
 enabled = false
 roles = ["admin", "guest"]
+retired = "0.4.0"
+tested = { "27.2.1" = "ignored" }
 
 [[service]]
 label = "com.apple.diagnostics_agent"
