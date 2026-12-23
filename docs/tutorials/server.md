@@ -88,7 +88,7 @@ $ inframac update orchard-mac
 $ inframac update orchard-mac --install
 ```
 
-The service records of a server stop daemons that the updates need, like `cloudd`, through which XProtect gets its data. `update` starts them for the run, then turns them off again. An update that restarts the Mac takes the password of the account on stdin, then ends with the unlock of FileVault over SSH, as `reboot` does.
+The service records of a server stop daemons that the updates need: `cloudd`, through which XProtect gets its data, and `mobileassetd`, without which `softwareupdate --list` leaves out the updates of macOS. `update` starts them for the run, then turns them off again. An update that restarts the Mac takes the password of the account on stdin, then ends with the unlock of FileVault over SSH, as `reboot` does.
 
 ```{todo}
 Run `update --install` on a server with a pending update that restarts it: no install has run yet, since nothing was pending.
@@ -364,7 +364,8 @@ On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1, with 68 of these service
 | Root cannot change the protected files of macOS, like the rules of XProtect     |      ✅       |         ❌          |
 | Root cannot attach a debugger to the processes of macOS, like the window server |      ✅       |         ❌          |
 | The system volume stays sealed                                                  |      ✅       |         ✅          |
-| SSH, Screen Sharing, Tailscale and `softwareupdate --list` work                 |      ✅       |         ✅          |
+| SSH, Screen Sharing and Tailscale work                                          |      ✅       |         ✅          |
+| `softwareupdate --list` lists the updates of macOS, outside `inframac update`   |      ✅       |         ❌          |
 
 On macOS 27.2.1, SIP keeps root from changing a path whose flags hold `restricted`, which `ls -lO` lists, like `/Library/Apple` and `/Library/Updates`. Some of these paths also carry the attribute `com.apple.rootless`, like `/Library/Updates`, with the value `SoftwareUpdate`. The attribute also sits on folders without that flag, like the two-letter folders of `/private/var/folders`, with the value `folders`. An account cannot set it on its own file: `xattr -w com.apple.rootless` fails with `Operation not permitted`, where another attribute works.
 
