@@ -39,7 +39,7 @@ from inframac.engine.run import (
     run_machines,
 )
 from inframac.inventory import Account, Machine, StatusPage
-from inframac.ops.defaults import KEEP_MODE_SCRIPT
+from inframac.ops.defaults import KEEP_MODE_SCRIPT, DefaultsRecord
 from inframac.ops.packages import release_key
 from inframac.pages import DOCS_URL
 from inframac.transport.base import CommandResult
@@ -942,7 +942,11 @@ def test_a_run_notes_a_key_that_no_scanned_binary_of_its_macos_carries(monkeypat
     )
     mac = FakeMac()
     outcomes = run_machine(machine(), mac, records(text), bundled_roles(), RunOptions())
-    by_key = {outcome.record.key: outcome for outcome in outcomes}
+    by_key = {
+        outcome.record.key: outcome
+        for outcome in outcomes
+        if isinstance(outcome.record, DefaultsRecord)
+    }
     assert by_key["ShowRadarOverlay"].status is Status.CHANGE
     assert by_key["ShowRadarOverlay"].note == (
         "No scanned binary of macOS 27.2.1 carries this key."
