@@ -41,6 +41,7 @@ from inframac.pages import (
     ON_MARK,
     RECORD_CHECK,
     RECORD_FOLDER,
+    RECORD_REPORT_FORM,
     REPORT_FORM,
     ROLE_CHECK,
     SERVICE_FOLDER,
@@ -274,25 +275,6 @@ def test_each_start_of_the_catalog_has_a_definition_on_the_services_page():
         not in targets
     )
     assert not missing
-
-
-def test_the_call_to_report_fills_the_fields_of_the_service_report_form():
-    """The link names a form of the repository, and fills its `service` field.
-
-    GitHub fills each field of an issue form from the query parameter named after
-    its `id`.
-    """
-    page = service_pages(weather_catalog(), [])["org.example.weatherd"]
-    link = re.search(rf"{re.escape(REPORT_FORM)}[^)]*", page)
-    assert link
-    query = parse_qs(urlsplit(link.group()).query)
-    root = Path(__file__).parents[1]
-    form = root / ".github" / "ISSUE_TEMPLATE" / query.pop("template")[0]
-    text = form.read_text(encoding="UTF-8")
-    fields = re.findall(r"^    id: (\S+)$", text, re.MULTILINE)
-    assert query.pop("title") == ["org.example.weatherd"]
-    assert query == {"service": ["org.example.weatherd"]}
-    assert "service" in fields
 
 
 def page_commands(text: str) -> list[tuple[str, dict[str, Any]]]:
@@ -709,6 +691,48 @@ def test_the_page_of_a_retired_record_links_its_successor_and_checks_nothing():
         "(../records/orchard.md#defaults-org-example-orchard-pickhour) replaces it."
     ) in page
     assert page.count("$ uvx inframac check") == 1
+    assert page.count(RECORD_REPORT_FORM) == 2
+
+
+@pytest.mark.parametrize(
+    ("form", "page", "field", "value"),
+    [
+        (
+            REPORT_FORM,
+            lambda: service_pages(weather_catalog(), [])["org.example.weatherd"],
+            "service",
+            "org.example.weatherd",
+        ),
+        (
+            RECORD_REPORT_FORM,
+            lambda: record_pages(
+                [("orchard.toml", RETIRED_ORCHARD)],
+                load_records(
+                    [("orchard.toml", RETIRED_ORCHARD)], RECORD_KINDS, retired=True
+                ),
+            )["orchard"],
+            "record",
+            "defaults:org.example.orchard:PickHour",
+        ),
+    ],
+)
+def test_the_call_to_report_fills_a_field_of_its_form(form, page, field, value):
+    """The link names a form of the repository, and fills one of its fields.
+
+    GitHub fills each field of an issue form from the query parameter named after
+    its `id`.
+    """
+    link = re.search(rf"{re.escape(form)}[^)]*", page())
+    assert link
+    query = parse_qs(urlsplit(link.group()).query)
+    root = Path(__file__).parents[1]
+    text = (root / ".github" / "ISSUE_TEMPLATE" / query.pop("template")[0]).read_text(
+        encoding="UTF-8"
+    )
+    fields = re.findall(r"^    id: (\S+)$", text, re.MULTILINE)
+    assert query.pop("title") == [value]
+    assert query == {field: [value]}
+    assert field in fields
 
 
 def test_the_page_of_a_file_of_records_links_each_bare_url():

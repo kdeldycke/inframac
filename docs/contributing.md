@@ -43,3 +43,7 @@ The [bug report form](https://github.com/kdeldycke/inframac/issues/new?template=
 ## Report on a service
 
 The [service report form](https://github.com/kdeldycke/inframac/issues/new?template=service-report.yml) adds or corrects a fact on the page of a service of macOS. The page of each service links to it, with the service filled in.
+
+## Report on a record
+
+The [record report form](https://github.com/kdeldycke/inframac/issues/new?template=record-report.yml) tells what a record did on a version of macOS: `works` when macOS took its value, `ignored` when it did not. The section of each retired record links to it, with the record filled in. The form also takes the key scan of that Mac, which `inframac lint-records --save keys.json` writes: see [Records](configuration.md#records).

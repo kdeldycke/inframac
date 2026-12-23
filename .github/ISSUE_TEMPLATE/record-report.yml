@@ -1,0 +1,49 @@
+name: Record report
+description: Report what a record of inframac did on a version of macOS
+body:
+  - type: markdown
+    attributes:
+      value: >
+        This issue is public: in each field, replace the names of your machines, accounts and networks.
+  - type: input
+    id: record
+    attributes:
+      label: Record
+      description: The ID of the record, as its section of the docs names it.
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: Version of macOS
+      description: The version that `sw_vers` prints. Add `beta` for a beta.
+      placeholder: "27.2.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      description: What macOS did with the value that the record wrote.
+      options:
+        - works
+        - ignored
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What you saw
+      description: >
+        How the value showed, or did not, like a switch of System Settings or a behavior of the app.
+        Say how the record ran, like `inframac apply --only` or the `revive` of a machine file.
+    validations:
+      required: true
+  - type: textarea
+    id: keys
+    attributes:
+      label: Key scan
+      description: >
+        The file that `inframac lint-records --save keys.json` writes on this Mac, with the Command Line Tools.
+        It holds no path, account or host name.
+      render: json

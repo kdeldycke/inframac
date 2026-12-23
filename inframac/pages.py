@@ -83,6 +83,15 @@ RECORD_FOLDER: Final = "records"
 RECORD_HEADER_RE: Final = re.compile(r"^\[\[(?P<kind>[a-z][a-z-]*)\]\]\s*$")
 """The header of a record: an array of tables named after its kind."""
 
+RECORD_REPORT_FORM: Final = (
+    "https://github.com/kdeldycke/inframac/issues/new?template=record-report.yml"
+)
+"""The issue form that the section of each retired record links to.
+
+The form is `.github/ISSUE_TEMPLATE/record-report.yml`. It asks for the result of
+a test of the record on a version of macOS, and for the key scan of that Mac.
+"""
+
 RECORD_SOURCE: Final = "inframac/data/records"
 """The folder of the files of records in a checkout, which an edit link opens."""
 
@@ -805,7 +814,11 @@ def _retired_reach(
     record: Record, records: Iterable[Record], suffixes: Mapping[str, str]
 ) -> str:
     """What the section of the retired `record` says in place of its roles: its
-    release, and the link to its successor."""
+    release, the link to its successor, and the call to report a test of it.
+
+    The query of the link to {data}`RECORD_REPORT_FORM` fills the `record` field of
+    the form and the title of the issue with the ID of the record.
+    """
     text = (
         f"Retired in `{record.retired}`: no role applies it, and the `revive` of a"
         " machine file runs it again."
@@ -821,7 +834,11 @@ def _retired_reach(
     if successor is not None:
         link = _doc(_file(successor), successor, suffixes)
         text += f" [`{successor.id}`](../{link}) replaces it."
-    return text
+    query = urlencode({"record": record.id, "title": record.id})
+    return (
+        f"{text} To report what it does on another version of macOS, open an issue"
+        f" with the [record report form]({RECORD_REPORT_FORM}&{query})."
+    )
 
 
 def _explained(*, named: bool, hosted: bool) -> Iterator[str]:
