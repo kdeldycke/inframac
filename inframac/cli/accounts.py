@@ -209,6 +209,17 @@ def _exists(machine: Machine, name: str, timeout: float) -> bool:
     return target.run((DSCL, ".", "-read", f"/Users/{name}", "UniqueID")).ok
 
 
+def _close_at_end(ctx: Context, machine: Machine, timeout: float) -> None:
+    """Close the connection to `machine` when the command ends.
+
+    The helpers of this module leave the connection open for the next step,
+    which reuses it. A run closes it at its end, but a command can end after a
+    helper, like `message`, or after a wait that missed. An SSH master left
+    open stays until its `ControlPersist` delay ends.
+    """
+    ctx.call_on_close(make_target(machine, timeout).close)
+
+
 def _run(
     ctx: Context,
     machine: Machine,
@@ -610,6 +621,7 @@ def add(
     log_path, close_log = open_log("account")
     ctx.call_on_close(close_log)
     logging.info(f"Log of this run: {log_path}")
+    _close_at_end(ctx, machine, timeout)
     try:
         planned = parse_machine(
             machine.name, with_block(text, name, block), path.parent
@@ -837,6 +849,7 @@ def message(ctx: Context, host: str, name: str, timeout: float) -> None:
     """
     machine, path = _machine_file(ctx, host)
     block = _block(ctx, path, name)
+    _close_at_end(ctx, machine, timeout)
     try:
         host_name = _host_name(machine, timeout)
     except TransportError as ex:

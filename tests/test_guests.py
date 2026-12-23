@@ -765,6 +765,29 @@ def test_message_prints_the_message_again_from_the_block(invoke, guest_inventory
     assert "Your account bob on orchard-mac is ready." in without.stdout
 
 
+def test_add_and_message_close_the_connection_they_open(
+    invoke, guest_inventory, monkeypatch
+):
+    """Both read the tailnet name last, after the run closed its connection.
+
+    An SSH master left open stays until its `ControlPersist` delay ends.
+    """
+    _, mac = guest_inventory
+    mac.tailnet = "Running"
+    steps: list[str] = []
+    monkeypatch.setattr(mac, "open", lambda: steps.append("open"))
+    monkeypatch.setattr(mac, "close", lambda: steps.append("close"))
+    added = invoke(
+        inframac, "account", "add", "orchard", "bob", input="plum-jam-7\nplum-jam-7\n"
+    )
+    assert added.exit_code == 0, added.output
+    assert steps[-1] == "close"
+    steps.clear()
+    again = invoke(inframac, "account", "message", "orchard", "bob")
+    assert again.exit_code == 0, again.output
+    assert steps == ["open", "close"]
+
+
 def test_add_prints_the_message_for_a_new_account_only(invoke, guest_inventory):
     _, mac = guest_inventory
     mac.tailnet = "Running"
