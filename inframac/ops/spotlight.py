@@ -45,9 +45,6 @@ MDUTIL: Final = "/usr/bin/mdutil"
 ROOT_VOLUME: Final = "/"
 """The volume whose indexing state the record reads."""
 
-SERVER_DISABLED: Final = "Spotlight server is disabled."
-"""What `mdutil` prints when `mds` does not answer."""
-
 _FACT_KEY: Final = ("spotlight",)
 
 

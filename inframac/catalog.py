@@ -164,14 +164,6 @@ class Catalog:
                 return family, entry
         return None
 
-    def family_of(self, label: str) -> Family | None:
-        """The family of a label, whatever its kind."""
-        for kind in KINDS:
-            found = self.find(kind, label)
-            if found:
-                return found[0]
-        return None
-
 
 def default_folder() -> Path:
     """The folder of the catalog in the package."""
