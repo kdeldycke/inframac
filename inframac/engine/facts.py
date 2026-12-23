@@ -145,6 +145,13 @@ BASIC_FACTS: Final[
 
 Each command is a base-system tool. A tool of the Command Line Tools, like
 `git` or `python3`, starts their installer on a Mac that lacks them.
+
+On macOS 27.3.1, the binary of `xcode-select` names the link
+`/var/db/xcode_select_link`, and a report says that this link holds the folder
+that `xcode-select --switch` selects. On a desktop with the Command Line Tools
+and no Xcode, the link did not exist, and `xcode-select -p` printed
+`/Library/Developer/CommandLineTools`, from the default search that its manual
+page names. A read of the link alone misses these tools.
 """
 
 

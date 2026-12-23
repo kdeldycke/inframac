@@ -264,6 +264,7 @@ Another job than setting up and checking Macs:
 - [utiluti](https://github.com/scriptingosx/utiluti) (~320 stars): sets the default apps.
 - [OptiMac](https://github.com/VonKleistL/OptiMac) (~280 stars): an app that shows the memory, CPU and network use of the Mac, and offers cleanups and tweaks. Read at `95d8f2a`, its SwiftUI source lists 28 of them, like `purge`, `mdutil` and `defaults` writes, but runs none. Its Python version, which the `V3.0` tag holds, ran them.
 - [mergen](https://github.com/sametsazak/mergen) (~250 stars): an app that audits security settings.
+- [MachKit](https://github.com/rhevorn/machkit) (~240 stars): an app that cleans caches, logs and the leftovers of apps, with an uninstaller, a monitor of the system and the network, a screenshot tool and 20 small tools. Read at `2.3.2`, it also lists the login items, the background items and the extensions, and edits `/etc/hosts`.
 - [enableAppleIntelligence](https://github.com/WhiteSoulss/enableAppleIntelligence) (~180 stars): turns on Apple Intelligence where Apple does not offer it.
 - [setup-checklist](https://github.com/Jamf-Concepts/setup-checklist) (~140 stars) and [jamf_terraform_baselines](https://github.com/thesammykins/jamf_terraform_baselines) (no star): need Jamf Pro.
 - [Contour](https://github.com/macadmins/contour) (~100 stars): writes configuration profiles and DDM declarations for an MDM to deliver.

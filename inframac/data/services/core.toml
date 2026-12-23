@@ -236,6 +236,10 @@ role = "Writes and rotates the system log."
 [daemon."com.apple.backgroundtaskmanagementd"]
 # On macOS 27.2.1, it keeps the login items and the background items of every account in `/private/var/db/com.apple.backgroundtaskmanagement`. Every account can read its files, `BackgroundItems-v18*.btm`, and only root can write them. Its manual page names `/var/db/backgroundtaskmanagement` and `btmtool`, and neither exists on macOS 27.2.1. The usage of `sfltool` lists the verbs `dumpbtm` and `resetbtm`. An account holds no `~/Library/Application Support/com.apple.backgroundtaskmanagementagent`, a folder that setup scripts delete to clear the login items.
 #
+# On a desktop under macOS 27.3.1, that folder held one file for each account, and one each for root and for `nobody`, the user ID -2. The name of each file holds the `GeneratedUID` of its account, like `BackgroundItems-v18-FFFFEEEE-DDDD-CCCC-BBBB-AAAA00000000.btm` for root. One more file, `BackgroundItems-v18.btm`, holds no ID in its name.
+#
+# A report that names no version of macOS says that the database keeps the item of a deleted app, with the last path of the app, like a path in `~/.Trash`. The report adds that macOS has no command to delete one item. `sfltool resetbtm` clears the items of every app, and the Mac then needs a restart. After the restart, the apps that remain register their items again, and some items need an approval again.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Resources/backgroundtaskmanagementd"
 starts = ["on demand"]
@@ -244,6 +248,8 @@ first-seen = "27.2.1"
 role = "Tracks login items and third-party daemons, like tailscaled."
 
 [daemon."com.apple.backupd"]
+# On macOS 27.3.1, the binary of `backupd` names `Backups.backupdb` and folders whose name ends in `.inProgress`. It also carries the message `Failed to convert old in-progress backup directory into an interrupted backup directory.` A report that names no version of macOS says that a failed backup leaves its `.inProgress` folder in `Backups.backupdb`, on the destination.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 129 MB, for the system.
 program = "/System/Library/CoreServices/TimeMachine/backupd"
 starts = ["on demand"]

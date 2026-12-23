@@ -87,6 +87,10 @@
 - Note where System Settings asks to approve a new kernel extension, on macOS 15 and later.
 - Note that `csrutil enable --without kext` also stops iPhone and iPad apps, on macOS 27.
 - Note how System Settings writes a region that differs from the language in `AppleLocale`, from macOS 14.
+- Note that macOS 27.3.1 keeps the background items of each account in a file of its own, and what a report says `sfltool resetbtm` clears.
+- Note where an account keeps its language models on macOS 27.3.1, which Time Machine skips.
+- Note the folders of `~/Library/iTunes` that the device agent of macOS 27.3.1 names for the firmware of devices.
+- Note the `.inProgress` folders that a report says a failed Time Machine backup leaves on its destination.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

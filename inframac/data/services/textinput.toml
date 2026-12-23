@@ -53,7 +53,11 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.applespell"]
+# On a desktop under macOS 27.3.1, an account kept language models in `~/Library/LanguageModeling`, one bundle per language, like `en-dynamic.lm`. Only the account can read the files `dynamic-lexicon.dat` and `dynamic.dat` of each bundle. AppleSpell logged `Begin background task maintainLanguageModels` in the same second that these files changed. Each bundle carries the sticky exclusion of Time Machine, the attribute `com.apple.metadata:com_apple_backup_excludeItem`, and `tmutil isexcluded` reports it as `[Excluded]`. A report says that macOS makes these files again as the account types and dictates.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 32 MB, in the session of 1 account.
+#
+# On a desktop under macOS 27.3.1, the bundles of one account held 176 KB in total.
 program = "/System/Library/Services/AppleSpell.service/Contents/MacOS/AppleSpell"
 starts = ["on demand"]
 added = "15.8.2"

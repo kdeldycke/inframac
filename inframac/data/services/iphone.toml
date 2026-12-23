@@ -64,6 +64,10 @@ role = "Finds the devices of Music, not the Bluetooth of AirPods."
 
 [agent."com.apple.AMPDevicesAgent"]
 # On macOS 27.2.1, the backups that Finder makes of an iPhone or iPad go to `~/Library/Application Support/MobileSync/Backup`, in one folder per device.
+#
+# On macOS 27.3.1, the binary of this agent names a folder for the firmware of each kind of device, like `iPhone Software Updates`, `iPad Software Updates`, `Apple Watch Software Updates` and `Mac Software Updates`, and a folder `iPhone Carrier Support`. On a desktop under macOS 27.3.1, `~/Library/iTunes` held only `iPhone Carrier Support/version`: a property list of the carrier bundles of iPhones, each with a URL on `updates.cdn-apple.com`. A report says that the firmware folders are in `~/Library/iTunes` too, and that each one keeps the firmware that the Mac downloaded to update or restore a device. Without it, the next update or restore downloads the firmware again.
+#
+# On a desktop under macOS 27.3.1, `iPhone Carrier Support/version` held 6.4 MB.
 program = "/System/Library/PrivateFrameworks/AMPDevices.framework/Versions/A/Support/AMPDevicesAgent"
 starts = ["on demand"]
 added = "15.8.2"
