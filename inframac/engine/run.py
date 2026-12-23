@@ -520,6 +520,7 @@ def run_machine(
     facts = Facts(target, controller)
     try:
         outcomes = _run(machine, target, facts, records, roles, options)
+        note_missing_keys(outcomes, facts)
         if (
             options.page
             and not options.only
@@ -532,6 +533,36 @@ def run_machine(
     except TransportError as ex:
         return [Outcome(None, machine.name, None, Status.ERROR, note=str(ex))]
     return outcomes
+
+
+def note_missing_keys(outcomes: Sequence[Outcome], facts: Facts) -> None:
+    """Add a note to each record whose key no scanned binary of its macOS carries.
+
+    `inframac/data/keys.toml` lists the versions of macOS whose binaries carry each
+    key: see {func}`inframac.engine.lint.key_note`. A skipped record gets no such
+    note, nor any record of a machine that gives no version of macOS. The plan
+    reads the version with the basic facts, so the note costs no round trip.
+    """
+    from .lint import bundled_key_history, key_note
+
+    if all(
+        outcome.record is None or outcome.status is Status.SKIPPED
+        for outcome in outcomes
+    ):
+        return
+    try:
+        version = facts.basics().get("macos-version")
+    except TransportError:
+        return
+    if not version:
+        return
+    history = bundled_key_history()
+    for outcome in outcomes:
+        if outcome.record is None or outcome.status is Status.SKIPPED:
+            continue
+        note = key_note(outcome.record, version, history)
+        if note:
+            outcome.note = " ".join(filter(None, (outcome.note, note)))
 
 
 def _run(

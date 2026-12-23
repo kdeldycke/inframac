@@ -18,6 +18,7 @@ from inframac.engine.lint import (
     default_keys_file,
     dump_key_history,
     dump_key_scan,
+    key_note,
     key_scan,
     lint,
     load_key_history,
@@ -421,6 +422,31 @@ def test_a_history_of_the_keys_that_does_not_load(tmp_path, text):
     path.write_text(text, encoding="UTF-8")
     with pytest.raises(ValueError):
         load_key_history(path)
+
+
+RADAR = '[[defaults]]\ndomain = "{}"\nkey = "ShowRadarOverlay"\nvalue = true\nroles = ["owner"]\n'
+"""A record of the key of {data}`RADAR_HISTORY`, in the domain that it formats."""
+
+RADAR_HISTORY = {"ShowRadarOverlay": {"26.7.2": True, "27.3.1": False}}
+"""A key that the binaries of macOS 26.7.2 carry, and those of 27.3.1 lack."""
+
+
+@pytest.mark.parametrize(
+    ("domain", "version", "note"),
+    [
+        ("com.apple.weather", "27.3.1", "27.3.1"),
+        ("com.apple.weather", "27.4", "27.3.1"),
+        ("com.apple.weather", "27.2.1", None),
+        ("com.apple.weather", "26.7.2", None),
+        ("com.apple.weather", "15.8.2", None),
+        ("com.apple.weather", "Tahoe", None),
+        ("org.example.weather", "27.3.1", None),
+    ],
+)
+def test_key_note_names_the_nearest_scan_that_lacks_the_key(domain, version, note):
+    (record,) = records(RADAR.format(domain))
+    expected = f"No scanned binary of macOS {note} carries this key." if note else ""
+    assert key_note(record, version, RADAR_HISTORY) == expected
 
 
 def test_macos_build_needs_a_version(monkeypatch):

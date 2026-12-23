@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from inframac.engine import lint as lint_module
 from inframac.engine.facts import Facts
 from inframac.engine.plan import (
     NEEDS_ROOT,
@@ -924,6 +925,30 @@ def test_the_report_says_what_the_tests_found_of_a_revived_record():
     assert outcome.note == (
         "Retired in 0.4.0: works on macOS 26.7.2, ignored on macOS 27.2.1."
     )
+
+
+def test_a_run_notes_a_key_that_no_scanned_binary_of_its_macos_carries(monkeypatch):
+    """The note comes after the note of the status, and a skipped record gets none."""
+    history = {
+        "ShowRadarOverlay": {"27.2.1": False},
+        "ShowSnowfallOverlay": {"27.2.1": False},
+    }
+    monkeypatch.setattr(lint_module, "bundled_key_history", lambda: history)
+    text = (
+        '[[defaults]]\ndomain = "com.apple.weather"\nkey = "ShowRadarOverlay"\n'
+        'value = true\nroles = ["owner"]\n\n'
+        '[[defaults]]\ndomain = "com.apple.weather"\nkey = "ShowSnowfallOverlay"\n'
+        'value = true\nroles = ["owner"]\nmacos = ">=28.0"\n'
+    )
+    mac = FakeMac()
+    outcomes = run_machine(machine(), mac, records(text), bundled_roles(), RunOptions())
+    by_key = {outcome.record.key: outcome for outcome in outcomes}
+    assert by_key["ShowRadarOverlay"].status is Status.CHANGE
+    assert by_key["ShowRadarOverlay"].note == (
+        "No scanned binary of macOS 27.2.1 carries this key."
+    )
+    assert by_key["ShowSnowfallOverlay"].status is Status.SKIPPED
+    assert by_key["ShowSnowfallOverlay"].note == "macOS 27.2.1 is not >=28.0."
 
 
 def test_a_plan_reads_the_machine_in_few_round_trips():

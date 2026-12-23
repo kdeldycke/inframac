@@ -53,6 +53,7 @@ import re
 import subprocess
 import tomllib
 from dataclasses import dataclass
+from functools import cache
 from importlib.resources import files
 from pathlib import Path
 from typing import Final
@@ -434,6 +435,34 @@ def nearest(versions: Iterable[str], version: str) -> str | None:
         return max(below, key=version_key)
     above = [other for other in versions if version_key(other) > key]
     return min(above, key=version_key) if above else None
+
+
+@cache
+def bundled_key_history() -> dict[str, dict[str, bool]]:
+    """The history of the keys of the package, read once: see {func}`key_note`."""
+    return load_key_history(default_keys_file())
+
+
+def key_note(
+    record: Record, version: str, history: Mapping[str, Mapping[str, bool]]
+) -> str:
+    """The note of a record whose key no scanned binary of macOS `version` carries.
+
+    The scan is the one of `history` nearest to `version`, as {func}`nearest`
+    picks it, and the note names its version. A record of another vendor, a key
+    that no scan judged, and a version that is not one of macOS get no note.
+    """
+    if (
+        not isinstance(record, DefaultsRecord)
+        or not apple_key(record)
+        or not VERSION_RE.match(version)
+    ):
+        return ""
+    versions = history.get(record.key, {})
+    scanned = nearest(versions, version)
+    if scanned is None or versions[scanned]:
+        return ""
+    return f"No scanned binary of macOS {scanned} carries this key."
 
 
 def merge_keys(

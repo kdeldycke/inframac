@@ -12,6 +12,7 @@
 - Retire the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates`, a key that the App Store ignores on macOS 27.2.1.
 - Add `--save`, `--load` and `--update` to `lint-records`, which keep in `inframac/data/keys.toml` the versions of macOS whose binaries carry each key.
 - Scan the keys of the records each week on the macOS runners, beside the services.
+- Note in the reports of `check` and `apply` each record whose key no scanned binary of the macOS of the machine carries.
 - Add a record report form, which the section of each retired record links to, for the result of a test on another version of macOS.
 - Add the `nvram` record kind, which sets a variable of the firmware, and turn off the startup chime of each server.
 - Turn off App Nap for the apps of the `admin` account of each server, which App Nap slowed once the display slept.
