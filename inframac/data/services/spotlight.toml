@@ -83,6 +83,7 @@ role = "The context store agent of CoreDuet."
 program = "/System/Library/CoreServices/Spotlight.app/Contents/MacOS/Spotlight"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
+role = "Shows Spotlight in the menu bar."
 
 [agent."com.apple.biomesyncd"]
 program = "/usr/libexec/biomesyncd"

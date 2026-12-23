@@ -1,3 +1,11 @@
+# On macOS 26.7.3, a report with two displays shows `Unable to display menu bar items`.
+#
+# `Displays have separate Spaces` is off. Turning the setting back on and logging out and in restores the display of the items.
+
+# On macOS 15.3, a report ties `Automatically hide and show the menu bar` set to `Always` to wrong item movement.
+#
+# The movement stays wrong until the Mac restarts. `In Full Screen Only` avoids this report.
+
 # Enable input menu in menu bar.
 [[defaults]]
 domain = "com.apple.TextInputMenu"
@@ -157,6 +165,11 @@ roles = ["owner"]
 
 # Items with no module code of their own are plain status items, keyed by the
 # name AppKit files them under.
+# On macOS 15.3.2, an item that extends into the notch is forcibly hidden; moving it left does not help.
+#
+# ```{todo}
+# Test on macOS 27.2.1 whether setting `NSStatusItem.isVisible` to `false` deletes `NSStatusItem Preferred Position`.
+# ```
 [[defaults]]
 domain = "com.apple.controlcenter"
 key = "NSStatusItem Visible BentoBox"
@@ -261,6 +274,14 @@ key = "TimeAnnouncementsEnabled"
 value = false
 roles = ["owner"]
 
+# On macOS 15.3.2, each app stores its own menu bar item positions in its defaults plist. A Command-drag updates that domain.
+#
+# On macOS 27.0.1, a report names `trackedApplications` of `group.com.apple.controlcenter` as the per-application hiding preference.
+#
+# ```{todo}
+# Test with Full Disk Access on macOS 27.2.1 whether that key stores the choice.
+# ```
+#
 # Order of the menu bar icons, left to right. macOS 27 keeps it in the group
 # container of its menu bar agent, one number per icon: the distance from the
 # right edge of the screen. macOS moves the numbers as icons come and go, so the

@@ -145,6 +145,9 @@
 - Fix the reads of a file as another account, which failed on the `getcwd` error of the shell when the home folder of the connection is at mode 700.
 - Fix the first login of a new account on a server, which stopped at its wallpaper: keep the `mbusertrampoline` daemon and the `mbuseragent` agent of Setup Assistant on.
 - Fix the access lists of an account with a new user ID, which `dsmemberutil` reported unchanged until a flush of its cache.
+- Document macOS menu bar ownership, spacing and autohide behavior in the catalog and records.
+- Document WindowServer screen capture behavior and the Shazam item restriction.
+- Add a menu bar manager to the read list and the excluded benchmark projects.
 
 ## [`0.2.0` (2026-12-18)](https://github.com/kdeldycke/inframac/compare/v0.1.1...v0.2.0)
 

@@ -51,6 +51,8 @@ first-seen = "27.2.1"
 role = "Apple Music and iTunes Match in the cloud."
 
 [agent."com.apple.shazamd"]
+# On macOS 15.1.1, macOS does not let an app hide the Shazam menu bar item.
+#
 program = "/System/Library/Frameworks/ShazamKit.framework/shazamd"
 starts = ["on demand"]
 sessions = ["Aqua"]

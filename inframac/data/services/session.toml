@@ -70,12 +70,17 @@ starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.MenuBarAgent"]
+# ```{todo}
+# Test on macOS 27.2.1 whether this agent draws the menu bar into one window. Check whether its items have separate windows. A macOS 27.0 report names both behaviors.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 63 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent"
 starts = ["at load", "kept alive", "on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "27.0.1"
 first-seen = "27.2.1"
+role = "Draws the menu bar and its items."
 
 [agent."com.apple.OSDUIHelper"]
 program = "/System/Library/CoreServices/OSDUIHelper.app/Contents/MacOS/OSDUIHelper"
@@ -104,20 +109,34 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.WindowManager.agent"]
+# ```{todo}
+# Test on macOS 27.2.1 whether this agent owns the wallpaper window. A macOS 27.0 report names it as the owner.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 47 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/WindowManager.app/Contents/MacOS/WindowManager"
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Manages windows and the desktop wallpaper."
 
 [agent."com.apple.controlcenter"]
+# On macOS 26, Control Center owns each menu bar item window. The window owner is not the application that created the item.
+#
+# On macOS 15.2 and 14.7.1, `NSStatusItemSpacing` and `NSStatusItemSelectionPadding` are global current-host keys. They control menu bar spacing and selection padding. Deleting them restores the default. Apps with menu bar items can need a relaunch for a change to appear.
+#
+# ```{todo}
+# Test on macOS 27.2.1 whether these spacing keys still apply. Check whether `com.apple.controlcenter.statusitems` is a `launchd` label.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 147 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter"
 starts = ["kept alive", "on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Draws Control Center and hosts menu bar items."
 
 [agent."com.apple.controlcenter.PreloginSystemBannerRenderer"]
 program = "/System/Library/CoreServices/PreloginSystemBannerRenderer.app/Contents/MacOS/PreloginSystemBannerRenderer"
