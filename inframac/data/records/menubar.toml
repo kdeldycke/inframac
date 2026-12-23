@@ -170,9 +170,18 @@ roles = ["owner"]
 # On macOS 15.3.2, macOS hides an item that extends into the notch, and a move
 # of the item to the left does not show it again.
 #
+# On macOS 27.2.1, AppKit reads `NSStatusItem VisibleCC {name}` of the domain
+# of the app first. It reads `NSStatusItem Visible {name}` only when the first
+# key is absent, and then copies its value to the first key. `isVisible` of
+# `NSStatusItem` writes `NSStatusItem VisibleCC {name}`, 0 or 1, and leaves the
+# position of the item in the group container of the menu bar agent, below: the
+# domain of the app holds no `NSStatusItem Preferred Position` key. Neither key
+# hid the icon of Control Center, `BentoBox`, after Control Center started again.
+#
 # ```{todo}
-# Test on macOS 27.2.1 whether setting `NSStatusItem.isVisible` to `false`
-# deletes `NSStatusItem Preferred Position`.
+# Test during a FaceTime call whether Control Center reads
+# `NSStatusItem VisibleCC FaceTime`, then write that key in place of
+# `NSStatusItem Visible FaceTime`, which stops counting once the first exists.
 # ```
 [[defaults]]
 domain = "com.apple.controlcenter"
@@ -281,13 +290,12 @@ roles = ["owner"]
 # On macOS 15.3.2, each app keeps the positions of its menu bar items in its own
 # `defaults` domain, which a drag with Command held updates.
 #
-# On macOS 27.0.1, a report names `trackedApplications` of
-# `group.com.apple.controlcenter` as the key that holds, for each app, the
-# choice to hide its menu bar items.
-#
-# ```{todo}
-# Test with Full Disk Access on macOS 27.2.1 whether that key stores the choice.
-# ```
+# On macOS 27.2.1, `trackedApplications` of `group.com.apple.controlcenter`, in
+# its group container, holds the choice of Allow in the Menu Bar for each app:
+# the switch of an app in the Menu Bar pane set `isAllowed` of its entry to
+# `false`, then back to `true`. The value is a property list in a data value,
+# which reached the file about 10 seconds after the click. The pane listed no
+# app signed ad hoc, and its write dropped the entry of such an app.
 #
 # Order of the menu bar icons, left to right. macOS 27 keeps it in the group
 # container of its menu bar agent, one number per icon: the distance from the
