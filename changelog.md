@@ -28,6 +28,7 @@
 - Turn off Live Text in the `admin` and `guest` accounts, and write the keys that System Settings adds for reduced motion and transparency.
 - Turn off AirDrop in Finder in the `admin` and `guest` accounts, with the `DisableAirDrop` key of `com.apple.NetworkBrowser`.
 - Add `launch` to `container` records: `launch = false` creates the folder of the container without opening the app, which takes it at its first start.
+- Add `seed` to `defaults` records: keys that the write adds where the domain holds none, and that no check compares.
 - Run `apply` and `check` on this Mac, with no inventory, when `--only` selects records: the Mac takes the roles of these records.
 - Draw the logo of inframac beside its version, the Python, the platform and the address of the docs, when `inframac --version` prints in color.
 - Apply the `app-extension` records of every account, not only the one of the connection: `pluginkit` runs through `launchctl asuser` for the others.
@@ -41,6 +42,7 @@
 - Fix `update --install` on a laptop with the `server` role, where macOS failed the update before its download while the records kept `nfcd` off.
 - Fix `update --install`, which waited an hour for the unlock after a restart that unlocks FileVault by itself, then failed and kept the woken daemons on.
 - Fix `update --install`, which waited 15 minutes for a restart after `softwareupdate` failed, then hid its error and kept the woken daemons on.
+- Fix the Aerial wallpaper of each new `owner` account of a workstation, which `WallpaperAgent` replaced with the default one at the first login.
 - Add a section to the page of each service that a record names, with one-line `check` and `apply` commands that run the records of this service on this Mac.
 - Add an *On for* fact to the page of each service that a role turns on, like `com.apple.FileProvider`.
 - End the section of each record, on the page of its file, with a one-line `check` command that runs this record on this Mac.

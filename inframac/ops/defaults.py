@@ -50,6 +50,20 @@ A record whose `item` matches no table is in sync: it has nothing to set.
 With `once = true`, the record sets a key only where the domain holds none, then
 leaves it to the app, like the position of an item that the user drags.
 
+`seed` holds keys that a merged record adds under `value` where the domain holds
+no key, and never compares, like the dates that an app stamps at each use but
+needs in a new store:
+
+```{code-block} toml
+[[defaults]]
+domain = "org.example.pantry"
+key = "Jar"
+value = { Label = "Honey" }
+merge = true
+seed = { Filled = 2026-12-01T12:00:00 }
+roles = ["owner"]
+```
+
 `encoding` stores the value in a `data` value, for the apps that keep a setting
 as a blob: `json` writes its JSON text, and `binary-plist` its binary property
 list. In a keyed archive, a `{"CF$UID" = n}` table stands for a UID.
@@ -494,6 +508,11 @@ class DefaultsRecord(Record):
     counts on its own.
     """
 
+    seed: dict[str, Any] | None = None
+    """Keys that the write adds under `value` where the domain holds no key, and
+    that the record never compares, like the dates that an app stamps at each
+    use. A nested table merges with the table of `value` that it names."""
+
     encoding: str | None = None
     """Store `value` in a `data` value: `json` writes its JSON text, and
     `binary-plist` its binary property list."""
@@ -548,6 +567,16 @@ class DefaultsRecord(Record):
         if self.once and self.absent:
             msg = "once = true needs a value to set."
             raise ValueError(msg)
+        if self.seed is not None:
+            if not (
+                self.merge
+                and isinstance(self.value, dict)
+                and isinstance(self.seed, dict)
+                and self.item is None
+            ):
+                msg = "seed needs merge = true, a table as value and a table as seed."
+                raise ValueError(msg)
+            _check_type(self.seed)
         if len(self.suffix_of) == 1:
             msg = "suffix-of needs at least two keys, which share the suffix."
             raise ValueError(msg)
@@ -792,6 +821,8 @@ class DefaultsRecord(Record):
         if self.item is not None:
             return self._compare_item(current, desired)
         if current is ABSENT:
+            if self.seed is not None:
+                desired = deep_merge(self.seed, desired)
             written = encode(desired, self.encoding) if self.encoding else desired
             return False, written, current
         if self.once and not self.merge:

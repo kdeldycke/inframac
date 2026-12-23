@@ -109,8 +109,16 @@ macOS = true
 # for new ones: the value is what `WallpaperAgent` of macOS 27.3 stores for that
 # choice. With `merge`, the dates that it stamps at each use do not drift. It
 # keeps the store in memory and writes it back when it stops, so the change
-# waits for the end of the session. Before Aerial runs once, macOS knows no
-# wallpaper extension of it, and shows no wallpaper.
+# waits for the end of the session. Before Aerial runs once in the account,
+# `WallpaperAgent` of macOS 27.3.1 finds no provider for it and shows its own
+# aerial, but keeps the choice: Aerial shows once its login item starts it.
+#
+# The store of a new account needs the dates and the `Displays` and `Spaces`
+# keys too, as for the black wallpaper of `general.toml`. Without them, at the
+# first login of a new `owner` account, `WallpaperAgent` of macOS 27.3.1 logged
+# `Unable to read Index: DecodingError.keyNotFound` and stored the default
+# wallpaper. `seed` writes fixed dates where the store holds no key, and the
+# records do not compare them.
 [[defaults]]
 domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"
 key = "AllSpacesAndDisplays"
@@ -118,6 +126,11 @@ value-file = "wallpaper-aerial.plist"
 merge = true
 closed = ["WallpaperAgent"]
 roles = ["workstation", "owner"]
+tested = { "27.3.1" = "works" }
+
+[defaults.seed]
+Desktop = { LastSet = 2026-12-01T12:00:00, LastUse = 2026-12-01T12:00:00 }
+Idle = { LastSet = 2026-12-01T12:00:00, LastUse = 2026-12-01T12:00:00 }
 
 [[defaults]]
 domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"
@@ -126,3 +139,26 @@ value-file = "wallpaper-aerial.plist"
 merge = true
 closed = ["WallpaperAgent"]
 roles = ["workstation", "owner"]
+tested = { "27.3.1" = "works" }
+
+[defaults.seed]
+Desktop = { LastSet = 2026-12-01T12:00:00, LastUse = 2026-12-01T12:00:00 }
+Idle = { LastSet = 2026-12-01T12:00:00, LastUse = 2026-12-01T12:00:00 }
+
+[[defaults]]
+domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"
+key = "Displays"
+value = {}
+once = true
+closed = ["WallpaperAgent"]
+roles = ["workstation", "owner"]
+tested = { "27.3.1" = "works" }
+
+[[defaults]]
+domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"
+key = "Spaces"
+value = {}
+once = true
+closed = ["WallpaperAgent"]
+roles = ["workstation", "owner"]
+tested = { "27.3.1" = "works" }

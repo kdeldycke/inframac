@@ -97,6 +97,14 @@ PREFIX = "inframac."
             "once = true needs a value",
         ),
         (
+            KEY + "value = { full = false }\nroles = ['owner']\nseed = { jars = 3 }",
+            "seed needs merge = true",
+        ),
+        (
+            KEY + "value = { full = false }\nroles = ['owner']\nmerge = true\nseed = 3",
+            "seed needs merge = true",
+        ),
+        (
             KEY + "value = 1\nroles = ['owner']\nsuffix-of = ['Rain']",
             "suffix-of needs at least two keys",
         ),

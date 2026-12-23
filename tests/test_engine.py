@@ -353,6 +353,45 @@ def test_a_merged_table_with_once_seeds_every_key_where_the_domain_holds_none():
     )
 
 
+SEEDED = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Forecast"
+merge = true
+roles = ["owner"]
+
+[defaults.value]
+Alerts = { Storm = true }
+
+[defaults.seed]
+Alerts = { Issued = 2026-12-01T12:00:00 }
+Station = "Harbor"
+"""
+
+
+def test_a_seed_goes_in_with_a_new_key_and_never_compares():
+    mac = FakeMac()
+    assert [outcome.status for outcome in apply(mac, SEEDED)] == [Status.APPLIED]
+    forecast = mac.domains["org.example.weather"]["Forecast"]
+    assert forecast == {
+        "Alerts": {"Issued": datetime(2026, 12, 1, 12), "Storm": True},
+        "Station": "Harbor",
+    }
+    forecast["Alerts"]["Issued"] = datetime(2026, 12, 24, 8)
+    del forecast["Station"]
+    assert statuses(plan(mac, SEEDED)) == [
+        ("defaults:org.example.weather:Forecast", Status.OK)
+    ]
+
+
+def test_a_seed_stays_out_of_a_key_that_the_domain_holds():
+    mac = FakeMac(
+        domains={"org.example.weather": {"Forecast": {"Alerts": {"Storm": False}}}}
+    )
+    assert [outcome.status for outcome in apply(mac, SEEDED)] == [Status.APPLIED]
+    assert mac.domains["org.example.weather"]["Forecast"] == {"Alerts": {"Storm": True}}
+
+
 NESTED = """
 [[defaults]]
 domain = "org.example.weather"
