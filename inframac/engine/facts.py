@@ -35,7 +35,23 @@ FactT = TypeVar("FactT")
 TCC_DATABASE: Final = "/Library/Application Support/com.apple.TCC/TCC.db"
 """The system TCC database. Opening it needs full disk access. On macOS 27.3, its
 mode is `0644` and root owns it: a process that does not run as root opens it
-once it has that access."""
+once it has that access.
+
+With SIP off, on macOS 27.2.1, a process without that access opened it too. It
+also read the data that full disk access guards, like the bookmarks of Safari
+and the preferences in its container: a LaunchAgent of an account and a daemon
+as root read them all. The `full-disk-access` check then holds, whatever the
+setting of {data}`REMOTE_LOGIN_FULL_DISK_ACCESS`, and the records of the
+sandboxed apps read their keys.
+"""
+
+REMOTE_LOGIN_FULL_DISK_ACCESS: Final = (
+    "System Settings > General > Sharing > Remote Login > (i) > Allow full disk"
+    " access for remote users"
+)
+"""The setting that gives full disk access to the SSH sessions of a Mac. With
+the setting on, on macOS 27.2.1, {data}`TCC_DATABASE` held an allowed
+`kTCCServiceSystemPolicyAllFiles` row for `/usr/libexec/sshd-keygen-wrapper`."""
 
 HOMEBREW_PREFIX: Final = "/opt/homebrew"
 """Homebrew's prefix on Apple silicon."""
@@ -252,9 +268,8 @@ CHECKS: Final[dict[str, Check]] = {
             "full-disk-access",
             _basic("full-disk-access"),
             "Give full disk access to the process that runs the commands. Over SSH:"
-            " System Settings > General > Sharing > Remote Login > (i) > Allow full"
-            " disk access for remote users. Locally: add the terminal app in System"
-            " Settings > Privacy & Security > Full Disk Access.",
+            f" {REMOTE_LOGIN_FULL_DISK_ACCESS}. Locally: add the terminal app in"
+            " System Settings > Privacy & Security > Full Disk Access.",
         ),
         Check(
             "gui-session",

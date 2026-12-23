@@ -20,11 +20,11 @@ A new Mac starts with Setup Assistant, which runs by hand: without device manage
    | Touch ID                                        | Optional. A finger enrolled here also works on a server: see [Touch ID](server.md#touch-id). |
    | Time Zone                                       | Pick yours.                                                                                  |
 
-4. In System Settings > General > Sharing, turn on Remote Login. In its (i) panel, turn on Allow full disk access for remote users, and allow access for administrators only. Without full disk access, macOS hides the preferences of the sandboxed apps from SSH logins, and their records report ✋ blocked.
+4. In System Settings > General > Sharing, turn on Remote Login. In its (i) panel, turn on Allow full disk access for remote users, and allow access for administrators only. Without full disk access, macOS hides the preferences of the sandboxed apps from SSH logins, and their records report ✋ blocked. `inframac bootstrap` tells whether its SSH session has full disk access.
 
 5. Reserve the address of the Mac in your router, so that it stays the same.
 
-6. Optional: to check the host key of the Mac at the first connection, print its fingerprint in Terminal:
+6. Optional: to check the host key of the Mac at the first connection, print its fingerprint in Terminal. `inframac bootstrap` prints the fingerprint that the controller pins, which must be the same:
 
    ```shell-session
    $ ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
@@ -54,9 +54,7 @@ The controller is the Mac that runs inframac, like your laptop.
 4. Continue with [Set up a server](server.md): the machine file, the password in the keychain, then `inframac bootstrap`, which installs the key of the controller and the `sudo` rule.
 
 ```{todo}
-- Make `bootstrap` check that its SSH session has full disk access, and name the toggle of step 4 of *At the Mac* when it has not: today, only the records of the sandboxed apps report it, as ✋ blocked.
-- Make `bootstrap` print the fingerprint of the host key that it pins, to compare with the one of step 6 of *At the Mac*.
-- Test whether the `sshd` that unlocks FileVault answers over Wi-Fi: users report that only Ethernet is up before the unlock.
+Test whether the `sshd` that unlocks FileVault answers over Wi-Fi: users report that only Ethernet is up before the unlock.
 ```
 
 ## A Mac that sets itself up

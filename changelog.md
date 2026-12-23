@@ -13,6 +13,7 @@
 - Keep `mobileassetd` on in each server, which brings the trust store, revoked keys, refused kernel extensions and time zone data between macOS updates.
 - Add a `group` field to `screen-sharing-connection` records, which lists the connection in a group of the sidebar of Screen Sharing, created when it is missing.
 - Add a `password` field to `time-machine-destination` records, which adds a missing destination with the password of its share from the keychain of the controller.
+- Print the fingerprint of the host key that `bootstrap` pins, and tell whether its SSH session has full disk access, which the records of sandboxed apps need.
 - Remove the login item of SwiftBar from the `owner` account of workstations, where `mpm.app` replaces it.
 - Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account, not only in the `owner` account.
 - Open the sidebar of Safari on its bookmarks in the `owner` account of each desktop.

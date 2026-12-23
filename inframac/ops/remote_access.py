@@ -52,7 +52,9 @@ roles = ["guest"]
 for `bootstrap`. It pins the host key of the machine, installs the key of the
 controller with the password of the account, then the `sudo` rule: each step
 that a machine already holds is skipped. The records of the machine then do the
-rest, with no password.
+rest, with no password. It also prints the fingerprint of the pinned host key,
+to compare with the one that the Mac prints at its screen, and tells whether
+the SSH session has full disk access.
 """
 
 from __future__ import annotations
@@ -68,6 +70,7 @@ from xml.parsers.expat import ExpatError
 
 from click_extra import run_cli
 
+from ..engine.facts import BASIC_FACTS, REMOTE_LOGIN_FULL_DISK_ACCESS
 from ..engine.plan import Status, Step
 from ..engine.records import Record
 from ..secrets import SecretReference, askpass_program
@@ -543,6 +546,15 @@ FIRST_CONTACT: Final = (
 host key of a new machine pinned on first sight. A known machine whose key
 changed stays refused."""
 
+SSH_KEYGEN: Final = "/usr/bin/ssh-keygen"
+"""Apple's key tool, which reads the `known_hosts` files of {data}`SSH`, hashed
+names included."""
+
+HOST_KEY_TYPES: Final = ("ED25519", "ECDSA", "RSA")
+"""The types of the host keys of `sshd`, as `ssh-keygen -l` prints them, in the
+order of {func}`pinned_host_key`. On macOS 27.2.1, `/etc/ssh` held one key of
+each type, in `ssh_host_{type}_key.pub` with the type in lowercase."""
+
 PASSWORD_LOGIN: Final = (
     "-o",
     "BatchMode=no",
@@ -635,6 +647,59 @@ def _setting(settings: str, name: str) -> str | None:
     return None
 
 
+def known_hosts_name(settings: str) -> str:
+    """The name under which `known_hosts` keeps the key of a host.
+
+    It is the `HostKeyAlias` of the host, when it has one. Otherwise it is its
+    `HostName`, in brackets with the port when the port is not 22.
+
+    :param settings: the output of `ssh -G`.
+    """
+    alias = _setting(settings, "hostkeyalias")
+    if alias:
+        return alias
+    hostname = _setting(settings, "hostname") or ""
+    port = _setting(settings, "port") or "22"
+    return hostname if port == "22" else f"[{hostname}]:{port}"
+
+
+def pinned_host_key(
+    settings: str,
+    run: Callable[..., subprocess.CompletedProcess[str]] = _run,
+) -> tuple[str, str] | None:
+    """The host key that the `known_hosts` files pin for a host.
+
+    `ssh` adds the other host keys of a machine after a login, when its
+    `UpdateHostKeys` is on: the Ed25519 key comes first, then the order of
+    {data}`HOST_KEY_TYPES`, since step 6 of the bootstrap page prints the
+    Ed25519 key at the screen of the Mac.
+
+    :param settings: the output of `ssh -G`.
+    :param run: how to run a command, for the tests.
+    :return: the type and the fingerprint of the key, or `None` when no file
+        pins one.
+    """
+    name = known_hosts_name(settings)
+    files = [
+        path
+        for setting in ("userknownhostsfile", "globalknownhostsfile")
+        for path in (_setting(settings, setting) or "").split()
+    ]
+    keys: dict[str, str] = {}
+    for path in files:
+        if not Path(path).is_file():
+            continue
+        result = run([SSH_KEYGEN, "-F", name, "-l", "-f", path], None, None, ())
+        for line in result.stdout.splitlines():
+            fields = line.split()
+            if result.returncode == 0 and len(fields) == 3 and line[:1] != "#":
+                keys.setdefault(fields[1], fields[2])
+    for kind in (*HOST_KEY_TYPES, *keys):
+        if kind in keys:
+            return kind, keys[kind]
+    return None
+
+
 def prepare(
     machine: Machine,
     rule: tuple[str, str, str, str],
@@ -692,6 +757,25 @@ def prepare(
             msg = f"{machine.name}: cannot install the key: {result.stderr.strip()}"
             raise BootstrapError(msg)
         done.append("Installed the key of the controller, with the password.")
+    pinned = pinned_host_key(settings, run)
+    if pinned is None:
+        done.append(f"known_hosts pins no host key for {known_hosts_name(settings)}.")
+    else:
+        kind, fingerprint = pinned
+        done.append(
+            f"known_hosts pins the host key {fingerprint} ({kind}). Compare it with"
+            f" the output of `ssh-keygen -lf /etc/ssh/ssh_host_{kind.lower()}_key.pub`"
+            " at the screen of the machine."
+        )
+    probe, _ = BASIC_FACTS["full-disk-access"]
+    if ssh("-o", "BatchMode=yes", command=probe).returncode == 0:
+        done.append("The SSH session has full disk access.")
+    else:
+        done.append(
+            "The SSH session has no full disk access, so the records of the"
+            " sandboxed apps report ✋ blocked. Turn on"
+            f" {REMOTE_LOGIN_FULL_DISK_ACCESS}."
+        )
     sudo = ssh("-o", "BatchMode=yes", command=["/usr/bin/sudo", "-n", "/usr/bin/true"])
     if sudo.returncode == 0:
         done.append("sudo runs with no password.")

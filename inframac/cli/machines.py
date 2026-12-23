@@ -316,10 +316,12 @@ def bootstrap(ctx: Context, host: str, timeout: float) -> None:
     """Prepare HOST for the other commands, then apply its first records.
 
     Remote Login must be on. The first connection pins the host key of the
-    machine. The key of the controller goes in with the password of the
-    account, which the inventory names, and so does the sudo rule. Then the
-    key-only sshd file and the machine names go in. A step that the machine
-    already holds is skipped. Exit with 1 when a step fails.
+    machine, and the command prints its fingerprint. The key of the controller
+    goes in with the password of the account, which the inventory names, and
+    so does the sudo rule. The command also tells whether its SSH session has
+    full disk access. Then the key-only sshd file and the machine names go in.
+    A step that the machine already holds is skipped. Exit with 1 when a step
+    fails.
     """
     (machine,) = machines_for(ctx, [host])
     if machine.transport != "ssh":
