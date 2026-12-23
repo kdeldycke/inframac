@@ -11,6 +11,7 @@
 - Remove the login item of SwiftBar from the `owner` account of workstations, where `mpm.app` replaces it.
 - Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account, not only in the `owner` account.
 - Turn off the telemetry of Wrangler `4.176.1`, and its notice, in every account of each desktop.
+- Turn off Live Text in the `admin` and `guest` accounts, and write the keys that System Settings adds for reduced motion and transparency.
 - Add `launch` to `container` records: `launch = false` creates the folder of the container without opening the app, which takes it at its first start.
 - Fix `account remove`, which left the name of the account in the access lists of Remote Login and Screen Sharing, where a new account of that name got in.
 - Fix the Safari settings of each new account, which the first start of Safari dropped: inframac writes them in the container of Safari before that start.

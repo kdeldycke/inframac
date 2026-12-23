@@ -101,13 +101,14 @@ roles = ["admin", "guest"]
 # Reduced motion and transparency for the `admin` and `guest` accounts: no blur
 # and no Liquid Glass for the GPU to draw.
 #
-# ```{todo}
-# Run `learn` while the owner turns on Reduce Motion, then turns off Live Text,
-# in System Settings. The system binaries of macOS 27.2.1 carry
-# `ReduceMotionEnabled`, which setup scripts write to `com.apple.Accessibility`,
-# and `AppleLiveTextEnabled`. Add the keys that System Settings writes to the
-# records of the `admin` and `guest` accounts.
-# ```
+# On macOS 27.2.1, the switches Reduce motion and Reduce transparency of the
+# Accessibility pane write `reduceMotion` and `reduceTransparency` here. They
+# also write `ReduceMotionEnabled` and `EnhancedBackgroundContrastEnabled` to
+# `com.apple.Accessibility`, as integers. With `ReduceMotionEnabled` alone, the
+# pane showed Reduce motion off, and the `NSWorkspace` API of AppKit reported
+# no reduced motion. With `EnhancedBackgroundContrastEnabled` alone,
+# `NSWorkspace` reported no reduced transparency. The records write the four
+# keys, as the pane does.
 [[defaults]]
 domain = "com.apple.universalaccess"
 key = "reduceMotion"
@@ -118,6 +119,27 @@ roles = ["admin", "guest"]
 domain = "com.apple.universalaccess"
 key = "reduceTransparency"
 value = true
+roles = ["admin", "guest"]
+
+[[defaults]]
+domain = "com.apple.Accessibility"
+key = "ReduceMotionEnabled"
+value = 1
+roles = ["admin", "guest"]
+
+[[defaults]]
+domain = "com.apple.Accessibility"
+key = "EnhancedBackgroundContrastEnabled"
+value = 1
+roles = ["admin", "guest"]
+
+# No Live Text for the `admin` and `guest` accounts, which select no text in
+# images. On macOS 27.2.1, the switch of Language & Region writes this key, and
+# System Settings shows its value when it starts.
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "AppleLiveTextEnabled"
+value = false
 roles = ["admin", "guest"]
 
 # No widget on the desktop of an `admin` or `guest` account, on any machine,
