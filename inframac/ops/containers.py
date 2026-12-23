@@ -15,6 +15,12 @@ roles = ["owner"]
 
 Opening an app needs the account to be logged in at the screen: without that
 session, the record is blocked.
+
+With `launch = false`, the record creates the preferences folder alone, with
+no session, and the app takes that folder as its container at its first
+start. On macOS 27.2.1, Safari kept each key that a record wrote there before
+that start. After a first start in the background, Safari removed
+`UniversalSearchEnabled` as soon as a record wrote it.
 """
 
 from __future__ import annotations
@@ -128,6 +134,10 @@ class ContainerRecord(Record):
     wait: int = 60
     """Seconds to wait for the container after the app opens."""
 
+    launch: bool = True
+    """Whether to open the app to create its container. `False` creates the
+    preferences folder alone, which the app takes at its first start."""
+
     @property
     def identity(self) -> tuple[Any, ...]:
         return ("container", self.app)
@@ -148,7 +158,7 @@ class ContainerRecord(Record):
         state = _state(scope, self.app)
         if state == READY:
             return scope.outcome(self, Status.OK, current=READY, desired=READY)
-        if state == NO_PREFERENCES:
+        if state == NO_PREFERENCES or not self.launch:
             step = Step(
                 ("/bin/mkdir", "-p", preferences_folder(scope.home, self.app)),
                 account=scope.run_as,

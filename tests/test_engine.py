@@ -734,6 +734,17 @@ def test_no_session_blocks_the_container_and_its_keys():
     assert "gui-session" in outcomes[0].note
 
 
+def test_a_container_without_launch_needs_no_session():
+    """It creates the preferences folder, then its keys go in."""
+    mac = FakeMac(console="root")
+    text = RECORDS.replace(
+        'process = "Recipes"\n', 'process = "Recipes"\nlaunch = false\n'
+    )
+    outcomes = apply(mac, text)
+    assert {outcome.status for outcome in outcomes} == {Status.APPLIED}
+    assert f"{CONTAINER}/Library/Preferences" in mac.folders
+
+
 def test_a_write_that_does_nothing_fails_on_read_back():
     outcomes = apply(FakeMac(ignore_writes=True))
     failed = [outcome for outcome in outcomes if outcome.record.kind == "defaults"]

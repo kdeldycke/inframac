@@ -212,6 +212,7 @@ content = '''
 # server has no other browser.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "HomePage"
 value = "{guest-page}"
 roles = ["server", "admin", "guest"]
@@ -222,6 +223,7 @@ restart = ["Safari"]
 # `0` opens the home page in a new window.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "NewWindowBehavior"
 value = 0
 roles = ["server", "admin", "guest"]

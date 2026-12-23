@@ -1,11 +1,20 @@
 # The privacy records of Safari apply to every account, on every machine: each
-# account has Safari. On macOS 27.2.1, the first start of Safari in an account
-# creates its container, and keeps none of the keys that a run wrote before
-# that start: run `apply` again after it.
+# account has Safari. On macOS 27.2.1, Safari reads its settings in its
+# container, and its first start in an account keeps none of the keys that a
+# run wrote outside it. So the records write the keys in the container, whose
+# folder this record creates without opening Safari: Safari takes the folder
+# at its first start, with the keys.
+[[container]]
+app = "com.apple.Safari"
+process = "Safari"
+launch = false
+roles = ["owner", "admin", "guest"]
+gates = ["full-disk-access"]
 
 # Send no search query to Apple.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "UniversalSearchEnabled"
 value = false
 roles = ["owner", "admin", "guest"]
@@ -14,6 +23,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "SuppressSearchSuggestions"
 value = true
 roles = ["owner", "admin", "guest"]
@@ -23,6 +33,7 @@ restart = ["Safari"]
 # Configure DuckDuckGo as main search engine
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "SearchProviderIdentifier"
 value = "com.duckduckgo"
 roles = ["desktop", "owner"]
@@ -38,6 +49,7 @@ roles = ["desktop", "owner"]
 # Press Tab to highlight each item on a web page
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebKitPreferences.tabFocusesLinks"
 value = true
 roles = ["desktop", "owner"]
@@ -47,6 +59,7 @@ restart = ["Safari"]
 # Show the full URL in the address bar (note: this still hides the scheme)
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ShowFullURLInSmartSearchField"
 value = true
 roles = ["desktop", "owner"]
@@ -60,6 +73,7 @@ restart = ["Safari"]
 # - `true`, `false`: All windows from last session
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "AlwaysRestoreSessionAtLaunch"
 value = true
 roles = ["desktop", "owner"]
@@ -68,6 +82,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "OpenPrivateWindowWhenNotRestoringSessionAtLaunch"
 value = false
 roles = ["desktop", "owner"]
@@ -81,6 +96,7 @@ restart = ["Safari"]
 # - `4`: Start Page
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "NewTabBehavior"
 value = 4
 roles = ["desktop", "owner"]
@@ -89,6 +105,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "NewWindowBehavior"
 value = 4
 roles = ["desktop", "owner"]
@@ -101,6 +118,7 @@ restart = ["Safari"]
 # - `2`: Always
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "TabCreationPolicy"
 value = 2
 roles = ["desktop", "owner"]
@@ -110,6 +128,7 @@ restart = ["Safari"]
 # Set tab bar visibility
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "AlwaysShowTabBar"
 value = false
 roles = ["desktop", "owner"]
@@ -119,6 +138,7 @@ restart = ["Safari"]
 # cmd+click opens a link in a new tab
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "CommandClickMakesTabs"
 value = true
 roles = ["desktop", "owner"]
@@ -128,6 +148,7 @@ restart = ["Safari"]
 # When a new tab or window opens, make it active
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "OpenNewTabsInFront"
 value = false
 roles = ["desktop", "owner"]
@@ -137,6 +158,7 @@ restart = ["Safari"]
 # Use cmd+1 through cmd+9 to switch tabs
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "Command1Through9SwitchesTabs"
 value = true
 roles = ["desktop", "owner"]
@@ -146,6 +168,7 @@ restart = ["Safari"]
 # Set Safari’s home page to `about:blank` for faster loading
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "HomePage"
 value = ""
 roles = ["desktop", "owner"]
@@ -155,6 +178,7 @@ restart = ["Safari"]
 # Save downloaded files to
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "DownloadsPath"
 value = "~/Downloads"
 roles = ["desktop", "owner"]
@@ -164,6 +188,7 @@ restart = ["Safari"]
 # Prevent Safari from opening ‘safe’ files automatically after downloading
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "AutoOpenSafeDownloads"
 value = false
 roles = ["desktop", "owner"]
@@ -176,6 +201,7 @@ restart = ["Safari"]
 # - `1`: Web Archive
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "SavePanelFileFormat"
 value = 0
 roles = ["desktop", "owner"]
@@ -185,6 +211,7 @@ restart = ["Safari"]
 # Hide Safari’s bookmarks bar by default
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ShowFavoritesBar"
 value = false
 roles = ["desktop", "owner"]
@@ -193,6 +220,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ShowFavoritesBar-v2"
 value = false
 roles = ["desktop", "owner"]
@@ -202,6 +230,7 @@ restart = ["Safari"]
 # Show status bar
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ShowStatusBar"
 value = true
 roles = ["desktop", "owner"]
@@ -210,6 +239,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ShowOverlayStatusBar"
 value = true
 roles = ["desktop", "owner"]
@@ -219,6 +249,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ShowStatusBarInFullScreen"
 value = true
 roles = ["desktop", "owner"]
@@ -228,6 +259,7 @@ restart = ["Safari"]
 # Always show toolbar in full screen
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "AutoShowToolbarInFullScreen"
 value = false
 roles = ["desktop", "owner"]
@@ -239,6 +271,7 @@ restart = ["Safari"]
 # its own toolbar back when it quits, so quit it first.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ShowStandaloneTabBar"
 value = false
 roles = ["desktop", "owner"]
@@ -252,6 +285,7 @@ restart = ["Safari"]
 # it quits.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "NSToolbar Configuration BrowserToolbarIdentifier-v6"
 merge = true
 roles = ["desktop", "owner"]
@@ -268,6 +302,7 @@ restart = ["Safari"]
 # Consent-O-Matic runs without a button.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ExtensionsToolbarConfiguration BrowserToolbarIdentifier"
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
@@ -279,6 +314,7 @@ UserRemovedToolbarItemIdentifiers = ["WebExtension-com.github.Consent-O-Matic.Ex
 # Show Favorites under Smart Search field
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ShowFavoritesUnderSmartSearchField"
 value = false
 roles = ["desktop", "owner"]
@@ -296,6 +332,7 @@ restart = ["Safari"]
 # ```
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ShowBackgroundImageInFavorites"
 value = true
 roles = ["desktop", "owner"]
@@ -304,6 +341,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "StartPageSections"
 encoding = "binary-plist"
 roles = ["desktop", "owner"]
@@ -346,6 +384,7 @@ restart = ["Safari"]
 # Keep Safari’s sidebar closed in new windows
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ShowSidebarInNewWindows"
 value = false
 roles = ["desktop", "owner"]
@@ -355,6 +394,7 @@ restart = ["Safari"]
 # Show Safari’s sidebar in Top Sites
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ShowSidebarInTopSites"
 value = true
 roles = ["desktop", "owner"]
@@ -368,6 +408,7 @@ restart = ["Safari"]
 # Preload Top Hit in the background
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "PreloadTopHit"
 value = false
 roles = ["desktop", "owner"]
@@ -377,6 +418,7 @@ restart = ["Safari"]
 # Make Safari’s search banners default to Contains instead of Starts With
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "FindOnPageMatchesWordStartsOnly"
 value = false
 roles = ["desktop", "owner"]
@@ -386,6 +428,7 @@ restart = ["Safari"]
 # Save article for offline reading automatically.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ReadingListSaveArticlesOfflineAutomatically"
 value = true
 roles = ["desktop", "owner"]
@@ -402,6 +445,7 @@ roles = ["desktop", "owner"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "IncludeDevelopMenu"
 value = true
 roles = ["desktop", "owner"]
@@ -410,6 +454,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebKitDeveloperExtrasEnabledPreferenceKey"
 value = true
 roles = ["desktop", "owner"]
@@ -425,6 +470,7 @@ roles = ["desktop", "owner"]
 # Enable Safari’s debug menu
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "IncludeInternalDebugMenu"
 value = true
 roles = ["desktop", "owner"]
@@ -434,6 +480,7 @@ restart = ["Safari"]
 # Set default encoding
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebKitDefaultTextEncodingName"
 value = "utf-8"
 roles = ["desktop", "owner"]
@@ -442,6 +489,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebKitPreferences.defaultTextEncodingName"
 value = "utf-8"
 roles = ["desktop", "owner"]
@@ -451,6 +499,7 @@ restart = ["Safari"]
 # Enable continuous spellchecking
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebContinuousSpellCheckingEnabled"
 value = true
 roles = ["desktop", "owner"]
@@ -460,6 +509,7 @@ restart = ["Safari"]
 # Disable auto-correct
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebAutomaticSpellingCorrectionEnabled"
 value = false
 roles = ["desktop", "owner"]
@@ -471,6 +521,7 @@ restart = ["Safari"]
 # since version 1.46.0: `proton-pass.toml` turns that extension on.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "AutoFillPasswords"
 value = true
 roles = ["desktop", "owner"]
@@ -480,6 +531,7 @@ restart = ["Safari"]
 # `System Settings` writes this one when `AutoFill from` > `Passwords` goes off.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "AutoFillFromiCloudKeychain"
 value = false
 roles = ["desktop", "owner"]
@@ -488,6 +540,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "AutoFillFromAddressBook"
 value = false
 roles = ["desktop", "owner"]
@@ -496,6 +549,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "AutoFillCreditCardData"
 value = false
 roles = ["desktop", "owner"]
@@ -504,6 +558,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "AutoFillMiscellaneousForms"
 value = false
 roles = ["desktop", "owner"]
@@ -513,6 +568,7 @@ restart = ["Safari"]
 # Warn about fraudulent websites
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WarnAboutFraudulentWebsites"
 value = true
 roles = ["desktop", "owner"]
@@ -523,6 +579,7 @@ restart = ["Safari"]
 # Block pop-up windows
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebKitJavaScriptCanOpenWindowsAutomatically"
 value = false
 roles = ["desktop", "owner"]
@@ -531,6 +588,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2JavaScriptCanOpenWindowsAutomatically"
 value = false
 roles = ["desktop", "owner"]
@@ -540,6 +598,7 @@ restart = ["Safari"]
 # Disable auto-playing video
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebKitMediaPlaybackAllowsInline"
 value = false
 roles = ["desktop", "owner"]
@@ -548,6 +607,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2AllowsInlineMediaPlayback"
 value = false
 roles = ["desktop", "owner"]
@@ -557,6 +617,7 @@ restart = ["Safari"]
 # Enable extensions
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "ExtensionsEnabled"
 value = true
 roles = ["desktop", "owner"]
@@ -570,6 +631,7 @@ restart = ["Safari"]
 # 1,0,0: Always allow
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "BlockStoragePolicy"
 value = 2
 roles = ["owner", "admin", "guest"]
@@ -579,6 +641,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebKitStorageBlockingPolicy"
 value = 1
 roles = ["owner", "admin", "guest"]
@@ -588,6 +651,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2StorageBlockingPolicy"
 value = 1
 roles = ["owner", "admin", "guest"]
@@ -598,6 +662,7 @@ restart = ["Safari"]
 # modern WebKit key (mSCP: `os_safari_prevent_cross-site_tracking_enable`).
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebKitPreferences.storageBlockingPolicy"
 value = 1
 roles = ["owner", "admin", "guest"]
@@ -615,6 +680,7 @@ restart = ["Safari"]
 # popup reads the key below: with it `true`, the popup shows *in all browsing*.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "EnableEnhancedPrivacyInRegularBrowsing"
 value = true
 roles = ["owner", "admin", "guest"]
@@ -633,6 +699,7 @@ restart = ["Safari"]
 # https://github.com/WebKit/WebKit/blob/b31bdd9e4ceab31493b8800a6eda147a86bda089/Source/WebKit/NetworkProcess/PrivateClickMeasurement/cocoa/PrivateClickMeasurementNetworkLoaderCocoa.mm
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebKitPreferences.privateClickMeasurementEnabled"
 value = false
 roles = ["owner", "admin", "guest"]
@@ -644,6 +711,7 @@ restart = ["Safari"]
 # this key. Safari warns that some websites can then stop working.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WBSEnableGlobalPrivacyControl"
 value = true
 roles = ["owner", "admin", "guest"]
@@ -653,6 +721,7 @@ restart = ["Safari"]
 # Allow websites to ask for permission to send push notifications
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "CanPromptForPushNotifications"
 value = false
 roles = ["desktop", "owner"]
@@ -665,6 +734,7 @@ restart = ["Safari"]
 # - `2`: Upon Successful Download
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "DownloadsClearingPolicy"
 value = 2
 roles = ["desktop", "owner"]
@@ -680,6 +750,7 @@ restart = ["Safari"]
 # 365000 = never (after 1000 years)
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "HistoryAgeInDaysLimit"
 value = 14
 roles = ["desktop", "owner"]
@@ -690,6 +761,7 @@ restart = ["Safari"]
 # checkbox of Settings > Advanced reads and writes the second key only.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2ApplePayCapabilityDisclosureAllowed"
 value = false
 roles = ["owner", "admin", "guest"]
@@ -698,6 +770,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebKitPreferences.applePayCapabilityDisclosureAllowed"
 value = false
 roles = ["owner", "admin", "guest"]
@@ -707,6 +780,7 @@ restart = ["Safari"]
 # Disable website specific search.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebsiteSpecificSearchEnabled"
 value = false
 roles = ["desktop", "owner"]
@@ -716,6 +790,7 @@ restart = ["Safari"]
 # Never use font sizes smaller than
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebKitMinimumFontSize"
 value = 9
 roles = ["desktop", "owner"]
@@ -724,6 +799,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebKitPreferences.minimumFontSize"
 value = 9
 roles = ["desktop", "owner"]
@@ -737,6 +813,7 @@ restart = ["Safari"]
 # which no record manages.
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WBSAutoDarkModeEnabled"
 value = true
 roles = ["desktop", "owner"]
@@ -745,6 +822,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WBSDidCompleteAutoDarkModeOnboarding"
 value = true
 roles = ["desktop", "owner"]
@@ -754,6 +832,7 @@ restart = ["Safari"]
 # Print headers and footers
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "PrintHeadersAndFooters"
 value = false
 roles = ["desktop", "owner"]
@@ -763,6 +842,7 @@ restart = ["Safari"]
 # Print backgrounds
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "WebKitShouldPrintBackgroundsPreferenceKey"
 value = false
 roles = ["desktop", "owner"]
@@ -771,6 +851,7 @@ restart = ["Safari"]
 
 [[defaults]]
 domain = "com.apple.Safari"
+container = "com.apple.Safari"
 key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2ShouldPrintBackgrounds"
 value = false
 roles = ["desktop", "owner"]

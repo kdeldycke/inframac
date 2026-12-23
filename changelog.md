@@ -7,10 +7,13 @@
 
 - **Breaking:** Remove the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates`, a key that macOS 27 no longer reads. Update each `skip` and `after` pattern of a machine file that names it.
 - **Breaking:** Replace the record `defaults:com.apple.Spotlight:orderedItems`, which macOS 27 ignores, with `defaults:com.apple.Spotlight:EnabledPreferenceRules`, which also hides related content from Spotlight and Look Up in every account. Update each `skip` and `after` pattern that names the old ID.
+- **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari. Update each `skip` and `after` pattern of a machine file that names one of them.
 - Remove the login item of SwiftBar from the `owner` account of workstations, where `mpm.app` replaces it.
 - Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account, not only in the `owner` account.
 - Turn off the telemetry of Wrangler `4.176.1`, and its notice, in every account of each desktop.
+- Add `launch` to `container` records: `launch = false` creates the folder of the container without opening the app, which takes it at its first start.
 - Fix `account remove`, which left the name of the account in the access lists of Remote Login and Screen Sharing, where a new account of that name got in.
+- Fix the Safari settings of each new account, which the first start of Safari dropped: inframac writes them in the container of Safari before that start.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

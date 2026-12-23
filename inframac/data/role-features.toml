@@ -44,7 +44,7 @@ with = ["server", "guest"]
 [[feature]]
 theme = "Apps"
 name = "Safari opens the landing page of the server"
-records = ["defaults:com.apple.Safari:HomePage"]
+records = ["defaults:com.apple.Safari/com.apple.Safari:HomePage"]
 with = ["server"]
 
 [[feature]]
@@ -70,7 +70,7 @@ records = ["profile:inframac.apple-intelligence"]
 [[feature]]
 theme = "Privacy"
 name = "Global Privacy Control in Safari, and no Private Click Measurement"
-records = ["defaults:com.apple.Safari:*Privacy*", "defaults:com.apple.Safari:*rivateClick*"]
+records = ["defaults:com.apple.Safari/com.apple.Safari:*Privacy*", "defaults:com.apple.Safari/com.apple.Safari:*rivateClick*"]
 
 [[feature]]
 theme = "Security"

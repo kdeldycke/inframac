@@ -20,6 +20,7 @@ from inframac.engine.records import (
     macos_matches,
 )
 from inframac.engine.run import RECORD_KINDS, bundled_records, bundled_roles
+from inframac.ops.containers import ContainerRecord
 from inframac.ops.defaults import (
     DefaultsRecord,
     decode,
@@ -425,6 +426,22 @@ def test_the_full_disk_access_gate_covers_whole_domains():
             key = (record.container, record.domain)
             gated.setdefault(key, set()).add("full-disk-access" in record.gates)
     assert [key for key, flags in gated.items() if len(flags) > 1] == []
+
+
+def test_each_record_of_a_container_domain_writes_in_the_container():
+    """The first start of an app keeps none of the keys written before its
+    container existed, so each record of the domain of a container record
+    names that container."""
+    records = bundled_records()
+    apps = {record.app for record in records if isinstance(record, ContainerRecord)}
+    outside = [
+        record.id
+        for record in records
+        if isinstance(record, DefaultsRecord)
+        and record.domain in apps
+        and record.container != record.domain
+    ]
+    assert outside == []
 
 
 def test_every_bundled_package_file_has_a_record():
