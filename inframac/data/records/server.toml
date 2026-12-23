@@ -83,6 +83,14 @@ setting = "displaysleep"
 value = 1
 roles = ["server"]
 
+# No chime at startup: the switch Play sound on startup of the Sound pane reads
+# `StartupMute`. With `coreaudiod` off, as the service records leave it while
+# SIP is off, the Sound pane lists no output device, so no record mutes one.
+[[nvram]]
+name = "StartupMute"
+value = "%01"
+roles = ["server"]
+
 # The home folder of each account of a server is private: no other account
 # lists it, the admin's included.
 [[file]]

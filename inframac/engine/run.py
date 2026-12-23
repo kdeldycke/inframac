@@ -58,6 +58,7 @@ from ..ops.network import (
     TailscaleRecord,
     TailscaleServeRecord,
 )
+from ..ops.nvram import NvramRecord
 from ..ops.packages import (
     CommandLineToolsRecord,
     FormulaRecord,
@@ -152,6 +153,7 @@ RECORD_KINDS: Final[dict[str, type[Record]]] = {
         LocationServiceRecord,
         TimeZoneRecord,
         SysctlRecord,
+        NvramRecord,
         TimeMachineRecord,
         TimeMachineDestinationRecord,
         TimeMachineExclusionRecord,

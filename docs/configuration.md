@@ -236,6 +236,10 @@ roles = ["owner"]
 [`sysctl`](#kind-sysctl)
 : A kernel setting, set now with `sysctl -w`, and at each startup by a LaunchDaemon.
 
+(kind-nvram)=
+[`nvram`](#kind-nvram)
+: A variable of the firmware, like the one that turns off the startup chime, which lasts across restarts.
+
 (kind-time-machine)=
 [`time-machine`](#kind-time-machine)
 : Whether Time Machine backs up on its own.

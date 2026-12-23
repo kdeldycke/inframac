@@ -16,6 +16,7 @@ from inframac.engine.records import RecordError
 from inframac.inventory import Account, Machine
 from inframac.ops.defaults import KEEP_MODE_SCRIPT, parse_export
 from inframac.ops.files import WRITE_SCRIPT
+from inframac.ops.nvram import NVRAM, parse_value
 from inframac.ops.packages import BREW, HOMEBREW_SCRIPT
 from inframac.ops.spotlight import parse_status
 from inframac.ops.system import CHARGING_READ_SCRIPT, parse_custom
@@ -67,6 +68,13 @@ roles = ["server"]
 
 DAEMON = "/Library/LaunchDaemons/inframac.sysctl.kern.orchard.plist"
 """The LaunchDaemon that sets `kern.orchard` at each startup."""
+
+NVRAM_RECORD = """
+[[nvram]]
+name = "StartupMute"
+value = "%01"
+roles = ["server"]
+"""
 
 SPOTLIGHT = """
 [[spotlight]]
@@ -565,6 +573,44 @@ def test_a_sysctl_set_by_hand_still_needs_its_daemon():
     (outcome,) = plan(mac, SYSCTL, server())
     assert outcome.status is Status.CHANGE
     assert [step.argv[:2] for step in outcome.steps] == [("/bin/sh", "-c")]
+
+
+def test_an_nvram_record_sets_a_variable_that_is_not_set():
+    mac = FakeMac()
+    assert [outcome.status for outcome in apply(mac, NVRAM_RECORD, server())] == [
+        Status.APPLIED
+    ]
+    assert mac.nvram == {"StartupMute": "%01"}
+    assert [call.root for call in mac.calls if call.argv[:1] == (NVRAM,)] == [
+        False,
+        True,
+        False,
+    ]
+
+
+@pytest.mark.parametrize(
+    ("value", "status"), [("%01", Status.OK), ("%00", Status.CHANGE)]
+)
+def test_an_nvram_record_compares_the_value_that_nvram_prints(value, status):
+    mac = FakeMac(nvram={"StartupMute": value})
+    (outcome,) = plan(mac, NVRAM_RECORD, server())
+    assert outcome.status is status
+    assert [step.argv for step in outcome.steps] == (
+        [] if status is Status.OK else [(NVRAM, "StartupMute=%01")]
+    )
+
+
+@pytest.mark.parametrize(
+    ("output", "expected"),
+    [
+        ("StartupMute\t%01\n", "%01"),
+        ("StartupMute\t\n", ""),
+        ("boot-volume\t%01\n", None),
+        ("", None),
+    ],
+)
+def test_parse_value_reads_the_value_after_the_name(output, expected):
+    assert parse_value("StartupMute", output) == expected
 
 
 def test_power_settings_skip_a_missing_battery():

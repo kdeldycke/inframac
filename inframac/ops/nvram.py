@@ -1,0 +1,135 @@
+"""NVRAM records: a variable of the firmware, which lasts across restarts.
+
+```{code-block} toml
+[[nvram]]
+name = "StartupMute"
+value = "%01"
+roles = ["server"]
+```
+
+`value` takes the form that `nvram` prints and sets: each byte that is not a
+printable character is written `%` and two hex digits. The fact is the value
+that `nvram {name}` prints after the name and a tab. A change sets the value as
+root, with `nvram {name}={value}`.
+
+On macOS 27.2.1, `nvram` answers `(iokit/common) data was not found`, and exits
+with 1, for a variable that is not set. A write that does not run as root fails
+with `(iokit/common) privilege violation`.
+
+On macOS 27.2.1 on Apple silicon, the switch *Play sound on startup* of
+System Settings > Sound reads `StartupMute`: the switch showed off with the
+variable at `%01`, and on once `nvram -d StartupMute` deleted it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, ClassVar, Final
+
+from ..engine.plan import Status, Step
+from ..engine.records import Record
+
+TYPE_CHECKING = False
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from ..engine.plan import Outcome, Scope
+
+
+NVRAM: Final = "/usr/sbin/nvram"
+
+NOT_SET: Final = "data was not found"
+"""The answer of `nvram` for a variable that is not set."""
+
+
+def parse_value(name: str, output: str) -> str | None:
+    """The value of `name` in what `nvram {name}` printed, or `None` if it holds none."""
+    found, tab, value = output.rstrip("\n").partition("\t")
+    if not tab or found != name:
+        return None
+    return value
+
+
+def _read(scope: Scope, records: Sequence[NvramRecord]) -> None:
+    """Read the variable of each record, in one round trip.
+
+    The fact of each variable is a pair: its value, or `None` when it is not
+    set, then an error note, or `None`.
+    """
+    missing = [
+        record for record in records if not scope.facts.known(("nvram", record.name))
+    ]
+    if not missing:
+        return
+    results = scope.target.run_batch([(NVRAM, record.name) for record in missing])
+    for record, result in zip(missing, results, strict=True):
+        output = f"{result.stdout} {result.stderr}"
+        if result.ok:
+            value = parse_value(record.name, result.stdout)
+            note = (
+                None
+                if value is not None
+                else f"Cannot read the answer of nvram: {result.stdout.strip()[:200]}"
+            )
+            fact = (value, note)
+        elif NOT_SET in output:
+            fact = (None, None)
+        else:
+            shown = " ".join(output.split())[:200]
+            note = f"nvram {record.name} exited with {result.returncode}: {shown}"
+            fact = (None, note)
+        scope.facts.store(("nvram", record.name), fact)
+
+
+@dataclass(frozen=True, kw_only=True)
+class NvramRecord(Record):
+    """A variable of the firmware, which lasts across restarts."""
+
+    kind: ClassVar[str] = "nvram"
+
+    name: str
+    """The name of the variable, like `StartupMute`."""
+
+    value: str
+    """The value of the variable, as `nvram` prints it, like `%01`."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not isinstance(self.value, str):
+            msg = f"value takes a string, as nvram prints it, not {self.value!r}."
+            raise TypeError(msg)
+
+    @property
+    def identity(self) -> tuple[Any, ...]:
+        return ("nvram", self.name)
+
+    @property
+    def id(self) -> str:
+        return f"nvram:{self.name}"
+
+    @classmethod
+    def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
+        """Read every variable of `records` in one round trip."""
+        _read(scope, [record for record in records if isinstance(record, NvramRecord)])
+
+    def resolve(self, scope: Scope) -> Outcome:
+        planned = scope.facts.planned.get(("nvram", self.name))
+        if planned is not None:
+            current, note = planned, None
+        else:
+            _read(scope, [self])
+            current, note = scope.facts.value(
+                ("nvram", self.name), lambda: (None, None)
+            )
+        if note is not None:
+            return scope.outcome(self, Status.ERROR, note=note)
+        if current == self.value:
+            return scope.outcome(self, Status.OK, current=current, desired=self.value)
+        scope.facts.planned[("nvram", self.name)] = self.value
+        return scope.outcome(
+            self,
+            Status.CHANGE,
+            current=current if current is not None else "(not set)",
+            desired=self.value,
+            steps=(Step((NVRAM, f"{self.name}={self.value}"), root=True),),
+        )

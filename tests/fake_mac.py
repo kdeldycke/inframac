@@ -205,6 +205,8 @@ class FakeMac(Target):
     )
     sysctls: dict[str, str] = field(default_factory=dict)
     """The kernel settings that `sysctl` reads and writes, by name."""
+    nvram: dict[str, str] = field(default_factory=dict)
+    """The variables of the firmware that `nvram` reads and writes, by name."""
     charge_limit: int | None = None
     """The charge limit of the battery in percent, 100 when it is off. `None` for
     a PowerUIAgent that supports no charge limit."""
@@ -752,6 +754,20 @@ class FakeMac(Target):
             case ("/bin/launchctl", "bootout", service):
                 self.loaded.discard(service.removeprefix("system/"))
                 return ok()
+            case ("/usr/sbin/nvram", assignment) if "=" in assignment:
+                name, _, value = assignment.partition("=")
+                self.nvram[name] = value
+                return ok()
+            case ("/usr/sbin/nvram", name) if name in self.nvram:
+                return ok(f"{name}\t{self.nvram[name]}\n")
+            case ("/usr/sbin/nvram", name):
+                return CommandResult(
+                    argv,
+                    1,
+                    "",
+                    f"nvram: Error getting variable - '{name}':"
+                    " (iokit/common) data was not found\n",
+                )
             case ("/usr/sbin/sysctl", "-n", name) if name in self.sysctls:
                 return ok(f"{self.sysctls[name]}\n")
             case ("/usr/sbin/sysctl", "-w", assignment) if "=" in assignment:
