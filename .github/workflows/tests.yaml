@@ -311,6 +311,7 @@ jobs:
       # takes no secrets, inherits `permissions: {}`, and runs `--version` only.
       # See https://repomatic.net/workflows#install-time-cooldown.
       UV_EXCLUDE_NEWER: P0D
+    cache-mode: none
     steps:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:

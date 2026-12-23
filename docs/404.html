@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <!--
-  Served for any path the site does not publish. Without it, Cloudflare Pages
-  answers an unmatched route with the home page and a `200`, which tells a
-  crawler that every misspelled URL is a real one.
+  The Cloudflare Worker of the site serves this page, with a `404` status, for
+  any path the site does not publish. The Worker has no default page of its own.
 
   Self-contained: no theme, no stylesheet file, no script. A 404 answers at any
   depth, so a relative asset path would break on most of them. The three colors
@@ -48,8 +47,8 @@
 <main>
   <h1>This page does not exist</h1>
   <p>
-    Cloudflare Pages serves these pages without their <code>.html</code>
-    extension, so <code>/install.html</code> answers at <code>/install</code>.
+    This site serves its pages without their <code>.html</code> extension,
+    so <code>/install.html</code> redirects to <code>/install</code>.
     This one was probably mistyped, or points at a page that has been retired.
   </p>
   <ul>

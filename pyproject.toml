@@ -330,12 +330,6 @@ regex = true
 search = "date-released: \\d{{4}}-\\d{{2}}-\\d{{2}}"
 replace = "date-released: {utcnow:%Y-%m-%d}"
 
-[tool.actionlint]
-# actionlint checks each `runs-on:` label against the hosted runners it knew at its
-# release, and knows none of these three yet. This list replaces the bundled one of
-# repomatic, so it repeats its two labels. Drop a label once actionlint knows it.
-self-hosted-runner.labels = [ "ubuntu-26.04", "ubuntu-26.04-arm", "xcode-27" ]
-
 [tool.repomatic]
 # 0.1.0 reached its release commit, then lint-deps stopped its upload, and 0.1.1
 # replaced it.
@@ -402,9 +396,9 @@ metrics.subjects.macos-defaults = "dsully/macos-defaults"
 metrics.subjects.nix-darwin = "nix-darwin/nix-darwin"
 metrics.subjects.pyinfra = "pyinfra-dev/pyinfra"
 metrics.sync = true
-# The Docs workflow uploads the Sphinx site to the Cloudflare Pages project
-# named after the repository, which serves it at the Documentation URL.
-site.deploy = "cloudflare-pages"
+# The Docs workflow deploys the Sphinx site to the Cloudflare Worker named after
+# the repository, which serves it at the Documentation URL.
+site.deploy = "cloudflare-workers"
 # Any Sphinx warning fails the build before it can publish.
 sphinx.fail-on-warning = true
 # The records target macOS 27, which GitHub hosts only under the label of its
