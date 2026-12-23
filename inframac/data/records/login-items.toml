@@ -77,6 +77,13 @@ roles = ["workstation", "owner"]
 app = "/Applications/mpm.app"
 roles = ["workstation", "owner"]
 
+# `mpm.app` replaces SwiftBar, which the desktops of inframac `0.2.0` opened at
+# login. To keep SwiftBar at login, skip this record in the machine file.
+[[login-item]]
+app = "/Applications/SwiftBar.app"
+absent = true
+roles = ["workstation", "owner"]
+
 [[login-item]]
 app = "/Applications/OverSight.app"
 roles = ["workstation", "owner"]
