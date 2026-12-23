@@ -644,6 +644,44 @@ def test_remove_deletes_the_account_and_its_block(invoke, guest_inventory):
     assert deleted == [("/usr/sbin/sysadminctl", "-deleteUser", "bob")]
 
 
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (
+            {
+                "com.apple.access_screensharing": {"alice", "bob"},
+                "com.apple.access_ssh": {"bob"},
+            },
+            {
+                "com.apple.access_screensharing": {"alice"},
+                "com.apple.access_ssh": set(),
+            },
+        ),
+        ({"com.apple.access_ssh": {"bob"}}, {"com.apple.access_ssh": set()}),
+    ],
+)
+def test_remove_takes_the_account_off_the_access_lists(
+    invoke, guest_inventory, before, after
+):
+    """`sysadminctl -deleteUser` leaves the name in the access lists, where a new
+    account of that name would get in: remove takes it out before the deletion.
+    A service without an access list lets in every account, and has none to
+    change."""
+    path, mac = guest_inventory
+    path.write_text(
+        with_block(ORCHARD, "bob", block(share=None, node_keys=())), encoding="UTF-8"
+    )
+    mac.users["bob"] = False
+    mac.access_lists = before
+    result = invoke(inframac, "account", "remove", "orchard", "bob", "--yes")
+    assert result.exit_code == 0, result.output
+    assert mac.access_lists == after
+    commands = [call.argv[0] for call in mac.calls if call.root]
+    assert commands.index("/usr/sbin/dseditgroup") < commands.index(
+        "/usr/sbin/sysadminctl"
+    )
+
+
 def test_a_run_of_one_account_names_its_machine_and_account_once(
     invoke, guest_inventory
 ):

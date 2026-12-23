@@ -53,7 +53,7 @@ from ..ops.accounts import (
 )
 from ..ops.defaults import DEFAULTS, parse_export
 from ..ops.network import TAILSCALE
-from ..ops.remote_access import ACCESS_LISTS
+from ..ops.remote_access import ACCESS_LISTS, leave_commands
 from ..ops.tailnet import (
     LOGIN_RE,
     NODE_KEY_RE,
@@ -735,7 +735,8 @@ def remove(
 ) -> None:
     """Remove the account NAME of HOST, and its block of the machine file.
 
-    First the share with its tailnet login is revoked, so the guest loses the
+    First the share with its tailnet login is revoked, and the account leaves the
+    access lists of Remote Login and Screen Sharing, so the guest loses the
     machine at once. Then the session and the processes of the account stop,
     and `sysadminctl` deletes it, with its home folder unless --keep-home. The
     files stay in the backups and the snapshots until those expire. The
@@ -766,6 +767,7 @@ def remove(
             if exists.ok:
                 uid = exists.stdout.rpartition(":")[2].strip()
                 steps = [
+                    *((argv, frozenset({0})) for argv in leave_commands(target, name)),
                     ((LAUNCHCTL, "bootout", f"gui/{uid}"), NO_SESSION),
                     ((PKILL, "-u", name), NO_PROCESS),
                     (
@@ -790,7 +792,7 @@ def remove(
                 echo(f"{machine.name}: deleted the account {name}.", err=True)
             else:
                 echo(f"{machine.name}: no account {name} to delete.", err=True)
-    except TransportError as ex:
+    except (TransportError, LookupError) as ex:
         echo(str(ex), err=True)
         ctx.exit(1)
     try:

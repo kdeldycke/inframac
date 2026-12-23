@@ -82,6 +82,7 @@ if TYPE_CHECKING:
 
     from ..engine.plan import Outcome, Scope
     from ..inventory import Machine
+    from ..transport.base import Target
 
 
 LAUNCHCTL: Final = "/bin/launchctl"
@@ -253,6 +254,28 @@ def _direct_members(output: str) -> set[str]:
         raise LookupError(msg) from None
     members = listing.get(MEMBERSHIP_KEY, []) if isinstance(listing, dict) else []
     return {str(member) for member in members}
+
+
+def leave_commands(target: Target, account: str) -> list[tuple[str, ...]]:
+    """The commands that take the account out of each access list that names it.
+
+    On macOS 27.2.1, `sysadminctl -deleteUser` leaves the name of the account in
+    these groups, and a new account with the same name then gets in. Only a
+    direct member can leave: a member through a nested group, like the
+    administrators, stays in.
+
+    :raises LookupError: when `dscl` prints no property list.
+    """
+    groups = sorted({group for _, group in ACCESS_LISTS.values()})
+    results = target.run_batch([
+        (DSCL, "-plist", ".", "-read", f"/Groups/{group}", "GroupMembership")
+        for group in groups
+    ])
+    return [
+        (DSEDITGROUP, "-o", "edit", "-d", account, "-t", "user", group)
+        for group, result in zip(groups, results, strict=True)
+        if result.ok and account in _direct_members(result.stdout)
+    ]
 
 
 def _read_access(scope: Scope, records: Sequence[RemoteAccessAccountRecord]) -> None:
