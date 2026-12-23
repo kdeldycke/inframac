@@ -73,6 +73,7 @@
 - Note the key of the automatic macOS updates on macOS 10.13, which the shared cache of macOS 27.3.1 still carries.
 - Note that macOS 27.3.1 keeps no `/Library/Preferences/com.apple.alf.plist`, whose `globalstate` held the state of the firewall on macOS 10.14.4.
 - Note where macOS 10.14.5 listed the known Wi-Fi networks, a file that lists none on macOS 27.3.1.
+- Note how macOS 27.3.1 declares the URL that opens each pane of System Settings, and the anchors of the lists of Privacy & Security.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

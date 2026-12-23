@@ -111,6 +111,12 @@ A `tcc` record kind: test each privacy permission with the action that it protec
 Let `check` report the Screen Sharing `remote-access` record ✋ blocked while `com.apple.screensharing.agent` lacks `kTCCServiceScreenCapture` or `kTCCServicePostEvent` in `/Library/Application Support/com.apple.TCC/TCC.db`, with the switch of [Before you start](tutorials/server.md#before-you-start) as the step to do by hand. On a Mac that inframac manages, `sqlite3` over SSH read both grants there with SIP off: test the read with SIP on first.
 ```
 
+On macOS 27.3.1, System Settings declares the `x-apple.systempreferences` URL scheme. Each of its panes is an extension in `/System/Library/ExtensionKit/Extensions`. In the `Info.plist` of each extension, `allowsXAppleSystemPreferencesURLScheme` of `SettingsExtensionAttributes` lets a URL open the pane. `legacyBundleIdentifier` names the preference pane that it replaces. Of the 53 extensions, all but the HomeKit list of Privacy & Security let a URL open them. The pane of Privacy & Security replaces `com.apple.preference.security`. Its `TCCServiceList.plist` maps the anchor of a list, the part of the URL after `?`, to its TCC service, like `Privacy_ListenEvent` to `kTCCServiceListenEvent`. Its binary carries other anchors, like `Privacy_ScreenCapture`. A report says that on macOS 14.2, the account at the screen opened the list of Full Disk Access with `open 'x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles'`. The report adds that the command can fail when root runs it, as an MDM does. Another report, which names no version of macOS, says that no anchor opens a category of Login Items & Extensions, like its network extensions.
+
+```{todo}
+Test on macOS 27 whether `open 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture'` opens the list of Screen & System Audio Recording. Run it as the account at the screen, through `launchctl asuser` and `sudo -u`. If it does, give the command that opens the pane in each note that names a pane of System Settings, like the note of a blocked `privacy` record.
+```
+
 ```{todo}
 Apply a `time-machine-destination` record with a `password` to a share of another Mac or of a NAS, then check that a backup starts. On macOS 27.2.1, `tmutil` failed on a share of the Mac itself, which `mount_smbfs` mounted: it printed `Failed to open session. (error 65)`, and `NetAuthSysAgent` logged `GetServerInfo failed 65`.
 ```
