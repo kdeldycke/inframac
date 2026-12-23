@@ -6,6 +6,7 @@
 > This version is **not released yet** and is under active development.
 
 - **Breaking:** Remove the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates`, a key that macOS 27 no longer reads. Update each `skip` and `after` pattern of a machine file that names it.
+- **Breaking:** Replace the record `defaults:com.apple.Spotlight:orderedItems`, which macOS 27 ignores, with `defaults:com.apple.Spotlight:EnabledPreferenceRules`, which also hides related content from Spotlight and Look Up in every account. Update each `skip` and `after` pattern that names the old ID.
 - Remove the login item of SwiftBar from the `owner` account of workstations, where `mpm.app` replaces it.
 - Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account, not only in the `owner` account.
 - Turn off the telemetry of Wrangler `4.176.1`, and its notice, in every account of each desktop.

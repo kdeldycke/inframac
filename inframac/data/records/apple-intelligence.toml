@@ -68,7 +68,10 @@
 # `allowIdentifierForAdvertising`, `allowNews`, `allowNewsToday` and
 # `allowSpotlightInternetResults` set to `false`, and `forceOnDeviceOnlyDictation`
 # and `forceOnDeviceOnlyTranslation` set to `true`. macOS 27.2.1 writes each one to
-# the same file. Right after the install, `open -a News` failed with
+# the same file. `allowSpotlightInternetResults` also writes `parsecEnabled` set
+# to `false` to the managed `com.apple.Spotlight` domain. The Spotlight panel of
+# an account still showed web pages and films: `spotlight.toml` holds the rule
+# that hides them. Right after the install, `open -a News` failed with
 # `Unable to find application named 'News'`, while `News.app` still opened from its
 # path: no test ran `open -a News` without the profile. In the account,
 # `allowIdentifierForAdvertising` of `com.apple.AdLib` still read 1. A day after

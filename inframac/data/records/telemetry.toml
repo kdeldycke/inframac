@@ -46,18 +46,16 @@ value = 2
 roles = ["owner", "admin", "guest"]
 mscp = "system_settings_improve_siri_dictation_disable"
 
+# On macOS 27.2.1, the switch Help Apple Improve Search of the Spotlight pane
+# writes `2` here when it goes off, in a domain that held no such key. The
+# `Custom.relatedContents` rule of `spotlight.toml` hides the content of the
+# partners of Apple in Look Up.
 [[defaults]]
 domain = "com.apple.assistant.support"
 key = "Search Queries Data Sharing Status"
 value = 2
 roles = ["owner", "admin", "guest"]
 mscp = "system_settings_improve_search_disable"
-
-# ```{todo}
-# Test `LookupSuggestionsDisabled` set to `true` in `com.apple.lookup.shared`, then
-# add it for every account: a profile that forces it stops Look Up from sending
-# the selected words to Apple for its suggestions.
-# ```
 
 # Do not donate audio recordings to improve accessibility voice features
 # (mSCP: `system_settings_improve_assistive_voice_disable`).

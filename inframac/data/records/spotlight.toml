@@ -1,47 +1,46 @@
-# Change indexing order and disable some search results
-# Yosemite-specific search results (remove them if you are using macOS 10.9 or older):
-# - `MENU_DEFINITION`
-# - `MENU_CONVERSION`
-# - `MENU_EXPRESSION`
-# - `MENU_SPOTLIGHT_SUGGESTIONS` (send search queries to Apple)
-# - `MENU_WEBSEARCH` (send search queries to Apple)
-# - `MENU_OTHER`
+# Hide some kinds of results from Spotlight, and the content that the partners
+# of Apple add to a search or to Look Up.
 #
-# On macOS 27.0.1, a report says that the Spotlight pane of System Settings
-# stays blank while `enabled` is a string, as here. Its extension stops with
-# `Could not cast value of type 'NSTaggedPointerString' to 'NSNumber'.`
-# On macOS 27.2.1, the pane opens with these strings, and shows five switches
-# under *Results from System*: Apps, Files, Folders, iPhone Apps and Menu Items.
+# On macOS 27.2.1, each switch that the Spotlight pane of System Settings turns
+# off adds the name of a rule to `EnabledPreferenceRules`:
+# - Show Related Content: `Custom.relatedContents`.
+# - *Results from System*: `System.applications`, `System.files`,
+#   `System.folders`, `System.iphoneApps` and `System.menuItems`.
+# - The sheet of Files: `Domain.SOURCE` for Developer, `System.documents`,
+#   `Domain.IMAGES`, `Domain.MOVIES`, `Domain.MUSIC`, `Domain.MENU_OTHER` for
+#   Others, `Domain.PDF`, `Domain.PRESENTATIONS` and `Domain.SPREADSHEETS`.
 #
-# ```{todo}
-# Run `learn` on `com.apple.Spotlight` while the owner flips each switch of
-# *Results from System*, then fit this record to the keys that they write.
-# ```
+# The pane shows a rule that `defaults write` added when it opens next. The
+# search panel applies the rules when it starts: with this list, a search left
+# out a text file, an image and a CSV file, and kept a PDF and a Python script.
+# `DisabledUTTypes`, which can list the file types of the rules, stayed unset.
+# The pane and the search panel ignore `orderedItems`, the key of earlier
+# releases.
+#
+# Without `Custom.relatedContents`, a search for a word showed web pages and
+# films, and Look Up showed Siri Knowledge, Images and Siri Suggestions. The
+# restriction of `apple-intelligence.toml` was installed, and changed none of
+# this. With the rule, both showed local results only. `LookupSuggestionsDisabled`
+# of `com.apple.lookup.shared` set to `true` changed nothing in Look Up.
 [[defaults]]
 domain = "com.apple.Spotlight"
-key = "orderedItems"
+key = "EnabledPreferenceRules"
 value = [
-    { enabled = "1", name = "APPLICATIONS" },
-    { enabled = "1", name = "SYSTEM_PREFS" },
-    { enabled = "1", name = "DIRECTORIES" },
-    { enabled = "1", name = "PDF" },
-    { enabled = "1", name = "FONTS" },
-    { enabled = "0", name = "DOCUMENTS" },
-    { enabled = "0", name = "MESSAGES" },
-    { enabled = "0", name = "CONTACT" },
-    { enabled = "0", name = "EVENT_TODO" },
-    { enabled = "0", name = "IMAGES" },
-    { enabled = "0", name = "BOOKMARKS" },
-    { enabled = "0", name = "MUSIC" },
-    { enabled = "0", name = "MOVIES" },
-    { enabled = "0", name = "PRESENTATIONS" },
-    { enabled = "0", name = "SPREADSHEETS" },
-    { enabled = "1", name = "SOURCE" },
-    { enabled = "0", name = "MENU_DEFINITION" },
-    { enabled = "0", name = "MENU_OTHER" },
-    { enabled = "1", name = "MENU_CONVERSION" },
-    { enabled = "1", name = "MENU_EXPRESSION" },
-    { enabled = "0", name = "MENU_WEBSEARCH" },
-    { enabled = "0", name = "MENU_SPOTLIGHT_SUGGESTIONS" },
+    "Custom.relatedContents",
+    "System.documents",
+    "Domain.IMAGES",
+    "Domain.MOVIES",
+    "Domain.MUSIC",
+    "Domain.MENU_OTHER",
+    "Domain.PRESENTATIONS",
+    "Domain.SPREADSHEETS",
 ]
 roles = ["owner"]
+
+# The `admin` and `guest` accounts keep Look Up, and Spotlight too on a Mac with
+# SIP on: the rule hides the content of the partners there as well.
+[[defaults]]
+domain = "com.apple.Spotlight"
+key = "EnabledPreferenceRules"
+value = ["Custom.relatedContents"]
+roles = ["admin", "guest"]
