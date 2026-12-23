@@ -1,0 +1,21 @@
+# Wrangler is the command-line tool of Cloudflare. It keeps the files of each
+# account in `{home}/Library/Preferences/.wrangler`: the `wrangler login`
+# session, a log per run and the telemetry choice. It adds no `launchd` job,
+# login item or extension. At each run, Wrangler 4.176.1 asks the npm registry
+# for a newer release.
+
+# Send no usage data, in every account. While `permission.enabled` is true,
+# Wrangler 4.176.1 sends usage events to Cloudflare and shows a notice after
+# each update. Only this file turns off the notice: `send_metrics` in a
+# project, or `WRANGLER_SEND_METRICS`, stops the events but still shows it.
+# Wrangler turns telemetry back on when the choice has no date, or a date
+# before its `CURRENT_METRICS_DATE`, July 4, 2022. A later release can move
+# that date to ask again, so the record sets the last day of 9999. A
+# `{home}/.wrangler` folder, or `XDG_CONFIG_HOME`, moves the file.
+[[json]]
+path = "{home}/Library/Preferences/.wrangler/metrics.json"
+roles = ["desktop", "owner", "admin", "guest"]
+
+[json.values.permission]
+date = "9999-12-31T00:00:00.000Z"
+enabled = false

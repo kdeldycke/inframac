@@ -8,6 +8,7 @@
 - **Breaking:** Remove the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates`, a key that macOS 27 no longer reads. Update each `skip` and `after` pattern of a machine file that names it.
 - Remove the login item of SwiftBar from the `owner` account of workstations, where `mpm.app` replaces it.
 - Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account, not only in the `owner` account.
+- Turn off the telemetry of Wrangler `4.176.1`, and its notice, in every account of each desktop.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 
