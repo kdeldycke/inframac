@@ -8,6 +8,7 @@ The commands to run the tests and to build the docs are on the [contributing pag
 - This repository is public, and so is its whole history. Nothing private enters it: no host name, address, network, device brand, account name, or path into a private folder. The private inventory holds them, outside the repository. Name machines and accounts by their role, or with neutral examples like `orchard-mac` and `alice`.
 - A tool that the benchmark compares appears in the benchmark only, with the version read: `docs/benchmark.md`, its assets like `docs/assets/projects-read.csv`, and its metrics config in `pyproject.toml`. Everywhere else, write what it taught as a fact about macOS, tied to the version of macOS that showed it: no name of the tool, no link to it, and none of its own choices, like its presets or its names for a service.
 - When a task needs a change or a test on a Mac that the agent cannot make itself, like a write as root, give the user one `inframac` command line that makes it. Each such step then also tests a part of inframac. Narrow the command to the records concerned with `--only`. For a value that no record holds, add a record to the machine file first, and remove it after a one-off test. When inframac cannot make the change, say what it lacks before you give another command.
+- Machine files name record IDs in `skip` and `after` patterns, and a pattern that names no record stops the load. So a change that removes or renames a record ID takes a `**Breaking:**` changelog bullet that names the old ID.
 
 ## Tests on a Mac that inframac manages
 
