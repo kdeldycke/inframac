@@ -86,11 +86,9 @@ $ inframac update orchard-mac
 $ inframac update orchard-mac --install
 ```
 
-The service records of a server stop `cloudd`, through which XProtect gets its data: `update` starts it for the run, then turns it off again. They keep `mobileassetd` on, without which `softwareupdate --list` leaves out the updates of macOS. It also brings the trust store, a list of revoked keys, the kernel extensions that macOS refuses and the time zone data, which macOS asks for on a schedule of its own. An update that restarts the Mac takes the password of the account on stdin, then ends with the unlock of FileVault over SSH, as `reboot` does.
+The service records of a server stop `cloudd`, through which XProtect gets its data, and `nfcd`, which an update of macOS needs on a laptop: `update` starts them for the run, then turns them off again. They keep `mobileassetd` on, without which `softwareupdate --list` leaves out the updates of macOS. It also brings the trust store, a list of revoked keys, the kernel extensions that macOS refuses and the time zone data, which macOS asks for on a schedule of its own. An update that restarts the Mac takes the password of the account on stdin. On macOS 27.2.1, that restart unlocked FileVault by itself: `update` unlocks over SSH, as `reboot` does, only when the `sshd` before the unlock answers.
 
-```{todo}
-Run `update --install` on a server with a pending update that restarts it: no install has run yet, since nothing was pending.
-```
+The update of a server from macOS 27.2.1 to 27.3.1 reset no record: each change that `check` found after it was older than the update.
 
 ```{todo}
 Check that the catalogs of `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2`, `KextDenyList` and `TimeZoneUpdate` in `/System/Library/AssetsV2` get a new date within a day after `mobileassetd` goes back on in a server.
