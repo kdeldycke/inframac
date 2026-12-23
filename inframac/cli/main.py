@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 
 from click_extra import (
@@ -10,6 +11,7 @@ from click_extra import (
     UsageError,
     argument,
     command,
+    default_params,
     dir_path,
     jobs_option,
     lazy_group,
@@ -18,6 +20,7 @@ from click_extra import (
 )
 
 from ..inventory import InventoryError, load_inventory, select_machines
+from ..logo import VERSION_SCREEN
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -72,7 +75,9 @@ COMMANDS: dict[str, LazySubcommand] = {
 """Every command, keyed by name, with the import path of its object."""
 
 
-@lazy_group(lazy_subcommands=COMMANDS)
+@lazy_group(
+    lazy_subcommands=COMMANDS, params=partial(default_params, screen=VERSION_SCREEN)
+)
 @option(
     "--inventory",
     type=dir_path(resolve_path=True),
