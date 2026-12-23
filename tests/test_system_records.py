@@ -21,6 +21,7 @@ from inframac.ops.packages import BREW, HOMEBREW_SCRIPT
 from inframac.ops.spotlight import parse_status
 from inframac.ops.system import CHARGING_READ_SCRIPT, parse_custom
 from inframac.ops.time_machine import AFP_REMOVED
+from inframac.secrets import SecretReference
 
 from .fake_mac import FakeFile, FakeMac
 from .test_engine import apply, plan, records
@@ -1233,6 +1234,51 @@ def test_backups_run_on_their_own_and_skip_a_folder():
     assert [o.status for o in plan(mac, BACKUPS, server())] == [Status.OK] * 3
 
 
+SHARE_PASSWORD = "pear tart"
+
+BACKUPS_WITH_PASSWORD = BACKUPS.replace(
+    'orchard-backups"\n', 'orchard-backups"\npassword = "keychain:orchard-backups"\n'
+)
+
+
+def test_a_destination_with_a_password_goes_in_with_the_password_on_stdin(
+    monkeypatch,
+):
+    monkeypatch.setattr(SecretReference, "reveal", lambda self: SHARE_PASSWORD)
+    mac = FakeMac()
+    outcome = plan(mac, BACKUPS_WITH_PASSWORD, server())[1]
+    assert (outcome.status, outcome.current) == (Status.CHANGE, "absent")
+    (step,) = outcome.steps
+    assert step.argv == (
+        "/usr/bin/tmutil",
+        "setdestination",
+        "-a",
+        "-p",
+        "smb://alice@nas.lan/orchard-backups",
+    )
+    assert (step.root, step.input, step.secrets) == (
+        True,
+        f"{SHARE_PASSWORD}\n",
+        (SHARE_PASSWORD,),
+    )
+    assert apply(mac, BACKUPS_WITH_PASSWORD, server())[1].status is Status.APPLIED
+    assert mac.backup_urls == ["smb://alice@nas.lan/orchard-backups"]
+    assert plan(mac, BACKUPS_WITH_PASSWORD, server())[1].status is Status.OK
+
+
+def test_a_destination_whose_password_the_keychain_lacks_is_an_error(monkeypatch):
+    def missing(self):
+        msg = "The keychain holds no item orchard-backups."
+        raise LookupError(msg)
+
+    monkeypatch.setattr(SecretReference, "reveal", missing)
+    outcome = plan(FakeMac(), BACKUPS_WITH_PASSWORD, server())[1]
+    assert (outcome.status, outcome.note) == (
+        Status.ERROR,
+        "The keychain holds no item orchard-backups.",
+    )
+
+
 @pytest.mark.parametrize(
     ("table", "message"),
     [
@@ -1240,6 +1286,13 @@ def test_backups_run_on_their_own_and_skip_a_folder():
         (
             '[[time-machine-destination]]\nurl = "http://nas"\nroot = true',
             "smb:// or afp://",
+        ),
+        (
+            (
+                '[[time-machine-destination]]\nurl = "smb://nas/a"\npassword = "a"'
+                "\nroot = true"
+            ),
+            "keychain:SERVICE",
         ),
         ('[[time-machine-exclusion]]\npath = "Cache"\nroot = true', "absolute path"),
     ],

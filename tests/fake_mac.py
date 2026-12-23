@@ -1069,6 +1069,12 @@ class FakeMac(Target):
                 preferences = self.domains.setdefault(TIME_MACHINE, {})
                 preferences["AutoBackup"] = int(verb == "enable")
                 return ok()
+            case ("/usr/bin/tmutil", "setdestination", "-a", "-p", url):
+                # tmutil reads the password on stdin, and exits 1 on none.
+                if not root or not (input or "").strip():
+                    return failure
+                self.backup_urls.append(url)
+                return ok()
             case ("/usr/bin/tmutil", "addexclusion", "-p", path):
                 preferences = self.domains.setdefault(TIME_MACHINE, {})
                 preferences.setdefault("SkipPaths", []).append(path)

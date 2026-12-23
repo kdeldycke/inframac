@@ -112,7 +112,7 @@ Let `check` report the Screen Sharing `remote-access` record ✋ blocked while `
 ```
 
 ```{todo}
-Let the `time-machine-destination` record add a missing destination with `tmutil setdestination -p`, the password of the share from the keychain on stdin. On macOS 27.2.1, the command saved the password of a share typed at its prompt over SSH, where the dotfiles met error `-50`: test stdin first.
+Apply a `time-machine-destination` record with a `password` to a share of another Mac or of a NAS, then check that a backup starts. On macOS 27.2.1, `tmutil` failed on a share of the Mac itself, which `mount_smbfs` mounted: it printed `Failed to open session. (error 65)`, and `NetAuthSysAgent` logged `GetServerInfo failed 65`.
 ```
 
 ```{todo}

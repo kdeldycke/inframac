@@ -85,9 +85,12 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.msrpc.srvsvc"]
+# On macOS 27.2.1, while it was off, `smbutil view` of the Mac signed in, then
+# failed with `unable to list resources: Broken pipe`.
 program = "/usr/libexec/rpcsvchost"
 starts = ["on demand"]
 added = "15.8.2"
+role = "The list of shares of the SMB server."
 
 [daemon."com.apple.msrpc.wkssvc"]
 program = "/usr/libexec/rpcsvchost"

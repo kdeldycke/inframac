@@ -10,6 +10,7 @@
 - **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari. Update each `skip` and `after` pattern of a machine file that names one of them.
 - Add the `nvram` record kind, which sets a variable of the firmware, and turn off the startup chime of each server.
 - Add a `group` field to `screen-sharing-connection` records, which lists the connection in a group of the sidebar of Screen Sharing, created when it is missing.
+- Add a `password` field to `time-machine-destination` records, which adds a missing destination with the password of its share from the keychain of the controller.
 - Remove the login item of SwiftBar from the `owner` account of workstations, where `mpm.app` replaces it.
 - Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account, not only in the `owner` account.
 - Turn off the telemetry of Wrangler `4.176.1`, and its notice, in every account of each desktop.

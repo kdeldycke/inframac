@@ -246,7 +246,7 @@ roles = ["owner"]
 
 (kind-time-machine-destination)=
 [`time-machine-destination`](#kind-time-machine-destination)
-: A network share that Time Machine backs up to: a missing one waits for System Settings to add it.
+: A network share that Time Machine backs up to: a missing one goes in with the password of the share from the keychain, or waits for System Settings to add it.
 
 (kind-time-machine-exclusion)=
 [`time-machine-exclusion`](#kind-time-machine-exclusion)

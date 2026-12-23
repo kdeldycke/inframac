@@ -8,6 +8,7 @@ roles = ["base"]
 
 [[time-machine-destination]]
 url = "smb://alice@nas.lan/orchard-backups"
+password = "keychain:orchard-backups"
 root = true
 roles = ["server"]
 
@@ -23,10 +24,17 @@ as root.
 
 A destination is an SMB or AFP share, found by its URL among the destinations
 of the machine. An AFP share is an error from {data}`AFP_REMOVED` on, where
-macOS ships no AFP client. A missing destination is blocked: System Settings
-adds it with its password, where `tmutil setdestination` fails to save the
-password of a share (error `-50`). A destination that names a person or a
-network belongs to a machine file of the inventory.
+macOS ships no AFP client. A record with a `password` adds a missing
+destination with `tmutil setdestination -a -p`, which reads the password of the
+share on stdin. Without a `password`, a missing destination is blocked, for
+System Settings to add with its password. A destination that names a person or
+a network belongs to a machine file of the inventory.
+
+On macOS 27.2.1, `tmutil setdestination -p` read the password from stdin when
+no terminal was attached. With a password on stdin, `NetAuthSysAgent` logged
+the URL of the share with a masked password. With an empty stdin, `tmutil`
+exited 1 after its prompt, before it opened a connection. Over SSH, `tmutil`
+saved a password typed at its prompt.
 
 An exclusion is a fixed path, which `tmutil addexclusion -p` keeps in the
 `SkipPaths` of the preferences: it holds before the folder exists, unlike the
@@ -43,6 +51,7 @@ from typing import Any, ClassVar, Final
 
 from ..engine.plan import Status, Step
 from ..engine.records import Record, macos_matches
+from ..secrets import SecretReference
 from .defaults import DEFAULTS
 
 TYPE_CHECKING = False
@@ -174,11 +183,17 @@ class TimeMachineDestinationRecord(_TimeMachineBase):
     url: str
     """The URL of the share, like `smb://alice@nas.lan/orchard-backups`."""
 
+    password: str | None = None
+    """The secret reference of the password of the share on the controller, like
+    `keychain:orchard-backups`. Without it, a missing destination is blocked."""
+
     def __post_init__(self) -> None:
         super().__post_init__()
         if not self.url.startswith(("smb://", "afp://")):
             msg = f"url {self.url!r} must be an smb:// or afp:// share."
             raise ValueError(msg)
+        if self.password is not None:
+            SecretReference.parse(self.password)
 
     @property
     def identity(self) -> tuple[Any, ...]:
@@ -202,13 +217,27 @@ class TimeMachineDestinationRecord(_TimeMachineBase):
                 )
         if self.url in _state(scope).urls:
             return scope.outcome(self, Status.OK, current="present", desired="present")
+        if self.password is None:
+            return scope.outcome(
+                self,
+                Status.BLOCKED,
+                current="absent",
+                desired="present",
+                note="Add the share in System Settings > General > Time Machine, with"
+                " its password, or give the record the password of the share.",
+            )
+        try:
+            secret = SecretReference.parse(self.password).reveal()
+        except LookupError as ex:
+            return scope.outcome(self, Status.ERROR, note=str(ex))
+        step = Step(
+            (TMUTIL, "setdestination", "-a", "-p", self.url),
+            root=True,
+            input=f"{secret}\n",
+            secrets=(secret,),
+        )
         return scope.outcome(
-            self,
-            Status.BLOCKED,
-            current="absent",
-            desired="present",
-            note="Add the share in System Settings > General > Time Machine, with its"
-            " password: tmutil setdestination does not save it.",
+            self, Status.CHANGE, current="absent", desired="present", steps=(step,)
         )
 
 
