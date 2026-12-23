@@ -446,7 +446,8 @@ def _command(command: str, record_id: str) -> str:
 
 
 def _run_call(record_id: str) -> str:
-    """The commands that check, then apply, the records of a service on one machine.
+    """The section of the commands that check, then apply, the records of a service
+    on one machine.
 
     `--only` keeps the records of `record_id` alone: the records of the daemon and
     of the agent of one label share it.
@@ -455,16 +456,14 @@ def _run_call(record_id: str) -> str:
         f"`check` compares a machine of your inventory, here `{EXAMPLE_HOST}`, with"
         " the records of this service, and changes nothing:"
     )
-    body = "\n\n".join((
+    return "\n\n".join((
+        "## Check and apply this service",
         check,
         _command("check", record_id),
         "`apply` changes the machine to match them:",
         _command("apply", record_id),
         RUN_SCOPE,
     ))
-    return _fence(
-        "{admonition} Check and apply this service", f":class: note\n\n{body}"
-    )
 
 
 def _service_page(

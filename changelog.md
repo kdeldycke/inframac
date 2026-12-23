@@ -19,7 +19,7 @@
 - Fix the Safari settings of each new account, which the first start of Safari dropped: inframac writes them in the container of Safari before that start.
 - Fix `apply`, which left a registered service that does not run loaded when it turned the service off, so a client could start it on demand.
 - Fix the `container` records of each account but the one of the connection, which failed to open their app: they open it through `launchctl asuser`.
-- Add a box to the page of each service that a record names, with the `check` and `apply` commands that run this record alone.
+- Add a section to the page of each service that a record names, with the `check` and `apply` commands that run the records of this service alone.
 - Add an *On for* fact to the page of each service that a role turns on, like `com.apple.FileProvider`.
 - End the section of each record, on the page of its file, with the `check` command that runs this record alone.
 

@@ -194,7 +194,7 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
         f"\n\n{OFF_MARK} Off for\n: daemon: {server}\n: agent: No role\n```\n\n" in page
     )
     run = (
-        "````{admonition} Check and apply this service\n:class: note\n\n"
+        "## Check and apply this service\n\n"
         "`check` compares a machine of your inventory, here `orchard-mac`, with the"
         " records of this service, and changes nothing:\n\n"
         "```shell-session\n"
@@ -204,7 +204,7 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
         "$ inframac apply --only service:com.apple.weatherd orchard-mac\n```\n\n"
         "A record acts only where the machine file gives one of its roles. Without"
         " an inventory, describe this Mac with `--machine-role` and `--account` in"
-        " place of `orchard-mac`: see [CLI](../cli.md#commands).\n````"
+        " place of `orchard-mac`: see [CLI](../cli.md#commands)."
     )
     assert page.endswith(
         f"\n\nReads the barometer of the roof.\n\n{run}\n\n"
