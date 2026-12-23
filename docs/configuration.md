@@ -321,6 +321,20 @@ roles = ["owner"]
 : A git checkout that a run must leave as it found it.
 ```
 
+The kinds run in that order: the accounts come first, then the Command Line Tools, Homebrew and mpm before the packages they install, the files of the system go in before the services that read them, the first launch of an app creates its container, then the settings go in. Every record takes these keys:
+
+| Key     | Meaning                                                                                        |
+| :------ | :--------------------------------------------------------------------------------------------- |
+| `roles` | The roles that apply the record.                                                               |
+| `when`  | Facts that must hold, or the record is ➖ skipped.                                             |
+| `gates` | Facts that must hold, or the record is ✋ blocked and the report names the step to do by hand. |
+| `macos` | The macOS versions the record applies to, like `>=27.2.1`.                                     |
+| `mscp`  | The mSCP rule the record implements, like `os_bonjour_disable`.                                |
+| `root`  | Write as root, like a key of `/Library/Preferences/`.                                          |
+| `after` | IDs of records of the same kind that run before this one, as patterns.                         |
+
+Two records that set the same key on the same account are an error.
+
 On macOS 27.3, reports say a `CFPreferences` write can be rejected. The getter can return the unsaved value.
 
 The reported sandbox error is "requires user-preference-write or file-write-data sandbox access".
@@ -337,17 +351,3 @@ Test why the raw Control Center key is absent from the defaults view.
 ```{todo}
 Add a `group` field to `screen-sharing-connection` records once a connection group of Screen Sharing 7.1 has been read: the app keeps its groups in `connectionGroups`, beside the connections, in a form not seen yet.
 ```
-
-The kinds run in that order: the accounts come first, then the Command Line Tools, Homebrew and mpm before the packages they install, the files of the system go in before the services that read them, the first launch of an app creates its container, then the settings go in. Every record takes these keys:
-
-| Key     | Meaning                                                                                        |
-| :------ | :--------------------------------------------------------------------------------------------- |
-| `roles` | The roles that apply the record.                                                               |
-| `when`  | Facts that must hold, or the record is ➖ skipped.                                             |
-| `gates` | Facts that must hold, or the record is ✋ blocked and the report names the step to do by hand. |
-| `macos` | The macOS versions the record applies to, like `>=27.2.1`.                                     |
-| `mscp`  | The mSCP rule the record implements, like `os_bonjour_disable`.                                |
-| `root`  | Write as root, like a key of `/Library/Preferences/`.                                          |
-| `after` | IDs of records of the same kind that run before this one, as patterns.                         |
-
-Two records that set the same key on the same account are an error.
