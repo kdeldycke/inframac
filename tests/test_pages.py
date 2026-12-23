@@ -11,6 +11,7 @@ import shlex
 import tomllib
 from collections import Counter
 from pathlib import Path
+from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 import click
@@ -36,6 +37,7 @@ from inframac.pages import (
     EXAMPLE_HOST,
     OFF_MARK,
     ON_MARK,
+    RECORD_CHECK,
     RECORD_FOLDER,
     REPORT_FORM,
     SERVICE_FOLDER,
@@ -272,6 +274,21 @@ def test_the_call_to_report_fills_the_fields_of_the_service_report_form():
     assert "service" in fields
 
 
+def page_commands(text: str) -> list[tuple[str, dict[str, Any]]]:
+    """The name and the parsed parameters of each `inframac` command of `text`.
+
+    The shell splits each line, then the command of the CLI parses its arguments,
+    as in a terminal.
+    """
+    found = []
+    for line in re.findall(r"^\$ inframac (.+)$", text, re.MULTILINE):
+        name, *args = shlex.split(line)
+        command = inframac.get_command(click.Context(inframac), name)
+        assert command is not None, line
+        found.append((name, command.make_context(name, args).params))
+    return found
+
+
 def test_the_commands_of_the_page_of_a_service_run_its_records_alone():
     """Each command parses, and keeps the records of the service of its page.
 
@@ -282,16 +299,11 @@ def test_the_commands_of_the_page_of_a_service_run_its_records_alone():
     for record in records:
         if isinstance(record, ServiceRecord):
             labels.setdefault(record.label, []).append(record)
-    group = click.Context(inframac)
     for label, page in service_pages(load_catalog(), records).items():
-        lines = re.findall(r"^\$ inframac (.+)$", page, re.MULTILINE)
+        commands = page_commands(page)
         expected = ["check", "apply"] if label in labels else []
-        assert [line.split()[0] for line in lines] == expected, label
-        for line in lines:
-            name, *args = shlex.split(line)
-            command = inframac.get_command(group, name)
-            assert command is not None
-            params = command.make_context(name, args).params
+        assert [name for name, _ in commands] == expected, label
+        for _, params in commands:
             assert params["hosts"] == (EXAMPLE_HOST,), label
             assert select(records, only=params["only"]) == labels[label], label
 
@@ -468,8 +480,39 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
         f"{APPLY_MARK} Applies to {server}, {ci}.\n\nPick at dawn.\n\n"
         '```toml\n[[defaults]]\ndomain = "org.example.orchard"\n'
     ) in page
+    # The section ends with the command of its record, which the text above the
+    # records explains once.
+    assert (
+        'roles = ["server"]\n```\n\n```shell-session\n'
+        "$ inframac check --only defaults:org.example.orchard:PickHour orchard-mac\n"
+        "```\n````"
+    ) in page
+    assert (
+        f"\n```\n\n{RECORD_CHECK}\n\n```{{note}}\nPicks the apples before the frost."
+    ) in page
     # The services have pages of their own.
     assert record_pages([("services.toml", "")], []) == {}
+
+
+def test_the_section_of_each_record_checks_the_records_of_its_id_alone():
+    """Each section of a page of a file of records ends with a `check` command that
+    parses, and keeps the records of the ID of its title.
+
+    `--only` reads a glob, which the ID of a key path with brackets breaks: the
+    pattern escapes it.
+    """
+    records = bundled_records()
+    by_id: dict[str, list[Record]] = {}
+    for record in records:
+        by_id.setdefault(record.id, []).append(record)
+    for stem, page in record_pages(bundled_files(), records).items():
+        assert page.count(RECORD_CHECK) == 1, stem
+        for section in page.split("\n## ")[1:]:
+            record_id = section.split("`")[1]
+            ((name, params),) = page_commands(section)
+            assert name == "check", record_id
+            assert params["hosts"] == (EXAMPLE_HOST,), record_id
+            assert select(records, only=params["only"]) == by_id[record_id], record_id
 
 
 def test_the_records_of_one_id_add_their_roles_to_their_titles():

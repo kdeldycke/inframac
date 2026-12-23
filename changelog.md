@@ -20,6 +20,7 @@
 - Fix the `container` records of each account but the one of the connection, which failed to open their app: they open it through `launchctl asuser`.
 - Add a box to the page of each service that a record names, with the `check` and `apply` commands that run this record alone.
 - Add an *On for* fact to the page of each service that a role turns on, like `com.apple.FileProvider`.
+- End the section of each record, on the page of its file, with the `check` command that runs this record alone.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

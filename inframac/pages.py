@@ -44,8 +44,12 @@ DOCS_URL: Final = "https://inframac.run"
 names too. The status page of a machine links each record there."""
 
 EXAMPLE_HOST: Final = "orchard-mac"
-"""The machine of the inventory that the commands of the page of a service run
-on: the name that the server tutorial gives its Mac."""
+"""The machine of the inventory that the commands of the pages run on: the name
+that the server tutorial gives its Mac."""
+
+GLOB_RE: Final = re.compile(r"[*?[]")
+"""A character that `--only` reads as a part of a glob, like the `[` of a key path
+or the `*` of a record of every network service."""
 
 MSCP_FILE: Final = Path(__file__).parent / "data" / "mscp.toml"
 """The macOS rules of one release of mSCP, which `tools/mscp_rules.py` writes."""
@@ -93,6 +97,21 @@ an issue form from the query parameter named after its `id`.
 
 ROLE_FEATURES_FILE: Final = Path(__file__).parent / "data" / "role-features.toml"
 """What each role gets, for the roles page: see {func}`role_feature_rows`."""
+
+RUN_SCOPE: Final = (
+    "A record acts only where the machine file gives one of its roles. Without an"
+    " inventory, describe this Mac with `--machine-role` and `--account` in place"
+    f" of `{EXAMPLE_HOST}`: see [CLI](../cli.md#commands)."
+)
+"""Where the commands of a page act, and how to run them without an inventory."""
+
+RECORD_CHECK: Final = (
+    "The section of each record ends with a `check` command. It compares a machine"
+    f" of your inventory, here `{EXAMPLE_HOST}`, with that record alone, and"
+    " changes nothing. To apply the record, replace `check` with `apply`."
+    f" {RUN_SCOPE}"
+)
+"""What the command of each record does, above the records of the page of a file."""
 
 SERVICE_FOLDER: Final = "services"
 """The folder of the pages of the services, in `docs/`."""
@@ -406,36 +425,42 @@ def _report_call(label: str) -> str:
     )
 
 
+def _only_pattern(record_id: str) -> str:
+    """The `--only` pattern that keeps the records of `record_id` alone, for the shell.
+
+    Each character of {data}`GLOB_RE` goes in brackets, where it matches itself.
+    """
+    return shlex.quote(GLOB_RE.sub(r"[\g<0>]", record_id))
+
+
+def _command(command: str, record_id: str) -> str:
+    """The block of `command` on {data}`EXAMPLE_HOST`, narrowed to `record_id`.
+
+    Each command gets a block of its own: the copy button of a block copies each of
+    its commands, so one block would paste `apply` with `check`.
+    """
+    return _fence(
+        "shell-session",
+        f"$ inframac {command} --only {_only_pattern(record_id)} {EXAMPLE_HOST}",
+    )
+
+
 def _run_call(record_id: str) -> str:
     """The commands that check, then apply, the records of a service on one machine.
 
     `--only` keeps the records of `record_id` alone: the records of the daemon and
-    of the agent of one label share it. Each command gets a block of its own, as
-    the copy button of a block copies each of its commands: one block would paste
-    `apply` with `check`.
+    of the agent of one label share it.
     """
-    pattern = shlex.quote(record_id)
-
-    def block(command: str) -> str:
-        return _fence(
-            "shell-session", f"$ inframac {command} --only {pattern} {EXAMPLE_HOST}"
-        )
-
     check = (
         f"`check` compares a machine of your inventory, here `{EXAMPLE_HOST}`, with"
         " the records of this service, and changes nothing:"
     )
-    scope = (
-        "A record acts only where the machine file gives one of its roles. Without"
-        " an inventory, describe this Mac with `--machine-role` and `--account` in"
-        f" place of `{EXAMPLE_HOST}`: see [CLI](../cli.md#commands)."
-    )
     body = "\n\n".join((
         check,
-        block("check"),
+        _command("check", record_id),
         "`apply` changes the machine to match them:",
-        block("apply"),
-        scope,
+        _command("apply", record_id),
+        RUN_SCOPE,
     ))
     return _fence(
         "{admonition} Check and apply this service", f":class: note\n\n{body}"
@@ -656,13 +681,17 @@ def _record_page(
     """The page of the file of records `name`: a table of its records, then the file.
 
     The ID of each record titles its section, with the roles that `_suffixes`
-    adds to some.
+    adds to some. The section of a record that a role applies ends with the
+    `check` command of its ID, and {data}`RECORD_CHECK` explains these commands
+    once, above the records. A record that no role applies gets no command: it
+    would select a record that acts nowhere.
     """
     rows = [
         _row((corner_header("Record", "Role"), *_role_headers(roles, "../"))),
         _row((":-----", *(":-:" for _ in roles.axes))),
     ]
     parts: list[str] = []
+    checked = False
     counts: Counter[str] = Counter()
     for block in blocks:
         if isinstance(block, str):
@@ -687,7 +716,14 @@ def _record_page(
             if names
             else "No role applies it."
         )
-        body = (reach, _linked(block.notes.strip()), _fence("toml", block.text))
+        command = _command("check", record.id) if names else ""
+        checked = checked or bool(command)
+        body = (
+            reach,
+            _linked(block.notes.strip()),
+            _fence("toml", block.text),
+            command,
+        )
         parts.append(
             f"## {title}\n\n"
             + _fence(f"{{container}} {WRAP_CLASS}", "\n\n".join(filter(None, body)))
@@ -702,6 +738,7 @@ def _record_page(
             f"# {{octicon}}`checklist` {name}",
             legend,
             _fence(f"{{container}} {WRAP_CLASS}", "\n".join(rows)),
+            *([RECORD_CHECK] if checked else []),
             *parts,
         ))
         + "\n"
