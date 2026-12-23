@@ -1,0 +1,9 @@
+# Let Proton Pass fill logins, passkeys and verification codes in Safari and the
+# other apps, through the AutoFill extension of its app, since version 1.46.0.
+# This is the `Proton Pass` switch of `System Settings` > `General` >
+# `AutoFill & Passwords` > `AutoFill from`. Turn `Passwords` off there by hand:
+# `pluginkit` lists no AutoFill extension for it.
+[[app-extension]]
+extension = "me.proton.pass.electron.autofill"
+enabled = true
+roles = ["workstation", "owner"]

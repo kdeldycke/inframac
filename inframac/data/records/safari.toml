@@ -463,8 +463,7 @@ restart = ["Safari"]
 
 # Keep the AutoFill of user names and passwords on. Proton Pass fills them, with
 # passkeys and verification codes, through the AutoFill extension of its app
-# since version 1.46.0. Turn Proton Pass on by hand in `System Settings` >
-# `General` > `AutoFill & Passwords` > `AutoFill from`.
+# since version 1.46.0: `proton-pass.toml` turns that extension on.
 [[defaults]]
 domain = "com.apple.Safari"
 key = "AutoFillPasswords"

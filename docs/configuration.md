@@ -292,6 +292,10 @@ roles = ["owner"]
 [`chromium-extension`](#kind-chromium-extension)
 : An extension of Helium, from a pinned zip, the Chrome Web Store or Helium itself, with its switches, storage and uBlock Origin lists.
 
+(kind-app-extension)=
+[`app-extension`](#kind-app-extension)
+: The switch of an app extension in System Settings, like the AutoFill of a password manager, for the account of the connection.
+
 (kind-login-item)=
 [`login-item`](#kind-login-item)
 : An app that opens when the account logs in, or one whose login item goes, like one that a deleted app left.
