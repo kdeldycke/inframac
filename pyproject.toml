@@ -44,9 +44,9 @@ classifiers = [
   "Programming Language :: Python :: 3.15",
 ]
 dependencies = [
-  # click-extra 10.4 lacks the `input` and `secrets` parameters of `run_cli`:
-  # the transport sends its scripts on stdin, and masks secrets in its logs.
-  "click-extra>=10.5",
+  # click-extra 10.6.0 prints its own version for an inframac `--version` that its
+  # test runner invokes, which tests/test_logo.py checks.
+  "click-extra>=10.6.1.dev0",
 ]
 urls.Documentation = "https://inframac.run"
 urls.Download = "https://github.com/kdeldycke/inframac/releases/tag/v0.4.0.dev0"
@@ -106,6 +106,7 @@ docs = [
 
 [tool.uv]
 required-version = ">=0.12.22"
+sources.click-extra = { git = "https://github.com/kdeldycke/click-extra", branch = "main" }
 exclude-newer = "1 week"
 exclude-newer-package = { click-extra = "2026-12-23T00:00:00Z", docutils = "2026-12-19T00:00:00Z", soupsieve = "2026-12-21T00:00:00Z" }
 build-backend.module-root = ""

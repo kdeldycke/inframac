@@ -11,6 +11,7 @@ from xml.etree import ElementTree
 import pytest
 from click import unstyle
 
+from inframac import __version__
 from inframac.cli.main import inframac
 from inframac.logo import LOGO, TAGLINE, TONES
 from inframac.pages import DOCS_URL
@@ -108,7 +109,9 @@ def test_the_version_screen_draws_the_logo_beside_the_facts(invoke):
 def test_the_version_is_one_plain_line_without_color(invoke):
     result = invoke(inframac, "--version", color=False)
     assert result.exit_code == 0
-    assert re.fullmatch(r"inframac, version \S+\n", result.stdout)
+    assert re.fullmatch(
+        rf"inframac, version {re.escape(__version__)}(\+[0-9a-f]+)?\n", result.stdout
+    )
 
 
 def test_the_tagline_is_part_of_the_description_of_the_package():
