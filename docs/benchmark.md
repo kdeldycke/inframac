@@ -255,6 +255,7 @@ Another job than setting up and checking Macs:
 - [Mac Sai](https://github.com/iliyami/MacSai) (~2,300 stars): an app that cleans caches, old files and the leftovers of apps, with an uninstaller, a malware scan and a monitor in the menu bar. Read at `1.33.1`, it also lists the login items, the browser extensions and the default apps, and runs maintenance commands of macOS.
 - [nudge](https://github.com/macadmins/nudge) (~1,300 stars), [super](https://github.com/Macjutsu/super) (~900 stars) and [SOFA](https://github.com/macadmins/sofa) (~470 stars): prompt for, run and track the updates of macOS.
 - [Zentral](https://github.com/zentralopensource/zentral) (~900 stars): an MDM and inventory server, like Fleet.
+- [WonderBox](https://github.com/jasonwong1991/WonderBox) (~610 stars): an app that cleans caches and the leftovers of apps, with an uninstaller, a disk analyzer and a monitor in the menu bar. Read at `1.2.5`, it also sets the speed of the fans, frees memory and keeps the Mac awake.
 - [MacSpace](https://github.com/1architect/macspace-releases) (~550 stars): an app that cleans System Data and frees the models of Apple Intelligence. Read at `1.1.5`, it also turns off analytics, ads and a few features with a profile, feature flags and preferences, and turns them off again every 15 minutes while it runs.
 - [desktoppr](https://github.com/scriptingosx/desktoppr) (~390 stars): sets the desktop picture.
 - [utiluti](https://github.com/scriptingosx/utiluti) (~320 stars): sets the default apps.

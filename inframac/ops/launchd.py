@@ -116,7 +116,17 @@ class Process:
     pid: int
     uid: int
     rss_kb: int
-    """The resident memory, in KiB."""
+    """The resident memory, in KiB.
+
+    On macOS 27.3.1, the manual page of `ps` calls it the resident set size. The
+    `mem` column of `top` shows another value, which its manual page calls the
+    physical memory footprint. A report says that the *Memory* column of
+    Activity Monitor shows this footprint too: the private pages of the process
+    in memory, plus its compressed and swapped pages.
+
+    On a desktop under macOS 27.3.1, `ps` gave 434 MB for Finder and 43 MB for
+    the Dock, where `top` gave 616 MB and 60 MB.
+    """
 
     path: str
     """The executable."""

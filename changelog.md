@@ -61,6 +61,13 @@
 - Note in which versions of macOS the `airport` command stopped working.
 - Note that no system binary of macOS 27.3.1 carries `DisableScreenLock`, and which key `loginwindow` reads to block a lock.
 - Note the key that `loginwindow` of macOS 27.3.1 reads for fast user switching, and that no system binary carries its plural form.
+- Note that `launchctl bootstrap` also exits with the code 5 when `launchd` refuses a property list that carries the quarantine attribute.
+- Note that a LaunchDaemon gets none of the privacy accesses of its app on macOS 26.5.2, and that an administrator password grants none.
+- Note three folders of `/Library/Caches` that refuse `stat` to a process with full disk access, on macOS 27.3.1.
+- Note how `thermalmonitord` lets go of the fans when a process writes the `Ftst` key of the SMC.
+- Note the metadata file that names the app of each container, on macOS 27.3.1.
+- Note that `kern.memorypressure_manual_trigger` is a trigger that no record must set.
+- Note that the memory that `inframac services` shows is the resident set size, not the footprint that `top` shows.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

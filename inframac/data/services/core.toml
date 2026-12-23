@@ -918,6 +918,7 @@ first-seen = "27.2.1"
 role = "Privacy permissions (TCC), like the screen recording right of Screen Sharing."
 
 [daemon."com.apple.thermalmonitord"]
+# A report that names no version of macOS says that, on a Mac with Apple silicon, `thermalmonitord` sets the targets of the fans in the SMC. The SMC can refuse a write to the mode key of a fan, like `F0md`, until a write of 1 to the key `Ftst` makes `thermalmonitord` let go of the fans, after about 3 seconds. A write of 0 to `Ftst` gives them back. The same report says that macOS can stop the fans in automatic mode, so a speed of 0 RPM is a real reading.
 program = "/usr/libexec/thermalmonitord"
 starts = ["kept alive", "on an event"]
 added = "15.8.2"
@@ -1164,6 +1165,10 @@ first-seen = "27.2.1"
 role = "Color profiles of the displays."
 
 [agent."com.apple.containermanagerd"]
+# On macOS 27.3.1, each folder of `~/Library/Containers` and `~/Library/Group Containers` holds a hidden `.com.apple.containermanagerd.metadata.plist`, whose `MCMMetadataIdentifier` names the app or the group of the container. A report says that a container can carry a UUID as its name, and that this file then names its app.
+#
+# On a desktop under macOS 27.3.1, each of the 746 folders of `~/Library/Containers` and of the 132 of `~/Library/Group Containers` held this file, with an `MCMMetadataIdentifier` equal to the name of its folder: none carried a UUID.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 31 MB, in the sessions of 3 accounts.
 program = "/usr/libexec/containermanagerd"
 starts = ["on demand"]

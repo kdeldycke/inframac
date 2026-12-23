@@ -135,7 +135,18 @@ DISABLED_WORDS: Final = {
 """How `launchctl print-disabled` says that a service is off, across versions."""
 
 ALREADY_LOADED: Final = frozenset({0, 5, 37})
-"""Exit codes of `launchctl bootstrap` for a service that runs."""
+"""Exit codes of `launchctl bootstrap` for a service that runs.
+
+`launchctl` also answers `Bootstrap failed: 5: Input/output error` when
+`launchd` refuses the property list. A report says that, on macOS 27.0,
+`launchd` refused a LaunchDaemon whose files carried the
+`com.apple.quarantine` attribute. `install` keeps that attribute when it
+copies the files out of an app that a browser downloaded. The log then held
+`Plist has the com.apple.quarantine xattr set` and
+`error = 155: Refusing to execute/trust quarantined program/file`. The same
+report says that, from macOS 15, a disabled service gives the code 5 too: the
+record enables the service first. The read-back after the run tells such a
+refusal from a service that runs."""
 
 NOT_LOADED: Final = frozenset({0, 3, 113})
 """Exit codes of `launchctl bootout` for a service that does not run.

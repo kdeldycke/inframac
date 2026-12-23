@@ -28,6 +28,13 @@ Setup scripts also add a line like `kern.maxfiles=65536` to `/etc/sysctl.conf`.
 On macOS 27.3.1, the manual page of `sysctl.conf` says that the system reads
 this file when it goes into multi-user mode, maybe too early for a setting that
 a kernel extension adds. The binary of `launchd` carries the path of the file.
+
+`kern.memorypressure_manual_trigger` is a trigger, not a setting. On macOS
+27.3.1, it reads 0, and the manual page of `memory_pressure` says that its `-S`
+option holds the system at a simulated level of memory pressure for a time. A
+report says that `-S` writes this name as root, and that the kernel stops its
+own handling of memory pressure until a second write sets the level back to
+normal. So a record must not set it.
 """
 
 from __future__ import annotations

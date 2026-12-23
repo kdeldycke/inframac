@@ -30,12 +30,27 @@ does not add the app to the list, where a read of a protected file does. TCC
 also ties a grant to the code signature of the app: a report says that, on
 macOS 26.5.2, an app signed again ad hoc lost its grants, and macOS asked again.
 
+A report says that, on macOS 26.5.2, a LaunchDaemon that an app installed got
+`EPERM` when it opened the `~/.Trash` of an account, though it ran as root and
+the app could open that folder. The `AssociatedBundleIdentifiers` key of its
+property list named the app, and changed nothing. A report that names no
+version of macOS says that an administrator password grants no access either.
+After the password, Finder failed with error `-5000` to move protected files to
+the Trash. An app could move the files of `~/Library/Cookies` only once it had
+full disk access and had restarted.
+
 A report says that the kernel refuses a write in
 `~/Library/Caches/com.apple.containermanagerd`, `com.apple.ap.adprivacyd` and
 `com.apple.Safari.SafeBrowsing` with `EPERM`, even to root with full disk
 access, as these folders carry the `UF_DATAVAULT` flag. The report names no
 version of macOS. On macOS 27.3.1, no file of these folders carried a flag, and
 `access` allowed a write to each one for a process with full disk access.
+
+On macOS 27.3.1, `stat` failed with `Operation not permitted` on three folders
+of `/Library/Caches`, for a process with full disk access:
+`com.apple.amsengagementd.classicdatavault`, `com.apple.aned` and
+`com.apple.aneuserd`. A report says that a cleaner that deletes each item of
+that folder as root fails on some of them.
 """
 
 from __future__ import annotations
