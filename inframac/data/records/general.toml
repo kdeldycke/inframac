@@ -80,12 +80,15 @@ content = '''
 # No window animations and no smooth scrolling for the `admin` and `guest`
 # accounts: less to draw, in a Screen Sharing session too.
 #
-# ```{todo}
-# Test in an `admin` session whether `QLPanelAnimationDuration` set to 0 and
-# `NSScrollViewRubberbanding` set to `false` remove the animation of Quick Look
-# and the bounce of a scroll, then add their records. The system binaries of
-# macOS 27.2.1 carry both keys.
-# ```
+# No record sets two other keys that the system binaries of macOS 27.2.1 carry.
+# In an `admin` session of that version:
+#
+# - `QLPanelAnimationDuration` at 0 in the global domain removed the fade, of
+#   about 0.2 seconds, of the Quick Look panel that an app opens itself. Finder
+#   still zoomed its Quick Look from the icon in about 0.4 seconds, also after a
+#   relaunch.
+# - `NSScrollViewRubberbanding` at `false` left the bounce: in a trackpad
+#   gesture, a scroll view still moved about 30 points past its top.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticWindowAnimationsEnabled"
