@@ -396,7 +396,21 @@ def test_a_background_service_of_an_account_stops_in_its_user_domain():
     assert bootouts == ["user/501/org.example.weather"]
 
 
-def test_a_registered_service_that_is_not_running_is_off():
+@pytest.mark.parametrize(
+    ("disabled", "status", "bootouts"),
+    [
+        # Already off: a loaded service that does not run needs no change.
+        (True, Status.OK, []),
+        # Turned off: a client can start a loaded service on demand, so the run
+        # boots it out of both domains.
+        (
+            False,
+            Status.APPLIED,
+            ["gui/501/org.example.weather", "user/501/org.example.weather"],
+        ),
+    ],
+)
+def test_a_registered_service_that_is_not_running(disabled, status, bootouts):
     report = (
         "user/501/org.example.weather = {\n"
         "\tstate = not running\n"
@@ -406,7 +420,7 @@ def test_a_registered_service_that_is_not_running_is_off():
         "}\n"
     )
     mac = FakeMac(
-        disabled={"user/501/org.example.weather": True},
+        disabled={"user/501/org.example.weather": disabled},
         outputs={
             ("/bin/launchctl", "print", "gui/501/org.example.weather"): (0, report),
             ("/bin/launchctl", "print", "user/501/org.example.weather"): (0, report),
@@ -414,8 +428,8 @@ def test_a_registered_service_that_is_not_running_is_off():
     )
     text = SERVICE.format(enabled="false", roles='["server", "admin"]')
     (outcome,) = apply(mac, text, server(ADMIN))
-    assert outcome.status is Status.OK
-    assert not any("bootout" in call.argv for call in mac.calls)
+    assert outcome.status is status
+    assert [call.argv[-1] for call in mac.calls if "bootout" in call.argv] == bootouts
 
 
 def test_a_service_of_an_account_without_a_session_turns_off_its_override():

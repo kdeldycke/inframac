@@ -14,6 +14,7 @@
 - Add `launch` to `container` records: `launch = false` creates the folder of the container without opening the app, which takes it at its first start.
 - Fix `account remove`, which left the name of the account in the access lists of Remote Login and Screen Sharing, where a new account of that name got in.
 - Fix the Safari settings of each new account, which the first start of Safari dropped: inframac writes them in the container of Safari before that start.
+- Fix `apply`, which left a registered service that does not run loaded when it turned the service off, so a client could start it on demand.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

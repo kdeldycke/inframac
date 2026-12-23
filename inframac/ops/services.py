@@ -23,9 +23,11 @@ file of the account, and launchd keeps its overrides in memory, even after the
 file goes away. So the next account that gets the same user ID starts with the
 services of the old account off.
 
-A change to off disables the service, then stops it: launchd then starts it
-neither on demand nor at the next login. A change to on enables it, which takes
-effect at the next login or restart.
+A change to off disables the service, then boots it out of each domain that
+loads it, even when it does not run: a client can still start a loaded service
+on demand. Once booted out, the service starts neither on demand nor at the next
+login. A change to on enables it, which takes effect at the next login or
+restart.
 
 On macOS 27.2.1 with SIP on, launchd loads the services of macOS, whose labels
 start with `com.apple.`, whatever their override, and refuses to stop them.
@@ -156,9 +158,10 @@ def _removable(scope: Scope) -> frozenset[str]:
 
 
 def _read_loaded(scope: Scope, domains: Sequence[str], labels: Sequence[str]) -> None:
-    """Read whether each service of `labels` is loaded in each of `domains`.
+    """Read whether each service of `labels` is loaded, and runs, in each of `domains`.
 
-    The domains of one scope all run as the same account: one batch reads them.
+    `launchctl print` knows a loaded service, whether it runs or not. The domains
+    of one scope all run as the same account: one batch reads them.
     """
     missing = [
         (domain, label)
@@ -173,13 +176,22 @@ def _read_loaded(scope: Scope, domains: Sequence[str], labels: Sequence[str]) ->
         account=_account(scope, domains[0]),
     )
     for (domain, label), result in zip(missing, results, strict=True):
-        scope.facts.store(("service-loaded", domain, label), service_is_running(result))
+        scope.facts.store(("service-loaded", domain, label), result.ok)
+        scope.facts.store(
+            ("service-running", domain, label), service_is_running(result)
+        )
 
 
 def _loaded(scope: Scope, domain: str, label: str) -> bool:
-    """Whether the service of `label` is loaded in `domain`."""
+    """Whether the service of `label` is loaded in `domain`, running or not."""
     _read_loaded(scope, [domain], [label])
     return bool(scope.facts.value(("service-loaded", domain, label), bool))
+
+
+def _running(scope: Scope, domain: str, label: str) -> bool:
+    """Whether the service of `label` runs in `domain`."""
+    _read_loaded(scope, [domain], [label])
+    return bool(scope.facts.value(("service-running", domain, label), bool))
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -228,7 +240,7 @@ class ServiceRecord(Record):
         loaded_in = [
             domain for domain in runtimes if _loaded(scope, domain, self.label)
         ]
-        loaded = bool(loaded_in)
+        runs = any(_running(scope, domain, self.label) for domain in runtimes)
         planned = scope.facts.planned.get(("service", target))
         if planned is not None:
             shown = "on" if planned else "off"
@@ -236,7 +248,7 @@ class ServiceRecord(Record):
             disabled = _disabled(scope, overrides).get(self.label) is True
             if not disabled:
                 shown = "on"
-            elif self.enabled or not loaded:
+            elif self.enabled or not runs:
                 shown = "off"
             else:
                 shown = "disabled, loaded"
@@ -261,7 +273,8 @@ class ServiceRecord(Record):
         else:
             steps = (Step((LAUNCHCTL, "disable", target), root=root, account=account),)
             for runtime in loaded_in:
-                # A service that runs stops now, in each domain that runs it.
+                # Boot the service out of each domain that loads it, even when it
+                # does not run: a client can start a loaded service on demand.
                 running = f"{runtime}/{self.label}"
                 steps += (
                     Step(
