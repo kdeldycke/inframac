@@ -111,7 +111,7 @@ From macOS 26, a Mac with FileVault and Remote Login on starts an SSH server bef
 Evaluate the inframac side of the gaps below:
 
 - an `undo` command that replays a journal of the values each run replaced;
-- a `firewall` record kind built on `socketfilterfw`, once the stealth-mode test of the server tutorial passes;
+- a `firewall` record kind built on `socketfilterfw`, with an allow rule for each program that takes connections;
 - a record that turns FileVault on with `fdesetup`, with the password from the keychain of the controller;
 - records of the `desktop` role that turn Apple Intelligence off;
 - a `default-app` record kind for the handlers of file types and URL schemes.
@@ -131,7 +131,7 @@ Strap turns FileVault on and saves the recovery key, and mSCP enforces FileVault
 
 ### Application firewall
 
-nix-darwin turns the application firewall on with `networking.applicationFirewall`, and mSCP sets it, stealth mode included, through a profile. Strap and the firewall example of Chef write `com.apple.alf.plist`, which macOS 15 stopped using for these settings: Apple points to `socketfilterfw` instead ([release notes](https://developer.apple.com/documentation/macos-release-notes/macos-15-release-notes#Application-Firewall)). inframac has no record kind for the firewall yet: the [server tutorial](tutorials/server.md#what-the-server-role-sets) holds the test to run first, since stealth mode could block SSH and Screen Sharing.
+nix-darwin turns the application firewall on with `networking.applicationFirewall`, and mSCP sets it, stealth mode included, through a profile. Strap and the firewall example of Chef write `com.apple.alf.plist`, which macOS 15 stopped using for these settings: Apple points to `socketfilterfw` instead ([release notes](https://developer.apple.com/documentation/macos-release-notes/macos-15-release-notes#Application-Firewall)). inframac has no record kind for the firewall yet. On macOS 27.2.1, stealth mode kept SSH and Screen Sharing open, but a question about a program that nobody answered became a block rule: see [`com.apple.alf`](services/com.apple.alf.md).
 
 ### Security baseline
 

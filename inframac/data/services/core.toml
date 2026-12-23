@@ -183,6 +183,14 @@ role = "XProtect and malware removal checks."
 
 [daemon."com.apple.alf"]
 # On macOS 27.3, `socketfilterfw --getglobalstate` prints `Firewall is enabled. (State = 1)` while the firewall is on, and `socketfilterfw --getblockall` prints `Firewall has block all state set to disabled.` outside block-all mode. The program also carries the wording of that mode: a report on macOS 15 says that the first command then prints `Firewall is blocking all non-essential incoming connections. (State = 2)`.
+#
+# On macOS 27.2.1, with the firewall and its stealth mode on, `sshd` and Screen Sharing took new connections over the LAN and over a tailnet. They also did with `--setallowsigned off` and `--setallowsignedapp off`. The firewall added `sshd-auth` and `screensharingd.bundle` to its list of allowed apps. A port with no listener gave no answer.
+#
+# On macOS 27.2.1, the firewall asked the account at the console about each program that it did not allow by itself and that had no rule. It asked about one program at a time, and logged `Not prompting user until existing response received` for the next one. While nobody was logged in, it logged `Queuing up firewall app flows until a user is logged in`. While a question waited, a client got its TCP handshake after about 2 seconds, but no byte reached the program. When the account logged out with the question open, the firewall saved a rule that blocks the program: it logged `DoAnswer: received filtering decision with filterflag: 2`, then `Dropping app`.
+#
+# On macOS 27.2.1, with `--setallowsigned on`, the firewall allowed `/usr/bin/nc` at its first connection and added it to the list. A program with an ad-hoc signature, like the Homebrew build of `tailscaled`, still waited for an answer. While the firewall held the connections to `tailscaled`, `tailscale ping` still went direct. On macOS 27.3, `--setallowsigned off` made the firewall ask about `remotepairingd.xpc` at its first inbound connection. `--setallowsignedapp off` made it ask about a third-party app when `mDNSResponder` handled an inbound flow for it.
+#
+# On macOS 27.2.1, the firewall matched a program with an ad-hoc signature by its signing identifier alone. The rule of one build allowed another build with the same identifier, at another path. The Homebrew builds of the Go programs `tailscaled`, `gh` and `fzf` all carry the identifier `a.out`, so a rule for one of them would allow each of them. `socketfilterfw --add` of a second path with the same identifier changed the entry of the first, and `--listapps` kept the first path. `--getappblocked` printed `is permitted` for a program with no rule, whose connections waited for an answer.
 program = "/usr/libexec/ApplicationFirewall/socketfilterfw"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
