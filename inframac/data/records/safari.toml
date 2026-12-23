@@ -401,9 +401,19 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
-# The view of the sidebar has no record: the Safari of macOS 27 stores it as an
-# integer in `SidebarViewModeIdentifierV2`, and the meaning of each value is
-# unknown.
+# Open the sidebar of Safari on its bookmarks. Safari 27.2 stores the view of
+# the sidebar as an integer in `SidebarViewModeIdentifierV2`. On macOS 27.2.1, it
+# wrote `0` for the list of tabs, `2` for Bookmarks and `3` for Reading List. It
+# read `1` as Bookmarks too, then wrote `2`. A value written while Safari was
+# closed opened that view at its next start.
+[[defaults]]
+domain = "com.apple.Safari"
+container = "com.apple.Safari"
+key = "SidebarViewModeIdentifierV2"
+value = 2
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
 
 # Preload Top Hit in the background
 [[defaults]]

@@ -124,10 +124,6 @@ Evaluate a record that deletes the models of Apple Intelligence, which the profi
 ```
 
 ```{todo}
-Map the values of `SidebarViewModeIdentifierV2` of Safari with `learn`, by hand, one view of the sidebar at a time, then add the record of that view.
-```
-
-```{todo}
 Read a `password` reference from Proton Pass through `pass-cli`, beside the keychain. Proton Pass CLI `2.8.0` gives an unattended run a [personal access token](https://github.com/protonpass/pass-cli/blob/2.8.0/docs/public/docs/commands/personal-access-token.md), which always expires.
 ```
 

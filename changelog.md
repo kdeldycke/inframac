@@ -15,6 +15,7 @@
 - Add a `password` field to `time-machine-destination` records, which adds a missing destination with the password of its share from the keychain of the controller.
 - Remove the login item of SwiftBar from the `owner` account of workstations, where `mpm.app` replaces it.
 - Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account, not only in the `owner` account.
+- Open the sidebar of Safari on its bookmarks in the `owner` account of each desktop.
 - Turn off the telemetry of Wrangler `4.176.1`, and its notice, in every account of each desktop.
 - Turn off Live Text in the `admin` and `guest` accounts, and write the keys that System Settings adds for reduced motion and transparency.
 - Add `launch` to `container` records: `launch = false` creates the folder of the container without opening the app, which takes it at its first start.
