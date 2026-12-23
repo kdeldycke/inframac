@@ -24,7 +24,14 @@ like a guest of `inframac account add`. The tool never prints the password.
 The tool presses no key in a session. On macOS 27.2.1, `screensharingd` keeps a
 viewer that sends no mode message of Apple in observe mode: it logs `ignore key
 event` and drops each key of the viewer in a session, and takes them only at the
-login window. `run` opens apps, and `caps` sets Caps Lock without a key.
+login window and at the lock screen. `run` opens apps, and `caps` sets Caps Lock
+without a key.
+
+A password typed at the lock screen unlocks the session until the viewer
+disconnects. On macOS 27.2.1, when the session was locked at the connection,
+`ScreensharingAgent` asked `loginwindow` to lock it again at the disconnect, with
+`SACLockScreenImmediate`. A session that was not locked at the connection stayed
+unlocked.
 
 Run it only against a Mac that its owner names as a test machine: `login` takes
 the console of the Mac. While another account holds the console, the Screen
