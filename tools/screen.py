@@ -260,10 +260,10 @@ def set_caps_lock(session: Session, state: str) -> int:
 def save_shot(session: Session, path: Path) -> int:
     """Save the screen as a PNG at half size.
 
-    On macOS 27.2.1, the login window showed, but the shots of the sessions of
-    `guest` and `admin` accounts came out black. Their Dock and Finder ran, and
-    the display was awake. A dialog in such a session is invisible: read the
-    state of the processes of the account and the log instead.
+    On macOS 27.2.1, the shots of the sessions of `guest` and `admin` accounts
+    showed the desktop, the Dock and the menu bar. The connection wakes the
+    display when it sleeps: at the login of the viewer, `powerd` logged `Display
+    is asleep on activity tickle. Lets turn it on`.
     """
     viewer = session.connect()
     try:
