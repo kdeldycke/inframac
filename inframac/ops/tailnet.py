@@ -41,7 +41,9 @@ guest reads both keys on their device, with `tailscale lock status --json`:
 next node keys of the device, so a new login of the device needs no new
 signature. The record trusts the key that the guest gives, not the
 coordination server: it signs the node once the machine lists it as locked out,
-after the guest accepted the share, and it is blocked until then.
+after the guest accepted the share, and it is blocked until then. A node that
+the machine lists as signed, with a signature that lacks the rotation key of
+the record, is signed again with that key.
 """
 
 from __future__ import annotations
@@ -81,6 +83,10 @@ LOGIN_RE: Final = re.compile(r"^[^\s@]+@[^\s@]+$")
 """A tailnet login that an invite can go to: an email address."""
 
 NODE_KEY_RE: Final = re.compile(r"^nodekey:[0-9a-f]{64}$")
+
+NO_ROTATION_KEY: Final = "tlpub:" + "0" * 64
+"""The `WrappingPublicKey` of a signature made without a rotation key, as
+`tailscale lock status --json` shows it."""
 
 ROTATION_KEY_RE: Final = re.compile(r"^tlpub:[0-9a-f]{64}$")
 
@@ -362,11 +368,24 @@ class TailnetLockNodeRecord(Record):
                 Status.SKIPPED,
                 note="Tailnet Lock is off: the node needs no signature.",
             )
-        visible = {peer.get("NodeKey") for peer in status.get("VisiblePeers") or ()}
+        visible = {
+            peer.get("NodeKey"): peer for peer in status.get("VisiblePeers") or ()
+        }
         filtered = {peer.get("NodeKey") for peer in status.get("FilteredPeers") or ()}
+        current = "locked out"
         if self.node_key in visible:
-            return scope.outcome(self, Status.OK, current="signed", desired="signed")
-        if self.node_key not in filtered:
+            signature = visible[self.node_key].get("NodeKeySignature") or {}
+            wraps = signature.get("WrappingPublicKey")
+            if not self.rotation_key or wraps in (None, self.rotation_key):
+                return scope.outcome(
+                    self, Status.OK, current="signed", desired="signed"
+                )
+            current = (
+                "signed without its rotation key"
+                if wraps == NO_ROTATION_KEY
+                else "signed with another rotation key"
+            )
+        elif self.node_key not in filtered:
             return scope.outcome(
                 self,
                 Status.BLOCKED,
@@ -385,7 +404,7 @@ class TailnetLockNodeRecord(Record):
         return scope.outcome(
             self,
             Status.CHANGE,
-            current="locked out",
+            current=current,
             desired="signed",
             steps=(Step(argv, controller=True),),
         )

@@ -439,6 +439,33 @@ def test_a_signed_device_reads_back_signed():
 
 
 @pytest.mark.parametrize(
+    ("wraps", "status", "signed"),
+    [
+        (ROTATION, Status.OK, False),
+        ("tlpub:" + "0" * 64, Status.FAILED, True),
+        ("tlpub:" + "ef" * 32, Status.FAILED, True),
+    ],
+    ids=["its rotation key", "no rotation key", "another rotation key"],
+)
+def test_a_signed_device_is_signed_again_without_the_rotation_key_of_its_record(
+    wraps, status, signed
+):
+    tailnet_ = Tailnet()
+    peer = {"NodeKey": NODE, "NodeKeySignature": {"WrappingPublicKey": wraps}}
+    mac = FakeMac(
+        tailnet="Running", tailnet_lock={"Enabled": True, "VisiblePeers": [peer]}
+    )
+    (outcome,) = run_tailnet(mac, SIGNATURE, tailnet_)
+    # The fake keeps the old signature after the new one, so its read-back
+    # fails: the test checks the command that the controller ran.
+    assert outcome.status is status
+    sign = [call.argv for call in tailnet_.controller.calls]
+    assert sign == (
+        [(CONTROLLER_TAILSCALE, "lock", "sign", NODE, ROTATION)] if signed else []
+    )
+
+
+@pytest.mark.parametrize(
     "table",
     [
         'login = "bob"',

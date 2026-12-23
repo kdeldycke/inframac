@@ -19,7 +19,7 @@
 - Add the `inframac account` commands, whose `add`, `lock`, `unlock` and `remove` each change one account of a machine in one run, through a block of its machine file.
 - Add `ssh-keys` and `locked` to the accounts of machine files, and the `authorized-keys` record kind, which writes the SSH keys of a guest.
 - Add the `tailscale-share` record kind, which shares a machine with the tailnet login of a guest through the Tailscale API.
-- Add the `tailnet-lock-node` record kind, which signs a device of a guest from the controller, for Tailnet Lock.
+- Add the `tailnet-lock-node` record kind, which signs a device of a guest from the controller, and signs it again when its signature lacks the rotation key.
 - Add the `safari-bookmark` record kind, which adds a bookmark to the Favorites of Safari while Safari is closed.
 - Make `account add --wait` wait for the first login of an account that never logged in, then set again its Dock and the other records that this login overwrites.
 - Show a spinner with the elapsed time while `account add --wait` waits for the guest, then keep a line with the result of each wait.
