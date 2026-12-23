@@ -323,8 +323,11 @@ The reported sandbox error is "requires user-preference-write or file-write-data
 
 A fresh process reads the saved value through `cfprefsd`.
 
+On macOS 27.3.1, a raw read of `group.com.apple.controlcenter.plist` finds `trackedApplications`. `defaults export` of `group.com.apple.controlcenter` does not return the key.
+
 ```{todo}
 Test on an inventory Mac whether a rejected write leaves the getter with an unsaved value.
+Test why the raw Control Center key is absent from the defaults view.
 ```
 
 ```{todo}

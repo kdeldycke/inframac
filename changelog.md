@@ -150,6 +150,7 @@
 - Document the macOS 27 Protection Override behavior, and correct the agent start conditions in the catalog.
 - Document macOS 27 menu bar reports for status items and assessment assertions.
 - Document that a rejected preference write can look successful on macOS 27.3.
+- Document a Control Center preference container mismatch on macOS 27.3.1.
 - Document WindowServer screen capture behavior and the Shazam item restriction.
 - Add a menu bar manager to the read list and the excluded benchmark projects.
 
