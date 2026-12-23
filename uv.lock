@@ -14,8 +14,8 @@ exclude-newer-span = "P1W"
 
 [options.exclude-newer-package]
 click-extra = "2026-12-23T00:00:00Z"
-docutils = { timestamp = "0001-01-01T00:00:00Z", span = "PT0S" }
-soupsieve = { timestamp = "0001-01-01T00:00:00Z", span = "PT0S" }
+docutils = "2026-12-19T00:00:00Z"
+soupsieve = "2026-12-21T00:00:00Z"
 
 [[package]]
 name = "accessible-pygments"
@@ -512,7 +512,7 @@ wheels = [
 
 [[package]]
 name = "inframac"
-version = "0.3.0.dev0"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "click-extra" },
