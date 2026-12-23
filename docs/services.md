@@ -8,8 +8,6 @@ from inframac.pages import role_legend
 print(role_legend())
 ```
 
-Each service links to a page of its own, with its facts and its notes on how it behaves. When a record names the service, its page also gives the commands that check and apply that record. Its *Starts* fact names [what starts it](#what-starts-a-service). The notes are the comment below the table of the service in `inframac/data/services/`: the edit link of the page opens that file.
-
 Some services stay off until an override turns them on. On macOS 27.2.1, the property lists of 31 daemons and 1 agent set `Disabled`, like those of `com.apple.smbd`, `com.apple.AEServer` and `com.apple.tftpd`. `launchd` runs such a service only after `launchctl enable` writes an override for it, as for `com.openssh.sshd` once Remote Login is on. A record that turns one off pins that state.
 
 On macOS 27.3.1, a registered service can remain in `launchctl print` with `state = not running` after its process exits, while the command exits 0. The top-level state line distinguishes it from nested `state = active` resource groups. A service record uses that line, so a disabled service that is registered but stopped is off. A change to off still boots out a registered service that does not run: while registered, a client can start it on demand.
