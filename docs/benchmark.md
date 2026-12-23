@@ -222,6 +222,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [mOSL](https://github.com/0xmachos/mOSL) (~220 stars), archived.
 - [plistwatch](https://github.com/catilac/plistwatch) (~200 stars), last commit September 2025.
 - [Blackhat-macOS-Config](https://github.com/jgamblin/Blackhat-MacOS-Config) (~180 stars), archived.
+- [clburlison/profiles](https://github.com/clburlison/profiles) (~170 stars), last commit May 2021. Read at `2f23dad`, it gathers the profiles of 13 repositories and 7 gists of other administrators as Git submodules, beside 16 profiles of its own.
 - [macos_hardening](https://github.com/ataumo/macos_hardening) (~160 stars), last commit September 2023.
 - [eligibility](https://github.com/XFrameworks/eligibility) (~150 stars), last commit February 2025. A reimplementation of `eligibilityd`, and a tool that forces its answers.
 - [AiOnMac](https://github.com/hyderay/AiOnMac) (~140 stars), last commit June 2025. A script that edits and locks the eligibility files, with SIP off.

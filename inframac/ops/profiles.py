@@ -24,6 +24,13 @@ macOS 27.0, such keys of the restrictions payload are
 `allowSafariPrivateBrowsing`, `allowSafariHistoryClearing`,
 `allowRosettaUsageAwareness`, `forceBypassScreenCaptureAlert` and
 `allowedExternalIntelligenceWorkspaceIDs`.
+
+A `com.apple.ManagedClient.preferences` payload sets the keys of each domain
+under `Forced`, or under `Set-Once`, which the device management reference of
+macOS 27.3 calls one-time settings. On macOS 27.3.1, `ManagedClient` and
+`mdmclient` carry `Set-Once`. A report on macOS 10.11 says that two profiles
+that manage the same domain can conflict, and keeps the managed keys of each
+domain in one profile.
 """
 
 from __future__ import annotations

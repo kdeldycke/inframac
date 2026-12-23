@@ -16,6 +16,20 @@ or that follows a setting of its own, like ProtonVPN, needs no record.
 `absent = true` removes the login item of the app instead, and needs no app:
 System Events can list the item of an app that is gone with no path, so the
 record also finds an item by the name of the app.
+
+A profile can also open an app at login, with no Automation permission, but
+macOS installs a profile only at the screen, as {mod}`inframac.ops.profiles`
+says. The device management reference of macOS 27.3 lets a profile installed by
+hand hold a `com.apple.loginitems.managed` payload: its
+`AutoLaunchedApplicationDictionary-managed` key lists the `Path` of each item,
+and `Hide` hides an item in the list of login items. A report on macOS 10.11
+uses such a profile of the system to open an app at the login of each account.
+On macOS 27.3.1, `loginwindow` carries this key, and its log lines name three
+lists of login items: managed, global and local.
+
+The same reference says that a person who holds the Shift key at login keeps
+the login items from opening, unless `DisableLoginItemsSuppression` is true. On
+macOS 27.3.1, `loginwindow` alone carries that key.
 """
 
 from __future__ import annotations

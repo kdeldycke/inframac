@@ -57,6 +57,12 @@ roles = ["owner"]
 # or with another type, it behaves `as if multiuser / FUS is disabled`. No
 # system binary of macOS 27.3.1 carries `MultipleSessionsEnabled`, which setup
 # scripts write to turn fast user switching on.
+#
+# A report on macOS 10.11 removes the menu of fast user switching with a
+# profile, which sets `User.menu` to false in the `com.apple.mcxMenuExtras`
+# payload. The device management reference of macOS 27.3 still lists that key,
+# but on macOS 27.3.1, `/System/Library/CoreServices/Menu Extras` holds no
+# `User.menu`.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true

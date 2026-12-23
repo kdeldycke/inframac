@@ -92,6 +92,11 @@
 - Note the folders of `~/Library/iTunes` that the device agent of macOS 27.3.1 names for the firmware of devices.
 - Note the `.inProgress` folders that a report says a failed Time Machine backup leaves on its destination.
 - Note that the SQLite of macOS 27.3.1 needs the `-wal` file of a database to read it with `-readonly`, and keeps that file after the last connection closes.
+- Give `parentalcontrolsd` a role, and note the keys of the app restrictions of Parental Controls that it still carries on macOS 27.3.1.
+- Note the key that a report says keeps the icon of Remote Management out of the menu bar, which the Screen Sharing menu agent of macOS 27.3.1 carries.
+- Note the key that a report says allows the remote control of a Mac while Apple Remote Desktop is open on it.
+- Note that macOS 27.3.1 has no `User.menu` menu extra, which a profile of `com.apple.mcxMenuExtras` turned off to remove the menu of fast user switching.
+- Note how a profile turns panes of System Settings off from macOS 13, and which old pane IDs System Settings of macOS 27.3.1 still carries.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

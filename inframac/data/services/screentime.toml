@@ -3,10 +3,14 @@ does = "Screen Time with its usage tracking, limits and app categories, Family S
 cost = "Screen Time reports and limits, and Family Sharing, stop."
 
 [daemon."com.apple.familycontrols"]
+# On macOS 27.3.1, `parentalcontrolsd` carries `familyControlsEnabled`, `pathBlackList` and `pathWhiteList`: the keys of the `com.apple.applicationaccess.new` payload of a profile, which restricts the apps that an account can open. A report on macOS 10.11 blocks Mail and Messages with them: their paths in `pathBlackList`, and `/` in `pathWhiteList` for the other apps. On macOS 27.3.1, these two apps sit in `/System/Applications`, so the paths of the report name no app.
+#
+# The device management reference of macOS 27.3 marks this payload as deprecated from macOS 27.0. It also names `pathDenyList` and `pathAllowList` as the keys that replace `pathBlackList` and `pathWhiteList` from macOS 10.15.
 program = "/System/Library/PrivateFrameworks/FamilyControls.framework/Resources/parentalcontrolsd"
 starts = ["on a path", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Manages and tracks the accounts that Parental Controls restricts."
 
 [agent."com.apple.AskPermissionUI"]
 program = "/System/Library/PrivateFrameworks/AskPermission.framework/Versions/A/Resources/AskPermissionUI.app/Contents/MacOS/AskPermissionUI"

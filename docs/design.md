@@ -117,6 +117,8 @@ On macOS 27.3.1, System Settings declares the `x-apple.systempreferences` URL sc
 Test on macOS 27 whether `open 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture'` opens the list of Screen & System Audio Recording. Run it as the account at the screen, through `launchctl asuser` and `sudo -u`. If it does, give the command that opens the pane in each note that names a pane of System Settings, like the note of a blocked `privacy` record.
 ```
 
+A profile can also turn panes of System Settings off. The device management reference of macOS 27.3 marks the `com.apple.systempreferences` payload as deprecated from macOS 13. That version added its `DisabledSystemSettings` key, which lists the extensions to turn off, but no extension of Privacy & Security. Without that key, macOS maps each pane of the older `DisabledPreferencePanes` key to the extensions whose content was all in that pane. A report on macOS 10.11 turns off three panes so: `com.apple.preferences.icloud`, `com.apple.preferences.internetaccounts` and `com.apple.preferences.configurationprofiles`. The reference says that macOS no longer supports `com.apple.preferences.icloud` from macOS 10.15. On macOS 27.3.1, System Settings carries both keys and the two other IDs, but not `com.apple.preferences.icloud`.
+
 ```{todo}
 Apply a `time-machine-destination` record with a `password` to a share of another Mac or of a NAS, then check that a backup starts. On macOS 27.2.1, `tmutil` failed on a share of the Mac itself, which `mount_smbfs` mounted: it printed `Failed to open session. (error 65)`, and `NetAuthSysAgent` logged `GetServerInfo failed 65`.
 ```

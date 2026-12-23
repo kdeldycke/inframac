@@ -1066,6 +1066,7 @@ added = "27.2.1"
 role = "XProtect and malware removal checks."
 
 [agent."com.apple.RemoteDesktop.agent"]
+# On macOS 27.3.1, `ARDAgent`, `AppleVNCServer` and `screensharingd`, the program of [`com.apple.screensharing`](com.apple.screensharing.md), carry `AdminConsoleAllowsRemoteControl`, a key of the `com.apple.RemoteManagement` domain. A report on macOS 10.11 sets it to true in a profile, to allow the remote control of a Mac while Apple Remote Desktop is open on it.
 program = "/System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/MacOS/ARDAgent"
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
@@ -1389,6 +1390,7 @@ added = "27.2.1"
 role = "Part of Screen Sharing in a session."
 
 [agent."com.apple.screensharing.menuextra"]
+# On macOS 27.3.1, `SSMenuAgent` carries `LoadRemoteManagementMenuExtra`, a key of the `com.apple.RemoteManagement` domain, and a log line that prints its value. [`com.apple.screensharing.liveactivityextra`](com.apple.screensharing.liveactivityextra.md), [`com.apple.RemoteDesktop.agent`](com.apple.RemoteDesktop.agent.md) and `SystemUIServer` carry it too. A report on macOS 10.11 sets it to false in a profile, to keep the icon of Remote Management out of the menu bar.
 program = "/System/Library/CoreServices/RemoteManagement/SSMenuAgent.app/Contents/MacOS/SSMenuAgent"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
