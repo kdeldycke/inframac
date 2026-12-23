@@ -208,6 +208,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [enableAppleAI](https://github.com/kanshurichard/enableAppleAI) (~4,300 stars), archived.
 - [XcodeLLMEligible](https://github.com/Kyle-Ye/XcodeLLMEligible) (~3,100 stars), archived. It forced the eligibility answers of macOS 15.0 to 15.3.1, for Apple Intelligence and the code completion of Xcode.
 - [MicroMDM](https://github.com/micromdm/micromdm) (~2,700 stars): version 1 is [unsupported since the end of 2025](https://micromdm.io/blog/micromdm-v1-maintenance-mode/). Its successor, [NanoMDM](https://github.com/micromdm/nanomdm), is an MDM server with no settings of its own.
+- [osx-optimizer](https://github.com/sickcodes/osx-optimizer) (~1,900 stars), last commit April 2024. Read at `f5912e6`, its readme lists 31 `defaults` commands, Spotlight off and the server performance mode, to speed up a virtual machine of macOS. A script creates accounts in bulk.
 - [dockutil](https://github.com/kcrawford/dockutil) (~1,600 stars), last commit March 2025.
 - [kevinSuttle/macOS-Defaults](https://github.com/kevinSuttle/macOS-Defaults) (~1,400 stars), last commit March 2020.
 - [osx-config-check](https://github.com/kristovatlas/osx-config-check) (~1,200 stars), last commit October 2016.

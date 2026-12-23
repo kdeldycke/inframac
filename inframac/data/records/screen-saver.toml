@@ -32,3 +32,9 @@ roles = ["server", "admin"]
 # on a desktop and on a server. No `askForPassword` or `askForPasswordDelay` key
 # of `com.apple.screensaver` held it on the desktop, in `/Library/Preferences`,
 # in the domain of the account or in its `-currentHost` domain.
+#
+# No system binary of macOS 27.3.1 carries `DisableScreenLock`, a key of
+# `com.apple.loginwindow` that setup scripts write to turn the screen lock off.
+# `loginwindow` carries `DisableScreenLockImmediate`: its log lines say that
+# this preference blocks a lock that the `kAELockScreenEvent` Apple event or a
+# press of Touch ID asks for.

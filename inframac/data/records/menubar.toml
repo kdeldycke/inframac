@@ -50,6 +50,13 @@ value = 18
 roles = ["owner"]
 
 # The fast-user-switcher icon, kept out of the menu bar.
+#
+# Fast user switching itself follows the boolean `MultipleSessionEnabled` of
+# `/Library/Preferences/.GlobalPreferences`, which a Mac under macOS 27.3.1 held
+# true. A log line of `loginwindow` of that version says that without that key,
+# or with another type, it behaves `as if multiuser / FUS is disabled`. No
+# system binary of macOS 27.3.1 carries `MultipleSessionsEnabled`, which setup
+# scripts write to turn fast user switching on.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true

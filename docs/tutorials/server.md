@@ -6,7 +6,7 @@ A server runs headless: you reach it over SSH and Screen Sharing, and macOS leav
 
 - A Mac with macOS 27 and a controller, prepared as [Bootstrap a new Mac](bootstrap.md) says: an administrator account, FileVault and Remote Login on the Mac, an SSH key and two `Host` aliases on the controller. With FileVault on, the Mac starts locked, and inframac unlocks it over SSH.
 - An inventory folder on the controller, that the configuration file or `INFRAMAC_INVENTORY` names.
-- Screen Sharing turned on once at the screen of the Mac, in System Settings > General > Sharing. On macOS 27.2.1, that switch lets the Screen Sharing agent capture the screen and control the mouse and keyboard. The role turns Screen Sharing on with `launchctl`, which gives the agent neither permission. Without the switch, Screen Sharing accepts the password, then refuses the session: `Screen Sharing is not permitted on "orchard-mac". Disable and re-enable Screen Sharing or Remote Management in System Settings before trying again.` To fix it, turn Screen Sharing off, then on, at the screen.
+- Screen Sharing turned on once at the screen of the Mac, in System Settings > General > Sharing. On macOS 27.2.1, that switch lets the Screen Sharing agent capture the screen and control the mouse and keyboard. The role turns Screen Sharing on with `launchctl`, which gives the agent neither permission. The `kickstart` tool of Remote Management does not give them either. On macOS 27.3.1, `kickstart -activate` only reads the two permissions, and prints a line for each missing one, like `Screen recording might be disabled. Screen Sharing or Remote Management must be enabled from System Settings or via MDM.` Without the switch, Screen Sharing accepts the password, then refuses the session: `Screen Sharing is not permitted on "orchard-mac". Disable and re-enable Screen Sharing or Remote Management in System Settings before trying again.` To fix it, turn Screen Sharing off, then on, at the screen.
 
 ## Steps
 
@@ -75,6 +75,8 @@ From the command line, a standard account can power the Wi-Fi radio on again, bu
 - Check whether a standard account in a Screen Sharing session can turn Wi-Fi back on, from Control Center and from System Settings. Then turn Bluetooth off, if a standard account cannot turn it back on.
 - Add a firewall record with stealth mode to the role, with an allow rule for `tailscaled` and each other program that takes connections and that the firewall does not allow by itself. On macOS 27.2.1, stealth mode kept `sshd` and Screen Sharing open. At the login window, the firewall held the connections to the other programs until an account logged in and answered. A question that nobody answered became a block rule at logout. A rule for one Go program from Homebrew would allow them all: see [`com.apple.alf`](../services/com.apple.alf.md).
 - Log a server in to the tailnet with an auth key from the keychain of the controller, so that the `tailscale` record needs no login page. With Tailnet Lock on, a signing node must sign the new node too.
+- Test the boot argument `serverperfmode=1`, which a report says gives more resources to server apps. Compare what `sysctl -a` prints before and after, with SIP on and off. On macOS 27.3.1, the kernel has `kern.serverperfmode`, which read 0 on a Mac with no boot arguments. A report says that `nvram` refused the write as root in a VM of macOS 10.15: `nvram: Error setting variable - 'boot-args': (iokit/common) not permitted`.
+- Test whether an empty `DesktopPicture` in `/Library/Preferences/com.apple.loginwindow` lowers the memory that macOS uses at the login window. A report that names no version of macOS says that it takes the picture off the login window.
 ```
 
 ## Updates by hand
@@ -245,6 +247,10 @@ The profile then shows under Device:
 ![The installed profile, with its one setting.](../assets/profile-5-installed.png)
 
 No profile skips the Age Range pane: a `defaults` record of each account does. So add a new account to the machine file and apply the records before its first login.
+
+```{todo}
+Test whether an empty `.skipbuddy` file in the home folder of a new account skips the onboarding panes at its first login, with no profile. A report that names no version of macOS says that it skips them all.
+```
 
 ## Apple Intelligence
 

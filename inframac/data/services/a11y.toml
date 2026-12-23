@@ -142,10 +142,14 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.universalaccessAuthWarn"]
+# On macOS 27.3.1, it also asks whether one app may control another app for a limited time: for the next hour, or until the next day. Its program and `tccd` carry the TCC service `kTCCServiceAccessibilityPerTarget`.
+#
+# Its program also names the domain `com.apple.universalaccessAuthWarning`. On a Mac under macOS 27.3.1, that domain held one key per program, each `true`: a path, a bundle ID, or a number, `::` and a path. Setup scripts write such keys, like one for `/usr/libexec/sshd-keygen-wrapper`, to skip the request that `osascript` causes over SSH. The access itself is a grant of TCC: see the [`privacy`](../configuration.md#kind-privacy) records.
 program = "/System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/A/Resources/universalAccessAuthWarn.app/Contents/MacOS/universalAccessAuthWarn"
 starts = ["on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
+role = "Asks the user to let an app record the screen, receive keystrokes or control the Mac."
 
 [agent."com.apple.universalaccesscontrol"]
 program = "/System/Library/CoreServices/UniversalAccessControl.app/Contents/MacOS/UniversalAccessControl"

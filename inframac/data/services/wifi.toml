@@ -11,6 +11,8 @@ first-seen = "27.2.1"
 [daemon."com.apple.airportd"]
 # On macOS 27.3.1, the `airport` tool that setup scripts run from `/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/` does not exist. They run it to leave the current network, with `airport -z`, or to set a preference, like `airport prefs DisconnectOnLogout=NO`.
 #
+# A report says that `airport prefs JoinMode=Strongest` kept Wi-Fi on the strongest access point on macOS 14.3.1. Later reports say that the tool stopped working in macOS 14.4, 13.6.5 and 12.7.4. One of them says that on macOS 14.4.1, `airport prefs` printed only a warning, which starts with `WARNING: The airport command line tool is deprecated and will be removed in a future release.`
+#
 # The binary of `airportd` carries the usage text of a command line, `Usage: airportd <interface> <verb> <options>`, with the verbs `prefs`, `logger` and `sniff`. Its `prefs` verb lists preferences like `DisconnectOnLogout`, `JoinMode`, `RequireAdminNetworkChange` and `RequireAdminPowerToggle`.
 #
 # ```{todo}

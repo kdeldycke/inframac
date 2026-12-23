@@ -56,6 +56,11 @@
 - Note that `pmset` on Apple silicon under macOS 27.3.1 has no `autopoweroff`, `sms` or `thermalstate` setting.
 - Note the default of `net.inet.tcp.delayed_ack` on macOS 27.3.1, and when macOS reads `/etc/sysctl.conf`.
 - Note that no binary of macOS 27.3.1 carries the `OpenWindowAnimation`, `springboard-show-animation-duration` or `Quit When Finished` keys.
+- Note that on macOS 27.3.1, the `kickstart` tool of Remote Management does not let Screen Sharing capture the screen or control the Mac.
+- Note what `com.apple.universalaccessAuthWarn` asks on macOS 27.3.1, like the control of one app by another for a limited time, and what its domain holds.
+- Note in which versions of macOS the `airport` command stopped working.
+- Note that no system binary of macOS 27.3.1 carries `DisableScreenLock`, and which key `loginwindow` reads to block a lock.
+- Note the key that `loginwindow` of macOS 27.3.1 reads for fast user switching, and that no system binary carries its plural form.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 
