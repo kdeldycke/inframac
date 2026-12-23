@@ -37,7 +37,10 @@ report can attach it. `lint-records --load` merges such files, and `--update`
 writes the result to `inframac/data/keys.toml`. That file lists for each key the
 versions of macOS whose binaries carry it, and the versions whose binaries lack
 it. A key that the binaries of an older version carry, and those of the version
-that retired its record lack, likely worked on that older version.
+that retired its record lack, likely worked on that older version. The file
+lists versions, not a range from the first to the last: a scan looks only for
+the keys of the records of its release, so a range would count a version that
+never looked for a key among those that lack it.
 """
 
 from __future__ import annotations
