@@ -143,6 +143,53 @@ def test_install_refuses_a_restart_that_the_unlock_cannot_follow(
     assert not mac.loaded
 
 
+def test_install_reports_a_failed_update_that_would_restart(
+    invoke,
+    inventory,  # noqa: F811
+    monkeypatch,
+):
+    """No restart follows the failure, so the run waits for none."""
+    (inventory / "orchard.toml").write_text(
+        'host = "orchard"\nroles = ["server"]\n\n[unlock]\nhost = "orchard-unlock"\n'
+        'password = "keychain:orchard-fv"\n',
+        encoding="UTF-8",
+    )
+    asleep = dict.fromkeys(updates.UPDATE_SERVICES, True)
+    install = (
+        updates.SOFTWAREUPDATE,
+        "--install",
+        "--all",
+        "--restart",
+        "--user",
+        "alice",
+        "--stdinpass",
+    )
+    mac = FakeMac(
+        software=LISTING,
+        disabled=dict(asleep),
+        outputs={install: (1, "Failed to personalize the software update.\n")},
+    )
+    monkeypatch.setattr(
+        "inframac.cli.machines.make_target", lambda *args, **kwargs: mac
+    )
+    monkeypatch.setattr(SecretReference, "reveal", lambda reference: "apple")
+    waits = []
+    monkeypatch.setattr(
+        "inframac.cli.machines.come_back", lambda *args: waits.append(args)
+    )
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        monkeypatch.setattr(
+            "inframac.ops.filevault.ssh_address", lambda _: server.getsockname()[:2]
+        )
+        result = invoke(inframac, "update", "--install", "orchard")
+    assert result.exit_code == 1
+    assert "Failed to personalize the software update." in result.stderr
+    assert "restarts to install the update" not in result.stderr
+    assert not waits
+    assert mac.disabled == asleep
+    assert not mac.loaded
+
+
 @pytest.mark.parametrize(
     ("accounts", "unlock", "service"),
     [

@@ -608,6 +608,9 @@ def update(ctx: Context, host: str, install: bool, timeout: float) -> None:
                         # The connection drops when the machine restarts.
                         results = []
                     failed = [result for result in results if not result.ok]
+                    if results and not results[-1].ok:
+                        # `softwareupdate` failed, so no restart follows.
+                        restarts = False
                     if failed and not restarts:
                         for result in failed:
                             echo(
