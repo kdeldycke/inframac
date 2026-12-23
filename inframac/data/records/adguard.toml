@@ -41,12 +41,12 @@ key = "DnsProxyEnabled"
 value = true
 roles = ["workstation", "owner"]
 
-# Send anonymized app usage data
+# Send no anonymized app usage data, in every account.
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "SendTelemetry"
 value = false
-roles = ["workstation", "owner"]
+roles = ["workstation", "owner", "admin", "guest"]
 
 # Advanced tracking protection
 [[defaults]]

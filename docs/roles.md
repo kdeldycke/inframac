@@ -140,7 +140,7 @@ print(
 | Siri and its data sharing off                                      |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
 | Personalized ads off                                               |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
 | Apple Intelligence off, by a profile                               |             |                |                    |      ✔️       |    ✔️     |              |              |              |
-| Global Privacy Control in Safari, and no Private Click Measurement |             |                |                    |               |           |      ✔️      |              |              |
+| Global Privacy Control in Safari, and no Private Click Measurement |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
 | **Security**                                                       |             |                |                    |               |           |              |              |              |
 | Settings panes locked to administrators                            |     ✔️      |       ✔️       |         ✔️         |      ✔️       |    ✔️     |              |              |              |
 | Touch ID for sudo                                                  |             |                |         ✔️         |               |           |              |              |              |

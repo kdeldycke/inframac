@@ -1,9 +1,14 @@
-# Privacy: don’t send search queries to Apple
+# The privacy records of Safari apply to every account, on every machine: each
+# account has Safari. On macOS 27.2.1, the first start of Safari in an account
+# creates its container, and keeps none of the keys that a run wrote before
+# that start: run `apply` again after it.
+
+# Send no search query to Apple.
 [[defaults]]
 domain = "com.apple.Safari"
 key = "UniversalSearchEnabled"
 value = false
-roles = ["desktop", "owner"]
+roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
@@ -11,7 +16,7 @@ restart = ["Safari"]
 domain = "com.apple.Safari"
 key = "SuppressSearchSuggestions"
 value = true
-roles = ["desktop", "owner"]
+roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
@@ -567,7 +572,7 @@ restart = ["Safari"]
 domain = "com.apple.Safari"
 key = "BlockStoragePolicy"
 value = 2
-roles = ["desktop", "owner"]
+roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 mscp = "os_safari_prevent_cross-site_tracking_enable"
 restart = ["Safari"]
@@ -576,7 +581,7 @@ restart = ["Safari"]
 domain = "com.apple.Safari"
 key = "WebKitStorageBlockingPolicy"
 value = 1
-roles = ["desktop", "owner"]
+roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 mscp = "os_safari_prevent_cross-site_tracking_enable"
 restart = ["Safari"]
@@ -585,7 +590,7 @@ restart = ["Safari"]
 domain = "com.apple.Safari"
 key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2StorageBlockingPolicy"
 value = 1
-roles = ["desktop", "owner"]
+roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
@@ -595,7 +600,7 @@ restart = ["Safari"]
 domain = "com.apple.Safari"
 key = "WebKitPreferences.storageBlockingPolicy"
 value = 1
-roles = ["desktop", "owner"]
+roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 mscp = "os_safari_prevent_cross-site_tracking_enable"
 restart = ["Safari"]
@@ -612,7 +617,7 @@ restart = ["Safari"]
 domain = "com.apple.Safari"
 key = "EnableEnhancedPrivacyInRegularBrowsing"
 value = true
-roles = ["desktop", "owner"]
+roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
@@ -630,7 +635,7 @@ restart = ["Safari"]
 domain = "com.apple.Safari"
 key = "WebKitPreferences.privateClickMeasurementEnabled"
 value = false
-roles = ["desktop", "owner"]
+roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
@@ -641,7 +646,7 @@ restart = ["Safari"]
 domain = "com.apple.Safari"
 key = "WBSEnableGlobalPrivacyControl"
 value = true
-roles = ["desktop", "owner"]
+roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
@@ -687,7 +692,7 @@ restart = ["Safari"]
 domain = "com.apple.Safari"
 key = "com.apple.Safari.ContentPageGroupIdentifier.WebKit2ApplePayCapabilityDisclosureAllowed"
 value = false
-roles = ["desktop", "owner"]
+roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
@@ -695,7 +700,7 @@ restart = ["Safari"]
 domain = "com.apple.Safari"
 key = "WebKitPreferences.applePayCapabilityDisclosureAllowed"
 value = false
-roles = ["desktop", "owner"]
+roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 

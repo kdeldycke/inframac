@@ -13,7 +13,9 @@ key = "notFirstTime"
 value = true
 roles = ["workstation", "owner"]
 
-# Query VirusTotal, check for updates, keep no output, hide trusted items.
+# Query VirusTotal, check for updates, keep no output, hide trusted items. These
+# choices stay with the `owner`: a query sends the hash of each item to
+# VirusTotal, so it protects no privacy.
 [[defaults]]
 domain = "com.objective-see.KnockKnock"
 key = "disableVTQueries"

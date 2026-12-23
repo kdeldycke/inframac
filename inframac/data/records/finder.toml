@@ -73,10 +73,11 @@ value = false
 roles = ["owner"]
 restart = ["Finder"]
 
-# Show hidden files in Finder and in the Open and Save dialogs of every app. On
-# macOS 27.2.1, Finder reads this global key only when it starts, and only while
-# `com.apple.finder` holds no key of the same name. An app that runs reads it again
-# at its next dialog.
+# Show hidden files in Finder and in the Open and Save dialogs of every app, in
+# every account: the person who manages a Mac works in its `admin` account too.
+# On macOS 27.2.1, Finder reads this global key only when it starts, and only
+# while `com.apple.finder` holds no key of the same name. An app that runs reads
+# it again at its next dialog.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleShowAllFiles"

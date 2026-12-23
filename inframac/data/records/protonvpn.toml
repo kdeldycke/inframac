@@ -107,7 +107,10 @@ key = "UnprotectedNetwork"
 value = true
 roles = ["workstation", "owner"]
 
-# Share no crash reports and no usage statistics.
+# Share no crash reports and no usage statistics. These records stay with the
+# `owner`, unlike the telemetry records of the other apps: Proton VPN keeps
+# them in its container, which its first start creates, and in keys that a
+# sign-in names. An account that never opens it would report them blocked.
 [[defaults]]
 domain = "ch.protonvpn.mac"
 container = "ch.protonvpn.mac"

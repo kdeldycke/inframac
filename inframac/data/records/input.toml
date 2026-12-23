@@ -137,7 +137,9 @@ key = "ApplePressAndHoldEnabled"
 value = false
 roles = ["owner", "admin", "guest"]
 
-# A fast key repeat in every account: a repeat every 1/60 s, after 10/60 s.
+# A fast key repeat in every account: a repeat every 1/60 s, after 10/60 s. The
+# person who manages a Mac types in its `admin` account too, and at its login
+# window, which the `base` role sets to the same rate.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "KeyRepeat"

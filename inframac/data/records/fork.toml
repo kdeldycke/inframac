@@ -44,12 +44,12 @@ key = "diffWordWrapKey"
 value = true
 roles = ["workstation", "owner"]
 
-# Disable telemetry.
+# Send no usage reports, in every account.
 [[defaults]]
 domain = "com.DanPristupov.Fork"
 key = "disableAnonymousUsageReports"
 value = 1
-roles = ["workstation", "owner"]
+roles = ["workstation", "owner", "admin", "guest"]
 
 # Use latest `git` from `brew`.
 [[defaults]]
