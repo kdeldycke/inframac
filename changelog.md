@@ -21,6 +21,7 @@
 - Open the sidebar of Safari on its bookmarks in the `owner` account of each desktop.
 - Turn off the telemetry of Wrangler `4.176.1`, and its notice, in every account of each desktop.
 - Turn off Live Text in the `admin` and `guest` accounts, and write the keys that System Settings adds for reduced motion and transparency.
+- Turn off AirDrop in Finder in the `admin` and `guest` accounts, with the `DisableAirDrop` key of `com.apple.NetworkBrowser`.
 - Add `launch` to `container` records: `launch = false` creates the folder of the container without opening the app, which takes it at its first start.
 - Run `apply` and `check` on this Mac, with no inventory, when `--only` selects records: the Mac takes the roles of these records.
 - Draw the logo of inframac beside its version, the Python, the platform and the address of the docs, when `inframac --version` prints in color.

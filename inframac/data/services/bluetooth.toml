@@ -143,8 +143,10 @@ role = "Predicts the discovery of audio accessories."
 [agent."com.apple.sharingd"]
 # A loop that killed it again and again broke the screenshots that go to the clipboard, through XPC time-outs.
 #
+# On macOS 27.2.1, its binary names the `DisableAirDrop` key of `com.apple.NetworkBrowser`. With the key set to `true` and this agent in the session, Finder left AirDrop out of its sidebar at its next start, and its AirDrop window failed: a record sets the key in the `admin` and `guest` accounts. System Settings still offered the AirDrop setting. With the key back to `false`, both came back in Finder.
+#
 # ```{todo}
-# Check whether `DisableAirDrop` set to `true` in `com.apple.NetworkBrowser` still turns AirDrop off under macOS 27, in the session of an `admin` or `guest` account of a Mac with SIP on, where this agent runs. Then set it back to `false` and check that AirDrop works again: under macOS 14.2.1, by one report, the Mac stayed hidden from other devices after that step. If the key works, add its record for those accounts.
+# With Bluetooth on and a device nearby, check that `DisableAirDrop` also hides the Mac from AirDrop on that device, and that the Mac shows again once the key goes back to `false`: under macOS 14.2.1, by one report, the Mac stayed hidden after that step.
 # ```
 #
 # On a server under macOS 27.2.1, with SIP on, it held 159 MB, in the sessions of 2 accounts.
