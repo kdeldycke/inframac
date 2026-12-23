@@ -317,6 +317,16 @@ roles = ["owner"]
 : A git checkout that a run must leave as it found it.
 ```
 
+On macOS 27.3, reports say a `CFPreferences` write can be rejected. The getter can return the unsaved value.
+
+The reported sandbox error is "requires user-preference-write or file-write-data sandbox access".
+
+A fresh process reads the saved value through `cfprefsd`.
+
+```{todo}
+Test on an inventory Mac whether a rejected write leaves the getter with an unsaved value.
+```
+
 ```{todo}
 Add a `group` field to `screen-sharing-connection` records once a connection group of Screen Sharing 7.1 has been read: the app keeps its groups in `connectionGroups`, beside the connections, in a form not seen yet.
 ```

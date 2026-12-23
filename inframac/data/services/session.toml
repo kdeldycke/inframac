@@ -70,11 +70,38 @@ starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.MenuBarAgent"]
+# On macOS 27.0, reports say this agent draws the status items into one bar and reorders them itself.
+# A report measured on macOS 27.0 (26A428) says that per-item windows are gone and a 10,000-point status item is discarded.
+# It also says that MenuBarAgent ignores clicks on its own items while an assessment assertion is live.
+# A discussion report describes a macOS 27 menu bar reflow.
+# It says that changing a status item's length makes MenuBarAgent animate the other items.
+#
 # ```{todo}
-# Test on macOS 27.2.1 whether this agent draws the menu bar into one window. Check whether its items have separate windows. A macOS 27.0 report names both behaviors.
+# Test on an inventory Mac whether this agent draws the menu bar as one bar. Check whether its items have separate windows.
+# ```
+#
+# ```{todo}
+# Test on an inventory Mac whether changing an item's length triggers that reflow.
+# ```
+#
+# A proof-of-concept report for macOS 27 Public Betas 1 and 2 names `MBAssessmentModeConfiguration` and `MBAssessmentModeAssertion` in `MenuBarClientCore`.
+# It says the assertion must remain strongly retained. Invalidating it restores the hidden items.
+# It says the API operates at bundle level, so individual icons of one app cannot be treated separately.
+#
+# On macOS 27.4, reports say macOS no longer allows the assessment-based hiding method.
+# On the macOS 27.4 beta build 26D5036g, a report names `MenuBarClientCore.VisibilityRestrictionError 1` when an assessment assertion is activated.
+#
+# ```{todo}
+# Test on an inventory Mac whether assessment mode still hides menu bar items on macOS 27.4.
+# Test whether the assertion must remain retained and whether invalidation restores items.
+# Test whether the API can distinguish individual icons of one app.
 # ```
 #
 # On a server under macOS 27.2.1, with SIP on, it held 63 MB, in the sessions of 2 accounts.
+#
+# ```{todo}
+# Test on an inventory Mac whether a 10,000-point status item is discarded and whether clicks are ignored during an assessment assertion.
+# ```
 program = "/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent"
 starts = ["at load", "kept alive", "on demand"]
 sessions = ["LoginWindow", "Aqua"]

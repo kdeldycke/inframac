@@ -1,10 +1,10 @@
 # IINA 1.5.2, the video player, keeps its settings in `com.colliderli.iina`, as
-# integers where IINA and its Sparkle updater read a switch. The defaults of
+# integers where IINA and the updater read a switch. The defaults of
 # each key are in `iina/Preference.swift` of its source.
 
-# Updates: Sparkle checks once a week, not once a day, and installs on its own.
+# Updates: the updater checks once a week, not once a day, and installs on its own.
 # A value of `SUEnableAutomaticChecks` answers the question about the checks
-# that Sparkle asks at the second launch.
+# that the updater asks at the second launch.
 [[defaults]]
 domain = "com.colliderli.iina"
 key = "SUAutomaticallyUpdate"

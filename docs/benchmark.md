@@ -236,6 +236,10 @@ Another job than setting up and checking Macs:
 
 - [Mole](https://github.com/tw93/Mole) (~77,300 stars), [PureMac](https://github.com/momenbasel/PureMac) (~8,700 stars), [mac-cleanup-sh](https://github.com/mac-cleanup/mac-cleanup-sh) (~2,800 stars), [mac-cleanup-py](https://github.com/mac-cleanup/mac-cleanup-py) (~2,400 stars), [MacOptimizer](https://github.com/ddlmanus/MacOptimizer) (~1,900 stars) and [macOS-Maid](https://github.com/jgamblin/MacOS-Maid) (~270 stars): clean caches and old files. mac-cleanup-py is the rewrite of mac-cleanup-sh, which is deprecated.
 - [Ice](https://github.com/jordanbaird/Ice) (~30,300 stars): a menu bar manager that runs only on the Mac and changes items interactively. Read at `0.11.13-dev.2`.
+- [Disbar](https://github.com/stuible/disbar) (~500 stars): hides Protection Override Live Activities and fallback menu bar icons on macOS 27.3 and later. Read at `1.7.0`.
+- [NoLive](https://github.com/syscl/NoLive) (~200 stars): hides Protection Override Live Activities and their fallback menu bar icons on macOS 27.3. Read at `26.12.22`.
+- [Dimble](https://github.com/fif7y/dimble) (~1,600 stars): hides menu bar items and keeps selected Live Activities on macOS 27. Read at `1.2.0-beta.4` (prerelease).
+- [Thaw](https://github.com/thaw-app/Thaw) (~13,400 stars): a menu bar manager for macOS 27. Read at `3.1.0-alpha.1` (prerelease).
 - [osquery](https://github.com/osquery/osquery) (~23,800 stars): reads the state of a host with SQL, and changes nothing. Fleet builds on it.
 - [Lynis](https://github.com/CISOfy/lynis) (~16,900 stars): audits the security of a host, and changes nothing.
 - [mackup](https://github.com/lra/mackup) (~15,400 stars): copies or links the setting files of apps to a synced folder.
@@ -260,6 +264,9 @@ Another job than setting up and checking Macs:
 Other tools that do one thing:
 
 - [pared](https://github.com/4evy/pared) (~300 stars): an app and a command that turn off features of Apple Intelligence with a profile, and remove their models through the asset service of macOS, with SIP on.
+- [Sparkle](https://github.com/sparkle-project/Sparkle) (~10,100 stars): a software update framework for macOS apps. Read at `2.11.1`.
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen) (~9,100 stars): generates Xcode projects from a YAML or JSON spec. Read at `2.49.1`.
+- [Carthage](https://github.com/Carthage/Carthage) (~15,100 stars): builds and downloads dependencies for Cocoa applications. Read at `0.40.0`.
 
 Setup scripts and collections:
 
