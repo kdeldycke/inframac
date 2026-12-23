@@ -212,7 +212,9 @@ def _records_mac(
 
     The Mac takes their machine roles, and the account that runs inframac takes
     their account roles. So a one-line `inframac apply --only ID` sets the records
-    of `ID` on this Mac, with no inventory.
+    of `ID` on this Mac, with no inventory. The run asks for no confirmation: the
+    person who types the line owns what it changes, like a line of a dotfile, a
+    setup script or a CI step.
 
     :param skip: the patterns of `--skip`. `roles` holds those of `--role`.
     :raises UsageError: when two of these records set the same thing for different
