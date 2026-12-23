@@ -99,7 +99,14 @@ def _success(result: CommandResult) -> bool | None:
 
 
 def _filevault(result: CommandResult) -> bool | None:
-    """`fdesetup isactive` prints `true` or `false`."""
+    """`fdesetup isactive` prints `true` or `false`.
+
+    With FileVault off, it also exits with status 1, as its manual page says on
+    macOS 27.3.1: the parser reads the output, not the exit code. A report that
+    names no version of macOS says that a Mac with a T2 chip encrypts its disk
+    even with FileVault off, so a check of the disk encryption cannot tell
+    whether FileVault is on.
+    """
     return {"true": True, "false": False}.get(result.stdout.strip())
 
 

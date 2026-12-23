@@ -19,6 +19,10 @@ first-seen = "27.2.1"
 # Test on a Mac that inframac manages whether `sudo /usr/libexec/airportd prefs` reads and sets these preferences. If it does, `RequireAdminPowerToggle=YES` could keep a standard account from turning Wi-Fi off.
 # ```
 #
+# On macOS 10.14.5, `/Library/Preferences/SystemConfiguration/com.apple.airport.preferences.plist` listed the known Wi-Fi networks, with a `SecurityType` of `Open` for a network with no password. A report that names no version of macOS says that this file held more than 300 networks while the Network pane showed 4. It also says that a Mac still joined a network that the pane no longer showed, until the file was deleted and the Mac restarted.
+#
+# On a desktop under macOS 27.3.1, that file listed no network: its `PreferredOrder` array was empty, while `networksetup -listpreferredwirelessnetworks` listed the known networks of the Wi-Fi port.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 24 MB, for the system.
 program = "/usr/libexec/airportd"
 starts = ["kept alive", "on an event", "on demand"]

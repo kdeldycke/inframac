@@ -457,7 +457,11 @@ _VERSION_CLAUSE = re.compile(r"^(>=|<=|==|!=|>|<)\s*(\d+(?:\.\d+)*)$")
 
 
 def _version_tuple(version: str) -> tuple[int, ...]:
-    """`27.2.1` as `(27, 2, 1)`, with the missing trailing parts as `0`."""
+    """`27.2.1` as `(27, 2, 1)`, with the missing trailing parts as `0`.
+
+    `sw_vers` leaves out a patch part of 0: a report says that it printed `10.14`
+    on macOS 10.14.0.
+    """
     parts = tuple(int(part) for part in version.split("."))
     return parts + (0,) * (3 - len(parts))
 

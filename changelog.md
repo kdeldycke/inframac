@@ -68,6 +68,11 @@
 - Note the metadata file that names the app of each container, on macOS 27.3.1.
 - Note that `kern.memorypressure_manual_trigger` is a trigger that no record must set.
 - Note that the memory that `inframac services` shows is the resident set size, not the footprint that `top` shows.
+- Note that a report says macOS 10.13 moved the password settings of the screen saver from its keys to the keychain.
+- Note that a new Mac with macOS 10.14.6 had no files of the update settings until one changed, with the automatic updates on.
+- Note the key of the automatic macOS updates on macOS 10.13, which the shared cache of macOS 27.3.1 still carries.
+- Note that macOS 27.3.1 keeps no `/Library/Preferences/com.apple.alf.plist`, whose `globalstate` held the state of the firewall on macOS 10.14.4.
+- Note where macOS 10.14.5 listed the known Wi-Fi networks, a file that lists none on macOS 27.3.1.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

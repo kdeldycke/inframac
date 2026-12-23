@@ -33,6 +33,12 @@ roles = ["server", "admin"]
 # of `com.apple.screensaver` held it on the desktop, in `/Library/Preferences`,
 # in the domain of the account or in its `-currentHost` domain.
 #
+# A report on macOS 10.13 says that macOS moved the values of these keys to the
+# local keychain. A read of the keys then gave wrong values. It also says that a
+# profile that sets them takes effect only after the account logs out once. On
+# macOS 27.3.1, `loginwindow` and `ManagedClient` still carry the string
+# `askForPasswordDelay`.
+#
 # No system binary of macOS 27.3.1 carries `DisableScreenLock`, a key of
 # `com.apple.loginwindow` that setup scripts write to turn the screen lock off.
 # `loginwindow` carries `DisableScreenLockImmediate`: its log lines say that
