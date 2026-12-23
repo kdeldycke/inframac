@@ -5,7 +5,7 @@
 > [!WARNING]
 > This version is **not released yet** and is under active development.
 
-- **Breaking:** Replace the record `defaults:com.apple.Spotlight:orderedItems`, which macOS 27 ignores, with `defaults:com.apple.Spotlight:EnabledPreferenceRules`, which also hides related content from Spotlight and Look Up in every account. Update each `skip` and `after` pattern that names the old ID.
+- **Breaking:** Retire the record `defaults:com.apple.Spotlight:orderedItems`, which macOS 27.2.1 ignores, for its successor `defaults:com.apple.Spotlight:EnabledPreferenceRules`, which also hides related content from Spotlight and Look Up in every account. Update each `skip` and `after` pattern that names the old ID.
 - **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari. Update each `skip` and `after` pattern of a machine file that names one of them.
 - Retire a record that a test revised in place, with the new `retired`, `successor` and `tested` keys: no run applies it.
 - Add `revive` to machine files, which runs retired records again, like on a Mac whose version of macOS still reads their keys.
