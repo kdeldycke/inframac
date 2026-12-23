@@ -76,15 +76,14 @@ added = "15.8.2"
 #
 # A proof of concept for the public betas 1 and 2 of macOS 27 hides menu bar items with `MBAssessmentModeConfiguration` and `MBAssessmentModeAssertion` of `MenuBarClientCore`. Its report says that the app must keep a strong reference to the assertion: when the app invalidates it, the hidden items come back. It also says that the API works on a whole bundle, so it cannot hide one icon of an app and show another.
 #
+# On macOS 27.2.1, an app with an ad hoc signature and no entitlement took such an assertion, with a configuration that allowed no item. The bar then hid each status item of the session, those of macOS and the clock too, and kept the menus of the frontmost app. The items came back when the app called `invalidate`, and when it quit. When it released the assertion without `invalidate`, the items stayed hidden until it quit. Any string in `allowedSystemItems`, even a name that no item has, kept the battery item alone. Bundle identifiers in `allowedBundleIdentifiers` kept no item: those of an app with two items, of Control Center and of the app itself. With `initWithUnrestrictedMenuBarItems`, the assertion hid no item, and a click on the item of Control Center opened it.
+#
 # On macOS 27.4, reports say that macOS no longer lets an app hide items with an assessment assertion. On the beta build 26D5036g of macOS 27.4, a report names the error `MenuBarClientCore.VisibilityRestrictionError 1` when an app activates an assessment assertion.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 63 MB, in the sessions of 2 accounts.
 #
 # ```{todo}
-# Test on a Mac that inframac manages:
-#
-# - Whether the agent ignores the clicks on its items during an assessment assertion.
-# - Whether an assessment assertion still hides menu bar items on macOS 27.4, whether the app must keep a strong reference to it, whether its end brings the items back, and whether it can hide one icon of an app.
+# Test on a Mac that inframac manages, under macOS 27.4, whether an app can still hide menu bar items with an assessment assertion, and whether the items come back at its end.
 # ```
 program = "/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent"
 starts = ["at load", "kept alive", "on demand"]
