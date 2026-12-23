@@ -85,6 +85,15 @@ that a typo does not go unseen.
 skip = ["defaults:com.apple.dock:autohide"]
 ```
 
+`revive` lists the retired records that this machine runs again, as glob
+patterns of their IDs, like on a Mac whose version of macOS still reads their
+keys. A pattern that names no retired record is an error. See
+{mod}`inframac.engine.records`.
+
+```{code-block} toml
+revive = ["defaults:org.example.weather:Radar"]
+```
+
 A `file` record of a machine file can take its content from a file of the
 controller with `source`, a path relative to the folder of the machine file. The
 content of that file then replaces the key, placeholders included, so `check`
@@ -161,6 +170,7 @@ MACHINE_KEYS: Final = frozenset({
     "accounts",
     "unlock",
     "skip",
+    "revive",
     "status-page",
     "guest-page",
 })
@@ -222,6 +232,9 @@ class Machine:
 
     skip: tuple[str, ...] = ()
     """Glob patterns of the IDs of the records that this machine leaves out."""
+
+    revive: tuple[str, ...] = ()
+    """Glob patterns of the IDs of the retired records that this machine runs."""
 
     status_page: StatusPage | None = None
     """A section that the status page of the machine shows above the report."""
@@ -359,6 +372,7 @@ def parse_machine(name: str, text: str, folder: Path | None = None) -> Machine:
         accounts=tuple(accounts),
         unlock=_unlock(name, document.get("unlock")),
         skip=_strings(document.get("skip", []), f"{name}: skip"),
+        revive=_strings(document.get("revive", []), f"{name}: revive"),
         status_page=_status_page(name, document.get("status-page")),
         guest_page=_guest_page(name, document.get("guest-page")),
         records=records,

@@ -703,16 +703,19 @@ def _suffixes(records: Iterable[Record]) -> dict[str, str]:
 
     The ID of each record titles its section on the page of its file, so that a
     link to the record stays valid when the file gets more records. Records of
-    one ID in one file differ by their roles, which their titles add.
+    one ID in one file differ by their roles, which their titles add. A retired
+    record says so in its title, and counts apart from the others: a record that
+    retires leaves the links to the others as they were.
     """
-    found = [(record, _file(record)) for record in records]
-    ids = Counter((name, record.id) for record, name in found)
-    return {
-        record.source: f" ({', '.join(record.roles)})"
-        if ids[name, record.id] > 1
-        else ""
-        for record, name in found
-    }
+    found = [(record, _file(record), record.retired is not None) for record in records]
+    ids = Counter((name, record.id, retired) for record, name, retired in found)
+    suffixes = {}
+    for record, name, retired in found:
+        parts = [", ".join(record.roles)] if ids[name, record.id, retired] > 1 else []
+        if retired:
+            parts.append("retired")
+        suffixes[record.source] = f" ({', '.join(parts)})" if parts else ""
+    return suffixes
 
 
 def _record_page(
@@ -729,10 +732,11 @@ def _record_page(
     adds to some. The section of a record that a role applies ends with the
     `check` command of its ID, and {data}`RECORD_CHECK` explains these commands
     once, above the records. A record that no role applies gets no command: it
-    would select a record that acts nowhere.
+    would select a record that acts nowhere. No role applies a retired record:
+    its section links its successor instead.
 
-    :param options: the options and the machine of the command of each record, by
-        source: see {func}`_run_options`.
+    :param options: the options and the machine of the command of each record
+        that is not retired, by source: see {func}`_run_options`.
     """
     rows = [
         _row((corner_header("Record", "Role"), *_role_headers(roles, "../"))),
@@ -749,7 +753,7 @@ def _record_page(
         record = records[f"{name}#{block.kind}{counts[block.kind]}"]
         suffix = suffixes[record.source]
         title = f"`{record.id}`{suffix}"
-        applying = roles.applying(record)
+        applying = [] if record.retired else roles.applying(record)
         rows.append(
             _row((
                 f"[{title}](#{_anchor(record.id + suffix)})",
@@ -759,12 +763,13 @@ def _record_page(
         names = [
             _role_link(roles, role, "../") for role in roles.axes if role in applying
         ]
-        reach = (
-            f"{APPLY_MARK} Applies to {', '.join(names)}."
-            if names
-            else "No role applies it."
-        )
-        flags, host = options[record.source]
+        if record.retired:
+            reach = _retired_reach(record, records.values(), suffixes)
+        elif names:
+            reach = f"{APPLY_MARK} Applies to {', '.join(names)}."
+        else:
+            reach = "No role applies it."
+        flags, host = options[record.source] if names else ("", "")
         command = _command("check", record.id, flags, host) if names else ""
         checked = checked or bool(command)
         named = named or bool(command and flags)
@@ -796,6 +801,29 @@ def _record_page(
     )
 
 
+def _retired_reach(
+    record: Record, records: Iterable[Record], suffixes: Mapping[str, str]
+) -> str:
+    """What the section of the retired `record` says in place of its roles: its
+    release, and the link to its successor."""
+    text = (
+        f"Retired in `{record.retired}`: no role applies it, and the `revive` of a"
+        " machine file runs it again."
+    )
+    successor = next(
+        (
+            other
+            for other in records
+            if other.id == record.successor and other.retired is None
+        ),
+        None,
+    )
+    if successor is not None:
+        link = _doc(_file(successor), successor, suffixes)
+        text += f" [`{successor.id}`](../{link}) replaces it."
+    return text
+
+
 def _explained(*, named: bool, hosted: bool) -> Iterator[str]:
     """The sentences that explain the commands of the page of a file of records.
 
@@ -819,18 +847,22 @@ def record_pages(
     links to each one.
 
     :param files: the name and the text of each file of records.
+    :param records: each record of `files`, the retired ones included.
     """
     from .engine.run import bundled_roles
 
     roles = bundled_roles()
     by_source = {record.source: record for record in records}
     suffixes = _suffixes(by_source.values())
+    current = {
+        source: record for source, record in by_source.items() if record.retired is None
+    }
     by_id: dict[str, list[Record]] = {}
-    for record in by_source.values():
+    for record in current.values():
         by_id.setdefault(record.id, []).append(record)
     options = {
         source: _run_options(record, by_id[record.id], roles)
-        for source, record in by_source.items()
+        for source, record in current.items()
     }
     return {
         Path(name).stem: _record_page(
@@ -939,9 +971,9 @@ def mscp_page(
     """The rules of `release` that the records apply or decline, in MyST Markdown.
 
     A record that names a rule in its `mscp` key applies it, through the roles
-    that apply the record. A rule that a note of a file of records names in a code
-    span, while no `mscp` key names it, is declined: the note gives the reason.
-    The other rules of the release are not covered.
+    that apply the record, unless it is retired. A rule that a note of a file of
+    records names in a code span, while no `mscp` key names it, is declined: the
+    note gives the reason. The other rules of the release are not covered.
 
     :param files: the name and the text of each file of records.
     """
@@ -953,7 +985,7 @@ def mscp_page(
     by_source = {record.source: record for record in found}
     applied: dict[str, list[Record]] = {}
     for record in found:
-        if record.mscp:
+        if record.mscp and record.retired is None:
             applied.setdefault(record.mscp, []).append(record)
     reach = {
         rule: {role for record in named for role in roles.applying(record)}

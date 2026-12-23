@@ -109,7 +109,13 @@ roles = ["owner"]
 restart = ["Dock"]
 ```
 
-A pattern that names no record of the package is an error, and the machine does not run.
+A pattern that names no record of the package is an error, and the machine does not run. A pattern that names only [retired records](#records) prints a warning, and the machine runs. It is an error when a successor replaces one of them: name the successor instead.
+
+`revive` runs retired records of the package again, by the same patterns, like on a Mac whose version of macOS still reads their keys. The report adds the release that retired each one, and the results of its tests. A pattern that names no retired record is an error:
+
+```toml
+revive = ["defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates"]
+```
 
 ## Roles
 
@@ -327,17 +333,32 @@ roles = ["owner"]
 
 The kinds run in that order: the accounts come first, then the Command Line Tools, Homebrew and mpm before the packages they install, the files of the system go in before the services that read them, the first launch of an app creates its container, then the settings go in. Every record takes these keys:
 
-| Key     | Meaning                                                                                        |
-| :------ | :--------------------------------------------------------------------------------------------- |
-| `roles` | The roles that apply the record.                                                               |
-| `when`  | Facts that must hold, or the record is ➖ skipped.                                             |
-| `gates` | Facts that must hold, or the record is ✋ blocked and the report names the step to do by hand. |
-| `macos` | The macOS versions the record applies to, like `>=27.2.1`.                                     |
-| `mscp`  | The mSCP rule the record implements, like `os_bonjour_disable`.                                |
-| `root`  | Write as root, like a key of `/Library/Preferences/`.                                          |
-| `after` | IDs of records of the same kind that run before this one, as patterns.                         |
+| Key         | Meaning                                                                                        |
+| :---------- | :--------------------------------------------------------------------------------------------- |
+| `roles`     | The roles that apply the record.                                                               |
+| `when`      | Facts that must hold, or the record is ➖ skipped.                                             |
+| `gates`     | Facts that must hold, or the record is ✋ blocked and the report names the step to do by hand. |
+| `macos`     | The macOS versions the record applies to, like `>=27.2.1`.                                     |
+| `mscp`      | The mSCP rule the record implements, like `os_bonjour_disable`.                                |
+| `root`      | Write as root, like a key of `/Library/Preferences/`.                                          |
+| `after`     | IDs of records of the same kind that run before this one, as patterns.                         |
+| `retired`   | The release of inframac that retired the record, like `0.4.0`: no run applies it.              |
+| `successor` | The ID of the record that replaces a retired record.                                           |
+| `tested`    | The result of each test of the record on a Mac, by macOS version: `works` or `ignored`.        |
 
 Two records that set the same key on the same account are an error.
+
+A record that a test on a Mac revised stays in its file, retired, with the results of its tests. The record keeps its ID and its notes, so a later test on another version of macOS can check it again, and a machine file can run it again with `revive`:
+
+```toml
+[[defaults]]
+domain = "org.example.weather"
+key = "Radar"
+value = true
+roles = ["owner"]
+retired = "0.4.0"
+tested = { "27.2.1" = "ignored" }
+```
 
 On macOS 27.2.1, `cfprefsd` rejects the write of a sandboxed app outside its container, like a key of the global domain: it logs that such a write "requires user-preference-write or file-write-data sandbox access". `CFPreferencesAppSynchronize` then returns false, but the getter of that app still returns the unsaved value. A fresh process reads what `cfprefsd` saved, so a record reads its domain with `defaults export`, in a new process.
 

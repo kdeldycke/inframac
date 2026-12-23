@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import ast
 import plistlib
+import re
 import subprocess
 from datetime import UTC, datetime
+from importlib import metadata
 from importlib.resources import files
 from pathlib import Path
 
@@ -134,6 +136,26 @@ PREFIX = "inframac."
             "must be an array",
         ),
         ("[[defaults]\n", "test.toml"),
+        (
+            KEY + "value = 1\nroles = ['owner']\nretired = 'soon'",
+            "'soon' is not a release",
+        ),
+        (
+            KEY + "value = 1\nroles = ['owner']\nsuccessor = 'defaults:a:c'",
+            "successor needs retired",
+        ),
+        (
+            KEY + "value = 1\nroles = ['owner']\ntested = ['27.2.1']",
+            "tested must be a table",
+        ),
+        (
+            KEY + "value = 1\nroles = ['owner']\ntested = { 'Sonoma' = 'works' }",
+            "'Sonoma' is not a version of macOS",
+        ),
+        (
+            KEY + "value = 1\nroles = ['owner']\ntested = { '27.2.1' = 'fine' }",
+            "'fine' is not one of ignored, works",
+        ),
     ],
 )
 def test_load_records_refuses_bad_records(text, message):
@@ -197,6 +219,123 @@ def test_load_records_refuses_a_skip_that_names_no_record():
             RECORD_KINDS,
             skip=["defaults:org.example.recipes:"],
         )
+
+
+RETIRED_GARDEN = GARDEN + (
+    "[[defaults]]\ndomain = 'org.example.weather'\nkey = 'Hail'\nvalue = true\n"
+    "roles = ['owner']\nretired = '0.4.0'\ntested = { '27.2.1' = 'ignored' }\n"
+    "[[defaults]]\ndomain = 'org.example.weather'\nkey = 'Frost'\nvalue = true\n"
+    "roles = ['owner']\nretired = '0.4.0'\n"
+    "successor = 'defaults:org.example.weather:Radar'\n"
+)
+"""The garden, with a retired record, and another that a successor replaces."""
+
+
+def _ids(records: list[Record]) -> list[str]:
+    return [record.id for record in records]
+
+
+def test_load_records_leaves_out_the_retired_records():
+    garden = [("garden.toml", RETIRED_GARDEN)]
+    assert _ids(load_records(garden, RECORD_KINDS)) == [
+        "defaults:org.example.weather:Unit",
+        "defaults:org.example.weather:Radar",
+    ]
+    assert _ids(load_records(garden, RECORD_KINDS, retired=True))[2:] == [
+        "defaults:org.example.weather:Hail",
+        "defaults:org.example.weather:Frost",
+    ]
+
+
+def test_load_records_runs_the_retired_records_that_revive_names():
+    records = load_records(
+        [("garden.toml", RETIRED_GARDEN)],
+        RECORD_KINDS,
+        revive=["defaults:org.example.weather:Hail"],
+    )
+    assert "defaults:org.example.weather:Hail" in _ids(records)
+    assert "defaults:org.example.weather:Frost" not in _ids(records)
+
+
+def test_load_records_refuses_a_revive_that_names_no_retired_record():
+    with pytest.raises(RecordError, match="names no retired record"):
+        load_records(
+            [("garden.toml", RETIRED_GARDEN)],
+            RECORD_KINDS,
+            revive=["defaults:org.example.weather:Unit"],
+        )
+
+
+def test_load_records_warns_of_a_skip_that_names_a_retired_record(caplog):
+    records = load_records(
+        [("garden.toml", RETIRED_GARDEN)],
+        RECORD_KINDS,
+        skip=["defaults:org.example.weather:Hail"],
+    )
+    assert len(records) == 2
+    assert (
+        "skip 'defaults:org.example.weather:Hail' names"
+        " defaults:org.example.weather:Hail, retired in 0.4.0: delete the pattern."
+    ) in caplog.messages
+
+
+def test_load_records_refuses_a_skip_that_names_a_record_with_a_successor():
+    """The successor runs in place of the retired record: the pattern must name it."""
+    with pytest.raises(
+        RecordError, match=re.escape("name defaults:org.example.weather:Radar instead")
+    ):
+        load_records(
+            [("garden.toml", RETIRED_GARDEN)],
+            RECORD_KINDS,
+            skip=["defaults:org.example.weather:Frost"],
+        )
+
+
+def test_load_records_warns_of_an_after_that_names_a_retired_record(caplog):
+    sleet = {
+        "domain": "org.example.weather",
+        "key": "Sleet",
+        "value": True,
+        "roles": ["owner"],
+        "after": ["defaults:org.example.weather:Hail"],
+    }
+    records = load_records(
+        [("garden.toml", RETIRED_GARDEN)],
+        RECORD_KINDS,
+        [("orchard.toml", {"defaults": [sleet]})],
+    )
+    assert "defaults:org.example.weather:Sleet" in _ids(records)
+    assert (
+        "orchard.toml#defaults1: after 'defaults:org.example.weather:Hail' names"
+        " defaults:org.example.weather:Hail, retired in 0.4.0: delete the pattern."
+    ) in caplog.messages
+
+
+def test_load_records_refuses_a_successor_that_names_no_current_record():
+    text = KEY + (
+        "value = 1\nroles = ['owner']\nretired = '0.4.0'\nsuccessor = 'defaults:a:c'"
+    )
+    with pytest.raises(RecordError, match="successor 'defaults:a:c' names no current"):
+        load_records([("test.toml", text)], RECORD_KINDS)
+
+
+def test_each_retired_record_of_the_package_names_its_tests():
+    """A record retires because a test on a Mac found it wrong: it says which."""
+    found = re.match(r"(\d+)\.(\d+)\.(\d+)", metadata.version("inframac"))
+    assert found
+    released = tuple(int(part) for part in found.groups())
+    for record in bundled_records(retired=True):
+        if record.retired is None:
+            continue
+        assert record.tested, record.source
+        retired = tuple(int(part) for part in record.retired.split("."))
+        assert retired <= released, record.source
+
+
+def test_the_package_loads_with_no_pattern_that_names_a_retired_record(caplog):
+    bundled_records()
+    bundled_records(retired=True)
+    assert caplog.messages == []
 
 
 @pytest.mark.parametrize(

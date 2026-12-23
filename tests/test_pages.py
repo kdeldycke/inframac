@@ -642,19 +642,21 @@ def test_the_records_of_one_id_add_their_roles_to_their_titles():
 
 def test_each_record_of_a_page_has_an_anchor_of_its_own():
     """A link to one record reaches it alone, by the anchor of its title."""
-    for stem, page in record_pages(bundled_files(), bundled_records()).items():
+    records = bundled_records(retired=True)
+    for stem, page in record_pages(bundled_files(), records).items():
         anchors = re.findall(r"^\| \[.+?\]\(#([a-z0-9-]+)\) \|", page, re.MULTILINE)
         assert len(anchors) == page.count("\n## "), stem
         assert [anchor for anchor, n in Counter(anchors).items() if n > 1] == [], stem
 
 
 def test_each_record_of_the_package_links_to_a_page_that_the_docs_build_writes():
-    """The status page of a machine links each record of the package to its docs."""
-    records = bundled_records()
+    """The status page of a machine links each record of the package to its docs,
+    a retired one included, which a machine file can revive."""
+    records = bundled_records(retired=True)
     urls = record_urls(records)
     assert len(urls) == len(records)
     pages = record_pages(bundled_files(), records)
-    services = service_pages(load_catalog(), records)
+    services = service_pages(load_catalog(), bundled_records())
     for record in records:
         path, _, anchor = (
             urls[record.source].removeprefix(f"{DOCS_URL}/").partition("#")
@@ -671,6 +673,37 @@ def test_the_docs_url_is_the_documentation_url_of_the_project():
     pyproject = Path(__file__).parents[1] / "pyproject.toml"
     project = tomllib.loads(pyproject.read_text(encoding="UTF-8"))["project"]
     assert project["urls"]["Documentation"] == DOCS_URL
+
+
+RETIRED_ORCHARD = (
+    '[[defaults]]\ndomain = "org.example.orchard"\nkey = "PickHour"\n'
+    'value = 6\nroles = ["server"]\n\n'
+    '[[defaults]]\ndomain = "org.example.orchard"\nkey = "PickHour"\n'
+    'value = 5\nroles = ["server"]\nretired = "0.4.0"\n'
+    'tested = { "27.2.1" = "ignored" }\n\n'
+    '[[defaults]]\ndomain = "org.example.orchard"\nkey = "PickMinute"\n'
+    'value = 30\nroles = ["server"]\nretired = "0.4.0"\n'
+    'successor = "defaults:org.example.orchard:PickHour"\n'
+    'tested = { "27.2.1" = "ignored" }\n'
+)
+"""A file of records with a record, a retired one of the same ID, and a retired one
+that a successor replaces."""
+
+
+def test_the_page_of_a_retired_record_links_its_successor_and_checks_nothing():
+    records = load_records(
+        [("orchard.toml", RETIRED_ORCHARD)], RECORD_KINDS, retired=True
+    )
+    page = record_pages([("orchard.toml", RETIRED_ORCHARD)], records)["orchard"]
+    # The record of the same ID keeps the title it had before the other retired.
+    assert "\n\n## `defaults:org.example.orchard:PickHour`\n\n" in page
+    assert "\n\n## `defaults:org.example.orchard:PickHour` (retired)\n\n" in page
+    assert (
+        "Retired in `0.4.0`: no role applies it, and the `revive` of a machine file"
+        " runs it again. [`defaults:org.example.orchard:PickHour`]"
+        "(../records/orchard.md#defaults-org-example-orchard-pickhour) replaces it."
+    ) in page
+    assert page.count("$ uvx inframac check") == 1
 
 
 def test_the_page_of_a_file_of_records_links_each_bare_url():
@@ -748,6 +781,13 @@ def test_the_mscp_page_counts_the_rules_of_each_state():
         "`os_raincoat_disable`\n: Disable the Raincoat. A note of"
         f" [`weather.toml`]({umbrella}) names it, and no `mscp` key does."
     ) in page
+
+
+def test_a_retired_record_applies_no_mscp_rule():
+    files = [("weather.toml", WEATHER_RECORDS + 'retired = "0.4.0"\n')]
+    records = load_records(files, RECORD_KINDS, retired=True)
+    page = mscp_page(WEATHER_RELEASE, files, records)
+    assert "| All the rules | 3 |  | 1 | 2 |" in page
 
 
 MSCP_RULE_RE = re.compile(

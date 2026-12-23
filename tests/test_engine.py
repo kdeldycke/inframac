@@ -911,6 +911,21 @@ def test_a_machine_leaves_out_the_records_of_the_package_it_skips():
     assert [record for record in kept if record.kind == "machine-name"] == []
 
 
+def test_the_report_says_what_the_tests_found_of_a_revived_record():
+    text = (
+        '[[defaults]]\ndomain = "org.example.weather"\nkey = "Hail"\nvalue = true\n'
+        'roles = ["owner"]\nretired = "0.4.0"\n'
+        'tested = { "27.2.1" = "ignored", "26.7.2" = "works" }\n'
+    )
+    kept = load_records([("test.toml", text)], RECORD_KINDS, revive=["defaults:*:Hail"])
+    mac = FakeMac()
+    (outcome,) = plan_machine(machine(), mac, Facts(mac), kept, bundled_roles())
+    assert outcome.status is Status.CHANGE
+    assert outcome.note == (
+        "Retired in 0.4.0: works on macOS 26.7.2, ignored on macOS 27.2.1."
+    )
+
+
 def test_a_plan_reads_the_machine_in_few_round_trips():
     """The basic facts, the domains and the containers each take one round trip."""
     mac = FakeMac()

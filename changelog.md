@@ -8,6 +8,8 @@
 - **Breaking:** Remove the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates`, a key that macOS 27 no longer reads. Update each `skip` and `after` pattern of a machine file that names it.
 - **Breaking:** Replace the record `defaults:com.apple.Spotlight:orderedItems`, which macOS 27 ignores, with `defaults:com.apple.Spotlight:EnabledPreferenceRules`, which also hides related content from Spotlight and Look Up in every account. Update each `skip` and `after` pattern that names the old ID.
 - **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari. Update each `skip` and `after` pattern of a machine file that names one of them.
+- Retire a record that a test revised in place, with the new `retired`, `successor` and `tested` keys: no run applies it.
+- Add `revive` to machine files, which runs retired records again, like on a Mac whose version of macOS still reads their keys.
 - Add the `nvram` record kind, which sets a variable of the firmware, and turn off the startup chime of each server.
 - Turn off App Nap for the apps of the `admin` account of each server, which App Nap slowed once the display slept.
 - Keep `mobileassetd` on in each server, which brings the trust store, revoked keys, refused kernel extensions and time zone data between macOS updates.

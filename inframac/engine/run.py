@@ -201,22 +201,27 @@ def bundled_files() -> list[tuple[str, str]]:
     )
 
 
-def bundled_records() -> list[Record]:
-    """The records of `inframac/data/records/`, file by file in name order."""
-    return load_records(bundled_files(), RECORD_KINDS)
+def bundled_records(*, retired: bool = False) -> list[Record]:
+    """The records of `inframac/data/records/`, file by file in name order.
+
+    :param retired: keep the retired records too, which no run applies.
+    """
+    return load_records(bundled_files(), RECORD_KINDS, retired=retired)
 
 
 def machine_records(machine: Machine) -> list[Record]:
     """The records of the package that the machine keeps, and of its machine file.
 
-    :raises RecordError: when a table of the machine file does not load, or a
-        pattern of its `skip` names no record of the package.
+    :raises RecordError: when a table of the machine file does not load, a
+        pattern of its `skip` names no record of the package, or a pattern of its
+        `revive` names no retired record.
     """
     return load_records(
         bundled_files(),
         RECORD_KINDS,
         [(f"{machine.name}.toml", machine.records)],
         skip=machine.skip,
+        revive=machine.revive,
     )
 
 
@@ -621,7 +626,7 @@ def write_page(
         outcomes,
         when=datetime.now().astimezone(),
         skip=options.skip,
-        documented=bundled_records(),
+        documented=bundled_records(retired=True),
         guide_title=guide.title if guide else "",
         guide_steps=guide.steps if guide else (),
     )

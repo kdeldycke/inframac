@@ -64,6 +64,7 @@ def test_parse_machine_reads_the_full_name_of_an_account():
         ('host = "x"\ncolor = "red"', "unknown keys color"),
         ('host = "x"\nroles = "server"', "must be an array of strings"),
         ('host = "x"\nskip = "defaults:*"', "skip must be an array of strings"),
+        ('host = "x"\nrevive = "defaults:*"', "revive must be an array of strings"),
         ('host = "x"\n[[accounts]]\nroles = []', "needs a name"),
         ('host = "x"\n[[accounts]]\nname = "a"\nfull-name = 1', "full-name is a"),
         (
@@ -92,6 +93,14 @@ def test_parse_machine_reads_the_records_it_skips():
         "orchard", 'host = "orchard-mac"\nskip = ["defaults:org.example.weather:*"]\n'
     )
     assert machine.skip == ("defaults:org.example.weather:*",)
+    assert machine.records == {}
+
+
+def test_parse_machine_reads_the_retired_records_it_revives():
+    machine = parse_machine(
+        "orchard", 'host = "orchard-mac"\nrevive = ["defaults:org.example.weather:*"]\n'
+    )
+    assert machine.revive == ("defaults:org.example.weather:*",)
     assert machine.records == {}
 
 

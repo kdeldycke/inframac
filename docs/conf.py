@@ -270,9 +270,13 @@ def write_generated_pages(app: Sphinx, config: Config) -> None:
     incremental build reads the others from its cache.
     """
     source = Path(app.srcdir)
-    records = bundled_records()
-    write_pages(service_pages(load_catalog(), records), source / SERVICE_FOLDER)
-    write_pages(record_pages(bundled_files(), records), source / RECORD_FOLDER)
+    write_pages(
+        service_pages(load_catalog(), bundled_records()), source / SERVICE_FOLDER
+    )
+    write_pages(
+        record_pages(bundled_files(), bundled_records(retired=True)),
+        source / RECORD_FOLDER,
+    )
 
 
 def link_source_file(

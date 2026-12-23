@@ -14,15 +14,34 @@ roles = ["owner", "admin"]
 The keys every kind shares are the fields of {class}`Record`. Each kind adds
 its own, and the loader refuses a key that no field declares, so a typo fails
 the load instead of being ignored.
+
+A record that a test on a Mac revised stays in its file, whole, with `retired`
+and the results of the tests in `tested`:
+
+```{code-block} toml
+[[defaults]]
+domain = "org.example.weather"
+key = "Radar"
+value = true
+roles = ["owner"]
+retired = "0.4.0"
+tested = { "27.2.1" = "ignored" }
+```
+
+No run applies it, unless the `revive` of a machine file names it, like on a
+Mac whose version of macOS still reads its key. Its ID stays known, so a `skip`
+or `after` pattern that names it does not stop the load: see
+{func}`load_records`.
 """
 
 from __future__ import annotations
 
+import logging
 import re
 import tomllib
-from dataclasses import MISSING, dataclass, fields
+from dataclasses import MISSING, dataclass, field, fields
 from fnmatch import fnmatchcase
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Final
 
 from .facts import CHECKS
 
@@ -31,6 +50,11 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
 
     from .plan import Outcome, Scope
+
+
+VERDICTS: Final = ("ignored", "works")
+"""The results of a test of a record on a Mac: `works` when the setting had its
+effect, `ignored` when macOS did not act on it."""
 
 
 class RecordError(ValueError):
@@ -90,8 +114,23 @@ class Record:
     Terminal profile set as the default after the record that imports it.
     """
 
+    retired: str | None = None
+    """The release of inframac that retired the record, like `0.4.0`.
+
+    A run leaves a retired record out, unless the `revive` of a machine file
+    names it.
+    """
+
+    successor: str | None = None
+    """The ID of the record that replaces a retired record, if any."""
+
+    tested: dict[str, str] = field(default_factory=dict)
+    """The result of each test of the record on a Mac, by version of macOS, like
+    `{"27.2.1": "ignored"}`: one of {data}`VERDICTS`."""
+
     def __post_init__(self) -> None:
-        """Refuse a gate or a condition that names no check, and a bad range."""
+        """Refuse a gate or a condition that names no check, a bad range, and a
+        bad retirement or test result."""
         unknown = sorted((set(self.when) | set(self.gates)) - set(CHECKS))
         if unknown:
             msg = f"unknown checks {', '.join(unknown)}."
@@ -101,6 +140,25 @@ class Record:
         if not self.roles:
             msg = "a record needs at least one role."
             raise ValueError(msg)
+        if self.retired is not None and not _RELEASE.match(str(self.retired)):
+            msg = f"retired {self.retired!r} is not a release, like 0.4.0."
+            raise ValueError(msg)
+        if self.successor is not None and self.retired is None:
+            msg = "successor needs retired."
+            raise ValueError(msg)
+        if not isinstance(self.tested, dict):
+            msg = 'tested must be a table, like { "27.2.1" = "works" }.'
+            raise TypeError(msg)
+        for version, verdict in self.tested.items():
+            if not _VERSION.match(version):
+                msg = f"tested {version!r} is not a version of macOS, like 27.2.1."
+                raise ValueError(msg)
+            if verdict not in VERDICTS:
+                msg = (
+                    f"tested {version}: {verdict!r} is not one of"
+                    f" {', '.join(VERDICTS)}."
+                )
+                raise ValueError(msg)
 
     @property
     def identity(self) -> tuple[Any, ...]:
@@ -182,6 +240,9 @@ def load_records(
     kinds: Mapping[str, type[Record]],
     documents: Iterable[tuple[str, Mapping[str, Any]]] = (),
     skip: Sequence[str] = (),
+    revive: Sequence[str] = (),
+    *,
+    retired: bool = False,
 ) -> list[Record]:
     """Load the records of TOML files, in the order they run.
 
@@ -189,6 +250,11 @@ def load_records(
     the order of the tables of one array, but not the order between two arrays.
     Within a kind, the records run file by file, then in file order, except that
     a record runs after the records its `after` names.
+
+    A retired record runs only when `revive` names it. A `skip` or `after`
+    pattern that names only retired records logs a warning, since nothing runs
+    in their place. It is an error when one of them has a successor: the pattern
+    must then name the successor, or the setting it covered would run unseen.
 
     :param files: `(name, text)` pairs.
     :param kinds: the record class of each kind, by its top-level key, in the
@@ -198,8 +264,12 @@ def load_records(
     :param skip: glob patterns of the IDs of the records of `files` to leave
         out, after the order of `after`. The records of `documents` stay, so a
         machine file can set a key in place of the package.
+    :param revive: glob patterns of the IDs of the retired records to run.
+    :param retired: keep each retired record, like the docs, which show them.
     :raises RecordError: on a TOML error, an unknown kind or key, a missing
-        key, or a pattern of `skip` that names no record of `files`.
+        key, a pattern of `skip` that names no record of `files`, a pattern of
+        `revive` that names no retired record, a pattern that names a retired
+        record with a successor, or a successor that names no current record.
     """
     records: list[Record] = []
     for name, text in files:
@@ -209,18 +279,75 @@ def load_records(
             msg = f"{name}: {ex}"
             raise RecordError(msg) from None
         records.extend(_document_records(name, parsed, kinds))
+    package = list(records)
+    for name, document in documents:
+        records.extend(_document_records(name, document, kinds))
+    revived: set[int] = set()
+    for pattern in revive:
+        matches = {
+            id(record)
+            for record in records
+            if record.retired is not None and fnmatchcase(record.id, pattern)
+        }
+        if not matches:
+            msg = f"revive {pattern!r} names no retired record."
+            raise RecordError(msg)
+        revived |= matches
+    current = {record.id for record in records if record.retired is None}
+    for record in records:
+        if record.successor is not None and record.successor not in current:
+            msg = (
+                f"{record.source}: successor {record.successor!r} names no"
+                " current record."
+            )
+            raise RecordError(msg)
+    gone = [
+        record
+        for record in records
+        if record.retired is not None and id(record) not in revived
+    ]
+    gone_ids = {id(record) for record in gone}
     left_out: set[int] = set()
     for pattern in skip:
-        matches = {id(record) for record in records if fnmatchcase(record.id, pattern)}
+        matches = [record for record in package if fnmatchcase(record.id, pattern)]
         if not matches:
             msg = f"skip {pattern!r} names no record."
             raise RecordError(msg)
-        left_out |= matches
-    for name, document in documents:
-        records.extend(_document_records(name, document, kinds))
+        if all(id(record) in gone_ids for record in matches):
+            _name_retired(f"skip {pattern!r}", matches)
+        left_out |= {id(record) for record in matches}
+    if not retired:
+        records = [record for record in records if id(record) not in gone_ids]
     rank = {kind: position for position, kind in enumerate(kinds)}
-    ordered = _follow(sorted(records, key=lambda record: rank[record.kind]))
+    ordered = _follow(
+        sorted(records, key=lambda record: rank[record.kind]),
+        () if retired else gone,
+    )
     return [record for record in ordered if id(record) not in left_out]
+
+
+def _name_retired(where: str, matches: Sequence[Record]) -> None:
+    """Warn that the pattern of `where` names only retired records, or refuse it
+    when one of them has a successor.
+
+    :raises RecordError: when one of `matches` has a successor.
+    """
+    first = matches[0]
+    successors = sorted({record.successor for record in matches if record.successor})
+    if successors:
+        msg = (
+            f"{where} names {first.id}, retired in {first.retired}: name"
+            f" {' or '.join(successors)} instead."
+        )
+        raise RecordError(msg)
+    if len({record.id for record in matches}) == 1:
+        logging.warning(
+            f"{where} names {first.id}, retired in {first.retired}: delete the pattern."
+        )
+    else:
+        logging.warning(
+            f"{where} names only retired records, like {first.id}: delete the pattern."
+        )
 
 
 def _document_records(
@@ -270,9 +397,11 @@ def _document_records(
     return records
 
 
-def _follow(records: Sequence[Record]) -> list[Record]:
+def _follow(records: Sequence[Record], gone: Sequence[Record] = ()) -> list[Record]:
     """`records` in order, but each one after the records that its `after` names.
 
+    :param gone: the retired records that the run leaves out. A pattern that
+        names only some of them orders nothing: see {func}`_name_retired`.
     :raises RecordError: on a pattern that names no record, a record of another
         kind, or a cycle.
     """
@@ -296,8 +425,11 @@ def _follow(records: Sequence[Record]) -> list[Record]:
                 if other != index and fnmatchcase(name, pattern)
             ]
             if not matches:
-                msg = f"{record.source}: after {pattern!r} names no record."
-                raise RecordError(msg)
+                named = [other for other in gone if fnmatchcase(other.id, pattern)]
+                if not named:
+                    msg = f"{record.source}: after {pattern!r} names no record."
+                    raise RecordError(msg)
+                _name_retired(f"{record.source}: after {pattern!r}", named)
             for other in matches:
                 if records[other].kind != record.kind:
                     msg = (
@@ -315,6 +447,12 @@ def _follow(records: Sequence[Record]) -> list[Record]:
     return placed
 
 
+_RELEASE = re.compile(r"^\d+\.\d+\.\d+$")
+"""A release of inframac, like `0.4.0`."""
+
+_VERSION = re.compile(r"^\d+(?:\.\d+){0,2}$")
+"""A version of macOS, like `27.2.1`."""
+
 _VERSION_CLAUSE = re.compile(r"^(>=|<=|==|!=|>|<)\s*(\d+(?:\.\d+)*)$")
 
 
@@ -322,6 +460,18 @@ def _version_tuple(version: str) -> tuple[int, ...]:
     """`27.2.1` as `(27, 2, 1)`, with the missing trailing parts as `0`."""
     parts = tuple(int(part) for part in version.split("."))
     return parts + (0,) * (3 - len(parts))
+
+
+def retirement(record: Record) -> str:
+    """The release that retired `record`, and the results of its tests, for the
+    report of a run that revives it."""
+    results = ", ".join(
+        f"{verdict} on macOS {version}"
+        for version, verdict in sorted(
+            record.tested.items(), key=lambda item: _version_tuple(item[0])
+        )
+    )
+    return f"Retired in {record.retired}" + (f": {results}." if results else ".")
 
 
 def macos_matches(version: str, spec: str) -> bool:

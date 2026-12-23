@@ -18,7 +18,7 @@ from typing import Final
 
 from ..inventory import Account, Machine
 from .facts import CHECKS
-from .records import RecordError, macos_matches
+from .records import RecordError, macos_matches, retirement
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -125,7 +125,8 @@ class Outcome:
     """The state of the record, for the report."""
 
     note: str = ""
-    """Why the record is blocked, skipped or failed."""
+    """Why the record is blocked, skipped or failed, or the release that retired a
+    record that a machine file revives."""
 
     steps: tuple[Step, ...] = ()
     """The commands of the change."""
@@ -504,9 +505,13 @@ def resolve(record: Record, scope: Scope) -> Outcome:
                 record, Status.BLOCKED, note=f"{name}: {CHECKS[name].manual_step}"
             )
     try:
-        return record.resolve(scope)
+        outcome = record.resolve(scope)
     except (LookupError, RecordError) as ex:
         return scope.outcome(record, Status.ERROR, note=str(ex))
+    if record.retired is not None:
+        # A machine file revived the record: the report says what the tests found.
+        outcome.note = " ".join(filter(None, (retirement(record), outcome.note)))
+    return outcome
 
 
 def has_account(scope: Scope, name: str) -> bool:
