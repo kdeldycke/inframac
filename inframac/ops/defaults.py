@@ -50,9 +50,10 @@ A record whose `item` matches no table is in sync: it has nothing to set.
 With `once = true`, the record sets a key only where the domain holds none, then
 leaves it to the app, like the position of an item that the user drags.
 
-`seed` holds keys that a merged record adds under `value` where the domain does
-not hold them, and never compares, like the dates that an app stamps at each use
-but needs in a new store. A key that the domain holds keeps its value:
+`seed` holds keys that a merged record adds under `value` where the domain lacks
+them, like the dates that an app stamps at each use but needs in a new store. A
+key of the seed that the domain lacks is a change. A key that the domain holds
+keeps its value, which the record never compares:
 
 ```{code-block} toml
 [[defaults]]
@@ -233,6 +234,24 @@ def holds_value(current: Any, desired: Any) -> bool:
             holds_value(old, new) for old, new in zip(current, desired, strict=True)
         )
     return same_value(current, desired)
+
+
+def lacking(
+    seed: dict[str, Any], current: dict[str, Any], prefix: str = ""
+) -> list[str]:
+    """The path of each key of `seed` that `current` does not hold, at each depth.
+
+    A path joins the keys of the nested tables with dots, like `Alerts.Issued`.
+    Where `current` holds a value that is no table in place of a table of the
+    seed, the key counts as held: the write keeps that value.
+    """
+    paths: list[str] = []
+    for key, value in seed.items():
+        if key not in current:
+            paths.append(prefix + key)
+        elif isinstance(value, dict) and isinstance(current[key], dict):
+            paths += lacking(value, current[key], f"{prefix}{key}.")
+    return paths
 
 
 def merge_items(current: list[Any], desired: list[Any]) -> list[Any]:
@@ -534,9 +553,13 @@ class DefaultsRecord(Record):
     """
 
     seed: dict[str, Any] | None = None
-    """Keys that the write adds under `value` where the domain does not hold
-    them, in each nested table too, and that the record never compares, like the
-    dates that an app stamps at each use. A key of `value` wins over the seed.
+    """Keys that the write adds under `value` where the domain lacks them, in
+    each nested table too, like the dates that an app stamps at each use. A key
+    of `value` wins over the seed.
+
+    The record never compares the value of a key of the seed. A key that the
+    domain lacks is a change, so a later run adds it to a table that an earlier
+    write left without it.
 
     Two merged records of the same key, like the icon view and the list view of
     `StandardViewSettings` in `com.apple.finder`, each fill their own table, in
@@ -796,6 +819,7 @@ class DefaultsRecord(Record):
         host = ("-currentHost",) if self.current_host else ()
         account = None if self.root else scope.run_as
         shown: list[str] = []
+        notes: list[str] = []
         steps: list[Step] = []
         changes: dict[tuple[Any, ...], Any] = {}
         for key in keys:
@@ -805,6 +829,12 @@ class DefaultsRecord(Record):
             shown.append(show(part))
             if in_sync:
                 continue
+            if self.seed is not None and isinstance(current, dict):
+                paths = lacking(self.seed, current)
+                if paths:
+                    notes.append(
+                        f"The seed adds {show(', '.join(paths))}, which {key} lacks."
+                    )
             changes[(*fact_key, key)] = written
             if written is ABSENT:
                 argv = (DEFAULTS, *host, "delete", address, key)
@@ -833,7 +863,10 @@ class DefaultsRecord(Record):
                 Status.BLOCKED,
                 current=current_text,
                 desired=show(desired),
-                note=f"Stop {', '.join(names)}: it writes {address} back itself.",
+                note=" ".join([
+                    f"Stop {', '.join(names)}: it writes {address} back itself.",
+                    *notes,
+                ]),
             )
         scope.facts.planned.update(changes)
         logging.debug(
@@ -844,6 +877,7 @@ class DefaultsRecord(Record):
             Status.CHANGE,
             current=current_text,
             desired=show(desired),
+            note=" ".join(notes),
             steps=tuple(steps),
             restart=self.restart,
         )
@@ -895,15 +929,18 @@ class DefaultsRecord(Record):
         if self.merge and isinstance(current, dict) and isinstance(desired, dict):
             # The write keeps the keys that the record does not name, and the
             # report shows only the keys that it names. The seed goes under the
-            # keys of the domain, so it fills only the keys that the domain lacks.
+            # keys of the domain, so it fills only the keys that the domain lacks,
+            # and each key of the seed that the domain lacks is a change.
             part = {key: current[key] for key in desired if key in current}
             base = current if self.seed is None else deep_merge(self.seed, current)
+            seeded = self.seed is None or not lacking(self.seed, current)
             if self.once:
                 missing = {
                     key: value for key, value in desired.items() if key not in current
                 }
-                return not missing, deep_merge(base, missing), part
-            return holds_value(current, desired), deep_merge(base, desired), part
+                return seeded and not missing, deep_merge(base, missing), part
+            held = holds_value(current, desired)
+            return seeded and held, deep_merge(base, desired), part
         if self.merge and isinstance(current, list) and isinstance(desired, list):
             if self.once:
                 return True, current, current

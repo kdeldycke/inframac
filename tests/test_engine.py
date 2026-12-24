@@ -370,7 +370,7 @@ Station = "Harbor"
 """
 
 
-def test_a_seed_goes_in_with_a_new_key_and_never_compares():
+def test_a_seed_goes_in_with_a_new_key_and_never_compares_its_values():
     mac = FakeMac()
     assert [outcome.status for outcome in apply(mac, SEEDED)] == [Status.APPLIED]
     forecast = mac.domains["org.example.weather"]["Forecast"]
@@ -379,10 +379,70 @@ def test_a_seed_goes_in_with_a_new_key_and_never_compares():
         "Station": "Harbor",
     }
     forecast["Alerts"]["Issued"] = datetime(2026, 12, 24, 8)
-    del forecast["Station"]
+    forecast["Station"] = "Lighthouse"
     assert statuses(plan(mac, SEEDED)) == [
         ("defaults:org.example.weather:Forecast", Status.OK)
     ]
+
+
+@pytest.mark.parametrize(
+    ("lost", "issued", "note"),
+    [
+        (
+            ("Station",),
+            datetime(2026, 12, 24, 8),
+            "The seed adds Station, which Forecast lacks.",
+        ),
+        (
+            ("Alerts", "Issued"),
+            datetime(2026, 12, 1, 12),
+            "The seed adds Alerts.Issued, which Forecast lacks.",
+        ),
+    ],
+)
+def test_a_seed_key_that_the_domain_lacks_is_a_change(lost, issued, note):
+    mac = FakeMac()
+    apply(mac, SEEDED)
+    forecast = mac.domains["org.example.weather"]["Forecast"]
+    forecast["Alerts"]["Issued"] = datetime(2026, 12, 24, 8)
+    *parents, name = lost
+    table = forecast
+    for parent in parents:
+        table = table[parent]
+    del table[name]
+    (outcome,) = plan(mac, SEEDED)
+    assert (outcome.status, outcome.note) == (Status.CHANGE, note)
+    assert [outcome.status for outcome in apply(mac, SEEDED)] == [Status.APPLIED]
+    assert mac.domains["org.example.weather"]["Forecast"] == {
+        "Alerts": {"Issued": issued, "Storm": True},
+        "Station": "Harbor",
+    }
+
+
+ONCE_SEEDED = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Forecast"
+merge = true
+once = true
+value = { Days = 5 }
+seed = { Station = "Harbor" }
+roles = ["owner"]
+"""
+
+
+def test_a_merged_table_with_once_adds_a_seed_key_that_the_domain_lacks():
+    mac = FakeMac(domains={"org.example.weather": {"Forecast": {"Days": 3}}})
+    (outcome,) = plan(mac, ONCE_SEEDED)
+    assert (outcome.status, outcome.note) == (
+        Status.CHANGE,
+        "The seed adds Station, which Forecast lacks.",
+    )
+    assert [outcome.status for outcome in apply(mac, ONCE_SEEDED)] == [Status.APPLIED]
+    assert mac.domains["org.example.weather"]["Forecast"] == {
+        "Days": 3,
+        "Station": "Harbor",
+    }
 
 
 def test_a_seed_fills_only_the_keys_that_the_domain_lacks():
@@ -422,11 +482,17 @@ roles = ["owner"]
 """
 
 
+@pytest.mark.parametrize("held", [False, True])
 @pytest.mark.parametrize(
     "text", [RADAR_VIEW + FORECAST_VIEW, FORECAST_VIEW + RADAR_VIEW]
 )
-def test_two_merged_records_of_one_key_each_seed_their_own_table(text):
+def test_two_merged_records_of_one_key_each_seed_their_own_table(text, held):
     mac = FakeMac()
+    if held:
+        # The values of the records alone, as an earlier write left them.
+        mac.domains["org.example.weather"] = {
+            "Views": {"Forecast": {"days": 7}, "Radar": {"zoom": 3}}
+        }
     assert [outcome.status for outcome in apply(mac, text)] == [Status.APPLIED] * 2
     assert mac.domains["org.example.weather"]["Views"] == {
         "Forecast": {"days": 7, "hourly": True},

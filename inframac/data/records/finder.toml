@@ -409,6 +409,11 @@ viewOptionsVersion = 1
 # `DesktopViewSettings` with an empty table, and the desktop showed its own icon
 # view. The seed holds the other keys that Finder writes in the table. With it,
 # the windows and the desktop of a new account showed the view of the records.
+#
+# On macOS 27.3.1, in an account whose tables held the five keys alone, `apply`
+# added the keys of the seed, and the windows showed the view of the records
+# once Finder restarted. The icons of the desktop kept the places of Finder's own
+# view: the label of the icon at the right edge of the screen was cut.
 [[defaults]]
 domain = "com.apple.finder"
 key = "DesktopViewSettings"

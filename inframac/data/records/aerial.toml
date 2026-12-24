@@ -117,8 +117,8 @@ macOS = true
 # keys too, as for the black wallpaper of `general.toml`. Without them, at the
 # first login of a new `owner` account, `WallpaperAgent` of macOS 27.3.1 logged
 # `Unable to read Index: DecodingError.keyNotFound` and stored the default
-# wallpaper. `seed` writes fixed dates where the store holds no key, and the
-# records do not compare them.
+# wallpaper. `seed` writes fixed dates where the store lacks them, and the
+# records never compare their values.
 [[defaults]]
 domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"
 key = "AllSpacesAndDisplays"
