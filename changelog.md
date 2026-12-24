@@ -236,6 +236,7 @@
 - Note what `profiles` reads of the enrollment state on macOS 27.3.1, and its limit of 10 fetches in 23 hours.
 - Note a report that Background Task Management holds a new LaunchDaemon on macOS 26, with a test for the `sysctl` records.
 - Note reports on `lsregister -kill`, on the `<private>` text of `NSLog` entries, and on restarts of `coreaudiod` and `bluetoothd`.
+- Note which `socketfilterfw` flags set the firewall options for signed software, and that the firewall pane of macOS 27.3.1 names incoming connections only.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 
