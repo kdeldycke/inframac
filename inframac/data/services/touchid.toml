@@ -13,12 +13,16 @@ first-seen = "27.2.1"
 #
 # On macOS 27.3.1, while this agent is off in an account, the *Turn On* button of Lockdown Mode in System Settings does nothing and shows no alert. `launchd` logs a failed look-up of `com.apple.lockdownmoded`, and System Settings logs `Could not obtain synchronousRemoteObjectProxyWithErrorHandler`.
 #
-# With the agent on, the button opens a sheet that lists what Lockdown Mode limits, configuration profiles included. On a Mac with SIP off, an alert then says that its protections will be limited. Lockdown Mode then asks to confirm, asks for the password of the account, and restarts the Mac.
+# With the agent on, the button opens a sheet that lists what Lockdown Mode limits, configuration profiles included. On a Mac with SIP off, an alert then says that its protections will be limited. Lockdown Mode then asks to confirm, asks for the password of the account, and restarts the Mac. Its *Turn Off* button also asks to confirm and for the password, then restarts the Mac.
 #
-# On a server under macOS 27.3.1, with SIP off and FileVault on, the unlock over SSH worked after that restart. Then `sshd` and Screen Sharing reset each connection right after the TCP handshake, over the LAN and over a tailnet, for at least 10 minutes. Two restarts before it, with Lockdown Mode off, gave SSH back within two minutes.
+# The turn-on also turns the firewall on, in block-all mode: `lockdownmoded` logs a call to `AFSetGlobalState`, and `socketfilterfw` logs `turning on the firewall and setting global state to blockall`. After the restart, stealth mode was on too. On a server with FileVault, the unlock over SSH still worked. Then `sshd` and Screen Sharing reset each connection right after the TCP handshake, over the LAN and over a tailnet, also with an account logged in at the screen. `sudo socketfilterfw --setblockall off`, typed at the screen, gave them back, with Lockdown Mode still on. After the turn-off, the firewall stayed on with stealth mode, and block-all mode, which was off by hand, stayed off.
+#
+# Lockdown Mode sets `LDMGlobalEnabled` to `1` in the global domain of the account that turns it on, and to `0` at the turn-off. Two other accounts and `/Library/Preferences/.GlobalPreferences` did not get the key. Until the turn-off, `~/Library/LockdownMode/state.plist` of that account keeps the earlier values of what Lockdown Mode changes: AirDrop, AirPlay Receiver, the firewall, Shared Albums and `TRM`.
+#
+# While Lockdown Mode is on, a profile still opens, and Device Management lists it under *Downloaded*. Its install then fails with the alert `Lockdown Mode prevented the installation of this profile.` The extension of System Settings in the session, `ProfilesSettingsExt`, logs that decision.
 #
 # ```{todo}
-# Find why `sshd` and Screen Sharing reset each connection while Lockdown Mode is on: read their log and the state of the firewall at the Mac.
+# Test whether Lockdown Mode also blocks the install of a profile in an account that did not turn it on, and in an account where this agent is off.
 # ```
 program = "/System/Library/PrivateFrameworks/LockdownMode.framework/Versions/A/XPCServices/lockdownmoded"
 starts = ["on an event", "on demand"]

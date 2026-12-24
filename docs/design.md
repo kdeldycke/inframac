@@ -124,7 +124,7 @@ Apply a `time-machine-destination` record with a `password` to a share of anothe
 ```
 
 ```{todo}
-Gate the `profile` records on Lockdown Mode being off: macOS installs no new profile while it is on.
+When a `profile` record finds its profile missing while Lockdown Mode is on, name Lockdown Mode in its note. On macOS 27.3.1, the install then fails with `Lockdown Mode prevented the installation of this profile.` A gate cannot do it: a gate needs a fact to be true, and it would also block a profile that is already installed. First make the `lockdown-mode` fact see Lockdown Mode that another account turned on. The fact reads `LDMGlobalEnabled` as the connection account, and macOS writes that key only for the account that turns Lockdown Mode on.
 ```
 
 ```{todo}

@@ -188,6 +188,8 @@ role = "XProtect and malware removal checks."
 [daemon."com.apple.alf"]
 # On macOS 27.3, `socketfilterfw --getglobalstate` prints `Firewall is enabled. (State = 1)` while the firewall is on, and `socketfilterfw --getblockall` prints `Firewall has block all state set to disabled.` outside block-all mode. The program also carries the wording of that mode: a report on macOS 15 says that the first command then prints `Firewall is blocking all non-essential incoming connections. (State = 2)`.
 #
+# On macOS 27.3.1, in block-all mode, `socketfilterfw --getblockall` prints `Firewall is blocking all non-essential incoming connections.` Lockdown Mode turns that mode on: see the notes of [`com.apple.lockdownmoded`](com.apple.lockdownmoded.md).
+#
 # On macOS 27.3.1, `socketfilterfw --getstealthmode` prints `Firewall stealth mode is on` while stealth mode is on, and the first line of `socketfilterfw --listapps` is `Total number of apps = {count}`. A report on macOS 10.12 read `enabled` as the third word of the first answer, and the count on the line of the second answer that held `ALF`.
 #
 # On macOS 27.3.1, without root, `socketfilterfw --getloggingmode` and `socketfilterfw --getloggingopt` exit with 255 and print a usage text that lists no logging option. The binary still carries a longer usage text with `--setloggingmode on | off` and `--setloggingopt throttled | brief | detail`, and the answer `Log mode is on`. A report on macOS 10.15 turned the log of the firewall on with `--setloggingmode on`, and `--getloggingmode` then printed `Log mode is on`.
