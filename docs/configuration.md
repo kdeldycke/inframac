@@ -40,6 +40,14 @@ password = "keychain:orchard-mac-alice"
 
 On macOS 27.3.1, the crypto policy of macOS makes `/usr/bin/ssh` take a key exchange that is not post-quantum. A `KexAlgorithms` line in the SSH configuration changes it: see [`com.openssh.sshd`](services/com.openssh.sshd.md).
 
+```{todo}
+Support the `ssh` of Homebrew beside `/usr/bin/ssh`, and test the two on a controller that has both:
+
+- Probe each client with `ssh -V`. On macOS 27.3.1, `/usr/bin/ssh` prints `OpenSSH_10.6p1, LibreSSL 3.3.6`, and `/opt/homebrew/bin/ssh` prints `OpenSSH_10.6p2, OpenSSL 4.1.1 1 Dec 2026`.
+- Run the client with the most recent version.
+- When that client fails, run the other one, and log the client that each run used. On macOS 27.3.1, the client of Homebrew stops on a `UseKeychain` line with `Bad configuration option: usekeychain`, where `/usr/bin/ssh` accepts it. `ssh -G` finds that failure with exit code 255, and opens no connection.
+```
+
 The `password` of an account names its password in the controller's login keychain. `bootstrap` types it for the first connection and the first `sudo`, through `SSH_ASKPASS` and the stdin of `sudo -S`: the password never enters a command line or a log. An `account` record creates a missing account with it, on the stdin of `sysadminctl`, and with its `full-name`, the name that the login window shows.
 
 `ssh-keys` lists the public keys that log in to the account over SSH, one line of a `.pub` file each: the `authorized-keys` record of a guest writes them to its `~/.ssh/authorized_keys`, and no other key logs in. `locked = true` disables the password of the account, so it logs in neither at the screen nor over SSH, with a key or not. The [`account` commands](tutorials/server.md#guest-accounts) write these keys for you, in a block of the machine file:
