@@ -116,7 +116,7 @@ A key that the user keeps at its default ends nowhere. Tie each behavior to the 
 - Link the source of a fact at a tag or a commit, never at a branch.
 - The repository is public: write `{home}` for the home folder, and no host, address, account name or private path. A project that `docs/benchmark.md` compares appears in the benchmark only: that page, its assets like `docs/assets/projects-read.csv`, and its metrics config in `pyproject.toml`.
 
-**An app of macOS:** its jobs are in the catalog of services, `inframac/data/services/*.toml`. Check that each job of the app has a `role`, and add what the pass found to its notes:
+**An app of macOS:** its jobs are in the catalog of services, `inframac/data/services/*.toml`. Check that each job of the app has a `description`, and add what the pass found to its notes:
 
 - Edit the catalog from a script, with `inframac.catalog.load_catalog()` and `write_catalog(catalog, default_folder())`. Never rewrite a data file with a regular expression over its whole text.
 - A note is the comment right below the header of a table, in MyST Markdown: one paragraph per line, and a line of `#` alone between two paragraphs.

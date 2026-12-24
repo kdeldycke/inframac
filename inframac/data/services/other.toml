@@ -18,7 +18,7 @@ program = "/usr/libexec/cloudconfigurationd"
 starts = ["on demand"]
 added = "15.8.2"
 removed = "26.7.2"
-role = "Installs the profiles of Device Enrollment."
+description = "Installs the profiles of Device Enrollment."
 
 [daemon."com.apple.ODSAgent"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -26,7 +26,7 @@ program = "/System/Library/CoreServices/ODSAgent.app/Contents/MacOS/ODSAgent"
 starts = ["kept alive"]
 added = "15.8.2"
 removed = "26.7.2"
-role = "The DVD or CD Sharing server."
+description = "The DVD or CD Sharing server."
 
 [daemon."com.apple.afpfs_afpLoad"]
 program = "/System/Library/Filesystems/AppleShare/afpLoad"
@@ -64,7 +64,7 @@ program = "/System/Library/PrivateFrameworks/BridgeOSInstallReporting.framework/
 starts = ["on demand"]
 added = "15.8.2"
 removed = "27.0.1"
-role = "Reports the installs of bridgeOS."
+description = "Reports the installs of bridgeOS."
 
 [daemon."com.apple.boswatcher"]
 # Software Update needs it to install an update, with [`com.apple.bridgeOSUpdateProxy`](com.apple.bridgeOSUpdateProxy.md).
@@ -72,7 +72,7 @@ program = "/System/Library/PrivateFrameworks/BridgeOSInstallReporting.framework/
 starts = ["on an event"]
 added = "15.8.2"
 removed = "27.0.1"
-role = "Watches the installs of bridgeOS, for the updates of macOS."
+description = "Watches the installs of bridgeOS, for the updates of macOS."
 
 [daemon."com.apple.centaurid"]
 program = "/usr/libexec/centaurid"
@@ -126,7 +126,7 @@ program = "/System/Library/PrivateFrameworks/TVIdleServices.framework/idleassets
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 removed = "26.7.2"
-role = "Downloads the Aerial wallpapers and screen savers."
+description = "Downloads the Aerial wallpapers and screen savers."
 
 [daemon."com.apple.kcproxy"]
 program = "/usr/libexec/kcproxy"
@@ -163,7 +163,7 @@ program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/s
 starts = ["kept alive"]
 added = "15.8.2"
 removed = "26.7.2"
-role = "Runs the one-time tasks of Software Update at the first startup."
+description = "Runs the one-time tasks of Software Update at the first startup."
 
 [daemon."com.apple.thermald"]
 program = "/usr/libexec/thermald"

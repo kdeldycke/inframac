@@ -185,7 +185,7 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
         "/usr/libexec/weatherd",
         ("on demand",),
         added="27.2",
-        role="Forecasts of the city.",
+        description="Forecasts of the city.",
         notes="Reads the barometer of the roof.",
     )
     family.entries["agent", "com.apple.weatherd"] = Entry(

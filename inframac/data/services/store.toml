@@ -10,7 +10,7 @@ program = "/System/Library/PrivateFrameworks/CoreADI.framework/adid"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Apple Device Identity: the anisette data of the iCloud logins."
+description = "Apple Device Identity: the anisette data of the iCloud logins."
 
 [daemon."com.apple.akd"]
 # Without it, iCloud and App Store requests time out in `log show`, on QUIC or UDP port 443, like a firewall block.
@@ -20,7 +20,7 @@ program = "/System/Library/PrivateFrameworks/AuthKit.framework/Versions/A/Suppor
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "AuthKit: the logins of the Apple Account."
+description = "AuthKit: the logins of the Apple Account."
 
 [daemon."com.apple.appinstalld"]
 program = "/System/Library/PrivateFrameworks/MobileInstallation.framework/Support/appinstalld"
@@ -41,7 +41,7 @@ program = "/System/Library/PrivateFrameworks/CoreFP.framework/Versions/A/fairpla
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "FairPlay, the DRM of Apple."
+description = "FairPlay, the DRM of Apple."
 
 [daemon."com.apple.fairplaydeviceidentityd"]
 program = "/usr/libexec/fairplaydeviceidentityd"
@@ -71,7 +71,7 @@ program = "/usr/libexec/misagent"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Reads the provisioning profiles of the apps."
+description = "Reads the provisioning profiles of the apps."
 
 [daemon."com.apple.storereceiptinstaller"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/ReceiptInstaller"
@@ -88,7 +88,7 @@ program = "/System/Library/PrivateFrameworks/CoreFollowUp.framework/Versions/A/R
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
-role = "Shows the follow-up prompts of the Apple Account, like its setup."
+description = "Shows the follow-up prompts of the Apple Account, like its setup."
 
 [agent."com.apple.UserPictureSyncAgent"]
 program = "/System/Library/CoreServices/UserPictureSyncAgent"
@@ -119,7 +119,7 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "AuthKit: the logins of the Apple Account."
+description = "AuthKit: the logins of the Apple Account."
 
 [agent."com.apple.amsaccountsd"]
 # On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
@@ -134,7 +134,7 @@ program = "/System/Library/PrivateFrameworks/AppleMediaServicesUI.framework/amse
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The promotions of the App Store and of Apple Music."
+description = "The promotions of the App Store and of Apple Music."
 
 [agent."com.apple.amsondevicestoraged"]
 program = "/System/Library/PrivateFrameworks/OnDeviceStorage.framework/Support/amsondevicestoraged"
@@ -142,7 +142,7 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Scans the storage of the device for the App Store."
+description = "Scans the storage of the device for the App Store."
 
 [agent."com.apple.ap.adprivacyd"]
 # A report says that its XPC activity `com.apple.ap.adprivacyd.reconcile` runs about once a day and at each change of profile, on a beta of macOS 27.2. It sets `allowIdentifierForAdvertising` of `com.apple.AdLib` back to `true` from the Apple Account, while Personalized Ads stays off, and `LimitAdTracking` logs `Cross App Tracking is not currently persisted on this platform`. In that report, only the restriction `allowIdentifierForAdvertising` of a profile kept the advertising identifier off. The binaries of macOS 27.2.1 carry the name of that activity.
@@ -152,7 +152,7 @@ program = "/usr/libexec/adprivacyd"
 starts = ["every 259200 s", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The privacy of the account in the ads of Apple, and its opt-out of targeted ads."
+description = "The privacy of the account in the ads of Apple, and its opt-out of targeted ads."
 
 [agent."com.apple.ap.promotedcontentd"]
 # On a server under macOS 27.2.1, with SIP on, it held 17 MB, in the sessions of 2 accounts.
@@ -160,7 +160,7 @@ program = "/usr/libexec/promotedcontentd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The promoted apps of the App Store."
+description = "The promoted apps of the App Store."
 
 [agent."com.apple.appleaccountd"]
 # On a server under macOS 27.2.1, with SIP on, it held 59 MB, in the sessions of 2 accounts.
@@ -222,7 +222,7 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The follow-up prompts of the Apple Account, like its setup."
+description = "The follow-up prompts of the Apple Account, like its setup."
 
 [agent."com.apple.jetpackassetd"]
 # On a server under macOS 27.2.1, with SIP on, it held 15 MB, in the sessions of 2 accounts.
@@ -237,7 +237,7 @@ program = "/System/Library/PrivateFrameworks/NewDeviceOutreach.framework/ndoagen
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The offers of AppleCare and of new devices."
+description = "The offers of AppleCare and of new devices."
 
 [agent."com.apple.storeaccountd"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storeaccountd"
@@ -263,7 +263,7 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "StoreKit: the purchases in apps."
+description = "StoreKit: the purchases in apps."
 
 [agent."com.apple.storelegacy"]
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storelegacy"

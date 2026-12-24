@@ -8,6 +8,7 @@
 - **Breaking:** Retire the record `defaults:com.apple.Spotlight:orderedItems`, which macOS 27.2.1 ignores, for its successor `defaults:com.apple.Spotlight:EnabledPreferenceRules`, which also hides related content from Spotlight and Look Up in every account. Update each `skip` and `after` pattern that names the old ID.
 - **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari. Update each `skip` and `after` pattern of a machine file that names one of them.
 - **Breaking:** Keep the entries that changed in the last 30 days in a `sweep` record. Add `age = 0` to a sweep of a machine file that must delete every match.
+- **Breaking:** Rename the `role` key of the services of the catalog to `description`. Rename the key in a catalog folder that `--catalog` names.
 - Retire a record that a test revised in place, with the new `retired`, `successor` and `tested` keys: no run applies it.
 - Add `revive` to machine files, which runs retired records again, like on a Mac whose version of macOS still reads their keys.
 - Retire the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates`, a key that the App Store ignores on macOS 27.2.1.

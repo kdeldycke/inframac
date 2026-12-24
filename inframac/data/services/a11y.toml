@@ -70,7 +70,7 @@ program = "/System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/
 starts = ["on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
-role = "Shows the indicators of accessibility and of Protection Override."
+description = "Shows the indicators of accessibility and of Protection Override."
 
 [agent."com.apple.accessibility.LiveTranscriptionAgent"]
 program = "/System/Library/PrivateFrameworks/AccessibilitySharedSupport.framework/Versions/A/Resources/Live Captions.app/Contents/MacOS/Live Captions"
@@ -91,14 +91,14 @@ program = "/System/Library/PrivateFrameworks/AXAssetLoader.framework/Support/axa
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Downloads the voices and models of text to speech, VoiceOver and Magnifier."
+description = "Downloads the voices and models of text to speech, VoiceOver and Magnifier."
 
 [agent."com.apple.accessibility.dfrhud"]
 program = "/System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/A/Resources/DFRHUD.app/Contents/MacOS/DFRHUD"
 starts = ["on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
-role = "The accessibility overlay of the Touch Bar."
+description = "The accessibility overlay of the Touch Bar."
 
 [agent."com.apple.accessibility.heard"]
 # On macOS 15, a report says that it ran at high CPU while nothing used it, once a service that it relies on was off.
@@ -108,7 +108,7 @@ program = "/System/Library/PrivateFrameworks/HearingCore.framework/heard"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The hearing features of AirPods, like Hearing Aid."
+description = "The hearing features of AirPods, like Hearing Aid."
 
 [agent."com.apple.scrod"]
 program = "/System/Library/PrivateFrameworks/ScreenReader.framework/Frameworks/ScreenReaderOutput.framework/Resources/scrod"
@@ -127,14 +127,14 @@ program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/S
 starts = ["on demand"]
 sessions = ["LoginWindow", "Background"]
 added = "15.8.2"
-role = "Text to speech, native on Apple silicon."
+description = "Text to speech, native on Apple silicon."
 
 [agent."com.apple.speech.speechsynthesisd.x86_64"]
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/SpeechSynthesis.framework/Resources/com.apple.speech.speechsynthesisd"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Background"]
 added = "15.8.2"
-role = "Text to speech, on Intel and under Rosetta."
+description = "Text to speech, on Intel and under Rosetta."
 
 [agent."com.apple.speech.synthesisserver"]
 program = "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/System Speech.app/Contents/MacOS/System Speech"
@@ -150,7 +150,7 @@ program = "/System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/
 starts = ["on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
-role = "Asks the user to let an app record the screen, receive keystrokes or control the Mac."
+description = "Asks the user to let an app record the screen, receive keystrokes or control the Mac."
 
 [agent."com.apple.universalaccesscontrol"]
 program = "/System/Library/CoreServices/UniversalAccessControl.app/Contents/MacOS/UniversalAccessControl"
@@ -174,4 +174,4 @@ program = "/System/Library/PrivateFrameworks/TextToSpeechVoiceBankingSupport.fra
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Creates a personal voice for Live Speech."
+description = "Creates a personal voice for Live Speech."

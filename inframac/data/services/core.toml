@@ -8,13 +8,13 @@ program = "/System/Library/PrivateFrameworks/AppleCredentialManager.framework/Ap
 starts = ["at load", "on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Credentials of the Secure Enclave."
+description = "Credentials of the Secure Enclave."
 
 [daemon."com.apple.ContainerMigrationService"]
 program = "/usr/libexec/ContainerMigrationService"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Manages the data containers of sandboxed apps."
+description = "Manages the data containers of sandboxed apps."
 
 [daemon."com.apple.CoreAuthentication.daemon"]
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
@@ -22,40 +22,40 @@ program = "/System/Library/Frameworks/LocalAuthentication.framework/Support/core
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Authentication prompts of apps (LocalAuthentication)."
+description = "Authentication prompts of apps (LocalAuthentication)."
 
 [daemon."com.apple.CryptoTokenKit.ahp"]
 program = "/System/Library/Frameworks/CryptoTokenKit.framework/ctkahp.bundle/Contents/MacOS/ctkahp"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+description = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
 
 [daemon."com.apple.FileCoordination"]
 program = "/usr/sbin/filecoordinationd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Coordinates file access between processes."
+description = "Coordinates file access between processes."
 
 [daemon."com.apple.GSSCred"]
 program = "/System/Library/Frameworks/GSS.framework/Helpers/GSSCred"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Kerberos and NTLM credentials of network logins, like SMB."
+description = "Kerberos and NTLM credentials of network logins, like SMB."
 
 [daemon."com.apple.Kerberos.digest-service"]
 program = "/System/Library/PrivateFrameworks/Heimdal.framework/Helpers/digest-service"
 starts = ["on demand"]
 added = "15.8.2"
-role = "The local Kerberos realm, which Screen Sharing and file sharing can use."
+description = "The local Kerberos realm, which Screen Sharing and file sharing can use."
 
 [daemon."com.apple.Kerberos.kcm"]
 program = "/System/Library/PrivateFrameworks/Heimdal.framework/Helpers/kcm"
 starts = ["on demand"]
 added = "15.8.2"
-role = "The local Kerberos realm, which Screen Sharing and file sharing can use."
+description = "The local Kerberos realm, which Screen Sharing and file sharing can use."
 
 [daemon."com.apple.Kerberos.kdc"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -63,33 +63,33 @@ program = "/System/Library/PrivateFrameworks/Heimdal.framework/Helpers/kdc"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The local Kerberos realm, which Screen Sharing and file sharing can use."
+description = "The local Kerberos realm, which Screen Sharing and file sharing can use."
 
 [daemon."com.apple.KernelEventAgent"]
 program = "/usr/sbin/KernelEventAgent"
 starts = ["kept alive"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Kernel alerts, like a full disk or a lost network volume."
+description = "Kernel alerts, like a full disk or a lost network volume."
 
 [daemon."com.apple.LocalAuthentication.UIAgent"]
 program = "/System/Library/Frameworks/LocalAuthentication.framework/Support/coreautha.bundle/Contents/MacOS/coreautha"
 starts = ["on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
-role = "Authentication prompts of apps (LocalAuthentication)."
+description = "Authentication prompts of apps (LocalAuthentication)."
 
 [daemon."com.apple.LocalAuthentication.userauthd"]
 program = "/System/Library/Frameworks/LocalAuthentication.framework/Support/userauthd"
 starts = ["on demand"]
 added = "26.7.2"
-role = "Authentication prompts of apps (LocalAuthentication)."
+description = "Authentication prompts of apps (LocalAuthentication)."
 
 [daemon."com.apple.MRTd"]
 program = "/Library/Apple/System/Library/CoreServices/MRT.app/Contents/MacOS/MRT"
 starts = ["at load", "kept alive"]
 added = "27.2.1"
-role = "XProtect and malware removal checks."
+description = "XProtect and malware removal checks."
 
 [daemon."com.apple.MobileFileIntegrity"]
 # A report says that, on macOS 26.5.2, apps stopped opening after a cleaner changed them. It removed their Intel code or a language folder, then signed them again ad hoc with `codesign --force --deep --sign -`. Their nested frameworks and helpers kept the Team ID of their vendor. dyld then stopped each launch with `mapping process and mapped file (non-platform) have different Team IDs`, in a crash report that held `fatalDyldError`. `codesign --verify --deep --strict` still passed on these apps. A new install of an app brings back the signature of its vendor.
@@ -97,37 +97,37 @@ program = "/usr/libexec/amfid"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Checks the code signature of every program."
+description = "Checks the code signature of every program."
 
 [daemon."com.apple.RFBEventHelper"]
 program = "/System/Library/CoreServices/RFBEventHelper.bundle/Contents/MacOS/RFBEventHelperd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Passes the input of a Screen Sharing client to the session."
+description = "Passes the input of a Screen Sharing client to the session."
 
 [daemon."com.apple.RemoteDesktop.PrivilegeProxy"]
 program = "/System/Library/CoreServices/RemoteManagement/AppleVNCServer.bundle/Contents/Support/VNCPrivilegeProxy"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Remote Management, which shares the VNC server with Screen Sharing."
+description = "Remote Management, which shares the VNC server with Screen Sharing."
 
 [daemon."com.apple.SCHelper"]
 program = "/System/Library/Frameworks/SystemConfiguration.framework/Versions/A/Helpers/SCHelper"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Network configuration and the store of system settings."
+description = "Network configuration and the store of system settings."
 
 [daemon."com.apple.TrustEvaluationAgent.system"]
 program = "/System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Resources/trustevaluationagent"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Certificate trust settings."
+description = "Certificate trust settings."
 
 [daemon."com.apple.UpdateSettings"]
 program = "/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/UpdateSettingsTool"
 starts = ["at load"]
 added = "15.8.2"
-role = "Software Update."
+description = "Software Update."
 
 [daemon."com.apple.UserEventAgent-System"]
 # On a server under macOS 27.2.1, with SIP on, it held 20 MB, for the system.
@@ -135,14 +135,14 @@ program = "/usr/libexec/UserEventAgent"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Starts services on system events, like a network change."
+description = "Starts services on system events, like a network change."
 
 [daemon."com.apple.ValidUpdater"]
 program = "/usr/libexec/ValidUpdater"
 starts = ["on an event", "on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
-role = "Updates the list of revoked certificates."
+description = "Updates the list of revoked certificates."
 
 [daemon."com.apple.WindowServer"]
 # On macOS 15.7.3, a report says that the memory of WindowServer grew by 16 kB every few seconds while a menu bar manager with Screen Recording access ran. The maintainer of that app says that the deprecated API of screen capture causes the leak.
@@ -160,7 +160,7 @@ program = "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/Window
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Draws the login window and every session, Screen Sharing included."
+description = "Draws the login window and every session, Screen Sharing included."
 
 [daemon."com.apple.XProtect.daemon.scan"]
 # On macOS 27.3, the definitions of XProtect sit in `XProtect.bundle`, beside `XProtect.app` in `/Library/Apple/System/Library/CoreServices`. The `CFBundleShortVersionString` of each names its version: on a desktop, 171 for the app and 5380 for the definitions.
@@ -172,13 +172,13 @@ program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacO
 starts = ["on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "XProtect and malware removal checks."
+description = "XProtect and malware removal checks."
 
 [daemon."com.apple.XProtect.daemon.scan.startup"]
 program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacOS/XProtect"
 starts = ["at load"]
 added = "15.8.2"
-role = "XProtect and malware removal checks."
+description = "XProtect and malware removal checks."
 
 [daemon."com.apple.XprotectFramework.PluginService"]
 # On a server under macOS 27.2.1, with SIP on, it held 30 MB, for the system and in the sessions of 2 accounts.
@@ -186,7 +186,7 @@ program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/XPCS
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "XProtect and malware removal checks."
+description = "XProtect and malware removal checks."
 
 [daemon."com.apple.alf"]
 # On macOS 27.3, `socketfilterfw --getglobalstate` prints `Firewall is enabled. (State = 1)` while the firewall is on, and `socketfilterfw --getblockall` prints `Firewall has block all state set to disabled.` outside block-all mode. The program also carries the wording of that mode: a report on macOS 15 says that the first command then prints `Firewall is blocking all non-essential incoming connections. (State = 2)`.
@@ -236,27 +236,27 @@ program = "/usr/libexec/ApplicationFirewall/socketfilterfw"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The application firewall."
+description = "The application firewall."
 
 [daemon."com.apple.alwaysonexclavesd"]
 program = "/usr/libexec/alwaysonexclavesd"
 starts = ["kept alive", "on demand"]
 added = "26.7.2"
-role = "Starts the exclaves that stay on: isolated parts of the system."
+description = "Starts the exclaves that stay on: isolated parts of the system."
 
 [daemon."com.apple.apfsd"]
 program = "/usr/libexec/apfsd"
 starts = ["on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "APFS file system tasks."
+description = "APFS file system tasks."
 
 [daemon."com.apple.applekeystored"]
 program = "/usr/libexec/applekeystored"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Keybags and keys of FileVault and data protection."
+description = "Keybags and keys of FileVault and data protection."
 
 [daemon."com.apple.aslmanager"]
 # On macOS 27.2.1, [`com.apple.syslogd`](com.apple.syslogd.md) still writes the store of the Apple System Log in `/private/var/log/asl`. On a desktop, the store held one file a day of 5 to 50 KB, and two `BB` files of 520 and 610 KB, named after a month one year ahead. The manual page of `aslmanager` says that it removes the files of the store after 7 days by default, removes a file of messages with an expiry date once they all expire, and keeps the store under 150 MB.
@@ -272,7 +272,7 @@ program = "/usr/sbin/aslmanager"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Writes and rotates the system log."
+description = "Writes and rotates the system log."
 
 [daemon."com.apple.backgroundtaskmanagementd"]
 # On macOS 27.2.1, it keeps the login items and the background items of every account in `/private/var/db/com.apple.backgroundtaskmanagement`. Every account can read its files, `BackgroundItems-v18*.btm`, and only root can write them. Its manual page names `/var/db/backgroundtaskmanagement` and `btmtool`, and neither exists on macOS 27.2.1. The usage of `sfltool` lists the verbs `dumpbtm` and `resetbtm`. An account holds no `~/Library/Application Support/com.apple.backgroundtaskmanagementagent`, a folder that setup scripts delete to clear the login items.
@@ -302,7 +302,7 @@ program = "/System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Tracks login items and third-party daemons, like tailscaled."
+description = "Tracks login items and third-party daemons, like tailscaled."
 
 [daemon."com.apple.backupd"]
 # On macOS 27.3.1, the binary of `backupd` names `Backups.backupdb` and folders whose name ends in `.inProgress`. It also carries the message `Failed to convert old in-progress backup directory into an interrupted backup directory.` A report that names no version of macOS says that a failed backup leaves its `.inProgress` folder in `Backups.backupdb`, on the destination.
@@ -312,7 +312,7 @@ program = "/System/Library/CoreServices/TimeMachine/backupd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Time Machine backups to the NAS."
+description = "Time Machine backups to the NAS."
 
 [daemon."com.apple.backupd-helper"]
 # A report says that its `CacheDelete` service, `com.apple.TMCacheDelete`, reports the space of the local snapshots of Time Machine about a minute after a snapshot, and still reports it for a while after their delete, on a beta of macOS 27.2. On macOS 27.2.1, `com.apple.TMCacheDeleteService.plist` of `/System/Library/CacheDelete` defines that service.
@@ -328,14 +328,14 @@ program = "/System/Library/CoreServices/TimeMachine/backupd-helper"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Time Machine backups to the NAS."
+description = "Time Machine backups to the NAS."
 
 [daemon."com.apple.bootinstalld"]
 program = "/usr/libexec/bootinstalld"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Part of Software Update installs."
+description = "Part of Software Update installs."
 
 [daemon."com.apple.bsd.dirhelper"]
 # On macOS 27.2.1, each account keeps its temporary files and caches in a folder of `/private/var/folders`, under two letters that depend on the account: the system accounts share `zz`. For the current account, `getconf DARWIN_USER_DIR`, `getconf DARWIN_USER_CACHE_DIR` and `getconf DARWIN_USER_TEMP_DIR` name the `0`, `C` and `T` folders inside it. A path with fixed letters, like `/private/var/folders/bh/*`, misses the accounts whose folder sits under other letters.
@@ -345,7 +345,7 @@ program = "/usr/libexec/dirhelper"
 starts = ["on a schedule", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Creates and cleans the temporary folders."
+description = "Creates and cleans the temporary folders."
 
 [daemon."com.apple.cfprefsd.xpc.daemon"]
 # On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
@@ -353,21 +353,21 @@ program = "/usr/sbin/cfprefsd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Reads and writes the preferences of the system and of each account."
+description = "Reads and writes the preferences of the system and of each account."
 
 [daemon."com.apple.colorsync.displayservices"]
 program = "/usr/libexec/colorsync.displayservices"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Color profiles of the displays."
+description = "Color profiles of the displays."
 
 [daemon."com.apple.colorsyncd"]
 program = "/usr/libexec/colorsyncd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Color profiles of the displays."
+description = "Color profiles of the displays."
 
 [daemon."com.apple.configd"]
 # A report of 2026 that names no version of macOS says that `configd` rejects a copy of its property lists in `/Library/Preferences/SystemConfiguration` made with `cp`.
@@ -377,34 +377,34 @@ program = "/usr/libexec/configd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Network configuration and the store of system settings."
+description = "Network configuration and the store of system settings."
 
 [daemon."com.apple.configureLocalKDC"]
 program = "/usr/libexec/configureLocalKDC"
 starts = ["kept alive"]
 added = "15.8.2"
-role = "The local Kerberos realm, which Screen Sharing and file sharing can use."
+description = "The local Kerberos realm, which Screen Sharing and file sharing can use."
 
 [daemon."com.apple.containermanagerd.system"]
 program = "/usr/libexec/containermanagerd_system"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Manages the data containers of sandboxed apps."
+description = "Manages the data containers of sandboxed apps."
 
 [daemon."com.apple.corekdld"]
 program = "/System/Library/PrivateFrameworks/CoreKDL.framework/Support/corekdld"
 starts = ["on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Loads kernel extensions and drivers."
+description = "Loads kernel extensions and drivers."
 
 [daemon."com.apple.coreservices.appleevents"]
 program = "/System/Library/CoreServices/appleeventsd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Passes Apple Events between apps and scripts."
+description = "Passes Apple Events between apps and scripts."
 
 [daemon."com.apple.coreservices.launchservicesd"]
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
@@ -412,7 +412,7 @@ program = "/System/Library/CoreServices/launchservicesd"
 starts = ["at load", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Finds and opens apps and documents (Launch Services)."
+description = "Finds and opens apps and documents (Launch Services)."
 
 [daemon."com.apple.coreservicesd"]
 # On a server under macOS 27.2.1, with SIP on, it held 24 MB, for the system.
@@ -420,7 +420,7 @@ program = "/System/Library/CoreServices/coreservicesd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Finds and opens apps and documents (Launch Services)."
+description = "Finds and opens apps and documents (Launch Services)."
 
 [daemon."com.apple.ctkd"]
 # On macOS 27.3.1, `pluginkit -m -p com.apple.ctk-tokens` listed four token extensions: `com.apple.CryptoTokenKit.pivtoken`, `com.apple.CryptoTokenKit.ctkcard.ctkcardtoken`, `com.apple.PlatformSSOToken` and `com.apple.PlatformSSO.AccessKey`. The manual page of `security` says that `security smartcards token -d {token}` turns a token off, that `-e` turns it on again, and that `-l` lists the tokens that are off. On a laptop, `-l` printed nothing.
@@ -430,14 +430,14 @@ program = "/System/Library/Frameworks/CryptoTokenKit.framework/ctkd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+description = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
 
 [daemon."com.apple.cvmsServ"]
 program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMServer"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Compiles the OpenGL shaders of apps."
+description = "Compiles the OpenGL shaders of apps."
 
 [daemon."com.apple.dasd"]
 # On a server under macOS 27.2.1, with SIP on, it held 27 MB, for the system.
@@ -445,45 +445,45 @@ program = "/usr/libexec/dasd"
 starts = ["at load", "kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Schedules the background tasks of the system."
+description = "Schedules the background tasks of the system."
 
 [daemon."com.apple.deleted_helper"]
 program = "/System/Library/PrivateFrameworks/CacheDelete.framework/deleted_helper"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Frees purgeable space, like old local snapshots, when the disk fills up."
+description = "Frees purgeable space, like old local snapshots, when the disk fills up."
 
 [daemon."com.apple.diskarbitrationd"]
 program = "/usr/libexec/diskarbitrationd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Mounts disks and volumes."
+description = "Mounts disks and volumes."
 
 [daemon."com.apple.diskimagesiod"]
 program = "/usr/libexec/diskimagesiod"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Mounts disk images, like the backup image on the Time Machine NAS."
+description = "Mounts disk images, like the backup image on the Time Machine NAS."
 
 [daemon."com.apple.diskimagesiod.ram"]
 program = "/usr/libexec/diskimagesiod"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Mounts disk images, like the backup image on the Time Machine NAS."
+description = "Mounts disk images, like the backup image on the Time Machine NAS."
 
 [daemon."com.apple.diskimagesiod.spb"]
 program = "/usr/libexec/diskimagesiod"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Mounts disk images, like the backup image on the Time Machine NAS."
+description = "Mounts disk images, like the backup image on the Time Machine NAS."
 
 [daemon."com.apple.diskimagespawner"]
 program = "/usr/libexec/diskimagespawner"
 starts = ["on demand"]
 added = "27.0.1"
-role = "Mounts disk images, like the backup image on the Time Machine NAS."
+description = "Mounts disk images, like the backup image on the Time Machine NAS."
 
 [daemon."com.apple.distnoted.xpc.daemon"]
 program = "/usr/sbin/distnoted"
@@ -491,7 +491,7 @@ starts = ["kept alive", "on demand"]
 sessions = ["System"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Passes notifications between the processes of each account."
+description = "Passes notifications between the processes of each account."
 
 [daemon."com.apple.dynamic_pager"]
 # Its manual page names `/private/var/vm/swapfile*` for the swap files, and its property list passes no `-F` to change that name. On a desktop under macOS 27.3.1, the swap file `swapfile0` sat on an APFS volume of its own, mounted at `/System/Volumes/VM`, and `/private/var/vm` held only `sleepimage`, the `hibernatefile` that `pmset -g` names.
@@ -500,20 +500,20 @@ role = "Passes notifications between the processes of each account."
 program = "/sbin/dynamic_pager"
 starts = ["kept alive"]
 added = "15.8.2"
-role = "Manages the swap files."
+description = "Manages the swap files."
 
 [daemon."com.apple.efilogin-helper"]
 program = "/System/Library/PrivateFrameworks/EFILogin.framework/Resources/efilogin-helper"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Prepares the FileVault login at startup."
+description = "Prepares the FileVault login at startup."
 
 [daemon."com.apple.endpointsecurity.endpointsecurityd"]
 program = "/usr/libexec/endpointsecurityd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Endpoint Security events for security tools."
+description = "Endpoint Security events for security tools."
 
 [daemon."com.apple.fseventsd"]
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, for the system.
@@ -521,20 +521,20 @@ program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Framewor
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "File system events, which Time Machine reads to find changes."
+description = "File system events, which Time Machine reads to find changes."
 
 [daemon."com.apple.hdiejectd"]
 program = "/System/Library/PrivateFrameworks/DiskImages.framework/Resources/hdiejectd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Mounts disk images, like the backup image on the Time Machine NAS."
+description = "Mounts disk images, like the backup image on the Time Machine NAS."
 
 [daemon."com.apple.hidd"]
 program = "/usr/libexec/hidd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Keyboard and mouse input."
+description = "Keyboard and mouse input."
 
 [daemon."com.apple.iconservices.iconservicesagent"]
 # On a server under macOS 27.2.1, with SIP on, it held 185 MB, for the system and in the sessions of 2 accounts.
@@ -542,7 +542,7 @@ program = "/System/Library/CoreServices/iconservicesagent"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Draws app and file icons."
+description = "Draws app and file icons."
 
 [daemon."com.apple.iconservices.iconservicesd"]
 # On macOS 26, a report says that with this daemon and the agent of [`com.apple.iconservices.iconservicesagent`](com.apple.iconservices.iconservicesagent.md) off, Finder and `iconservicesagent` ran at high CPU, in a loop that regenerated the icons through metadata queries.
@@ -554,41 +554,41 @@ program = "/System/Library/CoreServices/iconservicesd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Draws app and file icons."
+description = "Draws app and file icons."
 
 [daemon."com.apple.ifdreader"]
 program = "/System/Library/CryptoTokenKit/com.apple.ifdreader.slotd/Contents/MacOS/com.apple.ifdreader"
 starts = ["kept alive", "on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+description = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
 
 [daemon."com.apple.inboxupdaterd"]
 program = "/usr/libexec/inboxupdaterd"
 starts = ["kept alive", "on demand"]
 added = "26.7.2"
-role = "Updates the version of macOS that the Mac left the factory with."
+description = "Updates the version of macOS that the Mac left the factory with."
 
 [daemon."com.apple.installd"]
 program = "/System/Library/PrivateFrameworks/PackageKit.framework/Resources/installd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Installs packages and system updates."
+description = "Installs packages and system updates."
 
 [daemon."com.apple.iomfb_fdr_loader"]
 program = "/usr/bin/IOMFB_FDR_Loader"
 starts = ["at load", "on an event"]
 sessions = ["System"]
 added = "15.8.2"
-role = "Loads the calibration of the display at startup."
+description = "Loads the calibration of the display at startup."
 
 [daemon."com.apple.kcgend"]
 # A report says that on macOS 15 and later, a kernel extension that `kmutil load` loads for the first time waits for an approval in System Settings > Privacy & Security. The approval opens from `Details…`, under `Some system software requires your attention`. By the same report, the first build of the collection of third-party kernel extensions can restart the Mac twice.
 program = "/usr/libexec/kcgend"
 starts = ["at load"]
 added = "15.8.2"
-role = "Builds the collection of third-party kernel extensions, in its own boot environment."
+description = "Builds the collection of third-party kernel extensions, in its own boot environment."
 
 [daemon."com.apple.kernelmanager_helper"]
 # On a server under macOS 27.2.1, with SIP on, it held 24 MB, for the system.
@@ -596,7 +596,7 @@ program = "/usr/libexec/kernelmanager_helper"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Loads kernel extensions and drivers."
+description = "Loads kernel extensions and drivers."
 
 [daemon."com.apple.kernelmanagerd"]
 # On a server under macOS 27.2.1, with SIP on, it held 21 MB, for the system.
@@ -604,20 +604,20 @@ program = "/usr/libexec/kernelmanagerd"
 starts = ["at load", "on a path", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Loads kernel extensions and drivers."
+description = "Loads kernel extensions and drivers."
 
 [daemon."com.apple.kuncd"]
 program = "/usr/libexec/kuncd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Kernel alerts, like a full disk or a lost network volume."
+description = "Kernel alerts, like a full disk or a lost network volume."
 
 [daemon."com.apple.liquiddetectiond"]
 program = "/System/Library/CoreServices/liquiddetectiond.app/liquiddetectiond"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Checks the ports for liquid, a hardware safety check."
+description = "Checks the ports for liquid, a hardware safety check."
 
 [daemon."com.apple.logd"]
 # A report says that the system log held 2.9 GB on a beta of macOS 27.2: 1.6 GB of entries in `/private/var/db/diagnostics`, and 1.3 GB of format strings in `/private/var/db/uuidtext`. There, `Persist` rotated by size, after about a day, and `Special` kept its entries for up to 30 days. In that report, its `CacheDelete` service, `com.apple.logd.cachedelete`, answered 0 bytes at each urgency, so macOS never frees the log for space. `log erase --all`, then `log erase --uuidtext`, as root, took the two folders to 555 MB, and `logd` wrote new entries at once.
@@ -629,27 +629,27 @@ program = "/usr/libexec/logd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Writes and rotates the system log."
+description = "Writes and rotates the system log."
 
 [daemon."com.apple.logd_helper"]
 program = "/usr/libexec/logd_helper"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Writes and rotates the system log."
+description = "Writes and rotates the system log."
 
 [daemon."com.apple.logd_reporter"]
 program = "/usr/libexec/logd_reporter"
 starts = ["on an event"]
 added = "15.8.2"
-role = "Writes and rotates the system log."
+description = "Writes and rotates the system log."
 
 [daemon."com.apple.logind"]
 program = "/System/Library/CoreServices/logind"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Tracks the login sessions."
+description = "Tracks the login sessions."
 
 [daemon."com.apple.loginwindow"]
 # No system binary of macOS 27.3.1 carries `PowerButtonDisabled`, a key of `/Library/Preferences/com.apple.loginwindow` that some tools write to hide the Restart, Sleep and Shut Down buttons of the login window. On that version, `loginwindow` carries `PowerOffDisabled`, and the shared cache carries `RestartDisabled`, `ShutDownDisabled` and `SleepDisabled`.
@@ -658,7 +658,7 @@ role = "Tracks the login sessions."
 program = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"
 starts = ["on demand"]
 added = "15.8.2"
-role = "The login window, and the session of each account that is logged in."
+description = "The login window, and the session of each account that is logged in."
 
 [daemon."com.apple.lsd"]
 # On macOS 27.2.1, the help of `lsregister` lists no `-kill` and no `-domain`, the options that setup scripts pass to rebuild the database of Launch Services. Its `-delete` deletes the database file, then asks for a restart. The tool is in `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/`.
@@ -672,7 +672,7 @@ program = "/usr/libexec/lsd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Finds and opens apps and documents (Launch Services)."
+description = "Finds and opens apps and documents (Launch Services)."
 
 [daemon."com.apple.mDNSResponder.reloaded"]
 # Setup scripts empty the DNS cache with `dscacheutil -flushcache`, then `killall -HUP mDNSResponder`, as root. On macOS 27.2.1, the manual page of `dscacheutil` says that `-flushcache` empties the cache of Directory Service, and that only extreme cases need it. The manual page of `mDNSResponder` documents the signals `USR1`, `USR2` and `INFO`, and not `HUP`.
@@ -684,41 +684,41 @@ program = "/usr/sbin/mDNSResponder"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "DNS lookups and Bonjour."
+description = "DNS lookups and Bonjour."
 
 [daemon."com.apple.mDNSResponderHelper.reloaded"]
 program = "/usr/sbin/mDNSResponderHelper"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "DNS lookups and Bonjour."
+description = "DNS lookups and Bonjour."
 
 [daemon."com.apple.memory-maintenance"]
 program = "/usr/libexec/mmaintenanced"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Tunes the virtual memory and the prewarming of the system."
+description = "Tunes the virtual memory and the prewarming of the system."
 
 [daemon."com.apple.mobile.keybagd"]
 program = "/usr/libexec/keybagd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Keybags and keys of FileVault and data protection."
+description = "Keybags and keys of FileVault and data protection."
 
 [daemon."com.apple.mobile.obliteration"]
 program = "/usr/libexec/mobile_obliterator"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Erases the Mac, for Erase All Content and Settings."
+description = "Erases the Mac, for Erase All Content and Settings."
 
 [daemon."com.apple.mobile.softwareupdated"]
 program = "/System/Library/PrivateFrameworks/MobileSoftwareUpdate.framework/Support/softwareupdated"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Software Update."
+description = "Software Update."
 
 [daemon."com.apple.mobile.usermanagerd"]
 program = "/usr/libexec/usermanagerd"
@@ -726,7 +726,7 @@ starts = ["at load", "on demand"]
 sessions = ["System"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Manages the accounts and their key bags (UserManagement)."
+description = "Manages the accounts and their key bags (UserManagement)."
 
 [daemon."com.apple.mobileactivationd"]
 # On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
@@ -734,32 +734,32 @@ program = "/usr/libexec/mobileactivationd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Activation of the Mac with Apple."
+description = "Activation of the Mac with Apple."
 
 [daemon."com.apple.mobilegestalt.xpc"]
 program = "/usr/libexec/MobileGestaltHelper"
 starts = ["on demand"]
 sessions = ["System"]
 added = "15.8.2"
-role = "Answers questions about the hardware for other services."
+description = "Answers questions about the hardware for other services."
 
 [daemon."com.apple.netauth.sys.auth"]
 program = "/System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthSysAgent"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Mounts network shares, like the Time Machine NAS."
+description = "Mounts network shares, like the Time Machine NAS."
 
 [daemon."com.apple.netauth.sys.gui"]
 program = "/System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthAgent"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Mounts network shares, like the Time Machine NAS."
+description = "Mounts network shares, like the Time Machine NAS."
 
 [daemon."com.apple.newsyslog"]
 program = "/usr/sbin/newsyslog"
 starts = ["on a schedule"]
 added = "15.8.2"
-role = "Writes and rotates the system log."
+description = "Writes and rotates the system log."
 
 [daemon."com.apple.notifyd"]
 # On a server under macOS 27.2.1, with SIP on, it held 11 MB, for the system.
@@ -768,7 +768,7 @@ starts = ["on demand"]
 sessions = ["System"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Passes notifications between system processes."
+description = "Passes notifications between system processes."
 
 [daemon."com.apple.nsurlsessiond_privileged"]
 # On a server under macOS 27.2.1, with SIP on, it held 20 MB, for the system.
@@ -776,14 +776,14 @@ program = "/usr/libexec/nsurlsessiond"
 starts = ["on a path", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Background downloads of the system and apps."
+description = "Background downloads of the system and apps."
 
 [daemon."com.apple.ocspd"]
 # On macOS 27.3.1, its manual page, of 2005, says that it fetches and caches the certificate revocation lists and the OCSP responses that `Security.framework` asks for, in `crlcache.db` and `ocspcache.db` of `/private/var/db/crls`. That folder does not exist on a desktop of that version.
 program = "/usr/sbin/ocspd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Checks certificates and their trust."
+description = "Checks certificates and their trust."
 
 [daemon."com.apple.opendirectoryd"]
 # A report of 2014 deleted a local account with `dscl`, then ran `killall opendirectoryd` to refresh the directory. Before Mac OS X 10.7, it ran `killall DirectoryService` instead. It also deleted the file of the account in `/private/var/db/shadow/hash`, named by its `GeneratedUID`, when that file existed. On macOS 27.3.1, `/private/var/db/shadow` does not exist.
@@ -793,32 +793,32 @@ program = "/usr/libexec/opendirectoryd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Accounts, groups and the password check of every login, SSH included."
+description = "Accounts, groups and the password check of every login, SSH included."
 
 [daemon."com.apple.peakpowermanagerd"]
 program = "/usr/libexec/peakpowermanagerd"
 starts = ["at load", "every 1800 s", "on demand"]
 added = "26.7.2"
 first-seen = "27.2.1"
-role = "Peak power limits of the battery."
+description = "Peak power limits of the battery."
 
 [daemon."com.apple.pfctl"]
 program = "/sbin/pfctl"
 starts = ["at load"]
 added = "15.8.2"
-role = "The packet filter."
+description = "The packet filter."
 
 [daemon."com.apple.pfd"]
 program = "/usr/libexec/pfd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "The packet filter."
+description = "The packet filter."
 
 [daemon."com.apple.postupgraded"]
 program = "/System/Installation/CDIS/postupgraded"
 starts = ["at load"]
 added = "15.8.2"
-role = "Finishes the install of a macOS update after its restart."
+description = "Finishes the install of a macOS update after its restart."
 
 [daemon."com.apple.powerd"]
 # A report on a Mac with an M1 Max under macOS 27 says that a charge limit of 80% did not hold, set in System Settings or by a script. For some users, a delete of `/private/var/root/Library/Preferences/com.apple.powerd.batterygauging.plist` fixed it. On macOS 27.3.1, `powerd` carries the name of that domain.
@@ -830,21 +830,21 @@ program = "/System/Library/CoreServices/powerd.bundle/powerd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Power and sleep settings, like the wake for network access."
+description = "Power and sleep settings, like the wake for network access."
 
 [daemon."com.apple.prngseedd"]
 program = "/usr/libexec/seputil"
 starts = ["on an event"]
 added = "26.7.2"
 first-seen = "27.2.1"
-role = "Seeds the random number generator."
+description = "Seeds the random number generator."
 
 [daemon."com.apple.remoted"]
 program = "/usr/libexec/remoted"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Connects to coprocessors and attached devices over RemoteXPC."
+description = "Connects to coprocessors and attached devices over RemoteXPC."
 
 [daemon."com.apple.runningboardd"]
 # On a server under macOS 27.2.1, with SIP on, it held 57 MB, for the system.
@@ -852,14 +852,14 @@ program = "/usr/libexec/runningboardd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Manages the life cycle of apps and daemons."
+description = "Manages the life cycle of apps and daemons."
 
 [daemon."com.apple.sandboxd"]
 program = "/usr/libexec/sandboxd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Part of the app sandbox."
+description = "Part of the app sandbox."
 
 [daemon."com.apple.screensharing"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -868,7 +868,7 @@ role = "Part of the app sandbox."
 program = "/System/Library/CoreServices/RemoteManagement/screensharingd.bundle/Contents/MacOS/screensharingd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "The Screen Sharing server."
+description = "The Screen Sharing server."
 
 [daemon."com.apple.secinitd"]
 # On a server under macOS 27.2.1, with SIP on, it held 128 MB, for the system and in the sessions of 3 accounts.
@@ -876,26 +876,26 @@ program = "/usr/libexec/secinitd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Sets up the sandbox of each app."
+description = "Sets up the sandbox of each app."
 
 [daemon."com.apple.security.agent.login"]
 # On macOS 27.3.1, its binary carries the file names `PolicyBanner.txt`, `PolicyBanner.rtf` and `PolicyBanner.rtfd`, and the log lines `There is no PolicyBanner file.` and `Using PolicyBanner file %{public}@`. A report on macOS 10.15 shows a banner at the login window with a file of one of these names in `/Library/Security`.
 program = "/System/Library/Frameworks/Security.framework/Versions/A/MachServices/SecurityAgent.bundle/Contents/MacOS/SecurityAgent"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Draws the password prompts of the login window and of admin actions."
+description = "Draws the password prompts of the login window and of admin actions."
 
 [daemon."com.apple.security.authhost"]
 program = "/System/Library/Frameworks/Security.framework/Versions/A/MachServices/authorizationhost.bundle/Contents/MacOS/authorizationhost"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Draws the password prompts of the login window and of admin actions."
+description = "Draws the password prompts of the login window and of admin actions."
 
 [daemon."com.apple.security.authtrampoline"]
 program = "/System/Library/Frameworks/Security.framework/authtrampoline"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Draws the password prompts of the login window and of admin actions."
+description = "Draws the password prompts of the login window and of admin actions."
 
 [daemon."com.apple.security.cryptexd"]
 # On macOS 27.3.1, `/Applications/Safari.app` is a symbolic link to `../System/Cryptexes/App/System/Applications/Safari.app`, and `/System/Cryptexes/App` is a link to the cryptex in `/System/Volumes/Preboot/Cryptexes/App`. So `du -sk /Applications/Safari.app` gives 0, and only `du -skL`, which follows the links, measures Safari.
@@ -905,7 +905,7 @@ program = "/usr/libexec/cryptexd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Mounts the cryptexes of Safari and of security responses."
+description = "Mounts the cryptexes of Safari and of security responses."
 
 [daemon."com.apple.security.syspolicy"]
 # On macOS 27.2.1, `spctl --global-disable`, which `spctl` also takes as `--master-disable`, does not turn the checks off. Its manual page says that the command only shows the option to allow apps from anywhere in Privacy & Security. A person must choose that option in System Settings.
@@ -929,14 +929,14 @@ program = "/usr/libexec/syspolicyd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Gatekeeper and notarization checks."
+description = "Gatekeeper and notarization checks."
 
 [daemon."com.apple.security.xprotectd"]
 program = "/usr/libexec/xprotectd"
 starts = ["at load", "kept alive"]
 added = "26.7.2"
 first-seen = "27.2.1"
-role = "XProtect and malware removal checks."
+description = "XProtect and malware removal checks."
 
 [daemon."com.apple.securityd"]
 # On macOS 27.3.1, `security set-keychain-settings` sets the lock settings of a keychain in one call: `-l` locks it when the Mac sleeps, and `-u` locks it after the time-out that `-t` gives in seconds. Its manual page says that a call without `-t` sets no time-out. A report on macOS 10.12 says that a call for each setting undoes the setting of the other call, so it gives all of them in one call. `security show-keychain-info` prints the settings: `lock-on-sleep`, then `timeout={seconds}s` or `no-timeout`. The login keychain is the file `~/Library/Keychains/login.keychain-db`, and `security` also takes its older name, `login.keychain`.
@@ -946,7 +946,7 @@ program = "/usr/sbin/securityd"
 starts = ["at load", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Keychain and authorization (securityd)."
+description = "Keychain and authorization (securityd)."
 
 [daemon."com.apple.securityd.system"]
 program = "/usr/libexec/securityd_system"
@@ -954,13 +954,13 @@ starts = ["on demand"]
 sessions = ["System"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Keychain and authorization (securityd)."
+description = "Keychain and authorization (securityd)."
 
 [daemon."com.apple.sessionlogoutd"]
 program = "/System/Library/CoreServices/sessionlogoutd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Logs sessions out."
+description = "Logs sessions out."
 
 [daemon."com.apple.softwareupdated"]
 # On a server under macOS 27.2.1, with SIP on, it held 71 MB, for the system.
@@ -968,53 +968,53 @@ program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/s
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Software Update."
+description = "Software Update."
 
 [daemon."com.apple.suhelperd"]
 program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/suhelperd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Software Update."
+description = "Software Update."
 
 [daemon."com.apple.sysextd"]
 program = "/System/Library/Frameworks/SystemExtensions.framework/Versions/A/Helpers/sysextd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Loads system and driver extensions."
+description = "Loads system and driver extensions."
 
 [daemon."com.apple.syslogd"]
 program = "/usr/sbin/syslogd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Writes and rotates the system log."
+description = "Writes and rotates the system log."
 
 [daemon."com.apple.system_installd"]
 program = "/System/Library/PrivateFrameworks/PackageKit.framework/Resources/system_installd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Installs packages and system updates."
+description = "Installs packages and system updates."
 
 [daemon."com.apple.systemkeychain"]
 program = "/usr/sbin/systemkeychain"
 starts = ["on demand"]
 added = "15.8.2"
-role = "The system keychain."
+description = "The system keychain."
 
 [daemon."com.apple.taskgated"]
 program = "/usr/libexec/taskgated"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Checks which tools can inspect other processes."
+description = "Checks which tools can inspect other processes."
 
 [daemon."com.apple.taskgated-helper"]
 program = "/usr/libexec/taskgated-helper"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Checks which tools can inspect other processes."
+description = "Checks which tools can inspect other processes."
 
 [daemon."com.apple.tccd.system"]
 # On a server under macOS 27.2.1, with SIP on, it held 19 MB, for the system.
@@ -1022,7 +1022,7 @@ program = "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Privacy permissions (TCC), like the screen recording right of Screen Sharing."
+description = "Privacy permissions (TCC), like the screen recording right of Screen Sharing."
 
 [daemon."com.apple.thermalmonitord"]
 # A report that names no version of macOS says that, on a Mac with Apple silicon, `thermalmonitord` sets the targets of the fans in the SMC. The SMC can refuse a write to the mode key of a fan, like `F0md`, until a write of 1 to the key `Ftst` makes `thermalmonitord` let go of the fans, after about 3 seconds. A write of 0 to `Ftst` gives them back. The same report says that macOS can stop the fans in automatic mode, so a speed of 0 RPM is a real reading.
@@ -1032,7 +1032,7 @@ program = "/usr/libexec/thermalmonitord"
 starts = ["kept alive", "on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Thermal limits of the hardware."
+description = "Thermal limits of the hardware."
 
 [daemon."com.apple.timed"]
 # On macOS 27.3.1, the manual page of `timed` says that it first appeared in Mac OS X 10.13, and that it reads the NTP server in `/etc/ntp.conf`. A report on macOS 10.12 set the clock with `ntpdate -sv {server}`, from the server that `systemsetup -getnetworktimeserver` printed. On macOS 27.3.1, `ntpdate` does not exist, and the manual page of `sntp` says that `sntp -S` sets the clock when the offset is more than 50 milliseconds.
@@ -1040,7 +1040,7 @@ program = "/usr/libexec/timed"
 starts = ["at load", "kept alive", "every 3600 s", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Sets the clock over the network (NTP)."
+description = "Sets the clock over the network (NTP)."
 
 [daemon."com.apple.tmp_cleaner"]
 # On macOS 27.3.1, its manual page says that it removes old content from `/tmp` each day, and that it first appeared in macOS 14.0.
@@ -1049,7 +1049,7 @@ role = "Sets the clock over the network (NTP)."
 program = "/usr/libexec/tmp_cleaner"
 starts = ["on a schedule"]
 added = "15.8.2"
-role = "Creates and cleans the temporary folders."
+description = "Creates and cleans the temporary folders."
 
 [daemon."com.apple.trustd"]
 # On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
@@ -1057,52 +1057,52 @@ program = "/usr/libexec/trustd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Checks certificates and their trust."
+description = "Checks certificates and their trust."
 
 [daemon."com.apple.trustdFileHelper"]
 program = "/usr/libexec/trustdFileHelper"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Checks certificates and their trust."
+description = "Checks certificates and their trust."
 
 [daemon."com.apple.usbsmartcardreaderd"]
 program = "/System/Library/CryptoTokenKit/usbsmartcardreaderd.slotd/Contents/MacOS/usbsmartcardreaderd"
 starts = ["on an event"]
 added = "15.8.2"
-role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+description = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
 
 [daemon."com.apple.warmd"]
 program = "/usr/libexec/warmd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
-role = "Warms the file cache at startup and at login."
+description = "Warms the file cache at startup and at login."
 
 [daemon."com.apple.watchdogd"]
 program = "/usr/libexec/watchdogd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Restarts the Mac when the system hangs."
+description = "Restarts the Mac when the system hangs."
 
 [daemon."com.apple.xartstorageremoted"]
 program = "/usr/libexec/xartstorageremoted"
 starts = ["kept alive", "on an event"]
 added = "15.8.2"
-role = "Anti-replay storage (xART) of the T2 chip."
+description = "Anti-replay storage (xART) of the T2 chip."
 
 [daemon."com.apple.xpc.roleaccountd"]
 program = "/usr/libexec/xpcroleaccountd"
 starts = ["on demand"]
 sessions = ["System"]
 added = "15.8.2"
-role = "Runs the services of the system role accounts."
+description = "Runs the services of the system role accounts."
 
 [daemon."com.apple.xpc.smd"]
 program = "/usr/libexec/smd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Registers privileged helpers and login items."
+description = "Registers privileged helpers and login items."
 
 [daemon."com.openssh.sshd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -1119,21 +1119,21 @@ role = "Registers privileged helpers and login items."
 program = "/usr/libexec/sshd-keygen-wrapper"
 starts = ["on demand"]
 added = "15.8.2"
-role = "SSH logins."
+description = "SSH logins."
 
 [daemon."com.vix.cron"]
 # On macOS 27.3.1, its property list keeps `cron` running while `/etc/crontab` exists, and starts it while `/usr/lib/cron/tabs` holds a file. That folder holds the crontab of each account that has one, and only root can list it: `/usr/lib/cron` is a link to `/private/var/at`. On a desktop under that version, with no `/etc/crontab`, `launchctl print system/com.vix.cron` printed `state = not running` and `runs = 0`.
 program = "/usr/sbin/cron"
 starts = ["kept alive", "on a path"]
 added = "15.8.2"
-role = "Runs the jobs of crontabs."
+description = "Runs the jobs of crontabs."
 
 [agent."com.apple.ContainerMigrationService"]
 program = "/usr/libexec/ContainerMigrationService"
 starts = ["on demand"]
 sessions = ["Background", "CryptexContainer"]
 added = "15.8.2"
-role = "Manages the data containers of sandboxed apps."
+description = "Manages the data containers of sandboxed apps."
 
 [agent."com.apple.CoreAuthentication.agent"]
 # On a server under macOS 27.2.1, with SIP on, it held 31 MB, in the sessions of 3 accounts.
@@ -1142,7 +1142,7 @@ starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow", "Background", "CryptexContainer"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Authentication prompts of apps (LocalAuthentication)."
+description = "Authentication prompts of apps (LocalAuthentication)."
 
 [agent."com.apple.CryptoTokenKit.ahp.agent"]
 # On a server under macOS 27.2.1, with SIP on, it held 16 MB, in the sessions of 2 accounts.
@@ -1151,7 +1151,7 @@ starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+description = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
 
 [agent."com.apple.FontWorker"]
 # On a server under macOS 27.2.1, with SIP on, it held 37 MB, in the sessions of 2 accounts.
@@ -1160,7 +1160,7 @@ starts = ["on demand"]
 sessions = ["Aqua", "CryptexContainer"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Helps fontd with fonts."
+description = "Helps fontd with fonts."
 
 [agent."com.apple.LocalAuthentication.UIAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 26 MB, in the session of 1 account.
@@ -1169,13 +1169,13 @@ starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Authentication prompts of apps (LocalAuthentication)."
+description = "Authentication prompts of apps (LocalAuthentication)."
 
 [agent."com.apple.MRTa"]
 program = "/Library/Apple/System/Library/CoreServices/MRT.app/Contents/MacOS/MRT"
 starts = ["at load", "on an event"]
 added = "27.2.1"
-role = "XProtect and malware removal checks."
+description = "XProtect and malware removal checks."
 
 [agent."com.apple.RemoteDesktop.agent"]
 # On macOS 27.3.1, `kickstart`, in `ARDAgent.app/Contents/Resources`, is a Perl script that turns Remote Management on and sets it: `kickstart -help` lists its options. `kickstart -activate` loads [`com.apple.screensharing`](com.apple.screensharing.md) with `launchctl load -wF` when `launchctl list` does not show it, then writes `enabled` to `/Library/Application Support/Apple/Remote Desktop/RemoteManagement.launchd`. `kickstart -deactivate` unloads the daemon and deletes that file. Its help gives `kickstart -deactivate -stop` to stop Remote Management and keep it off after the next restart, and `kickstart -configure -access -off` to turn off the access of the users.
@@ -1189,20 +1189,20 @@ program = "/System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/M
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
-role = "Remote Management, which shares the VNC server with Screen Sharing."
+description = "Remote Management, which shares the VNC server with Screen Sharing."
 
 [agent."com.apple.TMHelperAgent"]
 program = "/System/Library/CoreServices/TimeMachine/TMHelperAgent.app/Contents/MacOS/TMHelperAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "Time Machine prompts in a session."
+description = "Time Machine prompts in a session."
 
 [agent."com.apple.TrustEvaluationAgent"]
 program = "/System/Library/PrivateFrameworks/TrustEvaluationAgent.framework/Resources/trustevaluationagent"
 starts = ["on demand"]
 sessions = ["Background"]
 added = "15.8.2"
-role = "Certificate trust settings."
+description = "Certificate trust settings."
 
 [agent."com.apple.UserEventAgent-Aqua"]
 # On a server under macOS 27.2.1, with SIP on, it held 36 MB, in the sessions of 2 accounts.
@@ -1211,21 +1211,21 @@ starts = ["kept alive", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Starts services on system events, like a network change."
+description = "Starts services on system events, like a network change."
 
 [agent."com.apple.UserEventAgent-CryptexContainer"]
 program = "/usr/libexec/UserEventAgent"
 starts = ["kept alive", "on demand"]
 sessions = ["CryptexContainer"]
 added = "15.8.2"
-role = "Schedules the background activities of the cryptex session."
+description = "Schedules the background activities of the cryptex session."
 
 [agent."com.apple.UserEventAgent-LoginWindow"]
 program = "/usr/libexec/UserEventAgent"
 starts = ["kept alive"]
 sessions = ["LoginWindow"]
 added = "15.8.2"
-role = "Runs the event plugins of the login window."
+description = "Runs the event plugins of the login window."
 
 [agent."com.apple.XProtect.agent.scan"]
 # On a server under macOS 27.2.1, with SIP on, it held 11 MB, in the sessions of 2 accounts.
@@ -1233,32 +1233,32 @@ program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacO
 starts = ["on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "XProtect and malware removal checks."
+description = "XProtect and malware removal checks."
 
 [agent."com.apple.XProtect.agent.scan.startup"]
 program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacOS/XProtect"
 starts = ["at load"]
 added = "15.8.2"
-role = "XProtect and malware removal checks."
+description = "XProtect and malware removal checks."
 
 [agent."com.apple.XprotectFramework.PluginService"]
 program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/XPCServices/XProtectPluginService.xpc/Contents/MacOS/XProtectPluginService"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "XProtect and malware removal checks."
+description = "XProtect and malware removal checks."
 
 [agent."com.apple.alf.useragent"]
 program = "/usr/libexec/ApplicationFirewall/Firewall"
 starts = ["on demand"]
 added = "15.8.2"
-role = "The application firewall."
+description = "The application firewall."
 
 [agent."com.apple.backgroundtaskmanagement.agent"]
 program = "/System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Support/BackgroundTaskManagementAgent.app/Contents/MacOS/BackgroundTaskManagementAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "Tracks login items and third-party daemons, like tailscaled."
+description = "Tracks login items and third-party daemons, like tailscaled."
 
 [agent."com.apple.cache_delete"]
 # On macOS 27.2.1, it runs `deleted`, which asks the services that `/System/Library/CacheDelete` defines to free space when the disk fills: 28 of them, like those of `logd`, `revisiond`, Spotlight, Time Machine and `MobileAsset`. A report says that the files that apps flag purgeable belong to [`com.apple.deleted_helper`](com.apple.deleted_helper.md), as `fspurgeable_data` and `fspurgeable_document`, on a beta of macOS 27.2. The local copies of the files of a File Provider app, like OneDrive, are such files.
@@ -1276,7 +1276,7 @@ program = "/System/Library/PrivateFrameworks/CacheDelete.framework/deleted"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Frees purgeable space, like old local snapshots, when the disk fills up."
+description = "Frees purgeable space, like old local snapshots, when the disk fills up."
 
 [agent."com.apple.cfprefsd.xpc.agent"]
 # A report on macOS 10.12 wrote the preferences files of an account by their path, as root, then stopped `cfprefsd` with `killall cfprefsd`. It says that `cfprefsd` can otherwise write its copy of a domain over the change, which is then lost. The report marks this change as untested.
@@ -1287,14 +1287,14 @@ starts = ["on demand"]
 sessions = ["Background"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Reads and writes the preferences of the system and of each account."
+description = "Reads and writes the preferences of the system and of each account."
 
 [agent."com.apple.colorsync.useragent"]
 program = "/System/Library/Frameworks/ColorSync.framework/Support/colorsync.useragent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Color profiles of the displays."
+description = "Color profiles of the displays."
 
 [agent."com.apple.containermanagerd"]
 # On macOS 27.3.1, each folder of `~/Library/Containers` and `~/Library/Group Containers` holds a hidden `.com.apple.containermanagerd.metadata.plist`, whose `MCMMetadataIdentifier` names the app or the group of the container. A report says that a container can carry a UUID as its name, and that this file then names its app.
@@ -1307,7 +1307,7 @@ starts = ["on demand"]
 sessions = ["Background"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Manages the data containers of sandboxed apps."
+description = "Manages the data containers of sandboxed apps."
 
 [agent."com.apple.coreservices.uiagent"]
 # On macOS 27.2.1, its headline for an app whose signature fails the check is `“%@” is damaged and can’t be opened.`, with the advice `You should move it to the Trash.` [`com.apple.security.syspolicy`](com.apple.security.syspolicy.md) runs the check.
@@ -1319,13 +1319,13 @@ program = "/System/Library/CoreServices/CoreServicesUIAgent.app/Contents/MacOS/C
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Draws the Gatekeeper prompts in a session."
+description = "Draws the Gatekeeper prompts in a session."
 
 [agent."com.apple.ctkbind"]
 program = "/System/Library/Frameworks/CryptoTokenKit.framework/ctkbind.app/Contents/MacOS/ctkbind"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+description = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
 
 [agent."com.apple.ctkd"]
 program = "/System/Library/Frameworks/CryptoTokenKit.framework/ctkd"
@@ -1333,61 +1333,61 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow", "Background"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+description = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
 
 [agent."com.apple.cvmsCompAgent3600_arm64"]
 program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3600/CVMCompiler"
 starts = ["on demand"]
 sessions = ["Background"]
 added = "15.8.2"
-role = "Compiles the OpenGL shaders of apps."
+description = "Compiles the OpenGL shaders of apps."
 
 [agent."com.apple.cvmsCompAgent3600_arm64_1"]
 program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3600/CVMCompiler"
 starts = ["on demand"]
 sessions = ["Background"]
 added = "15.8.2"
-role = "Compiles the OpenGL shaders of apps."
+description = "Compiles the OpenGL shaders of apps."
 
 [agent."com.apple.cvmsCompAgent3600_x86_64"]
 program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3600/CVMCompiler"
 starts = ["on demand"]
 sessions = ["Background"]
 added = "15.8.2"
-role = "Compiles the OpenGL shaders of apps."
+description = "Compiles the OpenGL shaders of apps."
 
 [agent."com.apple.cvmsCompAgent3600_x86_64_1"]
 program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3600/CVMCompiler"
 starts = ["on demand"]
 sessions = ["Background"]
 added = "15.8.2"
-role = "Compiles the OpenGL shaders of apps."
+description = "Compiles the OpenGL shaders of apps."
 
 [agent."com.apple.cvmsCompAgent_arm64"]
 program = "/System/Library/Frameworks/OpenGLES.framework/CVMCompiler"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Compiles the OpenGL shaders of apps."
+description = "Compiles the OpenGL shaders of apps."
 
 [agent."com.apple.cvmsCompAgent_arm64_1"]
 program = "/System/Library/Frameworks/OpenGLES.framework/CVMCompiler"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Compiles the OpenGL shaders of apps."
+description = "Compiles the OpenGL shaders of apps."
 
 [agent."com.apple.cvmsCompAgent_x86_64"]
 program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMCompiler"
 starts = ["on demand"]
 sessions = ["Background"]
 added = "15.8.2"
-role = "Compiles the OpenGL shaders of apps."
+description = "Compiles the OpenGL shaders of apps."
 
 [agent."com.apple.cvmsCompAgent_x86_64_1"]
 program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/CVMCompiler"
 starts = ["on demand"]
 sessions = ["Background"]
 added = "15.8.2"
-role = "Compiles the OpenGL shaders of apps."
+description = "Compiles the OpenGL shaders of apps."
 
 [agent."com.apple.distnoted.xpc.agent"]
 # On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 3 accounts.
@@ -1396,7 +1396,7 @@ starts = ["kept alive", "on demand"]
 sessions = ["Background"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Passes notifications between the processes of each account."
+description = "Passes notifications between the processes of each account."
 
 [agent."com.apple.filevaultd"]
 # In the device management reference of macOS 27.3, `dontAllowFDEDisable` of the `com.apple.MCX` payload stops macOS from turning FileVault off, but does not turn it on. The `com.apple.MCX.FileVault2` payload turns FileVault on, with `Enable` set to `On`.
@@ -1404,27 +1404,27 @@ program = "/usr/libexec/filevaultd"
 starts = ["on an event", "on demand"]
 added = "26.7.2"
 first-seen = "27.2.1"
-role = "FileVault: the encryption of the disk, and its unlock at startup."
+description = "FileVault: the encryption of the disk, and its unlock at startup."
 
 [agent."com.apple.iconservices.iconservicesagent"]
 program = "/System/Library/CoreServices/iconservicesagent"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Draws app and file icons."
+description = "Draws app and file icons."
 
 [agent."com.apple.installd.user"]
 program = "/System/Library/PrivateFrameworks/PackageKit.framework/Resources/installd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Installs packages and system updates."
+description = "Installs packages and system updates."
 
 [agent."com.apple.installerauthagent"]
 program = "/System/Library/PrivateFrameworks/IASUtilities.framework/Versions/A/Resources/installerauthagent"
 starts = ["on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
-role = "Installs packages and system updates."
+description = "Installs packages and system updates."
 
 [agent."com.apple.lsd"]
 program = "/usr/libexec/lsd"
@@ -1432,21 +1432,21 @@ starts = ["on demand"]
 sessions = ["Background"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Finds and opens apps and documents (Launch Services)."
+description = "Finds and opens apps and documents (Launch Services)."
 
 [agent."com.apple.netauth.user.auth"]
 program = "/System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthSysAgent"
 starts = ["on demand"]
 sessions = ["Background"]
 added = "15.8.2"
-role = "Mounts network shares, like the Time Machine NAS."
+description = "Mounts network shares, like the Time Machine NAS."
 
 [agent."com.apple.netauth.user.gui"]
 program = "/System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthAgent"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
-role = "Mounts network shares, like the Time Machine NAS."
+description = "Mounts network shares, like the Time Machine NAS."
 
 [agent."com.apple.nsurlsessiond"]
 # On a server under macOS 27.2.1, with SIP on, it held 34 MB, in the sessions of 2 accounts.
@@ -1454,7 +1454,7 @@ program = "/usr/libexec/nsurlsessiond"
 starts = ["on a path", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Background downloads of the system and apps."
+description = "Background downloads of the system and apps."
 
 [agent."com.apple.pboard"]
 # On a server under macOS 27.2.1, with SIP on, it held 15 MB, in the sessions of 2 accounts.
@@ -1462,7 +1462,7 @@ program = "/usr/libexec/pboard"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Copy and paste, which Screen Sharing passes between Macs."
+description = "Copy and paste, which Screen Sharing passes between Macs."
 
 [agent."com.apple.pluginkit.pkd"]
 # On a server under macOS 27.2.1, with SIP on, it held 56 MB, in the sessions of 3 accounts.
@@ -1471,7 +1471,7 @@ starts = ["on demand"]
 sessions = ["Background", "LoginWindow"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Finds and starts app extensions."
+description = "Finds and starts app extensions."
 
 [agent."com.apple.replayd"]
 # It serves ReplayKit and ScreenCaptureKit, for screenshots and screen recordings: a loop that killed it again and again broke them.
@@ -1482,7 +1482,7 @@ starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Screen capture in a session; Screen Sharing may use it."
+description = "Screen capture in a session; Screen Sharing may use it."
 
 [agent."com.apple.scopedbookmarksagent.xpc"]
 # On a server under macOS 27.2.1, with SIP on, it held 19 MB, in the sessions of 2 accounts.
@@ -1490,27 +1490,27 @@ program = "/System/Library/CoreServices/ScopedBookmarkAgent"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Keeps the file access that sandboxed apps got."
+description = "Keeps the file access that sandboxed apps got."
 
 [agent."com.apple.screensharing.MessagesAgent"]
 program = "/System/Library/CoreServices/RemoteManagement/AppleVNCServer.bundle/Contents/MacOS/AppleVNCServer"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Part of Screen Sharing in a session."
+description = "Part of Screen Sharing in a session."
 
 [agent."com.apple.screensharing.agent"]
 program = "/System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/MacOS/ScreensharingAgent"
 starts = ["on a path", "on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
-role = "Part of Screen Sharing in a session."
+description = "Part of Screen Sharing in a session."
 
 [agent."com.apple.screensharing.liveactivityextra"]
 program = "/System/Library/CoreServices/RemoteManagement/ScreenSharingLiveActivityAgent.app/Contents/MacOS/ScreenSharingLiveActivityAgent"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "27.2.1"
-role = "Part of Screen Sharing in a session."
+description = "Part of Screen Sharing in a session."
 
 [agent."com.apple.screensharing.menuextra"]
 # On macOS 27.3.1, `SSMenuAgent` carries `LoadRemoteManagementMenuExtra`, a key of the `com.apple.RemoteManagement` domain, and a log line that prints its value. [`com.apple.screensharing.liveactivityextra`](com.apple.screensharing.liveactivityextra.md), [`com.apple.RemoteDesktop.agent`](com.apple.RemoteDesktop.agent.md) and `SystemUIServer` carry it too. A report on macOS 10.11 sets it to false in a profile, to keep the icon of Remote Management out of the menu bar.
@@ -1518,7 +1518,7 @@ program = "/System/Library/CoreServices/RemoteManagement/SSMenuAgent.app/Content
 starts = ["on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
-role = "Part of Screen Sharing in a session."
+description = "Part of Screen Sharing in a session."
 
 [agent."com.apple.secd"]
 # On a server under macOS 27.2.1, with SIP on, it held 76 MB, in the sessions of 2 accounts.
@@ -1527,7 +1527,7 @@ starts = ["on an event", "on demand"]
 sessions = ["Background", "CryptexContainer"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Keychain items of apps and of the system."
+description = "Keychain items of apps and of the system."
 
 [agent."com.apple.secinitd"]
 program = "/usr/libexec/secinitd"
@@ -1535,7 +1535,7 @@ starts = ["on demand"]
 sessions = ["Background", "CryptexContainer"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Sets up the sandbox of each app."
+description = "Sets up the sandbox of each app."
 
 [agent."com.apple.security.DiskUnmountWatcher"]
 program = "/System/Library/PrivateFrameworks/KerberosHelper/Helpers/DiskUnmountWatcher"
@@ -1543,26 +1543,26 @@ starts = ["on an event"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Kerberos helper that watches for volumes that go away."
+description = "Kerberos helper that watches for volumes that go away."
 
 [agent."com.apple.security.KeychainStasher"]
 program = "/usr/libexec/KeychainStasher"
 starts = ["on demand"]
 sessions = ["Background"]
 added = "15.8.2"
-role = "Keeps the key of the login keychain over the restart of an update."
+description = "Keeps the key of the login keychain over the restart of an update."
 
 [agent."com.apple.security.agent"]
 program = "/System/Library/Frameworks/Security.framework/Versions/A/MachServices/SecurityAgent.bundle/Contents/MacOS/SecurityAgent"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Draws the password prompts of the login window and of admin actions."
+description = "Draws the password prompts of the login window and of admin actions."
 
 [agent."com.apple.ssinvitationagent"]
 program = "/System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSInvitationAgent.app/Contents/MacOS/SSInvitationAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "Part of Screen Sharing in a session."
+description = "Part of Screen Sharing in a session."
 
 [agent."com.apple.tccd"]
 # On a server under macOS 27.2.1, with SIP on, it held 41 MB, in the sessions of 2 accounts.
@@ -1570,7 +1570,7 @@ program = "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
 starts = ["on a path", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Privacy permissions (TCC), like the screen recording right of Screen Sharing."
+description = "Privacy permissions (TCC), like the screen recording right of Screen Sharing."
 
 [agent."com.apple.trustd.agent"]
 # On macOS 27.3.1, the shared cache carries the domain `com.apple.security.revocation`, its keys `OCSPStyle` and `CRLStyle`, and the value `RequireIfPresent`. A report on macOS 10.12 set both keys to that value, in the domain of root and in that of the account, to require the revocation checks of OCSP and CRL.
@@ -1583,27 +1583,27 @@ starts = ["on demand"]
 sessions = ["Aqua", "Background", "CryptexContainer", "LoginWindow"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Checks certificates and their trust."
+description = "Checks certificates and their trust."
 
 [agent."com.apple.usermanagerhelper"]
 program = "/usr/libexec/usermanagerhelper"
 starts = ["on demand"]
 sessions = ["Background"]
 added = "15.8.2"
-role = "Helper of `usermanagerd` in the background session."
+description = "Helper of `usermanagerd` in the background session."
 
 [agent."com.apple.warmd_agent"]
 program = "/usr/libexec/warmd_agent"
 starts = ["on an event"]
 sessions = ["Aqua"]
 added = "15.8.2"
-role = "Tells `warmd` that a session is about to end."
+description = "Tells `warmd` that a session is about to end."
 
 [agent."com.apple.xpc.loginitemregisterd"]
 program = "/usr/libexec/loginitemregisterd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Registers the login items of apps."
+description = "Registers the login items of apps."
 
 [agent."com.apple.xtyped"]
 # On macOS 27.2.1, `atsutil server -ping` and `atsutil server -shutdown` only print `ATS is not supported starting macOS 14.`
@@ -1616,10 +1616,10 @@ starts = ["on demand"]
 sessions = ["Aqua", "CryptexContainer"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Serves fonts to every app that draws text (fontd)."
+description = "Serves fonts to every app that draws text (fontd)."
 
 [agent."com.openssh.ssh-agent"]
 program = "/usr/bin/ssh-agent"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Keeps the keys of outgoing SSH in a session."
+description = "Keeps the keys of outgoing SSH in a session."

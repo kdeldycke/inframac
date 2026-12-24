@@ -36,7 +36,7 @@ program = "/System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Su
 starts = ["at load", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Updates the firmware of accessories, like keyboards, mice, displays, audio devices, and USB-C and Thunderbolt devices."
+description = "Updates the firmware of accessories, like keyboards, mice, displays, audio devices, and USB-C and Thunderbolt devices."
 
 [daemon."com.apple.bluetoothd"]
 # A report on macOS 10.15 turned Bluetooth off with a write of false to `ControllerPowerState` in `/Library/Preferences/com.apple.Bluetooth.plist`, then `killall -HUP bluetoothd`. On a Mac under macOS 27.3.1, with Bluetooth on, that file held no such key, but the shared cache still carries it.
@@ -61,7 +61,7 @@ program = "/usr/libexec/nearbyd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Finds the nearby devices, for AirDrop and Handoff."
+description = "Finds the nearby devices, for AirDrop and Handoff."
 
 [daemon."com.apple.uarpassetmanagerd"]
 program = "/usr/libexec/uarpassetmanagerd"
@@ -93,7 +93,7 @@ program = "/System/Library/CoreServices/AirPlayUIAgent.app/Contents/MacOS/AirPla
 starts = ["at load", "kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The interface that sends AirPlay to another device, like an Apple TV."
+description = "The interface that sends AirPlay to another device, like an Apple TV."
 
 [agent."com.apple.BTServer.cloudpairing"]
 # On a server under macOS 27.2.1, with SIP on, it held 19 MB, in the session of 1 account.
@@ -113,7 +113,7 @@ program = "/System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Su
 starts = ["on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Asks to update the firmware of an accessory, and tells when the update is complete."
+description = "Asks to update the firmware of an accessory, and tells when the update is complete."
 
 [agent."com.apple.bluetoothUIServer"]
 program = "/System/Library/CoreServices/BluetoothUIServer.app/Contents/MacOS/BluetoothUIServer"
@@ -143,14 +143,14 @@ program = "/usr/libexec/intelligentroutingd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Suggests the audio and AirPlay output, in a one-tap route picker."
+description = "Suggests the audio and AirPlay output, in a one-tap route picker."
 
 [agent."com.apple.sensingpredictd"]
 program = "/usr/libexec/sensingpredictd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "27.0.1"
-role = "Predicts the discovery of audio accessories."
+description = "Predicts the discovery of audio accessories."
 
 [agent."com.apple.sharingd"]
 # A loop that killed it again and again broke the screenshots that go to the clipboard, through XPC time-outs.
@@ -173,7 +173,7 @@ starts = ["at load", "kept alive", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "AirDrop, Handoff, Universal Clipboard, Instant Hotspot, the share sheet and the shared computers of Finder."
+description = "AirDrop, Handoff, Universal Clipboard, Instant Hotspot, the share sheet and the shared computers of Finder."
 
 [agent."com.apple.uarppersonalizationd"]
 program = "/usr/libexec/uarppersonalizationd"

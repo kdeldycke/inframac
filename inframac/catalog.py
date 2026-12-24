@@ -77,7 +77,7 @@ ENTRY_KEYS: Final = frozenset({
     "added",
     "removed",
     "first-seen",
-    "role",
+    "description",
 })
 
 VERSION_RE: Final = re.compile(r"^\d+(\.\d+){0,2}$")
@@ -98,7 +98,7 @@ def version_key(version: str) -> tuple[int, ...]:
     return parts + (0,) * (3 - len(parts))
 
 
-@dataclass
+@dataclass(slots=True)
 class Entry:
     """A service of macOS."""
 
@@ -124,7 +124,7 @@ class Entry:
     first_seen: str | None = None
     """The first version of macOS on which a survey saw the service run."""
 
-    role: str | None = None
+    description: str | None = None
     """What the service does."""
 
     notes: str = ""
@@ -251,7 +251,7 @@ def parse_family(key: str, text: str) -> Family:
                 _version(table.get("added"), f"{where}: added"),
                 _version(table.get("removed"), f"{where}: removed"),
                 _version(table.get("first-seen"), f"{where}: first-seen"),
-                table.get("role"),
+                table.get("description"),
                 notes.get((kind, label), ""),
             )
     return family
@@ -322,7 +322,7 @@ def dump_family(family: Family) -> str:
                 ("added", entry.added),
                 ("removed", entry.removed),
                 ("first-seen", entry.first_seen),
-                ("role", entry.role),
+                ("description", entry.description),
             ):
                 if value is not None:
                     lines.append(f"{key} = {_string(value)}")

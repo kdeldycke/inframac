@@ -12,7 +12,7 @@ first-seen = "27.2.1"
 program = "/System/Library/PrivateFrameworks/CoreThreadRadio.framework/threadradiod"
 starts = ["on demand"]
 added = "15.8.2"
-role = "The Thread radio of Matter and HomeKit."
+description = "The Thread radio of Matter and HomeKit."
 
 [agent."com.apple.Maps.mapspushd"]
 program = "/System/Library/CoreServices/mapspushd"
@@ -32,7 +32,7 @@ program = "/System/Library/PrivateFrameworks/CoreThreadCommissionerService.frame
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Adds Matter devices to a home."
+description = "Adds Matter devices to a home."
 
 [agent."com.apple.homed"]
 # On a server under macOS 27.2.1, with SIP on, it held 126 MB, in the sessions of 2 accounts.
@@ -40,7 +40,7 @@ program = "/System/Library/PrivateFrameworks/HomeKitDaemon.framework/Support/hom
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "HomeKit: the state of the home and its accessories."
+description = "HomeKit: the state of the home and its accessories."
 
 [agent."com.apple.homeenergyd"]
 # On a server under macOS 27.2.1, with SIP on, it held 64 MB, in the sessions of 2 accounts.
@@ -71,7 +71,7 @@ first-seen = "27.2.1"
 program = "/System/Library/CoreServices/navd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
-role = "Predicts the time to leave and the commutes."
+description = "Predicts the time to leave and the commutes."
 
 [agent."com.apple.newsd"]
 # A report says that the restrictions `allowNews` and `allowNewsToday` of a profile hide News from Launch Services, on a beta of macOS 27.2: `open -a News` fails, but `News.app` still opens from its path.
@@ -92,4 +92,4 @@ program = "/System/Library/PrivateFrameworks/WeatherDaemon.framework/weatherd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Weather data for the menu bar and the widgets."
+description = "Weather data for the menu bar and the widgets."

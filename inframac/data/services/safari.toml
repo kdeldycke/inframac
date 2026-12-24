@@ -13,7 +13,7 @@ program = "/System/Library/PrivateFrameworks/SafariSafeBrowsing.framework/com.ap
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Updates the Safe Browsing lists of Safari."
+description = "Updates the Safe Browsing lists of Safari."
 
 [agent."com.apple.SafariBookmarksSyncAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 26 MB, in the sessions of 2 accounts.
@@ -53,7 +53,7 @@ added = "15.8.2"
 program = "/System/Cryptexes/App/usr/libexec/webpushd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "The web push notifications of Safari."
+description = "The web push notifications of Safari."
 
 [agent."com.apple.webprivacyd"]
 # On a server under macOS 27.2.1, with SIP on, it held 19 MB, in the sessions of 2 accounts.

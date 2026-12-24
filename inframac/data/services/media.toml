@@ -33,7 +33,7 @@ program = "/usr/sbin/coreaudiod"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Core Audio, which plays and records every sound of the Mac."
+description = "Core Audio, which plays and records every sound of the Mac."
 
 [daemon."com.apple.audio.isolated.historicalaudiod"]
 program = "/usr/libexec/historicalaudiod"
@@ -165,7 +165,7 @@ program = "/usr/libexec/ContinuityCaptureAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Uses an iPhone as a webcam."
+description = "Uses an iPhone as a webcam."
 
 [agent."com.apple.cmio.LaunchCMIOUserExtensionsAgent"]
 program = "/usr/bin/true"
@@ -195,4 +195,4 @@ program = "/System/Library/CoreServices/rcd.app/Contents/MacOS/rcd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
-role = "The media keys, which play, pause and skip in every app, and open Music."
+description = "The media keys, which play, pause and skip in every app, and open Music."

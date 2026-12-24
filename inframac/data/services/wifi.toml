@@ -36,7 +36,7 @@ program = "/usr/libexec/airportd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Manages the Wi-Fi interfaces."
+description = "Manages the Wi-Fi interfaces."
 
 [daemon."com.apple.eapolcfg_auth"]
 program = "/System/Library/PrivateFrameworks/EAP8021X.framework/Resources/eapolcfg_auth"

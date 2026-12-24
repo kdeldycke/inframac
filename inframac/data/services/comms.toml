@@ -8,7 +8,7 @@ program = "/usr/libexec/rapportd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Device proximity and Continuity discovery."
+description = "Device proximity and Continuity discovery."
 
 [agent."com.apple.CallHistoryPluginHelper"]
 program = "/System/Library/PrivateFrameworks/CallHistory.framework/Support/CallHistoryPluginHelper"
@@ -29,7 +29,7 @@ program = "/System/Library/Frameworks/CoreTelephony.framework/Support/CommCenter
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Relays the cellular calls of an iPhone."
+description = "Relays the cellular calls of an iPhone."
 
 [agent."com.apple.RapportUIAgent"]
 program = "/System/Library/CoreServices/RapportUIAgent.app/Contents/MacOS/RapportUIAgent"
@@ -48,7 +48,7 @@ program = "/System/Library/PrivateFrameworks/BusinessChatService.framework/busin
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Messages for Business."
+description = "Messages for Business."
 
 [agent."com.apple.callhistoryd"]
 program = "/System/Library/PrivateFrameworks/CallHistory.framework/Support/callhistoryd"
@@ -60,7 +60,7 @@ program = "/System/Library/PrivateFrameworks/CallIntelligence.framework/callinte
 starts = ["on an event", "on demand"]
 added = "26.7.2"
 first-seen = "27.2.1"
-role = "Summarizes calls with Apple Intelligence."
+description = "Summarizes calls with Apple Intelligence."
 
 [agent."com.apple.callverificationd"]
 program = "/usr/libexec/callverificationd"
@@ -86,7 +86,7 @@ first-seen = "27.2.1"
 program = "/usr/libexec/companiond"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "The link with a companion Apple Watch or iPhone."
+description = "The link with a companion Apple Watch or iPhone."
 
 [agent."com.apple.coreservices.UASharedPasteboardProgressUI"]
 program = "/System/Library/PrivateFrameworks/UserActivity.framework/Agents/UASharedPasteboardProgressUI.app/Contents/MacOS/UASharedPasteboardProgressUI"
@@ -124,7 +124,7 @@ program = "/System/Library/PrivateFrameworks/IDS.framework/identityservicesd.app
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The identity of the Apple Account for Messages and FaceTime."
+description = "The identity of the Apple Account for Messages and FaceTime."
 
 [agent."com.apple.idsfoundation.IDSRemoteURLConnectionAgent"]
 program = "/System/Library/PrivateFrameworks/IDSFoundation.framework/IDSRemoteURLConnectionAgent.app/Contents/MacOS/IDSRemoteURLConnectionAgent"
@@ -153,7 +153,7 @@ added = "15.8.2"
 program = "/usr/libexec/mediacontinuityd"
 starts = ["on demand"]
 added = "26.7.2"
-role = "The media Continuity with an iPhone."
+description = "The media Continuity with an iPhone."
 
 [agent."com.apple.messagesescrowd"]
 program = "/System/Library/PrivateFrameworks/MessagesEscrow.framework/Daemon/messagesescrowd.xpc/Contents/MacOS/messagesescrowd"
@@ -168,7 +168,7 @@ program = "/usr/libexec/rapportd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Device proximity and Continuity discovery."
+description = "Device proximity and Continuity discovery."
 
 [agent."com.apple.securemessagingagent"]
 program = "/System/Library/PrivateFrameworks/SecureMessaging.framework/SecureMessagingAgent"
@@ -179,7 +179,7 @@ added = "26.7.2"
 program = "/usr/libexec/SidecarDisplayAgent"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Sidecar: an iPad as a second display."
+description = "Sidecar: an iPad as a second display."
 
 [agent."com.apple.sidecar-relay"]
 program = "/usr/libexec/SidecarRelay"
@@ -214,7 +214,7 @@ program = "/System/Library/PrivateFrameworks/TelephonyUtilities.framework/callse
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Relays the phone calls of an iPhone."
+description = "Relays the phone calls of an iPhone."
 
 [agent."com.apple.transparencyStaticKey"]
 program = "/usr/libexec/transparencyStaticKey"
@@ -234,4 +234,4 @@ program = "/usr/libexec/avconferenced"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The audio and video of FaceTime calls."
+description = "The audio and video of FaceTime calls."

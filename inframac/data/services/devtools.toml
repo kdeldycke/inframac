@@ -45,7 +45,7 @@ added = "15.8.2"
 program = "/usr/libexec/rosetta/oahd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "Translates the Intel code of apps ahead of time, for Rosetta."
+description = "Translates the Intel code of apps ahead of time, for Rosetta."
 
 [daemon."com.apple.oahd-root-helper"]
 program = "/usr/libexec/rosetta/oahd-root-helper"

@@ -25,7 +25,7 @@ added = "15.8.2"
 program = "/usr/sbin/auditd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
-role = "Manages the log files of the BSM audit."
+description = "Manages the log files of the BSM audit."
 
 [daemon."com.apple.getty"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -64,7 +64,7 @@ added = "15.8.2"
 program = "/usr/sbin/sntpd"
 starts = ["at load", "kept alive"]
 added = "15.8.2"
-role = "The SNTP server, which gives the time to clients on the network."
+description = "The SNTP server, which gives the time to clients on the network."
 
 [daemon."com.apple.tftpd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -103,7 +103,7 @@ added = "15.8.2"
 program = "/usr/sbin/httpd-wrapper"
 starts = ["kept alive"]
 added = "15.8.2"
-role = "The Apache web server."
+description = "The Apache web server."
 
 [daemon."org.net-snmp.snmpd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.

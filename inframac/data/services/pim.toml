@@ -21,7 +21,7 @@ added = "15.8.2"
 program = "/System/Library/Frameworks/PaperKit.framework/Contents/LinkedNotesUIService.app/Contents/MacOS/LinkedNotesUIService"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Shows the backlinks of Notes."
+description = "Shows the backlinks of Notes."
 
 [agent."com.apple.calaccessd"]
 # On a server under macOS 27.2.1, with SIP on, it held 52 MB, in the sessions of 2 accounts.
@@ -41,13 +41,13 @@ program = "/System/Library/PrivateFrameworks/ContactsDonation.framework/Versions
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Feeds Contacts to Siri Suggestions."
+description = "Feeds Contacts to Siri Suggestions."
 
 [agent."com.apple.contacts.postersyncd"]
 program = "/System/Library/Frameworks/Contacts.framework/Support/postersyncd"
 starts = ["on demand"]
 added = "26.7.2"
-role = "Syncs the contact posters."
+description = "Syncs the contact posters."
 
 [agent."com.apple.contactsd"]
 # On macOS 26, a report says that the App Store freezes without it. This changes no record: the `admin` and `guest` accounts that turn it off also turn off the agents of the App Store, like [`com.apple.storeuid`](com.apple.storeuid.md) and [`com.apple.commerce`](com.apple.commerce.md).
@@ -58,7 +58,7 @@ starts = ["on an event", "on demand"]
 sessions = ["Background"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The contacts database, for the apps that use the Contacts API."
+description = "The contacts database, for the apps that use the Contacts API."
 
 [agent."com.apple.dataaccess.dataaccessd"]
 # On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
@@ -66,7 +66,7 @@ program = "/System/Library/PrivateFrameworks/DataAccess.framework/Support/dataac
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Syncs the Exchange, CardDAV and CalDAV accounts."
+description = "Syncs the Exchange, CardDAV and CalDAV accounts."
 
 [agent."com.apple.email.maild"]
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the sessions of 2 accounts.
@@ -92,7 +92,7 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The actions on the people of Contacts, like a FaceTime call."
+description = "The actions on the people of Contacts, like a FaceTime call."
 
 [agent."com.apple.recentsd"]
 # On a server under macOS 27.2.1, with SIP on, it held 10 MB, in the sessions of 2 accounts.

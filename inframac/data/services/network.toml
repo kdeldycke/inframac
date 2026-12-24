@@ -11,7 +11,7 @@ cost = "Built-in VPNs, captive portal checks, Internet Sharing, file sharing and
 program = "/System/Library/Frameworks/CoreServices.framework/Frameworks/AE.framework/Versions/A/Support/AEServer"
 starts = ["on demand"]
 added = "15.8.2"
-role = "The Remote Apple Events server."
+description = "The Remote Apple Events server."
 
 [daemon."com.apple.Kerberos.kadmind"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -32,7 +32,7 @@ added = "15.8.2"
 program = "/usr/libexec/InternetSharing"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Sets up Internet Sharing."
+description = "Sets up Internet Sharing."
 
 [daemon."com.apple.bootpd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -54,7 +54,7 @@ added = "15.8.2"
 program = "/usr/libexec/dhcp6d"
 starts = ["kept alive"]
 added = "15.8.2"
-role = "The DHCPv6 server of Internet Sharing."
+description = "The DHCPv6 server of Internet Sharing."
 
 [daemon."com.apple.ftp-proxy"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -86,7 +86,7 @@ added = "15.8.2"
 program = "/usr/libexec/rpcsvchost"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Spotlight searches over SMB."
+description = "Spotlight searches over SMB."
 
 [daemon."com.apple.msrpc.netlogon"]
 program = "/usr/libexec/rpcsvchost"
@@ -99,7 +99,7 @@ added = "15.8.2"
 program = "/usr/libexec/rpcsvchost"
 starts = ["on demand"]
 added = "15.8.2"
-role = "The list of shares of the SMB server."
+description = "The list of shares of the SMB server."
 
 [daemon."com.apple.msrpc.wkssvc"]
 program = "/usr/libexec/rpcsvchost"
@@ -124,7 +124,7 @@ first-seen = "27.2.1"
 program = "/usr/sbin/netbiosd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "NetBIOS: registers the names of the Mac, and browses those of the network for mDNSResponder."
+description = "NetBIOS: registers the names of the Mac, and browses those of the network for mDNSResponder."
 
 [daemon."com.apple.nfsconf"]
 program = "/sbin/mount_nfs"
@@ -138,7 +138,7 @@ added = "15.8.2"
 program = "/sbin/nfsd"
 starts = ["kept alive"]
 added = "15.8.2"
-role = "The NFS server, for the folders that `/etc/exports` lists."
+description = "The NFS server, for the folders that `/etc/exports` lists."
 
 [daemon."com.apple.postfix.master"]
 program = "/usr/libexec/postfix/master"
@@ -170,7 +170,7 @@ added = "15.8.2"
 program = "/usr/sbin/smbd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "The SMB server of File Sharing."
+description = "The SMB server of File Sharing."
 
 [daemon."com.apple.srp-mdns-proxy"]
 program = "/usr/libexec/srp-mdns-proxy"

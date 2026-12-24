@@ -10,7 +10,7 @@ program = "/usr/libexec/AssetCache/AssetCache"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Content Caching: keeps the software and content from Apple that the devices of the network download."
+description = "Content Caching: keeps the software and content from Apple that the devices of the network download."
 
 [daemon."com.apple.AssetCacheLocatorService"]
 # On a server under macOS 27.2.1, with SIP on, it held 28 MB, for the system and in the sessions of 2 accounts.
@@ -72,7 +72,7 @@ first-seen = "27.2.1"
 program = "/System/Library/PrivateFrameworks/BridgeOSSoftwareUpdate.framework/Support/bosUpdateProxy"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "The firmware and update proxy of the T2 chip and of Apple silicon."
+description = "The firmware and update proxy of the T2 chip and of Apple silicon."
 
 [daemon."com.apple.mobile.NRDUpdated"]
 program = "/usr/libexec/NRDUpdated"
@@ -137,7 +137,7 @@ starts = ["on an event", "on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Shows the notifications of pending updates."
+description = "Shows the notifications of pending updates."
 
 [agent."com.apple.backgroundassets.user"]
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
@@ -158,7 +158,7 @@ first-seen = "27.2.1"
 program = "/usr/libexec/languageassetd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "Downloads the language assets of Siri, dictation and translation."
+description = "Downloads the language assets of Siri, dictation and translation."
 
 [agent."com.apple.timezoneupdates.tznotify"]
 program = "/usr/libexec/tznotify"

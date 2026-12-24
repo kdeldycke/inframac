@@ -27,11 +27,11 @@ program = "/usr/libexec/mlhostd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Hosts the on-device training of models (Lighthouse)."
+description = "Hosts the on-device training of models (Lighthouse)."
 
 [agent."com.apple.mlruntimed"]
 program = "/usr/libexec/mlruntimed"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Runs the federated evaluation of the models of Apple."
+description = "Runs the federated evaluation of the models of Apple."

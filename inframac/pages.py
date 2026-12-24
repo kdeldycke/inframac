@@ -540,7 +540,7 @@ def _service_page(
         f"---\norphan: true\nedit-path: {SERVICE_SOURCE}/{found[0][0].key}.toml\n---",
         f"# {{octicon}}`server` {label}",
     ]
-    jobs = dict.fromkeys(entry.role for _, entry in found if entry.role)
+    jobs = dict.fromkeys(entry.description for _, entry in found if entry.description)
     if jobs:
         blocks.append(" ".join(jobs))
     if sip:

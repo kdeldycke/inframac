@@ -10,7 +10,7 @@ program = "/usr/libexec/PowerUIAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Optimized battery charging, the charge limit and the notifications of Low Power Mode."
+description = "Optimized battery charging, the charge limit and the notifications of Low Power Mode."
 
 [daemon."com.apple.SafeEjectGPUStartupDaemon"]
 program = "/System/Library/CoreServices/Menu Extras/SafeEjectGPUExtra.menu/Contents/MacOS/SafeEjectGPUStartupDaemon"
@@ -59,7 +59,7 @@ program = "/usr/libexec/ospredictiond"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Predicts the behavior of the system."
+description = "Predicts the behavior of the system."
 
 [daemon."com.apple.powerd.swd"]
 program = "/System/Library/CoreServices/powerd.bundle/swd"
@@ -93,7 +93,7 @@ first-seen = "27.2.1"
 program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/ReportGPURestart"
 starts = ["on request"]
 added = "15.8.2"
-role = "Reports the restarts of the GPU."
+description = "Reports the restarts of the GPU."
 
 [agent."com.apple.SafeEjectGPUAgent"]
 program = "/System/Library/CoreServices/Menu Extras/SafeEjectGPUExtra.menu/Contents/MacOS/SafeEjectGPUAgent"
@@ -134,7 +134,7 @@ program = "/System/Library/CoreServices/PowerChime.app/Contents/MacOS/PowerChime
 starts = ["on an event"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
-role = "The chime of a laptop that starts charging."
+description = "The chime of a laptop that starts charging."
 
 [agent."com.apple.thermaltrap"]
 program = "/System/Library/CoreServices/ThermalTrap.app/Contents/MacOS/ThermalTrap"

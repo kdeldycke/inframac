@@ -42,7 +42,7 @@ starts = ["at load", "kept alive", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Shows the input menu in the menu bar."
+description = "Shows the input menu in the menu bar."
 
 [agent."com.apple.TextInputSwitcher"]
 # On a server under macOS 27.2.1, with SIP on, it held 55 MB, in the sessions of 2 accounts.
@@ -105,4 +105,4 @@ program = "/System/Library/Frameworks/Translation.framework/translationd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Translation, for the Translate app and Safari."
+description = "Translation, for the Translate app and Safari."

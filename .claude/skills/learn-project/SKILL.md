@@ -85,7 +85,7 @@ A choice of the project ends nowhere.
 
 ## Compare with inframac
 
-- **The catalog**, `inframac/data/services/*.toml`: look up each label that the project names. List the labels that the catalog lacks, and the entries that have no `role`.
+- **The catalog**, `inframac/data/services/*.toml`: look up each label that the project names. List the labels that the catalog lacks, and the entries that have no `description`.
 - **The records**, `inframac/data/records/*.toml`: look up each item that a role must turn off or on. The policy of `AGENTS.md` decides, not the project: turn off what a role does not need, everywhere but the `owner` account of a `desktop`.
 - **A label that no scan found**: check it on a Mac with `inframac services` or `inframac lint-services` before you add it. A project can list a label that macOS never shipped, or that a later version dropped. It can also name the file of a property list whose `Label` differs, like `com.apple.notificationcenterui.plist`, or an XPC service of a framework, which `launchctl print` finds in the `user` or `system` domain with no property list: the services page lists both kinds.
 - **A key that a project writes**: search the binaries that `BINARY_GLOBS` of `inframac/engine/lint.py` names for the key. A key that no binary carries changes nothing, and a miss on a key of 15 bytes or less proves nothing.
@@ -103,7 +103,7 @@ Write each fact in the plain style of the docs (ASD-STE100), as a statement abou
 - Edit it from a script, with `inframac.catalog.load_catalog()` and `write_catalog(catalog, default_folder())`. Never rewrite a data file with a regular expression over its whole text: a collapse of blank lines once broke a shell script that a records file holds.
 - A note is the comment right below the header of a table, in MyST Markdown: one paragraph per line, and a line of `#` alone between two paragraphs.
 - Link another service as `` [`com.apple.akd`](com.apple.akd.md) ``. A link whose target ends in `.md` must name a page of the docs, or `test_each_link_of_the_notes_names_a_page` fails.
-- Give `role` one short sentence on what the service does, only where it says more than the label. Check it against the manual page of the program, when macOS ships one: `man -w {program}`.
+- Give `description` one short sentence on what the service does, only where it says more than the label. Check it against the manual page of the program, when macOS ships one: `man -w {program}`.
 - Put a measure in its own paragraph, last. A size from `du` counts each APFS clone whole, which is not the space that a delete frees: measure no folder of clones, like the `MMCS/ClonedFiles` of a CloudKit cache.
 
 **The records:** add or change a record only for an item that a role must turn off or on. Check each record that turns something off against what breaks without it. A service that an update, a login or a backup needs stays on, with the reason in a comment.

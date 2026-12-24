@@ -34,7 +34,7 @@ program = "/System/Cryptexes/App/usr/libexec/PasswordBreachAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Checks the saved passwords against known leaks. It needs iCloud Keychain."
+description = "Checks the saved passwords against known leaks. It needs iCloud Keychain."
 
 [agent."com.apple.coreidvd"]
 program = "/usr/libexec/coreidvd"
@@ -47,7 +47,7 @@ program = "/System/Library/Frameworks/FinanceKit.framework/financed"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The finance data of Wallet and Apple Card."
+description = "The finance data of Wallet and Apple Card."
 
 [agent."com.apple.keychainsharingmessagingd"]
 program = "/usr/libexec/keychainsharingmessagingd"
@@ -64,7 +64,7 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Apple Pay and Wallet."
+description = "Apple Pay and Wallet."
 
 [agent."com.apple.seserviced"]
 program = "/usr/libexec/seserviced"

@@ -63,7 +63,7 @@ program = "/System/Library/CoreServices/ReportCrash"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Writes the crash reports of the processes that run as root."
+description = "Writes the crash reports of the processes that run as root."
 
 [daemon."com.apple.ReportMemoryException"]
 program = "/usr/libexec/ReportMemoryException"
@@ -87,7 +87,7 @@ program = "/System/Library/CoreServices/SubmitDiagInfo"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Sends the diagnostics to Apple."
+description = "Sends the diagnostics to Apple."
 
 [daemon."com.apple.analyticsd"]
 # ```{warning}
@@ -100,7 +100,7 @@ starts = ["on an event", "on demand"]
 sessions = ["System"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Sends the diagnostics and usage data to Apple."
+description = "Sends the diagnostics and usage data to Apple."
 
 [daemon."com.apple.appleseed.fbahelperd"]
 program = "/System/Library/CoreServices/Applications/Feedback Assistant.app/Contents/Library/LaunchServices/fbahelperd"
@@ -117,7 +117,7 @@ program = "/usr/libexec/audioanalyticsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Collects the audio usage data, for the accounts that share analytics."
+description = "Collects the audio usage data, for the accounts that share analytics."
 
 [daemon."com.apple.cloudtelemetryd"]
 program = "/System/Library/PrivateFrameworks/CloudTelemetry.framework/Support/cloudtelemetryd"
@@ -139,7 +139,7 @@ starts = ["on demand"]
 sessions = ["System"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Manages the cache of the symbols of the libraries of macOS."
+description = "Manages the cache of the symbols of the libraries of macOS."
 
 [daemon."com.apple.csrutil.report"]
 program = "/usr/bin/csrutil"
@@ -150,7 +150,7 @@ added = "15.8.2"
 program = "/usr/libexec/diagnosticd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Streams the system log live, to `log stream` and Console."
+description = "Streams the system log live, to `log stream` and Console."
 
 [daemon."com.apple.diagnosticextensions.osx.spotlight.helper"]
 program = "/System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-spotlight.appex/Contents/XPCServices/SpotlightHelper"
@@ -181,7 +181,7 @@ program = "/System/Library/PrivateFrameworks/EcosystemAnalytics.framework/Suppor
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Reports to Apple which frameworks and APIs the apps of other developers use."
+description = "Reports to Apple which frameworks and APIs the apps of other developers use."
 
 [daemon."com.apple.ionodecache"]
 program = "/System/Library/CoreServices/ionodecache"
@@ -193,7 +193,7 @@ program = "/usr/libexec/dbtelemetryd"
 starts = ["on an event"]
 added = "27.0.1"
 first-seen = "27.2.1"
-role = "The telemetry of the SQLite databases, as a background task."
+description = "The telemetry of the SQLite databases, as a background task."
 
 [daemon."com.apple.logkextloadsd"]
 program = "/usr/libexec/logkextloadsd"
@@ -226,7 +226,7 @@ added = "15.8.2"
 program = "/usr/libexec/perfpowermetricd"
 starts = ["on demand"]
 added = "26.7.2"
-role = "The metrics of performance and power."
+description = "The metrics of performance and power."
 
 [daemon."com.apple.powerdatad"]
 program = "/usr/libexec/powerdatad"
@@ -238,20 +238,20 @@ added = "15.8.2"
 program = "/usr/libexec/powerlogHelperd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Logs the battery use, for the battery graph of System Settings."
+description = "Logs the battery use, for the battery graph of System Settings."
 
 [daemon."com.apple.rtcreportingd"]
 program = "/usr/libexec/rtcreportingd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Reports the call quality of FaceTime and WebRTC."
+description = "Reports the call quality of FaceTime and WebRTC."
 
 [daemon."com.apple.signpost.signpost_reporter"]
 program = "/usr/libexec/signpost_reporter"
 starts = ["on an event"]
 added = "15.8.2"
-role = "Reports performance telemetry from signposts."
+description = "Reports performance telemetry from signposts."
 
 [daemon."com.apple.spindump"]
 # On a server under macOS 27.2.1, with SIP on, it held 73 MB, for the system.
@@ -259,7 +259,7 @@ program = "/usr/sbin/spindump"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Detects hangs and writes spin reports."
+description = "Detects hangs and writes spin reports."
 
 [daemon."com.apple.symptomsd"]
 program = "/usr/libexec/symptomsd"
@@ -311,7 +311,7 @@ first-seen = "27.2.1"
 program = "/usr/libexec/tailspind"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "The helper of `tailspin`, which keeps the last 20 seconds of the system for hang reports."
+description = "The helper of `tailspin`, which keeps the last 20 seconds of the system for hang reports."
 
 [daemon."com.apple.triald.system"]
 # On a server under macOS 27.2.1, with SIP on, it held 11 MB, for the system.
@@ -319,7 +319,7 @@ program = "/usr/libexec/triald_system"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Trial: the experiments of Apple, and its rollouts of assets, for the system daemons."
+description = "Trial: the experiments of Apple, and its rollouts of assets, for the system daemons."
 
 [daemon."com.apple.usbctelemetryd"]
 program = "/usr/libexec/usbctelemetryd"
@@ -339,7 +339,7 @@ first-seen = "27.2.1"
 program = "/System/Library/CoreServices/Diagnostics Reporter.app/Contents/MacOS/Diagnostics Reporter"
 starts = ["on a path"]
 added = "15.8.2"
-role = "Shows the dialog of an app that quit unexpectedly, with its Report button."
+description = "Shows the dialog of an app that quit unexpectedly, with its Report button."
 
 [agent."com.apple.ReportCrash"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -355,7 +355,7 @@ program = "/System/Library/CoreServices/ReportCrash"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Writes the crash reports."
+description = "Writes the crash reports."
 
 [agent."com.apple.analyticsagent"]
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
@@ -369,7 +369,7 @@ program = "/System/Library/CoreServices/Applications/Feedback Assistant.app/Cont
 starts = ["on a schedule"]
 sessions = ["Aqua"]
 added = "15.8.2"
-role = "Reports the use of beta software to Apple."
+description = "Reports the use of beta software to Apple."
 
 [agent."com.apple.appleseed.seedusaged.postinstall"]
 program = "/System/Library/CoreServices/Applications/Feedback Assistant.app/Contents/Library/LaunchServices/seedusaged"
@@ -387,7 +387,7 @@ program = "/usr/libexec/diagnosticextensionsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Gathers the diagnostic files of the feedback tools of Apple."
+description = "Gathers the diagnostic files of the feedback tools of Apple."
 
 [agent."com.apple.diagnostics_agent"]
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, in the sessions of 2 accounts.
@@ -425,14 +425,14 @@ program = "/System/Library/PrivateFrameworks/GeoAnalytics.framework/geoanalytics
 starts = ["every 432000 s", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The telemetry of maps and location."
+description = "The telemetry of maps and location."
 
 [agent."com.apple.inputanalyticsd"]
 program = "/usr/libexec/inputanalyticsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The analytics of typing and touch."
+description = "The analytics of typing and touch."
 
 [agent."com.apple.loginwindow.LWWeeklyMessageTracer"]
 program = "/System/Library/CoreServices/loginwindow.app/Contents/Resources/LWAnalytics"
@@ -445,7 +445,7 @@ program = "/usr/libexec/metrickitd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "MetricKit: the power and performance metrics of apps."
+description = "MetricKit: the power and performance metrics of apps."
 
 [agent."com.apple.parsec-fbf"]
 # On a server under macOS 27.2.1, with SIP on, it held 19 MB, in the sessions of 2 accounts.
@@ -453,7 +453,7 @@ program = "/System/Library/PrivateFrameworks/CoreParsec.framework/parsec-fbf"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Uploads the analytics of Siri Search."
+description = "Uploads the analytics of Siri Search."
 
 [agent."com.apple.pluginkit.pkreporter"]
 program = "/usr/libexec/pkreporter"
@@ -477,7 +477,7 @@ starts = ["on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The agent of spindump, which reports the hangs of processes."
+description = "The agent of spindump, which reports the hangs of processes."
 
 [agent."com.apple.symptomsd-diag.agent"]
 program = "/usr/libexec/symptomsd-diag"
@@ -502,4 +502,4 @@ program = "/usr/libexec/triald"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Trial: the experiments of Apple, and its rollouts of features and assets, for every app."
+description = "Trial: the experiments of Apple, and its rollouts of features and assets, for every app."

@@ -47,7 +47,7 @@ program = "/usr/libexec/fskitd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Manages the volumes of FSKit, and passes the requests of the kernel to the file systems that run in user space."
+description = "Manages the volumes of FSKit, and passes the requests of the kernel to the file systems that run in user space."
 
 [daemon."com.apple.filesystems.userfs_helper"]
 program = "/System/Library/PrivateFrameworks/UserFS.framework/Resources/userfs_helper"
@@ -63,7 +63,7 @@ added = "15.8.2"
 program = "/System/Library/PrivateFrameworks/UserFS.framework/userfsd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Mounts the disks whose file system runs in user space, like exFAT, MS-DOS (FAT) and NTFS."
+description = "Mounts the disks whose file system runs in user space, like exFAT, MS-DOS (FAT) and NTFS."
 
 [daemon."com.apple.fskit.fskit_helper"]
 program = "/usr/libexec/fskit_helper"
@@ -83,7 +83,7 @@ program = "/System/Library/PrivateFrameworks/GenerationalStorage.framework/Versi
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Stores the earlier versions of documents."
+description = "Stores the earlier versions of documents."
 
 [daemon."com.apple.scsid"]
 program = "/usr/libexec/scsid"
@@ -150,7 +150,7 @@ program = "/System/Library/PrivateFrameworks/StorageManagement.framework/PlugIns
 starts = ["on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
-role = "Sizes the categories of the Storage pane of System Settings."
+description = "Sizes the categories of the Storage pane of System Settings."
 
 [agent."com.apple.apfsuseragent"]
 program = "/System/Library/CoreServices/APFSUserAgent"

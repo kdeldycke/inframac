@@ -8,7 +8,7 @@ program = "/System/Library/PrivateFrameworks/BiomeStreams.framework/Support/biom
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The Biome event hub of the system."
+description = "The Biome event hub of the system."
 
 [daemon."com.apple.contextstored"]
 # On macOS 26, it can leak more than 30 GB of memory.
@@ -25,7 +25,7 @@ program = "/usr/libexec/coreduetd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Tracks the activity for proactive features."
+description = "Tracks the activity for proactive features."
 
 [daemon."com.apple.metadata.mds"]
 # `mdutil -a -d` stops the indexing, yet `launchd` keeps this daemon running. On macOS 26, turning it off with `launchctl` made a typed search of Command-Space find nothing, where macOS 27 still finds the app.
@@ -37,13 +37,13 @@ program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Framewor
 starts = ["at load", "kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The Spotlight server: without it, Spotlight indexes no new file."
+description = "The Spotlight server: without it, Spotlight indexes no new file."
 
 [daemon."com.apple.metadata.mds.index"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Helps the Spotlight server index: without it, Spotlight indexes no new file."
+description = "Helps the Spotlight server index: without it, Spotlight indexes no new file."
 
 [daemon."com.apple.metadata.mds.index.readonly"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
@@ -68,7 +68,7 @@ program = "/System/Library/PrivateFrameworks/BiomeStreams.framework/Support/Biom
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The Biome event hub of the account."
+description = "The Biome event hub of the account."
 
 [agent."com.apple.ContextStoreAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 32 MB, in the sessions of 2 accounts.
@@ -76,14 +76,14 @@ program = "/System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources
 starts = ["at load", "kept alive", "on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The context store agent of CoreDuet."
+description = "The context store agent of CoreDuet."
 
 [agent."com.apple.Spotlight"]
 # On macOS 27, the feature flag `IntelligenceFlow/Campo` disables this agent, and [`com.apple.campo`](com.apple.campo.md) draws the Spotlight panel instead.
 program = "/System/Library/CoreServices/Spotlight.app/Contents/MacOS/Spotlight"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
-role = "Shows Spotlight in the menu bar."
+description = "Shows Spotlight in the menu bar."
 
 [agent."com.apple.biomesyncd"]
 program = "/usr/libexec/biomesyncd"
@@ -91,7 +91,7 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Syncs the Biome events across devices."
+description = "Syncs the Biome events across devices."
 
 [agent."com.apple.coreimportd"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/coreimportd"
@@ -109,7 +109,7 @@ program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Framewor
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "CoreSpotlight, which indexes the content of apps."
+description = "CoreSpotlight, which indexes the content of apps."
 
 [agent."com.apple.corespotlightservice"]
 program = "/System/Library/Frameworks/CoreSpotlight.framework/CoreSpotlightService"
@@ -122,7 +122,7 @@ program = "/usr/libexec/duetexpertd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The prediction engine of the suggestions."
+description = "The prediction engine of the suggestions."
 
 [agent."com.apple.filederivatived"]
 # On a server under macOS 27.2.1, with SIP on, it held 52 MB, in the sessions of 3 accounts.
@@ -142,7 +142,7 @@ program = "/usr/libexec/hybridsearchd"
 starts = ["on an event", "on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
-role = "Generative search: indexing and queries."
+description = "Generative search: indexing and queries."
 
 [agent."com.apple.knowledge-agent"]
 # On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
@@ -218,7 +218,7 @@ program = "/System/Library/PrivateFrameworks/CoreParsec.framework/parsecd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The backend of the suggestions of Siri and Spotlight."
+description = "The backend of the suggestions of Siri and Spotlight."
 
 [agent."com.apple.proactived"]
 # On a server under macOS 27.2.1, with SIP on, it held 26 MB, in the sessions of 2 accounts.
@@ -247,7 +247,7 @@ added = "26.7.2"
 program = "/System/Library/Frameworks/CoreSpotlight.framework/spotlightknowledged"
 starts = ["on an event"]
 added = "15.8.2"
-role = "The semantic search of CoreSpotlight."
+description = "The semantic search of CoreSpotlight."
 
 [agent."com.apple.spotlightknowledged.importer"]
 program = "/usr/libexec/spotlightknowledged.importer"
@@ -267,10 +267,10 @@ program = "/System/Library/PrivateFrameworks/CoreSuggestions.framework/Versions/
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Finds contacts, events and names in the content of Spotlight, Mail and Messages, for Found in Apps and QuickType."
+description = "Finds contacts, events and names in the content of Spotlight, Mail and Messages, for Found in Apps and QuickType."
 
 [agent."com.apple.synapse.contentlinkingd"]
 program = "/System/Library/PrivateFrameworks/Synapse.framework/Support/contentlinkingd"
 starts = ["on demand"]
 added = "15.8.2"
-role = "The content links between Notes and Safari, like backlinks."
+description = "The content links between Notes and Safari, like backlinks."

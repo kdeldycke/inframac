@@ -10,7 +10,7 @@ program = "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cl
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The daemon behind CloudKit."
+description = "The daemon behind CloudKit."
 
 [agent."com.apple.AOSHeartbeat"]
 program = "/System/Library/PrivateFrameworks/AOSKit.framework/Helpers/AOSHeartbeat.app/Contents/MacOS/AOSHeartbeat"
@@ -65,7 +65,7 @@ program = "/System/Library/PrivateFrameworks/iCloudDriveCore.framework/Versions/
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Syncs iCloud Drive."
+description = "Syncs iCloud Drive."
 
 [agent."com.apple.cdpd"]
 program = "/System/Library/PrivateFrameworks/CoreCDP.framework/Versions/A/Resources/cdpd"
@@ -73,7 +73,7 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Recovers the iCloud account and escrows its keychain, like through recovery contacts."
+description = "Recovers the iCloud account and escrows its keychain, like through recovery contacts."
 
 [agent."com.apple.ckdiscretionaryd"]
 program = "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/ckdiscretionaryd"
@@ -91,7 +91,7 @@ program = "/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cl
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The daemon behind CloudKit."
+description = "The daemon behind CloudKit."
 
 [agent."com.apple.cloudsettingssyncagent"]
 program = "/System/Library/CoreServices/CloudSettingsSyncAgent"
@@ -122,7 +122,7 @@ added = "15.8.2"
 program = "/usr/libexec/icloudmailagent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "iCloud Mail, for the Mail app."
+description = "iCloud Mail, for the Mail app."
 
 [agent."com.apple.icloudwebd"]
 program = "/usr/libexec/icloudwebd"
@@ -145,7 +145,7 @@ program = "/usr/libexec/networkserviceproxy"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The transparent proxy of the services of Apple, like iCloud Private Relay: it downloads their configuration and carries some of their traffic."
+description = "The transparent proxy of the services of Apple, like iCloud Private Relay: it downloads their configuration and carries some of their traffic."
 
 [agent."com.apple.protectedcloudstorage.protectedcloudkeysyncing"]
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, in the sessions of 2 accounts.
@@ -154,13 +154,13 @@ starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Backs up and syncs the encrypted keys of Protected Cloud Storage to CloudKit."
+description = "Backs up and syncs the encrypted keys of Protected Cloud Storage to CloudKit."
 
 [agent."com.apple.security.cloudkeychainproxy3"]
 program = "/System/Library/Frameworks/Security.framework/Versions/A/Resources/CloudKeychainProxy.bundle/Contents/MacOS/CloudKeychainProxy"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "Part of the sync of iCloud Keychain."
+description = "Part of the sync of iCloud Keychain."
 
 [agent."com.apple.security.keychain-circle-notification"]
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the session of 1 account.
@@ -176,7 +176,7 @@ program = "/System/Library/PrivateFrameworks/SyncedDefaults.framework/Support/sy
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Syncs the preferences of apps through iCloud."
+description = "Syncs the preferences of apps through iCloud."
 
 [agent."com.apple.syncservices.SyncServer"]
 program = "/System/Library/Frameworks/SyncServices.framework/Versions/Current/Resources/SyncServer.app/Contents/MacOS/SyncServer"

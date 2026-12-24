@@ -44,7 +44,7 @@ program = "/usr/libexec/eligibilityd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Decides which features the Mac can run, like Apple Intelligence."
+description = "Decides which features the Mac can run, like Apple Intelligence."
 
 [daemon."com.apple.modelcatalogd"]
 # Its set of models, `com.apple.modelcatalog`, holds the foundation models of Apple Intelligence, of the asset type `com.apple.MobileAsset.UAF.FM.GenerativeModels`. On macOS 27.0.1, a report says that Siri Classic, set in Screen Time > Content & Privacy > Siri, still sets a timer by voice without them.
@@ -64,7 +64,7 @@ program = "/System/Library/PrivateFrameworks/ModelCatalogRuntime.framework/Versi
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The catalog of the models of Apple Intelligence."
+description = "The catalog of the models of Apple Intelligence."
 
 [daemon."com.apple.modelmanagerd"]
 # On macOS 27.3.1, `BlackPowderInferenceExtension.appex`, in `/System/Library/ExtensionKit/Extensions`, is an extension of the point `com.apple.modelmanager.inferenceprovider`. A report says that it sends the requests to the models of other providers, like ChatGPT and Qwen, and that it runs as `_modelmanagerd`, on macOS 27.3. So a proxy that decrypts this traffic needs a certificate that the System keychain trusts.
@@ -78,7 +78,7 @@ program = "/usr/libexec/modelmanagerd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Manages and downloads the models of Apple Intelligence."
+description = "Manages and downloads the models of Apple Intelligence."
 
 [agent."com.apple.GenerativeFunctions.agentstored"]
 # Siri AI, [`com.apple.campo`](com.apple.campo.md), retries this service at full CPU while it runs without it. So it goes off in the same run as Siri AI.
@@ -88,7 +88,7 @@ program = "/System/Library/PrivateFrameworks/AgentSessionKitRuntime.framework/Ve
 starts = ["on an event", "on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
-role = "Stores the agent sessions of Apple Intelligence."
+description = "Stores the agent sessions of Apple Intelligence."
 
 [agent."com.apple.ModelCatalogAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 19 MB, in the sessions of 2 accounts.
@@ -96,7 +96,7 @@ program = "/System/Library/PrivateFrameworks/ModelCatalogRuntime.framework/Versi
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The catalog of the models of Apple Intelligence, for the account."
+description = "The catalog of the models of Apple Intelligence, for the account."
 
 [agent."com.apple.Siri.agent"]
 # On macOS 26, the iCloud sign-in dialog calls its Mach services, even with Siri off: without it, the sign-in fails with `AKAnisetteError Code=-8025`.
@@ -110,7 +110,7 @@ added = "15.8.2"
 program = "/System/Library/PrivateFrameworks/SiriTTSTraining.framework/SiriTTSTrainingAgent"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Trains the voice of Siri."
+description = "Trains the voice of Siri."
 
 [agent."com.apple.assistant_cdmd"]
 # On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
@@ -118,13 +118,13 @@ program = "/System/Library/PrivateFrameworks/ContinuousDialogManagerService.fram
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The continuous dialog manager of Siri, which handles its natural language understanding."
+description = "The continuous dialog manager of Siri, which handles its natural language understanding."
 
 [agent."com.apple.assistant_service"]
 program = "/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/Support/assistant_service"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "Runs the requests of Siri."
+description = "Runs the requests of Siri."
 
 [agent."com.apple.assistantd"]
 # On macOS 27.2.1, it keeps the state of Siri in `SiriAvailability` of `com.apple.assistant.backedup`, with `isAvailable`, `desiredOrchestrationMode`, `unavailabilityReasons` and the capabilities of each mode. Reports say that the mode 4 runs Siri with Apple Intelligence on macOS 26.5, and that 5 runs Siri AI on macOS 27, where `assistantd` computes the mode itself.
@@ -138,7 +138,7 @@ program = "/System/Library/PrivateFrameworks/AssistantServices.framework/Version
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The core of Siri."
+description = "The core of Siri."
 
 [agent."com.apple.campo"]
 # On macOS 27.2.1, Command-Space opens nothing while it is off. So it goes off with Spotlight, and in the same run as [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md) and [`com.apple.GenerativeFunctions.agentstored`](com.apple.GenerativeFunctions.agentstored.md): Siri AI retries them at full CPU while it runs without them.
@@ -152,7 +152,7 @@ program = "/System/Applications/Siri AI.app/Contents/MacOS/Siri AI"
 starts = ["at load", "kept alive", "on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
-role = "Siri AI, which also draws the Spotlight panel of Command-Space."
+description = "Siri AI, which also draws the Spotlight panel of Command-Space."
 
 [agent."com.apple.corespeechd"]
 # On macOS 26 with SIP off, a report found it running after a restart, although disabled.
@@ -162,7 +162,7 @@ program = "/System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd"
 starts = ["at load", "kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The speech engine of Siri and dictation."
+description = "The speech engine of Siri and dictation."
 
 [agent."com.apple.generativeexperiencesd"]
 # Siri AI, [`com.apple.campo`](com.apple.campo.md), retries this service at full CPU while it runs without it. So it goes off in the same run as Siri AI.
@@ -172,7 +172,7 @@ program = "/System/Library/PrivateFrameworks/GenerativeExperiencesRuntime.framew
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Writing Tools and generative AI, through `ExternalProviderService`."
+description = "Writing Tools and generative AI, through `ExternalProviderService`."
 
 [agent."com.apple.imageplaygroundd"]
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, in the sessions of 2 accounts.
@@ -187,7 +187,7 @@ program = "/System/Library/PrivateFrameworks/IntelligenceFlowContextRuntime.fram
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Gathers context on the account and on the state of the device."
+description = "Gathers context on the account and on the state of the device."
 
 [agent."com.apple.intelligenceflowd"]
 # On a server under macOS 27.2.1, with SIP on, it held 42 MB, in the sessions of 2 accounts.
@@ -195,7 +195,7 @@ program = "/System/Library/PrivateFrameworks/IntelligenceFlowRuntime.framework/V
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The sessions between the apps and the intelligence services."
+description = "The sessions between the apps and the intelligence services."
 
 [agent."com.apple.intelligenceplatformd"]
 # It keeps the knowledge graph of the account in `~/Library/IntelligencePlatform`. On a desktop under macOS 27.3, that folder holds SQLite files, like `views.db`, `graph.db` and `keyvalue.db`, and a folder `Artifacts`. The table `viewConfigRecord` of `views.db` lists 102 views, and its table `viewState` gives each one an `enabledStatus` of 0. A report says that 1 turns a view off, a state that macOS gives some views itself, on macOS 27. The same report says that the graph keeps its people in `~/Library/Biome/databases/IntelligencePlatform.Entity/IntelligencePlatform.Entity.sqlite3`, and the names of the faces of Photos in `keyvalue.db`.
@@ -209,7 +209,7 @@ program = "/System/Library/PrivateFrameworks/IntelligencePlatformCore.framework/
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Builds the knowledge graph of the device and the account, and answers its queries."
+description = "Builds the knowledge graph of the device and the account, and answers its queries."
 
 [agent."com.apple.intelligencetasksd"]
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, in the sessions of 2 accounts.
@@ -224,7 +224,7 @@ program = "/System/Library/PrivateFrameworks/IntelligencePlatformCore.framework/
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Does the heavy work of the knowledge graph, with intelligenceplatformd."
+description = "Does the heavy work of the knowledge graph, with intelligenceplatformd."
 
 [agent."com.apple.linkd"]
 # Without it, the app actions of Shortcuts stop.
@@ -234,7 +234,7 @@ program = "/usr/libexec/linkd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The runtime of App Intents: the app actions of Shortcuts, Siri and Spotlight."
+description = "The runtime of App Intents: the app actions of Shortcuts, Siri and Spotlight."
 
 [agent."com.apple.privatecloudcomputed"]
 # A report says that it cannot attest the Mac while the boot arguments hold `amfi_get_out_of_my_way`, on macOS 26.5.
@@ -244,7 +244,7 @@ program = "/System/Library/PrivateFrameworks/PrivateCloudCompute.framework/priva
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Private Cloud Compute, which runs requests of Apple Intelligence in the cloud."
+description = "Private Cloud Compute, which runs requests of Apple Intelligence in the cloud."
 
 [agent."com.apple.siriactionsd"]
 # It also runs the Shortcuts app.
@@ -254,7 +254,7 @@ program = "/System/Library/PrivateFrameworks/VoiceShortcuts.framework/Versions/A
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Runs and syncs the shortcuts of the Shortcuts app."
+description = "Runs and syncs the shortcuts of the Shortcuts app."
 
 [agent."com.apple.siriappintentsd"]
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the sessions of 2 accounts.
@@ -302,7 +302,7 @@ added = "26.7.2"
 program = "/usr/libexec/textcontextd"
 starts = ["on demand"]
 added = "27.0.1"
-role = "Personal context, for personalization."
+description = "Personal context, for personalization."
 
 [agent."com.apple.textunderstandingd"]
 # On a server under macOS 27.2.1, with SIP on, it held 133 MB, in the sessions of 2 accounts.
@@ -322,4 +322,4 @@ program = "/System/Library/PrivateFrameworks/VisualIntelligenceServices.framewor
 starts = ["on an event", "on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
-role = "Visual Intelligence, on screenshots and the camera."
+description = "Visual Intelligence, on screenshots and the camera."

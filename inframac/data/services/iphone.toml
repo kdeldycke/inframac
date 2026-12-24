@@ -54,7 +54,7 @@ program = "/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/R
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Connects the Mac to iPhones and iPads, over USB or Wi-Fi."
+description = "Connects the Mac to iPhones and iPads, over USB or Wi-Fi."
 
 [agent."com.apple.AMPDeviceDiscoveryAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
@@ -62,7 +62,7 @@ program = "/System/Library/PrivateFrameworks/AMPDevices.framework/Versions/A/Sup
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Finds the devices of Music, not the Bluetooth of AirPods."
+description = "Finds the devices of Music, not the Bluetooth of AirPods."
 
 [agent."com.apple.AMPDevicesAgent"]
 # On macOS 27.2.1, the backups that Finder makes of an iPhone or iPad go to `~/Library/Application Support/MobileSync/Backup`, in one folder per device. A report that names no version of macOS says that a delete in that folder fails without Full Disk Access.
@@ -73,7 +73,7 @@ role = "Finds the devices of Music, not the Bluetooth of AirPods."
 program = "/System/Library/PrivateFrameworks/AMPDevices.framework/Versions/A/Support/AMPDevicesAgent"
 starts = ["on demand"]
 added = "15.8.2"
-role = "Syncs and backs up the iPhones and iPads connected to the Mac."
+description = "Syncs and backs up the iPhones and iPads connected to the Mac."
 
 [agent."com.apple.appplaceholdersyncd"]
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the sessions of 2 accounts.

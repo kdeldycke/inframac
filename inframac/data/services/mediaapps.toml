@@ -12,7 +12,7 @@ program = "/System/Library/PrivateFrameworks/AMPLibrary.framework/Versions/A/Sup
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The artwork of the media library of Music and TV, and of the sync of iPhone and iPod devices."
+description = "The artwork of the media library of Music and TV, and of the sync of iPhone and iPod devices."
 
 [agent."com.apple.AMPLibraryAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, in the session of 1 account.
@@ -20,7 +20,7 @@ program = "/System/Library/PrivateFrameworks/AMPLibrary.framework/Versions/A/Sup
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The media library of Music and TV."
+description = "The media library of Music and TV."
 
 [agent."com.apple.AMPSystemPlayerAgent"]
 program = "/System/Library/Frameworks/iTunesLibrary.framework/Versions/A/Support/AMPSystemPlayerAgent"
@@ -34,7 +34,7 @@ added = "15.8.2"
 program = "/System/Library/PrivateFrameworks/AMPSharing.framework/Versions/A/Support/mediasharingd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
-role = "Media Sharing: shares the media library of the account on the network."
+description = "Media Sharing: shares the media library of the account on the network."
 
 [agent."com.apple.bookassetd"]
 program = "/System/Library/PrivateFrameworks/BookLibraryCore.framework/Support/bookassetd"
@@ -52,7 +52,7 @@ program = "/System/Library/PrivateFrameworks/iTunesCloud.framework/Support/itune
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Apple Music and iTunes Match in the cloud."
+description = "Apple Music and iTunes Match in the cloud."
 
 [agent."com.apple.shazamd"]
 # On macOS 15.1.1, macOS does not let an app hide the menu bar item of Shazam.
@@ -60,7 +60,7 @@ program = "/System/Library/Frameworks/ShazamKit.framework/shazamd"
 starts = ["on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
-role = "Recognizes music with Shazam, from Control Center."
+description = "Recognizes music with Shazam, from Control Center."
 
 [agent."com.apple.shazameventsd"]
 # On a server under macOS 27.2.1, with SIP on, it held 26 MB, in the session of 1 account.
@@ -74,7 +74,7 @@ first-seen = "27.2.1"
 program = "/usr/libexec/tvremoted"
 starts = ["on demand"]
 added = "27.0.1"
-role = "The remote control of an Apple TV."
+description = "The remote control of an Apple TV."
 
 [agent."com.apple.videosubscriptionsd"]
 program = "/usr/libexec/videosubscriptionsd"
@@ -90,4 +90,4 @@ added = "15.8.2"
 program = "/System/Library/PrivateFrameworks/WatchListKit.framework/Support/watchlistd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
-role = "Supports the TV app."
+description = "Supports the TV app."

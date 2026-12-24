@@ -15,7 +15,7 @@ program = "/System/Library/PrivateFrameworks/ApplePushService.framework/apsd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The Apple Push Notification service, which receives the push notifications of apps and services."
+description = "The Apple Push Notification service, which receives the push notifications of apps and services."
 
 [agent."com.apple.StatusKitAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 29 MB, in the sessions of 2 accounts.
@@ -23,7 +23,7 @@ program = "/System/Library/PrivateFrameworks/StatusKit.framework/StatusKitAgent"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Shares the Focus status with other people, like in Messages."
+description = "Shares the Focus status with other people, like in Messages."
 
 [agent."com.apple.UserNotificationCenterAgent"]
 program = "/System/Library/CoreServices/UserNotificationCenter.app/Contents/MacOS/UserNotificationCenter"
@@ -45,7 +45,7 @@ starts = ["kept alive", "on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Hosts the widgets, which Notification Center loads on demand."
+description = "Hosts the widgets, which Notification Center loads on demand."
 
 [agent."com.apple.donotdisturbd"]
 # On macOS 27.2.1, without it, Notification Center keeps each notification in its list but shows no banner. `NotificationCenter` logs that it failed to get the suppression info of the notification, then mutes its banner as if Do Not Disturb were on: `muted by DND suppression: silence`. Once the agent runs, the banner shows. A report says that on macOS 26, Notification Center stops working without it.
@@ -55,7 +55,7 @@ program = "/System/Library/PrivateFrameworks/DoNotDisturbServer.framework/Suppor
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The Do Not Disturb mode and its settings."
+description = "The Do Not Disturb mode and its settings."
 
 [agent."com.apple.liveactivitiesd"]
 # On a server under macOS 27.2.1, with SIP on, it held 27 MB, in the sessions of 2 accounts.
@@ -73,7 +73,7 @@ program = "/System/Library/CoreServices/NotificationCenter.app/Contents/MacOS/No
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Notification Center, which shows the notifications."
+description = "Notification Center, which shows the notifications."
 
 [agent."com.apple.replicatord"]
 # On a server under macOS 27.2.1, with SIP on, it held 29 MB, in the sessions of 2 accounts.
@@ -81,7 +81,7 @@ program = "/System/Library/PrivateFrameworks/ReplicatorCore.framework/Support/re
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Syncs data with the paired devices, for the widgets, not for Time Machine."
+description = "Syncs data with the paired devices, for the widgets, not for Time Machine."
 
 [agent."com.apple.tipsd"]
 # On a server under macOS 27.2.1, with SIP on, it held 29 MB, in the sessions of 2 accounts.

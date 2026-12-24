@@ -12,7 +12,7 @@ program = "/usr/libexec/countryd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Estimates the country of the Mac, from its location, its IP address, and the Wi-Fi access points and devices nearby."
+description = "Estimates the country of the Mac, from its location, its IP address, and the Wi-Fi access points and devices nearby."
 
 [daemon."com.apple.findmy.findmybeaconingd"]
 # On macOS 26 with SIP off, a report found it running after a restart, although disabled.
@@ -20,7 +20,7 @@ program = "/usr/libexec/findmybeaconingd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The Find My beacon of the Mac."
+description = "The Find My beacon of the Mac."
 
 [daemon."com.apple.findmymacd"]
 program = "/System/Library/PrivateFrameworks/FindMyMac.framework/Resources/FindMyMacd"
@@ -39,7 +39,7 @@ program = "/usr/libexec/findmydeviced"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Find My Mac."
+description = "Find My Mac."
 
 [daemon."com.apple.icloud.searchpartyd"]
 # On a server under macOS 27.2.1, with SIP on, it held 20 MB, for the system.
@@ -47,7 +47,7 @@ program = "/usr/libexec/searchpartyd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The daemon of Find My."
+description = "The daemon of Find My."
 
 [daemon."com.apple.locationd"]
 # On macOS 27.3.1, its binary carries the keys `SimulatedLocationLatitude`, `SimulatedLocationLongitude` and `SimulatedLocationAccuracy`, and the domain `com.apple.locationd.notbackedup`. A report that names no version of macOS says that the account `_locationd` can hold these keys, in its ByHost preferences of `com.apple.locationd` or `com.apple.locationd.notbackedup`. `locationd` then gives that location to the apps that use Core Location, in place of the real one. The report writes the keys as root, with `launchctl asuser` and `sudo -u _locationd defaults -currentHost write`.
@@ -63,7 +63,7 @@ program = "/usr/libexec/locationd"
 starts = ["kept alive", "every 86400 s", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Location Services: the location of the Mac, and the authorizations of the apps, daemons and widgets that ask for it."
+description = "Location Services: the location of the Mac, and the authorizations of the apps, daemons and widgets that ask for it."
 
 [agent."com.apple.CoreLocationAgent"]
 # Without it, Find My stops working.
@@ -73,7 +73,7 @@ program = "/System/Library/CoreServices/CoreLocationAgent.app/Contents/MacOS/Cor
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The location authorization prompts of apps, daemons and widgets."
+description = "The location authorization prompts of apps, daemons and widgets."
 
 [agent."com.apple.findmy.findmylocateagent"]
 # On macOS 26 with SIP off, a report found it running after a restart, although disabled.
@@ -122,7 +122,7 @@ program = "/usr/libexec/milod"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "MicroLocation: learns places and rooms, for suggestions by location."
+description = "MicroLocation: learns places and rooms, for suggestions by location."
 
 [agent."com.apple.routined"]
 # On a server under macOS 27.2.1, with SIP on, it held 55 MB, in the sessions of 2 accounts.
@@ -130,4 +130,4 @@ program = "/usr/libexec/routined"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Significant locations and reminders by location."
+description = "Significant locations and reminders by location."

@@ -48,7 +48,7 @@ program = "/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Draws the Dock and Mission Control, and manages the Spaces and the hot corners."
+description = "Draws the Dock and Mission Control, and manages the Spaces and the hot corners."
 
 [agent."com.apple.FilesystemUI"]
 program = "/System/Library/CoreServices/KernelEventAgent.bundle/Contents/Resources/FileSystemUIAgent.app/Contents/MacOS/FileSystemUIAgent"
@@ -95,7 +95,7 @@ starts = ["at load", "kept alive", "on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "27.0.1"
 first-seen = "27.2.1"
-role = "Draws the menu bar and its items."
+description = "Draws the menu bar and its items."
 
 [agent."com.apple.OSDUIHelper"]
 program = "/System/Library/CoreServices/OSDUIHelper.app/Contents/MacOS/OSDUIHelper"
@@ -124,7 +124,7 @@ program = "/System/Library/CoreServices/SystemUIServer.app/Contents/MacOS/System
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Hosts the menu bar items of the bundles in `Menu Extras`, like that of Time Machine."
+description = "Hosts the menu bar items of the bundles in `Menu Extras`, like that of Time Machine."
 
 [agent."com.apple.WindowManager.agent"]
 # On macOS 27.2.1, this agent owns the window of the desktop wallpaper: the window list of a session names it as the owner of the `Wallpaper` window, which covers the screen below the desktop of Finder.
@@ -137,7 +137,7 @@ starts = ["kept alive", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Manages windows and the desktop wallpaper."
+description = "Manages windows and the desktop wallpaper."
 
 [agent."com.apple.controlcenter"]
 # On macOS 26, Control Center owns the window of each menu bar item, not the app that made the item.
@@ -152,7 +152,7 @@ starts = ["kept alive", "on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Draws Control Center and hosts menu bar items."
+description = "Draws Control Center and hosts menu bar items."
 
 [agent."com.apple.controlcenter.PreloginSystemBannerRenderer"]
 program = "/System/Library/CoreServices/PreloginSystemBannerRenderer.app/Contents/MacOS/PreloginSystemBannerRenderer"
@@ -168,13 +168,13 @@ program = "/System/Library/CoreServices/sharedfilelistd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Keeps the recent items of the Apple menu and of each app, and part of the sidebar of Finder."
+description = "Keeps the recent items of the Apple menu and of each app, and part of the sidebar of Finder."
 
 [agent."com.apple.helpd"]
 program = "/System/Library/PrivateFrameworks/HelpData.framework/Versions/A/Resources/helpd"
 starts = ["on a path", "on an event", "on demand"]
 added = "15.8.2"
-role = "Indexes the Help viewer."
+description = "Indexes the Help viewer."
 
 [agent."com.apple.pbs"]
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
@@ -198,7 +198,7 @@ program = "/System/Library/Frameworks/QuickLookThumbnailing.framework/Support/co
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Draws the Quick Look thumbnails of Finder."
+description = "Draws the Quick Look thumbnails of Finder."
 
 [agent."com.apple.quicklook.ui.helper"]
 program = "/System/Library/Frameworks/Quartz.framework/Frameworks/QuickLookUI.framework/Resources/QuickLookUIHelper.app/Contents/MacOS/QuickLookUIHelper"
@@ -224,7 +224,7 @@ starts = ["on a schedule", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Reopens the apps and windows at login."
+description = "Reopens the apps and windows at login."
 
 [agent."com.apple.uikitsystemapp"]
 # On a server under macOS 27.2.1, with SIP on, it held 71 MB, in the sessions of 2 accounts.

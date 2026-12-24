@@ -10,7 +10,7 @@ program = "/System/Library/PrivateFrameworks/FamilyControls.framework/Resources/
 starts = ["on a path", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Manages and tracks the accounts that Parental Controls restricts."
+description = "Manages and tracks the accounts that Parental Controls restricts."
 
 [agent."com.apple.AskPermissionUI"]
 program = "/System/Library/PrivateFrameworks/AskPermission.framework/Versions/A/Resources/AskPermissionUI.app/Contents/MacOS/AskPermissionUI"
@@ -23,7 +23,7 @@ program = "/System/Library/Frameworks/FamilyControls.framework/Versions/A/Family
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "The authorizations that apps ask for through the Screen Time API."
+description = "The authorizations that apps ask for through the Screen Time API."
 
 [agent."com.apple.ManagedSettingsAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 20 MB, in the sessions of 2 accounts.
@@ -31,7 +31,7 @@ program = "/System/Library/Frameworks/ManagedSettings.framework/Versions/A/Manag
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Applies the app limits of Screen Time."
+description = "Applies the app limits of Screen Time."
 
 [agent."com.apple.ScreenTimeAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 30 MB, in the sessions of 2 accounts.
@@ -53,7 +53,7 @@ program = "/System/Library/PrivateFrameworks/UsageTracking.framework/Versions/A/
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Tracks the use of the device for Screen Time."
+description = "Tracks the use of the device for Screen Time."
 
 [agent."com.apple.askpermissiond"]
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, in the sessions of 2 accounts.
@@ -61,7 +61,7 @@ program = "/System/Library/PrivateFrameworks/AskPermission.framework/Versions/A/
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "Ask to Buy: the purchase approvals of the children of a family."
+description = "Ask to Buy: the purchase approvals of the children of a family."
 
 [agent."com.apple.asktod"]
 program = "/usr/libexec/asktod"
