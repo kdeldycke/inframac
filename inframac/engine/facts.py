@@ -184,6 +184,11 @@ BASIC_FACTS: Final[
 
 Each command is a base-system tool. A tool of the Command Line Tools, like
 `git` or `python3`, starts their installer on a Mac that lacks them.
+On macOS 27.3.1, `/usr/bin/git`, `/usr/bin/python3` and `/usr/bin/make` are
+the same file, a stub that links `libxcselect.dylib`, and the tools ship no
+`xcode-select`: `/usr/bin/xcode-select` is part of macOS. So a test like
+`command -v git` or `command -v xcode-select`, which setup scripts run to tell
+whether the tools are in place, also passes on a Mac without them.
 
 On macOS 27.3.1, the binary of `xcode-select` names the link
 `/var/db/xcode_select_link`, and a report says that this link holds the folder

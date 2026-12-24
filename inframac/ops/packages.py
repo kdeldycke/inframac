@@ -48,6 +48,12 @@ that trust before the check became the default. It also deprecates
 `HOMEBREW_NO_REQUIRE_TAP_TRUST`, which turns the check off, and says that a
 later release removes that variable.
 
+A setup script of 2026 runs `brew tap homebrew/cask-fonts` before it installs a
+font. Homebrew 7.0.22 lists that tap among its deprecated official taps, and
+`brew tap` stops on it with the error
+`homebrew/cask-fonts was deprecated. This tap is now empty and all its contents were either deleted or migrated.`
+The font casks, like `font-sauce-code-pro-nerd-font`, are in `homebrew/cask`.
+
 On macOS 27.2.1, Software Update downloads the packages of the Command Line
 Tools to `/Library/Updates`, in a folder named after the product key of the
 update, which `index.plist` lists. The folder carries the `restricted` flag of
@@ -69,6 +75,15 @@ tools on a beta of macOS, another report of 2023 creates the file
 `/Library/Developer/CommandLineTools/.beta` before the install. On macOS
 27.3.1, neither the shared cache nor the installer of the Command Line Tools
 carries that path.
+
+Homebrew 7.0.22 counts the tools as installed when
+`/Library/Developer/CommandLineTools/usr/bin/clang` exists. Like
+`inframac/ops/versions.py`, it reads their version in the receipt
+`com.apple.pkg.CLTools_Executables`, with `pkgutil --pkg-info`.
+On macOS 27.3.1, that command printed `version: 27.3.0.0.1796019205` for the
+Command Line Tools 27.3. A setup script of 2020 fixes a missing receipt of the
+tools: it deletes `/Library/Developer/CommandLineTools`, then runs
+`xcode-select --install` again.
 
 On macOS 27.3.1, the Command Line Tools hold no `xcodebuild`. With them and no
 Xcode, `/usr/bin/xcodebuild` exits 1 with an error that starts with
@@ -111,6 +126,16 @@ holds the app of the cask, like an app installed by hand. Its error starts with
 app if its bundle versions match those of the cask, or with no check for a cask
 marked `auto_updates`. `--force` replaces the app. mpm 8.4.0 installs a cask
 with neither option.
+
+Homebrew 7.0.22 installs each artifact of a cask in its folder of
+`Cask::Config::DEFAULT_DIRS`: an app in `/Applications`, but a font in
+`~/Library/Fonts` of the account that runs `brew`. Of the casks of the package
+files, only `font-sauce-code-pro-nerd-font` 3.5.1 puts files in a home folder:
+its 42 font files. The Monokai Soda profile of Terminal names the regular one,
+`SauceCodeProNF`. The `--fontdir` option, which `HOMEBREW_CASK_OPTS` gives to
+each cask command, picks another folder, like `/Library/Fonts`.
+On macOS 27.3.1, that folder belongs to root and to the group `admin`, with the
+mode `drwxrwxr-t`, so an administrator writes there without `sudo`.
 
 The restore runs with a configuration file of its own, so the configuration of
 mpm on the machine does not change what a role installs.

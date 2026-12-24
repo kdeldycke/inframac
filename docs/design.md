@@ -168,6 +168,10 @@ On a desktop that holds a version of Helium older than the one of `desktop.toml`
 ```
 
 ```{todo}
+On a test Mac with the `workstation` role whose `owner` account does not run `brew`, open Terminal in the `owner` account, and read whether the Monokai Soda profile shows its font, `SauceCodeProNF`. The cask `font-sauce-code-pro-nerd-font` puts its fonts in `~/Library/Fonts` of the account that runs `brew`: see the docstring of `inframac/ops/packages.py`. If the profile lacks the font, make the `packages` record of `workstation.toml` put the fonts in `/Library/Fonts`, with `--fontdir=/Library/Fonts` in `HOMEBREW_CASK_OPTS`.
+```
+
+```{todo}
 Check that `launchctl bootout` stops an agent that `RemovableServices` lists, like `com.apple.Siri.agent`, in a session while SIP is on. The test on macOS 27.2.1 ran no session: it saw only that the override of such an agent holds across restarts.
 ```
 

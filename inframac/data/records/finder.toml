@@ -138,6 +138,11 @@ value = true
 roles = ["owner", "admin", "guest"]
 restart = ["Finder"]
 
+# Setup scripts create a `Developer` folder in the home folder, for code.
+# On macOS 27.3.1, CoreTypes declares the type `com.apple.developer-folder`,
+# *Developer Folder*, whose folder icon, `DeveloperFolderIcon.icns`, shows the
+# symbol `hammer.fill`: no test checked that Finder gives it to `~/Developer`.
+
 # Show all filename extensions.
 #
 # A report on macOS 10.15 says that a profile for `.GlobalPreferences` does not

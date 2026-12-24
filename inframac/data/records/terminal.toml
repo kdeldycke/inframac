@@ -99,6 +99,14 @@ roles = ["workstation"]
 # `SHELL_SESSIONS_DISABLE=1`, like in `~/.zshenv`, turns the whole mechanism
 # off. `/etc/zshrc` keeps 1000 lines of history, with `SAVEHIST`.
 #
+# On macOS 27.3.1, `/etc/zshrc` runs `/etc/zshrc_$TERM_PROGRAM`, and
+# `/etc/bashrc` runs `/etc/bashrc_$TERM_PROGRAM`, when that file exists.
+# Terminal 2.15 sets `TERM_PROGRAM` to `Apple_Terminal`, which scripts test to
+# tell Terminal from other terminals. Its binary also carries `COLORTERM`,
+# `truecolor` and `supportsDirectColor`: no test checked whether Terminal sets
+# `COLORTERM` to `truecolor`, the value that a terminal with 24-bit colors
+# gives it.
+#
 # On macOS 27.3.1, `/etc/zshrc` sets `HISTFILE` to
 # `${ZDOTDIR:-$HOME}/.zsh_history`, and `/etc/zshrc_Apple_Terminal` keeps the
 # sessions in `${ZDOTDIR:-$HOME}/.zsh_sessions`. Both files read `ZDOTDIR` when
@@ -151,6 +159,18 @@ roles = ["workstation"]
 # file of `/etc/paths.d` stays. On a desktop under macOS 27.3.1, `/etc/paths`
 # and `/etc/zprofile` have the modification time of the files that the update
 # to macOS 27.3 installed.
+#
+# On macOS 27.3.1, `/etc/paths` lists `/usr/local/bin`,
+# `/System/Cryptexes/App/usr/bin`, `/usr/bin`, `/bin`, `/usr/sbin` and `/sbin`.
+# Homebrew 7.0.22 installs in `/usr/local` on an Intel Mac, and in
+# `/opt/homebrew` on Apple silicon, which `/etc/paths` does not name. So setup
+# scripts add `eval "$(/opt/homebrew/bin/brew shellenv)"` to `~/.zprofile` on
+# Apple silicon only. In zsh, that command puts `/opt/homebrew/bin` and
+# `/opt/homebrew/sbin` first in `PATH`, adds
+# `/opt/homebrew/share/zsh/site-functions` to `fpath`, and sets
+# `HOMEBREW_PREFIX`, `HOMEBREW_CELLAR`, `HOMEBREW_REPOSITORY` and `INFOPATH`.
+# `/etc/paths` does not name `/usr/local/sbin` either, the `sbin` folder of
+# Homebrew on an Intel Mac.
 #
 # On macOS 27.3.1, a login bash reads `/etc/profile`, which runs the same
 # `path_helper -s`, then reads `/etc/bashrc`. The manual page of `path_helper`

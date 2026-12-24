@@ -245,6 +245,8 @@ description = "XProtect and malware removal checks."
 # On macOS 27.2.1, with `--setallowsigned on`, the firewall allowed `/usr/bin/nc` at its first connection and added it to the list. A program with an ad-hoc signature, like the Homebrew build of `tailscaled`, still waited for an answer. While the firewall held the connections to `tailscaled`, `tailscale ping` still went direct. On macOS 27.3, `--setallowsigned off` made the firewall ask about `remotepairingd.xpc` at its first inbound connection. `--setallowsignedapp off` made it ask about a third-party app when `mDNSResponder` handled an inbound flow for it.
 #
 # On macOS 27.2.1, the firewall matched a program with an ad-hoc signature by its signing identifier alone. The rule of one build allowed another build with the same identifier, at another path. The Homebrew builds of the Go programs `tailscaled`, `gh` and `fzf` all carry the identifier `a.out`, so a rule for one of them would allow each of them. `socketfilterfw --add` of a second path with the same identifier changed the entry of the first, and `--listapps` kept the first path. `--getappblocked` printed `is permitted` for a program with no rule, whose connections waited for an answer.
+#
+# A setup script of 2020, which names no version of macOS, says that the firewall loses its rule for `node` when a version manager like `nvm` or `n` switches versions. The script then removes the program with `socketfilterfw --remove`, signs it again ad hoc with `codesign --force --sign -`, and adds it again with `socketfilterfw --add`.
 program = "/usr/libexec/ApplicationFirewall/socketfilterfw"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"

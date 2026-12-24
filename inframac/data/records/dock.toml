@@ -332,6 +332,10 @@ roles = ["workstation", "owner"]
 # `~/Downloads` in its `home directory relative` key. The Dock of macOS 27.3.1
 # carries `spacer-tile`, `small-spacer-tile`, `flex-spacer-tile` and
 # `home directory relative`.
+# A setup script of 2026 appends `spacer-tile` items with no `tile-data` to
+# `persistent-apps`, with
+# `defaults write com.apple.dock persistent-apps -array-add '{"tile-type"="spacer-tile";}'`,
+# then restarts the Dock: no test checked it on macOS 27.3.1.
 
 # On a desktop under macOS 27.3.1, the `tile-data` of each tile of
 # `persistent-apps` held `dock-extra`: true on Calendar, Phone and System
