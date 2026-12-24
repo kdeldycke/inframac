@@ -35,6 +35,7 @@
 - Apply the `app-extension` records of every account, not only the one of the connection: `pluginkit` runs through `launchctl asuser` for the others.
 - Refuse a `closed` process name that holds a character that `pgrep` reads as a pattern, like a parenthesis, which no running process matches.
 - Fix `account remove`, which left the name of the account in the access lists of Remote Login and Screen Sharing, where a new account of that name got in.
+- Fix `account remove` and `account lock`, which failed on macOS 27.3.1 for an account with no session since the last restart.
 - Fix the Safari settings of each new account, which the first start of Safari dropped: inframac writes them in the container of Safari before that start.
 - Fix `apply`, which left a registered service that does not run loaded when it turned the service off, so a client could start it on demand.
 - Fix the `container` records of each account but the one of the connection, which failed to open their app: they open it through `launchctl asuser`.

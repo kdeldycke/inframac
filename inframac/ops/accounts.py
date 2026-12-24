@@ -82,10 +82,11 @@ ALLOWED: Final = "Policy allows user"
 DISABLED: Final = "account is disabled"
 """What `pwpolicy -authentication-allowed` prints for a locked account."""
 
-NO_SESSION: Final = frozenset({0, 3, 113, 125})
+NO_SESSION: Final = frozenset({0, 3, 112, 113, 125})
 """Exit codes of `launchctl bootout gui/{uid}` for an account with no GUI
 session. On macOS 27.2.1, it answered 125: `Domain does not support specified
-action`."""
+action`. On macOS 27.3.1, an account with no session since the last restart
+answered 112: `Could not find domain for user gui: {uid}`."""
 
 NO_PROCESS: Final = frozenset({0, 1})
 """Exit codes of `pkill`: 1 when no process matched."""

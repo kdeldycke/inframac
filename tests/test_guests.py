@@ -46,6 +46,14 @@ KEY = (
 )
 NODE = "nodekey:" + "ab" * 32
 ROTATION = "tlpub:" + "cd" * 32
+NO_SESSION = {
+    ("/bin/launchctl", "bootout", "gui/501"): (
+        112,
+        "Could not find domain for user gui: 501\n",
+    )
+}
+"""What `launchctl bootout gui/501` answered on macOS 27.3.1 for an account with
+no session since the last restart."""
 
 ORCHARD = """\
 roles = ["server"]
@@ -224,6 +232,13 @@ def test_a_lock_disables_the_password_and_stops_the_sessions():
     assert ("/usr/bin/pwpolicy", "-u", "bob", "-disableuser") in commands
     assert ("/bin/launchctl", "bootout", "gui/501") in commands
     assert ("/usr/bin/pkill", "-u", "bob") in commands
+
+
+def test_a_lock_of_an_account_with_no_session_succeeds():
+    mac = FakeMac(users={"alice": True, "bob": False}, outputs=dict(NO_SESSION))
+    (outcome,) = apply(mac, ACCOUNT, orchard(Account("bob", ("guest",), locked=True)))
+    assert (outcome.status, outcome.current) == (Status.APPLIED, "standard, locked")
+    assert mac.locked_users == {"bob"}
 
 
 def test_an_unlock_enables_the_password_and_nothing_else():
@@ -642,6 +657,19 @@ def test_remove_deletes_the_account_and_its_block(invoke, guest_inventory):
         call.argv for call in mac.calls if call.argv[0] == "/usr/sbin/sysadminctl"
     ]
     assert deleted == [("/usr/sbin/sysadminctl", "-deleteUser", "bob")]
+
+
+def test_remove_deletes_an_account_with_no_session(invoke, guest_inventory):
+    path, mac = guest_inventory
+    path.write_text(
+        with_block(ORCHARD, "bob", block(share=None, node_keys=())), encoding="UTF-8"
+    )
+    mac.users["bob"] = False
+    mac.outputs.update(NO_SESSION)
+    result = invoke(inframac, "account", "remove", "orchard", "bob", "--yes")
+    assert result.exit_code == 0, result.output
+    assert "bob" not in mac.users
+    assert path.read_text(encoding="UTF-8") == ORCHARD
 
 
 @pytest.mark.parametrize(
