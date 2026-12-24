@@ -9,6 +9,7 @@
 - **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari. Update each `skip` and `after` pattern that names one of them.
 - **Breaking:** Keep the entries that changed in the last 30 days in a `sweep` record. Add `age = 0` to a sweep of a machine file that must delete every match.
 - **Breaking:** Rename the `role` key of the services of the catalog to `description`. Rename the key in a catalog folder that `--catalog` names.
+- **Breaking:** Retire the record `defaults:com.apple.controlcenter@current-host:AirplayReceiverEnabled`, which macOS 27.3.1 ignores, for its successor `defaults:com.apple.airplay:AirPlayReceiverEnabled`. Update each `skip` and `after` pattern that names the old ID.
 - Retire a record that a test proved wrong with the new `retired`, `successor` and `tested` keys, and run retired records again with `revive` in a machine file.
 - Add a form to report the result of a test of a retired record on another version of macOS.
 - Add a settings report form, for the output of the `capture` line that the page of each file of records gives, and of the `learn` line of the records page.

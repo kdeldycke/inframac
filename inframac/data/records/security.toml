@@ -38,9 +38,8 @@ mscp = "system_settings_bluetooth_sharing_disable"
 # `AirPlayReceiverEnabled`, with a capital P, which hardening scripts write in
 # this domain.
 #
-# The restrictions payload of the device management reference of macOS 27.3
-# turns off the incoming AirPlay requests with `allowAirPlayIncomingRequests`,
-# from macOS 12.3. ManagedClient of macOS 27.3.1 carries that key.
+# On macOS 27.3.1, the app of a new account still listened on its TCP ports
+# 5000 and 7000 with this key at 0: the next record turns it off.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true
@@ -48,6 +47,34 @@ key = "AirplayReceiverEnabled"
 value = false
 roles = ["owner", "admin", "guest"]
 mscp = "system_settings_airplay_receiver_disable"
+retired = "0.4.0"
+tested = { "27.3.1" = "ignored" }
+successor = "defaults:com.apple.airplay:AirPlayReceiverEnabled"
+
+# Turn AirPlay Receiver off (mSCP: `system_settings_airplay_receiver_disable`).
+#
+# On macOS 27.3.1, the AirDrop & Handoff pane of System Settings carries this key
+# and the name of this domain. The `AirPlay Receiver` app carries the key too.
+#
+# On macOS 27.3.1, the app started in the session of a new account, where the
+# key was absent. It listened on its TCP ports 5000 and 7000, and another Mac of
+# the network read its `/info`. With the key at 0, the app stopped its server
+# after the notifications `com.apple.airplay.receiver.prefs` and
+# `com.apple.airplay.prefsChanged`. Once restarted, it listened on no port. A new
+# account that this record set up before its first login got no listener either.
+#
+# The restrictions payload of the device management reference of macOS 27.3
+# turns off the incoming AirPlay requests with `allowAirPlayIncomingRequests`,
+# from macOS 12.3. ManagedClient of macOS 27.3.1 carries that key, and so does
+# the AirDrop & Handoff pane. No test installed such a profile.
+[[defaults]]
+domain = "com.apple.airplay"
+key = "AirPlayReceiverEnabled"
+value = false
+restart = ["AirPlay Receiver"]
+roles = ["owner", "admin", "guest"]
+mscp = "system_settings_airplay_receiver_disable"
+tested = { "27.3.1" = "works" }
 
 # Display login window as name and password. When the login window shows a list
 # of users instead, `SHOWOTHERUSERS_MANAGED` adds the item Other... to the list,
