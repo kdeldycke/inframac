@@ -154,6 +154,8 @@ description = "Updates the list of revoked certificates."
 #
 # A report says that on macOS 26, an Electron app overrides `_cornerMask`, a private method of AppKit, and that WindowServer then uses more GPU time and slows the whole Mac. Electron 36.9.2, 37.6.0, 38.2.0 and 39.0.0 fix it. The framework of an affected app, `Contents/Frameworks/Electron Framework.framework/Electron Framework`, carries the string `_cornerMask`, and that of Electron 22.3.9 does not.
 #
+# A report of 2016 says that on OS X, `open` in a session of `tmux` failed with `The window server could not be contacted.  open must be run with a user logged in at the console, either as that user or as root.` The third-party wrapper `reattach-to-user-namespace` fixed it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 360 MB, for the system.
 #
 # On macOS 27.2.1, ScreenCaptureKit shares no window for each menu bar item. It shares two windows as wide as the screen and 33 points high: the window of MenuBarAgent, off screen, and the `Menubar` window of the WindowServer. A capture of each shows only the items that the bar draws. The bar drew a status item up to 400 points wide, but none of 500 points or more, although about 1,000 points were free. Such an item moved no other item and showed in neither capture: at 500 and 600 points, the bar drew a « item in its place.
@@ -692,6 +694,8 @@ description = "The login window, and the session of each account that is logged 
 # A report on macOS 15 says that a rebuild of the database with `lsregister -kill` can leave System Settings empty, and remove the desktop wallpaper. A report on macOS 10.14 says that the same rebuild, with `-kill -r -domain local -domain system -domain user`, made the icons of the apps disappear. A report on macOS 10.13 says the same, and that the icons came back with the update to macOS 10.13.5.
 #
 # On macOS 27.3.1, `~/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2` is an SQLite database of the quarantine events of the account, in its table `LSQuarantineEvent`. Its columns hold the time, the app that downloaded the file, the URL of the file and of its origin, and the name and the address of a sender. On a desktop, the last field of the `com.apple.quarantine` attribute of some files named the `LSQuarantineEventIdentifier` of their row. The third behavior rule of XProtect, in [`com.apple.security.syspolicy`](com.apple.security.syspolicy.md), names this file.
+#
+# A report of 2016 on OS X says that `open location` of AppleScript dropped the part of a `file:` URL after `#` when the file carried the `com.apple.quarantine` attribute. The whole URL reached the browser once `xattr -d com.apple.quarantine` removed the attribute, or when the script named the browser with `tell application`.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 92 MB, for the system and in the sessions of 3 accounts.
 program = "/usr/libexec/lsd"

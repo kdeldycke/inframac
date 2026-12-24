@@ -6,6 +6,13 @@
 # `/Library/Developer/CommandLineTools/usr/share/git-core/gitconfig`. That file
 # sets `credential.helper` to `osxkeychain`, which keeps the passwords of Git in
 # the keychain of the account, and `init.defaultBranch` to `main`.
+#
+# With the same `git`, `git credential fill` runs
+# `git credential-osxkeychain get`. When `~/.gitconfig` holds an empty
+# `helper =` line under `[credential]`, then `helper = cache --timeout 60`, it
+# runs `git credential-cache --timeout 60 get` alone, as the manual page of
+# `gitcredentials` says. `git config --get-all credential.helper` still lists
+# `osxkeychain` first.
 [[command-line-tools]]
 roles = ["base"]
 

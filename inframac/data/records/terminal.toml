@@ -115,6 +115,12 @@ roles = ["workstation"]
 # desktop under macOS 27.3.1, `/etc/paths` and `/etc/zprofile` have the
 # modification time of the files that the update to macOS 27.3 installed.
 #
+# On macOS 27.3.1, a login bash reads `/etc/profile`, which runs the same
+# `path_helper -s`, then reads `/etc/bashrc`. The manual page of `path_helper`
+# says that it changes `MANPATH` only when the environment sets it already.
+# With `MANPATH` set, the tool puts the folders of `/etc/manpaths` and of the
+# files of `/etc/manpaths.d` first, then the folders that `MANPATH` held.
+#
 # On macOS 27.3.1, `sshd` runs the command of `ssh {host} {command}` with the
 # `-c` option of the shell of the account, as its manual page says. That zsh is
 # no login shell and no interactive shell, so it reads `~/.zshenv` alone, and
@@ -122,6 +128,13 @@ roles = ["workstation"]
 # compiled with, `/usr/bin:/bin:/usr/sbin:/sbin`, as a comment of
 # `/etc/ssh/sshd_config` says. So a program of Homebrew runs there only by its
 # full path, or when `~/.zshenv` adds `/opt/homebrew/bin` to `PATH`.
+#
+# On macOS 27.3.1, an app runs as a job of `launchd` in the `gui/{uid}` domain,
+# with a label like `application.com.apple.Terminal.{n}.{n}`. For Terminal and
+# for Visual Studio Code, `launchctl print` of that job shows the `PATH`
+# `/usr/bin:/bin:/usr/sbin:/sbin`. The startup files of the shells do not change
+# the environment of an app. So an app that runs a program by its name does not
+# find the programs of `/opt/homebrew/bin`.
 #
 # On macOS 27.3.1, `chsh` lets an account other than root pick only a shell
 # that `/etc/shells` lists, as the manual of `chpass` says. For another shell,
