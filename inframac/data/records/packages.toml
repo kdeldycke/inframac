@@ -58,6 +58,10 @@ roles = ["base"]
 # writes `analyticsdisabled = true` in the `homebrew` section of the
 # `.git/config` file of the Homebrew repository, and writes nothing when that
 # file is missing. `brew analytics on` writes `false` there again.
+# In the same release, `brew analytics state` prints
+# `InfluxDB analytics are disabled.` when `HOMEBREW_NO_ANALYTICS` is set or
+# `analyticsdisabled` is `true`, and `InfluxDB analytics are enabled.` in the
+# other cases.
 [[file]]
 path = "/etc/homebrew/brew.env"
 content = """
@@ -88,6 +92,24 @@ roles = ["base"]
 # Give every account that has gh a record that turns its telemetry off, as it
 # protects privacy. No record kind of inframac sets one key of a YAML file,
 # like `telemetry` in `~/.config/gh/config.yml`.
+# ```
+
+# The workstation also installs Visual Studio Code, which sends telemetry by
+# default: in VS Code 1.148.0, `product.json` sets `enableTelemetry` to `true`,
+# and the setting `telemetry.telemetryLevel` takes `all`, `error`, `crash` or
+# `off`, with `all` as its default. A setup of November 2026 sets it to `off` in
+# `~/Library/Application Support/Code/User/settings.json`. VS Code 1.148.0 also
+# declares the policy `TelemetryLevel` for this setting, and the sample profile
+# of its bundle,
+# `Contents/Resources/app/policies/com.microsoft.VSCode.mobileconfig`, sets it
+# in a payload of the type `com.microsoft.VSCode`.
+#
+# ```{todo}
+# Give every account that has VS Code a record that sets
+# `telemetry.telemetryLevel` to `off`, as it protects privacy, once a test shows
+# that VS Code then sends no telemetry. VS Code 1.148.0 treats `settings.json`
+# as JSON with comments, and a `json` record fails on a file with a comment:
+# the test also reads whether the `settings.json` of a new account holds one.
 # ```
 
 # The two taps of the workstation packages that no official tap carries.

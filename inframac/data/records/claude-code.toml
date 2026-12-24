@@ -40,6 +40,11 @@ transcriptShareDismissed = true
 # file behind a link: the record then only reads it, and another value there
 # is an error.
 #
+# A report of October 2026 says that Claude Code rejects this file when it
+# holds `//` comment lines. Claude Code 2.1.352 carries the message
+# `Files with errors are skipped entirely, not just the invalid settings.`, and
+# this record fails on such a file, as it holds no valid JSON.
+#
 # Claude Code 2.1.352 reads `DISABLE_TELEMETRY`, `DO_NOT_TRACK` and
 # `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, from the environment and from the
 # `env` key of this file. Each of them stops Remote Control, which then prints

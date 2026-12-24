@@ -37,6 +37,11 @@ and that nothing in its output shows it. On macOS 27.3.1, the reporter of that
 list carries the Spotlight query
 `kMDItemContentTypeTree == com.apple.application`.
 
+On macOS 27.3.1, the manual page of `mdutil` says that it manages the stores of
+the mounted volumes. A setup script of 2026 says that `mdutil -a -i off` acts
+on the volumes mounted at that time, so that a volume that mounts later can
+still index. The read of `/` does not show such a volume.
+
 Setup scripts write `/Volumes` in `Exclusions` of
 `/.Spotlight-V100/VolumeConfiguration`, so that Spotlight indexes no volume
 that mounts later. A report says that, on macOS 10.14, this write failed with
@@ -49,7 +54,10 @@ A setup script of 2026 writes an empty `.metadata_never_index` file into each
 folder that Spotlight must skip, like the build folders of projects. On macOS
 27.3.1, `mds` carries that name, `.metadata_never_index_unless_rootfs` and the
 log line `Found metadata_never_index token:%s`. No test checked whether `mds`
-reads the file in a folder that is not the root of a volume.
+reads the file in a folder that is not the root of a volume. A setup checklist
+of October 2026 says that this file is not a reliable way to keep a folder out
+of the index, and adds the folder to the Privacy list of the Spotlight settings
+in its place.
 
 A report says that an update of macOS turns the indexing back on after
 `mdutil -a -i off`, on a beta of macOS 27: a `check` after each update shows it.
