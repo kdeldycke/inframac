@@ -110,10 +110,12 @@ roles = ["workstation"]
 # folders of the files of `/etc/paths.d`, then the other folders that `PATH`
 # held. So a folder that `~/.zshenv` puts first in `PATH` comes after
 # `/usr/bin` in a login shell, and a folder that `~/.zprofile` puts first stays
-# first. A report says that an update of macOS can write `/etc/paths` again,
-# and drop a line added to it, where a file of `/etc/paths.d` stays. On a
-# desktop under macOS 27.3.1, `/etc/paths` and `/etc/zprofile` have the
-# modification time of the files that the update to macOS 27.3 installed.
+# first. Setup scripts empty `/etc/paths` with `truncate -s 0`, so that
+# `path_helper` puts no folder of that file first. A report says that an update
+# of macOS can write `/etc/paths` again, and drop a line added to it, where a
+# file of `/etc/paths.d` stays. On a desktop under macOS 27.3.1, `/etc/paths`
+# and `/etc/zprofile` have the modification time of the files that the update
+# to macOS 27.3 installed.
 #
 # On macOS 27.3.1, a login bash reads `/etc/profile`, which runs the same
 # `path_helper -s`, then reads `/etc/bashrc`. The manual page of `path_helper`

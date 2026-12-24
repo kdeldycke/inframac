@@ -18,6 +18,13 @@
 # runs `git credential-cache --timeout 60 get` alone, as the manual page of
 # `gitcredentials` says. `git config --get-all credential.helper` still lists
 # `osxkeychain` first.
+#
+# Setup scripts set `core.ignorecase` and `core.precomposeunicode` to `false`
+# in `~/.gitconfig`. Under macOS 27.3.1, on an APFS volume that ignores case,
+# `git init` of the same `git` wrote both keys at `true` in the `.git/config`
+# of the new repository, and that file wins over `~/.gitconfig`. The manual
+# page of `git-config` says that `git clone` sets `core.ignoreCase` in the same
+# way, and that a change of it may result in unexpected behavior.
 [[command-line-tools]]
 roles = ["base"]
 

@@ -52,6 +52,12 @@ restart = ["Mail"]
 [defaults.value]
 Send = "@\u21a9"
 
+# Setup scripts also write `NSUserKeyEquivalents` to the global domain, where a
+# shortcut applies to the menu item of its title in every app. They give `Zoom`,
+# an item of the Window menu, the shortcut `@~^f`: Command, Option, Control and
+# F. Of the system binaries of macOS 27.3.1, only the shared cache carries that
+# key: no test checked the global domain.
+
 # Display emails in threaded mode, sorted by date
 [[defaults]]
 domain = "com.apple.mail"

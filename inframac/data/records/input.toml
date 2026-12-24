@@ -5,6 +5,8 @@ key = "com.apple.mouse.scaling"
 value = 3
 roles = ["owner"]
 
+# A setup script of 2018 says that the tracking speed of a trackpad goes from 0
+# to 3.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.trackpad.scaling"
@@ -105,6 +107,18 @@ roles = ["owner"]
 # the domain of a browser, to turn off the swipe between pages on a Magic
 # Mouse. The shared cache of macOS 27.3.1 carries that key: no test checked it.
 
+# Setup scripts set `MouseButtonMode` of
+# `com.apple.driver.AppleBluetoothMultitouch.mouse` to `TwoButton`, for the
+# secondary click of a Magic Mouse. They set `MouseOneFingerDoubleTapGesture`
+# to 1, which they describe as a swipe of one finger to go back a page. The
+# shared cache of macOS 27.3.1 carries both keys. On that version, the English
+# strings of the Mouse settings give Smart zoom the gesture
+# *Double-tap with One Finger*, and the swipe between pages the option
+# *Swipe with One or Two Fingers*. On a laptop under that version,
+# `com.apple.AppleMultitouchMouse` held the same keys as this domain, with
+# `MouseButtonMode` at `OneButton` and `MouseOneFingerDoubleTapGesture` at 0. No
+# test checked what a write of these keys changes.
+
 [[defaults]]
 domain = "NSGlobalDomain"
 current-host = true
@@ -191,6 +205,15 @@ roles = ["owner", "admin", "guest"]
 # person who manages a Mac types in its `admin` account too, and at its login
 # window, which the `base` role sets to the same rate. A report on macOS 26 says
 # that a change of these keys applies at the next login.
+#
+# A setup script of 2018 raised these values to 3 and 15, so that a key no
+# longer typed twice, as it did at 1 and 10.
+#
+# ```{todo}
+# In a new `guest` account on a test Mac with macOS 27.3, type a few hundred
+# characters at a normal pace, and count the letters that appear twice. If some
+# do, give the `guest` role slower values.
+# ```
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "KeyRepeat"

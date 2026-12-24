@@ -190,7 +190,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.quicklook"]
-# On macOS 27.3.1, `qlmanage -m plugins` lists the Quick Look generators of `quicklookd`, each with the content type that it serves. On a laptop with no generator in `~/Library/QuickLook` or `/Library/QuickLook`, it listed only the `.qlgenerator` bundles of `/System/Library/QuickLook`. Setup scripts link a folder of third-party generators to `~/Library/QuickLook`: no test checked that `quicklookd` of that version loads them.
+# On macOS 27.3.1, `qlmanage -m plugins` lists the Quick Look generators of `quicklookd`, each with the content type that it serves. On a laptop with no generator in `~/Library/QuickLook` or `/Library/QuickLook`, it listed only the `.qlgenerator` bundles of `/System/Library/QuickLook`. Setup scripts link a folder of third-party generators to `~/Library/QuickLook`: no test checked that `quicklookd` of that version loads them. A guide for macOS 10.15 opens the binary of a third-party generator once, then allows it in the Security & Privacy pane, to fix its errors in Quick Look.
 program = "/System/Library/Frameworks/QuickLook.framework/Resources/quicklookd.app/Contents/MacOS/quicklookd"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]

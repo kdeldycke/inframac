@@ -138,6 +138,9 @@ value = false
 roles = ["owner", "admin"]
 restart = ["Finder"]
 
+# Setup scripts set `ShowSidebar` to `true`, to show the sidebar of the windows
+# of Finder. Finder of macOS 27.3.1 carries that key: no test checked it.
+
 # Display full POSIX path as Finder window title
 [[defaults]]
 domain = "com.apple.finder"

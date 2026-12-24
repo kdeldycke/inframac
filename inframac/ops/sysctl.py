@@ -39,6 +39,12 @@ Setup scripts also raise the limit of open files with a LaunchDaemon that runs
 that on macOS 26, with SIP on, the command fails with
 `Operation not permitted while System Integrity Protection is engaged`.
 
+A setup script of 2020 also runs `launchctl limit maxproc 2048 2048` from a
+second LaunchDaemon, and `ulimit -n 200000` and `ulimit -u 2048` in the startup
+files of the shell. On a Mac with 128 GB under macOS 27.3.1,
+`launchctl limit maxproc` printed 10666 and 16000, the values of
+`kern.maxprocperuid` and `kern.maxproc`: a limit of 2048 is lower than both.
+
 A report on macOS 10.10 runs `launchctl limit core 0` to turn the core dumps
 off. On macOS 27.3.1, `launchctl limit core` printed 0 and `unlimited`, and
 `kern.coredump` read 1, with `kern.corefile` at `/cores/core.%P`. So the kernel
