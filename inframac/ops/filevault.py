@@ -245,6 +245,12 @@ def unlock(
     `softwareupdate --restart --user {account} --stdinpass` went from no `sshd`
     to the `sshd` of macOS 27.3.1, with no `sshd` before the unlock between them.
 
+    When macOS does not run in time, the last probe names the cause. An `sshd`
+    before the unlock that still answers points to a wrong password. No `sshd`
+    that answers points to macOS itself: on macOS 27.3.1, after the restart that
+    turned Lockdown Mode on, the unlock worked, and then the firewall, in
+    block-all mode, reset each connection.
+
     :raises FileVaultError: when the machine has no `unlock` table, when neither
         its `sshd` before the unlock nor the one of macOS answers, or when macOS
         does not start.
@@ -271,14 +277,27 @@ def unlock(
         logging.info(f"{machine.name}: unlocked and running.")
         return
     login(machine)
-    if not wait_for(
-        machine, {State.RUNNING}, timeouts.running, timeouts.interval, probe
-    ):
+    seen: list[State] = []
+
+    def watched(target: Machine) -> State:
+        seen.append(probe(target))
+        return seen[-1]
+
+    if wait_for(machine, {State.RUNNING}, timeouts.running, timeouts.interval, watched):
+        return
+    if seen[-1] is State.LOCKED:
         msg = (
-            f"{machine.name}: macOS does not run {timeouts.running:.0f}s after the"
-            " unlock. Check the password that the inventory names."
+            f"{machine.name}: FileVault still waits for its password"
+            f" {timeouts.running:.0f}s after the unlock. Check the password that"
+            " the inventory names."
         )
-        raise FileVaultError(msg)
+    else:
+        msg = (
+            f"{machine.name}: no sshd answers {timeouts.running:.0f}s after the"
+            " unlock. macOS can still start, or run with a firewall that blocks"
+            " each connection, like the block-all mode that Lockdown Mode turns on."
+        )
+    raise FileVaultError(msg)
 
 
 def parse_address(config: str) -> tuple[str, int] | None:

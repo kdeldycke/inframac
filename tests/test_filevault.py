@@ -136,6 +136,19 @@ def test_unlock_fails_when_macos_does_not_start():
         )
 
 
+def test_unlock_blames_no_password_when_no_sshd_answers_after_it():
+    """After the restart that turns Lockdown Mode on, the unlock works, and the
+    firewall then resets each connection to the `sshd` of macOS."""
+    with pytest.raises(FileVaultError, match="block-all mode") as failure:
+        unlock(
+            parse_machine("lab", MACHINE),
+            FAST,
+            probes(State.LOCKED, State.DOWN),
+            lambda _: None,
+        )
+    assert "password" not in str(failure.value)
+
+
 def test_unlock_needs_an_unlock_table():
     with pytest.raises(FileVaultError, match=r"no \[unlock\] table"):
         unlock(parse_machine("lab", 'host = "lab"\n'), FAST, probes(State.LOCKED))
