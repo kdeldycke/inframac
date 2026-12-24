@@ -6,6 +6,11 @@
 # Xcode, that command fails with
 # `xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance`.
 #
+# On macOS 27.3.1, `xcode-select` carries the note
+# `Command line tools are already installed`, which `--install` prints when the
+# tools are in place. A setup script of 2026 says that `xcode-select --install`
+# then exits with a status other than 0: no test checked it.
+#
 # On macOS 27.3.1, the `git` of the Command Line Tools 27.3, version
 # `2.54.0 (Apple Git-157)`, reads
 # `/Library/Developer/CommandLineTools/usr/share/git-core/gitconfig`. That file

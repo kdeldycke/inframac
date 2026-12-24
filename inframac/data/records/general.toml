@@ -34,6 +34,11 @@ roles = ["owner"]
 # `appearance preferences` a `dark mode` property, which it describes as
 # `use dark menu bar and dock`. A script of 2019 switches between light and
 # dark mode with `set dark mode to not dark mode`: no test checked it.
+#
+# A LaunchAgent of 2022 from a dotfiles repository waits for the distributed
+# notification `AppleInterfaceThemeChangedNotification`, then reads
+# `AppleInterfaceStyle` again, to follow a change of mode. On macOS 27.3.1, the
+# shared cache carries that name: no test checked it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleInterfaceStyleSwitchesAutomatically"
@@ -353,6 +358,16 @@ tested = { "27.2.1" = "works" }
 # macOS 10.13, for the `allowWallpaperModification` restriction. A report on
 # macOS 10.12 sets both keys with a profile. `WallpaperAgent` of macOS 27.3.1
 # carries `override-picture-path`.
+#
+# Setup scripts set the picture of each desktop with System Events, with
+# `tell every desktop to set picture to {path}`. On macOS 27.3.1, the scripting
+# dictionary of System Events gives each `desktop` a `picture` property, the
+# path of its file. A script of 2022 sets
+# `/System/Library/Desktop Pictures/Monterey Graphic.heic`, which macOS 27.3.1
+# does not ship. There, that folder holds 13 `.heic` pictures and 63
+# `.madesktop` files, like `Monterey Graphic.madesktop`: a property list of 523
+# bytes that names a `mobileAssetID` and a thumbnail. No test checked whether
+# System Events takes such a file.
 
 # No app opens again at the next login: macOS reopens the apps left open at a
 # logout, like System Settings, which then hold memory in a session nobody uses.

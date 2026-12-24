@@ -192,7 +192,7 @@ The *Starts* fact of a service names the keys of its property list that make `la
 
 (start-kept-alive)=
 [`kept alive`](#start-kept-alive)
-: `KeepAlive`: `launchd` keeps the service running, or starts it again while a condition of the key holds. On macOS 27.3.1, the manual page says that the key also starts the service at load. The same page says that `ThrottleInterval` sets the shortest time between two starts of a service, 10 seconds by default.
+: `KeepAlive`: `launchd` keeps the service running, or starts it again while a condition of the key holds. On macOS 27.3.1, the manual page says that the key also starts the service at load. The same page says that `ThrottleInterval` sets the shortest time between two starts of a service, 10 seconds by default. It also says that `launchd` no longer implements the `NetworkState` condition of the key. A setup script of 2023 uses that condition to keep a backup agent running while the network is up.
 
 (start-every)=
 [`every N s`](#start-every)

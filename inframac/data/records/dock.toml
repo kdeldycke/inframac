@@ -159,7 +159,8 @@ restart = ["Dock"]
 # `workspaces-auto-swoosh` at `false`, 1177 ms with `xfade-duration` at 0.2, and
 # 1216 ms with `firenze-animation-time` at 0.2. `expose-animation-duration` at
 # 0.2, 0.05 and 0.001, `workspaces-edge-delay` and Reduce motion did not make it
-# faster either.
+# faster either. A setup script of 2025 says that with Reduce motion on, a
+# switch of Space fades in place of a slide: no test checked it.
 #
 # A report of December 2025, which names no version of macOS, says that
 # `workspaces-auto-swoosh` at `false` stops the move to another Space at a

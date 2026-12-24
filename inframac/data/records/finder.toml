@@ -301,7 +301,11 @@ restart = ["Finder"]
 #
 # Setup scripts move files to the Trash with `mv`, to `~/.Trash`. On macOS
 # 27.3.1, `/usr/bin/trash` moves files and folders to the trash of the account:
-# its manual page says that it first appeared in macOS 15.0.
+# its manual page says that it first appeared in macOS 15.0. A script of 2025
+# asks Finder to do it, with
+# `osascript -e 'tell application "Finder" to delete POSIX file "{path}"'`. The
+# scripting dictionary of Finder of macOS 27.3.1 describes `delete` as
+# `Move an item from its container to the trash`.
 
 # Disable the warning before emptying the Trash
 [[defaults]]

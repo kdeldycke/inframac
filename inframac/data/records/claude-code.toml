@@ -5,6 +5,11 @@
 # stays as Claude Code wrote it: the account, the machine IDs and the state of
 # each project come back at the first login. Claude Code writes the whole file
 # when it quits, so the record waits until it stops.
+#
+# A script of 2026 reads the sign-in of Claude Code from the login keychain:
+# the generic password `Claude Code-credentials` holds a JSON document, with
+# the token at `claudeAiOauth.accessToken`. Claude Code 2.1.352 carries
+# `claudeAiOauth`, and the arguments of `security find-generic-password`.
 [[json]]
 path = "{home}/.claude.json"
 closed = ["claude"]
@@ -56,6 +61,18 @@ transcriptShareDismissed = true
 # into a dotfiles checkout, these files land in the checkout, untracked. The
 # report adds that `syncClaudeAiSkills` set to `false` stops the copy, and moves
 # the copied skills to `~/.claude/skills/.trash` at the next start.
+#
+# Claude Code 2.1.352 carries the names of its built-in modules, like
+# `cc-plugin-telemetry`, `cc-plugin-tips` and `cc-plugin-promos`. A setup of
+# November 2026 turns the first one off in this file, with
+# `"cc-plugin-telemetry@builtin": false` in `enabledPlugins`.
+#
+# ```{todo}
+# In a new account with Claude Code 2.1.352, set
+# `"cc-plugin-telemetry@builtin": false` in `enabledPlugins` of this file.
+# Check whether Claude Code then stops its telemetry, and whether Remote
+# Control still works. If both hold, add the key to this record.
+# ```
 [[json]]
 path = "{home}/.claude/settings.json"
 roles = ["workstation", "owner"]

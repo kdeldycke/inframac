@@ -194,6 +194,12 @@ roles = ["workstation"]
 # `[Process completed]`, and took no command. The reply changes the login shell
 # in the advanced options of the account, in Users & Groups.
 #
+# A setup script of 2026 runs `chsh` with `sudo`, as `chsh` otherwise asks for
+# the password of the account, with `Password for {account}:`. On macOS 27.3.1,
+# `chsh` authenticates to the directory with Open Directory, not with PAM: it
+# links the OpenDirectory framework and no PAM library, and `/etc/pam.d` holds
+# no file for it.
+#
 # On macOS 27.3.1, `/bin/bash` is GNU bash 3.2.57, and no `/usr/bin/bash`
 # exists: a script whose first line is `#!/usr/bin/bash` fails to run. With
 # `#!/usr/bin/env bash`, a script runs the first `bash` of `PATH`, like the one
@@ -204,6 +210,10 @@ roles = ["workstation"]
 # nothing for a command that `-c` gives, or with
 # `BASH_SILENCE_DEPRECATION_WARNING=1` in its environment, which setup scripts
 # export from the startup files of zsh.
+#
+# On macOS 27.3.1, `/bin/bash` has no associative arrays and no `mapfile`:
+# `declare -A` fails with `declare: -A: invalid option`, and `mapfile` and
+# `readarray` fail with `command not found`.
 #
 # A report of 2026 says that macOS has no GNU `timeout`, and limits the time of
 # a command with the `alarm` function of Perl instead. On macOS 27.3.1,
