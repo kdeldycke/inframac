@@ -15,6 +15,7 @@ program = "/usr/libexec/gamepolicyd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Game Mode: it adjusts the resources of the system to the games that run."
 
 [agent."com.apple.GameController.gamecontrolleragentd"]
 # A report says that the Games app opens at times when a game controller connects, on macOS 27.3. On macOS 27.3, this agent carries the strings `HomeButtonAction` and `HomeButtonExceptions`, and [`com.apple.GamePolicyAgent`](com.apple.GamePolicyAgent.md) the method `launchGamesApp`.

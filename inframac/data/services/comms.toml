@@ -42,6 +42,7 @@ program = "/System/Library/PrivateFrameworks/AvatarPersistence.framework/Support
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Stores the Memoji."
 
 [agent."com.apple.businessservicesd"]
 program = "/System/Library/PrivateFrameworks/BusinessChatService.framework/businessservicesd"
@@ -108,6 +109,8 @@ first-seen = "27.2.1"
 # On macOS 27.3.1, the Displays pane holds the switches of Universal Control. Its text says that Universal Control needs Handoff, which [`com.apple.coreservices.useractivityd`](com.apple.coreservices.useractivityd.md) runs, and a Mac or iPad signed in to the same iCloud account.
 #
 # On macOS 27.3.1, the program of this agent sits in `UniversalControl.app`, whose bundle ID is `com.apple.universalcontrol`. Its binary carries the keys `Disable`, `DisableMagicEdges` and `DisableNearbyInteraction`, beside `Configuration`, a key that the current-host domain `com.apple.universalcontrol` of an account held. A report on macOS 15 turns Universal Control off with `Disable` at `true` in that domain.
+#
+# The restrictions payload of the device management reference of macOS 27.3 turns Universal Control off with `allowUniversalControl`, from macOS 13.0. ManagedClient of macOS 27.3.1 carries the key.
 program = "/System/Library/CoreServices/UniversalControl.app/Contents/MacOS/UniversalControl"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -141,6 +144,7 @@ program = "/System/Library/PrivateFrameworks/IMCore.framework/imagent.app/Conten
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "The background agent of Messages and FaceTime."
 
 [agent."com.apple.imautomatichistorydeletionagent"]
 program = "/System/Library/PrivateFrameworks/IMDPersistence.framework/IMAutomaticHistoryDeletionAgent.app/Contents/MacOS/IMAutomaticHistoryDeletionAgent"
@@ -189,6 +193,7 @@ description = "Sidecar: an iPad as a second display."
 program = "/usr/libexec/SidecarRelay"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+description = "Arbitrates between the apps that use Sidecar."
 
 [agent."com.apple.sociallayerd"]
 program = "/System/Library/PrivateFrameworks/SocialLayer.framework/sociallayerd.app/Contents/MacOS/sociallayerd"
@@ -202,6 +207,7 @@ program = "/System/Library/PrivateFrameworks/Stickers.framework/Support/stickers
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "The stickers that the user makes and the ones used last."
 
 [agent."com.apple.swtransparencyd"]
 # On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.

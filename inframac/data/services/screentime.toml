@@ -77,6 +77,7 @@ starts = ["on an event", "on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Family Sharing."
 
 [agent."com.apple.familycontrols.useragent"]
 program = "/System/Library/PrivateFrameworks/FamilyControls.framework/Resources/ParentalControls.app/Contents/MacOS/ParentalControls"

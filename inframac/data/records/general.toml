@@ -218,6 +218,13 @@ value = true
 restart = ["WindowManager"]
 roles = ["admin", "guest"]
 
+# No record sets `EnableStandardClickToShowDesktop` of
+# `com.apple.WindowManager`. A report says that from macOS 14, at `false`, a
+# click on the wallpaper no longer moves the windows away to show the desktop.
+# On macOS 27.3.1, the shared cache carries the key, and System Settings >
+# Desktop & Dock offers *Always* and *Only in Stage Manager* for *Click
+# wallpaper to show desktop*.
+
 # A black wallpaper, on every space and display and for new ones, instead of a
 # picture or a moving landscape that `WallpaperAgent` renders. The value is what
 # `WallpaperAgent` of macOS 27.2.1 stores for the color Black of System Settings >

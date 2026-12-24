@@ -92,6 +92,7 @@ program = "/usr/libexec/naturallanguaged"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Checks the text that the user writes, when an app asks."
 
 [agent."com.apple.translationd"]
 # Quick Look of an audio or video file in Finder loops without it. On macOS 27.2.1, with SIP off, `QuickLookUIService` retried `com.apple.translation.text`, a Mach service of this agent, at 81 to 84% CPU, with `launchd` at about 30% and `logd` at 12 to 18%. The loop went on after the Quick Look panel closed. A report says the same of macOS 27.0, at about 85% CPU. A text file does not start the loop: Finder draws its preview itself.

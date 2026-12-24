@@ -150,6 +150,7 @@ program = "/usr/libexec/knowledge-agent"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Keeps the history of app use that feeds the suggestions, in `knowledgeC.db`."
 
 [agent."com.apple.managedcorespotlightd"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/managedcorespotlightd"
@@ -226,6 +227,7 @@ program = "/usr/libexec/proactived"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "The suggestions of the Shortcuts app."
 
 [agent."com.apple.proactiveeventtrackerd"]
 program = "/usr/libexec/proactiveeventtrackerd"

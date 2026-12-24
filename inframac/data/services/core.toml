@@ -295,6 +295,8 @@ description = "Writes and rotates the system log."
 #
 # A report on macOS 26 says that Background Task Management keeps a new LaunchDaemon from running until the user allows it in System Settings > General > Login Items.
 #
+# A report of 2026 that names no version of macOS says that Login Items listed a LaunchAgent that an app with an ad hoc signature wrote in `~/Library/LaunchAgents` as `exec`, with no name and no icon: such a property list is tied to its app only by a Team ID, which an ad hoc signature lacks. The report adds that an agent that the app ships in `Contents/Library/LaunchAgents`, with `BundleProgram`, and registers with `SMAppService.agent`, shows the name and the icon of the app.
+#
 # ```{todo}
 # Restart a Mac after an `apply` that writes the LaunchDaemon of a `sysctl` record. Then check with `launchctl print system/inframac.sysctl.{name}` that it ran, and whether Login Items lists it.
 # ```
@@ -1667,7 +1669,7 @@ description = "Registers the login items of apps."
 [agent."com.apple.xtyped"]
 # On macOS 27.2.1, `atsutil server -ping` and `atsutil server -shutdown` only print `ATS is not supported starting macOS 14.`
 #
-# The manual page of `atsutil` says that `sudo atsutil databases -remove` deletes the font databases and caches of `fontd`, for the system and the current account. It adds that `fontd` builds them again from the standard font folders at the next logout, restart or start of `fontd`. The removal can lose the fonts turned on outside those folders, the font faces turned off and the font libraries.
+# The manual page of `atsutil` says that `sudo atsutil databases -remove` deletes the font databases and caches of `fontd`, for the system and the current account. With `-removeUser` in place of `-remove`, it deletes those of the current account only. It adds that `fontd` builds them again from the standard font folders at the next logout, restart or start of `fontd`. The removal can lose the fonts turned on outside those folders, the font faces turned off and the font libraries.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 56 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd"

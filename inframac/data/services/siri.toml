@@ -180,6 +180,7 @@ program = "/System/Library/PrivateFrameworks/SuggestedImage.framework/Support/im
 starts = ["on an event", "on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
+description = "Generates the images of Image Playground in the background."
 
 [agent."com.apple.intelligencecontextd"]
 # On a server under macOS 27.2.1, with SIP on, it held 28 MB, in the sessions of 2 accounts.
@@ -285,6 +286,7 @@ program = "/System/Library/PrivateFrameworks/SiriTTSService.framework/sirittsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Speaks text in the voices of Siri."
 
 [agent."com.apple.speechmaintenanced"]
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.

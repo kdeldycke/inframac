@@ -37,6 +37,10 @@ mscp = "system_settings_bluetooth_sharing_disable"
 # of `/System/Library/CoreServices` carries it too, and also
 # `AirPlayReceiverEnabled`, with a capital P, which hardening scripts write in
 # this domain.
+#
+# The restrictions payload of the device management reference of macOS 27.3
+# turns off the incoming AirPlay requests with `allowAirPlayIncomingRequests`,
+# from macOS 12.3. ManagedClient of macOS 27.3.1 carries that key.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true

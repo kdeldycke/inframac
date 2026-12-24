@@ -15,6 +15,14 @@ roles = ["owner"]
 # on macOS 10.12 sets both to `false` with a profile. ManagedClient of macOS
 # 27.3.1 carries both keys.
 
+# No record restricts Handoff or iPhone Mirroring. The restrictions payload of
+# the device management reference of macOS 27.3 turns off Handoff with
+# `allowActivityContinuation`, from macOS 10.15, and iPhone Mirroring with
+# `allowiPhoneMirroring`, from macOS 15.0. It adds that, in a future release,
+# the first one will need a supervised Mac and will apply to personal Apple
+# Accounts only. ManagedClient of macOS 27.3.1 carries
+# `allowActivityContinuation`, and the shared cache carries both keys.
+
 # Allow Handoff between this Mac and your iCloud devices
 [[defaults]]
 domain = "com.apple.coreservices.useractivityd"

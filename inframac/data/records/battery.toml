@@ -82,6 +82,11 @@ roles = ["base"]
 # The binary of `pmset` carries a warning for that change:
 # `Warning: This option disables TCP Keep Alive mechanism when system is sleeping.`
 # `This will result in some critical features like 'Find My Mac' not to function properly.`
+# Setup scripts also set `proximitywake` to 0. The manual page of `pmset` of
+# macOS 27.3.1 says that, on the Macs that support it, this setting lets the Mac
+# wake from sleep when a device of the same iCloud account comes near. On a
+# laptop with Apple silicon and that version, neither `pmset -g custom` nor
+# `pmset -g cap` lists it.
 [[power]]
 supply = "all"
 setting = "powernap"

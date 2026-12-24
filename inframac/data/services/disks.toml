@@ -42,6 +42,8 @@ added = "15.8.2"
 [daemon."com.apple.filesystems.fskitd"]
 # On macOS 27.3.1, the FSKit modules of Apple for exFAT, MS-DOS (FAT) and FTP sit in `/System/Library/ExtensionKit/Extensions`: `com.apple.fskit.exfat.appex`, `com.apple.fskit.msdos.appex` and `com.apple.fskit.ftp.appex`.
 #
+# A report says that on macOS 27, exFAT and FAT volumes mount through FSKit. With this daemon, [`com.apple.fskit.fskit_agent`](com.apple.fskit.fskit_agent.md) and [`com.apple.fskit.fskit_helper`](com.apple.fskit.fskit_helper.md) off, USB drives and SD cards in these two formats stopped mounting, with `Volume on disk5s1 failed to mount` and `If you think the volume is supported but damaged, try the "readOnly" option`. The report adds that they mount again once the three services are back on and the Mac restarts: a logout is not enough.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/libexec/fskitd"
 starts = ["on demand"]
@@ -172,6 +174,7 @@ starts = ["on demand"]
 sessions = ["Background", "Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Tells `fskitd` which FSKit modules the account has and turns on, and starts them when `fskitd` asks."
 
 [agent."com.apple.unmountassistant.useragent"]
 program = "/System/Library/CoreServices/UnmountAssistantAgent.app/Contents/MacOS/UnmountAssistantAgent"

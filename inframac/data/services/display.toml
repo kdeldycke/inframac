@@ -78,6 +78,7 @@ first-seen = "27.2.1"
 program = "/usr/libexec/TouchBarServer"
 starts = ["on demand"]
 added = "15.8.2"
+description = "Draws what the apps show on the Touch Bar."
 
 [daemon."com.apple.usbpowerd"]
 program = "/usr/libexec/usbpowerd"
@@ -124,6 +125,7 @@ program = "/System/Library/CoreServices/ControlStrip.app/Contents/MacOS/ControlS
 starts = ["on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
+description = "The default controls of the system on the Touch Bar."
 
 [agent."com.apple.menuextra.battery.helper"]
 program = "/System/Library/CoreServices/Menu Extras/Battery.menu/Contents/Resources/bmehelper"

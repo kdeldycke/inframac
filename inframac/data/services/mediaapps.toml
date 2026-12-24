@@ -37,6 +37,7 @@ added = "15.8.2"
 description = "Media Sharing: shares the media library of the account on the network."
 
 [agent."com.apple.bookassetd"]
+# The restrictions payload of the device management reference of macOS 27.3 removes the Book Store tab from Books with `allowBookstore`, from macOS 15.0. ManagedClient of macOS 27.3.1 carries the key.
 program = "/System/Library/PrivateFrameworks/BookLibraryCore.framework/Support/bookassetd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -47,6 +48,8 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 
 [agent."com.apple.itunescloudd"]
+# The restrictions payload of the device management reference of macOS 27.3 turns Apple Music off with `allowMusicService`, from macOS 10.12: the Music app then goes back to its classic mode. ManagedClient of macOS 27.3.1 carries the key.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 30 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/iTunesCloud.framework/Support/itunescloudd"
 starts = ["on demand"]

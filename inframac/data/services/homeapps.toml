@@ -25,6 +25,7 @@ program = "/System/Library/PrivateFrameworks/MapsSync.framework/mapssyncd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "The user data of Maps, and its sync with iCloud."
 
 [agent."com.apple.ThreadCommissionerService"]
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.

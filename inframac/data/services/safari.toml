@@ -21,6 +21,7 @@ program = "/System/Cryptexes/App/usr/libexec/SafariBookmarksSyncAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Syncs the bookmarks, the Reading List and the tabs of Safari with iCloud, through CloudKit."
 
 [agent."com.apple.SafariHistoryServiceAgent"]
 program = "/System/Cryptexes/App/usr/libexec/SafariHistoryServiceAgent"
@@ -48,6 +49,7 @@ first-seen = "27.2.1"
 program = "/System/Cryptexes/App/usr/libexec/webinspectord"
 starts = ["on demand"]
 added = "15.8.2"
+description = "Relays the commands of Web Inspector to what it inspects, like a `WKWebView` or a `JSContext`."
 
 [agent."com.apple.webkit.webpushd"]
 program = "/System/Cryptexes/App/usr/libexec/webpushd"

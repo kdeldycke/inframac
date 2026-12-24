@@ -29,6 +29,7 @@ program = "/System/Library/PrivateFrameworks/CalendarDaemon.framework/Support/ca
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Coordinates the access to calendar data, and posts the calendar notifications."
 
 [agent."com.apple.calendar.CalendarAgentBookmarkMigrationService"]
 program = "/System/Library/PrivateFrameworks/CalendarMigration.framework/Resources/CalendarAgentBookmarkMigrationService"

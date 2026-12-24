@@ -124,6 +124,7 @@ program = "/System/Library/PrivateFrameworks/CloudTelemetry.framework/Support/cl
 starts = ["on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
+description = "Handles the telemetry events of the whole system."
 
 [daemon."com.apple.corecaptured"]
 program = "/usr/libexec/corecaptured"
@@ -215,6 +216,7 @@ starts = ["on an event", "on demand"]
 sessions = ["System"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Helps write and send the analytics and diagnostic reports."
 
 [daemon."com.apple.pcapd"]
 program = "/usr/libexec/pcapd"
@@ -297,6 +299,7 @@ first-seen = "27.2.1"
 program = "/usr/sbin/systemstats"
 starts = ["on a schedule"]
 added = "15.8.2"
+description = "Builds the daily report of the battery, brightness, audio and memory statistics, at 00:15."
 
 [daemon."com.apple.systemstats.microstackshot_periodic"]
 program = "/usr/libexec/microstackshot"
@@ -363,6 +366,7 @@ program = "/System/Library/PrivateFrameworks/CoreAnalytics.framework/Support/ana
 starts = ["on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Collects the diagnostics and the usage data of the session, and passes them to `analyticsd`."
 
 [agent."com.apple.appleseed.seedusaged"]
 program = "/System/Library/CoreServices/Applications/Feedback Assistant.app/Contents/Library/LaunchServices/seedusaged"
@@ -419,6 +423,7 @@ program = "/usr/libexec/feedbackd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Starts the tools that gather feedback, like Feedback Assistant."
 
 [agent."com.apple.geoanalyticsd"]
 program = "/System/Library/PrivateFrameworks/GeoAnalytics.framework/geoanalyticsd"

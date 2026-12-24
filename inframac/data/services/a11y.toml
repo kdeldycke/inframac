@@ -21,6 +21,7 @@ program = "/System/Library/Input Methods/DictationIM.app/Contents/MacOS/Dictatio
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
+description = "The interface of Dictation, and the spoken commands for what the screen shows."
 
 [agent."com.apple.DwellControl"]
 program = "/System/Library/CoreServices/Dwell Control.app/Contents/MacOS/Dwell Control"
@@ -45,6 +46,7 @@ program = "/System/Library/CoreServices/VoiceOver.app/Contents/MacOS/VoiceOver"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
+description = "The screen reader of macOS."
 
 [agent."com.apple.accessibility.AXVisualSupportAgent"]
 # On macOS 27.3, reports say that this agent shows the Live Activity of System & App Protection Override, and the menu bar item that replaces it. On macOS 27.3.1, its property list starts it on `com.apple.coregraphics.eventTapAdded` and on demand.
