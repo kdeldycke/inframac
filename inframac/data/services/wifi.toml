@@ -29,6 +29,8 @@ first-seen = "27.2.1"
 #
 # On macOS 27.3.1, `wdutil info` without root printed its usage and exited with 0. `ipconfig getsummary en0` printed `<redacted>` for the `SSID`, the `BSSID` and the `NetworkID`, and `networksetup -getairportnetwork en0` printed `You are not associated with an AirPort network.` while the Mac was on a Wi-Fi network. Reports say that `wdutil` needs root from macOS 14.4 and hides the SSID from macOS 15.0, that `ipconfig getsummary` hides it from macOS 15.6 for a process without Location Services, and that `-getairportnetwork` fails from macOS 15.0.
 #
+# On macOS 27.3.1, the manual page of `ipconfig` says that `ipconfig setverbose 1` turns on the verbose log of the IPConfiguration agent, which stays on across restarts until `ipconfig setverbose 0`, and that the command needs root. A script of September 2025 runs `ipconfig setverbose 1` as root, reads the SSID from `ipconfig getsummary {interface}`, then runs `ipconfig setverbose 0`: no test checked that the SSID then shows.
+#
 # From macOS 15, Apple documents three modes for the private Wi-Fi address of a network: Off, Fixed and Rotating. A report says that Rotating breaks a DHCP reservation by MAC address.
 #
 # On macOS 27.3.1, the manual page of `ifconfig` says that `ether {address}`, another name of `lladdr`, sets the link-level address of an interface. If the interface is up, the manual says that `ifconfig` takes it down and up again. A setup script of 2019 sets a random address on `en0` that way, as root: no test checked it on Wi-Fi.

@@ -182,12 +182,15 @@ added = "15.8.2"
 description = "Indexes the Help viewer."
 
 [agent."com.apple.pbs"]
+# On macOS 27.3.1, its binary carries the usage text `Usage: pbs [-debug] [-dump] [-dump_cache] [-read_bundle file] [-update] [-flush] language1 language2...`, and the folders `/System/Library/Services/`, `/Library/Services/` and `~/Library/Services/`. A setup kept Automator workflows in `~/Library/Services` from 2021 to 2025, for the Services menu. The `Info.plist` of each one lists it in `NSServices`: `NSMenuItem` holds the title of its menu item, `NSMessage` is `runWorkflowAsService`, `NSSendTypes` or `NSSendFileTypes` names the data that it takes, like `public.utf8-plain-text` or `public.image`, and `NSRequiredContext` can limit it to one app, like Finder. The shared cache of macOS 27.3.1 carries `runWorkflowAsService`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/pbs"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Builds the list of the Services menu from the `NSServices` entries of apps and of the `Services` folders."
 
 [agent."com.apple.quicklook"]
 # On macOS 27.3.1, `qlmanage -m plugins` lists the Quick Look generators of `quicklookd`, each with the content type that it serves. On a laptop with no generator in `~/Library/QuickLook` or `/Library/QuickLook`, it listed only the `.qlgenerator` bundles of `/System/Library/QuickLook`. Setup scripts link a folder of third-party generators to `~/Library/QuickLook`: no test checked that `quicklookd` of that version loads them. A guide for macOS 10.15 opens the binary of a third-party generator once, then allows it in the Security & Privacy pane, to fix its errors in Quick Look.

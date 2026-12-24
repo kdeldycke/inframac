@@ -46,7 +46,9 @@ roles = ["owner"]
 # translucent. A script of 2016 writes `AppleInterfaceTheme` with the value
 # `Dark`, for a dark menu bar and Dock. A script of 2019 sets
 # `CGFontRenderingFontSmoothingDisabled` to `false`, to turn subpixel
-# antialiasing back on.
+# antialiasing back on. A configuration file of 2020 gives that command for
+# screens that are not Retina, on macOS 10.14 and later, and says that it
+# applies after a new login or a restart.
 
 # Setup scripts set `AppleFontSmoothing` of the global domain to 1 or 2, for
 # subpixel font rendering on screens that Apple did not make. A script of 2026

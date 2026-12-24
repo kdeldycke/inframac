@@ -279,10 +279,12 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.sysdiagnose"]
+# On macOS 27.3.1, the manual page of `sysdiagnose` says that the command needs root, that it stores its data in `/var/tmp`, and that the key chord Control-Option-Command-Shift-Period starts it. A setup of January 2024 remaps that chord to another key, so that a key which presses the four modifier keys at once does not start a sysdiagnose. It does the same for Control-Option-Command-Shift-Comma, which it says starts the logging of Wi-Fi.
 program = "/usr/libexec/sysdiagnosed"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Gathers the diagnostic data of the whole system into one archive, for `sysdiagnose`."
 
 [daemon."com.apple.sysdiagnose_helper"]
 program = "/usr/libexec/sysdiagnose_helper"

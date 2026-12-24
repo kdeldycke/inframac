@@ -286,6 +286,18 @@ roles = ["owner", "admin", "guest"]
 # the HID event system, by its registry ID, and `(null)` for a service with no
 # mapping.
 
+# A setup of 2023 writes `~/Library/KeyBindings/DefaultKeyBinding.dict`, which
+# adds to the key bindings of the Cocoa text system. It stops the alert sound of
+# four key combinations: it binds Control-/ to the action `noop:`, and
+# Control-Command with the Down, Left and Right Arrow keys to `noop`, with no
+# colon. In this file, `^` stands for Control, `@` for Command, and `\UF701`,
+# `\UF702` and `\UF703` for these three arrows. No test checked the file. On
+# macOS 27.3.1, the shared cache carries `DefaultKeyBinding`, and AppKit keeps
+# its own bindings in `StandardKeyBinding.dict`, in
+# `/System/Library/Frameworks/AppKit.framework/Resources`. That file binds 128
+# of its 233 keys to `noop:` and Control-/ to `insertRightToLeftSlash:`, and
+# holds no binding for the three other combinations.
+
 # macOS keeps the shortcuts of Keyboard Shortcuts, in the Keyboard pane, in the
 # `AppleSymbolicHotKeys` dictionary of `com.apple.symbolichotkeys`, by number. A
 # report on macOS 27.0 says that 79 and 81 move to the Space at the left and at
@@ -321,6 +333,13 @@ roles = ["owner", "admin", "guest"]
 # so that another app can take that key. It gives 64 the `parameters` 65535, 49
 # and 1048576: no character, the key code of the space bar, and the mask of
 # Command. On macOS 27.3.1, an account held no entry for 64.
+#
+# A script of 2021 moves to Desktop 1 to 10 with SIP on: it presses Control and
+# the digit of the Desktop through System Events. It gives the key codes 18, 19,
+# 20, 21, 23, 22, 26, 28 and 25 to the digits 1 to 9, and 29 to 0, the same
+# codes as the `Events.h` header of HIToolbox in the SDK of macOS 27.3. On
+# macOS 27.3.1, the strings of the Keyboard settings name the shortcuts from
+# *Switch to Desktop 1* to *Switch to Desktop 16*.
 
 # Set language and text formats
 # Note: if you’re in the US, replace `EUR` with `USD`, `Centimeters` with

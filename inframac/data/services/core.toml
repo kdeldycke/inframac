@@ -965,6 +965,8 @@ description = "Mounts the cryptexes of Safari and of security responses."
 #
 # A report that names no version of macOS says that Gatekeeper checks only a file that carries the quarantine attribute, `com.apple.quarantine`. Apps that download files, like Safari, Mail and Messages, add it. A command typed in Terminal, or a script that `curl` pipes into a shell, carries no such attribute and meets no check. The same report reads the address of a download with `mdls -name kMDItemWhereFroms {file}`.
 #
+# A setup script of 2022 updated an app with `brew upgrade --cask {cask} --no-quarantine`, an option of Homebrew that leaves the quarantine attribute off the app. In Homebrew 7.0.22, the help of `brew install` and of `brew upgrade` lists no such option.
+#
 # A report says that, on macOS 15, Gatekeeper called an app damaged when its zip archive left AppleDouble `._` files in its bundle: `spctl --assess --verbose` said `a sealed resource is missing or invalid`. Once those files were deleted, the app opened. `ditto -c -k --sequesterRsrc --keepParent` makes a zip archive of an app without them.
 #
 # A report says that, on macOS 27.2.1, Gatekeeper blocked an app whose Developer ID certificate had been revoked, with the alert `Malware Blocked and Moved to Trash`. `codesign --verify --strict` returned `CSSMERR_TP_CERT_REVOKED` (`0x8001210C`) on each architecture, and the XProtect scan found no malware.
