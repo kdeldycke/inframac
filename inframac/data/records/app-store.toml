@@ -45,6 +45,11 @@ roles = ["server"]
 
 # Install security responses and system data files (mSCP:
 # `system_settings_critical_update_install_enforce` / `os_config_data_install_enforce`)
+#
+# A report says that on macOS 15, the security responses stayed on with
+# `AutomaticDownload`, `CriticalUpdateInstall` and the other keys of this file
+# set to false, until `ConfigDataInstall` was false too. The same report says
+# that on earlier versions, `AutomaticDownload` set to false turned them off.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "CriticalUpdateInstall"

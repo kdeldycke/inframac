@@ -219,6 +219,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [ForceEnablingXcodeLLM](https://gist.github.com/unixzii/6f25be1842399022e16ad6477a304286) (~300 stars), last commit June 2024. A gist that changes the region code inside `eligibilityd` with a debugger.
 - [prefsniff](https://github.com/zcutlip/prefsniff) (~260 stars), last commit January 2024.
 - [bvanpeski/SystemPreferences](https://github.com/bvanpeski/SystemPreferences) (~260 stars), last commit January 2024. Read at `f291dc3`, it lists the URLs that open each pane of System Settings, and some lists of these panes, from macOS 12 to 14.
+- [macos-cookbook](https://github.com/microsoft/macos-cookbook) (~230 stars), archived. Read at `61dfbaf`, it is a Chef cookbook that installs the Command Line Tools and Xcode, and sets the updates, Remote Management, Spotlight, the power settings and the automatic login of an account.
 - [mOSL](https://github.com/0xmachos/mOSL) (~220 stars), archived.
 - [plistwatch](https://github.com/catilac/plistwatch) (~200 stars), last commit September 2025.
 - [Blackhat-macOS-Config](https://github.com/jgamblin/Blackhat-MacOS-Config) (~180 stars), archived.

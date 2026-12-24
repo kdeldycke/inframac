@@ -44,7 +44,9 @@ roles = ["base"]
 # network access, on any supply, and the display off after 10 minutes. On the
 # charger it never sleeps, and on battery it sleeps after 5 minutes. On Apple
 # silicon with macOS 27.3, `pmset -g custom` lists no `lidwake`, `autorestart`,
-# `standbydelay` or `ring`, so no record sets them.
+# `standbydelay` or `ring`, so no record sets them. A report says that on a
+# MacBook, `systemsetup -setrestartpowerfailure on` fails with
+# `Restart After Power Failure: Not supported on this machine.`
 # Setup scripts also set `autopoweroff`, `sms` and `thermalstate` to 0. On Apple
 # silicon with macOS 27.3.1, neither `pmset -g custom` nor `pmset -g cap` lists
 # the first two, and the manual page of `pmset` names no `thermalstate`.

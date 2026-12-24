@@ -101,7 +101,7 @@ The [benchmark](benchmark.md) grades inframac and twelve other tools against eac
 Generate a baseline per machine role from the mSCP rules of `release_27.1`, with its `--check` and `--fix` script, in place of the rules that the records copy by hand.
 ```
 
-On macOS 27.2.1 with SIP off, a privacy permission that root writes with `sqlite3` to `/Library/Application Support/com.apple.TCC/TCC.db` applies at once, with no restart of `tccd`. An Accessibility row for `/usr/libexec/sshd-keygen-wrapper`, which macOS holds responsible for the commands of an SSH session, let a tool started over SSH read the windows of a session and type in it. Right after the row went to deny, `AXIsProcessTrusted()` answered `false` in that tool, and `true` right after the row went back to allow.
+On macOS 27.2.1 with SIP off, a privacy permission that root writes with `sqlite3` to `/Library/Application Support/com.apple.TCC/TCC.db` applies at once, with no restart of `tccd`. An Accessibility row for `/usr/libexec/sshd-keygen-wrapper`, which macOS holds responsible for the commands of an SSH session, let a tool started over SSH read the windows of a session and type in it. Right after the row went to deny, `AXIsProcessTrusted()` answered `false` in that tool, and `true` right after the row went back to allow. A report says that on macOS 12, Remote Management did not work until `tccd` restarted, though `/Library/Application Support/com.apple.TCC/TCC.db` held the two permissions of `com.apple.screensharing.agent`: `kTCCServicePostEvent` and `kTCCServiceScreenCapture`.
 
 ```{todo}
 A `tcc` record kind: test each privacy permission with the action that it protects, open its pane of System Settings, wait, then test again. macOS 27 keeps apps from the TCC database ([release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes)): test whether root can still write it with SIP on. To take a permission back, name the app. On macOS 27.2.1, the manual page of `tccutil` says that `tccutil reset {service}` resets the decisions of every app, and `tccutil reset {service} {bundle ID}` those of that app alone.
@@ -177,4 +177,16 @@ Evaluate a scan of Apple's restore images (IPSW) for the versions of macOS that 
 
 ```{todo}
 Test whether `launchd` of macOS 27.3.1 sets at startup the names that `/etc/sysctl.conf` lists, both a name of the kernel and a name that a kernel extension adds. If it does, a `sysctl` record could write one line of that file in place of its LaunchDaemon: see the docstring of `inframac/ops/sysctl.py`.
+```
+
+```{todo}
+On a Mac of macOS 15, list the Command Line Tools that `softwareupdate --list` offers. If the list holds both forms of label that the docstring of `inframac/ops/packages.py` names, make the `command-line-tools` record pick the newest tools by the version after the last hyphen of the label: `sort -V` puts the older form last.
+```
+
+```{todo}
+Update a test Mac with the Command Line Tools to a new major version of macOS, then check whether `xcode-select -p`, which the `command-line-tools` check reads, still succeeds. A report says that such an update usually deletes the tools: see the docstring of `inframac/ops/packages.py`. If it succeeds, make the check also test for `/Library/Developer/CommandLineTools/usr/lib/libxcrun.dylib`.
+```
+
+```{todo}
+On a test Mac of macOS 27 with FileVault on, create an account with a password of three characters through `sysadminctl -addUser`, and read its exit code. A report says that it exits with 0 when it refuses the password: see the docstring of `inframac/ops/accounts.py`. If it does, make `apply` read the account back with `dscl` after it creates it.
 ```

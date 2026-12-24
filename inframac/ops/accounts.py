@@ -27,6 +27,12 @@ On macOS 27.2.1 with FileVault on, the one global account policy,
 more. `pwpolicy -getaccountpolicies` prints it, and
 `pwpolicy -clearaccountpolicies` deletes the global policies.
 
+A report of 2019 that names no version of macOS says that `sysadminctl -addUser`
+creates no account when the password breaks a password policy, like one that
+refuses the same letter twice in a row. It then prints
+`New account password error.  (5402)`, and exits with 0. The `sysadminctl` of
+macOS 27.3.1 still carries that message.
+
 `apply` creates the missing accounts first, then plans the other records again,
 so the records of a new account apply in the same run, before its first login.
 `check` reports them blocked until the account exists.

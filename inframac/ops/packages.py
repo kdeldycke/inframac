@@ -48,6 +48,23 @@ Tools to `/Library/Updates`, in a folder named after the product key of the
 update, which `index.plist` lists. The folder carries the `restricted` flag of
 SIP, so root cannot delete it while SIP is on.
 
+A report says that from Xcode 26, `softwareupdate --list` names the tools like
+`Command Line Tools for Xcode 26.0-26.0`, where earlier releases wrote
+`Command Line Tools for Xcode-16.4`. On a beta of macOS 26, it also listed
+`Command Line Tools beta   for Xcode-26`, with three spaces after `beta`. The
+`sort -V` of macOS 27.3.1 puts `Command Line Tools for Xcode-16.4` after
+`Command Line Tools for Xcode 26.0-26.0`: from a list that holds both forms, the
+script installs the older tools.
+
+A report of 2023 says that a major update of macOS usually deletes the Command
+Line Tools, while `/Library/Receipts/InstallHistory.plist` still lists their
+install. That report tells installed tools apart by
+`/Library/Developer/CommandLineTools/usr/lib/libxcrun.dylib`. To get the beta
+tools on a beta of macOS, another report of 2023 creates the file
+`/Library/Developer/CommandLineTools/.beta` before the install. On macOS
+27.3.1, neither the shared cache nor the installer of the Command Line Tools
+carries that path.
+
 `file` names a file of `inframac/data/packages/`, in the format that
 `mpm snapshot` writes. The fact is the output of `mpm installed`, for the
 managers the file names. The change runs `mpm restore` on the packages the

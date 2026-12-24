@@ -114,6 +114,10 @@ def escalate(
     controller, {class}`~inframac.transport.local.LocalTarget` asks for the
     password on the terminal before its first `sudo` command.
 
+    A report says that `defaults`, run as another account while `HOME` still
+    names the home folder of root, reads and writes neither the domain of that
+    account nor the domain of root.
+
     :param root: run the command as root.
     :param account: run the command as this account, with its home folder as
         `HOME`. `None` keeps the account of the connection.
