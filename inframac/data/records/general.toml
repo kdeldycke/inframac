@@ -23,17 +23,21 @@ key = "AppleInterfaceStyleSwitchesAutomatically"
 value = true
 roles = ["owner"]
 
-# Setup scripts write two keys of the global domain that no system binary of
-# macOS 27.3.1 carries, so a write of them changes nothing. A script of 2016
-# writes `AppleInterfaceTheme` with the value `Dark`, for a dark menu bar and
-# Dock. A script of 2019 sets `CGFontRenderingFontSmoothingDisabled` to `false`,
-# to turn subpixel antialiasing back on.
+# Setup scripts write three keys of the global domain that no system binary of
+# macOS 27.3.1 carries, so a write of them changes nothing. A script of 2013
+# sets `AppleEnableMenuBarTransparency` to `false`, for a menu bar that is not
+# translucent. A script of 2016 writes `AppleInterfaceTheme` with the value
+# `Dark`, for a dark menu bar and Dock. A script of 2019 sets
+# `CGFontRenderingFontSmoothingDisabled` to `false`, to turn subpixel
+# antialiasing back on.
 
 # Setup scripts set `AppleFontSmoothing` of the global domain to 2, for subpixel
-# font rendering on screens that Apple did not make. They carry a command that
-# sets `AppleHighlightColor` to three numbers, the red, green and blue of the
-# color of selected text. The shared cache of macOS 27.3.1 carries both keys,
-# and `screencapture` the second: no test checked what they change.
+# font rendering on screens that Apple did not make. A script of 2026 says that
+# macOS 10.14 removed subpixel rendering, and that the key now sets the weight
+# of the strokes. Setup scripts also carry a command that sets
+# `AppleHighlightColor` to three numbers, the red, green and blue of the color
+# of selected text. The shared cache of macOS 27.3.1 carries both keys, and
+# `screencapture` the second: no test checked what they change.
 
 # Set sidebar icon size to medium: 3 sets it to large. The Appearance pane of
 # macOS 27.3.1 carries this key.

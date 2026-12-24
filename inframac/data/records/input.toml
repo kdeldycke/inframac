@@ -56,9 +56,12 @@ roles = ["owner"]
 # `true`, to drag without drag lock. They also set `TrackpadThreeFingerDrag` of
 # that domain to `true`, to drag with three fingers. They set
 # `TrackpadThreeFingerTapGesture` to 0 too, to turn off the tap of three fingers
-# for Look Up and data detectors. The shared cache of macOS 27.3.1 carries
-# `FirstClickThreshold`, `TrackpadThreeFingerDrag` and
-# `TrackpadThreeFingerTapGesture`. No test checked these keys.
+# for Look Up and data detectors. A script of 2026 also sets
+# `com.apple.trackpad.forceClick` of the global domain to `false`, for the force
+# click of that feature. The shared cache of macOS 27.3.1 carries
+# `FirstClickThreshold`, `TrackpadThreeFingerDrag`,
+# `TrackpadThreeFingerTapGesture` and `com.apple.trackpad.forceClick`. No test
+# checked these keys.
 #
 # On macOS 27.3.1, the trackpad options of the Pointer Control settings of
 # Accessibility offer three styles of dragging: *without drag lock*, *with drag
@@ -203,6 +206,11 @@ key = "InitialKeyRepeat"
 value = 10
 roles = ["owner", "admin", "guest"]
 
+# A setup script of 2013 sets `kDim` of `com.apple.BezelServices` to `true`, so
+# that the keyboard of a MacBook lights up in low light, and `kDimTime` to 300,
+# so that the light goes off after 5 minutes without use. No test checked them,
+# and a scan cannot tell for keys of 4 and 8 bytes.
+
 # macOS keeps the shortcuts of Keyboard Shortcuts, in the Keyboard pane, in the
 # `AppleSymbolicHotKeys` dictionary of `com.apple.symbolichotkeys`, by number. A
 # report on macOS 27.0 says that 79 and 81 move to the Space at the left and at
@@ -233,6 +241,11 @@ roles = ["owner", "admin", "guest"]
 # keys, and says that updates of macOS can turn them on again. It also says that
 # the dictionary can lack the entry of a shortcut that keeps its default. On
 # macOS 27.3.1, an account held no entry for these five shortcuts.
+#
+# A setup script of 2026 turns off 64, which opens Spotlight with Command-Space,
+# so that another app can take that key. It gives 64 the `parameters` 65535, 49
+# and 1048576: no character, the key code of the space bar, and the mask of
+# Command. On macOS 27.3.1, an account held no entry for 64.
 
 # Set language and text formats
 # Note: if you’re in the US, replace `EUR` with `USD`, `Centimeters` with

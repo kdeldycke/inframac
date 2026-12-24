@@ -86,6 +86,22 @@ roles = ["workstation"]
 # `SHELL_SESSIONS_DISABLE=1`, like in `~/.zshenv`, turns the whole mechanism
 # off. `/etc/zshrc` keeps 1000 lines of history, with `SAVEHIST`.
 #
+# On macOS 27.3.1, `/etc/zshrc_Apple_Terminal` adds `update_terminal_cwd` to the
+# `precmd` hooks of zsh, and `/etc/bashrc_Apple_Terminal` adds it to
+# `PROMPT_COMMAND` of bash. At each prompt, that function prints the escape
+# sequence `\e]7;file://{host}{folder}\a`, which gives Terminal the working
+# folder. Terminal shows that folder in the title bar and the tab bar, opens a
+# new window in it, and restores it with Resume. A report on macOS 10.12 says
+# that a `PROMPT_COMMAND` set without its earlier value drops the function, so
+# that Resume opens each window in the home folder.
+#
+# For Resume, `/etc/bashrc_Apple_Terminal` saves the sessions of bash in
+# `~/.bash_sessions`, unless a `~/.bash_sessions_disable` file exists. A report
+# of 2018 says that the text `Saving session...`, which bash printed at exit,
+# ended up in the target of a link that an install script made. On macOS
+# 27.3.1, the files of zsh and of bash print that text on standard error, and
+# only while it is a terminal.
+#
 # On macOS 27.3.1, a login zsh runs `~/.zshenv`, then `/etc/zprofile`, then
 # `~/.zprofile`, as the manual of zsh says: macOS ships no `/etc/zshenv` and no
 # `/etc/zlogin`. `/etc/zprofile` sets `LANG` to `C.UTF-8` when it is empty,

@@ -33,6 +33,21 @@ group = "wheel"
 root = true
 roles = ["base"]
 
+# The workstation installs gh, which sends telemetry by default: in gh 2.108.0,
+# `gh config --help` gives `enabled` as the default of `telemetry`, and
+# `gh config get telemetry` printed `enabled` in an account of a laptop under
+# macOS 27.3.1. `gh config set telemetry disabled` turns it off for an account:
+# with no `~/.config/gh/config.yml` yet, it writes that file whole, with the
+# default of each other key. In the environment, `GH_TELEMETRY=false` or
+# `DO_NOT_TRACK=true` turns it off, and `GH_TELEMETRY=log` prints the data on
+# standard error in place of sending it.
+#
+# ```{todo}
+# Give every account that has gh a record that turns its telemetry off, as it
+# protects privacy. No record kind of inframac sets one key of a YAML file,
+# like `telemetry` in `~/.config/gh/config.yml`.
+# ```
+
 # The two taps of the workstation packages that no official tap carries.
 # mpm.app, the menu bar app of mpm, ships its cask from its own repository,
 # whose name does not start with `homebrew-`: the tap needs its URL. Its build is

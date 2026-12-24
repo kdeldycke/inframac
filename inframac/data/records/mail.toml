@@ -73,3 +73,13 @@ SortOrder = "received-date"
 # Setup scripts set `AddressesIncludeNameOnPasteboard` of `com.apple.mail` to
 # `false`, so that Mail copies an address without the name before it. No system
 # binary of macOS 27.3.1 carries that key, so the write changes nothing.
+
+# Setup scripts of 2014 and 2018 write seven keys of `com.apple.mail` that Mail
+# of macOS 27.3.1 carries. `MailSound` at an empty string and `PlayMailSounds`
+# at `false` turn off the sound of new mail and of the other actions of Mail.
+# `ConversationViewMarkAllAsRead` at `true` marks the messages of a conversation
+# as read when it opens, and `ConversationViewSortDescending` at `true` puts the
+# newest message first. `IndexTrash` at `false` keeps the messages of the Trash
+# out of a search. `AutoFetch` at `true`, with `PollTime` at `-1`, checks for
+# new messages automatically, in place of every 5 minutes. No test checked
+# these keys.

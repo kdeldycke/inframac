@@ -25,7 +25,9 @@ turn off the startup chime. On a laptop with Apple silicon under macOS 27.3.1,
 `nvram SystemAudioVolume` printed `%80` while `StartupMute` was not set: no test
 checked what a change of it does. These scripts also set `boot-args` to
 `mbasd=1`, so that the USB SuperDrive of Apple works on a Mac other than a
-MacBook Air: no test checked it either.
+MacBook Air: no test checked it either. A report on macOS 10.12 says that
+`sudo nvram boot-args="mbasd=1"` printed
+`nvram: Error setting variable - 'boot-args': (iokit/common) general error`.
 
 Other setup scripts set `boot-args` to `-v`, for a verbose startup. A report of
 2017 says that the Mac then shows lines of text after the login and before the
