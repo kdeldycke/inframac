@@ -270,6 +270,8 @@
 - Note that no system binary of macOS 27.3.1 carries `EmptyTrashSecurely`, which setup scripts write to empty the Trash securely.
 - Note that macOS 27.3.1 writes a core file only for a process that raises its soft limit of 0.
 - Note the key of the account lockout threshold, which `opendirectoryd` of macOS 27.3.1 carries.
+- Note a report that the check of saved passwords against leaks runs on the Mac, and what the sandbox of `PasswordBreachAgent` allows on macOS 27.3.1.
+- Note that Safari of macOS 27.3.1 keeps no JavaScript setting per website: *Enable JavaScript* applies to every website.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

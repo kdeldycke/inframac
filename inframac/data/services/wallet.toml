@@ -27,6 +27,9 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.Safari.PasswordBreachAgent"]
+# A report of 2024 says that the check runs on the Mac, against a list of leaked passwords, and that Apple receives none of the saved passwords.
+#
+# On macOS 27.3.1, the sandbox profile of this agent allows outbound TCP connections. Its comments say that these connections reach the leak service, and that the agent queries the items of the keychain to check them against that service. The profile also lets the agent read and write the preferences in the container of Safari, and a comment names `PasswordBreachDetectionOn` among these values.
 program = "/System/Cryptexes/App/usr/libexec/PasswordBreachAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

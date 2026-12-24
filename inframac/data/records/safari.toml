@@ -648,6 +648,12 @@ gates = ["full-disk-access"]
 mscp = "os_safari_warn_fraudulent_website_enable"
 restart = ["Safari"]
 
+# On macOS 27.3.1, the Security pane of the settings of Safari holds two
+# checkboxes: *Warn when visiting a fraudulent website* and *Enable JavaScript*.
+# *Enable JavaScript* applies to every website. The shared cache holds a name
+# for each setting that Safari keeps for one website, like
+# `WBSPerSitePreferenceNameCamera`, and none of these names is for JavaScript.
+
 # Block pop-up windows
 [[defaults]]
 domain = "com.apple.Safari"
