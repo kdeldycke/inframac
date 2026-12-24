@@ -411,6 +411,24 @@ def test_json_keys_wait_for_the_app_that_writes_the_file():
     assert "Quit Weather" in outcomes[0].note
 
 
+def test_json_keys_read_a_file_through_a_link_and_never_replace_the_link():
+    """A file of a dotfiles checkout, linked into the home folder, keeps its link:
+    the rename of a write would replace it with a copy."""
+    path = f"{HOME}/.weather.json"
+    target = f"{HOME}/dotfiles/.weather.json"
+    held = {"unit": "celsius", "alerts": {"rain": True}}
+    mac = FakeMac(
+        files={target: FakeFile(content=json.dumps(held))}, links={path: target}
+    )
+    assert [outcome.status for outcome in plan(mac, JSON)] == [Status.OK]
+    mac.files[target].content = json.dumps({"unit": "fahrenheit"})
+    (outcome,) = apply(mac, JSON)
+    assert outcome.status is Status.ERROR
+    assert outcome.note == f"{path} is a symbolic link: no write goes through it."
+    assert mac.links == {path: target}
+    assert path not in mac.files
+
+
 RAIN = """
 [[json]]
 path = "{home}/.weather.json"

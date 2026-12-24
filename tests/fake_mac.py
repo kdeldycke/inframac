@@ -664,7 +664,7 @@ class FakeMac(Target):
                     )
                 return ok(f"{entry.kind}|{entry.mode}|{entry.owner}|{entry.group}\n")
             case ("/bin/cat", path):
-                entry = self.files.get(path)
+                entry = self.files.get(self.links.get(path, path))
                 if entry is None or entry.content is None:
                     return failure
                 return ok(entry.content)

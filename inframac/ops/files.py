@@ -38,7 +38,10 @@ them, like the onboarding keys of `~/.claude.json`. An app that writes the
 whole file when it quits would undo the change: the record waits until the
 processes that its `closed` names stop. Two records can set other keys of one
 file, even inside one object, like a machine file that adds a key next to the
-keys of a record of the package. Two records that set the same key conflict.
+keys of a record of the package. Two records that set the same key conflict. A
+record reads a file through a symbolic link, like a file of a dotfiles
+checkout, but writes none: the rename of its write would replace the link with
+a copy. A link whose file holds the values is in sync, and a change is an error.
 
 ```{code-block} toml
 [[json]]
@@ -497,16 +500,18 @@ class JsonRecord(Record):
         )
         account = None if self.root else scope.run_as
         planned = scope.facts.planned.get(("json", scope.account, path))
+        link = False
         if planned is not None:
             current = planned
             mode = "600"
         else:
-            stat, cat = scope.target.run_batch(
-                [(STAT, "-f", "%Lp", path), (CAT, path)],
+            stat, cat, kind = scope.target.run_batch(
+                [(STAT, "-f", "%Lp", path), (CAT, path), (STAT, "-f", "%HT", path)],
                 root=self.root,
                 account=account,
             )
             mode = stat.stdout.strip() if stat.ok else "600"
+            link = kind.ok and kind.stdout.strip() == "Symbolic Link"
             try:
                 current = (
                     json.loads(cat.stdout) if cat.ok and cat.stdout.strip() else {}
@@ -523,6 +528,16 @@ class JsonRecord(Record):
         if holds_value(current, self.values):
             return scope.outcome(
                 self, Status.OK, current=show(part), desired=show(self.values)
+            )
+        if link:
+            # The rename of the write would replace the link with a file, and
+            # fork it from the file it points to, like a file of dotfiles.
+            return scope.outcome(
+                self,
+                Status.ERROR,
+                current=show(part),
+                desired=show(self.values),
+                note=f"{path} is a symbolic link: no write goes through it.",
             )
         if self.closed:
             names = running(scope, self.closed, root=self.root)
