@@ -612,20 +612,5 @@ def lint(
                     Finding(record.source, record.id, f"Conflicts with {other.source}.")
                 )
                 break
-        else:
-            # A seed goes in only with the first write of the key, in a new
-            # account: a record of the same key that runs before takes it.
-            first = next(
-                (other for other, _ in earlier if overlap(other, record, roles)), None
-            )
-            if record.seed is not None and first is not None:
-                findings.append(
-                    Finding(
-                        record.source,
-                        record.id,
-                        f"{first.source} writes the key first, so the seed never"
-                        " goes in: move this record before it.",
-                    )
-                )
         earlier.append((record, parts))
     return findings

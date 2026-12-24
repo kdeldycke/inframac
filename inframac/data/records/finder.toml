@@ -348,9 +348,7 @@ roles = ["owner"]
 # Finder reads each key that `ExtendedListViewSettingsV2` does not hold as
 # zero. In a new account with the columns alone, the list showed smaller text,
 # and dates like "24 December 2026 at 10:57" in place of "Today at 10:57". The
-# seed holds the keys that Finder writes where the domain holds no
-# `StandardViewSettings`. It goes in only with the first write of that key, so
-# this record comes before the icon view record of the same key.
+# seed holds the other keys that Finder writes in this table.
 [[defaults]]
 domain = "com.apple.finder"
 key = "StandardViewSettings"
@@ -390,12 +388,20 @@ viewOptionsVersion = 1
 # labels at the right of the icons, a snap to the grid, a wider grid and smaller
 # icons. Finder writes these dictionaries at the first change of a view option,
 # with keys of its own, which the merge keeps.
+#
+# In a new `owner` account with the five keys of these records alone, Finder of
+# macOS 27.3.1 read the keys that the table lacked as zero: its windows showed
+# the icon view with small text and no previews. It replaced
+# `DesktopViewSettings` with an empty table, and the desktop showed its own icon
+# view. The seed holds the other keys that Finder writes in the table. With it,
+# the windows and the desktop of a new account showed the view of the records.
 [[defaults]]
 domain = "com.apple.finder"
 key = "DesktopViewSettings"
 merge = true
 roles = ["workstation", "owner"]
 restart = ["Finder"]
+tested = { "27.3.1" = "works" }
 
 [defaults.value.IconViewSettings]
 showItemInfo = true
@@ -404,13 +410,26 @@ arrangeBy = "grid"
 gridSpacing = 100.0
 iconSize = 32.0
 
+[defaults.seed.IconViewSettings]
+backgroundColorBlue = 1.0
+backgroundColorGreen = 1.0
+backgroundColorRed = 1.0
+backgroundType = 0
+gridOffsetX = 0.0
+gridOffsetY = 0.0
+showIconPreview = true
+textSize = 12.0
+viewOptionsVersion = 1
+
 # A report on OS X 10.11 says that the changes to the icon view of
 # `FK_StandardViewSettings` no longer worked on that version. On a Mac under
 # macOS 27.3.1, `com.apple.finder` held that dictionary with keys that no record
 # writes, like `SettingsType`, `ListViewSettings`, and the `backgroundType` and
 # `textSize` of its icon view. The shared cache of that version carries it
 # beside other keys of the `FK_` prefix, like `FK_DefaultIconViewSettings` and
-# `FK_SearchListViewSettingsV2`.
+# `FK_SearchListViewSettingsV2`. In a new account, the open panel of
+# `osascript -e 'choose file'` opened in the column view, also with
+# `NSNavPanelFileListModeForOpenMode2` of the global domain at `1`.
 #
 # ```{todo}
 # Change the icon size of this record, then check which view of macOS shows it,
@@ -430,12 +449,24 @@ arrangeBy = "grid"
 gridSpacing = 100.0
 iconSize = 32.0
 
+[defaults.seed.IconViewSettings]
+backgroundColorBlue = 1.0
+backgroundColorGreen = 1.0
+backgroundColorRed = 1.0
+backgroundType = 0
+gridOffsetX = 0.0
+gridOffsetY = 0.0
+showIconPreview = true
+textSize = 12.0
+viewOptionsVersion = 1
+
 [[defaults]]
 domain = "com.apple.finder"
 key = "StandardViewSettings"
 merge = true
 roles = ["workstation", "owner"]
 restart = ["Finder"]
+tested = { "27.3.1" = "works" }
 
 [defaults.value.IconViewSettings]
 showItemInfo = true
@@ -443,6 +474,17 @@ labelOnBottom = false
 arrangeBy = "grid"
 gridSpacing = 100.0
 iconSize = 32.0
+
+[defaults.seed.IconViewSettings]
+backgroundColorBlue = 1.0
+backgroundColorGreen = 1.0
+backgroundColorRed = 1.0
+backgroundType = 0
+gridOffsetX = 0.0
+gridOffsetY = 0.0
+showIconPreview = true
+textSize = 12.0
+viewOptionsVersion = 1
 
 # Column view: icons in the columns, a preview column with the previews of the
 # icons, names sorted by name (`dnam`), and text of 11 points.

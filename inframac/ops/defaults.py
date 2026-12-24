@@ -50,9 +50,9 @@ A record whose `item` matches no table is in sync: it has nothing to set.
 With `once = true`, the record sets a key only where the domain holds none, then
 leaves it to the app, like the position of an item that the user drags.
 
-`seed` holds keys that a merged record adds under `value` where the domain holds
-no key, and never compares, like the dates that an app stamps at each use but
-needs in a new store:
+`seed` holds keys that a merged record adds under `value` where the domain does
+not hold them, and never compares, like the dates that an app stamps at each use
+but needs in a new store. A key that the domain holds keeps its value:
 
 ```{code-block} toml
 [[defaults]]
@@ -534,9 +534,13 @@ class DefaultsRecord(Record):
     """
 
     seed: dict[str, Any] | None = None
-    """Keys that the write adds under `value` where the domain holds no key, and
-    that the record never compares, like the dates that an app stamps at each
-    use. A nested table merges with the table of `value` that it names."""
+    """Keys that the write adds under `value` where the domain does not hold
+    them, in each nested table too, and that the record never compares, like the
+    dates that an app stamps at each use. A key of `value` wins over the seed.
+
+    Two merged records of the same key, like the icon view and the list view of
+    `StandardViewSettings` in `com.apple.finder`, each fill their own table, in
+    any order: the second write reads the first one as the domain."""
 
     encoding: str | None = None
     """Store `value` in a `data` value: `json` writes its JSON text, and
@@ -890,14 +894,16 @@ class DefaultsRecord(Record):
             return same_value(decoded, desired), written, decoded
         if self.merge and isinstance(current, dict) and isinstance(desired, dict):
             # The write keeps the keys that the record does not name, and the
-            # report shows only the keys that it names.
+            # report shows only the keys that it names. The seed goes under the
+            # keys of the domain, so it fills only the keys that the domain lacks.
             part = {key: current[key] for key in desired if key in current}
+            base = current if self.seed is None else deep_merge(self.seed, current)
             if self.once:
                 missing = {
                     key: value for key, value in desired.items() if key not in current
                 }
-                return not missing, deep_merge(current, missing), part
-            return holds_value(current, desired), deep_merge(current, desired), part
+                return not missing, deep_merge(base, missing), part
+            return holds_value(current, desired), deep_merge(base, desired), part
         if self.merge and isinstance(current, list) and isinstance(desired, list):
             if self.once:
                 return True, current, current

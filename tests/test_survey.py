@@ -238,43 +238,6 @@ roles = ["owner"]
     assert bool(findings) is conflict
 
 
-SEEDED_VIEW = """
-[[defaults]]
-domain = "org.example.weather"
-key = "Views"
-merge = true
-value = { Radar = { zoom = 3 } }
-seed = { Radar = { units = "metric" } }
-roles = ["owner"]
-"""
-
-OTHER_VIEW = """
-[[defaults]]
-domain = "org.example.weather"
-key = "Views"
-merge = true
-value = { Forecast = { days = 7 } }
-roles = ROLES
-"""
-
-
-@pytest.mark.parametrize(
-    ("text", "late"),
-    [
-        (SEEDED_VIEW + OTHER_VIEW.replace("ROLES", '["owner"]'), False),
-        (OTHER_VIEW.replace("ROLES", '["owner"]') + SEEDED_VIEW, True),
-        (OTHER_VIEW.replace("ROLES", '["admin"]') + SEEDED_VIEW, False),
-    ],
-)
-def test_lint_asks_a_seeded_record_to_write_its_key_first(text, late):
-    findings = lint(records(text), bundle_ids=set(), containers=set())
-    problem = (
-        "test.toml#defaults1 writes the key first, so the seed never goes in:"
-        " move this record before it."
-    )
-    assert [finding.problem for finding in findings] == ([problem] if late else [])
-
-
 def test_lint_asks_the_domains_of_sandboxed_apps_for_the_gate():
     text = """
 [[defaults]]

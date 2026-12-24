@@ -385,12 +385,53 @@ def test_a_seed_goes_in_with_a_new_key_and_never_compares():
     ]
 
 
-def test_a_seed_stays_out_of_a_key_that_the_domain_holds():
+def test_a_seed_fills_only_the_keys_that_the_domain_lacks():
+    issued = datetime(2026, 12, 24, 8)
     mac = FakeMac(
-        domains={"org.example.weather": {"Forecast": {"Alerts": {"Storm": False}}}}
+        domains={
+            "org.example.weather": {
+                "Forecast": {"Alerts": {"Issued": issued, "Storm": False}}
+            }
+        }
     )
     assert [outcome.status for outcome in apply(mac, SEEDED)] == [Status.APPLIED]
-    assert mac.domains["org.example.weather"]["Forecast"] == {"Alerts": {"Storm": True}}
+    assert mac.domains["org.example.weather"]["Forecast"] == {
+        "Alerts": {"Issued": issued, "Storm": True},
+        "Station": "Harbor",
+    }
+
+
+RADAR_VIEW = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Views"
+merge = true
+value = { Radar = { zoom = 3 } }
+seed = { Radar = { units = "metric" } }
+roles = ["owner"]
+"""
+
+FORECAST_VIEW = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Views"
+merge = true
+value = { Forecast = { days = 7 } }
+seed = { Forecast = { hourly = true } }
+roles = ["owner"]
+"""
+
+
+@pytest.mark.parametrize(
+    "text", [RADAR_VIEW + FORECAST_VIEW, FORECAST_VIEW + RADAR_VIEW]
+)
+def test_two_merged_records_of_one_key_each_seed_their_own_table(text):
+    mac = FakeMac()
+    assert [outcome.status for outcome in apply(mac, text)] == [Status.APPLIED] * 2
+    assert mac.domains["org.example.weather"]["Views"] == {
+        "Forecast": {"days": 7, "hourly": True},
+        "Radar": {"units": "metric", "zoom": 3},
+    }
 
 
 NESTED = """

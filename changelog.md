@@ -45,6 +45,7 @@
 - Fix the `container` records of each account but the one of the connection, which failed to open their app.
 - Fix `screen-sharing-connection` records, which failed on a list that holds a connection that never reached its Mac.
 - Fix the wallpaper of each new `admin` and `guest` account, and of each new `owner` account of a workstation, which `WallpaperAgent` replaced with the default one at the first login.
+- Fix the icon views of Finder in each new `owner` account of a workstation, which showed small text and no previews in windows, and lost their settings on the desktop.
 - Fix `apply` and `account add`, which failed when the key agent of the controller signed no test connection after a change as root.
 - Fix `update --install`, which failed on a laptop with the `server` role, waited too long after a restart or a failed update, hid its error, and kept the woken daemons on.
 - Fix `reboot` and `unlock`, which blamed the password when no `sshd` answered after an unlock that worked, like behind the block-all firewall of Lockdown Mode.
