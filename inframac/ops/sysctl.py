@@ -35,7 +35,15 @@ Setup scripts also raise the limit of open files with a LaunchDaemon that runs
 `launchctl limit maxfiles {soft} {hard}`. A report on the source of `launchd`
 842 says that `launchd` sets `kern.maxfilesperproc` to the soft limit and
 `kern.maxfiles` to the hard limit, and refuses `unlimited` for them. On macOS
-27.3.1, `launchctl limit maxfiles` printed 256 and `unlimited`. A report says
+27.3.1, `launchctl limit maxfiles` printed 256 and `unlimited`, the limits of
+`launchd` itself, while a Mac with 32 GB read a `kern.maxfiles` of 245760 and a
+`kern.maxfilesperproc` of 122880. With SIP off, `launchctl limit maxfiles 256
+unlimited` exited with 0 and set `kern.maxfilesperproc` to 256 and
+`kern.maxfiles` to 2147483647: the first part of the report held, the second
+did not. `launchctl limit maxfiles` still printed 256 and `unlimited`. Then the
+`UserEventAgent` of root failed to watch a path, with
+`errno = 24 (Too many open files)`. So a record must not run the command with
+the limits that `launchctl limit maxfiles` prints. A report says
 that on macOS 26, with SIP on, the command fails with
 `Operation not permitted while System Integrity Protection is engaged`. A setup
 script of December 2025 runs `launchctl limit maxfiles 65536 65536` from a
