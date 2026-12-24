@@ -39,9 +39,13 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.oahd"]
+# Apple says that macOS 26.4 shows a notice when an app that needs Rosetta opens, and that macOS 27 is the last release with Rosetta for every app: from macOS 28, only some older games keep it. On macOS 27, System Settings > General > About > Intel-based Apps lists the apps that need it, among those recently used or installed in common locations. Apple's notes for macOS 27 say that an upgrade to it did not keep Rosetta, until macOS 27.2. `softwareupdate --install-rosetta --agree-to-license` installs Rosetta, and accepts its license.
+#
+# On macOS 27.3.1 without Rosetta, `/usr/libexec/rosetta` held `oahd`, `oahd-helper`, `oahd-root-helper`, `runtime`, `translate_tool` and `debugserver`, and `/Library/Apple/usr/libexec/oah` held only `RosettaLinux`, for Linux virtual machines. A report on macOS 13.2 found `/Library/Apple/usr/libexec/oah/libRosettaRuntime` with Rosetta installed.
 program = "/usr/libexec/rosetta/oahd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+role = "Translates the Intel code of apps ahead of time, for Rosetta."
 
 [daemon."com.apple.oahd-root-helper"]
 program = "/usr/libexec/rosetta/oahd-root-helper"

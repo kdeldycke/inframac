@@ -18,6 +18,20 @@ roles = ["base"]
 # carries a server through a power cut, the mode stays Automatic, so that the
 # battery lasts. On a Mac without High Power Mode, `pmset` lists no `powermode`,
 # and the `powermode` records skip.
+#
+# A report on the source of `pmset` says that it picks the name by the supply
+# that powers the Mac: `powermode` when that supply has High Power Mode, and
+# `lowpowermode` when it has not. On a laptop under macOS 27.3.1, on the
+# charger, `pmset -g custom` listed `powermode` for both supplies, and
+# `pmset -g cap`, which lists the charger alone, named both `lowpowermode` and
+# `highpowermode`.
+#
+# ```{todo}
+# On a laptop with High Power Mode, read `pmset -g custom` on battery. If it
+# lists `lowpowermode` there, a run on battery skips the `powermode` records and
+# applies the `lowpowermode` record to both supplies, which can turn High Power
+# Mode off on the charger.
+# ```
 [[power]]
 supply = "ac"
 setting = "powermode"
@@ -56,6 +70,18 @@ roles = ["base"]
 # neither `pmset -g custom` nor `pmset -g cap` lists them. They also set
 # `hibernatemode` to 25, which `pmset -g cap` still lists there:
 # `pmset -g custom` read 3 on a MacBook.
+# The manual page of `pmset` of macOS 27.3.1 says that `hibernatemode` takes 0,
+# 3 or 25. With 3, the default of laptops, the Mac keeps a copy of its memory on
+# the disk, and with 0 it loses its session if it loses power in sleep. Setup
+# scripts set 0 and delete that copy, `/private/var/vm/sleepimage`, which held
+# 2 GB on a laptop with 128 GB under that version. The page also says that the
+# Mac writes no copy once `hibernatemode`, `standby` and `autopoweroff` are
+# all 0. Setup scripts also set `tcpkeepalive` to 0, which `pmset -g cap` lists
+# on Apple silicon with macOS 27.3.1, and which the manual page does not
+# describe.
+# The binary of `pmset` carries a warning for that change:
+# `Warning: This option disables TCP Keep Alive mechanism when system is sleeping.`
+# `This will result in some critical features like 'Find My Mac' not to function properly.`
 [[power]]
 supply = "all"
 setting = "powernap"

@@ -303,6 +303,11 @@ roles = ["workstation"]
 # Touch ID for `sudo`, in the file that macOS keeps across its updates: the
 # template of macOS with its one line turned on. Without a sensor, `pam_tid.so`
 # fails, and `sudo` asks for the password as before.
+# Reports say that from macOS 14, the password dialog of AppleScript
+# `with administrator privileges` offers no Touch ID, while a `sudo` that
+# `do shell script` runs uses this file. Another report says that in a session
+# of `tmux` or `screen`, `pam_tid.so` fails unless the third-party module
+# `pam_reattach` comes before it.
 [[file]]
 path = "/etc/pam.d/sudo_local"
 content = """
@@ -320,6 +325,9 @@ roles = ["workstation"]
 # each command that it allows (mSCP: `os_sudo_timeout_configure` and
 # `os_sudo_log_enforce`). `visudo` checks the file before it goes in: a broken
 # file in `/etc/sudoers.d` locks `sudo` out.
+# Apple's notes for macOS 15 say that `sudo` keeps no log there by default, and
+# that a removal of the line `Defaults !log_allowed` from the sudoers file turns
+# it on.
 [[file]]
 path = "/etc/sudoers.d/mscp"
 content = """

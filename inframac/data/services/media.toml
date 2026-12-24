@@ -26,6 +26,8 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.audio.coreaudiod"]
+# Reports say that after the update to macOS 26, a restart of `coreaudiod` with `sudo killall coreaudiod` stopped crackles in the sound. Another report says that, during heavy builds, the restart helped only for a while.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 63 MB, for the system.
 program = "/usr/sbin/coreaudiod"
 starts = ["on demand"]

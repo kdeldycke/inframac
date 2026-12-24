@@ -35,6 +35,12 @@ To run without the first two, leave these records out: `--skip 'login-item:*' --
 
 macOS hides the preferences of a sandboxed app from a process without full disk access, and asks nothing. So the records of such an app name the `full-disk-access` gate: a run without that access reports them ✋ blocked, not 🔄 change.
 
+The check of that access opens the system TCC database, which the `privacy` records also read. The release notes of macOS 27 say that apps can no longer access that database directly, but a process with full disk access still opened it on macOS 27.3.1. For macOS 27.3, Apple also announced a grant of full disk access to some folders alone.
+
+```{todo}
+On a Mac with macOS 27.3 or later, give the app that runs inframac, like Terminal, full disk access to some folders alone, then run `check`. If the TCC database opens there while the keys of a sandboxed app stay hidden, make the check read a file that only a full grant opens.
+```
+
 Each run of `apply` and `check` prints a table of every record, then the count of each status. Long values and notes wrap to the width of the terminal. The records that drift, fail or wait on a step done by hand come last, next to the count. Within a status, the rows follow the machine, the account and the record ID. A run on one machine names it once, on the line of the count, in place of its column, and the `account` commands do the same for their account. Each run also writes its full log to `~/Library/Logs/inframac/`.
 
 Each status comes after its emoji: in the table, in the count, and on the [status page](#status-page). JSON, CSV and the other formats that scripts read keep the plain status, and every column:

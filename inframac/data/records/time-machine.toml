@@ -5,7 +5,14 @@ key = "DoNotOfferNewDisksForBackup"
 value = true
 roles = ["owner", "admin", "guest"]
 
-# Back up on its own, local snapshots included.
+# Back up on its own, local snapshots included. On macOS 27.3.1, the manual page
+# of `tmutil` says that `enable` and `disable` need root and full disk access.
+#
+# ```{todo}
+# Run `apply` with Time Machine off on a Mac whose SSH sessions lack full disk
+# access. If `tmutil enable` fails there, add the `full-disk-access` gate to the
+# records of this file.
+# ```
 [[time-machine]]
 enabled = true
 root = true

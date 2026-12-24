@@ -20,6 +20,25 @@ The kernel of macOS 27.2.1 lacks some names that setup scripts set:
 a Mac with 128 GB under macOS 27.2.1 has a `kern.maxfiles` of 491520 and a
 `kern.maxfilesperproc` of 245760: a record with a lower value shrinks them.
 
+On macOS 27.3.1, `sysctl` also answers `unknown oid` for `net.inet.icmp.icmplim`
+and `net.inet.tcp.tcp_keepalive`. On a Mac with 128 GB under that version,
+`kern.maxproc` read 16000, `kern.maxprocperuid` 10666 and `kern.maxvnodes`
+263168. A report on the source of the kernel says how it sizes these limits by
+the memory, up to 64 GB. From 8 GB, it allows 1000 processes for each 4 GB, and
+two thirds of them to one user. From 12 GB, it allows 30720 open files for each
+4 GB, and half of them to one process. `kern.maxvnodes` stops at 263168, the
+value of 16 GB. The values read match. The same report says that on Apple
+silicon, a write of a `kern.maxproc` above that value fails with `EINVAL`, and
+that `kern.ipc.nmbclusters` is read-only: only the boot argument `ncl` sets it.
+
+Setup scripts also raise the limit of open files with a LaunchDaemon that runs
+`launchctl limit maxfiles {soft} {hard}`. A report on the source of `launchd`
+842 says that `launchd` sets `kern.maxfilesperproc` to the soft limit and
+`kern.maxfiles` to the hard limit, and refuses `unlimited` for them. On macOS
+27.3.1, `launchctl limit maxfiles` printed 256 and `unlimited`. A report says
+that on macOS 26, with SIP on, the command fails with
+`Operation not permitted while System Integrity Protection is engaged`.
+
 Setup scripts also set `net.inet.tcp.delayed_ack` to 0. On macOS 27.3.1, it is
 3 by default, and `sysctl -d` describes it as
 `Delay ACK to try and piggyback it onto a data packet`.

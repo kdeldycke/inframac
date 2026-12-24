@@ -41,6 +41,13 @@ An exclusion is a fixed path, which `tmutil addexclusion -p` keeps in the
 exclusion that `tmutil` stores on the folder itself. On a host of virtual
 machines, exclude their disks: a backup of a running disk can damage it.
 
+On macOS 27.3.1, the manual page of `tmutil` says that `addexclusion -p` needs
+root and full disk access, as do `setdestination`, `enable` and `disable`. A
+report on macOS 13.2 says that the exclusion that `tmutil` stores on an item
+needs no root: `addexclusion` without `-p` sets the extended attribute
+`com.apple.metadata:com_apple_backup_excludeItem` on it. The same report says
+that `addexclusion` and `removeexclusion` exit with 0 when they change nothing.
+
 """
 
 from __future__ import annotations

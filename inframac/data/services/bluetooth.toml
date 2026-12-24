@@ -47,6 +47,8 @@ role = "Updates the firmware of accessories, like keyboards, mice, displays, aud
 #
 # On macOS 27.3.1, `bluetoothd` carries the name of the NVRAM variable `bluetoothHostControllerSwitchBehavior`, which hardening scripts set to `never`. On a MacBook with that version, the variable was not set: `nvram` printed `(iokit/common) data was not found`.
 #
+# A report says that from macOS 12, the Bluetooth menu has no debug items, and that `sudo pkill bluetoothd` takes their place to reset the module. A user on macOS 26.5.2 says that this was not enough.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 27 MB, for the system.
 program = "/usr/sbin/bluetoothd"
 starts = ["at load", "kept alive", "on an event", "on demand"]

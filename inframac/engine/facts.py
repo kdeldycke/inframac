@@ -43,6 +43,13 @@ and the preferences in its container: a LaunchAgent of an account and a daemon
 as root read them all. The `full-disk-access` check then holds, whatever the
 setting of {data}`REMOTE_LOGIN_FULL_DISK_ACCESS`, and the records of the
 sandboxed apps read their keys.
+
+The release notes of macOS 27 say that apps can no longer access the local TCC
+database directly, and the notes for enterprise name `tccutil list` for a
+managed Mac. On macOS 27.3.1, a process with full disk access that did not run
+as root still read the database with SQLite. On a Mac that no MDM manages,
+`/usr/bin/tccutil list` printed `tccutil: Usage: tccutil reset SERVICE [BUNDLE_ID]`
+and exited with 64.
 """
 
 REMOTE_LOGIN_FULL_DISK_ACCESS: Final = (

@@ -3,11 +3,14 @@ does = "Display brightness and Night Shift, display modes, burn-in compensation 
 cost = "The built-in screen of a MacBook stays black, and the brightness of other screens stops adapting. The battery notices, optimized charging and power modes stop, and an external GPU cannot be ejected safely."
 
 [daemon."com.apple.PowerUIAgent"]
+# On macOS 27.3.1, its property list starts it on 6 notifications, like `com.apple.smartcharging.defaultschanged`, and it serves the Mach service `com.apple.powerui.smartChargeManager`. Two XPC activities of that list, `com.apple.poweruiagent.reportAnalyticsRepeating` and `com.apple.poweruiagent.reportMonthlyAnalytics`, run every 8 hours and every 7 days. The `charging` records read and set the charge limit and optimized charging through it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, for the system.
 program = "/usr/libexec/PowerUIAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Optimized battery charging, the charge limit and the notifications of Low Power Mode."
 
 [daemon."com.apple.SafeEjectGPUStartupDaemon"]
 program = "/System/Library/CoreServices/Menu Extras/SafeEjectGPUExtra.menu/Contents/MacOS/SafeEjectGPUStartupDaemon"

@@ -215,6 +215,26 @@
 - Note that a printer stops at an error under the default policy of `lpadmin` on macOS 27.3.1, and that CUPS has an `smb` backend for Windows print servers.
 - Note that macOS 27.3.1 has no `/private/var/db/shadow`, and what `createmobileaccount` needs for a mobile account to unlock FileVault at startup.
 - Note where macOS 27.3.1 shows the preference for tabs, and that IntelliJ IDEA reopens its projects in tabs only when it is Always.
+- Note how the charge limit of macOS 26.4 behaves, how root sets it below 80, and a report of a limit that does not hold.
+- Note that `pmset` may name the energy mode by the supply that powers the Mac, with a test to run on battery.
+- Note what `hibernatemode`, the sleep image and `tcpkeepalive` do on macOS 27.3.1, from the manual page and the binary of `pmset`.
+- Note how `BootPreference` keeps a laptop with Apple silicon off when its lid opens or when it gets power.
+- Note how the kernel sizes `kern.maxproc`, `kern.maxfiles` and `kern.maxvnodes` by the memory, and that `launchctl limit maxfiles` fails on macOS 26.
+- Note the search levels that `mdutil -i off` and `mdutil -d` set, and what each leaves of the searches.
+- Note that `tmutil` needs full disk access for `enable`, `disable` and `addexclusion -p`, with a test for the Time Machine records.
+- Note that macOS 27 closes the TCC database to apps, while macOS 27.3.1 still opens it to a process with full disk access.
+- Note what Liquid Glass and a new window animation of macOS 26 and 27 leave to the records of reduced motion and transparency.
+- Note that macOS 27.3.1 carries `expose-group-apps` for Mission Control, and not the older `expose-group-by-app` that setup scripts write.
+- Note that `sudo` keeps no log by default from macOS 15, and two cases where Touch ID for `sudo` does not work.
+- Give `com.apple.PowerUIAgent`, `com.apple.airportd` and `com.apple.oahd` a role.
+- Note what macOS 14.4 to 15.6 hide of the Wi-Fi network from `wdutil`, `ipconfig` and `networksetup`, and the modes of the private Wi-Fi address.
+- Note that macOS 27 is the last release with Rosetta for every app, and the files of Rosetta on macOS 27.3.1.
+- Note that the firewall of macOS 15 no longer reads its property list, and refuses changes from the command line on a managed Mac.
+- Note the tiling keys of `com.apple.WindowManager`, and the Electron apps that load WindowServer on macOS 26.
+- Note the levels of thermal pressure that macOS reports, and what `pmset -g therm` prints with no warning.
+- Note what `profiles` reads of the enrollment state on macOS 27.3.1, and its limit of 10 fetches in 23 hours.
+- Note a report that Background Task Management holds a new LaunchDaemon on macOS 26, with a test for the `sysctl` records.
+- Note reports on `lsregister -kill`, on the `<private>` text of `NSLog` entries, and on restarts of `coreaudiod` and `bluetoothd`.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

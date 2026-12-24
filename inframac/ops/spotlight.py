@@ -21,6 +21,16 @@ runs in the background for 10 to 30 minutes of CPU, and `mdutil -s` then says
 neither on nor off: a record that wants indexing on leaves the rebuild alone,
 where running `-E` again would erase the index again.
 
+On macOS 27.3.1, `mdutil` carries two answers for a volume that does not index,
+`Indexing disabled.` and `Indexing and searching disabled.`, and the message
+`(Indexing level may not be changed on volumes which have a Time Machine backup)`.
+A report on macOS 26 says that `-i off` sets the search level
+`kMDConfigSearchLevelFSSearchOnly`, where searches still run but are less
+thorough and less reliable, and that `-d` sets `kMDConfigSearchLevelOff`, where
+every search fails. `mds`, Spotlight and `spotlightknowledged` still run in both
+cases. A report on macOS 13.2 says that `system_profiler SPApplicationsDataType`
+lists no app while the indexing is off.
+
 A report says that an update of macOS turns the indexing back on after
 `mdutil -a -i off`, on a beta of macOS 27: a `check` after each update shows it.
 """

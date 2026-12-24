@@ -71,6 +71,22 @@ PowerUIAgent that the client cannot reach answers that it supports neither, and
 the getters of the client then crash `osascript`. So the script asks for the
 support first, and a Mac with a battery whose PowerUIAgent answers no optimized
 charging is an error.
+
+Apple documents the charge limit from macOS 26.4, on Apple silicon only: System
+Settings > Battery sets it from 80% to 100%. The Mac stops within a few percent
+of the limit, and charges again once the charge drops more than 5% below it. It
+sometimes charges to 100%, to calibrate the battery. A report says that the
+*Set Battery Charge Limit* action of Shortcuts sets the limit too.
+
+Reports on macOS 26.4 and later say that the limit holds through sleep and
+restarts, and that a limit below the charge drains the battery to it, with the
+charger in. On a Mac with an M4 under macOS 27.2, a limit at the charge held the
+battery at no current. The same reports say that the client crashes on a limit
+below 80, and that root sets such a limit: it writes `MCLFeatureState` and
+`mclLimitValue` to the domain `com.apple.smartcharging.topoffprotection`, then
+posts `com.apple.smartcharging.defaultschanged`. On macOS 27.3.1, the shared
+cache carries both keys, and the property list of PowerUIAgent starts it on that
+notification.
 """
 
 from __future__ import annotations

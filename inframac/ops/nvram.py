@@ -19,6 +19,16 @@ with `(iokit/common) privilege violation`.
 On macOS 27.2.1 on Apple silicon, the switch *Play sound on startup* of
 System Settings > Sound reads `StartupMute`: the switch showed off with the
 variable at `%01`, and on once `nvram -d StartupMute` deleted it.
+
+Apple documents `BootPreference` for the laptops with Apple silicon, from macOS
+15: `%00` keeps the Mac off when its lid opens or when it gets power, `%01` only
+when its lid opens, and `%02` only when it gets power. `nvram -d BootPreference`
+deletes the variable, and the Mac starts on both again. Reports say that a press
+of a key or of the trackpad still starts the Mac. On a laptop under macOS
+27.3.1, `auto-boot` read `true`. A report says not to write `auto-boot` on Apple
+silicon: a Mac that then does not start needs a restore in DFU mode. On an
+Intel MacBook Pro from 2016 on, reports set `AutoBoot` to `%00` to keep the Mac
+off at lid open, and set it back to `%03`.
 """
 
 from __future__ import annotations

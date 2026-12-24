@@ -27,11 +27,16 @@ first-seen = "27.2.1"
 #
 # On macOS 27.3.1, `networksetup -removepreferredwirelessnetwork {device} {network}` removes one known network of a Wi-Fi port, and `-removeallpreferredwirelessnetworks {device}` removes them all. No option of `networksetup` turns off the auto-join of a known network. A report of 2018 set `EthernetAutoConnect` to false in the `-currentHost` domain `com.apple.network.eapolcontrol` for that, then dropped it. On macOS 27.3.1, the shared cache carries that key beside `EthernetAuthenticatorList`, in the code of 802.1X.
 #
+# On macOS 27.3.1, `wdutil info` without root printed its usage and exited with 0. `ipconfig getsummary en0` printed `<redacted>` for the `SSID`, the `BSSID` and the `NetworkID`, and `networksetup -getairportnetwork en0` printed `You are not associated with an AirPort network.` while the Mac was on a Wi-Fi network. Reports say that `wdutil` needs root from macOS 14.4 and hides the SSID from macOS 15.0, that `ipconfig getsummary` hides it from macOS 15.6 for a process without Location Services, and that `-getairportnetwork` fails from macOS 15.0.
+#
+# From macOS 15, Apple documents three modes for the private Wi-Fi address of a network: Off, Fixed and Rotating. A report says that Rotating breaks a DHCP reservation by MAC address.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 24 MB, for the system.
 program = "/usr/libexec/airportd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Manages the Wi-Fi interfaces."
 
 [daemon."com.apple.eapolcfg_auth"]
 program = "/System/Library/PrivateFrameworks/EAP8021X.framework/Resources/eapolcfg_auth"

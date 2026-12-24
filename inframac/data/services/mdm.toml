@@ -21,6 +21,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.ManagedClient.enroll"]
+# On a Mac that no MDM manages, under macOS 27.3.1, `profiles status -type enrollment` printed `Enrolled via DEP: No` and `MDM enrollment: No`, and `/var/db/ConfigurationProfiles/Settings` held marker files like `.cloudConfigNoActivationRecord`. The manual page of `profiles` of that version says that a fetch of the enrollment information may be limited to 10 in 23 hours, and that `-cached` reads the local copy alone. Apple's notes for macOS 15 say that `profiles renew -type enrollment` needs no administrator password on a Mac that is not enrolled in an MDM.
 program = "/System/Library/CoreServices/ManagedClient.app/Contents/MacOS/ManagedClient"
 starts = ["on demand"]
 added = "15.8.2"

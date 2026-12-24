@@ -80,6 +80,9 @@ content = '''
 # No window animations and no smooth scrolling for the `admin` and `guest`
 # accounts: less to draw, in a Screen Sharing session too.
 #
+# A report says that macOS 26 added an animation to open and close a document
+# window, which `NSAutomaticWindowAnimationsEnabled` at `false` does not stop.
+#
 # No record sets two other keys that the system binaries of macOS 27.2.1 carry.
 # In an `admin` session of that version:
 #
@@ -118,6 +121,23 @@ roles = ["admin", "guest"]
 # no reduced motion. With `EnhancedBackgroundContrastEnabled` alone,
 # `NSWorkspace` reported no reduced transparency. The records write the four
 # keys, as the pane does.
+#
+# On macOS 26.1, Apple added a choice of Clear or Tinted for Liquid Glass, and
+# on macOS 27, a slider from ultraclear to fully tinted. A report says that on
+# macOS 26.1 and 26.2, Reduce transparency no longer reduces the transparency in
+# a useful way. Another report says that on macOS 27, a move of the slider turns
+# Reduce transparency off. A report on macOS 26.0 turned Liquid Glass off with
+# `com.apple.SwiftUI.DisableSolarium` at `true` in the global domain, and lost
+# icons of the menu bar. No system binary of macOS 27.3.1 carries that key
+# whole. The shared cache carries the prefix `com.apple.SwiftUI.`, and a scan
+# cannot tell for `DisableSolarium`, a name of 15 bytes.
+#
+# ```{todo}
+# In an `admin` session of macOS 27.3 with these records, check in a screenshot
+# whether the menu bar and the Dock still draw Liquid Glass. If they do, test
+# `com.apple.SwiftUI.DisableSolarium` at `true`, and check that each icon of the
+# menu bar stays.
+# ```
 [[defaults]]
 domain = "com.apple.universalaccess"
 key = "reduceMotion"

@@ -110,6 +110,9 @@ restart = ["Dock"]
 # `springboard-show-animation-duration` or `workspaces-swoosh-animation-off`.
 # The Dock of that version carries `workspaces-edge-delay`, which setup scripts
 # set to 0: no test checked what it changes.
+# Setup scripts also write `expose-group-by-app`, to group the windows of
+# Mission Control by app. No system binary of macOS 27.3.1 carries that key: the
+# Dock carries `expose-group-apps`.
 
 # Do not rearrange the Spaces by recent use: by default, a switch to an app in
 # another Space, like with Command-Tab, puts the two Spaces side by side, so
