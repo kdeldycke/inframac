@@ -188,6 +188,10 @@
 - Note a report that `NSStatusItem Visible Siri` of `com.apple.systemuiserver` changes nothing from macOS 11.
 - Note how the zsh of Terminal keeps a history for each window in `~/.zsh_sessions` on macOS 27.3.1, and how to turn that off.
 - Note that SIP protects only `com.apple.kext.caches` in `/System/Library/Caches` on macOS 27.3.1, against a report that root cannot clear that folder.
+- Note the firewall keys `globalstate` and `stealthenabled` that a report of 2018 wrote, and the sharing services that the template of macOS 27.3.1 lists.
+- Note that the manual page of `softwareupdate` on macOS 27.3.1 says that `--schedule` reports the automatic check, which a report of 2018 turned on with it.
+- Note the commands of `networksetup` that remove known Wi-Fi networks on macOS 27.3.1, and that none turns off their auto-join.
+- Note that the manual page of `diskutil` on macOS 27.3.1 says that its erase of free space is no longer safe on modern drives.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

@@ -17,6 +17,13 @@ roles = ["desktop", "owner"]
 # `system_settings_software_update_enforce`) has no record: macOS 27 deletes it
 # after a restart or an update, and checks for updates without it.
 #
+# On a desktop under macOS 27.3.1, with no `AutomaticCheckEnabled` key,
+# `softwareupdate --schedule` printed
+# `Automatic checking for updates is turned on`. Its manual page says that this
+# option returns the per-machine preference of the automatic check, and
+# `softwareupdate --help` does not list it. A report of 2018 turned the check
+# on with `softwareupdate --schedule on`.
+#
 # A report says that a new Mac with macOS 10.14.6 had no
 # `com.apple.SoftwareUpdate` or `com.apple.commerce` file in
 # `/Library/Preferences` until a setting of the updates changed. Without these

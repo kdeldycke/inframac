@@ -222,7 +222,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [macos-cookbook](https://github.com/microsoft/macos-cookbook) (~230 stars), archived. Read at `61dfbaf`, it is a Chef cookbook that installs the Command Line Tools and Xcode, and sets the updates, Remote Management, Spotlight, the power settings and the automatic login of an account.
 - [mOSL](https://github.com/0xmachos/mOSL) (~220 stars), archived.
 - [plistwatch](https://github.com/catilac/plistwatch) (~200 stars), last commit September 2025.
-- [Blackhat-macOS-Config](https://github.com/jgamblin/Blackhat-MacOS-Config) (~180 stars), archived.
+- [Blackhat-macOS-Config](https://github.com/jgamblin/Blackhat-MacOS-Config) (~180 stars), archived. It started as a copy of macOS-Maid. Read at `1229926`, its shell script deletes the known Wi-Fi networks, requires the password at once after sleep, turns on the firewall and its stealth mode, installs the updates, checks SIP and turns on FileVault.
 - [clburlison/profiles](https://github.com/clburlison/profiles) (~170 stars), last commit May 2021. Read at `2f23dad`, it gathers the profiles of 13 repositories and 7 gists of other administrators as Git submodules, beside 16 profiles of its own.
 - [macos_hardening](https://github.com/ataumo/macos_hardening) (~160 stars), last commit September 2023.
 - [eligibility](https://github.com/XFrameworks/eligibility) (~150 stars), last commit February 2025. A reimplementation of `eligibilityd`, and a tool that forces its answers.
@@ -233,6 +233,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [CIS-for-macOS-Sierra](https://github.com/jamf/CIS-for-macOS-Sierra) (~100 stars), last commit September 2018. Read at `5b7c227`, its scripts audit and fix the items of the CIS Benchmark for macOS 10.12 with `defaults`, `launchctl`, `pmset`, `security` and `systemsetup`.
 - [loginitems](https://github.com/OJFord/loginitems) (~80 stars), last commit June 2019.
 - [XcodeLLM](https://gist.github.com/Kyle-Ye/4ad1aa92df3a31bd812487af65e16947) (~70 stars), last commit July 2024. A gist that edits and locks the eligibility file of Xcode, with SIP off.
+- [macOS-Security-Baseline](https://github.com/jgamblin/MacOS-Security-Baseline) (~70 stars), archived. It started as a copy of Blackhat-macOS-Config. Read at `6c2cbbe`, its shell script also turns on Secure Keyboard Entry in Terminal and the automatic check for updates, and turns off Remote Login. It no longer deletes the known Wi-Fi networks.
 - [Disable-Tahoe-Bloatware](https://gist.github.com/b0gdanw/0c20c2fd5d0a7e6cff01849b57108967) (~60 stars), last commit September 2025. A gist that turns off 100 agents and 22 daemons of macOS 26 with SIP off, and says what each one does.
 - [fjrd](https://github.com/RATIU5/fjrd) (1 star), last commit December 2025.
 

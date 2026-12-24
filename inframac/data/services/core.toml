@@ -200,6 +200,8 @@ role = "XProtect and malware removal checks."
 #
 # On macOS 10.14.4, the `globalstate` key of `/Library/Preferences/com.apple.alf.plist` held the state of the firewall: 0 while it was off. On a desktop under macOS 27.3.1, with the firewall on, that file did not exist, and a file of the same name in `/usr/libexec/ApplicationFirewall` held `globalstate` at 0.
 #
+# A report of 2018 turned the firewall on with `globalstate` at 1 in the file of `/Library/Preferences`, and stealth mode with `stealthenabled` at 1. It names 2 as a stricter value: the state of block-all mode. Another report of 2018 says that at 1, the sharing services that were on, like Remote Login, kept their ports open. On macOS 27.3.1, `socketfilterfw` carries both keys, and the file of `/usr/libexec/ApplicationFirewall` holds `stealthenabled` at 0. That file also holds a `firewall` dictionary that names the process of each sharing service, like `sshd-keygen-wrapper` for `Remote Login - SSH`.
+#
 # On macOS 27.2.1, with the firewall and its stealth mode on, `sshd` and Screen Sharing took new connections over the LAN and over a tailnet. They also did with `--setallowsigned off` and `--setallowsignedapp off`. The firewall added `sshd-auth` and `screensharingd.bundle` to its list of allowed apps. A port with no listener gave no answer.
 #
 # On macOS 27.3.1, System Settings shows a help text under *Enable stealth mode*. It says that the Mac then does not answer the test apps that use ICMP, like `ping`.
@@ -1199,6 +1201,8 @@ role = "Tracks login items and third-party daemons, like tailscaled."
 # Cleaners show as purgeable the difference between two values of Foundation, `volumeAvailableCapacityForImportantUsage` and `volumeAvailableCapacity`. To free it, they run `diskutil apfs purgePurgeable /`. On macOS 27.3, `diskutil` has no such verb: it answers `diskutil: did not recognize APFS verb "purgePurgeable"; type "diskutil apfs" for a list`, and its manual page names none. A report on macOS 26.2 says that the purgeable space stayed the same after the command.
 #
 # On macOS 27.3.1, `df` shows the same free space as `volumeAvailableCapacity`: the free blocks of the volume, without the purgeable space. A report that names no version of macOS says that Finder and System Settings show `volumeAvailableCapacityForImportantUsage` as available, which counts the purgeable space.
+#
+# A cleanup script of 2017 overwrote the free space of the startup volume with `diskutil secureErase freespace 0`, to make deleted files harder to recover. On macOS 27.3.1, the manual page of `diskutil` says that this kind of erase is no longer safe: the wear leveling, spare blocks and caches of modern drives keep data that it cannot erase. It points to the encryption of FileVault instead, since data without its key cannot be read.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 42 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CacheDelete.framework/deleted"
