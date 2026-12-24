@@ -89,6 +89,9 @@ restart = ["Finder"]
 # On macOS 27.2.1, Finder reads this global key only when it starts, and only
 # while `com.apple.finder` holds no key of the same name. An app that runs reads
 # it again at its next dialog.
+#
+# A report on macOS 26 says that Cmd+Shift+Period shows or hides the hidden
+# files at any time, in Finder and in the Open and Save dialogs.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleShowAllFiles"
@@ -100,6 +103,10 @@ restart = ["Finder"]
 #
 # A report on macOS 10.15 says that a profile for `.GlobalPreferences` does not
 # set it.
+#
+# A report on macOS 26 says that with this key, Finder also shows `.app` after
+# the name of each app, like `Safari.app`, and that no setting of macOS hides
+# that extension alone.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleShowAllExtensions"
@@ -191,7 +198,8 @@ roles = ["owner"]
 
 # Avoid creating .DS_Store files on network volumes. No key covers a USB volume:
 # on macOS 27.3.1, no binary carries `DSDontWriteUSBStores`, where
-# `DSDontWriteNetworkStores` sits in the dyld shared cache.
+# `DSDontWriteNetworkStores` sits in the dyld shared cache. A report on macOS 26
+# says that a change of the key applies at the next login.
 [[defaults]]
 domain = "com.apple.desktopservices"
 key = "DSDontWriteNetworkStores"
@@ -223,6 +231,8 @@ roles = ["owner"]
 # List View   : `Nlsv`
 # Column View : `clmv`
 # Gallery View: `glyv`
+#
+# A report on macOS 26 says that a folder with a view of its own keeps it.
 [[defaults]]
 domain = "com.apple.finder"
 key = "FXPreferredViewStyle"

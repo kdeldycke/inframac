@@ -192,6 +192,23 @@ roles = ["admin", "guest"]
 # `com.apple.universalaccess` to `false`, to hide the icon in the title bar of a
 # window. The shared cache of macOS 27.3.1 carries that key: no test checked it.
 
+# Setup scripts set three keys of the global domain that change the look of
+# macOS 26. A report on that version says what each one does, and that an app
+# reads them when it starts:
+#
+# - `NSSplitViewItemSidebarDefaultsToFloatingAppearance` at `false` keeps the
+#   sidebar of a window from floating inside it, in AppKit apps like Finder,
+#   Notes, Calendar and Reminders, but not in every app. No system binary of
+#   macOS 27.3.1 carries that key, so the write changes nothing there.
+# - `NSConvolutionOverride1` at 10 makes the corners of the windows smaller,
+#   close to those of macOS 15. Chrome, Brave and some Electron apps ignore it.
+#   The shared cache of macOS 27.3.1 carries it, and `NSConvolutionOverride2`,
+#   beside the strings of the window frame of AppKit, like
+#   `_cornerRadiusForWindowType:window:`. No test checked what they change.
+# - `NSMenuEnableActionImages` at `false` removes the icons that macOS 26 adds
+#   to the items of the menus. Some apps ignore it. No system binary of macOS
+#   27.3.1 carries that key, so the write changes nothing there.
+
 # No Live Text for the `admin` and `guest` accounts, which select no text in
 # images. On macOS 27.2.1, the switch of Language & Region writes this key, and
 # System Settings shows its value when it starts.

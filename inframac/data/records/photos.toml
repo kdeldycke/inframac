@@ -1,4 +1,8 @@
-# Prevent Photos from opening automatically when devices are plugged in
+# Prevent Photos from opening automatically when devices are plugged in.
+#
+# A report on macOS 26 says that when Photos still opens for a device, the
+# choice *No application* in *Connecting this device opens* of Image Capture
+# stops it.
 [[defaults]]
 domain = "com.apple.ImageCapture"
 current-host = true

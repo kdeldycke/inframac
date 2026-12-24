@@ -70,6 +70,10 @@ restart = ["Dock"]
 # the Dock shows the windows of its app, or opens its stack. No test checked it,
 # and a scan cannot tell for a key of 14 bytes.
 
+# Setup scripts set `showhidden` to `true`, so that the icon of a hidden app is
+# translucent in the Dock. No test checked it, and a scan cannot tell for a key
+# of 10 bytes.
+
 # Do not only show open applications in the Dock. The Dock payload of the device
 # management reference of macOS 27.3 says that `static-only` shows the items of
 # `static-apps` and `static-others` alone, and ignores those of
@@ -101,7 +105,8 @@ value = false
 roles = ["owner", "admin", "guest"]
 restart = ["Dock"]
 
-# Remove the auto-hiding Dock delay
+# Remove the auto-hiding Dock delay. A report on macOS 26 says that by default,
+# the Dock waits half a second before it slides in.
 [[defaults]]
 domain = "com.apple.dock"
 key = "autohide-delay"
@@ -130,7 +135,9 @@ restart = ["Dock"]
 # it.
 # Setup scripts also write `expose-group-by-app`, to group the windows of
 # Mission Control by app. No system binary of macOS 27.3.1 carries that key: the
-# Dock carries `expose-group-apps`.
+# Dock carries `expose-group-apps`, which a report on macOS 26 sets to `true` to
+# group the windows by app. Desktop & Dock of macOS 27.3.1 offers
+# *Group windows by application*.
 #
 # The Dock of macOS 27.3.1 also carries `workspaces-auto-swoosh`,
 # `firenze-animation-time` and `xfade-duration`. In a report on macOS 27.0, with
@@ -183,6 +190,12 @@ restart = ["Dock"]
 # - `10`: Put display to sleep
 # - `11`: Launchpad
 # - `12`: Notification Center
+#
+# A report on macOS 26 says that in a new account, the bottom-right hot corner
+# opens a Quick Note. To turn that corner off, the report sets `wvous-br-corner`
+# to 1 and `wvous-br-modifier` to 0. On macOS 27.3.1, the Dock carries the keys
+# of the four corners, and Desktop & Dock offers *Quick Note* for a hot corner.
+#
 # Top left screen corner → Start screen saver
 [[defaults]]
 domain = "com.apple.dock"

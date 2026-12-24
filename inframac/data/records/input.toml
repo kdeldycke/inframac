@@ -19,7 +19,11 @@ roles = ["owner"]
 
 # Setup scripts also set `com.apple.mouse.linear` of the global domain to
 # `true`, to turn off the acceleration of the mouse pointer. The shared cache of
-# macOS 27.3.1 carries that key: no test checked it.
+# macOS 27.3.1 carries that key: no test checked it. A report on macOS 26 says
+# that from macOS 14, the switch *Pointer acceleration* of the Mouse settings
+# sets this key. The same report says that the key acts on a mouse alone, not
+# on a trackpad, and that a change applies at the next login. On macOS 27.3.1,
+# the Mouse settings still name that switch.
 
 # Trackpad: enable tap to click for this user and for the login screen
 [[defaults]]
@@ -152,12 +156,21 @@ roles = ["owner"]
 # They set `AppleFnUsageType` of `com.apple.HIToolbox` to 1, so that the Fn or
 # Globe key changes the input source. The shared cache of macOS 27.3.1 carries
 # both keys: no test checked them.
+#
+# A report on macOS 26 sets `AppleFnUsageType` to 0, so that a press of the Fn
+# or Globe key alone does nothing. The report says that a change applies at the
+# next login, and that the Fn key still works as a modifier, like with a
+# function key or an arrow. On macOS 27.3.1, the Keyboard settings offer
+# *Change Input Source*, *Show Emoji & Symbols* and *Do Nothing* for a press of
+# that key, and dictation for a double press.
 
 # Disable press-and-hold for keys in favor of key repeat, in every account. In
 # an `admin` account with press-and-hold on, a held key did not repeat, and
 # TextEdit asked `launchd` again and again for
 # `com.apple.inputmethodkit.getxpcendpoint`, a service of `imklaunchagent`, which
-# the role turns off (macOS 27.2.1).
+# the role turns off (macOS 27.2.1). A report on macOS 26 says that an app reads
+# this key when it starts, and that the dead keys, like Option-E, still type
+# accents.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "ApplePressAndHoldEnabled"
@@ -166,7 +179,8 @@ roles = ["owner", "admin", "guest"]
 
 # A fast key repeat in every account: a repeat every 1/60 s, after 10/60 s. The
 # person who manages a Mac types in its `admin` account too, and at its login
-# window, which the `base` role sets to the same rate.
+# window, which the `base` role sets to the same rate. A report on macOS 26 says
+# that a change of these keys applies at the next login.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "KeyRepeat"

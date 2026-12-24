@@ -37,6 +37,11 @@
 # `/Library/Managed Preferences/` and to the folder of the account that logs in,
 # and logs no such line.
 #
+# One of these payloads sets `NSAutomaticInlinePredictionEnabled` to `false` in
+# the global domain. A report on macOS 26 says that from macOS 14, inline
+# predictions show gray text ahead of the cursor while the person types, and
+# that the Tab key inserts it.
+#
 # A report says that `LocallyDisabled` of `com.apple.spatialphotosrelive`,
 # written with its notification, also released the models of Spatial Photos, on
 # a beta of macOS 27.2: their subscription went within 5 minutes, and the next
