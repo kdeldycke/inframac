@@ -49,8 +49,14 @@ roles = ["owner"]
 
 # Setup scripts set `FirstClickThreshold` of
 # `com.apple.AppleMultitouchTrackpad` to 0, for a light click, and `Dragging` to
-# `true`, to drag without drag lock. The shared cache of macOS 27.3.1 carries
-# `FirstClickThreshold`. No test checked either key.
+# `true`, to drag without drag lock. They also set `TrackpadThreeFingerDrag` of
+# that domain to `true`, to drag with three fingers. The shared cache of macOS
+# 27.3.1 carries `FirstClickThreshold` and `TrackpadThreeFingerDrag`. No test
+# checked these keys.
+#
+# On macOS 27.3.1, the trackpad options of the Pointer Control settings of
+# Accessibility offer three styles of dragging: *without drag lock*, *with drag
+# lock* and *three finger drag*.
 
 # Trackpad: right-click by tapping with two fingers
 [[defaults]]

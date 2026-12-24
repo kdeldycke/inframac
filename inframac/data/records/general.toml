@@ -384,6 +384,12 @@ value = true
 roles = ["owner"]
 
 # Disable the crash reporter
+#
+# Setup scripts set `UseUNC` of this domain to `true`, so that a crash shows a
+# notification in place of a dialog. On macOS 27.3.1, `ReportCrash` carries that
+# key beside the string `com.apple.crashreporter.reportcrash.unc`.
+# `Problem Reporter` carries it beside the name of this domain. No test checked
+# it.
 [[defaults]]
 domain = "com.apple.CrashReporter"
 key = "DialogType"

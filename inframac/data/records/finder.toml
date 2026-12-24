@@ -155,6 +155,12 @@ roles = ["owner", "admin"]
 restart = ["Finder"]
 
 # When performing a search, search the current folder by default
+#
+# On macOS 27.3.1, the *When performing a search* menu of the Advanced settings
+# of Finder offers three scopes: *Search This Mac*, *Search the Current Folder*
+# and *Use the Previous Search Scope*. A report of 2026 that names no version of
+# macOS gives `SCev` for the first, which macOS uses with no key, and `SCsp` for
+# the last.
 [[defaults]]
 domain = "com.apple.finder"
 key = "FXDefaultSearchScope"
