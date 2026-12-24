@@ -409,7 +409,7 @@ class SweepRecord(Record):
             return scope.outcome(
                 self, Status.OK, current="0 entries", desired="0 entries"
             )
-        current = f"{len(found)} entries"
+        current = f"{len(found)} {'entry' if len(found) == 1 else 'entries'}"
         if self.closed:
             names = running(scope, self.closed, root=self.root)
             if names:
@@ -471,7 +471,7 @@ class NoAclRecord(Record):
         return scope.outcome(
             self,
             Status.CHANGE,
-            current=f"{entries} ACL entries",
+            current=f"{entries} ACL {'entry' if entries == 1 else 'entries'}",
             desired="no ACL",
             steps=(step,),
         )

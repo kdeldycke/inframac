@@ -114,6 +114,19 @@ def test_a_sweep_deletes_the_matches_at_its_depth_alone():
     assert "-xdev" in sweep.argv
 
 
+@pytest.mark.parametrize(("crumbs", "current"), [(1, "1 entry"), (2, "2 entries")])
+def test_a_sweep_counts_its_matches(crumbs, current):
+    folder = f"{HOME}/Library/Pantry"
+    names = [f"{folder}/bread{number}.crumb" for number in range(crumbs)]
+    mac = FakeMac(
+        folders={folder},
+        files={name: FakeFile(content="") for name in names},
+        ages=dict.fromkeys(names, 40),
+    )
+    (outcome,) = plan(mac, SWEEP)
+    assert (outcome.status, outcome.current) == (Status.CHANGE, current)
+
+
 def test_a_sweep_of_a_missing_folder_is_in_sync():
     assert statuses(FakeMac(), SWEEP) == [Status.OK]
 

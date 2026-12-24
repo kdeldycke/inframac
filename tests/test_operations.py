@@ -467,14 +467,14 @@ roles = ["owner"]
 """
 
 
-def test_a_folder_restored_with_acls_gets_cleared():
+@pytest.mark.parametrize(
+    ("acls", "current"), [(1, "1 ACL entry"), (2, "2 ACL entries")]
+)
+def test_a_folder_restored_with_acls_gets_cleared(acls, current):
     folder = f"{HOME}/Weather"
-    mac = FakeMac(folders={folder}, acls={folder: 2})
+    mac = FakeMac(folders={folder}, acls={folder: acls})
     outcomes = plan(mac, NO_ACL)
-    assert (outcomes[0].status, outcomes[0].current) == (
-        Status.CHANGE,
-        "2 ACL entries",
-    )
+    assert (outcomes[0].status, outcomes[0].current) == (Status.CHANGE, current)
     assert [outcome.status for outcome in apply(mac, NO_ACL)] == [Status.APPLIED]
     assert [outcome.status for outcome in plan(mac, NO_ACL)] == [Status.OK]
 
