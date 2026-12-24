@@ -102,6 +102,8 @@ added = "15.8.2"
 [agent."com.apple.corespotlightd"]
 # On macOS 26, turning it off with `launchctl` made a typed search of Command-Space find nothing, where macOS 27 still finds the app.
 #
+# On a Mac under macOS 27.3.1, it wrote `spotlight_heartbeat_last.plist` in `~/Library/Logs/CrashReporter/DiagnosticLogs/Search` of the account: a report on the Spotlight indexes, like their age and their count of files.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 448 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/corespotlightd"
 starts = ["on an event", "on demand"]

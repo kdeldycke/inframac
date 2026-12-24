@@ -155,6 +155,12 @@ roles = ["owner", "admin", "guest"]
 # Set language and text formats
 # Note: if you’re in the US, replace `EUR` with `USD`, `Centimeters` with
 # `Inches`, `en_GB` with `en_US`, and `true` with `false`.
+#
+# A report that names no version of macOS says that the Applications list of
+# Language & Region keeps the language of one app as `AppleLanguages` in the
+# domain of that app, which the app reads only when it starts. The same report
+# says that the list offers only the apps that declare their languages in
+# `CFBundleLocalizations` of their `Info.plist`.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleLanguages"

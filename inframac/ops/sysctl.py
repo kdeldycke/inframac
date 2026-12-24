@@ -35,6 +35,13 @@ option holds the system at a simulated level of memory pressure for a time. A
 report says that `-S` writes this name as root, and that the kernel stops its
 own handling of memory pressure until a second write sets the level back to
 normal. So a record must not set it.
+
+`kern.memorystatus_vm_pressure_level` reads the level of memory pressure. On
+macOS 27.3.1, `sysctl -a` does not list this name, but `sysctl` reads it by
+name. It read 1, and `kern.memorystatus_level` read 92, the same number as the
+free percentage that `memory_pressure -Q` printed. A report says that the level
+is 1 for normal, 2 for warning and 4 for critical. The same report says that
+the memory pressure graph of Activity Monitor follows it.
 """
 
 from __future__ import annotations

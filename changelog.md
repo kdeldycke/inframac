@@ -160,6 +160,10 @@
 - Note that macOS 27.3.1 still has `AirPort.menu` in its folder of menu extras.
 - Note the `pam_group` line of `/etc/pam.d/screensaver` on macOS 27.3.1, which a report edited to stop administrators from unlocking other sessions.
 - Note the hot corner value `1`, which a report writes to turn a corner off.
+- Note that `tmutil listlocalsnapshots` lists no snapshot of an update on macOS 27.3.1, and a report that `tmutil` can exit with 0 when a delete fails.
+- Note that each administrator can open the crash reports of the system on macOS 27.3.1, and what `~/Library/Logs/CrashReporter` holds.
+- Note a report on where Language & Region keeps the language of one app, and which apps its list offers.
+- Note which `sysctl` name reads the level of memory pressure on macOS 27.3.1, which `sysctl -a` does not list.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

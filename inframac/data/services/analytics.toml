@@ -345,6 +345,10 @@ role = "Shows the dialog of an app that quit unexpectedly, with its Report butto
 # On macOS 27.2.1, `launchd` also marks it `force-enabled`, and starts it whatever that override. A report saw it run after a restart with the override in place and SIP on, on a beta of macOS 27.2.
 #
 # On macOS 27.2.1, the reports go to `~/Library/Logs/DiagnosticReports` of the account, and to `/Library/Logs/DiagnosticReports` for the system. Only the owner of these folders and the group `_analyticsusers` can open them. Beside the crash reports, `.ips` files, they hold other reports, like `cpu_resource.diag` files for the CPU use of a process, and `.shutdownStall` files for the stalls of a shutdown.
+#
+# On macOS 27.3.1, the group `_analyticsusers` nests the group `admin`, so each administrator can open `/Library/Logs/DiagnosticReports` and the reports in it.
+#
+# On a Mac under macOS 27.3.1, `~/Library/Logs/CrashReporter` held no crash report. It held a report of [`com.apple.corespotlightd`](com.apple.corespotlightd.md) on the Spotlight indexes, and an empty `MobileDevice` folder. `MDCrashReportTool`, in the MobileDevice framework, carries the path of that folder beside the names of the iPhone and the iPad.
 program = "/System/Library/CoreServices/ReportCrash"
 starts = ["on demand"]
 added = "15.8.2"
