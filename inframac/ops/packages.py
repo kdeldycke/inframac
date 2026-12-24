@@ -53,6 +53,11 @@ font. Homebrew 7.0.22 lists that tap among its deprecated official taps, and
 `brew tap` stops on it with the error
 `homebrew/cask-fonts was deprecated. This tap is now empty and all its contents were either deleted or migrated.`
 The font casks, like `font-sauce-code-pro-nerd-font`, are in `homebrew/cask`.
+Homebrew 7.0.22 also lists `homebrew/bundle` and `homebrew/services` among
+these taps, and `brew tap` stops on both. Their commands, `brew bundle` and
+`brew services`, are part of Homebrew itself. `brew bundle dump` writes a `tap`
+line for each tap of the Mac, so a Brewfile of 2026 from a Mac that still had
+both taps lists them.
 
 On macOS 27.2.1, Software Update downloads the packages of the Command Line
 Tools to `/Library/Updates`, in a folder named after the product key of the

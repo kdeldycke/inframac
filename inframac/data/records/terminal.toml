@@ -372,6 +372,14 @@ roles = ["workstation"]
 # `/etc/ssh/sshd_config.d/100-macos.conf` accepts only `LANG` and `LC_*` with
 # `AcceptEnv`, so the `sshd` of a Mac drops the three other variables.
 #
+# On macOS 27.3.1, `/etc/ssh/ssh_config.d/100-macos.conf` sends `LANG` and
+# `LC_*` to each host with `SendEnv`. So a session that `ssh` opens on another
+# Mac gets the locale variables of the client. In a login shell there,
+# `/etc/zprofile` sets `LANG` to `C.UTF-8` only when the client sent no `LANG`.
+# A setup of 2025 exports `LANG`, `LC_ALL` and the six other `LC_*` variables
+# as `en_US.UTF-8` from the startup files of fish and zsh. With it, each session
+# that `ssh` opens on another Mac gets these values too.
+#
 # A setup of 2022 copies the entry of kitty into `~/.terminfo/78/xterm-kitty`,
 # as a fix for SSH. It also links `~/.terminfo/61/alacritty` to the entry in the
 # bundle of Alacritty. On macOS 27.3.1, the manual page of `terminfo` says that
