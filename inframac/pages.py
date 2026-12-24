@@ -411,6 +411,10 @@ def _facts(
 ) -> str:
     """The facts of a service, as a definition list.
 
+    The program, the family and the kind come first. How the service starts, its
+    state in macOS and the roles that change it follow, and the versions of macOS
+    that shipped it close the list.
+
     A fact that differs between the kinds of a label gets one definition per
     kind, led by the kind. Each value of *Starts* and of *macOS default* links to
     its definition, and the
@@ -418,13 +422,15 @@ def _facts(
     {data}`OFF_MARK` or the {data}`ON_MARK` of the table of the catalog. A service
     that no role turns on gets no *On for* fact.
     """
+    kinds = " and ".join(entry.kind for _, entry in found)
     facts = {
-        "Family": [
-            f"{{ref}}`{family.name} <{_target(family)}>`" for family, _ in found
-        ],
         "Program": [
             f"`{entry.program}`" if entry.program else "" for _, entry in found
         ],
+        "Family": [
+            f"{{ref}}`{family.name} <{_target(family)}>`" for family, _ in found
+        ],
+        "Kind": [kinds for _ in found],
         "Starts": [
             ", ".join(_start_link(start) for start in entry.starts)
             for _, entry in found
@@ -434,8 +440,6 @@ def _facts(
             for _, entry in found
         ],
         "macOS default": [_default(entry) for _, entry in found],
-        "Added": [_added(entry, oldest) for _, entry in found],
-        "First seen": [entry.first_seen or "" for _, entry in found],
         f"{OFF_MARK} Off for": [
             _role_groups(off.get((entry.kind, entry.label), []), roles) or "No role"
             for _, entry in found
@@ -444,8 +448,10 @@ def _facts(
             _role_groups(on.get((entry.kind, entry.label), []), roles)
             for _, entry in found
         ],
+        "Added": [_added(entry, oldest) for _, entry in found],
+        "First seen": [entry.first_seen or "" for _, entry in found],
     }
-    lines = ["Kind", f": {' and '.join(entry.kind for _, entry in found)}"]
+    terms = []
     for term, values in facts.items():
         if len(set(values)) == 1:
             definitions = [value for value in values[:1] if value]
@@ -456,8 +462,8 @@ def _facts(
                 if value
             ]
         if definitions:
-            lines.extend(("", term, *(f": {definition}" for definition in definitions)))
-    return _fence(f"{{container}} {WRAP_CLASS}", "\n".join(lines))
+            terms.append("\n".join((term, *(f": {item}" for item in definitions))))
+    return _fence(f"{{container}} {WRAP_CLASS}", "\n\n".join(terms))
 
 
 def _report_call(label: str, record_id: str | None) -> str:

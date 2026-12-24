@@ -207,10 +207,24 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
     assert page.startswith(
         "---\norphan: true\nedit-path: inframac/data/services/weather.toml\n---\n\n"
         "# {octicon}`server` com.apple.weatherd\n\nForecasts of the city.\n\n"
-        f"{SIP_CAUTION}\n\n```{{container}} wrap-code\nKind\n: daemon and agent\n"
+        f"{SIP_CAUTION}\n\n```{{container}} wrap-code\n"
+        "Program\n: `/usr/libexec/weatherd`\n\n"
     )
+    # The program, the family and the kind lead the facts, and the versions of
+    # macOS that shipped the service close them.
+    facts = page.split("```{container} wrap-code\n", 1)[1].split("\n```", 1)[0]
+    assert [line for line in facts.splitlines() if line[:1] not in ("", ":")] == [
+        "Program",
+        "Family",
+        "Kind",
+        "Starts",
+        "macOS default",
+        f"{OFF_MARK} Off for",
+        "Added",
+    ]
     # A fact that both kinds share takes one definition, the others one per kind.
     assert "\n\nFamily\n: {ref}`Weather <services-weather>`\n\n" in page
+    assert "\n\nKind\n: daemon and agent\n\n" in page
     assert (
         "\n\nStarts\n: daemon: [`on demand`](../services.md#start-on-demand)"
         "\n: agent: [`at load`](../services.md#start-at-load)\n\n"
@@ -220,9 +234,7 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
         "\n: agent: [`on`](../services.md#default-on)\n\n"
     ) in page
     server = f"[{bundled_roles().emojis['server']} `server`](../roles.md#server)"
-    assert (
-        f"\n\n{OFF_MARK} Off for\n: daemon: {server}\n: agent: No role\n```\n\n" in page
-    )
+    assert f"\n\n{OFF_MARK} Off for\n: daemon: {server}\n: agent: No role\n\n" in page
     # The line above `apply` names the state that the records set, and their roles.
     run = (
         "## Check and apply\n\n"
@@ -287,7 +299,7 @@ def test_the_page_of_a_service_names_the_roles_that_turn_it_on():
     page = service_pages(weather_catalog(), records)["org.example.tides"]
     admin = f"[{bundled_roles().emojis['admin']} `admin`](../roles.md#admin)"
     assert (
-        f"\n\n{OFF_MARK} Off for\n: No role\n\n{ON_MARK} On for\n: {admin}\n```\n\n"
+        f"\n\n{OFF_MARK} Off for\n: No role\n\n{ON_MARK} On for\n: {admin}\n\nAdded\n"
     ) in page
     # A service that no role turns on gets no such fact.
     page = service_pages(weather_catalog(), [])["org.example.tides"]
