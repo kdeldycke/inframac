@@ -45,7 +45,6 @@ from inframac.pages import (
     RECORD_FOLDER,
     RECORD_REPORT_FORM,
     REPORT_FORM,
-    ROLE_CHECK,
     SERVICE_FOLDER,
     SETTINGS_FORM,
     SIP_CAUTION,
@@ -98,18 +97,23 @@ ORCHARD_RECORDS = (
 RIVAL_RECORDS = (
     "\n".join(
         f'[[defaults]]\ndomain = "org.example.orchard"\nkey = "{key}"\n'
-        f'value = {value}\nroles = ["{role}"]\n'
-        for key, value, role in (
-            ("PickHour", 6, "server"),
-            ("PickHour", 9, "desktop"),
-            ("Recipe", '"pie"', "admin"),
-            ("Recipe", '"tart"', "guest"),
-            ("Basket", '"wicker"', "admin"),
+        f"value = {value}\nroles = {roles}\n"
+        for key, value, roles in (
+            ("PickHour", 6, '["server"]'),
+            ("PickHour", 9, '["desktop"]'),
+            ("Recipe", '"pie"', '["admin"]'),
+            ("Recipe", '"tart"', '["guest"]'),
+            ("Ladder", '"wood"', '["admin"]'),
+            ("Ladder", '"metal"', '["server", "admin"]'),
+            ("Basket", '"wicker"', '["admin"]'),
         )
     )
     + '\n[[machine-name]]\nsetting = "ComputerName"\nroot = true\nroles = ["base"]\n'
 )
-"""A file of records whose IDs set one thing for two roles, and the name of a Mac."""
+"""A file of records whose IDs set one thing for two roles, and the name of a Mac.
+
+No role of the first `Ladder` record parts it from the second, which applies
+to the same accounts on servers."""
 
 
 def service_records(*tables: tuple[str, bool, str]) -> list[Record]:
@@ -358,6 +362,10 @@ def test_the_default_of_a_service_names_its_flags_and_skips_a_removed_service():
         " `Weather/Rain`, `Weather/Hail`\n\n"
     ) in pages["org.example.weatherd"]
     assert "macOS default" not in pages["org.example.tides"]
+
+
+SELECTION = ("hosts", "machine_roles", "accounts", "only", "skip", "roles")
+"""The parameters of a command that choose its machines and its records."""
 
 
 def page_commands(text: str) -> list[tuple[str, dict[str, Any]]]:
@@ -632,51 +640,71 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
         "Pick at dawn.\n\n"
         '```toml\n[[defaults]]\ndomain = "org.example.orchard"\n'
     ) in page
-    # The section ends with the command of its record, after the line that says
-    # what it checks.
+    # The section ends with the commands that check, then apply, its record, each
+    # after the line that says what it does.
     assert (
         f'roles = ["server"]\n```\n\n{RECORD_CHECK}\n\n```shell-session\n'
         "$ uvx inframac check --only defaults:org.example.orchard:PickHour\n"
+        f"```\n\n`apply` sets the value of this record for {server} and {ci}, as"
+        " inframac recommends:\n\n```shell-session\n"
+        "$ uvx inframac apply --only defaults:org.example.orchard:PickHour\n"
         "```\n````"
     ) in page
     # No text explains the commands above the records.
     assert "\n```\n\n```{note}\nPicks the apples before the frost." in page
     assert page.count(RECORD_CHECK) == page.count("$ uvx inframac check") == 2
+    assert page.count("$ uvx inframac apply") == 2
     # The services have pages of their own.
     assert record_pages([("services.toml", "")], []) == {}
 
 
-def test_a_command_names_the_roles_or_the_machine_that_its_record_needs():
+def test_a_command_names_the_role_or_the_machine_that_its_record_needs(
+    monkeypatch,
+):
     """Records of one ID that set the same thing for two roles get commands that
-    name the roles of their record. A record that a run on this Mac leaves out gets
-    a command that names a machine of an inventory. The line above each command
-    says which Mac it checks.
+    keep the records of one role of their record. A record that no role parts from
+    its rival gets commands that name the roles of this Mac. A record that a run on
+    this Mac leaves out gets commands that name a machine of an inventory.
+
+    Each command on this Mac runs the record of its section alone. The line above
+    each command says what it does, and where.
     """
     records = load_records([("orchard.toml", RIVAL_RECORDS)], RECORD_KINDS)
+    monkeypatch.setattr("inframac.cli.machines.bundled_records", lambda: records)
     page = record_pages([("orchard.toml", RIVAL_RECORDS)], records)["orchard"]
-    commands = re.findall(
-        r"^\$ uvx inframac check(.*) --only (\S+)(.*)$", page, re.MULTILINE
-    )
-    assert commands == [
-        (" --machine-role server", "defaults:org.example.orchard:PickHour", ""),
-        (" --machine-role desktop", "defaults:org.example.orchard:PickHour", ""),
+    sections = page.split("\n## ")[1:]
+    line = re.compile(r"^\$ uvx inframac (\S+)(.*) --only (\S+)(.*)$", re.MULTILINE)
+    options = [line.findall(section) for section in sections]
+    expected = [
+        (" --role server", "defaults:org.example.orchard:PickHour", ""),
+        (" --role desktop", "defaults:org.example.orchard:PickHour", ""),
+        (" --role admin", "defaults:org.example.orchard:Recipe", ""),
+        (" --role guest", "defaults:org.example.orchard:Recipe", ""),
         (
             ' --machine-role base --account "$USER=admin"',
-            "defaults:org.example.orchard:Recipe",
+            "defaults:org.example.orchard:Ladder",
             "",
         ),
-        (
-            ' --machine-role base --account "$USER=guest"',
-            "defaults:org.example.orchard:Recipe",
-            "",
-        ),
+        (" --role server", "defaults:org.example.orchard:Ladder", ""),
         ("", "defaults:org.example.orchard:Basket", ""),
         ("", "machine-name:ComputerName", f" {EXAMPLE_HOST}"),
     ]
+    assert options == [[("check", *found), ("apply", *found)] for found in expected]
     leads = re.findall(
         r"^(.*)\n\n```shell-session\n\$ uvx inframac check", page, re.MULTILINE
     )
-    assert leads == [*(ROLE_CHECK,) * 4, RECORD_CHECK, HOST_CHECK]
+    assert leads == [*(RECORD_CHECK,) * 7, HOST_CHECK]
+    apply = (
+        f"\n\n`apply` sets the value of this record on `{EXAMPLE_HOST}`, as"
+        " inframac recommends:\n\n```shell-session\n"
+        f"$ uvx inframac apply --only machine-name:ComputerName {EXAMPLE_HOST}\n"
+        "```\n````"
+    )
+    assert sections[-1].rstrip().endswith(apply)
+    defaults = [record for record in records if isinstance(record, DefaultsRecord)]
+    for record, section in zip(defaults, sections[:-1], strict=True):
+        for name, params in page_commands(section):
+            assert run_on_this_mac(name, params, records) == [record], section
 
 
 def test_the_section_of_each_record_checks_its_records_on_this_mac(monkeypatch):
@@ -705,16 +733,14 @@ def test_the_section_of_each_record_checks_its_records_on_this_mac(monkeypatch):
                 # No run applies a retired record: its section checks nothing.
                 assert page_commands(section) == [], record_id
                 continue
-            ((name, params),) = page_commands(section)
-            assert name == "check", record_id
-            lead = (
-                HOST_CHECK
-                if params["hosts"]
-                else ROLE_CHECK
-                if params["machine_roles"]
-                else RECORD_CHECK
-            )
+            ((name, params), (again, other)) = page_commands(section)
+            assert (name, again) == ("check", "apply"), record_id
+            assert {key: other[key] for key in SELECTION} == {
+                key: params[key] for key in SELECTION
+            }, record_id
+            lead = HOST_CHECK if params["hosts"] else RECORD_CHECK
             assert f"\n\n{lead}\n\n```shell-session\n" in section, record_id
+            assert "\n\n`apply` sets the value of this record " in section, record_id
             if select(applied[record_id], skip=THIS_MAC_SKIP):
                 assert params["hosts"] == (), record_id
                 found = run_on_this_mac(name, params, records)
@@ -860,6 +886,7 @@ def test_the_page_of_a_retired_record_links_its_successor_and_checks_nothing():
         f"({SOURCE_URL}/inframac/data/records/orchard.toml#L15-L22)"
     ) in page
     assert page.count("$ uvx inframac check") == 1
+    assert page.count("$ uvx inframac apply") == 1
     assert page.count(RECORD_REPORT_FORM) == 2
     # The call to report a test closes the section of each retired record.
     call_end = "leave out the names of your machines, accounts and networks.\n```\n````"

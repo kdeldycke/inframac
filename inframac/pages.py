@@ -110,17 +110,13 @@ an issue form from the query parameter named after its `id`.
 ROLE_FEATURES_FILE: Final = Path(__file__).parent / "data" / "role-features.toml"
 """What each role gets, for the roles page: see {func}`role_feature_rows`."""
 
-RECORD_CHECK: Final = "Check the current value of your Mac:"
-"""The line above the `check` command of a record, on the page of its file."""
-
-ROLE_CHECK: Final = (
-    "Check the current value of your Mac, with the roles of this record:"
-)
-"""The line above a `check` command that names the roles of its record, because
-records of other roles set the same thing: see {func}`_run_options`."""
+RECORD_CHECK: Final = "`check` the current value of this record:"
+"""The line above the `check` command of a record, on the page of its file, like
+the line above the `check` command of a service."""
 
 HOST_CHECK: Final = (
-    f"Check the current value of `{EXAMPLE_HOST}`, a machine of your inventory:"
+    f"`check` the current value of this record on `{EXAMPLE_HOST}`, a machine of"
+    " your inventory:"
 )
 """The line above a `check` command that names a machine, because a run on this
 Mac leaves out its record: see {func}`_run_options`."""
@@ -597,8 +593,11 @@ def _run_options(
 
     The command runs on this Mac, with no inventory. The records of one ID usually
     agree on a Mac that takes all their roles, and the command needs no option. Else
-    it names the roles of `record`: its first machine role, or the first of
-    `roles.toml`, and its first account role, for the account that runs.
+    `--role` keeps the records of one role of `record`, whose records agree: its
+    first account role, or else its first machine role, in the order of
+    `roles.toml`. When no role of `record` parts it from the records that it clashes
+    with, the options name the roles of `record`: its first machine role, or the
+    first of `roles.toml`, and its first account role, for the account that runs.
 
     A run on this Mac leaves out the records of
     {data}`~inframac.cli.machines.THIS_MAC_SKIP`, so their command names
@@ -615,6 +614,11 @@ def _run_options(
     if not conflicts(rivals, roles, machine):
         return "", ""
     machine_roles, account_roles = named_roles([record], roles)
+    for role in (*account_roles, *machine_roles):
+        kept = select(rivals, roles=(role,))
+        machine = machine_of_records(kept, roles, name="this-mac", account="alice")
+        if not conflicts(kept, roles, machine):
+            return f" --role {role}", ""
     first = next(role for role, axis in roles.axes.items() if axis == "machine")
     options = f" --machine-role {(*machine_roles, first)[0]}"
     if account_roles:
@@ -943,7 +947,7 @@ def _record_page(
     The ID of each record titles its section, with the roles that `_suffixes`
     adds to some. The section opens on the facts of the record: see
     {func}`_record_facts`. The section of a record that a role applies ends with
-    the `check` command of its ID, after the line of {func}`_check_lead`. A
+    the commands that check, then apply, its ID: see {func}`_record_calls`. A
     record that no role applies gets no command: it would select a record that
     acts nowhere. No role applies a retired record: its facts link its successor
     instead, and the call of {func}`_retired_call` ends its section.
@@ -987,11 +991,7 @@ def _record_page(
             ),
             _linked(block.notes.strip()),
             _fence("toml", block.text),
-            *(
-                (_check_lead(flags, host), _command("check", record.id, flags, host))
-                if names
-                else ()
-            ),
+            *(_record_calls(record.id, names, flags, host) if names else ()),
             _retired_call(record) if record.retired else "",
         )
         parts.append(
@@ -1045,17 +1045,24 @@ def _record_facts(
     )
 
 
-def _check_lead(flags: str, host: str) -> str:
-    """The line above the `check` command of a record: what it checks, and where.
+def _record_calls(
+    record_id: str, names: Sequence[str], flags: str, host: str
+) -> tuple[str, ...]:
+    """The commands that check, then apply, the records of `record_id`, each after
+    its line, like the commands of the page of a service: see {func}`_run_call`.
 
-    :param flags: the options of the command: see {func}`_run_options`.
-    :param host: the machine of the command, if any.
+    :param names: the links to the roles that apply the record.
+    :param flags: the options of the commands: see {func}`_run_options`.
+    :param host: the machine of the commands, if any.
     """
-    if host:
-        return HOST_CHECK
-    if flags:
-        return ROLE_CHECK
-    return RECORD_CHECK
+    where = f"on `{host}`" if host else f"for {_listed(names)}"
+    apply = f"`apply` sets the value of this record {where}, as inframac recommends:"
+    return (
+        HOST_CHECK if host else RECORD_CHECK,
+        _command("check", record_id, flags, host),
+        apply,
+        _command("apply", record_id, flags, host),
+    )
 
 
 def _retired_facts(
