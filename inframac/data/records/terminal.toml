@@ -169,6 +169,12 @@ roles = ["workstation"]
 # `/etc/ssh/sshd_config` says. So a program of Homebrew runs there only by its
 # full path, or when `~/.zshenv` adds `/opt/homebrew/bin` to `PATH`.
 #
+# A setup script of 2020 moved its `PATH` of bash from `~/.bash_profile` to
+# `~/.bashrc`, and added `/usr/local/bin` to it, for `mosh`, which starts its
+# server with a command over SSH. On macOS 27.3.1, the manual page of bash says
+# that bash reads `~/.bashrc` when it finds that the remote shell daemon started
+# it: no test checked this under `sshd`.
+#
 # On macOS 27.3.1, an app runs as a job of `launchd` in the `gui/{uid}` domain,
 # with a label like `application.com.apple.Terminal.{n}.{n}`. For Terminal and
 # for Visual Studio Code, `launchctl print` of that job shows the `PATH`
@@ -221,6 +227,12 @@ roles = ["workstation"]
 # it conforms to POSIX.1-2024, and lists options like `-k` and `-s`. On that
 # version, `/usr/bin/ruby` is Ruby 2.6.10, of April 2022, and `/usr/bin/perl` is
 # Perl 5.34.1, of March 2022.
+#
+# A setup script of 2020 added `~/Library/Python/3.7/bin` to `PATH`, for the
+# commands that `pip` installs for the account. On macOS 27.3.1, the `python3`
+# of the Command Line Tools is Python 3.9.6. Its scheme for the account,
+# `osx_framework_user`, puts these commands in `~/Library/Python/3.9/bin`, which
+# `/etc/paths` does not list.
 #
 # On macOS 27.3.1, `/usr/bin/tar` is bsdtar 3.5.3. Its manual page says that
 # `--mac-metadata`, the default when it creates an archive, keeps the extended
@@ -302,8 +314,10 @@ roles = ["workstation"]
 # session that Ghostty opens over SSH, `clear` fails with
 # `'xterm-ghostty': unknown terminal type.` and `tput` with
 # `tput: unknown terminal "xterm-ghostty"`. They work again once `TERM` names an
-# entry that the Mac holds, like `xterm-256color`. `/usr/share/terminfo` also
-# holds `tmux-256color`, which setup scripts give to the `default-terminal`
+# entry that the Mac holds, like `xterm-256color`. `/usr/share/terminfo` holds
+# no `xterm-kitty` either, the `TERM` that kitty sets. A setup script of 2020
+# for kitty aliases `ssh` to `TERM=xterm-256color ssh`. `/usr/share/terminfo`
+# also holds `tmux-256color`, which setup scripts give to the `default-terminal`
 # option of tmux: with it, `tput colors` prints 256. Both `tmux-256color` and
 # `xterm-256color` carry `sitm` and `ritm`, which start and end italics.
 #

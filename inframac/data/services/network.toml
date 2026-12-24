@@ -135,11 +135,14 @@ description = "NetBIOS: registers the names of the Mac, and browses those of the
 program = "/sbin/mount_nfs"
 starts = ["at load", "on a path"]
 added = "15.8.2"
+description = "Sets the NFS client options of `/etc/nfs.conf` in the kernel."
 
 [daemon."com.apple.nfsd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
 # On macOS 27.3.1, `launchd` keeps it running while `/etc/exports` exists: the `KeepAlive` of its property list names that file. The manual page of `nfsd` says that `nfsd disable` turns the service off for good, and that `nfsd stop` stops it until the next restart.
+#
+# A setup script of 2020 exports `/System/Volumes/Data`, the volume that holds `/Users`, to `localhost` for the containers of Docker. It also sets `nfs.server.mount.require_resv_port = 0` in `/etc/nfs.conf`. On macOS 27.3.1, the manual page of `nfs.conf` says that the server takes a MOUNT request only from a port below 1024, unless that key is 0.
 program = "/sbin/nfsd"
 starts = ["kept alive"]
 added = "15.8.2"

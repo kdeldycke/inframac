@@ -386,6 +386,12 @@ On macOS 27.3.1, the manual page of `defaults` says that a value with no type fl
 
 On macOS 27.3.1, `defaults write` with `-int` keeps the integer part of a decimal number, and stores 0 for a word, with exit status 0 in both cases. So a setup script of 2016 that writes `KeyRepeat` with `-int 0.02` sets it to 0. With `-float`, `defaults write` stores the nearest 32-bit float: for `0.02`, `defaults read` prints `0.02`, and `defaults export` prints `0.019999999552965164`. `check` and `apply` compare a record with the exact value that `defaults export` reads, so a float in a record takes its 32-bit value, like `0.0010000000474974513` for the `0.001` of `NSWindowResizeTime`.
 
+A setup script of 2019 quits System Preferences with `osascript` before its `defaults write` commands, so that an open pane does not override them. No test checked whether System Settings of macOS 27 does that.
+
+```{todo}
+In a new account on a test Mac with macOS 27.3, open System Settings > Desktop & Dock, apply `defaults:com.apple.dock:mru-spaces` with `--only`, then quit System Settings and read the key back. If the key lost the value of the record, make `apply` quit System Settings before it writes a `defaults` record.
+```
+
 A `sweep` record deletes what an app leaves behind, by age: the entries that changed more than 30 days ago, or more than its `age`, and every match with `age = 0`. `closed` names the processes that write in its folder, and `keep` the entries that it leaves whole. With `folders = true`, it deletes whole folders, each with what it holds, and never walks into one. The records of the package delete the old entries of the caches of Helium and Safari, and the old crash reports. A machine file changes the age of one of them with `skip` and a record of its own. A scan of the whole home folder deletes from the projects of the account, so no record of the package does it: a machine file adds it where it belongs, like on a Mac where guests come and go. There, `keep` leaves `Library`, which holds the data of the apps, and the hidden folders, where tools keep packages of their own, like the extensions of an editor:
 
 ```toml
