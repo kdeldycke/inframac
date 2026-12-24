@@ -478,6 +478,15 @@ first-seen = "27.2.1"
 description = "Frees purgeable space, like old local snapshots, when the disk fills up."
 
 [daemon."com.apple.diskarbitrationd"]
+# On macOS 27.3.1, the manual page of `fstab` says that `diskarbitrationd`, `fsck`, `mount` and `umount` read `/etc/fstab`. It says to name an APFS volume there by its `UUID` or its `LABEL`, never by its device, which is not constant. With the option `noauto`, the volume does not mount at startup. A Mac under macOS 27.3.1 had no `/etc/fstab`.
+#
+# The manual page of `vifs` says to edit the file only with `vifs`, which locks the file, then opens an editor on it. On macOS 27.3.1, the binary of `vifs` carries the errors `need to run as root` and `file is busy`, and the names `EDITOR` and `/usr/bin/vi`. It also carries the header `# Warning - this file should only be modified with vifs(8)`. A setup script of 2026 says that `vifs` gives the editor the path of the file itself, and does not undo an edit that fails. To add a line with no prompt, it runs `vifs` with `EDITOR` set to a script of its own, which must change the file in place: the lock of `vifs` holds the file that it opened.
+#
+# On macOS 27.3.1, the manual page of `mount` says that with `nobrowse`, the volume does not show in the GUI, like on the Desktop. The manual page of `diskutil` calls this a recommendation to apps like Finder. With `noowners`, the volume ignores the owners of its files: each file shows as owned by the account that reads it, and by the group `unknown`. The binary of `diskarbitrationd` carries `nobrowse`, `noowners`, `owners` and `noauto`, beside `/etc/fstab`. The manual page of `diskutil` says that `diskarbitrationd` passes the options of `diskutil mount -mountOptions` to `mount -o` as they are.
+#
+# On macOS 27.3.1, `diskutil info` takes a device or the mount point of a volume. For another folder, like `/private/tmp`, it prints `Could not find disk: /private/tmp` and exits with 1, also with `-plist`. `df -P` names the device of the volume that holds a folder.
+#
+# The manual page of `diskutil` of macOS 27.3.1 says that the APFS volumes of a container share its free space: a volume has no fixed size. `diskutil apfs addVolume` takes `-reserve` for a minimum size and `-quota` for a maximum size. Without them, a volume added to the container of the startup disk can take all of its free space, which the startup volumes need too.
 program = "/usr/libexec/diskarbitrationd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -542,6 +551,10 @@ first-seen = "27.2.1"
 description = "Endpoint Security events for security tools."
 
 [daemon."com.apple.fseventsd"]
+# On macOS 27.3.1, the binary of `fseventsd` carries the paths `.fseventsd/no_log` and `.fseventsd/ignore`, at the root of a volume. Its log lines say that with `no_log`, it keeps no log of the events of the volume: `Logging disabled (no_log) completely for device`. With `ignore`, the volume `will be completely ignored`.
+#
+# A setup script of 2026 says that an empty `no_log` file does not erase the events stored before. It also says that a backup tool that reads the stored events can then need a full scan of the volume.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, for the system.
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd"
 starts = ["at load", "kept alive", "on demand"]
@@ -876,6 +889,8 @@ description = "Finishes the install of a macOS update after its restart."
 # On macOS 27.3.1, the plugin `com.apple.alarm` of `UserEventAgent`, in `/System/Library/UserEventPlugins`, serves the alarms that services set. For an alarm that wakes the Mac, it asks `powerd` for a wake. `pmset -g sched` lists each such wake by the name of its alarm, after the prefix `com.apple.alarm.user-visible-` or `com.apple.alarm.user-invisible-`. One of them is the wake of [`com.apple.AppleCredentialManagerDaemon`](com.apple.AppleCredentialManagerDaemon.md).
 #
 # A report from a PC that runs macOS 15 says that it often failed to sleep when services had scheduled such wakes. After `sudo pmset schedule cancelall` deleted them, it slept. With the same `pmset` settings, it slept under macOS 13 and 14. The report shows these wakes in the Power section of System Information too.
+#
+# On macOS 27.3.1, `caffeinate -i` takes a `PreventUserIdleSystemSleep` assertion, named `caffeinate command-line tool`. `pmset -g assertions` lists it under the process ID of `caffeinate`. The manual page of `caffeinate` says that the assertion holds until `caffeinate` exits, or, when it runs a command, until that command ends. The display can still sleep: `-d` takes the assertion that keeps it on.
 program = "/System/Library/CoreServices/powerd.bundle/powerd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -1521,6 +1536,8 @@ description = "Passes notifications between the processes of each account."
 
 [agent."com.apple.filevaultd"]
 # In the device management reference of macOS 27.3, `dontAllowFDEDisable` of the `com.apple.MCX` payload stops macOS from turning FileVault off, but does not turn it on. The `com.apple.MCX.FileVault2` payload turns FileVault on, with `Enable` set to `On`.
+#
+# On macOS 27.3.1, the manual page of `diskutil` says that `diskutil apfs addVolume` adds an unencrypted volume, unless one of its passphrase options gives it a passphrase. It also says that a Mac with hardware encryption encrypts the data of each local volume on the disk, even without FileVault. It calls this `encrypted at rest`. A setup script of 2026 warns that FileVault on the startup disk does not encrypt such a volume, in the same container.
 program = "/usr/libexec/filevaultd"
 starts = ["on an event", "on demand"]
 added = "26.7.2"
