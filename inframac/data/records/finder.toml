@@ -99,7 +99,10 @@ restart = ["Finder"]
 #
 # A script of 2020 shows the `Library` folder of the home folder in Finder with
 # `chflags nohidden ~/Library`. On macOS 27.3.1, the manual page of `chflags`
-# still describes the `hidden` flag, which hides an item from the GUI.
+# still describes the `hidden` flag, which hides an item from the GUI. Setup
+# scripts also delete the `com.apple.FinderInfo` extended attribute of that
+# folder with `xattr -d`. A script of 2022 comments both commands out, as broken
+# on Apple silicon, and quotes no error.
 #
 # Setup scripts hide an item with `SetFile -a V`. On macOS 27.3.1, the manual
 # page of `SetFile` says that Xcode 6 deprecated it, and `/usr/bin/SetFile` runs

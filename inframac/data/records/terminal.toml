@@ -140,6 +140,22 @@ roles = ["workstation"]
 # With `MANPATH` set, the tool puts the folders of `/etc/manpaths` and of the
 # files of `/etc/manpaths.d` first, then the folders that `MANPATH` held.
 #
+# A setup script of 2016 set `MANPATH` to the manual folders of the GNU
+# coreutils and findutils of Homebrew, with no other folder. Three weeks later,
+# it commented these lines out, as they broke the manual pages of macOS. On
+# macOS 27.3.1, the manual page of `man` says that `MANPATH` replaces the
+# standard search path, unless it starts or ends with a colon, or holds two
+# colons in a row. With a colon at its start, `man` searches the standard path
+# first. With a colon at its end, it searches the standard path last. Two colons
+# in a row put the standard path between them.
+#
+# A setup script of 2022 opens a manual page in Preview with
+# `man -t {page} | open -f -a Preview`. On macOS 27.3.1, `man -t` writes
+# PostScript with `mandoc`, and the `Info.plist` of Preview 11.0 declares no
+# PostScript type among its document types: no test checked what Preview shows.
+# On that version, `man -T pdf {page}` fails with `illegal option -- T`, and
+# `mandoc -T pdf {file}` writes PDF, from the file that `man -w {page}` prints.
+#
 # On macOS 27.3.1, `sshd` runs the command of `ssh {host} {command}` with the
 # `-c` option of the shell of the account, as its manual page says. That zsh is
 # no login shell and no interactive shell, so it reads `~/.zshenv` alone, and
@@ -243,6 +259,13 @@ roles = ["workstation"]
 # nano, its `-w` option turns off word wrap. `/usr/bin` holds no `telnet`, and
 # none of `lesspipe`, `dircolors` and `clear_console`, which setup scripts run
 # only when they exist.
+#
+# On macOS 27.3.1, `/usr/bin/vim` is Vim 9.1. It reads its system file
+# `/usr/share/vim/vimrc` before `~/.vimrc`. That file sets `modelines` to 0,
+# with a comment that names CVE-2007-2438, so vim reads no modeline in the files
+# that it opens. It also sets `skip_defaults_vim`, so vim loads no
+# `defaults.vim` when the account has no `~/.vimrc`. Setup scripts also set
+# `modelines=0` and `nomodeline` in `~/.vimrc`.
 #
 # On macOS 27.3.1, Terminal starts the shell of each window with
 # `login -pfl {account} /bin/bash -c "exec -la zsh /bin/zsh"`, where `/bin/zsh`

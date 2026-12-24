@@ -71,6 +71,14 @@ roles = ["owner"]
 # On macOS 27.3.1, the trackpad options of the Pointer Control settings of
 # Accessibility offer three styles of dragging: *without drag lock*, *with drag
 # lock* and *three finger drag*.
+#
+# A setup script of 2022 sets `com.apple.trackpad.threeFingerSwipeGesture` to 1
+# in the global domain of the current host, to drag with three fingers. On macOS
+# 27.3.1, the shared cache carries that key only in the private framework
+# `MachineSettings`, in a list of keys of the mouse, the trackpad and the
+# keyboard. It also carries `com.apple.trackpad.threeFingerDragGesture`, in a
+# list that also holds `TrackpadThreeFingerTapGesture`. No test checked which
+# gesture each key sets.
 
 # Trackpad: right-click by tapping with two fingers
 [[defaults]]
