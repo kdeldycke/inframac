@@ -352,6 +352,11 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
+# In Safari 27.3.1, Settings > Tabs holds the check box *Show color in tab bar*,
+# and Settings > Advanced holds *Show color in compact tab bar*. A setup script
+# of 2026 clears the first with `NeverUseBackgroundColorInToolbar` at `true`.
+# The shared cache of macOS 27.3.1 carries that key: no test checked it.
+
 # Compact tab bar, with these toolbar buttons: back, the tabs, website settings,
 # uBlock Origin Lite, AdGuard and a new tab. Safari adds keys of its own to this
 # dictionary, which the merge keeps, and hides the Downloads button while its
@@ -411,6 +416,11 @@ restart = ["Safari"]
 # system binary of macOS 27.3.1 carries the first, so its write changes nothing.
 # The shared cache carries the other three: no test checked whether Safari reads
 # them beside the archive.
+#
+# A setup script of 2026 sets the first three keys to `false`, with the key of
+# the record below and three more: `ShowFavorites`,
+# `ShowReadingListInFavorites` and `ShowCloudTabsInFavorites`. The shared cache
+# of macOS 27.3.1 carries these three: no test checked them either.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -764,6 +774,31 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
+# A setup script of 2026 installs Safari extensions from the App Store, then
+# asks the person to turn each one on in Settings > Extensions, and to allow its
+# access to websites. On a desktop under macOS 27.3.1, Safari keeps that state
+# in `Safari/WebExtensions/Extensions.plist` of its container, in a dictionary
+# for each extension, under its bundle ID and the ID of its team: `Enabled`,
+# `AllowInPrivateBrowsing`, and `GrantedPermissionOrigins`, which maps each
+# website pattern that the person allowed, like `*://*/*`, to a date. The shared
+# cache carries `AllowInPrivateBrowsing` and `GrantedPermissionOrigins`.
+#
+# The same script asks the person to import the custom filters of uBlock Origin
+# Lite by hand, and says that Safari keeps the storage of an extension private.
+# On that desktop, Safari keeps that storage in `WebKit/WebExtensions/Default/`
+# of its container, in a folder under the name of the extension: the table
+# `extension_storage` of `LocalStorage.db` holds a `key` and a JSON `value` for
+# each item. No test checked whether Safari reads a change of that table.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, install an extension from the App Store in a
+# new account, start and close Safari, then set `Enabled` and
+# `AllowInPrivateBrowsing` to `true` in the entry of that extension in
+# `Extensions.plist`. If Settings > Extensions then shows the extension on, in
+# private windows too, add a `defaults` record for each extension, with the path
+# of that file as its domain and `merge = true`.
+# ```
+
 # Cookies and website data:
 # 0,2,2: Always block
 # 3,1,1: Allow from current website only
@@ -984,6 +1019,15 @@ value = true
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
+
+# On macOS 27.3.1, the shared cache holds the schema of `PerSitePreferences.db`,
+# with the tables `preference_values`, which keeps the choice of each website,
+# and `default_preferences`. A row of `default_preferences` names a setting of
+# Settings > Websites, like `PerSitePreferencesAutoplay` for Auto-Play, and
+# holds its `default_value`. A setup script of 2026 sets that value to 2, for
+# *Never Auto-Play* under *When visiting other websites*, and adds the row when
+# it is absent. It writes only while Safari is closed, and only once a start of
+# Safari has created the database: no test checked it.
 
 # Print headers and footers
 [[defaults]]

@@ -251,6 +251,12 @@ roles = ["owner", "admin", "guest"]
 # window, which the `base` role sets to the same rate. A report on macOS 26 says
 # that a change of these keys applies at the next login.
 #
+# On a desktop under macOS 27.3.1, with these values, `hidutil property --get`
+# gave 16666666 for `HIDKeyRepeat` and 166666666 for `HIDInitialKeyRepeat`, in
+# nanoseconds, for each service: each unit of the two keys is 1/60 s. A setup
+# script of 2025 counts 15 ms for each unit, like 225 ms for an
+# `InitialKeyRepeat` of 15, which is 250 ms.
+#
 # A setup script of 2018 raised these values to 3 and 15, so that a key no
 # longer typed twice, as it did at 1 and 10.
 #
@@ -282,6 +288,10 @@ domain = "NSGlobalDomain"
 key = "InitialKeyRepeat"
 value = 10
 roles = ["owner", "admin", "guest"]
+
+# A setup script of 2025 sets `NSTextMovementDefaultKeyTimeout` of the global
+# domain to 0.03, for a faster move of the text cursor. No system binary of
+# macOS 27.3.1 carries that key, so the write changes nothing.
 
 # A setup script of 2013 sets `kDim` of `com.apple.BezelServices` to `true`, so
 # that the keyboard of a MacBook lights up in low light, and `kDimTime` to 300,
@@ -364,8 +374,10 @@ roles = ["owner", "admin", "guest"]
 # each language, in the resources of
 # `/System/Library/ExtensionKit/Extensions/KeyboardSettings.appex`, lists each
 # default shortcut with its number, its key code, the mask of its modifier keys
-# and its character. The table gives 65 the key code 49, the mask 1572864 of
-# Option and Command, and the character 32.
+# and its character. The table gives 64 the key code 49, the mask 1048576 of
+# Command and the character 32, and gives 65 the same key code and character,
+# with the mask 1572864 of Option and Command. A third setup script of 2026
+# writes these `parameters` for both, with `enabled` at `false`.
 #
 # A setup script of 2026 turns off 164, which it calls the hot corner of Quick
 # Note, with the `parameters` 65535, 65535 and 0. On macOS 27.3.1, an account

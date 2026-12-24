@@ -281,7 +281,8 @@ roles = ["admin", "guest"]
 
 # No widget on the desktop of an `admin` or `guest` account, on any machine,
 # alone or in Stage Manager. Each widget keeps its extension running, like the
-# weather of a city.
+# weather of a city. A setup script of 2026 says that the two keys hide the
+# widgets and keep their configuration.
 [[defaults]]
 domain = "com.apple.WindowManager"
 key = "StandardHideWidgets"
