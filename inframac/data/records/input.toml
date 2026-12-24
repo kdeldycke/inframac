@@ -211,6 +211,17 @@ roles = ["owner", "admin", "guest"]
 # so that the light goes off after 5 minutes without use. No test checked them,
 # and a scan cannot tell for keys of 4 and 8 bytes.
 
+# A setup script of 2026 maps Caps Lock to Escape and the right Command key to
+# the right Control key. Its launch agent runs `/usr/bin/hidutil property --set`
+# with this mapping at each login. Each entry of the `UserKeyMapping` array maps
+# the key in `HIDKeyboardModifierMappingSrc` to the key in
+# `HIDKeyboardModifierMappingDst`. Each value is `0x700000000`, for the keyboard
+# page of HID, plus the usage ID of the key: `0x700000039` for Caps Lock,
+# `0x700000029` for Escape, `0x7000000E7` for the right Command key and
+# `0x7000000E4` for the right Control key. On macOS 27.3.1, the manual page of
+# `hidutil` calls it a debug utility of the HID event system, and the shared
+# cache carries `UserKeyMapping`: no test checked the mapping.
+
 # macOS keeps the shortcuts of Keyboard Shortcuts, in the Keyboard pane, in the
 # `AppleSymbolicHotKeys` dictionary of `com.apple.symbolichotkeys`, by number. A
 # report on macOS 27.0 says that 79 and 81 move to the Space at the left and at
