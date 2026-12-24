@@ -258,6 +258,10 @@ roles = ["owner", "admin", "guest"]
 # commit that fixes the key repeat on macOS 10.12 set the integer 1 in its
 # place, with `InitialKeyRepeat` at 10.
 #
+# A setup script of 2024 counts 15 ms for each unit, and calls 2 the default
+# of `KeyRepeat` and 12 the default of `InitialKeyRepeat`: no test checked
+# these defaults.
+#
 # ```{todo}
 # In a new `guest` account on a test Mac with macOS 27.3, type a few hundred
 # characters at a normal pace, and count the letters that appear twice. If some

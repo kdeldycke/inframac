@@ -67,6 +67,13 @@ transcriptShareDismissed = true
 # report adds that `syncClaudeAiSkills` set to `false` stops the copy, and moves
 # the copied skills to `~/.claude/skills/.trash` at the next start.
 #
+# A report of March 2026 on macOS 26.3.1 says that Claude Code 2.1.72 leaves
+# its MCP servers running when a session ends. `launchd` then becomes their
+# parent, with the process ID 1, and a day of sessions leaves more than 100
+# such `node` processes. A setup of 2026 stops them with a shell function,
+# which picks each `node` process with the parent ID 1 whose command line
+# names MCP.
+#
 # Claude Code 2.1.352 carries the names of its built-in modules, like
 # `cc-plugin-telemetry`, `cc-plugin-tips` and `cc-plugin-promos`. A setup of
 # November 2026 turns the first one off in this file, with

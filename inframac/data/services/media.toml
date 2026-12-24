@@ -192,6 +192,8 @@ added = "15.8.2"
 
 [agent."com.apple.rcd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# A report of 2024, which names no version of macOS, says that the media keys stop working at times, when an app like Google Chrome or WhatsApp takes them. It gives them back with `launchctl load -w /System/Library/LaunchAgents/com.apple.rcd.plist`, and they then control Spotify again.
 program = "/System/Library/CoreServices/rcd.app/Contents/MacOS/rcd"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]

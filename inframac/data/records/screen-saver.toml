@@ -77,3 +77,13 @@ roles = ["server", "admin"]
 # `/System/Library/Screen Savers`: `FloatingMessage.saver` and `Random.saver`.
 # It keeps 11 others, like `Monterey.appex`, `Hello.appex` and `Flurry.appex`,
 # as app extensions in `/System/Library/ExtensionKit/Extensions`.
+#
+# A setup script of 2020 sets the screen saver with a `moduleDict` dictionary
+# in `com.apple.screensaver`, with the current host: `moduleName` at `Shell`,
+# `path` at `/System/Library/Screen Savers/Drift.saver` and `type` at 1. On
+# macOS 27.3.1, that folder holds no `Drift.saver`: `Drift.appex` and
+# `Shell.appex` are in `/System/Library/ExtensionKit/Extensions`. On a desktop
+# under that version, with Aerial as screen saver, that domain held a
+# `moduleDict` with `moduleName` at `Aerial`, `path` at
+# `~/Library/Screen Savers/Aerial.saver` and `type` at 0. No test checked what
+# macOS does with a `path` that does not exist.

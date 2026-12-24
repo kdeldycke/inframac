@@ -74,6 +74,11 @@ mscp = "system_settings_improve_assistive_voice_disable"
 #
 # On macOS 27.2.1, no binary carries `UserHasDeclinedEnable`, so a write of
 # that key to `com.apple.Siri` changes nothing.
+#
+# A setup script of 2023 also turns off the voice answers of Siri, with
+# `Use device speaker for TTS` at 3 in `com.apple.assistant.backedup`. The
+# shared cache of macOS 27.3.1 carries that key: no test checked what each
+# value sets.
 [[defaults]]
 domain = "com.apple.assistant.support"
 key = "Assistant Enabled"

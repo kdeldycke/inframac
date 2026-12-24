@@ -280,6 +280,11 @@ value = true
 roles = ["owner"]
 
 # Spotlight and Siri each keep their menu bar icon in their own domain.
+#
+# A setup script of 2020 hid the icon of Spotlight with `sudo chmod 600` of
+# `/System/Library/CoreServices/Search.bundle/Contents/MacOS/Search`. On macOS
+# 27.3.1, that bundle, `com.apple.Spotlight.MenuItem`, is on the sealed system
+# volume, which `mount` lists as read-only, so `chmod` cannot change it.
 [[defaults]]
 domain = "com.apple.Spotlight"
 current-host = true

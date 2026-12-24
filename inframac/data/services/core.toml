@@ -154,6 +154,8 @@ description = "Updates the list of revoked certificates."
 #
 # A report says that on macOS 26, an Electron app overrides `_cornerMask`, a private method of AppKit, and that WindowServer then uses more GPU time and slows the whole Mac. Electron 36.9.2, 37.6.0, 38.2.0 and 39.0.0 fix it. The framework of an affected app, `Contents/Frameworks/Electron Framework.framework/Electron Framework`, carries the string `_cornerMask`, and that of Electron 22.3.9 does not.
 #
+# A report of July 2024, which names no version of macOS, says that WindowServer takes more and more CPU time or memory. The report links this to more than one external display. It stops WindowServer with `sudo killall -HUP WindowServer`, which logs the account out. After the next login, WindowServer uses a normal amount of memory again.
+#
 # A report of 2016 says that on OS X, `open` in a session of `tmux` failed with `The window server could not be contacted.  open must be run with a user logged in at the console, either as that user or as root.` The third-party wrapper `reattach-to-user-namespace` fixed it.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 360 MB, for the system.
@@ -237,6 +239,8 @@ description = "XProtect and malware removal checks."
 # On macOS 27.3.1, System Settings shows a help text under *Enable stealth mode*. It says that the Mac then does not answer the test apps that use ICMP, like `ping`.
 #
 # On macOS 27.3.1, the options of the firewall in System Settings > Network > Firewall also hold *Automatically allow built-in software to receive incoming connections* and *Automatically allow downloaded signed software to receive incoming connections*. The help text of the second option says that it allows the software that a valid certificate authority signed. The usage text of `socketfilterfw` gives `--setallowsigned` for the built-in signed apps, and `--setallowsignedapp` for the downloaded signed apps. `--getallowsigned` prints both states, like `Automatically allow built-in signed software ENABLED.`
+#
+# A setup script of 2023 turns both options off. It runs `--setallowsigned off` and `--setallowsignedapp off`, and also writes `allowsignedenabled` and `allowdownloadsignedenabled` as `false` in the file of `/Library/Preferences`. On macOS 27.3.1, `socketfilterfw` carries both keys, and the file of `/usr/libexec/ApplicationFirewall` holds both at 1. The script also writes `EnableStealthMode` beside `EnableFirewall` in the domain `com.apple.security.firewall` of the account: `socketfilterfw` does not carry that key. At the end, the script sends the `HUP` signal to `socketfilterfw`, and says that the changes apply only after it: no test checked it.
 #
 # A report on macOS 12 says that the firewall is off by default, and that it looks at incoming connections only. On macOS 27.3.1, no text of the Network pane of System Settings names outgoing connections: the options of the firewall name incoming connections, and the text for its off state says `All incoming connections to this computer are allowed.` `socketfilterfw` links the Network Extension framework, and its log lines also name outbound flows, like `[OUTBOUND] handleNewFlow returning verdict: allowVerdict`.
 #
@@ -1454,6 +1458,8 @@ description = "Manages the data containers of sandboxed apps."
 #
 # Apple's [note on macOS 15](https://developer.apple.com/news/?id=saqachfa) says that a Control-click no longer opens software that is not signed correctly or notarized. A person must review it in System Settings > Privacy & Security, then allow it.
 #
+# A setup script of 2020 blocks the notification that asks to try Safari. It writes three keys of the domain `com.apple.coreservices.uiagent`: `CSUIHasSafariBeenLaunched` at `true`, `CSUIRecommendSafariNextNotificationDate` at a date of 2050, and `CSUILastOSVersionWhereSafariRecommendationWasMade` at 10.99. No system binary of macOS 27.3.1 carries these keys, so a write of them changes nothing.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 46 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/CoreServicesUIAgent.app/Contents/MacOS/CoreServicesUIAgent"
 starts = ["on demand"]
@@ -1776,6 +1782,8 @@ description = "Serves fonts to every app that draws text (fontd)."
 # These scripts also set `UseKeychain yes` and `AddKeysToAgent yes` in `~/.ssh/config`. On macOS 27.3.1, the manual page of `ssh_config` says that `UseKeychain`, an option of macOS alone, makes `ssh` look for the passphrase of a key in the keychain. It also stores a passphrase that the user types, once the passphrase proves correct. Its default is `no`. `UseKeychain` does not work with `PKCS11Provider`. With `AddKeysToAgent yes`, `ssh` also gives each key that it loads from a file to this agent. A report says that from macOS 10.12.2, `ssh` needs these two lines to load the keys into the agent and keep their passphrases in the keychain.
 #
 # On macOS 27.3.1, the `ssh` of Homebrew, OpenSSH 10.6p2, stops on a configuration file that holds `UseKeychain`, with `Bad configuration option: usekeychain`, then `terminating, 1 bad configuration options`. An `IgnoreUnknown UseKeychain` line before it lets that `ssh` read the file, and the `ssh` of macOS accepts both lines. After it, that line changes nothing: the manual page of `ssh_config` says that `IgnoreUnknown` does not apply to the options above it.
+#
+# A setup guide of 2026 says that Git signs a commit with `ssh-keygen -Y sign`, which reads the private key from its file and does not read the keychain. A signing key with a passphrase then asks for it at each commit, and the guide says that signing never uses this agent. On macOS 27.3.1, `/usr/bin/ssh-keygen` carries no string that names the keychain, while `ssh-add` carries `Passphrase not found in the keychain.` The manual page of `ssh-keygen` says that the key of `-Y sign` can also be a public key whose private half an agent holds. The binary carries `Couldn't find key in agent`: no test checked whether a key in this agent signs a commit with no question.
 #
 # A setup script of 2026 runs the `ssh-agent` of Homebrew in a LaunchAgent of its own, on a fixed socket, and points `SSH_AUTH_SOCK` at that socket with `launchctl setenv`. It says that this agent of macOS cannot hold keys of the type `ssh-mldsa44-ed25519`. On macOS 27.3.1, `ssh-keygen` offers `-t mldsa44-ed25519`, `ssh -Q key` lists `ssh-mldsa44-ed25519`, and `/usr/bin/ssh-agent` carries that name: no test added such a key to this agent.
 #
