@@ -39,7 +39,8 @@ list carries the Spotlight query
 
 Setup scripts write `/Volumes` in `Exclusions` of
 `/.Spotlight-V100/VolumeConfiguration`, so that Spotlight indexes no volume
-that mounts later. On macOS 27.3.1, the sealed system volume holds no
+that mounts later. A report says that, on macOS 10.14, this write failed with
+`Could not write domain`. On macOS 27.3.1, the sealed system volume holds no
 `/.Spotlight-V100`: that folder sits on the Data volume, at
 `/System/Volumes/Data/.Spotlight-V100`. No test checked whether Spotlight reads
 `Exclusions` there.

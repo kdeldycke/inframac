@@ -104,7 +104,12 @@ roles = ["workstation"]
 # it fails with `{shell}: non-standard shell`. `/etc/shells` lists the shells
 # of macOS only, so the zsh or the bash of Homebrew needs a line in it first. A
 # report on OS X 10.11.6 says that Terminal could not open a shell once the
-# login shell of the account named a shell that was not installed.
+# login shell of the account named a shell that was not installed. A report of
+# 2022 on a Mac with Apple silicon, where Homebrew installs in `/opt/homebrew`,
+# gives the error for the login shell `/usr/local/bin/zsh`: Terminal printed
+# `login: /usr/local/bin/zsh: No such file or directory`, then
+# `[Process completed]`, and took no command. The reply changes the login shell
+# in the advanced options of the account, in Users & Groups.
 #
 # On macOS 27.3.1, Terminal starts the shell of each window with
 # `login -pfl {account} /bin/bash -c "exec -la zsh /bin/zsh"`, where `/bin/zsh`

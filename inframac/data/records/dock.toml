@@ -164,11 +164,17 @@ restart = ["Dock"]
 # `true`, to keep widgets on the desktop, and carry commands that set
 # `mcx-disabled` of that domain to `true`, to turn Dashboard off, and
 # `showhidden` to `true`, to dim the icons of the hidden apps: a scan cannot
-# tell for keys of 7 to 12 bytes.
+# tell for keys of 7 to 12 bytes. A report of 2019 says that Dashboard is off by
+# default on macOS 10.14, and that macOS 10.15 removes it. Other setup scripts
+# set `hide-mirror` to `true`, for a more transparent Dock, and carry a command
+# that sets `no-glass` to `true`, for a flat Dock: a scan cannot tell for these
+# keys either.
 #
 # To reset Launchpad, setup scripts delete the files `*-*.db` of
 # `~/Library/Application Support/Dock`. On a laptop under macOS 27.3.1, one
-# account held no such folder.
+# account held no such folder. Other setup scripts carry a command that sets
+# `ResetLaunchPad` to `true`, then restarts the Dock: a scan cannot tell for a
+# key of 14 bytes.
 
 # Do not rearrange the Spaces by recent use: by default, a switch to an app in
 # another Space, like with Command-Tab, puts the two Spaces side by side, so

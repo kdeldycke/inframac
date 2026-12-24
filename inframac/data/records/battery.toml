@@ -61,6 +61,13 @@ roles = ["base"]
 # `standbydelay` or `ring`, so no record sets them. A report says that on a
 # MacBook, `systemsetup -setrestartpowerfailure on` fails with
 # `Restart After Power Failure: Not supported on this machine.`
+# Setup scripts turn off the wake for network access with
+# `systemsetup -setwakeonnetworkaccess off`, and the wake for a modem with
+# `systemsetup -setwakeonmodem off`. On macOS 27.3.1, the manual page of
+# `systemsetup` says that these verbs set a wake at a network admin packet and
+# at the activity of a modem. The manual page of `pmset` says that `womp` is
+# the same as *Wake for network access* in System Settings, and gives `ring`
+# for a wake at the ring of a modem.
 # Setup scripts also set `autopoweroff`, `sms` and `thermalstate` to 0. On Apple
 # silicon with macOS 27.3.1, neither `pmset -g custom` nor `pmset -g cap` lists
 # the first two, and the manual page of `pmset` names no `thermalstate`.

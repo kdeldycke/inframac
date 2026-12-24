@@ -60,8 +60,9 @@ restart = ["Safari"]
 # to `true` for this setting. They carry a command that sets
 # `WebKit2BackspaceKeyNavigationEnabled`, after the prefix
 # `com.apple.Safari.ContentPageGroupIdentifier.`, to `true`, so that the Delete
-# key goes back a page. The shared cache of macOS 27.3.1 carries both keys: no
-# test checked what they change.
+# key goes back a page. A report of 2019 says that this command no longer worked
+# on macOS 10.14. The shared cache of macOS 27.3.1 carries both keys: no test
+# checked what they change.
 
 # Show the full URL in the address bar (note: this still hides the scheme)
 [[defaults]]

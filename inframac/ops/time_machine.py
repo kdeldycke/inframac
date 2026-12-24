@@ -48,6 +48,12 @@ needs no root: `addexclusion` without `-p` sets the extended attribute
 `com.apple.metadata:com_apple_backup_excludeItem` on it. The same report says
 that `addexclusion` and `removeexclusion` exit with 0 when they change nothing.
 
+A report of 2026 says that `tmutil isexcluded` prints the same result for an
+exclusion on the item and for a fixed path. On macOS 27.3.1, it printed
+`[Excluded]` for a fixed path of `SkipPaths`, and its `-X` output held only
+`Path` and `IsExcluded`. So the records read `SkipPaths`, which lists the fixed
+paths alone.
+
 """
 
 from __future__ import annotations

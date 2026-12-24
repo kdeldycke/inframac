@@ -51,6 +51,11 @@ restart = ["Activity Monitor"]
 2 = { direction = "0", sort = "12HRPower" }
 0 = { direction = "0", sort = "CPUUsage" }
 
+# Setup scripts also set `UserColumnsPerTab v5.0` of this domain, for the
+# columns of each tab. No system binary of macOS 27.3.1 carries that key, so the
+# write changes nothing: Activity Monitor of that version carries
+# `UserColumnsPerTab v6.0`.
+
 # Update Frequency (in seconds)
 # - `1`: Very often (1 sec)
 # - `2`: Often (2 sec)

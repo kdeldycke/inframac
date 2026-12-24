@@ -27,6 +27,11 @@ checked what a change of it does. These scripts also set `boot-args` to
 `mbasd=1`, so that the USB SuperDrive of Apple works on a Mac other than a
 MacBook Air: no test checked it either.
 
+Other setup scripts set `boot-args` to `-v`, for a verbose startup. A report of
+2017 says that the Mac then shows lines of text after the login and before the
+progress bar, and that `sudo nvram boot-args=` undoes it. On a laptop with
+Apple silicon under macOS 27.3.1, `boot-args` was not set.
+
 Apple documents `BootPreference` for the laptops with Apple silicon, from macOS
 15: `%00` keeps the Mac off when its lid opens or when it gets power, `%01` only
 when its lid opens, and `%02` only when it gets power. `nvram -d BootPreference`

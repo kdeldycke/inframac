@@ -378,6 +378,14 @@ roles = ["workstation"]
 # Apple's notes for macOS 15 say that `sudo` keeps no log there by default, and
 # that a removal of the line `Defaults !log_allowed` from the sudoers file turns
 # it on.
+#
+# On macOS 27.3.1, the manual page of `sudoers` says that `sudo` reads each file
+# of the folder that an `@includedir` or `#includedir` line names, but skips a
+# name that holds a `.` or ends with `~`. The `#` of `#includedir` does not
+# start a comment. A report of 2018 says that the `/etc/sudoers` of new Macs
+# lacked the line `#includedir /private/etc/sudoers.d`. On macOS 27.3.1,
+# `/etc/sudoers` has the mode 440, with root as owner and `wheel` as group, so
+# an `admin` account cannot read it without `sudo`.
 [[file]]
 path = "/etc/sudoers.d/mscp"
 content = """
