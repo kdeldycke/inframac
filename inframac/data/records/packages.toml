@@ -72,7 +72,12 @@ roles = ["base"]
 # with no `~/.config/gh/config.yml` yet, it writes that file whole, with the
 # default of each other key. In the environment, `GH_TELEMETRY=false` or
 # `DO_NOT_TRACK=true` turns it off, and `GH_TELEMETRY=log` prints the data on
-# standard error in place of sending it.
+# standard error in place of sending it. `GH_TELEMETRY` wins over
+# `DO_NOT_TRACK` when both are set.
+#
+# `gh help environment` of gh 2.108.0 also says that gh checks for a new
+# version once every 24 hours, at any command, and that `GH_NO_UPDATE_NOTIFIER`,
+# set to any value, turns off its notices of updates.
 #
 # ```{todo}
 # Give every account that has gh a record that turns its telemetry off, as it

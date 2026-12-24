@@ -4,6 +4,9 @@
 # says that AppKit reads the key when an app starts: an app that runs keeps its
 # old behavior until it starts again.
 #
+# A setup script of 2022 writes this key as `true` in `NSGlobalDomain`: no test
+# checked it there.
+#
 # ```{todo}
 # In an `owner` session of macOS 27.3, start an app after this record, and
 # check which keys drag its window from any point: Control-Command, as a report
@@ -23,7 +26,9 @@ roles = ["owner"]
 # prints:
 # `Error: Could not find key 'AppleInterfaceStyle' in domain 'kCFPreferencesAnyApplication'.`
 # A shell function of 2026 from a dotfiles repository reads light mode from that
-# exit status.
+# exit status. A script of 2021 that reads the mode the same way says that after
+# a crash of the Mac, this read can give the wrong mode while the screen shows
+# the right one: no test checked it.
 #
 # On macOS 27.3.1, the scripting dictionary of System Events gives its
 # `appearance preferences` a `dark mode` property, which it describes as
@@ -57,8 +62,8 @@ roles = ["owner"]
 # that key, and the Dock and WindowManager carry `AppleAccentColor`. No test
 # checked which of the two keys the Appearance pane writes.
 
-# Set sidebar icon size to medium: 3 sets it to large. The Appearance pane of
-# macOS 27.3.1 carries this key.
+# Set sidebar icon size to medium: 1 sets it to small, and 3 to large. The
+# Appearance pane of macOS 27.3.1 carries this key.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSTableViewDefaultSizeMode"
@@ -80,6 +85,10 @@ value = false
 roles = ["owner", "admin", "guest"]
 
 # Adjust toolbar title rollover delay
+#
+# A setup script of 2020 sets this delay to 0. It says that from macOS 11, a
+# window shows the icon of its document in the title bar only after the pointer
+# rests on the title for this delay.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSToolbarTitleViewRolloverDelay"
@@ -352,6 +361,20 @@ tested = { "27.2.1" = "works" }
 # the log line
 # `%s | ApplePersistence = -1 or 0 setting returnAppsEnabled to NO prefValue:%ld`:
 # no test checked it.
+#
+# A setup script of 2012 says that with this record, the logout dialog still
+# shows its checkbox as on. On macOS 27.3.1, that checkbox reads
+# *Reopen windows when logging in*. The same script also sets
+# `LoginwindowLaunchesRelaunchApps` of `com.apple.loginwindow` to `false`. No
+# system binary of macOS 27.3.1 carries that key, so the write changes nothing:
+# `loginwindow` carries `LoginwindowLaunchesRelaunchAppsStopped` alone.
+#
+# A setup script of 2014 turns off the reopening of apps with a login hook: the
+# `LoginHook` key of `com.apple.loginwindow` names a script that deletes the
+# files `com.apple.loginwindow.*` of `~/Library/Preferences/ByHost` in each home
+# folder. On macOS 27.3.1, `loginwindow` carries `LoginHook` and
+# `TALAppsToRelaunchAtLogin`. On a desktop under that version, that ByHost file
+# of an account held no key: no test checked the hook.
 #
 # ```{todo}
 # In a new `guest` account of macOS 27.3, set `ApplePersistence` to `false` in

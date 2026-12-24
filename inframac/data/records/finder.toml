@@ -179,6 +179,13 @@ restart = ["Finder"]
 "TB Item Identifiers" = ["com.apple.finder.BACK", "com.apple.finder.PATH", "com.apple.finder.SWCH", "com.apple.finder.ARNG", "NSToolbarFlexibleSpaceItem", "com.apple.finder.SRCH", "com.apple.finder.ACTN"]
 "TB Display Mode" = 2
 
+# A setup script of 2014 replaces `FavoriteTagNames` of `com.apple.finder` with
+# an array that holds one empty string, to remove the tags from the context menu
+# of Finder. Finder and the shared cache of macOS 27.3.1 carry that key. On a
+# desktop under that version, the array of an account held an empty string,
+# then Red, Orange, Yellow, Green, Blue, Purple and Gray. No test checked the
+# write.
+
 # Keep folders on top when sorting by name, in the windows of Finder. Setup
 # scripts also set `_FXSortFoldersFirstOnDesktop` to `true`, to do the same on
 # the desktop: Finder of macOS 27.3.1 carries that key.
@@ -356,6 +363,10 @@ restart = ["Finder"]
 # the setting is in System Settings > Desktop & Dock > Windows. The help of
 # IntelliJ IDEA 2026.3 says that the IDE keeps its project tabs after a restart
 # only with this value.
+#
+# A setup script also writes `manual` to this key in `com.apple.finder`, from
+# 2016, and in `com.apple.TextEdit`, from 2020, so that these two apps open
+# windows and not tabs: no test checked it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleWindowTabbingMode"

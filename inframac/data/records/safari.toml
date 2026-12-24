@@ -246,6 +246,9 @@ gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Prevent Safari from opening ‘safe’ files automatically after downloading
+#
+# A setup script of 2024 says that when Safari opens such a file by itself, it
+# also moves the downloaded file to the Trash.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"

@@ -1,3 +1,30 @@
+# A setup script of 2020 says that the keys of the domains
+# `com.apple.messageshelper.AlertsController` and
+# `com.apple.messageshelper.MessageController` went away with the Mac Catalyst
+# version of Messages, on macOS 11. On macOS 27.3.1, `imagent` carries the
+# first domain in the log line
+# `read: [%@] FROM PlaySoundsKey com.apple.messageshelper.AlertsController`,
+# beside the same line for `com.apple.iChat` and for `com.apple.MobileSMS`, and
+# the name `migrateCatalystPreferencesIfNeeded`. By these names, it copies the
+# old settings to `com.apple.MobileSMS`, where it also reads
+# `AddressMeInGroupchat`. No system binary of that version carries the second
+# domain or `automaticEmojiSubstitutionEnablediMessage`: the shared cache
+# carries `automaticEmojiSubstitutionEnabled`, with no `iMessage` at its end.
+#
+# The same script sets `SmartQuotes` of `com.apple.messages.text` to `false`.
+# It says that Messages of macOS 11 and later does not follow the setting of
+# smart quotes of the system. The shared cache of macOS 27.3.1 carries that
+# domain and that key.
+#
+# ```{todo}
+# In a new `owner` account of a desktop under macOS 27.3, apply the three
+# records below, then check in Messages its sound effects, the notification of
+# a mention, the emoji substitution, the smart quotes and the spell checking.
+# If none of them changed, test `PlaySoundsKey` and `AddressMeInGroupchat` of
+# `com.apple.MobileSMS`, and `SmartQuotes` of `com.apple.messages.text`, then
+# move the records or retire them.
+# ```
+
 # Play sound effects
 [[defaults]]
 domain = "com.apple.messageshelper.AlertsController"
@@ -32,3 +59,15 @@ continuousSpellCheckingEnabled = false
 # exception for the shared domain `com.apple.MobileSMS`. On a desktop under that
 # version, the file of that domain was in `~/Library/Preferences`, not in the
 # container of Messages, so a record of that domain needs no `container`.
+#
+# A setup script of 2020 writes `NSUserKeyEquivalents` of Messages to
+# `~/Library/Preferences/com.apple.MobileSMS.plist`, by the path of the file.
+# It says that a write by the domain name sometimes went to the container of
+# Messages, which Messages did not read, and that Command-Delete did not work as
+# the shortcut of the menu item that deletes a conversation.
+#
+# A setup script of 2016 writes `AppleShowScrollBars` to `com.apple.iChat`, the
+# bundle ID of Messages before macOS 11. On macOS 27.3.1, the bundle ID of
+# Messages is `com.apple.MobileSMS`, but its AppKit bridge, its Dock tile plugin
+# and `imagent` still carry `com.apple.iChat`: no test checked which domain
+# Messages reads for that key.

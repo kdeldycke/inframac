@@ -320,3 +320,10 @@ roles = ["workstation", "owner"]
 # tile of System Settings: it sets `dock-extra` to false on the tile whose
 # `bundle-identifier` is `com.apple.systempreferences`, then restarts the Dock.
 # No test checked it.
+#
+# A setup script of 2022 writes `AttentionPrefBundleIDs` as `false` in
+# `com.apple.appleseed.FeedbackAssistant`. It says that the badge of Feedback
+# Assistant never goes away after the person replies to a response. Feedback
+# Assistant of macOS 27.3.1 carries that domain name, but not that key: the
+# General pane of System Settings, `mdmclient` and the shared cache carry it.
+# No test checked it.

@@ -25,6 +25,11 @@ value = true
 roles = ["desktop", "owner"]
 
 # Disable the annoying line marks
+#
+# A setup script of 2015 also sets `AutoMarkPromptLines` of `com.apple.Terminal`
+# to `false`, so that Terminal marks no prompt line with a bracket at its left.
+# It says that this mark was broken in each program that uses curses. Terminal
+# of macOS 27.3.1 carries that key: no test checked it.
 [[defaults]]
 domain = "com.apple.Terminal"
 key = "ShowLineMarks"

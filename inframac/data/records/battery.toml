@@ -95,6 +95,15 @@ roles = ["base"]
 # laptop with Apple silicon and that version, neither `pmset -g custom` nor
 # `pmset -g cap` lists it.
 #
+# A setup script of 2013 sets `acwake` to 0. The manual page of `pmset` of macOS
+# 27.3.1 says that this setting wakes the Mac when its power source changes,
+# and that `pmset restoredefaults` restores the default of each power setting.
+# On a Mac with Apple silicon under that version, `pmset -g cap` did not list
+# `acwake`. The same script sets `powerbutton` to 0, which that manual page does
+# not name. From 2014, it also sets `PowerButtonSleepsSystem` of
+# `com.apple.loginwindow` to `false`. `loginwindow` of macOS 27.3.1 carries that
+# key: no test checked it.
+#
 # A report of 2026 for macOS 15 and later says that with Power Nap on, the Mac
 # wakes from sleep from time to time for Mail, iCloud and the backups of Time
 # Machine. With it off, they wait for the next wake. On a laptop with Apple

@@ -10,6 +10,12 @@ when = ["external-display"]
 gates = ["gui-session"]
 roles = ["desktop", "owner", "admin", "guest"]
 
+# A setup script of 2014 sets `Automatic Display Enabled` of
+# `/Library/Preferences/com.apple.iokit.AmbientLightSensor` to `false`, to turn
+# off automatic brightness. On macOS 27.3.1, the shared cache and `systemstats`
+# carry that key, and the shared cache also carries the path of that file: no
+# test checked it.
+
 # Setup scripts set `DisplayResolutionEnabled` of
 # `/Library/Preferences/com.apple.windowserver` to `true`, for the HiDPI modes
 # of the screens after a restart. The shared cache of macOS 27.3.1 carries that

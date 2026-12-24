@@ -12,6 +12,17 @@ setting = "ComputerName"
 root = true
 roles = ["base"]
 
+# A setup script of 2016, which names no version of macOS, sets `HostName` to
+# the name with `.local` at its end. It says that `getaddrinfo` then stops
+# looking up a fully qualified domain name for the Mac: that lookup delayed the
+# first start of a mail client by 5 to 30 seconds, and each start while
+# offline.
+#
+# ```{todo}
+# On a Mac with macOS 27.3 and no network, time `getaddrinfo` on the `HostName`
+# of the Mac, with and without `.local` at its end. If the name without
+# `.local` waits for seconds, end each `HostName` with `.local`.
+# ```
 [[machine-name]]
 setting = "HostName"
 root = true

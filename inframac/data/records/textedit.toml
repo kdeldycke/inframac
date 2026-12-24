@@ -25,6 +25,14 @@ value = 4
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 
+# A setup script of 2026 sets three more keys of this domain. `IgnoreHTML` at 1
+# opens an HTML file as plain text, and `NSFixedPitchFontSize` sets the size of
+# the font of plain text. `NSShowAppCentricOpenPanelInsteadOfUntitledFile` at
+# `false` opens a new document at launch, not the Open dialog. On macOS 27.3.1,
+# TextEdit carries `IgnoreHTML`, Terminal and the shared cache carry
+# `NSFixedPitchFontSize`, and the shared cache carries the third key: no test
+# checked them.
+
 # Setup scripts also set `TabWidth` of this domain to the string `4`, for tabs
 # of 4 characters and not 8. TextEdit of macOS 27.3.1 carries that key: no test
 # checked it.

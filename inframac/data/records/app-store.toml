@@ -12,6 +12,11 @@ key = "ShowDebugMenu"
 value = true
 roles = ["desktop", "owner"]
 
+# A setup script of 2021 writes a date of 2029 to `LastUpdateNotification` of
+# `com.apple.appstored`, to stop the notifications of the App Store. On macOS
+# 27.3.1, `appstoreagent` carries that key and the domain name
+# `com.apple.appstored`: no test checked it.
+
 # `softwareupdated` reads its settings from the system domain: user-domain
 # writes to `com.apple.SoftwareUpdate` are ignored. `AutomaticCheckEnabled` (mSCP:
 # `system_settings_software_update_enforce`) has no record: macOS 27 deletes it

@@ -30,6 +30,12 @@ roles = ["owner"]
 # on a trackpad, and that a change applies at the next login. On macOS 27.3.1,
 # the Mouse settings still name that switch.
 
+# A setup script of 2015 sets `CGDisableCursorLocationMagnification` of the
+# global domain to `true`, so that a shake of the mouse no longer makes the
+# pointer larger, a feature of OS X 10.11. The shared cache of macOS 27.3.1
+# carries that key: no test checked it. On that version, the Accessibility
+# settings hold the switch *Shake mouse pointer to locate*.
+
 # Trackpad: enable tap to click for this user and for the login screen
 [[defaults]]
 domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
@@ -79,6 +85,16 @@ roles = ["owner"]
 # keyboard. It also carries `com.apple.trackpad.threeFingerDragGesture`, in a
 # list that also holds `TrackpadThreeFingerTapGesture`. No test checked which
 # gesture each key sets.
+#
+# A setup script of 2013 sets four more gesture keys to 0 in
+# `com.apple.driver.AppleBluetoothMultitouch.trackpad`: `TrackpadPinch`, for
+# the zoom with two fingers, `TrackpadRotate`, for the rotation,
+# `TrackpadTwoFingerDoubleTapGesture`, for smart zoom, and
+# `TrackpadTwoFingerFromRightEdgeSwipeGesture`, for the swipe that opens
+# Notification Center. It also sets their keys of the global domain of the
+# current host to 0, like `com.apple.trackpad.pinchGesture`. The shared cache
+# of macOS 27.3.1 carries the eight keys, and Notification Center also carries
+# the key of its swipe: no test checked them.
 
 # Trackpad: right-click by tapping with two fingers
 [[defaults]]
@@ -197,6 +213,12 @@ roles = ["owner"]
 # function key or an arrow. On macOS 27.3.1, the Keyboard settings offer
 # *Change Input Source*, *Show Emoji & Symbols* and *Do Nothing* for a press of
 # that key, and dictation for a double press.
+
+# A setup script of 2014 links a file to
+# `~/Library/KeyBindings/DefaultKeyBinding.dict`, which maps keys to the actions
+# of the text fields of apps, like `"^w" = "deleteWordBackward:";` for
+# Control-W. The shared cache of macOS 27.3.1 carries the path
+# `KeyBindings/DefaultKeyBinding.dict`: no test checked it.
 
 # Disable press-and-hold for keys in favor of key repeat, in every account. In
 # an `admin` account with press-and-hold on, a held key did not repeat, and
@@ -380,6 +402,13 @@ roles = ["base"]
 # @hours=h23 tag and after a restart, the language and the menu bar clock: its
 # clock keeps 12 hours (macOS 27.2.1). So does the FileVault screen, even with
 # en-GB as the language in NVRAM.
+#
+# A setup script of 2014 also sets `AppleICUTimeFormatStrings` of the global
+# domain: its keys 1 to 4 give the patterns of the times in the short, medium,
+# long and full styles, like `H:mm` and `H:mm:ss zzzz`. In such a pattern, `H`
+# gives the hour from 0 to 23 with no leading zero, and `HH` adds the zero. The
+# shared cache of macOS 27.3.1 carries that key and
+# `AppleICUDateFormatStrings`: no test checked them.
 #
 # A report of 2024 names a switch *Show 24-hour time on Lock Screen* in the
 # Date & Time pane. On macOS 27.3.1, the Lock Screen pane holds *Show 24-hour
