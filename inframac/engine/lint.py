@@ -60,6 +60,7 @@ from typing import Final
 
 from ..catalog import VERSION_RE, version_key
 from ..ops.defaults import DefaultsRecord
+from .plan import covers
 from .run import bundled_roles
 
 TYPE_CHECKING = False
@@ -592,7 +593,9 @@ def lint(
 
     if roles is None:
         roles = bundled_roles()
-    seen: dict[tuple[object, ...], list[DefaultsRecord]] = {}
+    # The keys of a table that merged records write, or the item they pick: see
+    # `DefaultsRecord.identities`, whose first five parts name the key.
+    seen: dict[tuple[object, ...], list[tuple[DefaultsRecord, list[tuple]]]] = {}
     for record in defaults:
         identity = (
             (record.container or "").lower(),
@@ -600,12 +603,29 @@ def lint(
             record.current_host,
             record.key_name,
         )
+        parts = [thing[5:] for thing in record.identities]
         earlier = seen.setdefault(identity, [])
-        for other in earlier:
-            if overlap(other, record, roles):
+        for other, other_parts in earlier:
+            meet = any(covers(a, b) for a in parts for b in other_parts)
+            if meet and overlap(other, record, roles):
                 findings.append(
                     Finding(record.source, record.id, f"Conflicts with {other.source}.")
                 )
                 break
-        earlier.append(record)
+        else:
+            # A seed goes in only with the first write of the key, in a new
+            # account: a record of the same key that runs before takes it.
+            first = next(
+                (other for other, _ in earlier if overlap(other, record, roles)), None
+            )
+            if record.seed is not None and first is not None:
+                findings.append(
+                    Finding(
+                        record.source,
+                        record.id,
+                        f"{first.source} writes the key first, so the seed never"
+                        " goes in: move this record before it.",
+                    )
+                )
+        earlier.append((record, parts))
     return findings

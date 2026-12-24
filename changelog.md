@@ -16,6 +16,7 @@
 - Add the `nvram` record kind, which sets a variable of the firmware.
 - Add `age`, `folders`, `keep` and `closed` to `sweep` records, which delete old files or whole folders, like the `node_modules` of old projects.
 - Add `launch` to `container` records, `seed` to `defaults` records, `group` to `screen-sharing-connection` records and `password` to `time-machine-destination` records.
+- Let two merged `defaults` records set different keys of one dictionary, like the icon view and the list view of Finder.
 - Run `apply` and `check` on this Mac with no inventory when `--only` selects records.
 - Run `capture` and `learn` on this Mac when no HOST and no inventory are given, with no account or host name in their output.
 - Print the fingerprint of the host key that `bootstrap` pins, and whether its SSH session has full disk access.
@@ -24,6 +25,7 @@
 - Turn off the startup chime of each server, and App Nap for the apps of its `admin` account.
 - Keep `mobileassetd` on in each server, which brings the trust store, revoked keys and time zone data between macOS updates.
 - Turn off Live Text and AirDrop in Finder in the `admin` and `guest` accounts.
+- Show the columns Name, Date Added and Size in the list views of Finder, in every account.
 - Turn `lockdownmoded` on again in the `admin` and `guest` accounts, so that an administrator can turn Lockdown Mode on.
 - Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account.
 - Turn off the telemetry of Wrangler in every account of each desktop.

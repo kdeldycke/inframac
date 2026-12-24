@@ -306,6 +306,54 @@ key = "AppleWindowTabbingMode"
 value = "always"
 roles = ["owner"]
 
+# List view, in every account: the columns Name, Date Added and Size, in this
+# order. Finder of macOS 27.3.1 keeps the columns of the list view in
+# `ExtendedListViewSettingsV2`: one table per column, in the order of the
+# columns, hidden columns included, which the menu of the list header offers.
+# The merge keeps the other keys of the view, like its sort. A folder whose view
+# Finder saved in the `.DS_Store` file of its parent keeps that view.
+#
+# Finder reads each key that `ExtendedListViewSettingsV2` does not hold as
+# zero. In a new account with the columns alone, the list showed smaller text,
+# and dates like "24 December 2026 at 10:57" in place of "Today at 10:57". The
+# seed holds the keys that Finder writes where the domain holds no
+# `StandardViewSettings`. It goes in only with the first write of that key, so
+# this record comes before the icon view record of the same key.
+[[defaults]]
+domain = "com.apple.finder"
+key = "StandardViewSettings"
+merge = true
+roles = ["owner", "admin", "guest"]
+restart = ["Finder"]
+tested = { "27.3.1" = "works" }
+
+[defaults.value.ExtendedListViewSettingsV2]
+columns = [
+  { identifier = "name", visible = true, width = 300, ascending = true },
+  { identifier = "ubiquity", visible = false, width = 35, ascending = false },
+  { identifier = "dateModified", visible = false, width = 181, ascending = false },
+  { identifier = "dateCreated", visible = false, width = 181, ascending = false },
+  { identifier = "dateAdded", visible = true, width = 181, ascending = false },
+  { identifier = "size", visible = true, width = 97, ascending = false },
+  { identifier = "kind", visible = false, width = 115, ascending = true },
+  { identifier = "label", visible = false, width = 100, ascending = true },
+  { identifier = "version", visible = false, width = 75, ascending = true },
+  { identifier = "comments", visible = false, width = 300, ascending = true },
+  { identifier = "dateLastOpened", visible = false, width = 200, ascending = false },
+  { identifier = "shareOwner", visible = false, width = 200, ascending = false },
+  { identifier = "shareLastEditor", visible = false, width = 200, ascending = false },
+  { identifier = "invitationStatus", visible = false, width = 210, ascending = false },
+]
+
+[defaults.seed.ExtendedListViewSettingsV2]
+calculateAllSizes = false
+iconSize = 16
+showIconPreview = true
+sortColumn = "name"
+textSize = 13
+useRelativeDates = true
+viewOptionsVersion = 1
+
 # Icon views, on the desktop and in windows: the item info under each name,
 # labels at the right of the icons, a snap to the grid, a wider grid and smaller
 # icons. Finder writes these dictionaries at the first change of a view option,

@@ -211,6 +211,70 @@ roles = {roles}
     assert bool(findings) is conflict
 
 
+@pytest.mark.parametrize(
+    ("second", "conflict"),
+    [
+        ("merge = true\nvalue = { Forecast = { days = 7 } }", False),
+        ("merge = true\nvalue = { Radar = { zoom = 5 } }", True),
+        ("value = { Forecast = { days = 7 } }", True),
+    ],
+)
+def test_lint_conflicts_on_a_key_of_a_table_that_both_records_write(second, conflict):
+    text = f"""
+[[defaults]]
+domain = "org.example.weather"
+key = "Views"
+merge = true
+value = {{ Radar = {{ zoom = 3 }} }}
+roles = ["owner"]
+
+[[defaults]]
+domain = "org.example.weather"
+key = "Views"
+{second}
+roles = ["owner"]
+"""
+    findings = lint(records(text), bundle_ids=set(), containers=set())
+    assert bool(findings) is conflict
+
+
+SEEDED_VIEW = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Views"
+merge = true
+value = { Radar = { zoom = 3 } }
+seed = { Radar = { units = "metric" } }
+roles = ["owner"]
+"""
+
+OTHER_VIEW = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Views"
+merge = true
+value = { Forecast = { days = 7 } }
+roles = ROLES
+"""
+
+
+@pytest.mark.parametrize(
+    ("text", "late"),
+    [
+        (SEEDED_VIEW + OTHER_VIEW.replace("ROLES", '["owner"]'), False),
+        (OTHER_VIEW.replace("ROLES", '["owner"]') + SEEDED_VIEW, True),
+        (OTHER_VIEW.replace("ROLES", '["admin"]') + SEEDED_VIEW, False),
+    ],
+)
+def test_lint_asks_a_seeded_record_to_write_its_key_first(text, late):
+    findings = lint(records(text), bundle_ids=set(), containers=set())
+    problem = (
+        "test.toml#defaults1 writes the key first, so the seed never goes in:"
+        " move this record before it."
+    )
+    assert [finding.problem for finding in findings] == ([problem] if late else [])
+
+
 def test_lint_asks_the_domains_of_sandboxed_apps_for_the_gate():
     text = """
 [[defaults]]

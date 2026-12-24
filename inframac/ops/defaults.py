@@ -646,6 +646,32 @@ class DefaultsRecord(Record):
         )
 
     @property
+    def identities(self) -> tuple[tuple[Any, ...], ...]:
+        """The key, or each part of the key that the record writes.
+
+        Two merged records can share a key when their tables name different
+        keys, like the icon view and the list view of `StandardViewSettings` in
+        `com.apple.finder`: each record names the keys of its table. A record
+        with `item` names the table of the array that it picks. A record of the
+        whole key conflicts with each of them.
+        """
+        base = (
+            "defaults",
+            self.container,
+            self.domain,
+            self.current_host,
+            self.key_name,
+        )
+        if self.item:
+            return ((*base, "item", json.dumps(self.item, sort_keys=True)),)
+        if self.merge and not self.encoding and isinstance(self.value, dict):
+            seeded = [name for name in self.seed or {} if name not in self.value]
+            names = [*self.value, *seeded]
+            if names:
+                return tuple((*base, "key", name) for name in names)
+        return (base,)
+
+    @property
     def id(self) -> str:
         host = "@current-host" if self.current_host else ""
         where = f"{self.container}/" if self.container else ""

@@ -373,16 +373,42 @@ def machine_of_records(
     )
 
 
-def _owners(
-    pairs: Iterable[tuple[Record, str | None]],
-) -> dict[tuple[object, ...], list[Record]]:
-    """The records that set each thing of each scope, from the pairs of a record and
-    the account of a scope where it applies."""
-    owners: dict[tuple[object, ...], list[Record]] = defaultdict(list)
-    for record, account in pairs:
+def covers(first: tuple[object, ...], second: tuple[object, ...]) -> bool:
+    """Whether two things that records set overlap: they are the same, or one
+    holds the other, like a whole key of a domain and one key of its table."""
+    shorter, longer = sorted((first, second), key=len)
+    return longer[: len(shorter)] == shorter
+
+
+class _Owners:
+    """The records that set each thing of each scope, from the pairs of a record
+    and the account of a scope where it applies."""
+
+    def __init__(self, pairs: Iterable[tuple[Record, str | None]]) -> None:
+        self.exact: dict[tuple[object, ...], list[Record]] = defaultdict(list)
+        """The records of each thing, by the account and the identity."""
+        self.below: dict[tuple[object, ...], list[Record]] = defaultdict(list)
+        """The records of the things that each thing holds."""
+        for record, account in pairs:
+            for identity in record.identities:
+                thing = (account, *identity)
+                self.exact[thing].append(record)
+                for end in range(2, len(thing)):
+                    self.below[thing[:end]].append(record)
+
+    def rivals(self, record: Record, account: str | None) -> list[Record]:
+        """The other records that set a thing of `record` on the scope of
+        `account`, or a thing that holds it, or a thing that it holds."""
+        found: list[Record] = []
         for identity in record.identities:
-            owners[(account, *identity)].append(record)
-    return owners
+            thing = (account, *identity)
+            candidates = [*self.exact[thing], *self.below[thing]]
+            for end in range(2, len(thing)):
+                candidates.extend(self.exact.get(thing[:end], ()))
+            for other in candidates:
+                if other is not record and all(other is not seen for seen in found):
+                    found.append(other)
+        return found
 
 
 def conflicts(
@@ -391,14 +417,20 @@ def conflicts(
     """The groups of `records` that set the same thing on the same scope of
     `machine`, each group once. {func}`plan_machine` resolves each record of such
     a group to an error."""
-    owners = _owners(
+    pairs = [
         (record, account)
         for record in records
         for account in roles.scopes(record, machine)
-    )
+    ]
+    owners = _Owners(pairs)
+    order = {id(record): index for index, record in enumerate(records)}
     groups: list[list[Record]] = []
-    for group in owners.values():
-        if len(group) > 1 and all(group != seen for seen in groups):
+    for record, account in pairs:
+        rivals = owners.rivals(record, account)
+        if not rivals:
+            continue
+        group = sorted([record, *rivals], key=lambda member: order[id(member)])
+        if all(group != seen for seen in groups):
             groups.append(group)
     return groups
 
@@ -416,7 +448,9 @@ def plan_machine(
 
     Two records that set the same thing on the same scope both resolve to an
     error, whatever their values: the records disagree, or one of them is
-    redundant.
+    redundant. A thing holds the things below it, like a key of a domain and
+    each key of its table: a record of the key conflicts with a record of one of
+    these keys, and two records of two different keys of the table do not.
 
     :param sudo: resolve the records that write as root. `False` skips them
         with {data}`NEEDS_ROOT`, and reads none of them, since a record that
@@ -430,7 +464,7 @@ def plan_machine(
                 scopes[account] = Scope(machine.name, target, facts, account, machine)
             pairs.append((record, scopes[account]))
 
-    owners = _owners((record, scope.account) for record, scope in pairs)
+    owners = _Owners((record, scope.account) for record, scope in pairs)
 
     by_kind: dict[tuple[str | None, type[Record]], list[Record]] = defaultdict(list)
     for record, scope in pairs:
@@ -447,11 +481,7 @@ def plan_machine(
 
     outcomes = []
     for record, scope in pairs:
-        rivals: list[Record] = []
-        for identity in record.identities:
-            for other in owners[(scope.account, *identity)]:
-                if other is not record and all(other is not seen for seen in rivals):
-                    rivals.append(other)
+        rivals = owners.rivals(record, scope.account)
         if rivals:
             others = ", ".join(other.source for other in rivals)
             outcomes.append(

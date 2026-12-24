@@ -356,7 +356,7 @@ The kinds run in that order: the accounts come first, then the Command Line Tool
 | `successor` | The ID of the record that replaces a retired record.                                           |
 | `tested`    | The result of each test of the record on a Mac, by macOS version: `works` or `ignored`.        |
 
-Two records that set the same key on the same account are an error.
+Two records that set the same key on the same account are an error. Two merged `defaults` records can share a key when their tables name different keys, like the icon view and the list view of `StandardViewSettings` in `com.apple.finder`.
 
 A record that a test on a Mac revised stays in its file, retired, with the results of its tests. The record keeps its ID and its notes, so a later test on another version of macOS can check it again, and a machine file can run it again with `revive`:
 

@@ -830,6 +830,33 @@ roles = ["desktop", "owner"]
 
 
 @pytest.mark.parametrize(
+    ("second", "expected"),
+    [
+        ("merge = true\nvalue = { Forecast = { days = 7 } }", Status.CHANGE),
+        ("merge = true\nvalue = { Radar = { zoom = 5 } }", Status.ERROR),
+        ("value = { Forecast = { days = 7 } }", Status.ERROR),
+    ],
+)
+def test_two_merged_records_conflict_only_on_a_key_that_both_write(second, expected):
+    text = f"""
+[[defaults]]
+domain = "org.example.weather"
+key = "Views"
+merge = true
+value = {{ Radar = {{ zoom = 3 }} }}
+roles = ["owner"]
+
+[[defaults]]
+domain = "org.example.weather"
+key = "Views"
+{second}
+roles = ["desktop", "owner"]
+"""
+    outcomes = plan(FakeMac(), text)
+    assert [outcome.status for outcome in outcomes] == [expected, expected]
+
+
+@pytest.mark.parametrize(
     ("version", "expected"),
     [("27.2.1", Status.CHANGE), ("27.2", Status.SKIPPED), ("26.4", Status.SKIPPED)],
 )

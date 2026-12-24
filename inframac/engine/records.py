@@ -170,7 +170,8 @@ class Record:
         """Each thing that the record sets: two records that share one conflict.
 
         It is the identity alone, unless the kind names more, like a `json`
-        record, which names each key it sets.
+        record, which names each key it sets. A thing also conflicts with each
+        thing that it holds, like a whole key with one key of its table.
         """
         return (self.identity,)
 
