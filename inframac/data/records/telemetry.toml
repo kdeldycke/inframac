@@ -100,6 +100,17 @@ mscp = "system_settings_personalized_advertising_disable"
 # dictation and translation on the Mac: its notes say what macOS 27.2.1 does
 # with each key.
 
+# No record sets *On-Device Translation* for the other roles. With *Automatic*,
+# the servers of Apple may translate a language that is not on the Mac: see the
+# notes of `com.apple.translationd` on the services page.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, set On-Device Translation to *Always*, and read
+# which key changes, like `OnDeviceOnly`, and in which domain. Then give that
+# key to every account, as it protects privacy, and check that Safari then
+# translates a page with no connection of `translationd` to Apple.
+# ```
+
 # No location in the analytics of the Mac either: the row Mac Analytics of the
 # System Services of Location Services.
 [[location-service]]

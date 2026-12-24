@@ -295,6 +295,11 @@
 - Note the keys of Finder that a profile adds to the Finder payload, and the Quick Look and save panel keys that no binary of macOS 27.3.1 carries.
 - Note the desktop payload of a profile, and the two restrictions that turn off iCloud Desktop and Documents and the sync of documents.
 - Note the `SHOWOTHERUSERS_MANAGED` key of the login window, and the extension of System Settings that replaces the Time Machine pane on macOS 27.3.1.
+- Note the *On-Device Translation* setting of macOS 27.3.1, with a test to set it to *Always* in every account.
+- Note the switch *Auto-play animated images* of macOS 27.3.1, with a test to turn it off for the `admin` and `guest` accounts.
+- Note the switch *Show 24-hour time* of the Lock Screen pane of macOS 27.3.1, with a test of the clock of the login window.
+- Give `com.apple.ensemble` a description, and note that Universal Control needs Handoff on macOS 27.3.1.
+- Note a report that 11 app restrictions of Screen Time seem to act on iOS only.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

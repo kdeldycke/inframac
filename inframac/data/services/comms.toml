@@ -105,9 +105,11 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.ensemble"]
+# On macOS 27.3.1, the Displays pane holds the switches of Universal Control. Its text says that Universal Control needs Handoff, which [`com.apple.coreservices.useractivityd`](com.apple.coreservices.useractivityd.md) runs, and a Mac or iPad signed in to the same iCloud account.
 program = "/System/Library/CoreServices/UniversalControl.app/Contents/MacOS/UniversalControl"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+description = "Moves the pointer and the keyboard to a nearby Mac or iPad, for Universal Control."
 
 [agent."com.apple.facetimemessagestored"]
 # On a server under macOS 27.2.1, with SIP on, it held 10 MB, in the session of 1 account.

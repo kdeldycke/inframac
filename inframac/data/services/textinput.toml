@@ -100,6 +100,8 @@ first-seen = "27.2.1"
 #
 # To stop a loop, turn this agent back on and load it, with a new login or `launchctl bootstrap`. On macOS 27.2.1, the loop stopped within 5 seconds of a `launchctl bootstrap`, with no signal to `QuickLookUIService`. A report says that `QuickLookUIService` ignores SIGTERM: if the loop goes on, stop it with SIGKILL.
 #
+# On macOS 27.3.1, the Translation UI framework names a setting *On-Device Translation*, set to *Automatic* or *Always*. Its text says that with *Automatic*, the servers of Apple may translate a language that is not on the Mac. A translation panel also says that the selected content goes to Apple. A report of 2024 calls the setting *On-Device Mode*, in Language & Region > Translation Languages. The shared cache carries `OnDeviceOnly` among other keys of translation, like `FirstUseConsent`. The entitlements of this agent let it read and write the `com.apple.translationd` domain.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 25 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/Translation.framework/translationd"
 starts = ["on demand"]

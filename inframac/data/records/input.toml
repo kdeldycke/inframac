@@ -232,6 +232,19 @@ roles = ["base"]
 # @hours=h23 tag and after a restart, the language and the menu bar clock: its
 # clock keeps 12 hours (macOS 27.2.1). So does the FileVault screen, even with
 # en-GB as the language in NVRAM.
+#
+# A report of 2024 names a switch *Show 24-hour time on Lock Screen* in the
+# Date & Time pane. On macOS 27.3.1, the Lock Screen pane holds *Show 24-hour
+# time*. Its binary names `_usesTwelveHourClockForLoginWindow` of `NSLocale` and
+# `use12HourClockForLoginWindow:` of `UserUtilities`. By their names, they read
+# and set the clock format of the login window.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, turn on Show 24-hour time in the Lock Screen
+# pane, and read which keys change under `/Library/Preferences`. Then test them
+# as a record: after 13:00, the login window and the FileVault screen must show
+# a 24-hour clock.
+# ```
 [[defaults]]
 domain = "/Library/Preferences/.GlobalPreferences"
 key = "AppleICUForce24HourTime"

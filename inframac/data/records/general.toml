@@ -162,6 +162,20 @@ key = "EnhancedBackgroundContrastEnabled"
 value = 1
 roles = ["admin", "guest"]
 
+# A report of 2024 says that Reduce motion and Reduce transparency on, and
+# *Auto-play animated images* off, save CPU and battery on an older Mac. On
+# macOS 27.3.1, the Accessibility pane holds that switch, and its binary imports
+# `_AXSSetReduceMotionAutoplayAnimatedImagesEnabled`. The shared cache carries
+# `ReduceMotionAutoplayAnimatedImagesEnabled` beside `ReduceMotionEnabled` and
+# `EnhancedBackgroundContrastEnabled`.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, turn *Auto-play animated images* off, and read
+# the keys that change in `com.apple.Accessibility` and
+# `com.apple.universalaccess`. Then test them as records for the `admin` and
+# `guest` accounts: an animated image in Safari must stay still.
+# ```
+
 # No Live Text for the `admin` and `guest` accounts, which select no text in
 # images. On macOS 27.2.1, the switch of Language & Region writes this key, and
 # System Settings shows its value when it starts.

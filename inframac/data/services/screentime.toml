@@ -34,6 +34,8 @@ first-seen = "27.2.1"
 description = "Applies the app limits of Screen Time."
 
 [agent."com.apple.ScreenTimeAgent"]
+# A report of 2024 says that 11 switches of App & Feature Restrictions, in Content & Privacy of Screen Time, seem to act on iOS only: *Allow Mail*, *Allow Safari*, *Allow FaceTime*, *Allow Wallet*, *Allow CarPlay*, *Allow iTunes Store*, *Allow Podcasts*, *Allow AirDrop*, *Allow Health*, *Allow Activity* and *Allow App Clips*.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 30 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/ScreenTimeCore.framework/Versions/A/ScreenTimeAgent"
 starts = ["on an event", "on demand"]
