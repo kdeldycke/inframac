@@ -11,6 +11,7 @@ added = "15.8.2"
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/cups/daemon/cups-lpd"
 starts = ["on demand"]
+disabled = true
 added = "15.8.2"
 
 [daemon."org.cups.cupsd"]

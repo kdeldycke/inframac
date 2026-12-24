@@ -208,6 +208,24 @@ The *Starts* fact of a service names the keys of its property list that make `la
 : None of these keys: the service starts only when a process asks `launchd` for it, as `launchctl kickstart` does.
 ```
 
+## Default state of a service
+
+The *macOS default* fact of a service says what the `Disabled` key of its property list sets, on the newest version of macOS scanned. An override can change that state on a Mac, and the `check` of a record reads the state that results.
+
+```{container} wrap-code
+(default-on)=
+[`on`](#default-on)
+: No `Disabled` key, or `false`: `launchd` loads the service, then starts it as its *Starts* fact says.
+
+(default-off)=
+[`off`](#default-off)
+: `Disabled` is `true`: `launchd` runs the service only after an override turns it on.
+
+(default-flag)=
+[`set by a feature flag`](#default-flag)
+: A condition on the feature flags that the fact names sets `Disabled`: the state of these flags on the Mac decides.
+```
+
 ```{python:render}
 from inframac.catalog import load_catalog
 from inframac.engine.run import bundled_records

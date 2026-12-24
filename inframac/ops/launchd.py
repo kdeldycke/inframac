@@ -12,7 +12,9 @@
 A daemon runs once for the machine, as root or as a role account. An agent runs
 in the session of each account. What starts a service comes from its property
 list: at load, kept alive, on a schedule, on a path or an event, or on demand,
-when a client asks for one of its Mach services or sockets.
+when a client asks for one of its Mach services or sockets. The `Disabled` key
+of the property list keeps a service off until an override turns it on, and a
+feature flag can set that key.
 """
 
 from __future__ import annotations
@@ -108,6 +110,14 @@ class Plist:
     sessions: tuple[str, ...] = ()
     """The sessions an agent loads in, like `Aqua` or `LoginWindow`."""
 
+    disabled: bool = False
+    """Whether the property list sets `Disabled`: `launchd` then runs the service
+    only after an override turns it on."""
+
+    disabled_flags: tuple[str, ...] = ()
+    """The feature flags of the conditions that set `Disabled`, in the order that
+    they nest."""
+
 
 @dataclass(frozen=True)
 class Process:
@@ -183,6 +193,22 @@ def cases(value: Any) -> list[Any]:
     return [] if value is None else [value]
 
 
+def flags_of(value: Any) -> tuple[str, ...]:
+    """The feature flags that the conditions of a key of a property list name, in
+    the order that they nest, each once.
+
+    On macOS 27.3.1, 14 property lists set `Disabled` from a feature flag, like
+    that of `com.apple.campo`, which is `true` while `IntelligenceFlow/Campo` is
+    off.
+    """
+    if not isinstance(value, dict):
+        return ()
+    found = [value[key] for key in FLAG_CONDITIONS if isinstance(value.get(key), str)]
+    for case in FLAG_CASES:
+        found.extend(flags_of(value.get(case)))
+    return tuple(dict.fromkeys(found))
+
+
 def starts_of(plist: dict[str, Any]) -> tuple[str, ...]:
     """What starts a service, from the keys of its property list."""
 
@@ -228,12 +254,15 @@ def parse_plist(path: str, text: str) -> Plist | None:
         for session in value if isinstance(value, list) else [value]:
             if str(session) not in sessions:
                 sessions.append(str(session))
+    disabled = data.get("Disabled")
     return Plist(
         KINDS.get(folder, "daemon"),
         data["Label"],
         str(program or data.get("BundleProgram", "")),
         starts_of(data),
         tuple(sessions),
+        disabled=disabled is True,
+        disabled_flags=flags_of(disabled),
     )
 
 
@@ -345,6 +374,8 @@ def dump_scan(scan: Survey) -> str:
                     "program": plist.program,
                     "starts": list(plist.starts),
                     "sessions": list(plist.sessions),
+                    "disabled": plist.disabled,
+                    "disabled_flags": list(plist.disabled_flags),
                 }
                 for plist in scan.plists
             ],
@@ -372,6 +403,8 @@ def load_scan(text: str) -> Survey:
                 item.get("program", ""),
                 tuple(item.get("starts", ())),
                 tuple(item.get("sessions", ())),
+                disabled=item.get("disabled") is True,
+                disabled_flags=tuple(item.get("disabled_flags", ())),
             )
             for item in data.get("plists", [])
         ],

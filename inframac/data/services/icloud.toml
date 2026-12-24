@@ -159,6 +159,7 @@ description = "Backs up and syncs the encrypted keys of Protected Cloud Storage 
 [agent."com.apple.security.cloudkeychainproxy3"]
 program = "/System/Library/Frameworks/Security.framework/Versions/A/Resources/CloudKeychainProxy.bundle/Contents/MacOS/CloudKeychainProxy"
 starts = ["on an event", "on demand"]
+disabled-flags = ["Security/EnableSecureObjectSync"]
 added = "15.8.2"
 description = "Part of the sync of iCloud Keychain."
 
@@ -167,6 +168,7 @@ description = "Part of the sync of iCloud Keychain."
 program = "/System/Library/CoreServices/Keychain Circle Notification.app/Contents/MacOS/Keychain Circle Notification"
 starts = ["on an event"]
 sessions = ["Aqua"]
+disabled-flags = ["Security/EnableSecureObjectSync"]
 added = "15.8.2"
 first-seen = "27.2.1"
 

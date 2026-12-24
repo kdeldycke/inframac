@@ -128,6 +128,7 @@ added = "15.8.2"
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/Filesystems/acfs.fs/Contents/bin/xsand"
 starts = ["kept alive"]
+disabled = true
 added = "15.8.2"
 
 [agent."com.apple.DiskArbitrationAgent"]

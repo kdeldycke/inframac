@@ -95,6 +95,7 @@ first-seen = "27.2.1"
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/ReportGPURestart"
 starts = ["on request"]
+disabled = true
 added = "15.8.2"
 description = "Reports the restarts of the GPU."
 

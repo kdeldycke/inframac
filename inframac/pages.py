@@ -373,6 +373,23 @@ def _start_link(start: str) -> str:
     return f"[`{start}`](../services.md#start-{anchor})"
 
 
+def _default(entry: Entry) -> str:
+    """The value of the *macOS default* fact of a service, linked to its definition
+    on the services page.
+
+    The fact reads the property list that the newest scan found: a service that
+    macOS no longer ships gets none.
+    """
+    if entry.removed:
+        return ""
+    if entry.disabled:
+        return "[`off`](../services.md#default-off)"
+    if entry.disabled_flags:
+        flags = ", ".join(f"`{flag}`" for flag in entry.disabled_flags)
+        return f"[`set by a feature flag`](../services.md#default-flag): {flags}"
+    return "[`on`](../services.md#default-on)"
+
+
 def _role_groups(groups: Sequence[str], roles: Roles) -> str:
     """The roles of the records of `groups`, each linked to its definition.
 
@@ -395,7 +412,8 @@ def _facts(
     """The facts of a service, as a definition list.
 
     A fact that differs between the kinds of a label gets one definition per
-    kind, led by the kind. Each value of *Starts* links to its definition, and the
+    kind, led by the kind. Each value of *Starts* and of *macOS default* links to
+    its definition, and the
     roles that turn the service off, or on, link to theirs, under the
     {data}`OFF_MARK` or the {data}`ON_MARK` of the table of the catalog. A service
     that no role turns on gets no *On for* fact.
@@ -415,6 +433,7 @@ def _facts(
             ", ".join(f"`{session}`" for session in entry.sessions)
             for _, entry in found
         ],
+        "macOS default": [_default(entry) for _, entry in found],
         "Added": [_added(entry, oldest) for _, entry in found],
         "First seen": [entry.first_seen or "" for _, entry in found],
         f"{OFF_MARK} Off for": [

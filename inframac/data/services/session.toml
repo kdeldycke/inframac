@@ -93,6 +93,7 @@ added = "15.8.2"
 program = "/System/Library/CoreServices/MenuBarAgent.app/Contents/MacOS/MenuBarAgent"
 starts = ["at load", "kept alive", "on demand"]
 sessions = ["LoginWindow", "Aqua"]
+disabled-flags = ["MenuBar/MenuBarQFA"]
 added = "27.0.1"
 first-seen = "27.2.1"
 description = "Draws the menu bar and its items."

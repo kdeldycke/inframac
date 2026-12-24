@@ -44,7 +44,7 @@ first-seen = "27.2.1"
 
 [daemon."com.apple.devicemanagementclient.managedappsd"]
 program = "/usr/libexec/managedappsd"
-starts = ["on demand"]
+starts = ["on an event", "on demand"]
 added = "27.0.1"
 
 [daemon."com.apple.devicemanagementclient.managedeventsd"]
@@ -61,6 +61,7 @@ added = "15.8.2"
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/lightsoutmanagementd"
 starts = ["at load", "kept alive", "on demand"]
+disabled = true
 added = "15.8.2"
 
 [daemon."com.apple.managedappdistributiond"]
@@ -81,6 +82,7 @@ added = "15.8.2"
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/mdmclient"
 starts = ["at load"]
+disabled = true
 added = "15.8.2"
 
 [daemon."com.apple.remotemanagementd"]
@@ -93,6 +95,7 @@ first-seen = "27.2.1"
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/FDERecoveryAgent"
 starts = ["at load"]
+disabled = true
 added = "15.8.2"
 
 [agent."com.apple.AppSSOAgent"]
@@ -146,7 +149,7 @@ description = "The assessment mode of exams, for education."
 
 [agent."com.apple.devicemanagementclient.ManagedAppsAgent"]
 program = "/usr/libexec/managedappsd"
-starts = ["on demand"]
+starts = ["on an event", "on demand"]
 added = "27.0.1"
 
 [agent."com.apple.devicemanagementclient.alertagent"]

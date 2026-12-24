@@ -48,6 +48,7 @@ description = "Helps the Spotlight server index: without it, Spotlight indexes n
 [daemon."com.apple.metadata.mds.index.readonly"]
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores"
 starts = ["on demand"]
+disabled-flags = ["Spotlight/ReadOnlyIndexDaemon"]
 added = "26.7.2"
 
 [daemon."com.apple.metadata.mds.scan"]
@@ -82,6 +83,7 @@ description = "The context store agent of CoreDuet."
 # On macOS 27, the feature flag `IntelligenceFlow/Campo` disables this agent, and [`com.apple.campo`](com.apple.campo.md) draws the Spotlight panel instead.
 program = "/System/Library/CoreServices/Spotlight.app/Contents/MacOS/Spotlight"
 starts = ["kept alive", "on demand"]
+disabled-flags = ["IntelligenceFlow/Campo"]
 added = "15.8.2"
 description = "Shows Spotlight in the menu bar."
 
@@ -129,6 +131,7 @@ description = "The prediction engine of the suggestions."
 program = "/System/Library/PrivateFrameworks/FileDerivatives.framework/Support/filederivatived"
 starts = ["on demand"]
 sessions = ["Background", "Aqua"]
+disabled-flags = ["FileDerivativeService/Daemon"]
 added = "27.0.1"
 first-seen = "27.2.1"
 
@@ -140,6 +143,7 @@ first-seen = "27.2.1"
 # On a server under macOS 27.2.1, with SIP on, it held 97 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/hybridsearchd"
 starts = ["on an event", "on demand"]
+disabled-flags = ["GenerativeLearningPlatform/PlatformDaemons", "GenerativeLearningPlatform/ObservationIndexing", "GenerativeLearningPlatform/MailIndexing"]
 added = "27.0.1"
 first-seen = "27.2.1"
 description = "Generative search: indexing and queries."

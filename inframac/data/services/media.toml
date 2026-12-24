@@ -139,6 +139,7 @@ added = "15.8.2"
 [daemon."com.apple.usbaudiod"]
 program = "/System/Library/Audio/Plug-Ins/usbaudio.bundle/Contents/MacOS/usbaudiod"
 starts = ["on demand"]
+disabled-flags = ["usbaudiod/useAUASD"]
 added = "15.8.2"
 
 [agent."com.apple.MENotificationService"]

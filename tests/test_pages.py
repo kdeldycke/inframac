@@ -192,6 +192,7 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
         added="27.2",
         description="Forecasts of the city.",
         notes="Reads the barometer of the roof.",
+        disabled=True,
     )
     family.entries["agent", "com.apple.weatherd"] = Entry(
         "agent", "com.apple.weatherd", "/usr/libexec/weatherd", ("at load",)
@@ -213,6 +214,10 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
     assert (
         "\n\nStarts\n: daemon: [`on demand`](../services.md#start-on-demand)"
         "\n: agent: [`at load`](../services.md#start-at-load)\n\n"
+    ) in page
+    assert (
+        "\n\nmacOS default\n: daemon: [`off`](../services.md#default-off)"
+        "\n: agent: [`on`](../services.md#default-on)\n\n"
     ) in page
     server = f"[{bundled_roles().emojis['server']} `server`](../roles.md#server)"
     assert (
@@ -308,6 +313,39 @@ def test_each_start_of_the_catalog_has_a_definition_on_the_services_page():
         not in targets
     )
     assert not missing
+
+
+def test_each_default_of_a_service_page_has_a_definition_on_the_services_page():
+    """The services page defines each value of *macOS default* that a page links."""
+    page = (Path(__file__).parents[1] / "docs" / "services.md").read_text(
+        encoding="UTF-8"
+    )
+    targets = set(re.findall(r"^\(default-([\w-]+)\)=$", page, re.MULTILINE))
+    linked = {
+        anchor
+        for text in service_pages(load_catalog(), bundled_records()).values()
+        for anchor in re.findall(r"\(\.\./services\.md#default-([\w-]+)\)", text)
+    }
+    assert linked
+    assert linked <= targets
+
+
+def test_the_default_of_a_service_names_its_flags_and_skips_a_removed_service():
+    catalog = weather_catalog()
+    entries = catalog.families["weather"].entries
+    weatherd = entries["daemon", "org.example.weatherd"]
+    flags = ("Weather/Rain", "Weather/Hail")
+    entries[weatherd.kind, weatherd.label] = dataclasses.replace(
+        weatherd, disabled_flags=flags
+    )
+    tides = entries["agent", "org.example.tides"]
+    entries[tides.kind, tides.label] = dataclasses.replace(tides, removed="27.3")
+    pages = service_pages(catalog, [])
+    assert (
+        "\n\nmacOS default\n: [`set by a feature flag`](../services.md#default-flag):"
+        " `Weather/Rain`, `Weather/Hail`\n\n"
+    ) in pages["org.example.weatherd"]
+    assert "macOS default" not in pages["org.example.tides"]
 
 
 def page_commands(text: str) -> list[tuple[str, dict[str, Any]]]:

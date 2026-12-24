@@ -150,6 +150,7 @@ description = "The core of Siri."
 # On a server under macOS 27.2.1, with SIP on, it held 186 MB, in the sessions of 2 accounts.
 program = "/System/Applications/Siri AI.app/Contents/MacOS/Siri AI"
 starts = ["at load", "kept alive", "on demand"]
+disabled-flags = ["IntelligenceFlow/Campo"]
 added = "27.0.1"
 first-seen = "27.2.1"
 description = "Siri AI, which also draws the Spotlight panel of Command-Space."
@@ -194,6 +195,7 @@ description = "Gathers context on the account and on the state of the device."
 # On a server under macOS 27.2.1, with SIP on, it held 42 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/IntelligenceFlowRuntime.framework/Versions/A/intelligenceflowd"
 starts = ["on an event", "on demand"]
+disabled-flags = ["IntelligenceFlow/IntelligenceFlow"]
 added = "15.8.2"
 first-seen = "27.2.1"
 description = "The sessions between the apps and the intelligence services."
@@ -322,6 +324,7 @@ added = "26.7.2"
 # On macOS 27.2.1, its property list sets `Disabled` while the feature flag `Tamale/DaemonEnabled` is off. A report says that an override of that flag to `false` kept `launchd` from loading it after a restart, with SIP on, on a beta of macOS 27.2.
 program = "/System/Library/PrivateFrameworks/VisualIntelligenceServices.framework/visualintelligenced"
 starts = ["on an event", "on demand"]
+disabled-flags = ["Tamale/DaemonEnabled"]
 added = "27.0.1"
 first-seen = "27.2.1"
 description = "Visual Intelligence, on screenshots and the camera."

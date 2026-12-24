@@ -80,6 +80,10 @@ def test_a_service_in_two_families_is_refused(tmp_path):
             'name = "x"\ndoes = "x"\ncost = "x"\n[agent."a"]\nadded = "soon"\n',
             "must be a version",
         ),
+        (
+            'name = "x"\ndoes = "x"\ncost = "x"\n[agent."a"]\ndisabled = "yes"\n',
+            "must be true or false",
+        ),
     ],
 )
 def test_bad_catalog_files(text, message):
@@ -107,6 +111,31 @@ def test_the_notes_of_a_service_survive_a_write():
         "Reads the barometer of the roof.\n\n```{warning}\n  Never stays off.\n```"
     )
     assert dump_family(family) == NOTES_FAMILY
+
+
+DISABLED_FAMILY = (
+    'name = "Weather"\ndoes = "Forecasts."\ncost = "No forecast."\n'
+    "\n"
+    '[daemon."org.example.hail"]\n'
+    "disabled = true\n"
+    'added = "27.2"\n'
+    "\n"
+    '[daemon."org.example.rain"]\n'
+    'disabled-flags = ["Weather/Rain", "Weather/Hail"]\n'
+    'added = "27.2"\n'
+)
+
+
+def test_the_disabled_keys_of_a_service_survive_a_write():
+    family = parse_family("weather", DISABLED_FAMILY)
+    hail = family.entries["daemon", "org.example.hail"]
+    rain = family.entries["daemon", "org.example.rain"]
+    assert (hail.disabled, hail.disabled_flags) == (True, ())
+    assert (rain.disabled, rain.disabled_flags) == (
+        False,
+        ("Weather/Rain", "Weather/Hail"),
+    )
+    assert dump_family(family) == DISABLED_FAMILY
 
 
 ORCHARD_TABLE = 'name = "x"\ndoes = "x"\ncost = "x"\n\n[agent."a"]\n'
@@ -208,6 +237,54 @@ def test_an_older_scan_marks_its_new_services_gone_from_the_newer_scans():
     # A version between the two ships it too: it left at 27.2 all the same.
     catalog, _ = merge(catalog, Survey("26.9", "25H1", [PLIST_RADAR]))
     assert entry_of(catalog, "agent", "org.example.radar").removed == "27.2"
+
+
+def test_a_newer_scan_sets_the_disabled_keys_and_an_older_one_keeps_them():
+    off = Plist(
+        "daemon",
+        "org.example.weatherd",
+        "/usr/libexec/weatherd",
+        ("on demand",),
+        disabled=True,
+    )
+    hail = Plist(
+        "agent",
+        "org.example.hail",
+        "/usr/libexec/hail",
+        ("at load",),
+        disabled_flags=("Weather/Hail",),
+    )
+    catalog, changes = merge(weather_catalog(), Survey("27.3", "26D50", [off, hail]))
+    assert entry_of(catalog, "daemon", "org.example.weatherd").disabled
+    assert ["changed", "daemon", "org.example.weatherd", "as of 27.3"] in changes
+    new = entry_of(catalog, "agent", "org.example.hail")
+    assert new.disabled_flags == ("Weather/Hail",)
+    catalog, _ = merge(catalog, Survey("26.4", "25E100", [PLIST_WEATHER]))
+    assert entry_of(catalog, "daemon", "org.example.weatherd").disabled
+
+
+def test_a_saved_scan_keeps_the_disabled_keys():
+    scan = Survey(
+        "27.3",
+        "26D50",
+        [
+            Plist(
+                "daemon",
+                "org.example.hail",
+                "/usr/libexec/hail",
+                ("on demand",),
+                disabled=True,
+            ),
+            Plist(
+                "agent",
+                "org.example.rain",
+                "/usr/libexec/rain",
+                ("at load",),
+                disabled_flags=("Weather/Rain",),
+            ),
+        ],
+    )
+    assert load_scan(dump_scan(scan)).plists == scan.plists
 
 
 def test_a_survey_of_what_runs_sets_first_seen():
@@ -312,6 +389,40 @@ def test_parse_plist_reads_the_sessions_of_each_case_of_a_feature_flag(value, se
     )
     assert plist is not None
     assert plist.sessions == sessions
+
+
+@pytest.mark.parametrize(
+    ("value", "disabled", "flags"),
+    [
+        (None, False, ()),
+        (False, False, ()),
+        (True, True, ()),
+        (
+            {"#IfFeatureFlagDisabled": "Weather/Rain", "#Then": True},
+            False,
+            ("Weather/Rain",),
+        ),
+        (
+            {
+                "#IfFeatureFlagEnabled": "Weather/Rain",
+                "#Then": {"#IfFeatureFlagDisabled": "Weather/Hail", "#Then": True},
+                "#Else": {"#IfFeatureFlagEnabled": "Weather/Rain", "#Then": False},
+            },
+            False,
+            ("Weather/Rain", "Weather/Hail"),
+        ),
+    ],
+)
+def test_parse_plist_reads_what_keeps_a_service_off(value, disabled, flags):
+    data = {"Label": "org.example.weatherd", "Program": "/usr/libexec/weatherd"}
+    if value is not None:
+        data["Disabled"] = value
+    plist = parse_plist(
+        "/System/Library/LaunchDaemons/org.example.weatherd.plist",
+        plistlib.dumps(data).decode("UTF-8"),
+    )
+    assert plist is not None
+    assert (plist.disabled, plist.disabled_flags) == (disabled, flags)
 
 
 def test_no_entry_of_the_catalog_holds_a_condition_of_a_feature_flag():

@@ -94,6 +94,7 @@ removed = "26.7.2"
 [daemon."com.apple.datastored"]
 program = "/usr/libexec/datastored"
 starts = ["on demand"]
+disabled = true
 added = "15.8.2"
 
 [daemon."com.apple.dpdkswitchd"]
@@ -195,6 +196,13 @@ starts = ["on request"]
 added = "15.8.2"
 removed = "27.2.1"
 
+[agent."com.apple.AirPlayReceiverLaunchAgent"]
+program = "/System/Library/CoreServices/AirPlay Receiver.app/Contents/MacOS/AirPlay Receiver"
+starts = ["at load", "kept alive", "on an event"]
+sessions = ["Aqua"]
+disabled-flags = ["AirPlay/AirPlayReceiverMacApp"]
+added = "27.3.1"
+
 [agent."com.apple.AirPortBaseStationAgent"]
 program = "/System/Library/CoreServices/AirPort Base Station Agent.app/Contents/MacOS/AirPort Base Station Agent"
 starts = ["on an event"]
@@ -207,6 +215,12 @@ program = "/usr/libexec/USBAgent"
 starts = ["on demand"]
 added = "15.8.2"
 removed = "26.7.2"
+
+[agent."com.apple.agentmanagerd"]
+program = "/usr/libexec/agentmanagerd"
+starts = ["on an event", "on demand"]
+disabled-flags = ["AgentManager/AgentManager"]
+added = "27.3.1"
 
 [agent."com.apple.arkitd"]
 program = "/usr/libexec/arkitd"
@@ -266,6 +280,11 @@ starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
 removed = "26.7.2"
+
+[agent."com.apple.siriusergroundingd"]
+program = "/usr/libexec/siriusergroundingd"
+starts = ["on demand"]
+added = "27.3.1"
 
 [agent."com.apple.xpc.otherbsd"]
 program = "/usr/libexec/otherbsd"

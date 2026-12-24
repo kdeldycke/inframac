@@ -10,6 +10,7 @@ cost = "Built-in VPNs, captive portal checks, Internet Sharing, file sharing and
 # On macOS 27.3.1, its property list is `/System/Library/LaunchDaemons/com.apple.eppc.plist`. Its `Sockets` key makes `launchd` listen on TCP for the `eppc` service, which `/etc/services` names as port 3031, and register the service with Bonjour. The server runs as `_eppc`.
 program = "/System/Library/Frameworks/CoreServices.framework/Frameworks/AE.framework/Versions/A/Support/AEServer"
 starts = ["on demand"]
+disabled = true
 added = "15.8.2"
 description = "The Remote Apple Events server."
 
@@ -38,6 +39,7 @@ description = "Sets up Internet Sharing."
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/bootpd"
 starts = ["on demand"]
+disabled = true
 added = "15.8.2"
 
 [daemon."com.apple.captiveagent"]
@@ -53,6 +55,7 @@ added = "15.8.2"
 [daemon."com.apple.dhcp6d"]
 program = "/usr/libexec/dhcp6d"
 starts = ["kept alive"]
+disabled = true
 added = "15.8.2"
 description = "The DHCPv6 server of Internet Sharing."
 
@@ -60,6 +63,7 @@ description = "The DHCPv6 server of Internet Sharing."
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/ftp-proxy"
 starts = ["on demand"]
+disabled = true
 added = "15.8.2"
 
 [daemon."com.apple.gssd"]
@@ -75,6 +79,7 @@ added = "15.8.2"
 [daemon."com.apple.msrpc.echosvc"]
 program = "/usr/libexec/rpcsvchost"
 starts = ["on demand"]
+disabled = true
 added = "15.8.2"
 
 [daemon."com.apple.msrpc.lsarpc"]
@@ -169,6 +174,7 @@ added = "15.8.2"
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/sbin/smbd"
 starts = ["on demand"]
+disabled = true
 added = "15.8.2"
 description = "The SMB server of File Sharing."
 

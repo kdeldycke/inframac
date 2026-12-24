@@ -142,6 +142,7 @@ description = "Starts services on system events, like a network change."
 [daemon."com.apple.ValidUpdater"]
 program = "/usr/libexec/ValidUpdater"
 starts = ["on an event", "on demand"]
+disabled-flags = ["SwiftCRLite/EnableValidUpdater"]
 added = "27.0.1"
 first-seen = "27.2.1"
 description = "Updates the list of revoked certificates."
@@ -895,6 +896,7 @@ description = "Part of the app sandbox."
 # On a desktop under macOS 27.3.1, with Screen Sharing off, `launchctl list` in the session of an account listed four of its agents with no PID: `com.apple.screensharing.agent`, `com.apple.screensharing.menuextra`, `com.apple.screensharing.liveactivityextra` and `com.apple.screensharing.MessagesAgent`. A search there for `screensharing` then does not tell whether Screen Sharing is on.
 program = "/System/Library/CoreServices/RemoteManagement/screensharingd.bundle/Contents/MacOS/screensharingd"
 starts = ["on demand"]
+disabled = true
 added = "15.8.2"
 description = "The Screen Sharing server."
 
@@ -1172,6 +1174,7 @@ description = "Registers privileged helpers and login items."
 # ```
 program = "/usr/libexec/sshd-keygen-wrapper"
 starts = ["on demand"]
+disabled = true
 added = "15.8.2"
 description = "SSH logins."
 

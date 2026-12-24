@@ -22,8 +22,10 @@ first-seen = "27.2.1"
 ```
 
 A `daemon` runs once for the machine, an `agent` in the session of each
-account, so a label can be both. `starts` and `sessions` come from the property
-list of the service. `added` is the oldest version of macOS that a scan found
+account, so a label can be both. `starts`, `sessions`, `disabled` and
+`disabled-flags` come from the property list of the service: `disabled = true`
+when it sets `Disabled`, and `disabled-flags` for the feature flags of the
+conditions that set it. `added` is the oldest version of macOS that a scan found
 the service on, and `removed` the first version that a scan found it gone from:
 `scans.toml` lists each version scanned, so an `added` equal to the oldest one
 only bounds the version that brought the service. `first-seen` is the first
@@ -74,6 +76,8 @@ ENTRY_KEYS: Final = frozenset({
     "program",
     "starts",
     "sessions",
+    "disabled",
+    "disabled-flags",
     "added",
     "removed",
     "first-seen",
@@ -130,6 +134,14 @@ class Entry:
     notes: str = ""
     """The notes of the service in MyST Markdown, from the comment below its header."""
 
+    disabled: bool = False
+    """Whether the property list of the service sets `Disabled`, on the newest
+    version of macOS scanned."""
+
+    disabled_flags: tuple[str, ...] = ()
+    """The feature flags of the conditions that set `Disabled` in the property
+    list of the service, on the newest version of macOS scanned."""
+
 
 @dataclass
 class Family:
@@ -175,6 +187,13 @@ def _strings(value: Any, where: str) -> tuple[str, ...]:
         msg = f"{where} must be an array of strings."
         raise CatalogError(msg)
     return tuple(str(item) for item in value)
+
+
+def _boolean(value: Any, where: str) -> bool:
+    if not isinstance(value, bool):
+        msg = f"{where} must be true or false."
+        raise CatalogError(msg)
+    return value
 
 
 def _version(value: Any, where: str) -> str | None:
@@ -253,6 +272,10 @@ def parse_family(key: str, text: str) -> Family:
                 _version(table.get("first-seen"), f"{where}: first-seen"),
                 table.get("description"),
                 notes.get((kind, label), ""),
+                disabled=_boolean(table.get("disabled", False), f"{where}: disabled"),
+                disabled_flags=_strings(
+                    table.get("disabled-flags", []), f"{where}: disabled-flags"
+                ),
             )
     return family
 
@@ -318,6 +341,10 @@ def dump_family(family: Family) -> str:
                 lines.append(f"starts = {_array(entry.starts)}")
             if entry.sessions:
                 lines.append(f"sessions = {_array(entry.sessions)}")
+            if entry.disabled:
+                lines.append("disabled = true")
+            if entry.disabled_flags:
+                lines.append(f"disabled-flags = {_array(entry.disabled_flags)}")
             for key, value in (
                 ("added", entry.added),
                 ("removed", entry.removed),
@@ -393,7 +420,15 @@ def merge(catalog: Catalog, survey: Survey) -> tuple[Catalog, list[list[str]]]:
         found = catalog.find(kind, label)
         if found is None:
             catalog.families[OTHER].entries[kind, label] = Entry(
-                kind, label, plist.program, plist.starts, plist.sessions, version, gone
+                kind,
+                label,
+                plist.program,
+                plist.starts,
+                plist.sessions,
+                version,
+                gone,
+                disabled=plist.disabled,
+                disabled_flags=plist.disabled_flags,
             )
             detail = f"shipped by {version}" + (f", gone from {gone}" if gone else "")
             changes.append(["new", kind, label, detail])
@@ -406,16 +441,30 @@ def merge(catalog: Catalog, survey: Survey) -> tuple[Catalog, list[list[str]]]:
         if entry.removed and key >= version_key(entry.removed):
             updated = replace(updated, removed=None)
             changes.append(["back", kind, label, f"shipped again by {version}"])
-        if (plist.program, plist.starts, plist.sessions) != (
+        read = (
+            plist.program,
+            plist.starts,
+            plist.sessions,
+            plist.disabled,
+            plist.disabled_flags,
+        )
+        held = (
             entry.program,
             entry.starts,
             entry.sessions,
-        ) and (not catalog.scans or key >= max(map(version_key, catalog.scans))):
+            entry.disabled,
+            entry.disabled_flags,
+        )
+        if read != held and (
+            not catalog.scans or key >= max(map(version_key, catalog.scans))
+        ):
             updated = replace(
                 updated,
                 program=plist.program,
                 starts=plist.starts,
                 sessions=plist.sessions,
+                disabled=plist.disabled,
+                disabled_flags=plist.disabled_flags,
             )
             changes.append(["changed", kind, label, f"as of {version}"])
         family.entries[kind, label] = updated
