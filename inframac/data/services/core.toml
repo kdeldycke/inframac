@@ -988,7 +988,7 @@ description = "Mounts the cryptexes of Safari and of security responses."
 #
 # `xattr -cr {app}` deletes every extended attribute of an app and of its files, the quarantine attribute included. A report says that, from macOS 13, an app that Gatekeeper calls damaged then opens. The same report says that the command needs Full Disk Access for Terminal: without it, the command fails with `Operation not permitted`.
 #
-# A report that names no version of macOS says that Gatekeeper checks only a file that carries the quarantine attribute, `com.apple.quarantine`. Apps that download files, like Safari, Mail and Messages, add it. A command typed in Terminal, or a script that `curl` pipes into a shell, carries no such attribute and meets no check. The same report reads the address of a download with `mdls -name kMDItemWhereFroms {file}`.
+# A report that names no version of macOS says that Gatekeeper checks only a file that carries the quarantine attribute, `com.apple.quarantine`. Apps that download files, like Safari, Mail and Messages, add it. A command typed in Terminal, or a script that `curl` pipes into a shell, carries no such attribute and meets no check. The same report reads the address of a download with `mdls -name kMDItemWhereForms {file}`.
 #
 # A setup script of 2022 updated an app with `brew upgrade --cask {cask} --no-quarantine`, an option of Homebrew that leaves the quarantine attribute off the app. In Homebrew 7.0.22, the help of `brew install` and of `brew upgrade` lists no such option.
 #
