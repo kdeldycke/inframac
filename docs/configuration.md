@@ -126,7 +126,9 @@ A pattern that names no record of the package is an error, and the machine does 
 `revive` runs retired records of the package again, by the same patterns, like on a Mac whose version of macOS still reads their keys. The report adds the release that retired each one, and the results of its tests. A pattern that names no retired record is an error:
 
 ```toml
-revive = ["defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates"]
+revive = [
+  "defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates",
+]
 ```
 
 ## Roles
