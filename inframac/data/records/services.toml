@@ -2105,6 +2105,11 @@ enabled = false
 roles = ["server"]
 
 [[service]]
+label = "com.apple.agentmanagerd"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
 label = "com.apple.assistant_cdmd"
 enabled = false
 roles = ["admin", "guest"]
@@ -2216,6 +2221,11 @@ roles = ["admin", "guest"]
 
 [[service]]
 label = "com.apple.SiriTTSTrainingAgent"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.siriusergroundingd"
 enabled = false
 roles = ["admin", "guest"]
 

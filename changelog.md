@@ -28,7 +28,7 @@
 - Turn off the startup chime of each server, and App Nap for the apps of its `admin` account.
 - Keep `mobileassetd` on in each server, which brings the trust store, revoked keys and time zone data between macOS updates.
 - Turn off Live Text and AirDrop in Finder in the `admin` and `guest` accounts.
-- Turn off the agent of AirPlay Receiver, new in macOS 27.3.1, in the `admin` and `guest` accounts.
+- Turn off the three agents that macOS 27.3.1 adds in the `admin` and `guest` accounts: AirPlay Receiver, `agentmanagerd` and `siriusergroundingd`.
 - Show the columns Name, Date Added and Size in the list views of Finder, in every account.
 - Turn `lockdownmoded` on again in the `admin` and `guest` accounts, so that an administrator can turn Lockdown Mode on.
 - Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account.
