@@ -12,6 +12,8 @@ Some services stay off until an override turns them on. On macOS 27.2.1, the pro
 
 On macOS 27.3.1, the manual page of `launchctl` says that `launchctl load -w` writes an override that turns a service on, and `launchctl unload -w` one that turns it off. Earlier versions wrote the `Disabled` key of the property list instead. A report on macOS 10.12 turned Screen Sharing and the Apache web server off with a write of `Disabled` in their property lists, in `/System/Library/LaunchDaemons`. On macOS 27.3.1, that folder is on the sealed system volume, which macOS mounts read-only.
 
+`launchctl help` of macOS 27.3.1 gives `bootout` and `disable` as the recommended alternatives to `unload`. The service records use these two. Its manual page says that a legacy subcommand like `unload` acts on the `system` domain when root runs it. A report says that, on macOS 14.4.1, `launchctl unload -w /System/Library/LaunchDaemons/com.apple.newsyslog.plist` printed `` Try running `launchctl bootout` as root for richer errors. `` after `Unload failed: 5: Input/output error`. A report that names no version of macOS got the same error as root for the path of an agent, after `Warning: Expecting a LaunchDaemons path since the command was ran as root. Got LaunchAgents instead.` On macOS 27.3.1, `launchctl` carries these messages, with `was run as` in place of `was ran as`.
+
 On macOS 27.3.1, a registered service can remain in `launchctl print` with `state = not running` after its process exits, while the command exits 0. The top-level state line distinguishes it from nested `state = active` resource groups. A service record uses that line, so a disabled service that is registered but stopped is off. A change to off still boots out a registered service that does not run: while registered, a client can start it on demand.
 
 A feature flag can keep a service off too. On macOS 27.2.1, the `LaunchDaemons` and `LaunchAgents` folders of `/System/Library` hold 913 property lists. Of these, 12 set `Disabled` with a condition on a flag, `#IfFeatureFlagEnabled` or `#IfFeatureFlagDisabled`. macOS declares each flag in `/System/Library/FeatureFlags/Domain/`, and reads the overrides of `/Library/Preferences/FeatureFlags/Domain/` at startup, so an override acts after a restart. On a server with SIP off, overrides to false of `IntelligenceFlow/Campo` and `Tamale/DaemonEnabled` held across a restart and the update from macOS 27.2.1 to 27.3.1. In a new account with no override of its own, `launchd` then loaded neither `com.apple.campo` nor `com.apple.visualintelligenced`, and loaded `com.apple.Spotlight`. Where its override was on, the classic Spotlight panel opened with Command-Space. A report says that such an override holds with SIP on, on a beta of macOS 27.2. The same report says that macOS refuses an override that holds `Enabled` beside `DevelopmentPhase`, the key that macOS gives each flag that it declares. The services that a flag keeps off on macOS 27.2.1:
@@ -64,6 +66,8 @@ On a server with SIP on, write overrides to false of `IntelligenceFlow/Campo` an
 [`com.apple.analyticsd`](services/com.apple.analyticsd.md), [`com.apple.diagnosticextensionsd`](services/com.apple.diagnosticextensionsd.md), [`com.apple.DumpPanic`](services/com.apple.DumpPanic.md), [`com.apple.logd`](services/com.apple.logd.md), [`com.apple.logd_helper`](services/com.apple.logd_helper.md), [`com.apple.logd_reporter`](services/com.apple.logd_reporter.md), [`com.apple.mobile.obliteration`](services/com.apple.mobile.obliteration.md), [`com.apple.mobile.softwareupdated`](services/com.apple.mobile.softwareupdated.md), [`com.apple.mobileactivationd`](services/com.apple.mobileactivationd.md), [`com.apple.osanalytics.osanalyticshelper`](services/com.apple.osanalytics.osanalyticshelper.md), [`com.apple.ReportCrash`](services/com.apple.ReportCrash.md), [`com.apple.ReportCrash.Root`](services/com.apple.ReportCrash.Root.md), [`com.apple.symptomsd-diag`](services/com.apple.symptomsd-diag.md), [`com.apple.sysdiagnose`](services/com.apple.sysdiagnose.md) and [`com.apple.sysdiagnose_helper`](services/com.apple.sysdiagnose_helper.md).
 ```
 
+On macOS 27.3.1, `launchctl print` also marks [`com.apple.pluginkit.pkd`](services/com.apple.pluginkit.pkd.md) `force-enabled`, in the `user` domain of an account. In `/System/Library/LaunchDaemons`, `com.apple.jetsamproperties.Mac.plist` sets the key `DisableAllowed` to false for these 16 services, and for one XPC service, `com.apple.ReportCrashService`. This property list holds no label, so it names no service. It holds the memory limits and the priorities of processes by kind, like `Daemon`, `App` or `XPCService`, and `launchctl print` names the kind of a service on its `jetsamproperties category` line.
+
 The catalog holds what a scan of macOS found: the label inside each property list of its `LaunchDaemons` and `LaunchAgents` folders. `launchctl` takes that label, which can differ from the name of the file. On macOS 27.2.1, 59 of the 925 property lists of these folders hold another label, and a command that names such a file acts on no service. Setup scripts name these files of macOS 27.2.1 in place of their labels:
 
 ```{container} wrap-code
@@ -110,6 +114,30 @@ The catalog holds what a scan of macOS found: the label inside each property lis
 : [`com.apple.ssinvitationagent`](services/com.apple.ssinvitationagent.md)
 ```
 
+Setup scripts also name these files of macOS 27.3.1 in place of their labels:
+
+```{container} wrap-code
+`com.apple.alf.agent.plist`
+: [`com.apple.alf`](services/com.apple.alf.md)
+
+`com.apple.bluetoothuiservice.plist`
+: [`com.apple.BluetoothUIService`](services/com.apple.BluetoothUIService.md)
+
+`com.apple.dmd.agent.plist`
+: [`com.apple.dmd`](services/com.apple.dmd.md)
+
+`com.apple.mDNSResponder.plist`
+: [`com.apple.mDNSResponder.reloaded`](services/com.apple.mDNSResponder.reloaded.md)
+
+`com.apple.remotepairtool.plist`
+: [`com.apple.RemotePairTool`](services/com.apple.RemotePairTool.md)
+
+`com.apple.symptomsd-diag.plist` of `LaunchAgents`
+: [`com.apple.symptomsd-diag.agent`](services/com.apple.symptomsd-diag.agent.md)
+```
+
+The scan also reads the `LaunchDaemons` and `LaunchAgents` folders of `/Library/Apple/System/Library`, outside the sealed system volume. On macOS 27.3.1, they hold 12 property lists, like those of XProtect, MRT and `usbmuxd`. Setup scripts look for the property lists of [`com.apple.MRTa`](services/com.apple.MRTa.md) and [`com.apple.MRTd`](services/com.apple.MRTd.md) in `/System/Library`, which holds neither.
+
 Other labels have no property list: `launchd` runs each XPC service of a framework under its bundle ID, in the `user` domain of each account or in the `system` domain. On macOS 27.2.1, `launchctl print` gives the type `XPCService` for `com.apple.geod`, `com.apple.CloudPhotosConfiguration`, `com.apple.iCloudHelper` and `com.apple.siri.context.service` in the `user` domain, and for `com.apple.siri.acousticsignature` in the `system` domain. The catalog holds none of them.
 
 On macOS 27.3.1, `launchd` also loads the 8 property lists of `/System/Library/LaunchAngels`, in the `gui` domain of each account, where `launchctl print` gives them the type `LaunchAngel`. Each one runs an app of `/System/Library/CoreServices`, like `ClockAngel.app` or `AuthorizationPromptService.app`. The scan reads only the `LaunchDaemons` and `LaunchAgents` folders, so the catalog holds none of them.
@@ -122,6 +150,12 @@ Setup scripts also name labels that no scanned version, from 15.8.2 on, ships in
 
 ```{container} wrap-code
 `com.apple.AddressBook.ContactsAccountsService`, `com.apple.aiml.appleintelligenceserviced`, `com.apple.AirPlayReceiver`, `com.apple.ap.adservicesd`, `com.apple.CalendarAgent`, `com.apple.ContactsAgent`, `com.apple.coreduetd.knowledge-agent`, `com.apple.DiagnosticReportCleanup`, `com.apple.ftpd`, `com.apple.icloud.d`, `com.apple.icloud.fmfd`, `com.apple.icloud.helper`, `com.apple.icloud.presence`, `com.apple.icloud.search`, `com.apple.intelligenced`, `com.apple.iTunesHelper.launcher`, `com.apple.java.InstallOnDemand`, `com.apple.LiveLookup.agent`, `com.apple.mlruntime`, `com.apple.personalcontextd`, `com.apple.PrivacyIntelligence`, `com.apple.ReportCrash.Self`, `com.apple.ReportPanic`, `com.apple.SafariCloudHistoryPushAgent`, `com.apple.safaridavclient`, `com.apple.SafariPlugInUpdateNotifier`, `com.apple.sharekit.agent`, `com.apple.shortcuts.useractivity`, `com.apple.siri-distributed-evaluation`, `com.apple.siri.morphunassetsupdaterd`, `com.apple.softwareupdate_notify_agent`, `com.apple.spatialBrain`, `com.apple.telnetd`, `com.apple.TMHelperAgent.SetupOffer`, `com.apple.WeatherKit.service` and `com.apple.WiFiVelocityAgent`.
+```
+
+Setup scripts also name these labels, which no scanned version ships in a property list either. `launchd` of macOS 27.3.1 knows them neither in the `system` domain nor in the domains of an account:
+
+```{container} wrap-code
+`com.apple.biokitaggdd`, `com.apple.bluetoothReporter`, `com.apple.coreduetd.osx`, `com.apple.coreparsec.silhouette`, `com.apple.emond`, `com.apple.emond.aslmanager`, `com.apple.IMLoggingAgent`, `com.apple.managedconfiguration.teslad`, `com.apple.mrt`, `com.apple.powerlogd`, `com.apple.soagent`, `com.apple.SocialPushAgent`, `com.apple.speech.speechsynthesisd` and `com.apple.systemstatsd`.
 ```
 
 ```{todo}

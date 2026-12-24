@@ -164,6 +164,17 @@
 - Note that each administrator can open the crash reports of the system on macOS 27.3.1, and what `~/Library/Logs/CrashReporter` holds.
 - Note a report on where Language & Region keeps the language of one app, and which apps its list offers.
 - Note which `sysctl` name reads the level of memory pressure on macOS 27.3.1, which `sysctl -a` does not list.
+- Note that `launchctl` of macOS 27.3.1 recommends `bootout` and `disable` over `unload`, which acts on the `system` domain as root, and the errors that reports quote.
+- Note that `pkd` is force-enabled too on macOS 27.3.1, and that the jetsam properties set `DisableAllowed` to false for each force-enabled service.
+- Note six more property lists whose label differs from their file name, and the services of `/Library/Apple/System/Library`, on macOS 27.3.1.
+- Note 14 more labels that setup scripts name and that `launchd` of macOS 27.3.1 does not know.
+- Note that a widget of macOS 27.3.1 is an app extension that `launchd` knows by no label, and that `/Applications` holds no `News.app`.
+- Note what the manual page of `ocspd` says it caches, and the `None` value that setup scripts give the revocation keys.
+- Note how the Bonjour key starts `mDNSResponder` with `-NoMulticastAdvertisements`, as its manual page of macOS 27.3.1 says.
+- Note that a desktop with Apple silicon under macOS 27.3.1 lists no infrared receiver, which setup scripts turn off.
+- Note the keys of the Dock, Finder, Mail, Safari, disk images and the global domain that setup scripts write, and which of them the binaries of macOS 27.3.1 carry.
+- Note that no binary of macOS 27.3.1 carries `network_enable-l4s`, and the defaults of its L4S kernel settings.
+- Note what `bless --create-snapshot` and `--last-sealed-snapshot` do, as the manual page of macOS 27.3.1 says.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

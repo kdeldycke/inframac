@@ -34,6 +34,8 @@ sessions = ["LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.chronod"]
+# On macOS 27.3.1, a widget is an app extension of the point `com.apple.widgetkit-extension`, in the `Contents/PlugIns` folder of its app, like `HomeWidget.appex` of Home. Its process runs in the session of the account, and `launchctl print` lists no service for it in the `gui` or `user` domain. Setup scripts turn widgets off with `launchctl disable` and labels like `com.apple.HomeWidget`, `com.apple.HomeEnergyWidgetsExtension`, `com.apple.news.today` and `com.apple.news.tag`. `launchd` of macOS 27.3.1 knows none of them, not even `com.apple.news.tag`, the bundle ID of the widget `NewsTag.appex` of News, while it runs.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 96 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/ChronoCore.framework/Support/chronod"
 starts = ["kept alive", "on an event", "on demand"]

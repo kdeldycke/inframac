@@ -175,6 +175,11 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
+# Setup scripts also set `WebKitInitialTimedLayoutDelay` and
+# `WebKitResourceTimedLayoutDelay` of `com.apple.Safari` to 0.1. No system
+# binary of macOS 27.3.1 carries either key, WebKit of the shared cache
+# included, so a write of them changes nothing.
+
 # Save downloaded files to
 [[defaults]]
 domain = "com.apple.Safari"

@@ -75,6 +75,8 @@ role = "Predicts the time to leave and the commutes."
 
 [agent."com.apple.newsd"]
 # A report says that the restrictions `allowNews` and `allowNewsToday` of a profile hide News from Launch Services, on a beta of macOS 27.2: `open -a News` fails, but `News.app` still opens from its path.
+#
+# On macOS 27.3.1, News is `/System/Applications/News.app`, with the flag `restricted`, and `/Applications` holds no `News.app`. So `sudo rm -rf /Applications/News.app`, which setup scripts run, deletes nothing.
 program = "/System/Library/PrivateFrameworks/NewsDaemon.framework/newsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

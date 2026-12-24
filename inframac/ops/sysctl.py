@@ -24,6 +24,12 @@ Setup scripts also set `net.inet.tcp.delayed_ack` to 0. On macOS 27.3.1, it is
 3 by default, and `sysctl -d` describes it as
 `Delay ACK to try and piggyback it onto a data packet`.
 
+Setup scripts also write `network_enable-l4s` to the global domain, to turn L4S
+on. No system binary of macOS 27.3.1 carries that key: the shared cache carries
+`network_enable_l4s`. On that version, `net.inet.tcp.l4s` reads 0, which
+`sysctl -d` describes as `System L4S mode (0: disable, 1: enable L4S`, and
+`net.classq.fq_codel.enable_l4s` reads 1.
+
 Setup scripts also add a line like `kern.maxfiles=65536` to `/etc/sysctl.conf`.
 On macOS 27.3.1, the manual page of `sysctl.conf` says that the system reads
 this file when it goes into multi-user mode, maybe too early for a setting that

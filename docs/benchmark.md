@@ -242,6 +242,7 @@ A guide or a reference, not a tool:
 - [macos-defaults.com](https://github.com/yannbertrand/macos-defaults) (~1,700 stars): a list of `defaults` commands, each with a demo.
 - [ssnhd/mac](https://github.com/ssnhd/mac) (~210 stars): a list of apps and 14 tips for macOS, in Chinese.
 - [macOS Hardening Guide](https://github.com/beerisgood/macOS_Hardening) (~200 stars): a checklist of settings for the security and privacy of macOS, with a reading list. Read at `56c83fb`.
+- [Wyvern/macos](https://github.com/Wyvern/macos) (~100 stars): a notes file of commands that turn off services, animations and security checks of macOS. Read at `ba65c53`, it unloads about 110 agents and daemons by the path of their property lists, writes about 60 `defaults` keys, and lists the steps to change the system volume with SIP off.
 
 Another job than setting up and checking Macs:
 

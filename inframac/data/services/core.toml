@@ -730,6 +730,7 @@ first-seen = "27.2.1"
 role = "Background downloads of the system and apps."
 
 [daemon."com.apple.ocspd"]
+# On macOS 27.3.1, its manual page, of 2005, says that it fetches and caches the certificate revocation lists and the OCSP responses that `Security.framework` asks for, in `crlcache.db` and `ocspcache.db` of `/private/var/db/crls`. That folder does not exist on a desktop of that version.
 program = "/usr/sbin/ocspd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -1499,6 +1500,8 @@ role = "Privacy permissions (TCC), like the screen recording right of Screen Sha
 
 [agent."com.apple.trustd.agent"]
 # On macOS 27.3.1, the shared cache carries the domain `com.apple.security.revocation`, its keys `OCSPStyle` and `CRLStyle`, and the value `RequireIfPresent`. A report on macOS 10.12 set both keys to that value, in the domain of root and in that of the account, to require the revocation checks of OCSP and CRL.
+#
+# Setup scripts set both keys to `None`, in the same two domains, to turn these checks off. The shared cache of macOS 27.3.1 also carries the values `BestAttempt` and `RequireForAll`. No test checked what each value changes.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 54 MB, in the sessions of 3 accounts.
 program = "/usr/libexec/trustd"

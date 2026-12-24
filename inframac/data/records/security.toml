@@ -111,6 +111,11 @@ root = true
 roles = ["desktop"]
 
 # Disable Bonjour multicast advertisements (mSCP: `os_bonjour_disable`)
+#
+# On macOS 27.3.1, the manual page of `mDNSResponder` says that, from OS X 10.11
+# on, this key makes the daemon run with its option `-NoMulticastAdvertisements`
+# after a restart. Setup scripts add that option to the `ProgramArguments` of
+# `/System/Library/LaunchDaemons/com.apple.mDNSResponder.plist` instead.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.mDNSResponder"
 key = "NoMulticastAdvertisements"
@@ -118,6 +123,12 @@ value = true
 root = true
 roles = ["desktop"]
 mscp = "os_bonjour_disable"
+
+# The infrared receiver has no record. On a desktop with Apple silicon under
+# macOS 27.3.1, `ioreg` listed no `AppleIRController`, the driver of the USB
+# infrared receivers of Apple. Setup scripts set `DeviceEnabled` of
+# `/Library/Preferences/com.apple.driver.AppleIRController` to 0 to turn the
+# receiver off.
 
 # Show location icon in menu bar when System Services request your location.
 [[defaults]]

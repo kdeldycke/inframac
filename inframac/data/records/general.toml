@@ -89,6 +89,12 @@ content = '''
 #   relaunch.
 # - `NSScrollViewRubberbanding` at `false` left the bounce: in a trackpad
 #   gesture, a scroll view still moved about 30 points past its top.
+#
+# Setup scripts also set `NSBrowserColumnAnimationSpeedMultiplier` to 0 and
+# `NSDocumentRevisionsWindowTransformAnimation` to `false` in the global domain:
+# the shared cache of macOS 27.3.1 carries both, and no test checked what they
+# change. No system binary of that version carries
+# `NSToolbarFullScreenAnimationDuration`, which setup scripts set to 0.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticWindowAnimationsEnabled"

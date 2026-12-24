@@ -17,6 +17,11 @@ restart = ["Finder"]
 # Finder: disable window animations and Get Info animations. Setup scripts also
 # set the key `OpenWindowAnimation` to `false`: no system binary of macOS 27.3.1
 # carries it, so the write changes nothing.
+#
+# Setup scripts also set `AnimateInfoPanes`, `AnimateSnapToGrid` and
+# `FXEnableSlowAnimation` of this domain to `false`, keys that Finder of
+# macOS 27.3.1 carries, and `QLEnableSlowMotion`, which its shared cache
+# carries. No test checked what they change.
 [[defaults]]
 domain = "com.apple.finder"
 key = "DisableAllAnimations"
@@ -193,6 +198,12 @@ key = "auto-open-rw-root"
 value = false
 roles = ["owner"]
 
+# Setup scripts also set `skip-verify`, `skip-verify-locked` and
+# `skip-verify-remote` of `com.apple.frameworks.diskimages` to `true`, to skip
+# the check of a disk image when it opens. No system binary of macOS 27.3.1
+# carries the last two. `skip-verify` is in several system binaries, like
+# `storagekitd`, `asr` and the shared cache: no test checked what it changes.
+
 # Use list view in all Finder windows by default
 # Four-letter codes for the other view modes:
 # Icon View   : `icnv`
@@ -205,6 +216,12 @@ key = "FXPreferredViewStyle"
 value = "Nlsv"
 roles = ["owner"]
 restart = ["Finder"]
+
+# Setup scripts set `CalculateAllSizes` of `com.apple.finder` to `false`. No
+# system binary of macOS 27.3.1 carries that key, so the write changes nothing:
+# Finder carries `calculateAllSizes`. On a desktop of that version, the domain
+# held `calculateAllSizes` inside the settings of each list view, like
+# `ExtendedListViewSettingsV2` in `StandardViewSettings`.
 
 # Disable the warning before emptying the Trash
 [[defaults]]
