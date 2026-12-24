@@ -40,6 +40,11 @@ roles = ["base"]
 # again when `HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY` is set: no account turns the
 # analytics back on, not even with `brew analytics on`. Without the file,
 # Homebrew sends none until `brew update` shows its notice in a terminal.
+#
+# A setup script runs `brew analytics off`. In Homebrew 7.0.22, that command
+# writes `analyticsdisabled = true` in the `homebrew` section of the
+# `.git/config` file of the Homebrew repository, and writes nothing when that
+# file is missing. `brew analytics on` writes `false` there again.
 [[file]]
 path = "/etc/homebrew/brew.env"
 content = """

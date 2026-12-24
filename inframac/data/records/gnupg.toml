@@ -1,6 +1,11 @@
 # pinentry-touchid owns the Keychain entry holding the GPG passphrase. Leaving
 # pinentry-mac's own "Save in Keychain" enabled makes the two write competing
 # entries, and the Touch ID prompt then stops finding the one it wrote.
+#
+# A setup script sets `UseKeychain` of this domain to `true`. In pinentry-mac
+# 1.3.1.1, that key sets whether the box *Save in Keychain* starts checked, and
+# its default is already `true`. With `DisableKeychain` at `true`, pinentry-mac
+# saves no passphrase in the keychain, whatever `UseKeychain` holds.
 [[defaults]]
 domain = "org.gpgtools.common"
 key = "DisableKeychain"

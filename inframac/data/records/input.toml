@@ -1,4 +1,7 @@
 # Set mouse and scrolling speed.
+#
+# A setup script of 2018 sets this key to `-1`, to turn off the acceleration of
+# the mouse pointer: no test checked it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.mouse.scaling"

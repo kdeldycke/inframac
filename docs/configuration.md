@@ -76,6 +76,8 @@ They change that block alone, between its two marker lines, and keep the rest of
 
 The `unlock` table serves `reboot` and `unlock`. macOS 26 and later run an `sshd` before FileVault unlocks the volume, and a password login there unlocks it (`man apple_ssh_and_filevault`). `host` is the SSH alias of that `sshd`, which takes passwords only. `password` names the password of its account in the controller's login keychain, as `keychain:SERVICE` or `keychain:SERVICE/ACCOUNT`: `ssh` reads it through `SSH_ASKPASS`, so the password never enters a command line or a log. Before a restart, `reboot` and `update --install` open a connection to the address of that alias, where the `sshd` of the running system listens too. They refuse the restart when nothing answers: from that network, the unlock could not reach the Mac, and FileVault would keep it locked.
 
+On macOS 27.3.1, the manual page of `fdesetup` says that `fdesetup authrestart`, as root on the Mac, restarts it and skips the unlock of the next startup. It asks for a password that unlocks the volume, works only where `fdesetup supportsauthrestart` prints `true`, and keeps a copy of the unlock key in memory, and on some Macs in the System Management Controller, until that startup.
+
 A `status-page` table puts steps above the report on the [status page](cli.md#status-page) of the machine, for someone at its screen, like the steps of [Desktop access for a third party](tutorials/server.md#desktop-access-for-a-third-party). `title` is the heading of the steps, and `steps` lists them in order. Text between backticks shows as code:
 
 ```toml

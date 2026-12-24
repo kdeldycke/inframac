@@ -1078,6 +1078,9 @@ added = "15.8.2"
 description = "The system keychain."
 
 [daemon."com.apple.taskgated"]
+# On macOS 27.3.1, its manual page says that it decides whether a program gets the task port of another process, as a debugger needs, when the kernel asks it. It checks a program with the entitlement `com.apple.security.cs.debugger` against the authorization right `system.privilege.taskport`, and one with `com.apple.private.cs.debugger` against `system.privilege.taskport.debug`. The property list inside its binary gives it the visible name `Developer Tools Access`.
+#
+# On a desktop under macOS 27.3.1, where `DevToolsSecurity -status` printed `Developer mode is currently disabled.`, these two rights held the class `user`, the group `_developer` and a timeout of 36000 seconds. The first use in a session then asks for the password of a member of that group, which stays valid for 10 hours. The group `_developer` nests the group `admin`, so each administrator is a member. The manual page of `DevToolsSecurity` says that `DevToolsSecurity -enable` lets the members of these two groups use the debuggers and the performance tools that Apple signs without that password. A setup script also adds its account to `_developer` with `dseditgroup`: an administrator is a member already.
 program = "/usr/libexec/taskgated"
 starts = ["on demand"]
 added = "15.8.2"
@@ -1726,6 +1729,8 @@ description = "Serves fonts to every app that draws text (fontd)."
 # Setup scripts add a key to the agent with `ssh-add -K`, which also stores its passphrase in the keychain of the account. On macOS 27.3.1, the manual page of `/usr/bin/ssh-add` renames `-K` to `--apple-use-keychain`, and `-A`, which adds the keys whose passphrases the keychain holds, to `--apple-load-keychain`. The old options still work. They print `WARNING: The -K and -A flags are deprecated and have been replaced` on standard error, unless `APPLE_SSH_ADD_BEHAVIOR` is `macos`. With that variable at `openssh`, or with a security provider, `-K` loads the resident keys of a FIDO authenticator, as in OpenSSH. The manual page says that a later release of macOS drops `-A` and `-K` without the variable.
 #
 # These scripts also set `UseKeychain yes` and `AddKeysToAgent yes` in `~/.ssh/config`. On macOS 27.3.1, the manual page of `ssh_config` says that `UseKeychain`, an option of macOS alone, makes `ssh` look for the passphrase of a key in the keychain. It also stores a passphrase that the user types, once the passphrase proves correct. Its default is `no`. `UseKeychain` does not work with `PKCS11Provider`. With `AddKeysToAgent yes`, `ssh` also gives each key that it loads from a file to this agent. A report says that from macOS 10.12.2, `ssh` needs these two lines to load the keys into the agent and keep their passphrases in the keychain.
+#
+# On macOS 27.3.1, the `ssh` of Homebrew, OpenSSH 10.6p2, stops on a configuration file that holds `UseKeychain`, with `Bad configuration option: usekeychain`, then `terminating, 1 bad configuration options`. An `IgnoreUnknown UseKeychain` line before it lets that `ssh` read the file, and the `ssh` of macOS accepts both lines. After it, that line changes nothing: the manual page of `ssh_config` says that `IgnoreUnknown` does not apply to the options above it.
 program = "/usr/bin/ssh-agent"
 starts = ["on demand"]
 added = "15.8.2"
