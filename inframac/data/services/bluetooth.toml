@@ -94,6 +94,8 @@ description = "Peer-to-peer Wi-Fi discovery and links, like those of AirDrop and
 
 [agent."com.apple.AirPlayReceiverLaunchAgent"]
 # On macOS 27.3.1, its feature flag `AirPlay/AirPlayReceiverMacApp` is on by default. `/System/Library/FeatureFlags/Domain/AirPlay.plist` declares the flag with the `DevelopmentPhase` `FeatureComplete`. On a desktop with no override in `/Library/Preferences/FeatureFlags`, this agent runs.
+#
+# On a desktop under macOS 27.3.1, it runs while `AirplayReceiverEnabled` is 0 in the current-host domain `com.apple.controlcenter`. It then listens on the TCP ports 5000 and 7000 of every interface, over IPv4 and IPv6.
 program = "/System/Library/CoreServices/AirPlay Receiver.app/Contents/MacOS/AirPlay Receiver"
 starts = ["at load", "kept alive", "on an event"]
 sessions = ["Aqua"]

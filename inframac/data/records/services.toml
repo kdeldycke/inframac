@@ -786,6 +786,11 @@ enabled = false
 roles = ["server"]
 
 [[service]]
+label = "com.apple.AirPlayReceiverLaunchAgent"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
 label = "com.apple.AirPlayUIAgent"
 enabled = false
 roles = ["admin", "guest"]
