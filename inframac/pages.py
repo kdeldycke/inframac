@@ -47,6 +47,9 @@ EXAMPLE_HOST: Final = "orchard-mac"
 """The machine of an inventory that the pages name, to run their commands there:
 the name that the server tutorial gives its Mac."""
 
+FENCE_RE: Final = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+"""The mark that opens or closes a fenced block of Markdown."""
+
 GLOB_RE: Final = re.compile(r"[*?[]")
 """A character that `--only` reads as a part of a glob, like the `[` of a key path
 or the `*` of a record of every network service."""
@@ -623,6 +626,35 @@ def _run_call(record_id: str) -> str:
     ))
 
 
+def _paragraphs(notes: str) -> list[str]:
+    """The paragraphs of `notes`, which a blank line outside a fenced block parts.
+
+    A fenced block stays in one paragraph, with the blank lines that it holds.
+    """
+    paragraphs: list[str] = []
+    lines: list[str] = []
+    fence = ""
+    for line in notes.split("\n"):
+        mark = FENCE_RE.match(line)
+        if mark and not fence:
+            fence = mark[1]
+        elif (
+            mark
+            and mark[1][0] == fence[0]
+            and len(mark[1]) >= len(fence)
+            and not line.strip().strip(fence[0])
+        ):
+            fence = ""
+        if line.strip() or fence:
+            lines.append(line)
+        elif lines:
+            paragraphs.append("\n".join(lines))
+            lines = []
+    if lines:
+        paragraphs.append("\n".join(lines))
+    return paragraphs
+
+
 def _service_page(
     label: str,
     found: Sequence[tuple[Family, Entry]],
@@ -649,7 +681,12 @@ def _service_page(
     if sip:
         blocks.append(SIP_CAUTION)
     blocks.append(_facts(found, off, on, oldest, roles))
-    blocks.extend(entry.notes.strip() for _, entry in found if entry.notes.strip())
+    seen: set[str] = set()
+    for _, entry in found:
+        kept = [part for part in _paragraphs(entry.notes) if part not in seen]
+        seen.update(kept)
+        if kept:
+            blocks.append("\n\n".join(kept))
     if record_id:
         blocks.append(_run_call(record_id))
     blocks.append(_report_call(label, record_id))
@@ -662,7 +699,8 @@ def service_pages(catalog: Catalog, records: Iterable[Record]) -> dict[str, str]
     A page opens on the role of the service. For a service of macOS, it then
     warns that launchd keeps the service on while SIP is on. A definition list
     gives the facts of each kind of the label, and the notes of the catalog
-    follow. When a record names the service, the commands that check, then
+    follow. A paragraph that the notes of two kinds share shows once: see
+    {func}`_paragraphs`. When a record names the service, the commands that check, then
     apply, its records on this Mac come next: a page without one would give
     commands that select no record. A link to {data}`REPORT_FORM`,
     with the label filled in, closes the page.

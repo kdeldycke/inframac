@@ -253,6 +253,34 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
     assert "uvx inframac" not in pages["org.example.weatherd"]
 
 
+def test_the_page_of_a_service_shows_each_paragraph_of_its_notes_once():
+    """A paragraph that the notes of two kinds share shows once. A fenced block
+    stays whole, even with a blank line and a shared paragraph in it."""
+    catalog = weather_catalog()
+    family = catalog.families["weather"]
+    shared = "Reads the barometer of the roof."
+    fence = f"```text\nOn the roof:\n\n{shared}\n\n```"
+    family.entries["daemon", "com.apple.weatherd"] = Entry(
+        "daemon",
+        "com.apple.weatherd",
+        "/usr/libexec/weatherd",
+        ("on demand",),
+        notes=f"{shared}\n\nReads the rain gauge of the garden.",
+    )
+    family.entries["agent", "com.apple.weatherd"] = Entry(
+        "agent",
+        "com.apple.weatherd",
+        "/usr/libexec/weatherd",
+        ("at load",),
+        notes=f"{shared}\n\n{fence}",
+    )
+    page = service_pages(catalog, [])["com.apple.weatherd"]
+    assert (
+        f"```\n\n{shared}\n\nReads the rain gauge of the garden.\n\n{fence}\n\n"
+    ) in page
+    assert page.count(shared) == 2
+
+
 def test_the_page_of_a_service_names_the_roles_that_turn_it_on():
     """The roles of a record that turns a service on get a fact of their own."""
     records = service_records(("org.example.tides", True, "admin"))
