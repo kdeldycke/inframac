@@ -96,6 +96,8 @@ description = "Peer-to-peer Wi-Fi discovery and links, like those of AirDrop and
 # On macOS 27.3.1, its feature flag `AirPlay/AirPlayReceiverMacApp` is on by default. `/System/Library/FeatureFlags/Domain/AirPlay.plist` declares the flag with the `DevelopmentPhase` `FeatureComplete`. On a desktop with no override in `/Library/Preferences/FeatureFlags`, this agent runs.
 #
 # On a desktop under macOS 27.3.1, it runs while `AirplayReceiverEnabled` is 0 in the current-host domain `com.apple.controlcenter`. It then listens on the TCP ports 5000 and 7000 of every interface, over IPv4 and IPv6.
+#
+# On a desktop under macOS 27.3.1, `NoMulticastAdvertisements` was on, and the firewall was on in stealth mode. The firewall allowed no signed software automatically, but it listed this program with *Allow incoming connections*. Another Mac of the same network found no `_airplay._tcp` or `_raop._tcp` service of the desktop. The ports 5000 and 7000 of the desktop still took TCP connections from that Mac. A `GET /info` on the port 7000 returned `200 OK` from the server `AirTunes/1015.8.1`. The answer was a binary property list. It held the name of the desktop, its model, its device ID, its public key and its build of macOS. The desktop showed no prompt.
 program = "/System/Library/CoreServices/AirPlay Receiver.app/Contents/MacOS/AirPlay Receiver"
 starts = ["at load", "kept alive", "on an event"]
 sessions = ["Aqua"]
