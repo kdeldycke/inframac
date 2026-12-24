@@ -119,6 +119,8 @@ added = "15.8.2"
 [agent."com.apple.SystemUIServer.agent"]
 # Its manual page says that it presents the status items of the menu bar. On a desktop under macOS 27.3.1, it loaded only `TimeMachine.menu`, the one bundle that the `menuExtras` key of `com.apple.systemuiserver` lists. `/System/Library/CoreServices/Menu Extras` holds eight more, like `AirPort.menu`, `Eject.menu` and `VPN.menu`. Cleaners restart it with `killall SystemUIServer` to fix the menu bar items and Control Center. Control Center runs in its own process, from the agent [`com.apple.controlcenter`](com.apple.controlcenter.md), and that command does not stop it.
 #
+# On macOS 27.3.1, its binary carries the path `/usr/sbin/screencapture`, log lines like `Finished screencapture (%d)`, and `com.apple.screencapture.prefschanged`. A report restarts it after a write to `com.apple.screencapture`: see [`com.apple.screencaptureui.agent`](com.apple.screencaptureui.agent.md).
+#
 # On a server under macOS 27.2.1, with SIP on, it held 64 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/SystemUIServer.app/Contents/MacOS/SystemUIServer"
 starts = ["kept alive", "on demand"]
@@ -206,9 +208,17 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.screencaptureui.agent"]
+# On macOS 27.3.1, its property list is `/System/Library/LaunchAgents/com.apple.screencaptureui.plist`, and that folder holds no `com.apple.screencaptureui.agent.plist`. It serves the Mach service `com.apple.screencaptureui`.
+#
+# On macOS 27.3.1, the Options menu of Cmd+Shift+5 holds *Show Floating Thumbnail*. A report, which names no version of macOS, says that a bug turned this option on again and again. It turns the thumbnail off with a write of `false` to `show-thumbnail` in `com.apple.screencapture`, then restarts [`com.apple.SystemUIServer.agent`](com.apple.SystemUIServer.agent.md) with `killall SystemUIServer`. As a fix to try first, it gives `launchctl disable gui/UID/com.apple.screencaptureui.agent`.
+#
+# ```{todo}
+# Test on a Mac that inframac manages, under macOS 27.3.1, whether Cmd+Shift+4, Cmd+Shift+5, the floating thumbnail and `screencapture` over SSH still work while this agent is disabled in a session. Then decide whether the `admin` and `guest` accounts turn it off.
+# ```
 program = "/System/Library/CoreServices/screencaptureui.app/Contents/MacOS/screencaptureui"
 starts = ["on demand"]
 added = "15.8.2"
+description = "Draws the interface of `screencapture`, like the toolbar of Cmd+Shift+5 and the floating thumbnail of each capture."
 
 [agent."com.apple.systemprofiler"]
 program = "/System/Applications/Utilities/System Information.app/Contents/MacOS/System Information"

@@ -247,6 +247,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [macOS-15-sequoia-sleep-issue](https://github.com/perez987/macOS-15-sequoia-sleep-issue) (9 stars), last commit December 2024. Read at `eb4756c`, its readme sets up a LaunchDaemon that helps a PC under macOS 15 to sleep. Every 5 minutes, it deletes the scheduled wakes with `pmset`, and it can stop `apsd` with SIP partly off.
 - [celenityy/macos-settings](https://github.com/celenityy/macos-settings) (8 stars), last commit December 2024. Read at `d908138`, its readme lists the values that it picks in 24 panes of System Settings, with no command. A few of its notes say what a setting saves, like battery life.
 - [ITSecGuide](https://github.com/JosefEreq/ITSecGuide) (3 stars), archived. Read at `3d81a83`, it is a guide to the security of Windows 10 and 11, iOS, Firefox, Thunderbird and home routers. It announces a section on macOS, which it never wrote.
+- [macos-screencapture-fix](https://github.com/churris-x/macos-screencapture-fix) (2 stars), last commit July 2025. Read at `d318ce1`, its LaunchAgent keeps the floating thumbnail of screenshots off: each time the preferences file of `com.apple.screencapture` changes, it writes `show-thumbnail` `false` again and restarts `SystemUIServer`.
 - [fjrd](https://github.com/RATIU5/fjrd) (1 star), last commit December 2025.
 
 A guide or a reference, not a tool:
