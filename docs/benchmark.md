@@ -310,6 +310,7 @@ Other tools that do one thing:
 Setup scripts and collections:
 
 - [nixos-config](https://github.com/dustinlyons/nixos-config) (~3,700 stars): a starter configuration of nix-darwin.
+- [driesvints/dotfiles](https://github.com/driesvints/dotfiles) (~2,700 stars): the dotfiles of one developer, which install apps with Homebrew and link the configuration of Git and SSH. Read at `747894b`, its one script for macOS turns off the shortcuts of screenshots. Until November 2026, it also held a copy of the `.macos` script of mathiasbynens/dotfiles.
 - [mac_os](https://github.com/bkuhlmann/mac_os) (~520 stars), [macOS-scripted-setup](https://github.com/Swiss-Mac-User/macOS-scripted-setup) (~80 stars) and [macOS-Config](https://github.com/jgamblin/MacOS-Config) (~90 stars): shell scripts that set up a Mac.
 - [mac_admin](https://github.com/ducksrfr/mac_admin) (~240 stars): scripts and configuration profiles.
 - [tumult](https://github.com/unixorn/tumult.plugin.zsh) (~220 stars): shell functions for macOS.

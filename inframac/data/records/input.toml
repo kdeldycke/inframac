@@ -210,6 +210,19 @@ roles = ["owner", "admin", "guest"]
 # `activateSettings -u`, in
 # `/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources`.
 # On macOS 27.3.1, that program carries `AppleSymbolicHotKeys`.
+#
+# A report that names no version of macOS gives the other shortcuts of
+# screenshots. 28 saves a picture of the screen as a file, with Shift-Command-3.
+# 29 copies it to the clipboard, with Control-Shift-Command-3. 30 and 31 do the
+# same for an area, with Shift-Command-4 and Control-Shift-Command-4. 184 opens
+# the options of screenshots and recordings, with Shift-Command-5. By default,
+# the `parameters` of 28 are 51, 20 and 1179648: the character `3`, its key
+# code, and the mask of Shift and Command. With Control, the mask is 1441792.
+# The digits 4 and 5 take the characters 52 and 53, and the key codes 21 and 23.
+# The report turns these five shortcuts off, so that another app can take their
+# keys, and says that updates of macOS can turn them on again. It also says that
+# the dictionary can lack the entry of a shortcut that keeps its default. On
+# macOS 27.3.1, an account held no entry for these five shortcuts.
 
 # Set language and text formats
 # Note: if you’re in the US, replace `EUR` with `USD`, `Centimeters` with

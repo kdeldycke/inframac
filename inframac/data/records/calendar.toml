@@ -7,7 +7,9 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Calendar"]
 
-# Start week on: 1 is Sunday, 2 is Monday.
+# Start week on: 1 is Sunday, 2 is Monday. A setup script of 2016 writes
+# `first day of the week` instead, a key that no system binary of macOS 27.3.1
+# carries.
 [[defaults]]
 domain = "com.apple.iCal"
 key = "first day of week"

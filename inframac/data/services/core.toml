@@ -685,7 +685,7 @@ description = "The login window, and the session of each account that is logged 
 #
 # A report says that, from macOS 26.6.2 to 27.2.1, `lsregister -f {app}` failed with `failed to scan {app}: -10822`, the `kLSServerCommunicationErr` of Launch Services, in the sandbox where Homebrew 7 runs the install steps of a cask. That sandbox lets a process reach `com.apple.lsd.mapdb` and not `com.apple.lsd.modifydb`, two Mach services that `launchd` lists for `lsd` on macOS 27.3. The same command succeeded outside the sandbox.
 #
-# A report on macOS 15 says that a rebuild of the database with `lsregister -kill` can leave System Settings empty, and remove the desktop wallpaper.
+# A report on macOS 15 says that a rebuild of the database with `lsregister -kill` can leave System Settings empty, and remove the desktop wallpaper. A report on macOS 10.14 says that the same rebuild, with `-kill -r -domain local -domain system -domain user`, made the icons of the apps disappear.
 #
 # On macOS 27.3.1, `~/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2` is an SQLite database of the quarantine events of the account, in its table `LSQuarantineEvent`. Its columns hold the time, the app that downloaded the file, the URL of the file and of its origin, and the name and the address of a sender. On a desktop, the last field of the `com.apple.quarantine` attribute of some files named the `LSQuarantineEventIdentifier` of their row. The third behavior rule of XProtect, in [`com.apple.security.syspolicy`](com.apple.security.syspolicy.md), names this file.
 #
@@ -1702,6 +1702,9 @@ first-seen = "27.2.1"
 description = "Serves fonts to every app that draws text (fontd)."
 
 [agent."com.openssh.ssh-agent"]
+# Setup scripts add a key to the agent with `ssh-add -K`, which also stores its passphrase in the keychain of the account. On macOS 27.3.1, the manual page of `/usr/bin/ssh-add` renames `-K` to `--apple-use-keychain`, and `-A`, which adds the keys whose passphrases the keychain holds, to `--apple-load-keychain`. The old options still work. They print `WARNING: The -K and -A flags are deprecated and have been replaced` on standard error, unless `APPLE_SSH_ADD_BEHAVIOR` is `macos`. With that variable at `openssh`, or with a security provider, `-K` loads the resident keys of a FIDO authenticator, as in OpenSSH. The manual page says that a later release of macOS drops `-A` and `-K` without the variable.
+#
+# These scripts also set `UseKeychain yes` and `AddKeysToAgent yes` in `~/.ssh/config`. On macOS 27.3.1, the manual page of `ssh_config` says that `UseKeychain`, an option of macOS alone, makes `ssh` look for the passphrase of a key in the keychain. It also stores a passphrase that the user types, once the passphrase proves correct. Its default is `no`.
 program = "/usr/bin/ssh-agent"
 starts = ["on demand"]
 added = "15.8.2"

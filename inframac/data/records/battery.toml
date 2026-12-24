@@ -107,6 +107,22 @@ setting = "womp"
 value = 0
 roles = ["workstation"]
 
+# A report on macOS 10.15 got this warning from `pmset`, after a script set a
+# display sleep of 15 minutes and a system sleep of 5 on battery:
+# `Warning: Idle sleep timings for "Battery Power" may not behave as expected.`
+# `- Display sleep should have a lower timeout than system sleep.`
+# In the source of `pmset` for macOS 26.5, `pmset` prints these lines after it
+# saves a change, for each supply whose system sleep is neither 0 nor 1, and
+# whose display sleep is 0 or longer than the system sleep. A comment there says
+# that the Mac then does not sleep at about the time that its setting gives. The
+# `pmset` of macOS 27.3.1 carries both lines, and the records of a workstation
+# give the battery 10 minutes of display sleep and 5 of system sleep.
+#
+# ```{todo}
+# On a laptop under macOS 27.3.1, read what `pmset` prints when `apply` sets
+# these records, then time the idle sleep on battery. If the Mac sleeps later
+# than 5 minutes, give the battery a display sleep of 5 minutes or less.
+# ```
 [[power]]
 supply = "all"
 setting = "displaysleep"

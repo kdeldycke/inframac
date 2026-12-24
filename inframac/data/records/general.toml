@@ -23,6 +23,12 @@ key = "AppleInterfaceStyleSwitchesAutomatically"
 value = true
 roles = ["owner"]
 
+# Setup scripts write two keys of the global domain that no system binary of
+# macOS 27.3.1 carries, so a write of them changes nothing. A script of 2016
+# writes `AppleInterfaceTheme` with the value `Dark`, for a dark menu bar and
+# Dock. A script of 2019 sets `CGFontRenderingFontSmoothingDisabled` to `false`,
+# to turn subpixel antialiasing back on.
+
 # Set sidebar icon size to medium: 3 sets it to large. The Appearance pane of
 # macOS 27.3.1 carries this key.
 [[defaults]]

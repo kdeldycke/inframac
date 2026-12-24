@@ -6,6 +6,10 @@
 # On macOS 15.3, a report says that the menu bar items move the wrong way while
 # `Automatically hide and show the menu bar` is `Always`. They keep moving the
 # wrong way until the Mac restarts. `In Full Screen Only` prevents it.
+#
+# A setup script of 2016 sets `_HIHideMenuBar` of the global domain to `true`,
+# so that the menu bar hides by itself. The shared cache of macOS 27.3.1 carries
+# that key: no test checked it.
 
 # Enable input menu in menu bar.
 [[defaults]]
