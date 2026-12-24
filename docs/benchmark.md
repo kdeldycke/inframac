@@ -236,6 +236,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [macOS-Security-Baseline](https://github.com/jgamblin/MacOS-Security-Baseline) (~70 stars), archived. It started as a copy of Blackhat-macOS-Config. Read at `6c2cbbe`, its shell script also turns on Secure Keyboard Entry in Terminal and the automatic check for updates, and turns off Remote Login. It no longer deletes the known Wi-Fi networks.
 - [Disable-Tahoe-Bloatware](https://gist.github.com/b0gdanw/0c20c2fd5d0a7e6cff01849b57108967) (~60 stars), last commit September 2025. A gist that turns off 100 agents and 22 daemons of macOS 26 with SIP off, and says what each one does.
 - [MScottBlake/mac_scripts](https://github.com/MScottBlake/mac_scripts) (~50 stars), last commit February 2017. Read at `bd25aa4`, its 7 shell scripts bind a Mac to Active Directory, move a local account to the domain, add the printers of a Windows print server, set Wi-Fi preferences with the `airport` tool, empty the DNS cache and run tasks of Jamf Pro.
+- [apple_power_user](https://github.com/KuanHsiaoKuo/apple_power_user) (~30 stars), last commit December 2025. Read at `0f002a1`, it is a book of notes in Chinese on the reinstall of macOS and on apps. It lists apps and browser extensions, and holds configuration files of zsh, tmux, vim, iTerm2 and Karabiner-Elements. Its steps set three settings of macOS by hand: three-finger drag, tabs for documents and the app of a file type.
 - [fjrd](https://github.com/RATIU5/fjrd) (1 star), last commit December 2025.
 
 A guide or a reference, not a tool:

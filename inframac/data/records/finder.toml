@@ -271,7 +271,11 @@ value = { General = true, Privileges = true, OpenWith = true }
 roles = ["owner"]
 restart = ["Finder"]
 
-# Prefer tabs when opening documents
+# Prefer tabs when opening documents: Always. Each app then opens a new document
+# in a tab of an open window, unless the app turns tabs off. On macOS 27.3.1,
+# the setting is in System Settings > Desktop & Dock > Windows. The help of
+# IntelliJ IDEA 2026.3 says that the IDE keeps its project tabs after a restart
+# only with this value.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleWindowTabbingMode"
