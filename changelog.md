@@ -181,6 +181,7 @@
 - Note the keys of the Dock, Finder, Mail, Safari, disk images and the global domain that setup scripts write, and which of them the binaries of macOS 27.3.1 carry.
 - Note that no binary of macOS 27.3.1 carries `network_enable-l4s`, and the defaults of its L4S kernel settings.
 - Note what `bless --create-snapshot` and `--last-sealed-snapshot` do, as the manual page of macOS 27.3.1 says.
+- Note which data of the apps no record cleans, like the cookie jar of Safari, and why.
 - Note a report that `sudo socketfilterfw --setloggingmode on` fails on macOS 26.6.2.
 - Note that `AssetCacheManagerUtil isActivated` answers only on the standard error on macOS 27.3.1, while Content Caching is off.
 - Note the `GKAutoRearm` key and the daily rearm task of `syspolicyd` on macOS 27.3.1, and a report that Gatekeeper turns itself on again.

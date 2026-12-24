@@ -404,3 +404,10 @@ roles = ["guest"]
 ```
 
 A folder that the account cannot read makes a scan of the home folder an error, which deletes nothing: add that folder to its `keep`.
+
+No record cleans the data that an app keeps outside its caches:
+
+- The cookie jar of Safari: a report says that on macOS 26.6.2, Safari drops the whole jar at its next start when a rewrite loses the trailer of `Cookies.binarycookies`.
+- The history file of Safari: a report says that the history comes back from another device while iCloud syncs Safari.
+- The SQLite databases of apps: a row delete depends on the schema of each version of the app.
+- Deleted files and free space: APFS writes each change to a new block, so an overwrite does not reach the old blocks, and FileVault keeps them encrypted.
