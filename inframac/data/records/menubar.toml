@@ -231,6 +231,10 @@ key = "MenuItemHidden"
 value = true
 roles = ["owner"]
 
+# A report says that, from macOS 11, `NSStatusItem Visible Siri` of
+# `com.apple.systemuiserver` changes nothing. On a desktop under macOS 27.3.1,
+# that domain named its one item by the bundle ID of its menu extra, in
+# `NSStatusItem VisibleCC com.apple.menuextra.TimeMachine`.
 [[defaults]]
 domain = "com.apple.Siri"
 key = "StatusMenuVisible"

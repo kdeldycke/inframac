@@ -4,6 +4,8 @@ cost = "The assets that macOS downloads on demand stop arriving. Software Update
 
 [daemon."com.apple.AssetCache.builtin"]
 # On macOS 27.3.1, the manual page of `AssetCacheManagerUtil` says that Content Caching is off by default, and `AssetCacheManagerUtil status` prints `Activated: false` while it is off. A report on macOS 10.15 read `Activated = 0;` there instead, and turned Content Caching off with `AssetCacheManagerUtil deactivate`. A report on macOS 11 read `Activated: false`.
+#
+# On macOS 27.3.1, while Content Caching is off, `AssetCacheManagerUtil isActivated` prints nothing on the standard output: it prints `Content caching is deactivated: (no error)` on the standard error, and exits with 1. A report says the same of the standard error on macOS 26.6.2.
 program = "/usr/libexec/AssetCache/AssetCache"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"

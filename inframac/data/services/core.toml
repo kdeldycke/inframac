@@ -192,7 +192,7 @@ role = "XProtect and malware removal checks."
 #
 # On macOS 27.3.1, `socketfilterfw --getstealthmode` prints `Firewall stealth mode is on` while stealth mode is on, and the first line of `socketfilterfw --listapps` is `Total number of apps = {count}`. A report on macOS 10.12 read `enabled` as the third word of the first answer, and the count on the line of the second answer that held `ALF`.
 #
-# On macOS 27.3.1, without root, `socketfilterfw --getloggingmode` and `socketfilterfw --getloggingopt` exit with 255 and print a usage text that lists no logging option. The binary still carries a longer usage text with `--setloggingmode on | off` and `--setloggingopt throttled | brief | detail`, and the answer `Log mode is on`. A report on macOS 10.15 turned the log of the firewall on with `--setloggingmode on`, and `--getloggingmode` then printed `Log mode is on`.
+# On macOS 27.3.1, without root, `socketfilterfw --getloggingmode` and `socketfilterfw --getloggingopt` exit with 255 and print a usage text that lists no logging option. The binary still carries a longer usage text with `--setloggingmode on | off` and `--setloggingopt throttled | brief | detail`, and the answer `Log mode is on`. A report on macOS 10.15 turned the log of the firewall on with `--setloggingmode on`, and `--getloggingmode` then printed `Log mode is on`. A report on macOS 26.6.2 says that `sudo socketfilterfw --setloggingmode on` fails, and that the usage text lists no logging option there either.
 #
 # ```{todo}
 # Run `sudo socketfilterfw --getloggingmode` on macOS 27, to check whether root can still read and set the log of the firewall.
@@ -860,6 +860,8 @@ role = "Mounts the cryptexes of Safari and of security responses."
 #
 # A report says that, on macOS 27.2.1, Gatekeeper blocked an app whose Developer ID certificate had been revoked, with the alert `Malware Blocked and Moved to Trash`. `codesign --verify --strict` returned `CSSMERR_TP_CERT_REVOKED` (`0x8001210C`) on each architecture, and the XProtect scan found no malware.
 #
+# On macOS 27.3.1, `syspolicyd` carries the key `GKAutoRearm` of the domain `com.apple.security`, and its background task `com.apple.security.syspolicy.rearm` runs once a day, at the priority `Maintenance`. A report of 2015 says that Gatekeeper turns itself on again 30 days after a person turns it off, unless `GKAutoRearm` of `/Library/Preferences/com.apple.security` is `false`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 61 MB, for the system.
 program = "/usr/libexec/syspolicyd"
 starts = ["on an event", "on demand"]
@@ -1041,7 +1043,7 @@ role = "Registers privileged helpers and login items."
 [daemon."com.openssh.sshd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
-# On macOS 27.3.1, the usage text of `systemsetup` says that `-setremotelogin` requires Full Disk Access, and that `systemsetup -f -setremotelogin off` turns Remote Login off without a question. The binary carries the error `setremotelogin: Turning Remote Login on or off requires Full Disk Access privileges.` A report on macOS 10.15 says the same of `-setremotelogin off`. The question that `-f` skips is `Do you really want to turn remote login off? If you do, you will lose this connection and can only turn it back on locally at the server (yes/no)?`, which the binary carries. A report on macOS 10.12 says that a script waits at that question without `-f`.
+# On macOS 27.3.1, the usage text of `systemsetup` says that `-setremotelogin` requires Full Disk Access, and that `systemsetup -f -setremotelogin off` turns Remote Login off without a question. The binary carries the error `setremotelogin: Turning Remote Login on or off requires Full Disk Access privileges.` A report on macOS 10.15 says the same of `-setremotelogin off`. The question that `-f` skips is `Do you really want to turn remote login off? If you do, you will lose this connection and can only turn it back on locally at the server (yes/no)?`, which the binary carries. A report on macOS 10.12 says that a script waits at that question without `-f`. A report that names no version of macOS says that, without Full Disk Access, `systemsetup -setremotelogin off` leaves Remote Login on and still exits with 0.
 #
 # On macOS 27.3.1, `sshd` and `/usr/bin/ssh` run OpenSSH 10.6p1. The `100-macos.conf` files of `/etc/ssh/sshd_config.d` and `/etc/ssh/ssh_config.d` include `/etc/ssh/crypto.conf`, a link to `crypto/apple.conf`. That file puts `ecdh-sha2-nistp256` first in the key exchange algorithms, with `KexAlgorithms ^ecdh-sha2-nistp256`. `crypto/fips.conf` allows only that algorithm. The comment of each file gives the `ln -fs` command that selects it.
 #

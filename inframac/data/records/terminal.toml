@@ -71,3 +71,12 @@ roles = ["desktop", "owner"]
 service = "DeveloperTool"
 client = "com.apple.Terminal"
 roles = ["workstation"]
+
+# On macOS 27.3.1, `/etc/zshrc` runs `/etc/zshrc_Apple_Terminal` in each zsh
+# that Terminal starts. For Resume, that file saves the state of each window in
+# `~/.zsh_sessions`, with a copy of the commands typed in it, and merges these
+# commands into the shared history, `~/.zsh_history`. When a shell exits, it
+# deletes the files of `~/.zsh_sessions` older than two weeks, at most once a
+# day. `SHELL_SESSION_HISTORY=0` keeps one history for all windows, and
+# `SHELL_SESSIONS_DISABLE=1`, like in `~/.zshenv`, turns the whole mechanism
+# off. `/etc/zshrc` keeps 1000 lines of history, with `SAVEHIST`.

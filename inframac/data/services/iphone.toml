@@ -49,10 +49,12 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.usbmuxd"]
+# On macOS 27.3.1, this daemon runs as `_usbmuxd`, which owns `/var/db/lockdown`. A report says that this folder keeps the pairing records of the iPhones and iPads that the Mac trusts. Without them, each device asks again whether to trust the Mac, and its syncs and backups wait for that answer.
 program = "/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/Resources/usbmuxd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Connects the Mac to iPhones and iPads, over USB or Wi-Fi."
 
 [agent."com.apple.AMPDeviceDiscoveryAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
@@ -63,7 +65,7 @@ first-seen = "27.2.1"
 role = "Finds the devices of Music, not the Bluetooth of AirPods."
 
 [agent."com.apple.AMPDevicesAgent"]
-# On macOS 27.2.1, the backups that Finder makes of an iPhone or iPad go to `~/Library/Application Support/MobileSync/Backup`, in one folder per device.
+# On macOS 27.2.1, the backups that Finder makes of an iPhone or iPad go to `~/Library/Application Support/MobileSync/Backup`, in one folder per device. A report that names no version of macOS says that a delete in that folder fails without Full Disk Access.
 #
 # On macOS 27.3.1, the binary of this agent names a folder for the firmware of each kind of device, like `iPhone Software Updates`, `iPad Software Updates`, `Apple Watch Software Updates` and `Mac Software Updates`, and a folder `iPhone Carrier Support`. On a desktop under macOS 27.3.1, `~/Library/iTunes` held only `iPhone Carrier Support/version`: a property list of the carrier bundles of iPhones, each with a URL on `updates.cdn-apple.com`. A report says that the firmware folders are in `~/Library/iTunes` too, and that each one keeps the firmware that the Mac downloaded to update or restore a device. Without it, the next update or restore downloads the firmware again.
 #

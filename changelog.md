@@ -175,6 +175,18 @@
 - Note the keys of the Dock, Finder, Mail, Safari, disk images and the global domain that setup scripts write, and which of them the binaries of macOS 27.3.1 carry.
 - Note that no binary of macOS 27.3.1 carries `network_enable-l4s`, and the defaults of its L4S kernel settings.
 - Note what `bless --create-snapshot` and `--last-sealed-snapshot` do, as the manual page of macOS 27.3.1 says.
+- Note a report that `sudo socketfilterfw --setloggingmode on` fails on macOS 26.6.2.
+- Note that `AssetCacheManagerUtil isActivated` answers only on the standard error on macOS 27.3.1, while Content Caching is off.
+- Note the `GKAutoRearm` key and the daily rearm task of `syspolicyd` on macOS 27.3.1, and a report that Gatekeeper turns itself on again.
+- Note a report that `systemsetup -setremotelogin off` exits with 0 and leaves Remote Login on without Full Disk Access.
+- Note that macOS 27.3.1 keeps the saved windows of each app in the container of `talagent`, not in `~/Library/Saved Application State`.
+- Note the keys of `com.apple.finder` that hold the recent folders and the history of Go to Folder, on macOS 27.3.1.
+- Give `usbmuxd` a role, and note the owner of `/var/db/lockdown`, which a report says holds the pairing records of iPhones and iPads.
+- Note a report that a delete in the backups of iPhones and iPads fails without Full Disk Access.
+- Note a report that only a profile turns media sharing off from macOS 15, and the pane of System Settings that carries its key.
+- Note a report that `NSStatusItem Visible Siri` of `com.apple.systemuiserver` changes nothing from macOS 11.
+- Note how the zsh of Terminal keeps a history for each window in `~/.zsh_sessions` on macOS 27.3.1, and how to turn that off.
+- Note that SIP protects only `com.apple.kext.caches` in `/System/Library/Caches` on macOS 27.3.1, against a report that root cannot clear that folder.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

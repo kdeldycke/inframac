@@ -60,6 +60,8 @@ added = "15.8.2"
 #
 # On macOS 27.2.1, each account keeps its Trash in `~/.Trash`. On a desktop, that folder carried the access control entry `group:everyone deny delete`. A report says that, on macOS 10.13.6, once a script had deleted that folder, Finder deleted each file at once, without the Trash.
 #
+# On macOS 27.3.1, Finder keeps the folders of Go > Recent Folders in the `FXRecentFolders` key of `com.apple.finder`, each with its name and a bookmark. It keeps the last path typed in Go > Go to Folder in `GoToField`, and the earlier ones in `GoToFieldHistory`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 242 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder"
 starts = ["kept alive"]
@@ -212,6 +214,8 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.talagent"]
+# Its manual page, of 2010, says that `talagent -dump {bundle ID}` prints the saved state of an app, which is usually in `~/Library/Saved Application State`, and that the agent changes the key that encrypts the images of the windows from time to time. On a desktop under macOS 27.3.1, that folder did not exist. The saved state of each app sat in the container of this agent, in `~/Library/Daemon Containers/{UUID}/Data/Library/Saved Application State`, one `.savedState` folder per app, and a sandboxed app kept its own in the same path of its container. A report says that macOS 15 moved the state into a container that macOS protects, and that up to macOS 14, the key of the state sat next to it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 50 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/talagentd"
 starts = ["on a schedule", "on demand"]
