@@ -1603,7 +1603,7 @@ description = "Background downloads of the system and apps."
 #
 # A report on macOS 27.2 says that `NSPasteboard.accessBehavior` answered `alwaysAllow` to a program that `launchd` started, and that the program read and wrote the pasteboard with no prompt. The same report says that a Mac set to ask showed one prompt, the first time.
 #
-# A report of 2015 says that on OS X, `pbcopy` and `pbpaste` in a session of `tmux` can need the third-party wrapper `reattach-to-user-namespace` to reach the pasteboard.
+# A report of 2015 says that on OS X, `pbcopy` and `pbpaste` in a session of `tmux` can need the third-party wrapper `reattach-to-user-namespace` to reach the pasteboard. A setup removed that wrapper in 2018. In 2026, its `tmux` still pipes the selection of the copy mode to `pbcopy` alone: no test checked it.
 #
 # On macOS 27.3.1, the manual page of `pbcopy` says that `pbcopy` and `pbpaste` take the encoding of their input and output from the locale variables, like `LANG`, and use the standard C encoding when the locale gives none. On that version, `launchctl print` lists only `PATH` in the default environment of this agent. A setup script of 2023 that runs `pbcopy` and `pbpaste` as jobs of `launchd`, on ports of `127.0.0.1`, sets `LC_CTYPE` to `UTF-8` in their `EnvironmentVariables`.
 #
