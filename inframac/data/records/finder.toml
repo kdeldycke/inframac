@@ -100,6 +100,13 @@ restart = ["Finder"]
 # A script of 2020 shows the `Library` folder of the home folder in Finder with
 # `chflags nohidden ~/Library`. On macOS 27.3.1, the manual page of `chflags`
 # still describes the `hidden` flag, which hides an item from the GUI.
+#
+# Setup scripts hide an item with `SetFile -a V`. On macOS 27.3.1, the manual
+# page of `SetFile` says that Xcode 6 deprecated it, and `/usr/bin/SetFile` runs
+# the copy of the Command Line Tools. On an APFS volume, `SetFile -a V` set the
+# `hidden` flag that `ls -lO` shows, and also wrote a `com.apple.FinderInfo`
+# extended attribute. `chflags hidden` set the flag alone, and `GetFileInfo -a`
+# then printed a lowercase `v`, which marks the attribute as off.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleShowAllFiles"
@@ -268,6 +275,10 @@ restart = ["Finder"]
 # Setup scripts for macOS 10.9 to 10.11 set `EmptyTrashSecurely` of
 # `com.apple.finder` to 1, to empty the Trash securely. No system binary of
 # macOS 27.3.1 carries that key, so the write changes nothing.
+#
+# Setup scripts move files to the Trash with `mv`, to `~/.Trash`. On macOS
+# 27.3.1, `/usr/bin/trash` moves files and folders to the trash of the account:
+# its manual page says that it first appeared in macOS 15.0.
 
 # Disable the warning before emptying the Trash
 [[defaults]]

@@ -1,6 +1,10 @@
 # A server takes SSH keys only. `sshd` reads the files of `sshd_config.d` in name
 # order and keeps the first value of each option, so this file comes before the
 # `100-macos.conf` of the system. The FileVault unlock over SSH does not read it.
+# On macOS 27.3.1, `100-macos.conf` sets `UsePAM yes`. The manual page of
+# `sshd_config` says that PAM keyboard-interactive authentication then usually
+# serves the same role as password authentication, and that
+# `KbdInteractiveAuthentication` is on by default: so this file turns off both.
 [[file]]
 path = "/etc/ssh/sshd_config.d/010-key-only.conf"
 content = """

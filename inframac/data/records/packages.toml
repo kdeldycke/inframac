@@ -19,6 +19,14 @@
 # `gitcredentials` says. `git config --get-all credential.helper` still lists
 # `osxkeychain` first.
 #
+# On macOS 27.3.1, no `/etc/gitconfig` exists: with the `git` of the Command
+# Line Tools, `git config --system --list` fails with
+# `fatal: unable to read config file '/etc/gitconfig': No such file or directory`,
+# and `git config --list --show-scope` gives the scope `unknown` to its own
+# file. The `git` of Homebrew, version 2.98.0, reads
+# `/opt/homebrew/etc/gitconfig` as its system file, which also sets
+# `credential.helper` to `osxkeychain`.
+#
 # Setup scripts set `core.ignorecase` and `core.precomposeunicode` to `false`
 # in `~/.gitconfig`. Under macOS 27.3.1, on an APFS volume that ignores case,
 # `git init` of the same `git` wrote both keys at `true` in the `.git/config`

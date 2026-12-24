@@ -214,6 +214,11 @@ value = true
 roles = ["owner"]
 restart = ["Dock"]
 
+# The Dock payload of the device management reference of macOS 27.3 sets the
+# position of the Dock on the screen with `orientation`: `bottom`, `left` or
+# `right`. Its `position-immutable` locks that position. The Dock of macOS
+# 27.3.1 carries both keys.
+
 # Hot corners
 # Possible values:
 # - `0`: no-op

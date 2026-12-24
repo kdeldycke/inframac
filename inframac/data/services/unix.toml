@@ -48,6 +48,8 @@ added = "15.8.2"
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
 # On macOS 27.3.1, with the daemon off and no `/var/db/locate.database`, `/usr/bin/locate` exits with 1 and prints `WARNING: The locate database (/var/db/locate.database) does not exist.` It then gives `sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.locate.plist`, which turns the daemon on. The property list starts `locate.updatedb` each Saturday at 3:15, and keeps it alive while that file does not exist.
+#
+# Setup scripts make `locate` an alias of `mdfind -name`, which searches the index of Spotlight for file names only, as its manual page says. On a laptop under macOS 27.3.1, it found `/private/etc/zshrc_Apple_Terminal`, but not `/usr/libexec/locate.updatedb`.
 program = "/usr/libexec/locate.updatedb"
 starts = ["kept alive", "on a schedule"]
 disabled = true

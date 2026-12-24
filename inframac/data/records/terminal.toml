@@ -36,6 +36,14 @@ roles = ["desktop", "owner"]
 # a copy, like "Monokai Soda 1". The value file holds the profile as Terminal
 # stores it under `Window Settings`. Terminal writes its profiles back when it
 # quits, so apply this record over SSH, or with Terminal closed.
+#
+# In a profile, `shellExitAction` holds the choice of *When the shell exits* in
+# the Shell tab of the settings of Terminal: 0 closes the window, 1 closes it if
+# the shell exited cleanly, and 2 keeps it open. On macOS 27.3.1, of the 12
+# profiles that Terminal 2.15 ships in `Initial Settings`, only Pro holds that
+# key, at 2. Setup scripts set it in the Basic profile with `PlistBuddy`, whose
+# `Set` fails on an entry that the file does not hold, with
+# `Set: Entry, ":Window Settings:Basic:shellExitAction", Does Not Exist`.
 [[defaults]]
 domain = "com.apple.Terminal"
 key = "Window Settings"
@@ -85,6 +93,15 @@ roles = ["workstation"]
 # day. `SHELL_SESSION_HISTORY=0` keeps one history for all windows, and
 # `SHELL_SESSIONS_DISABLE=1`, like in `~/.zshenv`, turns the whole mechanism
 # off. `/etc/zshrc` keeps 1000 lines of history, with `SAVEHIST`.
+#
+# On macOS 27.3.1, `/etc/zshrc` binds Delete, Home, End, Up and Down, with the
+# sequences of the terminfo entry of `TERM`, in the `main` keymap of zsh. The
+# manual page of `zshzle` says that `main` is `viins` when `VISUAL` or `EDITOR`
+# holds `vi` as the shell starts, and `emacs` otherwise. So with `EDITOR=vim`, a
+# `bindkey -e` in `~/.zshrc` gives a keymap without these bindings: under zsh
+# 5.9 with the `TERM` `xterm-256color`, `bindkey` then gave `undefined-key` for
+# Delete, `^[[3~`, and for Home and End, and `up-line-or-history` for Up.
+# Setup scripts bind `^[[3~` to `delete-char` again after `bindkey -e`.
 #
 # On macOS 27.3.1, `/etc/zshrc_Apple_Terminal` adds `update_terminal_cwd` to the
 # `precmd` hooks of zsh, and `/etc/bashrc_Apple_Terminal` adds it to
@@ -179,6 +196,21 @@ roles = ["workstation"]
 # page does not name that variable. `--no-xattrs` left the pax headers out. GNU
 # tar 1.35 extracted each `._` entry as a file, and printed
 # `Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'`.
+#
+# A report of 2024 says that the `sed` of macOS takes an optional group, like
+# `(x)?`, only with `-E`, and uses `{0,1}` in its place. On macOS 27.3.1,
+# `/usr/bin/sed` reads a basic regular expression without the enhanced
+# features of the manual page of `re_format`: `\?`, `\+` and `\|` match the
+# characters `?`, `+` and `|`. So `s/a\(x\)\?b/y/` leaves `ab` as it is, where
+# GNU sed 4.10 changes it to `y`. `\{0,1\}` makes a group optional in both, and
+# so does `?` with `-E`.
+#
+# On macOS 27.3.1, `/usr/bin/grep` is BSD grep 2.6.0, which takes default
+# options from `GREP_OPTIONS`, like `--color=auto`: GNU grep 3.12 ignores that
+# variable, with no warning. `ls` shows colors on a terminal when `CLICOLOR` is
+# set, and also off a terminal with `CLICOLOR_FORCE`, as its manual page says.
+# `/usr/bin/find` needs a folder before its expression: `find -name {file}`
+# fails with `find: illegal option -- n`.
 #
 # On macOS 27.3.1, Terminal starts the shell of each window with
 # `login -pfl {account} /bin/bash -c "exec -la zsh /bin/zsh"`, where `/bin/zsh`

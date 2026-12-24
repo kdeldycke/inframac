@@ -157,3 +157,8 @@ supply = "battery"
 setting = "sleep"
 value = 5
 roles = ["workstation"]
+
+# Scripts read the state of the lid of a laptop with
+# `ioreg -r -k AppleClamshellState`. On a laptop under macOS 27.3.1 with its lid
+# open, that command printed `"AppleClamshellState" = No` and
+# `"AppleClamshellCausesSleep" = Yes`.

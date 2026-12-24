@@ -1382,6 +1382,8 @@ description = "Frees purgeable space, like old local snapshots, when the disk fi
 #
 # A report on OS X 10.9 says that `cfprefsd` caches the preferences from that version, so a change that `PlistBuddy` writes in a preferences file takes effect only after `killall cfprefsd`.
 #
+# Setup scripts run `defaults read` on a domain after a change that `PlistBuddy` writes in its file. On a laptop under macOS 27.3.1, after a `defaults write` of a key in a scratch domain named by its path, `PlistBuddy` changed the value in the file, and `defaults read` printed the new value at once. No test checked a domain named by its name, or what an app that runs reads.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 30 MB, in the sessions of 3 accounts.
 program = "/usr/sbin/cfprefsd"
 starts = ["on demand"]
