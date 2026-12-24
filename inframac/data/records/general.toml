@@ -1,4 +1,15 @@
 # Enable ctrl+option+cmd to drag windows.
+#
+# A report on macOS 27.0 drags a window from any point with Control-Command, and
+# says that AppKit reads the key when an app starts: an app that runs keeps its
+# old behavior until it starts again.
+#
+# ```{todo}
+# In an `owner` session of macOS 27.3, start an app after this record, and
+# check which keys drag its window from any point: Control-Command, as a report
+# on macOS 27.0 says, or Control-Option-Command. Correct the first line of this
+# note to match. If no keys drag it, test the key in `NSGlobalDomain`.
+# ```
 [[defaults]]
 domain = "com.apple.universalaccess"
 key = "NSWindowShouldDragOnGesture"

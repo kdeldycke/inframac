@@ -91,7 +91,9 @@ value = 1
 roles = ["owner"]
 
 # Keep the macOS default, “natural” scrolling: the content follows the fingers,
-# as on a touch screen. Deleting the key removes an older override.
+# as on a touch screen. Deleting the key removes an older override. A report on
+# macOS 27.0 says that this one key sets the direction of the mouse and of the
+# trackpad, so that no setting of macOS gives them opposite directions.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.swipescrolldirection"
@@ -155,6 +157,24 @@ domain = "NSGlobalDomain"
 key = "InitialKeyRepeat"
 value = 10
 roles = ["owner", "admin", "guest"]
+
+# macOS keeps the shortcuts of Keyboard Shortcuts, in the Keyboard pane, in the
+# `AppleSymbolicHotKeys` dictionary of `com.apple.symbolichotkeys`, by number. A
+# report on macOS 27.0 says that 79 and 81 move to the Space at the left and at
+# the right, with Control-Left Arrow and Control-Right Arrow by default. A drag
+# of a window to another Space needs them: while a drag holds a window, these
+# shortcuts move the window with the Space, and with the two shortcuts off, the
+# window stays. The same report gives 27 for the move of the focus to the next
+# window, 31 for a picture of an area to the clipboard, and 32 to 35 for Mission
+# Control and App Exposé.
+#
+# The same report says that the `parameters` of a shortcut hold the character,
+# or 65535 for none, then the key code and the mask of the modifier keys, and
+# that macOS adds the bit `0x800000` of the Fn key to the mask of a shortcut on
+# an arrow key. It applies a change with no new login through
+# `activateSettings -u`, in
+# `/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources`.
+# On macOS 27.3.1, that program carries `AppleSymbolicHotKeys`.
 
 # Set language and text formats
 # Note: if you’re in the US, replace `EUR` with `USD`, `Centimeters` with

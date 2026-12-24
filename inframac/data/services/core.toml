@@ -656,6 +656,8 @@ description = "Tracks the login sessions."
 # No system binary of macOS 27.3.1 carries `PowerButtonDisabled`, a key of `/Library/Preferences/com.apple.loginwindow` that some tools write to hide the Restart, Sleep and Shut Down buttons of the login window. On that version, `loginwindow` carries `PowerOffDisabled`, and the shared cache carries `RestartDisabled`, `ShutDownDisabled` and `SleepDisabled`.
 #
 # On macOS 27.3.1, `lastUserName` of `/Library/Preferences/com.apple.loginwindow` held the short name of the account that was logged in, and `loginwindow` carries the log line `launchWorkspace - setting lastUserName: %@`. The file has mode 644, so any account can read it. A script of 2020 reads it to find the last account that logged in.
+#
+# A report on macOS 27 says that `loginwindow` sometimes keeps the secure keyboard entry on after an unlock of the screen, and that only a new lock and unlock turns it off. While a process holds that entry, no event tap sees the keyboard. `ioreg -l -w 0` names the process in `kCGSSessionSecureInputPID`, and shows `CGSSessionScreenIsLocked` while the screen is locked. On macOS 27.3.1, the shared cache carries `kCGSSessionSecureInputPID`, and `loginwindow` carries `CGSSessionScreenIsLocked`.
 program = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"
 starts = ["on demand"]
 added = "15.8.2"

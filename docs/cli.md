@@ -47,6 +47,18 @@ The check of that access opens the system TCC database, which the `privacy` reco
 On a Mac with macOS 27.3 or later, give the app that runs inframac, like Terminal, full disk access to some folders alone, then run `check`. If the TCC database opens there while the keys of a sandboxed app stay hidden, make the check read a file that only a full grant opens.
 ```
 
+A report on macOS 27.0 says that `defaults write com.apple.universalaccess` fails with `Could not write domain com.apple.universalaccess` in a process without full disk access, and that a read of the domain works. The `defaults` records of that domain, like `reduceMotion`, name no gate.
+
+```{todo}
+On macOS 27.3, write a key of `com.apple.universalaccess` from a process without full disk access. If the write fails, give the `defaults` records of that domain the `full-disk-access` gate.
+```
+
+A report on macOS 27.0 says that, without the Automation of System Events, `osascript` waits on a command to System Events, then fails with `-1712`, the timeout of an Apple event. A `login-item` record reports ✋ blocked on the refusal `-1743` alone, and ❗ error on another failure.
+
+```{todo}
+On macOS 27.3, run `check` from a `launchd` agent while nobody answers the request for the Automation of System Events. If `osascript` fails with `-1712`, report the `login-item` records ✋ blocked, as for `-1743`: see the docstring of `inframac/ops/login_items.py`.
+```
+
 Each run of `apply` and `check` prints a table of every record, then the count of each status. Long values and notes wrap to the width of the terminal. The records that drift, fail or wait on a step done by hand come last, next to the count. Within a status, the rows follow the machine, the account and the record ID. A run on one machine names it once, on the line of the count, in place of its column, and the `account` commands do the same for their account. Each run also writes its full log to `~/Library/Logs/inframac/`.
 
 Each status comes after its emoji: in the table, in the count, and on the [status page](#status-page). JSON, CSV and the other formats that scripts read keep the plain status, and every column:

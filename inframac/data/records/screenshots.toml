@@ -1,7 +1,9 @@
 # Screenshots and screen recordings go to the Downloads folder of each account,
 # not to its Desktop. On macOS 27.2.1, `location` alone left new screenshots on
 # the Desktop: the Options menu of Cmd+Shift+5 writes a location per capture
-# type, with a `~` path.
+# type, with a `~` path. A report on macOS 27.0 says that `screencapture` does
+# not create a missing folder: with a `location` that names one, new screenshots
+# go to the Desktop, with no message.
 
 [[defaults]]
 domain = "com.apple.screencapture"

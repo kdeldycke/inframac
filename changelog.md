@@ -50,7 +50,7 @@
 - Open the features of the readme with the memory that a server frees, and the privacy settings of a single-user laptop.
 - Add descriptions and notes to the services of the accessibility, analytics, audio and video, Bluetooth, core, developer tools, device management, disk, display, Home, iCloud, iPhone, location, Messages and Music families.
 - Add descriptions and notes to the services of the notification, Other, printing, Screen Time, session apps, Siri, software update, Spotlight, System Settings, text input, Touch ID, UNIX, VPN, Wallet and Wi-Fi families.
-- Add notes to the records of the App Store, the battery, the Dock, Finder, the general settings, iCloud, input, Mail, the menu bar, onboarding, Safari, the screen saver, security, telemetry, Terminal and Time Machine.
+- Add notes to the records of the App Store, the battery, the Dock, Finder, the general settings, iCloud, input, Mail, the menu bar, onboarding, Safari, the screen saver, the screenshots, security, telemetry, Terminal and Time Machine.
 - Add notes and open tests to the CLI, configuration, design and services pages, and to the server tutorial.
 - List 42 more projects as read in the benchmark.
 

@@ -75,6 +75,15 @@ A report that names no version of macOS says that a read of some folders of
 `com.apple.AddressBook` and `com.apple.AddressBookSourceSync`. On a desktop
 under macOS 27.3.1, that folder held the first five, with no flag and no access
 control entry.
+
+A report on macOS 27.0 says that `screencapture` fails with
+`could not create image from rect` without Screen Recording, and that the
+mouse and keyboard events that a program posts without Accessibility change
+nothing, with no error. A report on macOS 27 says that App Management refuses
+each change inside the bundle of a notarized app that ran once, even to root,
+with `Operation not permitted` on each file, where a rename of the whole bundle
+works. The same report says that macOS refuses each write to a bundle for about
+half a second while it checks the first launch of that bundle.
 """
 
 from __future__ import annotations

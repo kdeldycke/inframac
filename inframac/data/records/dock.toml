@@ -77,7 +77,11 @@ value = false
 roles = ["owner"]
 restart = ["Dock"]
 
-# Don't show recent applications in the dock
+# Don't show recent applications in the dock. The Dock keeps them in the
+# `recent-apps` array of this domain, which the Dock of macOS 27.3.1 carries. A
+# report on macOS 27.0 says that each run of headless Chrome adds one more icon
+# of Chrome to that list, and that an empty `recent-apps` array and a restart of
+# the Dock clear it.
 [[defaults]]
 domain = "com.apple.dock"
 key = "show-recents"
@@ -117,10 +121,22 @@ restart = ["Dock"]
 # On macOS 27.3.1, no system binary carries these keys either, nor
 # `springboard-show-animation-duration` or `workspaces-swoosh-animation-off`.
 # The Dock of that version carries `workspaces-edge-delay`, which setup scripts
-# set to 0: no test checked what it changes.
+# set to 0. A report on macOS 27.0 says that it sets the pause before the Space
+# changes while a drag holds a window at the edge of the screen: no test checked
+# it.
 # Setup scripts also write `expose-group-by-app`, to group the windows of
 # Mission Control by app. No system binary of macOS 27.3.1 carries that key: the
 # Dock carries `expose-group-apps`.
+#
+# The Dock of macOS 27.3.1 also carries `workspaces-auto-swoosh`,
+# `firenze-animation-time` and `xfade-duration`. In a report on macOS 27.0, with
+# three displays and Displays have separate Spaces off, none of them made a
+# switch to the next Space faster. With no key, the switch took 1165 ms. After a
+# restart of the Dock, the median of three runs was 1147 ms with
+# `workspaces-auto-swoosh` at `false`, 1177 ms with `xfade-duration` at 0.2, and
+# 1216 ms with `firenze-animation-time` at 0.2. `expose-animation-duration` at
+# 0.2, 0.05 and 0.001, `workspaces-edge-delay` and Reduce motion did not make it
+# faster either.
 
 # Do not rearrange the Spaces by recent use: by default, a switch to an app in
 # another Space, like with Command-Tab, puts the two Spaces side by side, so
@@ -133,6 +149,10 @@ key = "mru-spaces"
 value = false
 roles = ["owner", "admin", "guest"]
 restart = ["Dock"]
+
+# A report on macOS 27.0 says that `spans-displays` at `true` in
+# `com.apple.spaces` turns Displays have separate Spaces off, and that a change
+# applies at the next login. The shared cache of macOS 27.3.1 carries that key.
 
 # Automatically hide and show the Dock
 [[defaults]]
