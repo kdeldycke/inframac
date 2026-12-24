@@ -17,6 +17,10 @@ key = "com.apple.scrollwheel.scaling"
 value = 0.6875
 roles = ["owner"]
 
+# Setup scripts also set `com.apple.mouse.linear` of the global domain to
+# `true`, to turn off the acceleration of the mouse pointer. The shared cache of
+# macOS 27.3.1 carries that key: no test checked it.
+
 # Trackpad: enable tap to click for this user and for the login screen
 [[defaults]]
 domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
@@ -42,6 +46,11 @@ domain = "NSGlobalDomain"
 key = "com.apple.mouse.tapBehavior"
 value = 1
 roles = ["owner"]
+
+# Setup scripts set `FirstClickThreshold` of
+# `com.apple.AppleMultitouchTrackpad` to 0, for a light click, and `Dragging` to
+# `true`, to drag without drag lock. The shared cache of macOS 27.3.1 carries
+# `FirstClickThreshold`. No test checked either key.
 
 # Trackpad: right-click by tapping with two fingers
 [[defaults]]
@@ -131,6 +140,12 @@ domain = "com.apple.universalaccess"
 key = "closeViewZoomFollowsFocus"
 value = true
 roles = ["owner"]
+
+# Setup scripts set `com.apple.keyboard.fnState` of the global domain to
+# `false`, so that the keys of the top row run the features printed on them.
+# They set `AppleFnUsageType` of `com.apple.HIToolbox` to 1, so that the Fn or
+# Globe key changes the input source. The shared cache of macOS 27.3.1 carries
+# both keys: no test checked them.
 
 # Disable press-and-hold for keys in favor of key repeat, in every account. In
 # an `admin` account with press-and-hold on, a held key did not repeat, and

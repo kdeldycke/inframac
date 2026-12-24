@@ -24,3 +24,11 @@ roles = ["desktop", "owner"]
 automaticEmojiSubstitutionEnablediMessage = false
 automaticQuoteSubstitutionEnabled = false
 continuousSpellCheckingEnabled = false
+
+# Setup scripts carry a command that sets `MMSShowSubject` of
+# `com.apple.MobileSMS` to `true`, to show a subject field in Messages. The
+# shared cache of macOS 27.3.1 carries that key: no test checked it. Messages of
+# that version runs in a sandbox, and its entitlements hold a read-write
+# exception for the shared domain `com.apple.MobileSMS`. On a desktop under that
+# version, the file of that domain was in `~/Library/Preferences`, not in the
+# container of Messages, so a record of that domain needs no `container`.

@@ -373,3 +373,10 @@ identifier = "inframac.apple-intelligence"
 uuid = "DD2E19E0-5D20-48DA-A5D9-663570E0BBCA"
 path = "/Library/Application Support/Apple Intelligence off.mobileconfig"
 roles = ["server"]
+
+# Setup scripts carry a command that writes `545129924` of
+# `com.apple.CloudSubscriptionFeatures.optIn` to `false`, to turn Apple
+# Intelligence off. The shared cache of macOS 27.3.1 carries the name of that
+# domain. On a desktop under that version, an account held no such domain, and
+# the keys of `com.apple.CloudSubscriptionFeatures.cache` named the features,
+# like `cloud.llm`, with no number. No test checked the key.

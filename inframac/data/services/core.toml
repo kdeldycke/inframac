@@ -1228,6 +1228,7 @@ added = "15.8.2"
 description = "Remote Management, which shares the VNC server with Screen Sharing."
 
 [agent."com.apple.TMHelperAgent"]
+# On macOS 27.3.1, its log lines say that it offers each new disk for the backups, unless `DoNotOfferNewDisksForBackup` is true in `com.apple.TimeMachine` or in `com.apple.TMHelperAgent`. They also say that it offers no disk in the Guest User account, no disk that holds the home folder, no disk that the user ignored, and no disk that it offered a short time before.
 program = "/System/Library/CoreServices/TimeMachine/TMHelperAgent.app/Contents/MacOS/TMHelperAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

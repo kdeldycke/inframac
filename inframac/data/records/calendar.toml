@@ -64,6 +64,10 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Calendar"]
 
+# Setup scripts carry a command that deletes `RecentlyUsedTimeZones` of
+# `com.apple.iCal`, to clear the list of the time zones that Calendar used last.
+# The shared cache of macOS 27.3.1 carries that key: no test checked it.
+
 # Show events in year view
 [[defaults]]
 domain = "com.apple.iCal"

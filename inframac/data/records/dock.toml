@@ -66,6 +66,10 @@ value = true
 roles = ["owner"]
 restart = ["Dock"]
 
+# Setup scripts set `scroll-to-open` to `true`, so that a scroll up on an icon of
+# the Dock shows the windows of its app, or opens its stack. No test checked it,
+# and a scan cannot tell for a key of 14 bytes.
+
 # Do not only show open applications in the Dock. The Dock payload of the device
 # management reference of macOS 27.3 says that `static-only` shows the items of
 # `static-apps` and `static-others` alone, and ignores those of
@@ -153,6 +157,11 @@ restart = ["Dock"]
 # A report on macOS 27.0 says that `spans-displays` at `true` in
 # `com.apple.spaces` turns Displays have separate Spaces off, and that a change
 # applies at the next login. The shared cache of macOS 27.3.1 carries that key.
+
+# Setup scripts set `AppleSpacesSwitchOnActivate` of the global domain to
+# `false`, so that a switch to an app does not move to a Space with its open
+# windows. The Desktop & Dock pane, the Dock and Finder of macOS 27.3.1 carry
+# that key: no test checked it.
 
 # Automatically hide and show the Dock
 [[defaults]]

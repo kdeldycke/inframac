@@ -111,6 +111,18 @@ mscp = "system_settings_personalized_advertising_disable"
 # translates a page with no connection of `translationd` to Apple.
 # ```
 
+# Setup scripts for macOS 26.6.2 set `Autogather` of
+# `com.apple.appleseed.FeedbackAssistant` to `false`, so that Feedback Assistant
+# does not gather large files by itself when it sends a report. The shared cache
+# of macOS 27.3.1 carries that key.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, find the setting of Feedback Assistant that
+# writes `Autogather`, and check that `false` turns off the automatic gathering
+# of large files. If it does, give the key to every account, as it protects
+# privacy.
+# ```
+
 # No location in the analytics of the Mac either: the row Mac Analytics of the
 # System Services of Location Services.
 [[location-service]]

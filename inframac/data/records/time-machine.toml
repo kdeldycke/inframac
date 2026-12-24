@@ -1,4 +1,6 @@
-# Prevent Time Machine from prompting to use new hard drives as backup volume
+# Prevent Time Machine from prompting to use new hard drives as backup volume.
+# On macOS 27.3.1, `TMHelperAgent` reads this key: see the notes of
+# `com.apple.TMHelperAgent` on the services page.
 [[defaults]]
 domain = "com.apple.TimeMachine"
 key = "DoNotOfferNewDisksForBackup"

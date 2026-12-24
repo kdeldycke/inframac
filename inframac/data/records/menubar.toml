@@ -331,6 +331,11 @@ key = "TimeAnnouncementsEnabled"
 value = false
 roles = ["owner"]
 
+# Setup scripts also set `DateFormat` of `com.apple.menuextra.clock` to a
+# pattern of the date and time. On a desktop under macOS 27.3.1, the domain held
+# no such key, beside the keys above and `ShowAMPM`. No test checked whether the
+# clock reads it, and a scan cannot tell for a key of 10 bytes.
+
 # On macOS 15.3.2, each app keeps the positions of its menu bar items in its own
 # `defaults` domain, which a drag with Command held updates.
 #

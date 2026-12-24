@@ -6,6 +6,10 @@ value = 0
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 
+# Setup scripts also carry a command that sets `SmartQuotes` of this domain to
+# `false`, so that TextEdit keeps each quote as typed. TextEdit of macOS 27.3.1
+# carries that key: no test checked it.
+
 # Open and save files as UTF-8 in TextEdit
 [[defaults]]
 domain = "com.apple.TextEdit"

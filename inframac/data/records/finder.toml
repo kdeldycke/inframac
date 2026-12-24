@@ -51,6 +51,10 @@ value = "file://{home}/"
 roles = ["owner"]
 restart = ["Finder"]
 
+# Setup scripts set `FinderSpawnTab` to `false`, so that a folder opens in a new
+# window, not in a tab. Finder of macOS 27.3.1 carries that key: no test checked
+# it.
+
 # Don't show icons for hard drives, servers, and removable media on the desktop
 [[defaults]]
 domain = "com.apple.finder"
@@ -140,6 +144,9 @@ restart = ["Finder"]
 "TB Item Identifiers" = ["com.apple.finder.BACK", "com.apple.finder.PATH", "com.apple.finder.SWCH", "com.apple.finder.ARNG", "NSToolbarFlexibleSpaceItem", "com.apple.finder.SRCH", "com.apple.finder.ACTN"]
 "TB Display Mode" = 2
 
+# Keep folders on top when sorting by name, in the windows of Finder. Setup
+# scripts also set `_FXSortFoldersFirstOnDesktop` to `true`, to do the same on
+# the desktop: Finder of macOS 27.3.1 carries that key.
 [[defaults]]
 domain = "com.apple.finder"
 key = "_FXSortFoldersFirst"
@@ -360,3 +367,7 @@ FontSize = 11
 ShowPreview = true
 ShowIconThumbnails = true
 ArrangeBy = "dnam"
+
+# Setup scripts also set `_FXEnableColumnAutoSizing` to `true`, so that the
+# columns of the column view change their width to fit their content. Finder of
+# macOS 27.3.1 carries that key: no test checked it.

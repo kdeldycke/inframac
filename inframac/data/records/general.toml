@@ -23,7 +23,8 @@ key = "AppleInterfaceStyleSwitchesAutomatically"
 value = true
 roles = ["owner"]
 
-# Set sidebar icon size to medium
+# Set sidebar icon size to medium: 3 sets it to large. The Appearance pane of
+# macOS 27.3.1 carries this key.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSTableViewDefaultSizeMode"
@@ -186,6 +187,10 @@ roles = ["admin", "guest"]
 # `com.apple.universalaccess`. Then test them as records for the `admin` and
 # `guest` accounts: an animated image in Safari must stay still.
 # ```
+
+# Setup scripts carry a command that sets `showWindowTitlebarIcons` of
+# `com.apple.universalaccess` to `false`, to hide the icon in the title bar of a
+# window. The shared cache of macOS 27.3.1 carries that key: no test checked it.
 
 # No Live Text for the `admin` and `guest` accounts, which select no text in
 # images. On macOS 27.2.1, the switch of Language & Region writes this key, and
@@ -354,6 +359,10 @@ value = true
 roles = ["owner"]
 
 # Keep all windows open from previous session.
+#
+# Setup scripts carry a command that sets the same key to `true` in the global
+# domain, so that each app keeps its windows when it quits. The Desktop & Dock
+# pane of macOS 27.3.1 carries that key.
 [[defaults]]
 domain = "com.apple.systempreferences"
 key = "NSQuitAlwaysKeepsWindows"
