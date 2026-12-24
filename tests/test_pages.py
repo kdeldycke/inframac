@@ -610,12 +610,12 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
     ci = f"[{emojis['ci']} `ci`](../roles.md#ci)"
     assert "\n\n```{note}\nPicks the apples before the frost.\n```\n\n" in page
     # The section opens on the facts of the record: the roles that apply it, and
-    # its lines in its file, from its notes to its last key.
+    # its file, whose link opens on its lines, from its notes to its last key.
     assert (
         "\n\n## `defaults:org.example.orchard:PickHour`\n\n"
         "````{container} wrap-code record\n"
         f"Applies to\n: {server}, {ci}\n\n"
-        "Source\n: [`orchard.toml`, lines 3 to 9]"
+        "Source\n: [`orchard.toml`]"
         f"({SOURCE_URL}/inframac/data/records/orchard.toml#L3-L9)\n\n"
         "Pick at dawn.\n\n"
         '```toml\n[[defaults]]\ndomain = "org.example.orchard"\n'
@@ -771,6 +771,20 @@ def test_each_record_of_a_page_has_an_anchor_of_its_own():
         assert [anchor for anchor, n in Counter(anchors).items() if n > 1] == [], stem
 
 
+def test_the_source_of_each_record_names_its_file_and_opens_on_its_lines():
+    """The *Source* fact of each record names its file alone: its link opens the
+    file at the lines of the record."""
+    records = bundled_records(retired=True)
+    for stem, page in record_pages(bundled_files(), records).items():
+        sources = re.findall(r"^Source\n: (.+)$", page, re.MULTILINE)
+        assert len(sources) == page.count("\n## "), stem
+        link = (
+            rf"\[`{re.escape(stem)}\.toml`\]"
+            rf"\({re.escape(SOURCE_URL)}/\S+\.toml#L\d+(-L\d+)?\)"
+        )
+        assert [source for source in sources if not re.fullmatch(link, source)] == []
+
+
 def test_each_record_of_the_package_links_to_a_page_that_the_docs_build_writes():
     """The status page of a machine links each record of the package to its docs,
     a retired one included, which a machine file can revive."""
@@ -830,7 +844,8 @@ def test_the_page_of_a_retired_record_links_its_successor_and_checks_nothing():
         "Replaced by\n: [`defaults:org.example.orchard:PickHour`]"
         "(../records/orchard.md#defaults-org-example-orchard-pickhour)\n\n"
         "Tested\n: macOS `27.2.1`: ignored\n\n"
-        "Source\n: [`orchard.toml`, lines 15 to 22]"
+        "Source\n: [`orchard.toml`]"
+        f"({SOURCE_URL}/inframac/data/records/orchard.toml#L15-L22)"
     ) in page
     assert page.count("$ uvx inframac check") == 1
     assert page.count(RECORD_REPORT_FORM) == 2

@@ -145,9 +145,9 @@ line: see {func}`learn_call`.
 """
 
 SOURCE_URL: Final = "https://github.com/kdeldycke/inframac/blob/main"
-"""The files of the default branch on GitHub, which the card of each record links
-to. The build writes the pages again from each commit of the branch, so the lines
-of each link match the file."""
+"""The files of the default branch on GitHub, which the *Source* fact of each
+record links to. The build writes the pages again from each commit of the branch,
+so the lines that each link highlights match the file."""
 
 URL_RE: Final = re.compile(r"(?<![<(`])https?://[^\s<>`]*[^\s<>`.,:;!?)\]]")
 """A bare URL of a comment, without the punctuation that ends its sentence."""
@@ -1020,23 +1020,19 @@ def _record_facts(
     retired: Sequence[tuple[str, Sequence[str]]] = (),
 ) -> str:
     """The facts of a record, as a definition list like the facts of a service: the
-    roles that apply it, the facts of its retirement, and its lines in its file.
+    roles that apply it, the facts of its retirement, and its file. The link to the
+    file opens it at the lines of the record, which the text leaves out.
 
     :param applies: the links to the roles that apply the record, or why none
         does.
     :param retired: the facts of a retired record: see {func}`_retired_facts`.
     """
-    lines = (
-        f"line {block.first}"
-        if block.first == block.last
-        else f"lines {block.first} to {block.last}"
-    )
     anchor = (
         f"L{block.first}"
         if block.first == block.last
         else f"L{block.first}-L{block.last}"
     )
-    source = f"[`{name}`, {lines}]({SOURCE_URL}/{RECORD_SOURCE}/{name}#{anchor})"
+    source = f"[`{name}`]({SOURCE_URL}/{RECORD_SOURCE}/{name}#{anchor})"
     facts = (("Applies to", (applies,)), *retired, ("Source", (source,)))
     return "\n\n".join(
         label + "".join(f"\n: {value}" for value in values) for label, values in facts
