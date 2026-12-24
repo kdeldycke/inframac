@@ -56,7 +56,7 @@ sessions = ["Background"]
 added = "15.8.2"
 
 [agent."com.apple.passd"]
-# A report says that Apple Pay stops working while SIP is off, on macOS 15.3.
+# Reports say that Apple Pay stops working while SIP is off, on macOS 13.5 and 15.3.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 52 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/PassKitCore.framework/passd"

@@ -6,6 +6,13 @@ value = false
 roles = ["owner"]
 restart = ["Finder"]
 
+# On macOS 14.0, Desktop & Dock also has a switch for the items of the desktop:
+# *Show items* > *On Desktop*. On macOS 27.3.1, the string table of that pane
+# holds *Show items*, *On Desktop* and *In Stage Manager*, and the shared cache
+# carries `StandardHideDesktopIcons` and `HideDesktop`. On a desktop under that
+# version, `com.apple.WindowManager` held `HideDesktop`: no test checked which
+# switch writes which key.
+
 # Finder: allow quitting via ⌘ + Q; doing so will also hide desktop icons
 [[defaults]]
 domain = "com.apple.finder"

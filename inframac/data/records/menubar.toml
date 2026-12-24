@@ -10,6 +10,11 @@
 # A setup script of 2016 sets `_HIHideMenuBar` of the global domain to `true`,
 # so that the menu bar hides by itself. The shared cache of macOS 27.3.1 carries
 # that key: no test checked it.
+#
+# On macOS 13.5, *Automatically hide and show the menu bar* is in System
+# Settings > Desktop & Dock. On macOS 14 and 15.1, it is in Control Center,
+# under *Menu Bar Only*. On macOS 27.3.1, the string tables of both panes hold
+# that label.
 
 # Enable input menu in menu bar.
 [[defaults]]

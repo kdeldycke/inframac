@@ -213,6 +213,7 @@ setting = 1
 # Two settings of Helium for all its profiles. `default_browser_infobar_rejected`
 # does what the "Don't ask me again" button of the "Helium isn't your default
 # browser" bar does: each person picks the default browser in System Settings.
+# On macOS 13.5 and 27.3.1, Desktop & Dock offers *Default web browser*.
 # `crash_reporting.mode` sets the crash reports: -1 sends none, 0, the default,
 # asks after each crash, and 1 sends each one to imput, which keeps it for 30
 # days. A report can hold fragments of the memory of the browser.
