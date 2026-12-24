@@ -171,6 +171,14 @@ that `xcode-select --switch` selects. On a desktop with the Command Line Tools
 and no Xcode, the link did not exist, and `xcode-select -p` printed
 `/Library/Developer/CommandLineTools`, from the default search that its manual
 page names. A read of the link alone misses these tools.
+
+A report says that macOS has no public call that tells whether a process has
+full disk access, so an app lists a folder that this access guards, like
+`~/Library/Mail`, `~/Library/Safari` or `/private/var/db/diagnostics`. On
+macOS 27.3.1, the last one belongs to root and to the group `admin`, with the
+mode `0750`: an account that is not an administrator cannot list it, with or
+without that access. The `full-disk-access` fact reads one byte of
+{data}`TCC_DATABASE` instead, which any account opens once it has that access.
 """
 
 

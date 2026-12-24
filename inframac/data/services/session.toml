@@ -41,11 +41,14 @@ first-seen = "27.2.1"
 [agent."com.apple.Dock.agent"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
+# On macOS 27.3.1, its manual page says only that it provides the Dock. Its binary also carries the names of Mission Control and of the Spaces, like `enterExitMissionControl` and `ManagedSpace`, and the keys of the hot corners, like `wvous-tl-corner`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 80 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Draws the Dock and Mission Control, and manages the Spaces and the hot corners."
 
 [agent."com.apple.FilesystemUI"]
 program = "/System/Library/CoreServices/KernelEventAgent.bundle/Contents/Resources/FileSystemUIAgent.app/Contents/MacOS/FileSystemUIAgent"
@@ -112,11 +115,14 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.SystemUIServer.agent"]
+# Its manual page says that it presents the status items of the menu bar. On a desktop under macOS 27.3.1, it loaded only `TimeMachine.menu`, the one bundle that the `menuExtras` key of `com.apple.systemuiserver` lists. `/System/Library/CoreServices/Menu Extras` holds eight more, like `AirPort.menu`, `Eject.menu` and `VPN.menu`. Cleaners restart it with `killall SystemUIServer` to fix the menu bar items and Control Center. Control Center runs in its own process, from the agent [`com.apple.controlcenter`](com.apple.controlcenter.md), and that command does not stop it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 64 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/SystemUIServer.app/Contents/MacOS/SystemUIServer"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Hosts the menu bar items of the bundles in `Menu Extras`, like that of Time Machine."
 
 [agent."com.apple.WindowManager.agent"]
 # On macOS 27.2.1, this agent owns the window of the desktop wallpaper: the window list of a session names it as the owner of the `Wallpaper` window, which covers the screen below the desktop of Finder.

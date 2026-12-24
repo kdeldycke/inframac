@@ -277,6 +277,8 @@ role = "Time Machine backups to the NAS."
 # On macOS 27.2.1, the manual page of `tmutil` says that `tmutil thinlocalsnapshots {volume} {bytes} {urgency}` deletes local snapshots of the volume to try to free that many bytes, at an urgency from 1 to 4. It also says that `tmutil deletelocalsnapshots {volume}` deletes all of them.
 #
 # On macOS 27.3, `tmutil deletelocalsnapshots` also takes a date, like `2026-06-01-120000`: its manual page says that it then deletes the local snapshots of that date on all mounted disks. `tmutil listlocalsnapshots /` names each one, like `com.apple.TimeMachine.2026-06-01-120000.local`. They sit on the Data volume: `diskutil apfs listSnapshots /System/Volumes/Data` lists them as purgeable, with no size, and `diskutil apfs listSnapshots /` lists only the snapshot of the system volume that an update makes.
+#
+# On macOS 27.3.1, the manual page of `tmutil` says that `tmutil listlocalsnapshotdates` lists the dates of the local snapshots in the form that `deletelocalsnapshots` takes. With no local snapshot, `tmutil listlocalsnapshotdates /` printed only `Snapshot dates for disk /:`. A report that names no version of macOS runs `deletelocalsnapshots` with `sudo`, and says that it needs the rights of an administrator. That manual page says that other verbs, like `enable`, need root, but not this one.
 program = "/System/Library/CoreServices/TimeMachine/backupd-helper"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -443,6 +445,9 @@ first-seen = "27.2.1"
 role = "Passes notifications between the processes of each account."
 
 [daemon."com.apple.dynamic_pager"]
+# Its manual page names `/private/var/vm/swapfile*` for the swap files, and its property list passes no `-F` to change that name. On a desktop under macOS 27.3.1, the swap file `swapfile0` sat on an APFS volume of its own, mounted at `/System/Volumes/VM`, and `/private/var/vm` held only `sleepimage`, the `hibernatefile` that `pmset -g` names.
+#
+# On a desktop under macOS 27.3.1, `swapfile0` held 1 GB.
 program = "/sbin/dynamic_pager"
 starts = ["kept alive"]
 added = "15.8.2"

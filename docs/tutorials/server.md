@@ -334,6 +334,8 @@ A MacBook Pro in High Power Mode showed this under a median load of 126 W:
 
 To compare a charger with the load, read the `Wattage` that `pmset -g ac` prints, and the `SystemLoad` in the `PowerTelemetryData` that `ioreg -rn AppleSmartBattery` prints, in milliwatts.
 
+The same output also shows the wear of the battery. On macOS 27.3.1, it lists `CycleCount` at the top level, and the capacities in mAh only in `BatteryData`, like `DesignCapacity` and `NominalChargeCapacity`. At the top level, `MaxCapacity` and `CurrentCapacity` count in percent, and no key gives the temperature of the battery.
+
 ## Memory for a language model
 
 On Apple Silicon, the GPU shares the memory of the Mac, and macOS limits the share that it can wire. With the default, `0`, macOS chooses that share itself. A `sysctl` record in the machine file sets it, now and at each startup:

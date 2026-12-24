@@ -135,6 +135,14 @@
 - Note that a report says `systemsetup` cannot set a restart after a power failure on a MacBook.
 - List three open tests: the labels of the Command Line Tools from Xcode 26, these tools after a major update, and a refused `sysadminctl` password.
 - Note which settings of Safari a declaration of device management sets on macOS 27.3.1, and that it needs a supervised Mac.
+- Note the cache folders whose read a report says brings up the privacy prompt of Media & Apple Music or of Contacts.
+- Note that Safari of macOS 27.3.1 keeps its cookies in its container, and leaves `~/Library/Cookies` empty.
+- Note why a listing of `/private/var/db/diagnostics` cannot tell whether a standard account has Full Disk Access on macOS 27.3.1.
+- Note the bundle ID of the Privacy & Security pane, which a URL of System Settings can name from macOS 15.
+- Note that macOS 27.3.1 keeps the swap file on a volume of its own, not in the `/private/var/vm` that the manual page names.
+- Note what `tmutil listlocalsnapshotdates` prints on macOS 27.3.1, and a report that `deletelocalsnapshots` needs root.
+- Give `SystemUIServer` and the Dock a role, and note which menu bar item `SystemUIServer` still loads on macOS 27.3.1.
+- Note where `ioreg` lists the cycle count and the capacities of a battery on macOS 27.3.1, which lists no temperature.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

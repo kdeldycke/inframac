@@ -37,7 +37,10 @@ property list named the app, and changed nothing. A report that names no
 version of macOS says that an administrator password grants no access either.
 After the password, Finder failed with error `-5000` to move protected files to
 the Trash. An app could move the files of `~/Library/Cookies` only once it had
-full disk access and had restarted.
+full disk access and had restarted. On a desktop under macOS 27.3.1,
+`~/Library/Cookies` was empty: Safari kept its cookies in its container, in
+`~/Library/Containers/com.apple.Safari/Data/Library/Cookies`, and its history
+in `~/Library/Safari/History.db`.
 
 A report says that the kernel refuses a write in
 `~/Library/Caches/com.apple.containermanagerd`, `com.apple.ap.adprivacyd` and
@@ -51,6 +54,16 @@ of `/Library/Caches`, for a process with full disk access:
 `com.apple.amsengagementd.classicdatavault`, `com.apple.aned` and
 `com.apple.aneuserd`. A report says that a cleaner that deletes each item of
 that folder as root fails on some of them.
+
+A report that names no version of macOS says that a read of some folders of
+`~/Library/Caches` brings up the prompt of Media & Apple Music or of Contacts:
+`com.apple.Music`, `com.apple.AMPLibraryAgent`, `com.apple.AMPDevicesAgent`,
+`com.apple.AppleMediaServices`, `com.apple.iTunesCloud`,
+`com.apple.AppleMediaServicesUI`,
+`com.apple.AppleMediaServicesUIDynamicService`, `com.apple.Contacts`,
+`com.apple.AddressBook` and `com.apple.AddressBookSourceSync`. On a desktop
+under macOS 27.3.1, that folder held the first five, with no flag and no access
+control entry.
 """
 
 from __future__ import annotations
