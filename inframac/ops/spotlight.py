@@ -10,7 +10,9 @@ The fact is what `mdutil -s /` prints, read once per machine: `Indexing
 enabled.`, a line that says indexing is disabled, or `Spotlight server is
 disabled.` when `mds` does not answer, like once a `service` record turned it
 off. The read takes `/`: after `mdutil -d`, the Data volume answers with an
-unknown state, where `/` says that indexing is disabled.
+unknown state, where `/` says that indexing is disabled. A report of 2026 for
+macOS 15 and later says that `mdutil -s` can hang on an external disk that
+sleeps or does not answer.
 
 A change runs `mdutil` as root, on every volume. Off is `mdutil -a -d`, which
 stops the indexing and the searches: on macOS 26, `mdutil -a -i off` leaves

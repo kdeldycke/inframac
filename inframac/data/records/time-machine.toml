@@ -10,6 +10,11 @@ roles = ["owner", "admin", "guest"]
 # Back up on its own, local snapshots included. On macOS 27.3.1, the manual page
 # of `tmutil` says that `enable` and `disable` need root and full disk access.
 #
+# A report of 2026 for macOS 15 and later says that a process without full disk
+# access cannot open `/Library/Preferences/com.apple.TimeMachine.plist`, and
+# that `defaults export` still returns its content. The records of this file
+# read the preferences with `defaults export`.
+#
 # ```{todo}
 # Run `apply` with Time Machine off on a Mac whose SSH sessions lack full disk
 # access. If `tmutil enable` fails there, add the `full-disk-access` gate to the

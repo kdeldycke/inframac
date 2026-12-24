@@ -213,6 +213,8 @@ added = "15.8.2"
 #
 # On macOS 27.3.1, the Options menu of Cmd+Shift+5 holds *Show Floating Thumbnail*. A report, which names no version of macOS, says that a bug turned this option on again and again. It turns the thumbnail off with a write of `false` to `show-thumbnail` in `com.apple.screencapture`, then restarts [`com.apple.SystemUIServer.agent`](com.apple.SystemUIServer.agent.md) with `killall SystemUIServer`. As a fix to try first, it gives `launchctl disable gui/UID/com.apple.screencaptureui.agent`.
 #
+# A report on macOS 27 says that the floating thumbnail delays the save of each capture by a few seconds.
+#
 # ```{todo}
 # Test on a Mac that inframac manages, under macOS 27.3.1, whether Cmd+Shift+4, Cmd+Shift+5, the floating thumbnail and `screencapture` over SSH still work while this agent is disabled in a session. Then decide whether the `admin` and `guest` accounts turn it off.
 # ```

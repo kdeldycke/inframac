@@ -87,6 +87,14 @@ roles = ["base"]
 # wake from sleep when a device of the same iCloud account comes near. On a
 # laptop with Apple silicon and that version, neither `pmset -g custom` nor
 # `pmset -g cap` lists it.
+#
+# A report of 2026 for macOS 15 and later says that with Power Nap on, the Mac
+# wakes from sleep from time to time for Mail, iCloud and the backups of Time
+# Machine. With it off, they wait for the next wake. On a laptop with Apple
+# silicon under macOS 27.3.1, `pmset -g custom` lists `ttyskeepawake` at 1 on
+# both supplies. The manual page of `pmset` says that this setting keeps the
+# Mac from idle sleep while a tty, like that of a remote login session, is
+# active.
 [[power]]
 supply = "all"
 setting = "powernap"

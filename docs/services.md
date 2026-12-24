@@ -22,6 +22,12 @@ A report of 2026 that names no version of macOS says that `launchctl bootstrap` 
 Run `launchctl bootstrap` a second time for an agent that runs in the `gui` domain and for a daemon that runs in the `system` domain, on macOS 27, and read each exit code. If one is 17, add 17 to `ALREADY_LOADED` of `inframac/ops/remote_access.py`.
 ```
 
+A report of 2026 for macOS 15 and later says that `launchctl bootout` exits with 3, 36 or 113 for a service that does not run. On macOS 27.3.1, `launchctl error 36` prints `36: Operation now in progress`.
+
+```{todo}
+Boot out a service that is slow to stop, on macOS 27, and read the exit code of `launchctl bootout`. If it is 36, add 36 to `NOT_LOADED` of `inframac/ops/remote_access.py`, so that the wait and the read-back after the boot-out of a service record judge.
+```
+
 On macOS 27.3.1, a registered service can remain in `launchctl print` with `state = not running` after its process exits, while the command exits 0. The top-level state line distinguishes it from nested `state = active` resource groups. A service record uses that line, so a disabled service that is registered but stopped is off. A change to off still boots out a registered service that does not run: while registered, a client can start it on demand.
 
 A feature flag can keep a service off too. On macOS 27.2.1, the `LaunchDaemons` and `LaunchAgents` folders of `/System/Library` hold 913 property lists. Of these, 12 set `Disabled` with a condition on a flag, `#IfFeatureFlagEnabled` or `#IfFeatureFlagDisabled`. macOS declares each flag in `/System/Library/FeatureFlags/Domain/`, and reads the overrides of `/Library/Preferences/FeatureFlags/Domain/` at startup, so an override acts after a restart. On a server with SIP off, overrides to false of `IntelligenceFlow/Campo` and `Tamale/DaemonEnabled` held across a restart and the update from macOS 27.2.1 to 27.3.1. In a new account with no override of its own, `launchd` then loaded neither `com.apple.campo` nor `com.apple.visualintelligenced`, and loaded `com.apple.Spotlight`. Where its override was on, the classic Spotlight panel opened with Command-Space. A report says that such an override holds with SIP on, on a beta of macOS 27.2. The same report says that macOS refuses an override that holds `Enabled` beside `DevelopmentPhase`, the key that macOS gives each flag that it declares. The services that a flag keeps off on macOS 27.2.1:

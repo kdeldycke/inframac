@@ -333,14 +333,19 @@ roles = ["owner"]
 
 # Expand save panel by default. A report on macOS 10.12 sets
 # `NSNavPanelExpandedForSaveMode` with a profile: no system binary of macOS
-# 27.3.1 carries that key, so the write changes nothing.
+# 27.3.1 carries that key, so the write changes nothing. Setup scripts also set
+# `NSNavPanelExpandedStateForSaveMode2` to `true`, which no system binary of
+# that version carries either.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSNavPanelExpandedStateForSaveMode"
 value = true
 roles = ["owner"]
 
-# Expand print panel by default
+# Expand print panel by default. On macOS 27.3.1, Preview and ColorSync Utility
+# carry this key, and the shared cache does not. Setup scripts also set
+# `PMPrintingExpandedStateForPrint2` to `true`: no system binary of that version
+# carries it, so the write changes nothing.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "PMPrintingExpandedStateForPrint"

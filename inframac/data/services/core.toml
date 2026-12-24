@@ -296,6 +296,8 @@ description = "Renames, compresses and deletes the files that `syslogd` rotates,
 #
 # A report on macOS 15 shows that System Settings > General > Login Items & Extensions also lists a LaunchDaemon under the name of its program. A LaunchDaemon that runs a shell script shows there under the name of the script, as an `Item from unidentified developer.`
 #
+# A report of 2026 for macOS 15 and later says that macOS shows no notice of a new background item for an agent that `launchctl bootstrap` loads from a property list outside `~/Library/LaunchAgents`, like one in a temporary folder.
+#
 # A report on macOS 26 says that Background Task Management keeps a new LaunchDaemon from running until the user allows it in System Settings > General > Login Items.
 #
 # A report of 2026 that names no version of macOS says that Login Items listed a LaunchAgent that an app with an ad hoc signature wrote in `~/Library/LaunchAgents` as `exec`, with no name and no icon: such a property list is tied to its app only by a Team ID, which an ad hoc signature lacks. The report adds that an agent that the app ships in `Contents/Library/LaunchAgents`, with `BundleProgram`, and registers with `SMAppService.agent`, shows the name and the icon of the app.
