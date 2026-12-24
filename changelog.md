@@ -122,6 +122,11 @@
 - Give `userfsd` a role, fix the role of `fskitd`, and note which file systems run in user space on macOS 27.3.1.
 - Note the policies that `networkserviceproxy` adds for Safari and Mail on macOS 27.3.1, and its use of Oblivious DNS over HTTPS.
 - Note the Hide IP address setting of Safari and the privacy settings of Mail on macOS 27.3.1, whose keys inframac still lacks.
+- Note where macOS 27.3.1 keeps the Quick Look thumbnail cache of an account, and that `qlmanage -r cache` resets it.
+- Note the lists of the Finder sidebar that macOS 27.3.1 keeps beside the recent items, which a delete of that folder clears.
+- Note that no binary of macOS 27.3.1 carries `PowerButtonDisabled`, and which power keys of the login window it carries.
+- Note that `sfltool dumpbtm` asks for an administrator right on macOS 27.3.1, and a report of high CPU use on macOS 26.4.
+- Note the services of `/System/Library/LaunchAngels`, which macOS 27.3.1 loads in each session and the catalog lacks.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

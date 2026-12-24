@@ -152,6 +152,8 @@ added = "27.2.1"
 
 [agent."com.apple.coreservices.sharedfilelistd"]
 # On macOS 27.2.1, it keeps each list of the account in `~/Library/Application Support/com.apple.sharedfilelist`, as an archive whose name ends in `.sfl4`, like `com.apple.LSSharedFileList.RecentDocuments.sfl4`. The recent documents of each app go in the folder `com.apple.LSSharedFileList.ApplicationRecentDocuments`, one archive per app, named after its bundle ID in lowercase. A tool that looks for the `.sfl2` or `.sfl3` archives of older versions finds none.
+#
+# On a desktop under macOS 27.3.1, that folder also held the lists of the sidebar of Finder. `com.apple.LSSharedFileList.FavoriteItems.sfl4` held its Favorites, `com.apple.LSSharedFileList.FavoriteVolumes.sfl4` its disks and special items, like iCloud Drive and the Trash, and `com.apple.LSSharedFileList.ProjectsItems.sfl4` its tags. `com.apple.LSSharedFileList.FavoriteServers.sfl4` held the favorite servers of Connect to Server. A delete of the whole folder, which some cleaners run to clear the recent items, also clears these lists.
 program = "/System/Library/CoreServices/sharedfilelistd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -179,6 +181,8 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.quicklook.ThumbnailsAgent"]
+# On a desktop under macOS 27.3.1, the thumbnail cache of an account sits in `com.apple.quicklook.ThumbnailsAgent/com.apple.QuickLook.thumbnailcache`, in the folder that `getconf DARWIN_USER_CACHE_DIR` prints. `~/Library/Caches` holds no `com.apple.QuickLook.thumbnailcache` and no `com.apple.QuickLookDaemon`, the paths that some cleaners name. `stat` failed with `Operation not permitted` on the cache, for a process with full disk access. The help of `qlmanage` lists `-r cache`, which resets the thumbnail cache on disk.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/QuickLookThumbnailing.framework/Support/com.apple.quicklook.ThumbnailsAgent"
 starts = ["on an event", "on demand"]

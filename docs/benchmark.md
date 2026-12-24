@@ -271,6 +271,7 @@ Another job than setting up and checking Macs:
 - [MachKit](https://github.com/rhevorn/machkit) (~240 stars): an app that cleans caches, logs and the leftovers of apps, with an uninstaller, a monitor of the system and the network, a screenshot tool and 20 small tools. Read at `2.3.2`, it also lists the login items, the background items and the extensions, and edits `/etc/hosts`.
 - [enableAppleIntelligence](https://github.com/WhiteSoulss/enableAppleIntelligence) (~180 stars): turns on Apple Intelligence where Apple does not offer it.
 - [setup-checklist](https://github.com/Jamf-Concepts/setup-checklist) (~140 stars) and [jamf_terraform_baselines](https://github.com/thesammykins/jamf_terraform_baselines) (no star): need Jamf Pro.
+- [Nexis](https://github.com/s4solutionsllc/Nexis) (~120 stars): a system optimizer and monitor for Linux and macOS, with a cleaner, an uninstaller and managers of the startup apps and the services. Read at `2.16.2`, it bundles the cleaners of BleachBit `6.0.3`, lists the background items, runs maintenance commands like `mdutil -E` and `lsregister`, and writes 15 `defaults` keys of the Finder, the Dock, screenshots and the login window.
 - [Contour](https://github.com/macadmins/contour) (~100 stars): writes configuration profiles and DDM declarations for an MDM to deliver.
 - [fort](https://github.com/djadmin/fort) (~80 stars): runs more than 15 security checks, and fixes the settings it can.
 - [ModernSettings](https://github.com/ActuallyTaylor/ModernSettings) (~20 stars): a settings window for the developers of Mac apps.

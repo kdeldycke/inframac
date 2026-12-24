@@ -110,6 +110,12 @@ The catalog holds what a scan of macOS found: the label inside each property lis
 
 Other labels have no property list: `launchd` runs each XPC service of a framework under its bundle ID, in the `user` domain of each account or in the `system` domain. On macOS 27.2.1, `launchctl print` gives the type `XPCService` for `com.apple.geod`, `com.apple.CloudPhotosConfiguration`, `com.apple.iCloudHelper` and `com.apple.siri.context.service` in the `user` domain, and for `com.apple.siri.acousticsignature` in the `system` domain. The catalog holds none of them.
 
+On macOS 27.3.1, `launchd` also loads the 8 property lists of `/System/Library/LaunchAngels`, in the `gui` domain of each account, where `launchctl print` gives them the type `LaunchAngel`. Each one runs an app of `/System/Library/CoreServices`, like `ClockAngel.app` or `AuthorizationPromptService.app`. The scan reads only the `LaunchDaemons` and `LaunchAgents` folders, so the catalog holds none of them.
+
+```{todo}
+Read the property lists of `/System/Library/LaunchAngels` in the scan. First, test on a Mac whether `launchctl disable` keeps one of them from starting, which tells whether a record can turn it off.
+```
+
 Setup scripts also name labels that no scanned version, from 15.8.2 on, ships in a property list, and that `launchd` of macOS 27.2.1 knows neither in the `system` domain nor in the domains of an account. A record that names one of them would act on nothing:
 
 ```{container} wrap-code

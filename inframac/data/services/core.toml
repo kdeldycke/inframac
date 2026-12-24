@@ -248,7 +248,11 @@ role = "Writes and rotates the system log."
 #
 # On a desktop under macOS 27.3.1, that folder held one file for each account, and one each for root and for `nobody`, the user ID -2. The name of each file holds the `GeneratedUID` of its account, like `BackgroundItems-v18-FFFFEEEE-DDDD-CCCC-BBBB-AAAA00000000.btm` for root. One more file, `BackgroundItems-v18.btm`, holds no ID in its name.
 #
+# On macOS 27.3.1, `sfltool dumpbtm` asks for the right `system.privilege.admin` before it reads the database. A run that could not get the right exited 1 with `authorization failed`, and printed no item.
+#
 # A report that names no version of macOS says that the database keeps the item of a deleted app, with the last path of the app, like a path in `~/.Trash`. The report adds that macOS has no command to delete one item. `sfltool resetbtm` clears the items of every app, and the Mac then needs a restart. After the restart, the apps that remain register their items again, and some items need an approval again.
+#
+# A report says that, after the update to macOS 26.4, `backgroundtaskmanagementd` used 400% of the CPU, and login items failed.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Resources/backgroundtaskmanagementd"
@@ -592,6 +596,7 @@ first-seen = "27.2.1"
 role = "Tracks the login sessions."
 
 [daemon."com.apple.loginwindow"]
+# No system binary of macOS 27.3.1 carries `PowerButtonDisabled`, a key of `/Library/Preferences/com.apple.loginwindow` that some tools write to hide the Restart, Sleep and Shut Down buttons of the login window. On that version, `loginwindow` carries `PowerOffDisabled`, and the shared cache carries `RestartDisabled`, `ShutDownDisabled` and `SleepDisabled`.
 program = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"
 starts = ["on demand"]
 added = "15.8.2"
