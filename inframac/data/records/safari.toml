@@ -951,7 +951,11 @@ restart = ["Safari"]
 # HTTP cache, `WebKitCache`, and the snapshots of the tabs: 880 MB in an account
 # of a workstation. Safari keeps its history, its cookies and its list of the
 # sites that must open over HTTPS outside these folders: that list is in
-# `Caches/WebKit/HSTS/` of its container.
+# `Caches/WebKit/HSTS/` of its container. On macOS 27.3.1, Safari 27.3.1
+# started after a sweep of each entry of the caches of its container, and
+# rebuilt them. It kept its history, bookmarks, cookies and that list. The test
+# account had no extension: Safari lists its extensions in
+# `Safari/WebExtensions/Extensions.plist` of its container.
 [[sweep]]
 path = "{home}/Library/Containers/com.apple.Safari/Data/Library/Caches/com.apple.Safari"
 closed = ["Safari"]

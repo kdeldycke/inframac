@@ -231,7 +231,10 @@ mode = -1
 # compiled JavaScript and the HTTP cache, 60 MB in an account of a workstation
 # under macOS 27.3.1. Helium keeps its cookies and settings in its profile,
 # outside this folder, so the Claude extension stays signed in. Helium writes
-# the cache while it runs, so the delete waits until it quits.
+# the cache while it runs, so the delete waits until it quits. On macOS 27.3.1,
+# Helium 0.23.4.1 started after a sweep of each entry of this folder, and
+# rebuilt the cache. It kept its history, bookmarks, extensions and persistent
+# cookies.
 [[sweep]]
 path = "{home}/Library/Caches/net.imput.helium"
 closed = ["Helium"]
