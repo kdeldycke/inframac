@@ -139,7 +139,9 @@ value = false
 roles = ["admin", "guest"]
 
 # Reduced motion and transparency for the `admin` and `guest` accounts: no blur
-# and no Liquid Glass for the GPU to draw.
+# and no Liquid Glass for the GPU to draw. A report on macOS 26 turns on Reduce
+# motion and Reduce transparency in a virtual machine with no GPU acceleration,
+# where the pointer and the windows are slow.
 #
 # On macOS 27.2.1, the switches Reduce motion and Reduce transparency of the
 # Accessibility pane write `reduceMotion` and `reduceTransparency` here. They

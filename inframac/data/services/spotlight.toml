@@ -32,6 +32,8 @@ description = "Tracks the activity for proactive features."
 #
 # On macOS 27.2.1, Recents in the sidebar of Finder is a saved Spotlight query on `kMDItemLastUsedDate`, in `Contents/Resources/MyLibraries/myDocuments.cannedSearch` of Finder. With the indexing off, Recents lists nothing.
 #
+# A report on macOS 26 says that the first indexing after an install, by `mds` and `mdworker`, slows the interface of a virtual machine until it ends.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 132 MB, for the system.
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds"
 starts = ["at load", "kept alive", "on an event", "on demand"]

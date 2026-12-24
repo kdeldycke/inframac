@@ -359,7 +359,9 @@ roles = ["owner"]
 # clock reads it, and a scan cannot tell for a key of 10 bytes.
 
 # On macOS 15.3.2, each app keeps the positions of its menu bar items in its own
-# `defaults` domain, which a drag with Command held updates.
+# `defaults` domain, which a drag with Command held updates. A report of 2024
+# says that a drag with Command held out of the menu bar removes an item, for
+# the apps that allow it.
 #
 # On macOS 27.2.1, `trackedApplications` of `group.com.apple.controlcenter`, in
 # its group container, holds the choice of Allow in the Menu Bar for each app:
