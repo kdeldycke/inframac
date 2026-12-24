@@ -154,6 +154,80 @@ def test_learn_exports_again_after_the_key_press(
     assert "1 keys changed." in result.stderr
 
 
+def test_learn_watches_this_mac_without_an_inventory(invoke, weather_mac, monkeypatch):
+    """The output names no machine, and shows the home folder as its placeholder."""
+    monkeypatch.delenv("INFRAMAC_INVENTORY", raising=False)
+
+    def getchar():
+        weather_mac.domains["org.example.weather"]["Radar"] = "/Users/alice/Radar"
+        return "x"
+
+    monkeypatch.setattr("inframac.cli.records.getchar", getchar)
+    monkeypatch.setattr(
+        "inframac.cli.records.sys",
+        SimpleNamespace(stdin=SimpleNamespace(isatty=lambda: True)),
+    )
+    result = invoke(inframac, "learn", "--domain", "org.example.weather")
+    assert result.exit_code == 0, result.stderr
+    assert 'key = "Radar"\nvalue = "{home}/Radar"' in result.stdout
+    assert "alice" not in result.stdout
+    assert "Make the change on this Mac, then press a key." in result.stderr
+
+
+def test_capture_reads_this_mac_without_an_inventory(invoke, monkeypatch):
+    """Capture compares this Mac with the records of every role, for the account that
+    runs. The table names no account, and shows the home folder as its placeholder.
+    """
+    monkeypatch.delenv("INFRAMAC_INVENTORY", raising=False)
+    monkeypatch.setattr("getpass.getuser", lambda: "alice")
+    text = (
+        '[[defaults]]\ndomain = "org.example.weather"\nkey = "Unit"\n'
+        'value = "celsius"\nroles = ["guest"]\n'
+    )
+    records = load_records([("weather.toml", text)], RECORD_KINDS)
+    monkeypatch.setattr("inframac.cli.records.bundled_records", lambda: records)
+    mac = FakeMac(
+        domains={
+            "org.example.weather": {
+                "Unit": "kelvin",
+                "Radar": "/Users/alice/Radar",
+                "Map": "/Users/alice2/Map",
+            }
+        }
+    )
+    machines = []
+
+    def make_target(machine, timeout):
+        machines.append(machine)
+        return mac
+
+    monkeypatch.setattr("inframac.cli.records.make_target", make_target)
+    result = invoke(
+        inframac, "--table-format", "csv", "capture", "--domain", "org.example.*"
+    )
+    assert result.exit_code == 0, result.stderr
+    assert result.stdout.splitlines() == [
+        "Domain,Key,Machine,Records",
+        "org.example.weather,Unit,kelvin,celsius",
+        "org.example.weather,Map,/Users/alice2/Map,(no record)",
+        "org.example.weather,Radar,{home}/Radar,(no record)",
+    ]
+    assert machines == [
+        Machine(
+            name="this Mac",
+            roles=(),
+            transport="local",
+            accounts=(Account("alice", ("guest",)),),
+        )
+    ]
+
+
+def test_capture_without_host_reads_no_machine_of_an_inventory(invoke, inventory):
+    result = invoke(inframac, "capture")
+    assert result.exit_code == 2
+    assert "Give HOST, a machine of the inventory." in result.stderr
+
+
 @pytest.fixture
 def this_mac(monkeypatch):
     """No inventory, and a Mac named orchard-mac that has the account alice.

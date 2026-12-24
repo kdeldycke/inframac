@@ -42,8 +42,14 @@ The [bug report form](https://github.com/kdeldycke/inframac/issues/new?template=
 
 ## Report on a service
 
-The [service report form](https://github.com/kdeldycke/inframac/issues/new?template=service-report.yml) adds or corrects a fact on the page of a service of macOS. The page of each service links to it, with the service filled in.
+The [service report form](https://github.com/kdeldycke/inframac/issues/new?template=service-report.yml) adds or corrects a fact on the page of a service of macOS. The page of each service links to it, with the service filled in. The page of a service that a record names also gives the `check` line of that record, whose output tells the state of the service on a Mac.
 
 ## Report on a record
 
 The [record report form](https://github.com/kdeldycke/inframac/issues/new?template=record-report.yml) tells what a record did on a version of macOS: `works` when macOS took its value, `ignored` when it did not. The section of each retired record links to it, with the record filled in. The form also takes the key scan of that Mac, which `inframac lint-records --save keys.json` writes: see [Records](configuration.md#records).
+
+## Share the settings of a Mac
+
+The [settings report form](https://github.com/kdeldycke/inframac/issues/new?template=settings-report.yml) takes what `capture` or `learn` prints on a Mac without an inventory. The page of each file of `defaults` records gives the `capture` line of its domains, and the [records](records.md) page gives the `learn` line for the settings of an app. Each link opens the form with its page filled in.
+
+The output names no machine and no account, and shows the home folder as `{home}`. A value can still hold a private name or path: read the output before you post it.

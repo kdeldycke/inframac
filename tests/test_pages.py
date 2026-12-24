@@ -10,6 +10,7 @@ import re
 import shlex
 import tomllib
 from collections import Counter
+from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
@@ -31,6 +32,7 @@ from inframac.engine.run import (
     bundled_roles,
 )
 from inframac.inventory import Account, Machine
+from inframac.ops.defaults import DefaultsRecord
 from inframac.ops.services import ServiceRecord
 from inframac.pages import (
     APPLY_MARK,
@@ -45,12 +47,14 @@ from inframac.pages import (
     REPORT_FORM,
     ROLE_CHECK,
     SERVICE_FOLDER,
+    SETTINGS_FORM,
     SIP_CAUTION,
     SOURCE_URL,
     Feature,
     MscpRelease,
     MscpRule,
     RecordBlock,
+    learn_call,
     load_features,
     load_mscp,
     mscp_page,
@@ -231,17 +235,22 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
     )
     assert page.endswith(
         f"\n\nReads the barometer of the roof.\n\n{run}\n\n"
-        "```{admonition} Report on this service\n:class: tip\n\n"
+        "````{admonition} Report on this service\n:class: tip\n\n"
         "To add or correct a fact on this page, like what breaks while the service"
         f" is off, open an issue with the [service report form]({REPORT_FORM}"
         "&service=com.apple.weatherd&title=com.apple.weatherd). It opens with this"
-        " service filled in. The issue is public: leave out the names of your"
-        " machines, accounts and networks.\n```\n"
+        " service filled in.\n\n"
+        "To share the state of this service on your Mac, add the output of this"
+        " line to the form:\n\n"
+        "```shell-session\n"
+        "$ uvx inframac check --only service:com.apple.weatherd\n```\n\n"
+        "The issue is public: leave out the names of your machines, accounts and"
+        " networks.\n````\n"
     )
     # SIP protects the services of macOS alone.
     assert SIP_CAUTION not in pages["org.example.weatherd"]
     # No record names this service, so a command would select none.
-    assert "$ inframac" not in pages["org.example.weatherd"]
+    assert "uvx inframac" not in pages["org.example.weatherd"]
 
 
 def test_the_page_of_a_service_names_the_roles_that_turn_it_on():
@@ -327,7 +336,8 @@ def test_the_commands_of_the_page_of_a_service_run_its_records_alone(monkeypatch
     """Each command parses, and runs the records of the service of its page on this
     Mac, with no inventory.
 
-    The page of a service that no record names gives no command.
+    The page of a service that no record names gives no command. The call to
+    report on a service that a record names gives its `check` command again.
     """
     records = bundled_records()
     monkeypatch.setattr("inframac.cli.machines.bundled_records", lambda: records)
@@ -337,7 +347,7 @@ def test_the_commands_of_the_page_of_a_service_run_its_records_alone(monkeypatch
             labels.setdefault(record.label, []).append(record)
     for label, page in service_pages(load_catalog(), records).items():
         commands = page_commands(page)
-        expected = ["check", "apply"] if label in labels else []
+        expected = ["check", "apply", "check"] if label in labels else []
         assert [name for name, _ in commands] == expected, label
         for name, params in commands:
             assert params["hosts"] == (), label
@@ -519,7 +529,14 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
     assert page.startswith(
         "---\norphan: true\nedit-path: inframac/data/records/orchard.toml\n---\n\n"
         "# {octicon}`checklist` orchard.toml\n\n"
+        "````{admonition} Share the values of your Mac\n:class: tip\n\n"
     )
+    # The call to share the values of a Mac comes before the table.
+    capture = (
+        "```shell-session\n$ uvx inframac capture --domain org.example.orchard\n```"
+    )
+    assert page.count(capture) == 1
+    assert page.index(capture) < page.index(f"{APPLY_MARK} marks each role")
     # `ci` includes `server`, so it applies the record of `server` too.
     row = (
         "| [`defaults:org.example.orchard:PickHour`]"
@@ -643,6 +660,33 @@ def test_the_section_of_each_record_checks_its_records_on_this_mac(monkeypatch):
             }, record_id
 
 
+def test_the_capture_line_of_each_page_reads_the_domains_of_its_file():
+    """The `capture` line of the page of each file of records reads each domain of
+    the `defaults` records of the file that are not retired, each alone, on this
+    Mac. A file without such records gets no line."""
+    records = bundled_records(retired=True)
+    for name, page in record_pages(bundled_files(), records).items():
+        domains = {
+            record.domain
+            for record in records
+            if isinstance(record, DefaultsRecord)
+            and record.source.startswith(f"{name}.toml#")
+            and record.retired is None
+        }
+        captures = [
+            params for command, params in page_commands(page) if command == "capture"
+        ]
+        if not domains:
+            assert captures == [], name
+            continue
+        (params,) = captures
+        assert params["host"] is None, name
+        assert set(params["patterns"]) == domains, name
+        for pattern in params["patterns"]:
+            matched = [domain for domain in domains if fnmatchcase(domain, pattern)]
+            assert matched == [pattern], name
+
+
 def test_the_records_of_one_id_add_their_roles_to_their_titles():
     text = (
         '[[defaults]]\ndomain = "org.example.orchard"\nkey = "PickHour"\n'
@@ -734,6 +778,16 @@ def test_the_page_of_a_retired_record_links_its_successor_and_checks_nothing():
             "service",
             "org.example.weatherd",
         ),
+        (
+            SETTINGS_FORM,
+            lambda: record_pages(
+                [("orchard.toml", ORCHARD_RECORDS)],
+                load_records([("orchard.toml", ORCHARD_RECORDS)], RECORD_KINDS),
+            )["orchard"],
+            "page",
+            "records/orchard",
+        ),
+        (SETTINGS_FORM, learn_call, "page", "records"),
         (
             RECORD_REPORT_FORM,
             lambda: record_pages(

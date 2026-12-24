@@ -1,0 +1,43 @@
+name: Settings report
+description: Share the settings of an app or of macOS, as `inframac capture` or `inframac learn` prints them
+body:
+  - type: markdown
+    attributes:
+      value: >
+        This issue is public. A value can hold a private name or path: read the output before you post it,
+        and replace the names of your machines, accounts and networks.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The page of the docs that gave the command.
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: Version of macOS
+      description: The version that `sw_vers` prints. Add `beta` for a beta.
+      placeholder: "27.2.1"
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App
+      description: The app whose settings the output holds, and its version, as its About window shows them.
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The output of the command, as it printed it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: >
+        What you changed, as the app or System Settings names it, like a switch of its Settings window.
+        `inframac learn` needs this to name each key.

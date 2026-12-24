@@ -11,11 +11,13 @@
 - **Breaking:** Rename the `role` key of the services of the catalog to `description`. Rename the key in a catalog folder that `--catalog` names.
 - Retire a record that a test proved wrong with the new `retired`, `successor` and `tested` keys, and run retired records again with `revive` in a machine file.
 - Add a form to report the result of a test of a retired record on another version of macOS.
+- Add a settings report form, for the output of the `capture` line that the page of each file of records gives, and of the `learn` line of the records page.
 - Add `--save`, `--load` and `--update` to `lint-records`, and note in the reports of `check` and `apply` each record whose key no scanned binary of the macOS of the machine carries.
 - Add the `nvram` record kind, which sets a variable of the firmware.
 - Add `age`, `folders`, `keep` and `closed` to `sweep` records, which delete old files or whole folders, like the `node_modules` of old projects.
 - Add `launch` to `container` records, `seed` to `defaults` records, `group` to `screen-sharing-connection` records and `password` to `time-machine-destination` records.
 - Run `apply` and `check` on this Mac with no inventory when `--only` selects records.
+- Run `capture` and `learn` on this Mac when no HOST and no inventory are given, with no account or host name in their output.
 - Print the fingerprint of the host key that `bootstrap` pins, and whether its SSH session has full disk access.
 - Draw the logo of inframac when `inframac --version` prints in color.
 - Apply the `app-extension` records of every account, not only the one of the connection.

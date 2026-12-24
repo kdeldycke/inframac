@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import base64
+import getpass
 import logging
+import re
 import sys
 from pathlib import Path
+from typing import Final
 
 from click_extra import (
     UsageError,
@@ -27,6 +30,7 @@ from ..catalog import (
     write_catalog,
     write_texts,
 )
+from ..engine.facts import Facts
 from ..engine.lint import (
     collect_binaries,
     default_keys_file,
@@ -40,21 +44,73 @@ from ..engine.lint import (
     scan_this_mac,
     scanned_keys,
 )
+from ..engine.plan import machine_of_records
 from ..engine.run import bundled_records, bundled_roles, make_target
+from ..inventory import Machine
 from ..ops import launchd, survey
 from ..ops.chromium import pack
+from ..ops.defaults import HOME_PLACEHOLDER
 from ..secrets import SecretReference
 from ..transport.base import TransportError
 from ..transport.local import LocalTarget
-from .main import machines_for, subcommand, timeout_option
+from .main import INVENTORY, machines_for, subcommand, timeout_option
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from click_extra import Context
+
+    from ..engine.records import Record
+    from ..transport.base import Target
+
+
+THIS_MAC: Final = "this Mac"
+"""The name of this Mac in a run of `capture` or `learn` without an inventory.
+
+The output of such a run names no machine and no account, so that it can go in a
+public issue: see the settings report form of `.github/ISSUE_TEMPLATE/`.
+"""
+
+
+def _survey_machine(
+    ctx: Context, host: str | None, records: Sequence[Record] = ()
+) -> tuple[Machine, bool]:
+    """The machine that `capture` or `learn` reads, and whether it is this Mac.
+
+    Without HOST and without an inventory, it is this Mac, for the account that
+    runs. The Mac takes the machine roles of `records`, and the account their
+    account roles, so that each record compares with that account.
+
+    :raises UsageError: on a run without HOST and with an inventory.
+    """
+    if host is not None:
+        (machine,) = machines_for(ctx, [host])
+        return machine, False
+    if ctx.meta.get(INVENTORY) is not None:
+        msg = (
+            "Give HOST, a machine of the inventory. Without an inventory, the command"
+            " reads this Mac."
+        )
+        raise UsageError(msg, ctx=ctx)
+    machine = machine_of_records(
+        records, bundled_roles(), name=THIS_MAC, account=getpass.getuser()
+    )
+    return machine, True
+
+
+def _home_placeholder(target: Target) -> re.Pattern[str] | None:
+    """The home folder of the account of `target`, as a whole path.
+
+    A run on this Mac prints it as `{home}`, the placeholder of the records,
+    since the path holds the name of the account.
+    """
+    home = str(Facts(target).basics().get("home") or "").rstrip("/")
+    return re.compile(rf"{re.escape(home)}(?![\w.-])") if home else None
 
 
 @subcommand(short_help="List the keys of a reference machine that the records lack.")
-@argument("host")
+@argument("host", required=False)
 @option(
     "--domain",
     "patterns",
@@ -65,29 +121,42 @@ if TYPE_CHECKING:
 )
 @timeout_option
 @pass_context
-def capture(ctx: Context, host: str, patterns: tuple[str, ...], timeout: float) -> None:
+def capture(
+    ctx: Context, host: str | None, patterns: tuple[str, ...], timeout: float
+) -> None:
     """Compare the domains that the records name with those of HOST.
 
     List each key of these domains that no record names, and each value that
     differs from its record.
+
+    Without HOST and without an inventory, read this Mac, for the account that
+    runs, against the records of every role. The table then names no account,
+    and shows the home folder as {home}.
     """
-    (machine,) = machines_for(ctx, [host])
+    records = bundled_records()
+    machine, here = _survey_machine(ctx, host, records)
     target = make_target(machine, timeout)
     try:
         with target:
-            rows = survey.capture(
-                machine, target, bundled_records(), bundled_roles(), patterns
-            )
+            rows = survey.capture(machine, target, records, bundled_roles(), patterns)
+            home = _home_placeholder(target) if here else None
     except TransportError as ex:
         echo(str(ex), err=True)
         ctx.exit(1)
+    headers: Sequence[str] = ("Account", "Domain", "Key", "Machine", "Records")
+    if here:
+        headers = headers[1:]
+        rows = [
+            [home.sub(HOME_PLACEHOLDER, cell) if home else cell for cell in row[1:]]
+            for row in rows
+        ]
     if rows:
-        ctx.print_table(rows, ("Account", "Domain", "Key", "Machine", "Records"))
+        ctx.print_table(rows, headers)
     echo(f"{len(rows)} keys.", err=True)
 
 
 @subcommand(short_help="Print the keys that a change made by hand sets, as records.")
-@argument("host")
+@argument("host", required=False)
 @option(
     "--domain",
     "domains",
@@ -104,7 +173,7 @@ def capture(ctx: Context, host: str, patterns: tuple[str, ...], timeout: float) 
 @pass_context
 def learn(
     ctx: Context,
-    host: str,
+    host: str | None,
     domains: tuple[str, ...],
     current_host: bool,
     timeout: float,
@@ -114,13 +183,16 @@ def learn(
     Print each key that the change set, or deleted, as a defaults record. The
     wait reads a key press, so stdin must be a terminal. The records can go to
     a file.
+
+    Without HOST and without an inventory, watch this Mac, for the account that
+    runs. The records then show the home folder as {home}.
     """
     # The pause() of Click returns at once when stdin or stdout is not a
     # terminal: both exports then run together and find no change.
     if not sys.stdin.isatty():
         msg = "learn waits for a key press: run it in a terminal."
         raise UsageError(msg, ctx=ctx)
-    (machine,) = machines_for(ctx, [host])
+    machine, here = _survey_machine(ctx, host)
     target = make_target(machine, timeout)
     try:
         with target:
@@ -134,11 +206,13 @@ def learn(
             getchar()
             echo(err=True)
             after = survey.export(target, names, current_host=current_host)
+            home = _home_placeholder(target) if here else None
     except TransportError as ex:
         echo(str(ex), err=True)
         ctx.exit(1)
     found = survey.changes(before, after)
-    echo(survey.as_records(found, current_host=current_host), nl=False)
+    text = survey.as_records(found, current_host=current_host)
+    echo(home.sub(HOME_PLACEHOLDER, text) if home else text, nl=False)
     echo(f"{len(found)} keys changed.", err=True)
 
 

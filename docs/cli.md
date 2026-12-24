@@ -20,6 +20,12 @@ $ inframac apply --machine-role server --account alice=admin
 
 `apply` asks for the password of each account that the Mac lacks, at a hidden prompt, then creates the account. The Mac keeps its names, which only a machine file sets.
 
+Without HOST and without an inventory, `capture` and `learn` read this Mac, for the account that runs, and `capture` compares it with the records of every role. Their output names no machine and no account, and shows the home folder as `{home}`, so it can go in a public issue: see [Contributing](contributing.md#share-the-settings-of-a-mac).
+
+```shell-session
+$ inframac capture --domain com.apple.dock
+```
+
 ### Scheduled drift runs
 
 A `launchd` agent can run `check --table-format json` once a day. For the privacy controls of macOS, it is a new process: at its first run, macOS asks again for each permission that its records need. macOS gives each permission to the program that `launchd` starts, and each other job that starts the same program gets it too.

@@ -140,6 +140,16 @@ SERVICE_SOURCE: Final = "inframac/data/services"
 SERVICES_FILE: Final = "services.toml"
 """The file of records whose services have pages of their own."""
 
+SETTINGS_FORM: Final = (
+    "https://github.com/kdeldycke/inframac/issues/new?template=settings-report.yml"
+)
+"""The issue form that takes the settings of a Mac, from the line of a page.
+
+The form is `.github/ISSUE_TEMPLATE/settings-report.yml`. The page of each file
+of `defaults` records gives a `capture` line, and the records page a `learn`
+line: see {func}`learn_call`.
+"""
+
 SOURCE_URL: Final = "https://github.com/kdeldycke/inframac/blob/main"
 """The files of the default branch on GitHub, which the card of each record links
 to. The build writes the pages again from each commit of the branch, so the lines
@@ -440,19 +450,104 @@ def _facts(
     return _fence(f"{{container}} {WRAP_CLASS}", "\n".join(lines))
 
 
-def _report_call(label: str) -> str:
+def _report_call(label: str, record_id: str | None) -> str:
     """The call to report on the service of `label`, which closes its page.
 
     The query of its link fills the `service` field of the form and the title of
-    the issue with the label.
+    the issue with the label. A service that a record names gets the `check` line
+    of the record, whose output tells the state of the service on a Mac.
+
+    :param record_id: the ID of the records of the service, or `None`.
     """
     query = urlencode({"service": label, "title": label})
-    return (
-        "```{admonition} Report on this service\n:class: tip\n\n"
+    opening = (
         "To add or correct a fact on this page, like what breaks while the service"
         f" is off, open an issue with the [service report form]({REPORT_FORM}"
-        f"&{query}). It opens with this service filled in. The issue is public:"
-        " leave out the names of your machines, accounts and networks.\n```"
+        f"&{query}). It opens with this service filled in."
+    )
+    parts = [":class: tip", opening]
+    if record_id:
+        share = (
+            "To share the state of this service on your Mac, add the output of this"
+            " line to the form:"
+        )
+        parts += [share, _command("check", record_id)]
+    parts.append(
+        "The issue is public: leave out the names of your machines, accounts and"
+        " networks."
+    )
+    return _fence("{admonition} Report on this service", "\n\n".join(parts))
+
+
+def _settings_call(title: str, page: str, lead: str, command: str, ask: str) -> str:
+    """The call to post what `command` prints with the settings report form.
+
+    The query of its link fills the `page` field of the form and the title of the
+    issue with `page`.
+
+    :param page: the page, from the root of the docs, like `records/finder`.
+    :param lead: the text above the command, which says what it prints.
+    :param ask: the text after the link, which says what the form needs.
+    """
+    query = urlencode({"page": page, "title": page})
+    post = (
+        f"Post its output with the [settings report form]({SETTINGS_FORM}"
+        f"&{query}), which opens with this page filled in. {ask} The issue is"
+        " public: a value can hold a private name or path, so read the output"
+        " before you post it."
+    )
+    command_block = _fence("shell-session", f"$ {command}")
+    body = f":class: tip\n\n{lead}\n\n{command_block}\n\n{post}"
+    return _fence(f"{{admonition}} {title}", body)
+
+
+def _capture_call(name: str, records: Iterable[Record]) -> str:
+    """The call to share the values of a Mac for the records of the file `name`.
+
+    Its `capture` line reads the domains of the `defaults` records of the file
+    that are not retired. A file without them gets no call.
+
+    :param records: the records of the package.
+    """
+    from .ops.defaults import DefaultsRecord
+
+    domains = sorted({
+        record.domain
+        for record in records
+        if isinstance(record, DefaultsRecord)
+        and _file(record) == name
+        and record.retired is None
+    })
+    if not domains:
+        return ""
+    options = " ".join(f"--domain {shlex.quote(domain)}" for domain in domains)
+    return _settings_call(
+        "Share the values of your Mac",
+        f"{RECORD_FOLDER}/{Path(name).stem}",
+        "To add keys to these records, or to correct them, run this line on your"
+        " Mac. It lists each key of their domains that no record names, and each"
+        " value that differs from a record. It changes nothing:",
+        f"uvx inframac capture {options}",
+        "Add the version of the app.",
+    )
+
+
+def learn_call() -> str:
+    """The call to share the settings of an app, at the top of the records page.
+
+    Its `learn` line watches the domain of the app while the person changes its
+    settings, then prints each key that changed as a record.
+    """
+    return _settings_call(
+        "Share the settings of an app",
+        "records",
+        "To add the settings of an app that you use or make, run this line on your"
+        " Mac, with the bundle ID of the app as the domain. Change the settings of"
+        " the app when the line asks, then press a key: it prints each key that"
+        " changed, as a record. `osascript -e 'id of app \"Weather\"'` prints the"
+        " bundle ID of the Weather app.",
+        "uvx inframac learn --domain org.example.Weather",
+        "Add the version of the app, and the name of each setting that you changed.",
     )
 
 
@@ -557,7 +652,7 @@ def _service_page(
     blocks.extend(entry.notes.strip() for _, entry in found if entry.notes.strip())
     if record_id:
         blocks.append(_run_call(record_id))
-    blocks.append(_report_call(label))
+    blocks.append(_report_call(label, record_id))
     return "\n\n".join(blocks) + "\n"
 
 
@@ -760,6 +855,8 @@ def _record_page(
 ) -> str:
     """The page of the file of records `name`: a table of its records, then the file.
 
+    The call of {func}`_capture_call` comes first, above the table.
+
     The ID of each record titles its section, with the roles that `_suffixes`
     adds to some. The section opens on the card of the record: see
     {func}`_record_card`. The section of a record that a role applies ends with
@@ -820,10 +917,12 @@ def _record_page(
         f"{APPLY_MARK} marks each role that applies a record. A role also gets the"
         " marks of the roles that it includes."
     )
+    call = _capture_call(name, records.values())
     return (
         "\n\n".join((
             f"---\norphan: true\nedit-path: {RECORD_SOURCE}/{name}\n---",
             f"# {{octicon}}`checklist` {name}",
+            *((call,) if call else ()),
             legend,
             _fence(f"{{container}} {WRAP_CLASS}", "\n".join(rows)),
             *parts,
