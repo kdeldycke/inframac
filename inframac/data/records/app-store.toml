@@ -35,7 +35,14 @@ roles = ["desktop", "owner"]
 # `Automatic checking for updates is turned on`. Its manual page says that this
 # option returns the per-machine preference of the automatic check, and
 # `softwareupdate --help` does not list it. A report of 2018 turned the check
-# on with `softwareupdate --schedule on`.
+# on with `softwareupdate --schedule on`. A report of 2026 for macOS 13 and 14
+# turns it off with `softwareupdate --schedule off`, and also sets
+# `AutomaticCheckEnabled` to false.
+#
+# The manual page of macOS 27.3.1 names no option for the catalog of the
+# updates. The strings of its `softwareupdate` still hold `set-catalog` and
+# `clear-catalog`, with the message
+# `Catalog management is no longer supported.`
 #
 # A report says that a new Mac with macOS 10.14.6 had no
 # `com.apple.SoftwareUpdate` or `com.apple.commerce` file in

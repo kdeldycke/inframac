@@ -239,3 +239,16 @@ roles = ["workstation", "owner"]
 # `~/Downloads` in its `home directory relative` key. The Dock of macOS 27.3.1
 # carries `spacer-tile`, `small-spacer-tile`, `flex-spacer-tile` and
 # `home directory relative`.
+
+# On a desktop under macOS 27.3.1, the `tile-data` of each tile of
+# `persistent-apps` held `dock-extra`: true on Calendar, Phone and System
+# Settings, and false on the others. Of the apps of that Dock, only these three
+# name a Dock tile plugin, with the `NSDockTilePlugIn` key of their
+# `Info.plist`. Such a plugin sets the tile of its app while the app does not
+# run. The plugin of System Settings, `SettingsDockTilePlugin.docktileplugin`,
+# holds `AttentionPrefBundleIDs` and `setBadgeLabel:` in its strings.
+#
+# A report of 2026 for macOS 13 and 14 hides the badge of the updates on the
+# tile of System Settings: it sets `dock-extra` to false on the tile whose
+# `bundle-identifier` is `com.apple.systempreferences`, then restarts the Dock.
+# No test checked it.
