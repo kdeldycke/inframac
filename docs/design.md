@@ -55,6 +55,8 @@ Most of these commands ship with macOS, and its version and build stand for thei
 
 Some of the commands that ship with macOS take no long option. On macOS 27.3.1, `/bin/mkdir --parents` and `/bin/mv --force` exit 64 with `illegal option -- -`, and a report on macOS 11.6.1 says the same of `rm --force --recursive`. So the scripts of inframac give these commands their short options, like `-p` and `-f`.
 
+The engine runs its scripts with `/bin/sh`. On macOS 27.3.1, the manual page of `sh` says that it runs bash, dash or zsh, as the link `/private/var/select/sh` names. That link names `/bin/bash`, which `sh` runs in POSIX mode. In that mode, the `echo` of `/bin/bash` takes no option and reads backslash escapes, like `\t`: `/bin/sh -c 'echo -n x'` prints `-n x` and a new line. A report of 2016 says that `echo -n` did not work on OS X. So the scripts of inframac print a password or a line of a file with `printf '%s'`, which prints a backslash as it is.
+
 ## A run
 
 1. Load the records and the roles of the package, then the inventory, whose machine files add records of their own.

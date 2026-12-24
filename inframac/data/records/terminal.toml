@@ -140,6 +140,12 @@ roles = ["workstation"]
 # is the login shell of the account. The manual page of `login` says that it
 # prints the date and time of the last login and the message of the day, unless
 # the home folder holds a `.hushlogin` file.
+# On macOS 27.3.1, `login` reads that date with `getlastlogxbyname`, from the
+# messages of the facility `com.apple.system.lastlog` in the store of the Apple
+# System Log. A script of 2018 from a dotfiles repository deletes the files of
+# that store, `/private/var/log/asl/*.asl`, to speed up the start of a shell. On
+# a desktop under macOS 27.3.1, with 2,060 of these messages in the store, the
+# median of 11 calls of `getlastlogxbyname` took 0.6 ms.
 #
 # On macOS 27.3.1, `infocmp -V` prints `ncurses 6.0.20150808`, and
 # `/usr/share/terminfo` holds no entry for `xterm-ghostty`, the `TERM` that the

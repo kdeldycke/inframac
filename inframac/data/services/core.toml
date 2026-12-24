@@ -275,6 +275,10 @@ description = "Keybags and keys of FileVault and data protection."
 # On macOS 27.3.1, `/etc/asl.conf` holds the lines of `/var/log/system.log` and of `appfirewall.log`, which takes the messages of the facility `com.apple.alf.logging`. `/etc/asl/com.apple.authd` holds the line of `/var/log/authd.log`. None of these lines has a `ttl` option. A report on macOS 10.12 kept the rotated files of the three logs for 90 days, with `ttl=90`.
 #
 # On a desktop under macOS 27.3.1, the last update of macOS wrote `/etc/asl.conf` and `/etc/asl/com.apple.install`, whose lines of `system.log` and `install.log` set `rotate=seq`. The files of `system.log` rotated since then have numbers, like `system.log.0.gz`. Five days after the update, `/private/var/log` still held the 40 files of the two logs rotated in the 3 weeks before it, with names by UTC time, like `system.log.{date}T{time}Z.gz`: the oldest was 26 days old. The manual page of `asl.conf` says that `aslmanager` reads the age of a rotated file from its name.
+#
+# On macOS 27.3.1, the store also holds the messages of the facility `com.apple.system.lastlog`, which `login`, `sudo` and `loginwindow` write, and which `login` reads to print the date of the last login. `syslog -k Facility com.apple.system.lastlog` lists them. The manual pages of `syslogd` and `asl.conf` say that the messages of `utmp`, `wtmp` and `lastlog` expire after 31622400 seconds by default, about one year, and that `utmp_ttl` sets another time.
+#
+# On a desktop under macOS 27.3.1, the store held the files of the last 8 days, of 11 KB to 1.6 MB each, and two `BB` files of 610 and 719 KB. Each of its 2,060 messages of `com.apple.system.lastlog` had an expiry date 366 days after its own date.
 program = "/usr/sbin/aslmanager"
 starts = ["on demand"]
 added = "15.8.2"
