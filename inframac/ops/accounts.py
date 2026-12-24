@@ -35,6 +35,12 @@ that names no version of macOS says that a global policy that set
 `maxMinutesUntilChangePassword` locked out each account whose password was
 already older than that limit.
 
+A report on macOS 10.10 read the lockout threshold of the accounts from the
+`policyAttributeMaximumFailedAuthentications` key in the output of
+`pwpolicy -getaccountpolicies`. On a laptop under macOS 27.3.1, that output held
+only the policy of FileVault, and the binary of `opendirectoryd` carries the
+key.
+
 A report of 2019 that names no version of macOS says that `sysadminctl -addUser`
 creates no account when the password breaks a password policy, like one that
 refuses the same letter twice in a row. It then prints

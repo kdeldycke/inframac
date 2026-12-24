@@ -40,6 +40,9 @@ roles = ["desktop", "owner"]
 
 # Download newly available updates in background
 # (mSCP: `system_settings_software_update_download_enforce`)
+#
+# A report on macOS 10.11 says that with this key on, the Mac also downloaded
+# the installer of macOS 10.12 by itself.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "AutomaticDownload"
@@ -96,9 +99,11 @@ roles = ["server"]
 # (mSCP: `system_settings_install_macos_updates_enforce`)
 #
 # On macOS 10.13, `AutoUpdateRestartRequired` of
-# `/Library/Preferences/com.apple.commerce` held this setting. On macOS 10.14.6,
-# the Install macOS updates box follows this key instead. The shared cache of
-# macOS 27.3.1 still carries `AutoUpdateRestartRequired`.
+# `/Library/Preferences/com.apple.commerce` held this setting. A report on
+# macOS 10.10 and 10.11 writes that key too, to install the updates of the
+# system. On macOS 10.14.6, the Install macOS updates box follows this key
+# instead. The shared cache of macOS 27.3.1 still carries
+# `AutoUpdateRestartRequired`.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "AutomaticallyInstallMacOSUpdates"

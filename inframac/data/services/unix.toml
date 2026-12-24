@@ -95,10 +95,11 @@ added = "15.8.2"
 [daemon."org.apache.httpd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
-# On macOS 27.3.1, `apachectl start` runs `launchctl load -w` on its property list, and `apachectl stop` runs `launchctl unload -w`: both commands write the override of the service.
+# On macOS 27.3.1, `apachectl start` runs `launchctl load -w` on its property list, and `apachectl stop` runs `launchctl unload -w`: both commands write the override of the service. A report on macOS 10.11 says that `apachectl stop` printed `/System/Library/LaunchDaemons/org.apache.httpd.plist: Could not find specified service`, the text of the code 113 of `launchctl`.
 program = "/usr/sbin/httpd-wrapper"
 starts = ["kept alive"]
 added = "15.8.2"
+role = "The Apache web server."
 
 [daemon."org.net-snmp.snmpd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.

@@ -133,7 +133,16 @@ mscp = "os_bonjour_disable"
 # macOS 27.3.1, `ioreg` listed no `AppleIRController`, the driver of the USB
 # infrared receivers of Apple. Setup scripts set `DeviceEnabled` of
 # `/Library/Preferences/com.apple.driver.AppleIRController` to 0 to turn the
-# receiver off.
+# receiver off. On macOS 27.3.1, `rcd`, the program of the media keys, still
+# carries the name of that domain.
+
+# The root account has no record. On a laptop under macOS 27.3.1,
+# `dscl . -read /Users/root AuthenticationAuthority` printed
+# `No such key: AuthenticationAuthority` and exited with 0, and the `Password`
+# of root held `*`. A report on macOS 10.11 read that answer as the sign that
+# root is off. The manual page of `dsenableroot` of macOS 27.3.1 says that
+# `dsenableroot -d` removes the passwords of root and turns the account off. It
+# asks for the password of an administrator unless `-p` gives it.
 
 # Show location icon in menu bar when System Services request your location.
 [[defaults]]

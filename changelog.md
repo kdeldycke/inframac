@@ -257,6 +257,19 @@
 - Note the keys of a profile that turned fast user switching on under macOS 12, and `userMenuExtraStyle`, which macOS 27.3.1 carries.
 - Note the values of a profile for the question of Safari about the default browser, with a test before a record.
 - Note the keys of a profile that set the screen saver, and that macOS 27.3.1 keeps most screen savers as app extensions.
+- Note that `launchctl load` and `unload` take folders and exit with 0 on macOS 27.3.1, and what `launchctl error` prints for a code.
+- Note that macOS 27.3.1 has no `com.apple.InternetSharing.plist`, which a report on macOS 10.9 unloads to turn Internet Sharing off.
+- Note the token extensions of CryptoTokenKit on macOS 27.3.1, and the `security` commands that turn a token off and on.
+- Note the `kickstart` commands that stop Remote Management and turn off the access of the users, on macOS 27.3.1.
+- Note that the property list of Screen Sharing sets `Disabled` on macOS 27.3.1, and that its override holds its state.
+- Give `org.apache.httpd` a role, and note the error of `launchctl` that `apachectl stop` printed on macOS 10.11.
+- Note that `rcd` of macOS 27.3.1 still carries the domain of the infrared receiver.
+- Note what `dscl` reads for the root account on macOS 27.3.1, and what `dsenableroot -d` does.
+- Note that a report says the automatic download of updates on macOS 10.11 also fetched macOS 10.12.
+- Note that a report on macOS 10.10 and 10.11 writes `AutoUpdateRestartRequired` to install the updates of the system.
+- Note that no system binary of macOS 27.3.1 carries `EmptyTrashSecurely`, which setup scripts write to empty the Trash securely.
+- Note that macOS 27.3.1 writes a core file only for a process that raises its soft limit of 0.
+- Note the key of the account lockout threshold, which `opendirectoryd` of macOS 27.3.1 carries.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

@@ -39,6 +39,12 @@ Setup scripts also raise the limit of open files with a LaunchDaemon that runs
 that on macOS 26, with SIP on, the command fails with
 `Operation not permitted while System Integrity Protection is engaged`.
 
+A report on macOS 10.10 runs `launchctl limit core 0` to turn the core dumps
+off. On macOS 27.3.1, `launchctl limit core` printed 0 and `unlimited`, and
+`kern.coredump` read 1, with `kern.corefile` at `/cores/core.%P`. So the kernel
+writes a core file only for a process that raises its own soft limit, like a
+process started from a shell after `ulimit -c unlimited`.
+
 Setup scripts also set `net.inet.tcp.delayed_ack` to 0. On macOS 27.3.1, it is
 3 by default, and `sysctl -d` describes it as
 `Delay ACK to try and piggyback it onto a data packet`.

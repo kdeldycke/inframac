@@ -223,6 +223,10 @@ restart = ["Finder"]
 # held `calculateAllSizes` inside the settings of each list view, like
 # `ExtendedListViewSettingsV2` in `StandardViewSettings`.
 
+# Setup scripts for macOS 10.9 to 10.11 set `EmptyTrashSecurely` of
+# `com.apple.finder` to 1, to empty the Trash securely. No system binary of
+# macOS 27.3.1 carries that key, so the write changes nothing.
+
 # Disable the warning before emptying the Trash
 [[defaults]]
 domain = "com.apple.finder"
