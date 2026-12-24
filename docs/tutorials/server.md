@@ -355,14 +355,18 @@ Set it to the memory of the Mac minus what macOS uses at the login window, plus 
 
 Servers and their `admin` and `guest` accounts turn off more than half of the background services of macOS 27.2.1, and Spotlight. `launchd` keeps them off only while System Integrity Protection is off, apart from 12 daemons and 3 agents that its `RemovableServices` lists, whose records apply with SIP on too. With SIP on, it loads them at each startup whatever their override, and their records report ✋ blocked, which a drift check does not count as a change. A LaunchDaemon that writes the overrides again at each startup does not help: `launchd` refuses to stop a service that it loaded. A kill does not help either: on macOS 27.2.1, 34 of the 56 daemons that root killed ran again within 10 seconds, and `launchd` starts the others at the next call of a client. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
 
-The values below come from a server role older than inframac `0.1.0`, which turned off 68 of these services. On a MacBook Pro M1 Pro with 32 GB, under macOS 27.2.1:
+The values below come from the server role of inframac `0.4.0.dev0`, which turned off 177 daemons, and 359 agents in the `admin` account. The Mac was a MacBook Pro M1 Pro with 32 GB, under macOS 27.3.1, with SIP off. For the SIP on column, the overrides of the role were cleared on the same Mac, except those that `RemovableServices` lists, which `launchd` keeps with SIP on.
+
+Memory in use is the anonymous memory that is not purgeable, plus the wired and the compressed memory, from `vm_stat`. The memory of the processes is the sum of their physical footprints, from `footprint -a`. Each value is the mean of the samples 10 to 20 minutes after the startup, or 10 to 15 minutes after the login of the `admin` account. That account ran the same servers in both columns. Its session began 24 minutes after the startup with SIP on, and 69 minutes after it with SIP off.
 
 |                                                                                 |    SIP on     |       SIP off       |
 | :------------------------------------------------------------------------------ | :-----------: | :-----------------: |
-| Memory in use, at the login window                                              |    4.1 GB     |       3.4 GB        |
-| Memory of all processes, at the login window                                    |    2.24 GB    |       1.56 GB       |
-| Processes, at the login window                                                  |      227      |         159         |
-| Memory of the processes of the account, in a session                            |    5.8 GB     |       4.2 GB        |
+| Memory in use, at the login window                                              |    3.8 GB     |       2.4 GB        |
+| Memory of all processes, at the login window                                    |    1.79 GB    |       1.35 GB       |
+| Processes, at the login window                                                  |      271      |         161         |
+| Memory in use, in a session                                                     |    11.5 GB    |       3.1 GB        |
+| Memory of the processes of the account, in a session                            |    3.07 GB    |       0.97 GB       |
+| Processes of the account, in a session                                          |      420      |         70          |
 | The services stay off                                                           |      ❌       |         ✅          |
 | Startup security                                                                | Full Security | Permissive Security |
 | The Mac starts only a macOS that Apple signed                                   |      ✅       |         ❌          |
@@ -430,7 +434,7 @@ Keep these conditions:
 - Run no browser, mail client or app from the internet in the session of the administrator.
 - Install each security update when Apple releases it.
 
-The gain is about 0.7 GB at the login window, about 2% of a Mac of 32 GB.
+The gain is about 1.4 GB at the login window, about 4% of a Mac of 32 GB.
 
 ### Turn SIP off or on
 
