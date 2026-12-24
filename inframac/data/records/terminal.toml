@@ -155,6 +155,12 @@ roles = ["workstation"]
 # the environment of an app. So an app that runs a program by its name does not
 # find the programs of `/opt/homebrew/bin`.
 #
+# On macOS 27.3.1, the manual page of `launchctl` says that
+# `launchctl setenv {key} {value}` sets a variable on each process that
+# `launchd` starts later in the context of the caller. A setup script of 2020
+# ran it for `LANG` and `LC_TIME` from two LaunchAgents, at each login: no test
+# checked whether an app then gets them.
+#
 # On macOS 27.3.1, `chsh` lets an account other than root pick only a shell
 # that `/etc/shells` lists, as the manual of `chpass` says. For another shell,
 # it fails with `{shell}: non-standard shell`. `/etc/shells` lists the shells

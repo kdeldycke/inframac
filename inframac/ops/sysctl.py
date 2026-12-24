@@ -37,7 +37,10 @@ Setup scripts also raise the limit of open files with a LaunchDaemon that runs
 `kern.maxfiles` to the hard limit, and refuses `unlimited` for them. On macOS
 27.3.1, `launchctl limit maxfiles` printed 256 and `unlimited`. A report says
 that on macOS 26, with SIP on, the command fails with
-`Operation not permitted while System Integrity Protection is engaged`.
+`Operation not permitted while System Integrity Protection is engaged`. A setup
+script of December 2025 runs `launchctl limit maxfiles 65536 65536` from a
+LaunchAgent of the account instead, at each login: no test checked whether an
+agent, which does not run as root, raises the limit.
 
 A setup script of 2020 also runs `launchctl limit maxproc 2048 2048` from a
 second LaunchDaemon, and `ulimit -n 200000` and `ulimit -u 2048` in the startup

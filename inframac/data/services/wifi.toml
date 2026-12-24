@@ -31,6 +31,8 @@ first-seen = "27.2.1"
 #
 # From macOS 15, Apple documents three modes for the private Wi-Fi address of a network: Off, Fixed and Rotating. A report says that Rotating breaks a DHCP reservation by MAC address.
 #
+# On macOS 27.3.1, the manual page of `ifconfig` says that `ether {address}`, another name of `lladdr`, sets the link-level address of an interface. If the interface is up, the manual says that `ifconfig` takes it down and up again. A setup script of 2019 sets a random address on `en0` that way, as root: no test checked it on Wi-Fi.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 24 MB, for the system.
 program = "/usr/libexec/airportd"
 starts = ["kept alive", "on an event", "on demand"]

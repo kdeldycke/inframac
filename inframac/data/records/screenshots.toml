@@ -38,6 +38,20 @@ value = "file"
 roles = ["owner", "admin", "guest"]
 
 # Save screenshots in PNG format (other options: BMP, GIF, JPG, PDF, TIFF)
+#
+# A report of July 2026, which names no version of macOS, says that macOS saves
+# an HDR screenshot as HEIC whatever `type` says, until `captureHDR` of this
+# domain is `false`. On macOS 27.3.1, `screencapture` and `screencaptureui`
+# carry that key and the log line
+# `Ignoring type preference while capturing HDR. type=%{public}s`. The usage
+# text of `screencapture` lists `-H`, to capture content in HDR, which its
+# manual page leaves out.
+#
+# ```{todo}
+# On a Mac with an HDR display under macOS 27.3, take a screenshot with `type`
+# at `png`. If the file is HEIC, give the `owner` role a record that sets
+# `captureHDR` to `false`.
+# ```
 [[defaults]]
 domain = "com.apple.screencapture"
 key = "type"

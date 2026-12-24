@@ -13,6 +13,11 @@ reference like the inventory's. It reaches the machine on the stdin of
 The prompt of `security add-generic-password -w` would keep only the first 128
 characters of it. The check compares SHA-256 digests, so the password never
 comes back from the machine either.
+
+On macOS 27.3.1, `security -i` reads one command per line: a quoted value ends
+at a newline, and the rest of the value runs as the next command, which fails
+with `security: unknown command`. A report of August 2026 says that a newline
+in a password cuts the stored password there.
 """
 
 from __future__ import annotations

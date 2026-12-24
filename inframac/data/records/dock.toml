@@ -166,6 +166,11 @@ restart = ["Dock"]
 # Command-Tab, so an app in full screen does not come to the front: the app
 # switcher opens, and nothing happens at the release of the keys.
 #
+# A report of July 2026, which names no version of macOS, sets
+# `appswitcher-all-displays` to `true`, so that the app switcher of Command-Tab
+# shows on every display, not on one display alone. The Dock of macOS 27.3.1
+# carries that key and `appswitcher-dock-display`: no test checked them.
+#
 # Setup scripts carry a command that sets `showLaunchpadGestureEnabled` to 0, to
 # turn off the pinch that opens Launchpad. They set `dashboard-in-overlay` to
 # `true`, so that Dashboard is not a Space. No system binary of macOS 27.3.1
@@ -238,6 +243,8 @@ restart = ["Dock"]
 # opens a Quick Note. To turn that corner off, the report sets `wvous-br-corner`
 # to 1 and `wvous-br-modifier` to 0. On macOS 27.3.1, the Dock carries the keys
 # of the four corners, and Desktop & Dock offers *Quick Note* for a hot corner.
+# A report of December 2021 says that on macOS 12, a hot corner opens a Quick
+# Note.
 #
 # Setup scripts set a `wvous-*-modifier` key to 524288, the flag of the Option
 # key in AppKit, so that the corner acts only while Option is down. A report

@@ -212,6 +212,10 @@ roles = ["owner", "admin", "guest"]
 # A setup script of 2018 raised these values to 3 and 15, so that a key no
 # longer typed twice, as it did at 1 and 10.
 #
+# A setup script of 2016 wrote `KeyRepeat` as the float `0.000000000001`. A
+# commit that fixes the key repeat on macOS 10.12 set the integer 1 in its
+# place, with `InitialKeyRepeat` at 10.
+#
 # ```{todo}
 # In a new `guest` account on a test Mac with macOS 27.3, type a few hundred
 # characters at a normal pace, and count the letters that appear twice. If some

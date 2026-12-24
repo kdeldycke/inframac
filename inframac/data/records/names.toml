@@ -1,6 +1,12 @@
 # Name each Mac after its file in the inventory, at the screen, on the network
 # and for file sharing: the inventory names a machine like "alice-MBP-M5", after
 # its account, its model and its chip.
+#
+# A report of August 2026, which names no version of macOS, says that a device
+# management server can enforce the name of a Mac: it sets `ComputerName` back
+# to the serial number at each check-in. On such a Mac, the server and these
+# records undo each other: skip them with `skip = ["machine-name:*"]` in its
+# machine file.
 [[machine-name]]
 setting = "ComputerName"
 root = true

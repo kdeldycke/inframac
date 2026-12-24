@@ -139,7 +139,12 @@ NAME_RULES: Final[dict[str, tuple[re.Pattern[str], str]]] = {
         "15 characters at most, with no space",
     ),
 }
-"""What each name may hold, beyond `ComputerName`, which takes any text."""
+"""What each name may hold, beyond `ComputerName`, which takes any text.
+
+A report of 2018, which names no version of macOS, set a `HostName` with a space
+and an apostrophe. A mail client that looks up the output of `hostname` then
+took about 30 seconds to start, and it started at once with a name of letters
+and hyphens."""
 
 NOT_SET: Final = "not set"
 """How the report shows a name that the machine does not hold."""

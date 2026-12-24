@@ -163,7 +163,9 @@ fi
 /usr/sbin/softwareupdate --install "$label" --verbose
 """
 """Install the newest Command Line Tools: the marker file makes `softwareupdate`
-list them, as `xcode-select --install` does.
+list them, as `xcode-select --install` does. A report of August 2026 says that
+`xcode-select --install` returns as soon as it opens its dialog, before the
+tools are in place.
 
 `softwareupdate` takes `--verbose` with no short form: on macOS 27.3.1, its help
 lists no `-v`. Reports on macOS 10.12.6 and 10.14 say that `-v` fails with

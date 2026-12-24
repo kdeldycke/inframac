@@ -133,7 +133,9 @@ exit ${scan_status}
 # night on AC power. Never at login, where a scan would compete with the login.
 # The low priority yields to everything else: a background scan should be
 # invisible. A failure to start the script lands in the unified log, under the
-# `com.apple.xpc.launchd` subsystem.
+# `com.apple.xpc.launchd` subsystem. A report of August 2026 says that `launchd`
+# fails each run of an agent whose program no longer exists with `EX_CONFIG`,
+# with no visible sign.
 #
 # The script exits with the status of the scan, 1 when it finds an infected
 # file. A non-zero exit does not stop the schedule: on macOS 27.2.1, a test

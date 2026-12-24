@@ -24,6 +24,11 @@ roles = ["owner"]
 # `Error: Could not find key 'AppleInterfaceStyle' in domain 'kCFPreferencesAnyApplication'.`
 # A shell function of 2026 from a dotfiles repository reads light mode from that
 # exit status.
+#
+# On macOS 27.3.1, the scripting dictionary of System Events gives its
+# `appearance preferences` a `dark mode` property, which it describes as
+# `use dark menu bar and dock`. A script of 2019 switches between light and
+# dark mode with `set dark mode to not dark mode`: no test checked it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleInterfaceStyleSwitchesAutomatically"

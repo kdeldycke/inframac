@@ -47,7 +47,7 @@ The check of that access opens the system TCC database, which the `privacy` reco
 On a Mac with macOS 27.3 or later, give the app that runs inframac, like Terminal, full disk access to some folders alone, then run `check`. If the TCC database opens there while the keys of a sandboxed app stay hidden, make the check read a file that only a full grant opens.
 ```
 
-A report on macOS 27.0 says that `defaults write com.apple.universalaccess` fails with `Could not write domain com.apple.universalaccess` in a process without full disk access, and that a read of the domain works. The `defaults` records of that domain, like `reduceMotion`, name no gate.
+A report on macOS 27.0 says that `defaults write com.apple.universalaccess` fails with `Could not write domain com.apple.universalaccess` in a process without full disk access, and that a read of the domain works. A setup script stopped writing four keys of that domain in April 2020, like `reduceTransparency`, in a commit that says that they do not work. The same script writes `reduceMotion` and `reduceTransparency` again from September 2024. The `defaults` records of that domain, like `reduceMotion`, name no gate.
 
 ```{todo}
 On macOS 27.3, write a key of `com.apple.universalaccess` from a process without full disk access. If the write fails, give the `defaults` records of that domain the `full-disk-access` gate.
