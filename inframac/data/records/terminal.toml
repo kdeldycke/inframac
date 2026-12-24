@@ -215,8 +215,34 @@ roles = ["workstation"]
 # options from `GREP_OPTIONS`, like `--color=auto`: GNU grep 3.12 ignores that
 # variable, with no warning. `ls` shows colors on a terminal when `CLICOLOR` is
 # set, and also off a terminal with `CLICOLOR_FORCE`, as its manual page says.
+# Its colors come from `LSCOLORS`: that page names no `LS_COLORS`, the
+# variable of GNU `ls`. That `ls` also accepts `--color`, so a test of
+# `ls --color` cannot tell GNU `ls` from the `ls` of macOS. `ls --version`
+# fails there, with an `unrecognized option` error.
 # `/usr/bin/find` needs a folder before its expression: `find -name {file}`
 # fails with `find: illegal option -- n`.
+#
+# On macOS 27.3.1, `/sbin` holds `md5sum`, `sha1sum` and `sha256sum` beside
+# `md5`, and `/etc/paths` puts `/sbin` in the `PATH`. The manual page of `md5`
+# says that their options and output match those of the GNU tools of the same
+# names. Setup scripts alias `sha256sum` to `shasum -a 256 -p` when no such
+# tool exists: `/usr/bin/shasum` 6.02 has no `-p` option, and
+# `shasum -a 256 -p {file}` fails with `Unknown option: p`.
+#
+# On macOS 27.3.1, `/usr/bin/rsync` is openrsync: `rsync --version` prints
+# `openrsync: protocol version 29`, then `rsync version 2.6.9 compatible`. It
+# has no `--info` option: `rsync -ah --info=progress2 {file} {folder}` fails
+# with an `unrecognized option` error, then prints its usage. Its manual page
+# gives `--progress` to report the progress of a transfer. The rsync 3.5.2 of
+# Homebrew, which a workstation installs, runs that command and prints the
+# progress.
+#
+# On macOS 27.3.1, `/usr/bin/nano` is a link to `pico` 5.09, an editor in the
+# style of the composer of the Alpine mail system. Neither its manual page nor
+# its binary names `.nanorc`, the file of settings of GNU nano. Like in GNU
+# nano, its `-w` option turns off word wrap. `/usr/bin` holds no `telnet`, and
+# none of `lesspipe`, `dircolors` and `clear_console`, which setup scripts run
+# only when they exist.
 #
 # On macOS 27.3.1, Terminal starts the shell of each window with
 # `login -pfl {account} /bin/bash -c "exec -la zsh /bin/zsh"`, where `/bin/zsh`

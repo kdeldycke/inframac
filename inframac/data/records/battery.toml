@@ -146,6 +146,11 @@ setting = "displaysleep"
 value = 10
 roles = ["workstation"]
 
+# Setup scripts alias `hibernate` to `pmset sleep now`. In the source of
+# `pmset` for macOS 26.5, that command reads `now` as the value of the `sleep`
+# setting, which takes a number of minutes: it prints `Usage: pmset <options>`,
+# exits with 1, and the Mac does not sleep. On macOS 27.3.1, the manual page of
+# `pmset` gives `pmset sleepnow` for a sleep at once.
 [[power]]
 supply = "ac"
 setting = "sleep"
