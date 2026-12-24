@@ -62,6 +62,18 @@ off. On macOS 27.3.1, `launchctl limit core` printed 0 and `unlimited`, and
 writes a core file only for a process that raises its own soft limit, like a
 process started from a shell after `ulimit -c unlimited`.
 
+A setup of 2026 runs `ulimit -s unlimited` from its `.zshrc`. On macOS 27.3.1,
+`launchctl limit stack` printed 8372224 and 67092480, so a shell starts with a
+stack limit of 8176 KB, and can raise it to 65520 KB at most. In zsh 5.9,
+`ulimit -s unlimited` exited with 0 and set the limit to 65520 KB. In
+`/bin/bash` 3.2.57, it failed with
+`ulimit: stack size: cannot modify limit: Operation not permitted`. The same
+setup links its C++ programs with `-Wl,-stack_size,0x10000000`. The manual page
+of `ld` says that this option sets the largest stack of the main thread, 8 MB
+by default. On macOS 27.3.1, such a program carried a `stacksize` of 268435456
+in its `LC_MAIN` load command, which `otool -l` shows, and used 200 MiB of
+stack, while `getrlimit` in it still read the limits of the shell.
+
 Setup scripts also set `net.inet.tcp.delayed_ack` to 0. On macOS 27.3.1, it is
 3 by default, and `sysctl -d` describes it as
 `Delay ACK to try and piggyback it onto a data packet`.

@@ -61,13 +61,15 @@ roles = ["owner"]
 # the weight of the strokes. Setup scripts also carry a command that sets
 # `AppleHighlightColor` to three numbers, the red, green and blue of the color
 # of selected text. A script of 2025 adds the word `Other` after them, for a
-# color of its own. The shared cache of macOS 27.3.1 carries both keys, and
-# `screencapture` the second: no test checked what they change.
+# color of its own. A script of 2026 writes the name `Purple` there, after
+# `0.968627 0.831373 1.000000`. The shared cache of macOS 27.3.1 carries both
+# keys, and `screencapture` the second: no test checked what they change.
 
 # Setup scripts set `AppleAquaColorVariant` of the global domain to 6, for the
 # Graphite accent color. On macOS 27.3.1, Music, TV and the shared cache carry
-# that key, and the Dock and WindowManager carry `AppleAccentColor`. No test
-# checked which of the two keys the Appearance pane writes.
+# that key, and the Dock and WindowManager carry `AppleAccentColor`. A setup
+# script of 2026 sets `AppleAccentColor` to 5, for a purple accent color. No
+# test checked which of the two keys the Appearance pane writes.
 
 # Set sidebar icon size to medium: 1 sets it to small, and 3 to large. The
 # Appearance pane of macOS 27.3.1 carries this key.
@@ -308,6 +310,13 @@ roles = ["admin", "guest"]
 # Desktop & Dock offers *Always* and *Only in Stage Manager* for *Click
 # wallpaper to show desktop*. On macOS 14.0, that pane names it *Click
 # wallpaper to reveal desktop*.
+
+# A setup script of 2026 sets `GloballyEnabled` of `com.apple.WindowManager` to
+# `false`, to turn Stage Manager off. On macOS 27.3.1, WindowManager carries
+# `setStageManagerGloballyEnabled`, and a scan cannot tell for a key of 15
+# bytes. On a laptop under that version, the domain held no such key: no test
+# checked what it changes. The `DefaultShortcutsTable.xml` of the Keyboard
+# settings lists a shortcut 222 for Stage Manager, with no key by default.
 
 # A black wallpaper, on every space and display and for new ones, instead of a
 # picture or a moving landscape that `WallpaperAgent` renders. The value is what

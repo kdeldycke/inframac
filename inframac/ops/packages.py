@@ -104,6 +104,19 @@ not exist, and `xcrun --show-sdk-path` prints
 scripts add the `usr/include` folder of the SDK to `CFLAGS` with `-I`, after the
 output of `xcrun --show-sdk-path`.
 
+On a laptop under macOS 27.3.1, the Command Line Tools 27.3 held two SDKs. The
+receipt `com.apple.pkg.CLTools_SDK_macOS_NMOS` holds `MacOSX27.3.sdk` and the
+link `MacOSX27.sdk`, and `com.apple.pkg.CLTools_SDK_macOS_LMOS` holds
+`MacOSX26.5.sdk` and the link `MacOSX26.sdk`. `com.apple.pkg.CLTools_macOS_SDK`
+holds the link `MacOSX.sdk`, to the newest SDK. `pkgutil --pkgs` still listed
+the receipts of the SDKs of macOS 11 to 14, whose folders were gone. A setup of
+2022 to 2025 names the link of one major version in the include paths of its
+C++ tools, like `MacOSX15.sdk`, which these tools do not hold. It also linked
+with `-Wl,-ld_classic`, for the older linker, from 2023 to 2025. With the
+Command Line Tools 27.3, `ld` prints
+`ld: warning: -ld_classic is no longer supported and will be ignored`, and
+links the program, while its manual page still describes the option.
+
 `file` names a file of `inframac/data/packages/`, in the format that
 `mpm snapshot` writes. The fact is the output of `mpm installed`, for the
 managers the file names. The change runs `mpm restore` on the packages the

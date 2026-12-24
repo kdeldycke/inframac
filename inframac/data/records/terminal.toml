@@ -170,7 +170,10 @@ roles = ["workstation"]
 # `/opt/homebrew/share/zsh/site-functions` to `fpath`, and sets
 # `HOMEBREW_PREFIX`, `HOMEBREW_CELLAR`, `HOMEBREW_REPOSITORY` and `INFOPATH`.
 # `/etc/paths` does not name `/usr/local/sbin` either, the `sbin` folder of
-# Homebrew on an Intel Mac.
+# Homebrew on an Intel Mac. A setup guide of 2026 installs a second Homebrew on
+# Apple silicon: it runs the installer under `arch -x86_64`, so that it runs as
+# Intel code and installs in `/usr/local`. It then calls that Homebrew as
+# `arch -x86_64 /usr/local/bin/brew`, which needs Rosetta: no test checked it.
 #
 # On macOS 27.3.1, a login bash reads `/etc/profile`, which runs the same
 # `path_helper -s`, then reads `/etc/bashrc`. The manual page of `path_helper`
@@ -271,6 +274,19 @@ roles = ["workstation"]
 # version, `/usr/bin/ruby` is Ruby 2.6.10, of April 2022, and `/usr/bin/perl` is
 # Perl 5.34.1, of March 2022.
 #
+# `Gem.default_dir` of that Ruby is `/Library/Ruby/Gems/2.6.0`, a folder of
+# root with the mode 755, and `Gem.user_dir` is `~/.gem/ruby/2.6.0`. A setup of
+# 2026 exports `GEM_HOME` as the output of `ruby -e 'puts Gem.user_dir'` from
+# `~/.profile`. On macOS 27.3.1, a login bash and a login `sh` read
+# `~/.profile`, and a login zsh does not.
+#
+# On macOS 27.3.1, the manual page of `/usr/libexec/java_home` says that `-v`
+# filters the installed JVMs by version, and that with no match the command
+# prints the path of the default JVM, unless `-F` is given. A setup of 2026
+# sets `JAVA_HOME` from `java_home -v 11.0.17` in its `.zshrc`, with no `-F`: on
+# a Mac with another JDK and none of that version, the variable then names the
+# other JDK. No test checked it.
+#
 # A setup script of 2020 added `~/Library/Python/3.7/bin` to `PATH`, for the
 # commands that `pip` installs for the account. On macOS 27.3.1, the `python3`
 # of the Command Line Tools is Python 3.9.6. Its scheme for the account,
@@ -298,10 +314,22 @@ roles = ["workstation"]
 # GNU sed 4.10 changes it to `y`. `\{0,1\}` makes a group optional in both, and
 # so does `?` with `-E`.
 #
+# On macOS 27.3.1, the `-i` option of `/usr/bin/sed` takes the extension of a
+# backup file, as its manual page says. So `sed -i -e 's/apple/pear/' fruit.txt`
+# keeps the old file as `fruit.txt-e`, then edits `fruit.txt`, and
+# `sed -i '' {script} {file}` keeps no backup. GNU sed 4.10 reads `-e` there as
+# the option before the script, and keeps no backup. A dotfiles repository of
+# 2022 committed such a file, `.zshrc-e`, beside its `.zshrc`.
+#
 # On macOS 27.3.1, `/usr/bin/grep` is BSD grep 2.6.0, which takes default
 # options from `GREP_OPTIONS`, like `--color=auto`: GNU grep 3.12 ignores that
-# variable, with no warning. `ls` shows colors on a terminal when `CLICOLOR` is
-# set, and also off a terminal with `CLICOLOR_FORCE`, as its manual page says.
+# variable, with no warning. A setup of 2026 reads the charge of the battery
+# with `pmset -g batt | grep -Eo '\d+%'`. On that version, `/usr/bin/grep -E`
+# reads `\d` as a digit, so this prints a value like `85%`. GNU grep 3.12 reads
+# `\d` as the letter `d`, and prints `grep: warning: stray \ before d`.
+# `/usr/bin/sed -E` also reads it as `d`, with no warning. `ls` shows colors
+# on a terminal when `CLICOLOR` is set, and also off a terminal with
+# `CLICOLOR_FORCE`, as its manual page says.
 # Its colors come from `LSCOLORS`: that page names no `LS_COLORS`, the
 # variable of GNU `ls`. That `ls` also accepts `--color`, so a test of
 # `ls --color` cannot tell GNU `ls` from the `ls` of macOS. `ls --version`

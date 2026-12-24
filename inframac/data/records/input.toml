@@ -385,6 +385,16 @@ roles = ["owner", "admin", "guest"]
 # Arrow keys, and the mask 8650752: Control and the bit of the Fn key. On macOS
 # 27.3.1, an account held no entry for 118 to 124, and held 79 to 82 with
 # `enabled` alone.
+#
+# A setup script of 2026 says that with SIP on, its window manager cannot move a
+# window to another Desktop. That needs code that the window manager loads into
+# the Dock with `sudo`, which works only with SIP partly off, and loads again
+# each time the Dock restarts. With SIP on, the script asks the person to turn
+# on *Switch to Desktop 1* and the next shortcuts, for Control and a digit, in
+# Keyboard Shortcuts > Mission Control. On macOS 27.3.1, the
+# `DefaultShortcutsTable.xml` of the Keyboard settings lists no *Switch to
+# Desktop* shortcut, only 79 to 82, which move to the Desktop on the left or the
+# right: no test checked whether *Switch to Desktop 1* is on by default.
 
 # Set language and text formats
 # Note: if you’re in the US, replace `EUR` with `USD`, `Centimeters` with
