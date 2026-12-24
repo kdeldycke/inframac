@@ -251,6 +251,12 @@ restart = ["Finder"]
 # `ProhibitConnectTo` for Connect to Server, `ProhibitEject` for Eject and
 # `ProhibitGoToFolder` for Go to Folder. A profile installed by hand can hold
 # this payload. Finder of macOS 27.3.1 carries the 4 keys of the commands.
+#
+# A report on macOS 10.12 puts other keys of this domain in that payload, like
+# `ShowStatusBar` and `FXPreferredViewStyle`, which the reference does not list:
+# no test checked whether macOS applies them. Its `ShowPathBar` has a capital B,
+# where Finder of macOS 27.3.1 carries `ShowPathbar`. No system binary of that
+# version carries its `QLEnableTextSelection`, so that write changes nothing.
 
 # Enable AirDrop over Ethernet and on unsupported Macs running Lion
 [[defaults]]

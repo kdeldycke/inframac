@@ -30,6 +30,11 @@ roles = ["owner"]
 restart = ["Dock"]
 
 # Change minimize/maximize window effect ("scale" or "genie")
+#
+# The Dock of macOS 27.3.1 also carries `suck`, right after `mineffect` and
+# `genie` in its strings. A report on macOS 10.12 sets that third effect with a
+# profile. The Dock payload of the device management reference of macOS 27.3
+# lists only `genie` and `scale`. No test checked what `suck` changes.
 [[defaults]]
 domain = "com.apple.dock"
 key = "mineffect"
@@ -61,7 +66,10 @@ value = true
 roles = ["owner"]
 restart = ["Dock"]
 
-# Do not only show open applications in the Dock
+# Do not only show open applications in the Dock. The Dock payload of the device
+# management reference of macOS 27.3 says that `static-only` shows the items of
+# `static-apps` and `static-others` alone, and ignores those of
+# `persistent-apps` and `persistent-others`.
 [[defaults]]
 domain = "com.apple.dock"
 key = "static-only"
@@ -189,3 +197,16 @@ merge = true
 once = true
 restart = ["Dock"]
 roles = ["workstation", "owner"]
+
+# A profile can also set the Dock. The Dock payload of the device management
+# reference of macOS 27.3 lists `persistent-apps` and `persistent-others`, which
+# the person can remove, and `static-apps` and `static-others`, which the person
+# cannot remove. `contents-immutable` turns off every change to the Dock. A
+# profile installed by hand can hold this payload.
+#
+# The reference names three tile types: `file-tile`, `directory-tile` and
+# `url-tile`. A report on macOS 10.12 also puts `spacer-tile` items between the
+# apps of `static-apps`, and gives a folder item of `static-others` the path
+# `~/Downloads` in its `home directory relative` key. The Dock of macOS 27.3.1
+# carries `spacer-tile`, `small-spacer-tile`, `flex-spacer-tile` and
+# `home directory relative`.

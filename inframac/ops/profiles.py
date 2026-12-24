@@ -36,6 +36,13 @@ merges their keys in the managed preferences of the domain. That report puts
 no key in both profiles. A report of 2022 sets the keys of an app in a payload
 whose `PayloadType` is the domain of the app, outside
 `com.apple.ManagedClient.preferences`.
+
+A profile installed by hand that sets `PayloadRemovalDisallowed` to `true` asks
+for an administrator before macOS removes it, the device management reference
+of macOS 27.3 says. With a `com.apple.profileRemovalPassword` payload, macOS
+asks for the `RemovalPassword` of that payload instead. A report on macOS 10.12
+puts both in each of its profiles of the system. On macOS 27.3.1, `mdmclient`
+carries both keys.
 """
 
 from __future__ import annotations

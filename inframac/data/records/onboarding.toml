@@ -99,6 +99,14 @@ roles = ["server"]
 # 15.4.1. A report of 2024 sets `MiniBuddyLaunchReason` to 0 for the pane that
 # follows an update: macOS writes it back as an integer at the next restart. The
 # binary of Setup Assistant of macOS 27.3.1 still carries these three keys.
+#
+# A report on macOS 10.12 sets 8 keys of `com.apple.SetupAssistant` with a
+# profile, to skip panes at the first login: `DidSeeCloudSetup`,
+# `DidSeeSiriSetup`, `DidSeeSyncSetup`, `DidSeeSyncSetup2`, `GestureMovieSeen`
+# set to `none`, `LastSeenCloudProductVersion` set to the version of macOS,
+# `RunNonInteractive` and `SkipFirstLoginOptimization`. The binary of Setup
+# Assistant of macOS 27.3.1 carries 6 of them: no system binary carries
+# `GestureMovieSeen` or `RunNonInteractive`.
 [[defaults]]
 domain = "com.apple.SetupAssistant"
 key = "LastSeenAgeRangeSelectionProductVersion"

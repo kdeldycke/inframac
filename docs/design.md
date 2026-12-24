@@ -117,7 +117,7 @@ On macOS 27.3.1, System Settings declares the `x-apple.systempreferences` URL sc
 Test on macOS 27 whether `open 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture'` opens the list of Screen & System Audio Recording, and whether the same URL with `com.apple.settings.PrivacySecurity.extension` does. Run it as the account at the screen, through `launchctl asuser` and `sudo -u`. If it does, give the command that opens the pane in each note that names a pane of System Settings, like the note of a blocked `privacy` record.
 ```
 
-A profile can also turn panes of System Settings off. The device management reference of macOS 27.3 marks the `com.apple.systempreferences` payload as deprecated from macOS 13. That version added its `DisabledSystemSettings` key, which lists the extensions to turn off, but no extension of Privacy & Security. Without that key, macOS maps each pane of the older `DisabledPreferencePanes` key to the extensions whose content was all in that pane. A report on macOS 10.11 turns off three panes so: `com.apple.preferences.icloud`, `com.apple.preferences.internetaccounts` and `com.apple.preferences.configurationprofiles`. The reference says that macOS no longer supports `com.apple.preferences.icloud` from macOS 10.15. On macOS 27.3.1, System Settings carries both keys and the two other IDs, but not `com.apple.preferences.icloud`.
+A profile can also turn panes of System Settings off. The device management reference of macOS 27.3 marks the `com.apple.systempreferences` payload as deprecated from macOS 13. That version added its `DisabledSystemSettings` key, which lists the extensions to turn off, but no extension of Privacy & Security. Without that key, macOS maps each pane of the older `DisabledPreferencePanes` key to the extensions whose content was all in that pane. A report on macOS 10.11 turns off three panes so: `com.apple.preferences.icloud`, `com.apple.preferences.internetaccounts` and `com.apple.preferences.configurationprofiles`. The reference says that macOS no longer supports `com.apple.preferences.icloud` from macOS 10.15. On macOS 27.3.1, System Settings carries both keys and the two other IDs, but not `com.apple.preferences.icloud`. A report on macOS 10.12 also turns off `com.apple.prefs.backup`, the pane of Time Machine. On macOS 27.3.1, the extension `com.apple.Time-Machine-Settings.extension` names that pane as its `legacyBundleIdentifier`.
 
 ```{todo}
 Apply a `time-machine-destination` record with a `password` to a share of another Mac or of a NAS, then check that a backup starts. On macOS 27.2.1, `tmutil` failed on a share of the Mac itself, which `mount_smbfs` mounted: it printed `Failed to open session. (error 65)`, and `NetAuthSysAgent` logged `GetServerInfo failed 65`.
@@ -125,6 +125,10 @@ Apply a `time-machine-destination` record with a `password` to a share of anothe
 
 ```{todo}
 When a `profile` record finds its profile missing while Lockdown Mode is on, name Lockdown Mode in its note. On macOS 27.3.1, the install then fails with `Lockdown Mode prevented the installation of this profile.` A gate cannot do it: a gate needs a fact to be true, and it would also block a profile that is already installed. First make the `lockdown-mode` fact see Lockdown Mode that another account turned on. The fact reads `LDMGlobalEnabled` as the connection account, and macOS writes that key only for the account that turns Lockdown Mode on.
+```
+
+```{todo}
+Test on macOS 27 whether a standard account can remove a profile of the system, installed by hand for a `profile` record, in System Settings > General > Device Management. If it can, set `PayloadRemovalDisallowed` to `true` in the profiles of the records: the device management reference of macOS 27.3 says that macOS then asks for an administrator before it removes the profile.
 ```
 
 ```{todo}

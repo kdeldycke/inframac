@@ -8,6 +8,13 @@ roles = ["owner"]
 # `FXEnableRemoveFromICloudDriveWarning` has no record: the Finder of macOS 27
 # deletes it when it starts.
 
+# No record restricts iCloud. The restrictions payload of the device management
+# reference of macOS 27.3 turns off iCloud Desktop and Documents with
+# `allowCloudDesktopAndDocuments`, from macOS 10.12.4, and the sync of documents
+# and key-value data with `allowCloudDocumentSync`, from macOS 10.11. A report
+# on macOS 10.12 sets both to `false` with a profile. ManagedClient of macOS
+# 27.3.1 carries both keys.
+
 # Allow Handoff between this Mac and your iCloud devices
 [[defaults]]
 domain = "com.apple.coreservices.useractivityd"

@@ -238,6 +238,13 @@ closed = ["WallpaperAgent"]
 roles = ["admin", "guest"]
 tested = { "27.2.1" = "works" }
 
+# A profile can also set the desktop picture. The desktop payload of the device
+# management reference of macOS 27.3 shows the picture at
+# `override-picture-path` and locks it. Its `locked` key is deprecated since
+# macOS 10.13, for the `allowWallpaperModification` restriction. A report on
+# macOS 10.12 sets both keys with a profile. `WallpaperAgent` of macOS 27.3.1
+# carries `override-picture-path`.
+
 # No app opens again at the next login: macOS reopens the apps left open at a
 # logout, like System Settings, which then hold memory in a session nobody uses.
 [[defaults]]
@@ -287,7 +294,9 @@ key = "NSCloseAlwaysConfirmsChanges"
 value = true
 roles = ["owner"]
 
-# Expand save panel by default
+# Expand save panel by default. A report on macOS 10.12 sets
+# `NSNavPanelExpandedForSaveMode` with a profile: no system binary of macOS
+# 27.3.1 carries that key, so the write changes nothing.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSNavPanelExpandedStateForSaveMode"

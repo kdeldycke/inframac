@@ -17,6 +17,12 @@ roles = ["desktop", "owner"]
 # `system_settings_software_update_enforce`) has no record: macOS 27 deletes it
 # after a restart or an update, and checks for updates without it.
 #
+# The device management reference of macOS 27.3 says that macOS 27.0 removed the
+# `com.apple.SoftwareUpdate` payload of profiles, for the declaration
+# `com.apple.configuration.softwareupdate.settings` of declarative management. A
+# report on macOS 10.12 turns the check off with `AutomaticCheckEnabled` in that
+# payload.
+#
 # On a desktop under macOS 27.3.1, with no `AutomaticCheckEnabled` key,
 # `softwareupdate --schedule` printed
 # `Automatic checking for updates is turned on`. Its manual page says that this
@@ -192,7 +198,7 @@ roles = ["desktop", "owner"]
 # `restrict-store-require-admin-to-install`, which let administrators alone
 # install apps, is deprecated since macOS 10.14, for
 # `restrict-software-update-require-admin-to-install` of the
-# `com.apple.SoftwareUpdate` payload.
+# `com.apple.SoftwareUpdate` payload, which macOS 27.0 removed.
 #
 # On macOS 27.3.1, the App Store offers to assign apps of the Mac to the Apple
 # Account. The strings of `AppStoreKit` hold `You Have %d Apps To Adopt`, an

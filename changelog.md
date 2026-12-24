@@ -287,6 +287,13 @@
 - Note how Login Items lists a LaunchDaemon that runs a shell script, as a report shows on macOS 15.
 - Note that a report says `launchctl load` printed `Load failed: 5: Input/output error` on macOS 15.
 - Note that a report says root stopped `apsd` on macOS 15 under a custom configuration of SIP, which `csrutil status` reads as unknown.
+- Note that macOS asks for an administrator or a password before it removes a profile installed by hand that sets `PayloadRemovalDisallowed`, with a test for the `profile` records.
+- Note the Dock payload of a profile, and the `suck` effect, the spacer tiles and the `home directory relative` key that the Dock of macOS 27.3.1 carries.
+- Note 8 keys of `com.apple.SetupAssistant` that a profile sets to skip panes of the first login, and the 6 that macOS 27.3.1 still carries.
+- Note that macOS 27.0 removed the `com.apple.SoftwareUpdate` payload of profiles, for a declaration of declarative management.
+- Note the keys of Finder that a profile adds to the Finder payload, and the Quick Look and save panel keys that no binary of macOS 27.3.1 carries.
+- Note the desktop payload of a profile, and the two restrictions that turn off iCloud Desktop and Documents and the sync of documents.
+- Note the `SHOWOTHERUSERS_MANAGED` key of the login window, and the extension of System Settings that replaces the Time Machine pane on macOS 27.3.1.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 
