@@ -61,33 +61,3 @@ h2 code.literal span.pre {
 section:has(> .record) > h2 {
     font-size: 1.25em;
 }
-
-/* The section of a record holds the float of its card, which then never spills
-   into the next section. */
-.record {
-    display: flow-root;
-}
-
-/* The card of a record floats beside its notes, like the infobox of an
-   encyclopedia. */
-.record-card {
-    float: right;
-    width: 16rem;
-    max-width: 100%;
-    margin: 0 0 1rem 1.5rem;
-}
-
-.record-card dl {
-    margin-top: 0;
-    margin-bottom: 0;
-}
-
-/* The content column of Furo is about 46rem wide. Below that width, the card
-   stacks above the notes. */
-@media (max-width: 46em) {
-    .record-card {
-        float: none;
-        width: auto;
-        margin-left: 0;
-    }
-}

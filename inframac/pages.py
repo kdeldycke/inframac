@@ -165,12 +165,9 @@ WRAP_CLASS: Final = "wrap-code"
 """A class whose long code wraps, by a rule of `docs/_static/custom.css`."""
 
 RECORD_CLASS: Final = "record"
-"""The class of the section of a record. By the rules of `docs/_static/custom.css`,
+"""The class of the section of a record. By a rule of `docs/_static/custom.css`,
 its title takes the size of a fourth-level heading, where a long ID takes fewer
-lines, and it holds the float of its card."""
-
-RECORD_CARD_CLASS: Final = "record-card"
-"""The class of the card of a record, which floats beside its notes."""
+lines."""
 
 
 def _added(entry: Entry, oldest: str | None) -> str:
@@ -896,12 +893,12 @@ def _record_page(
     The call of {func}`_capture_call` comes first, above the table.
 
     The ID of each record titles its section, with the roles that `_suffixes`
-    adds to some. The section opens on the card of the record: see
-    {func}`_record_card`. The section of a record that a role applies ends with
+    adds to some. The section opens on the facts of the record: see
+    {func}`_record_facts`. The section of a record that a role applies ends with
     the `check` command of its ID, after the line of {func}`_check_lead`. A
     record that no role applies gets no command: it would select a record that
-    acts nowhere. No role applies a retired record: its section links its
-    successor instead.
+    acts nowhere. No role applies a retired record: its facts link its successor
+    instead, and the call of {func}`_retired_call` ends its section.
 
     :param options: the options and the machine of the command of each record
         that is not retired, by source: see {func}`_run_options`.
@@ -932,10 +929,14 @@ def _record_page(
         ]
         flags, host = options[record.source] if names else ("", "")
         body = (
-            _record_card(name, block, ", ".join(names) or "No role"),
-            _retired_reach(record, records.values(), suffixes)
-            if record.retired
-            else "",
+            _record_facts(
+                name,
+                block,
+                ", ".join(names) or "No role",
+                _retired_facts(record, records.values(), suffixes)
+                if record.retired
+                else (),
+            ),
             _linked(block.notes.strip()),
             _fence("toml", block.text),
             *(
@@ -943,6 +944,7 @@ def _record_page(
                 if names
                 else ()
             ),
+            _retired_call(record) if record.retired else "",
         )
         parts.append(
             f"## {title}\n\n"
@@ -969,15 +971,18 @@ def _record_page(
     )
 
 
-def _record_card(name: str, block: RecordBlock, applies: str) -> str:
-    """The card of a record: the roles that apply it, and its lines in its file.
-
-    The card floats beside the notes, like the infobox of an encyclopedia. It
-    holds only what the TOML of the record does not say: the roles that apply it,
-    with the roles that include them, and the link to its lines on GitHub.
+def _record_facts(
+    name: str,
+    block: RecordBlock,
+    applies: str,
+    retired: Sequence[tuple[str, Sequence[str]]] = (),
+) -> str:
+    """The facts of a record, as a definition list like the facts of a service: the
+    roles that apply it, the facts of its retirement, and its lines in its file.
 
     :param applies: the links to the roles that apply the record, or why none
         does.
+    :param retired: the facts of a retired record: see {func}`_retired_facts`.
     """
     lines = (
         f"line {block.first}"
@@ -989,15 +994,11 @@ def _record_card(name: str, block: RecordBlock, applies: str) -> str:
         if block.first == block.last
         else f"L{block.first}-L{block.last}"
     )
-    facts = (
-        ("Applies to", applies),
-        (
-            "Source",
-            f"[`{name}`, {lines}]({SOURCE_URL}/{RECORD_SOURCE}/{name}#{anchor})",
-        ),
+    source = f"[`{name}`, {lines}]({SOURCE_URL}/{RECORD_SOURCE}/{name}#{anchor})"
+    facts = (("Applies to", (applies,)), *retired, ("Source", (source,)))
+    return "\n\n".join(
+        label + "".join(f"\n: {value}" for value in values) for label, values in facts
     )
-    rows = "\n\n".join(f"**{label}**\n: {value}" for label, value in facts)
-    return _fence("{card}", f":class-card: {RECORD_CARD_CLASS}\n\n{rows}")
 
 
 def _check_lead(flags: str, host: str) -> str:
@@ -1013,19 +1014,16 @@ def _check_lead(flags: str, host: str) -> str:
     return RECORD_CHECK
 
 
-def _retired_reach(
+def _retired_facts(
     record: Record, records: Iterable[Record], suffixes: Mapping[str, str]
-) -> str:
-    """What the section of the retired `record` says below its card: its release,
-    the link to its successor, and the call to report a test of it.
-
-    The query of the link to {data}`RECORD_REPORT_FORM` fills the `record` field of
-    the form and the title of the issue with the ID of the record.
-    """
-    text = (
-        f"Retired in `{record.retired}`: no role applies it, and the `revive` of a"
-        " machine file runs it again."
+) -> list[tuple[str, list[str]]]:
+    """The facts of the retired `record`: the release that retired it, the record
+    that replaces it, if any, and the result of each test of it."""
+    release = (
+        f"inframac `{record.retired}`. A machine file runs it again with"
+        " [`revive`](../configuration.md#inventory)."
     )
+    facts = [("Retired in", [release])]
     successor = next(
         (
             other
@@ -1036,12 +1034,31 @@ def _retired_reach(
     )
     if successor is not None:
         link = _doc(_file(successor), successor, suffixes)
-        text += f" [`{successor.id}`](../{link}) replaces it."
+        facts.append(("Replaced by", [f"[`{successor.id}`](../{link})"]))
+    if record.tested:
+        versions = sorted(record.tested, key=version_key)
+        facts.append((
+            "Tested",
+            [f"macOS `{version}`: {record.tested[version]}" for version in versions],
+        ))
+    return facts
+
+
+def _retired_call(record: Record) -> str:
+    """The call to report a test of the retired `record`, which closes its section.
+
+    The query of the link to {data}`RECORD_REPORT_FORM` fills the `record` field of
+    the form and the title of the issue with the ID of the record.
+    """
     query = urlencode({"record": record.id, "title": record.id})
-    return (
-        f"{text} To report what it does on another version of macOS, open an issue"
-        f" with the [record report form]({RECORD_REPORT_FORM}&{query})."
+    body = (
+        ":class: tip\n\n"
+        "To report what it does on another version of macOS, open an issue with the"
+        f" [record report form]({RECORD_REPORT_FORM}&{query}). It opens with this"
+        " record filled in. The issue is public: leave out the names of your"
+        " machines, accounts and networks."
     )
+    return _fence("{admonition} Report on this record", body)
 
 
 def record_pages(

@@ -10,6 +10,7 @@ The commands to run the tests and to build the docs are on the [contributing pag
 - When a task needs a change or a test on a Mac that the agent cannot make itself, like a write as root, give the user one `inframac` command line that makes it. Each such step then also tests a part of inframac. Narrow the command to the records concerned with `--only`. For a value that no record holds, add a record to the machine file first, and remove it after a one-off test. When inframac cannot make the change, say what it lacks before you give another command.
 - When a test on a Mac shows that a record is wrong, retire the record in its file: do not delete it. Set `retired` to the next release, the result of the test in `tested`, and `successor` when another record replaces it. A later test on another version of macOS can then check the record again.
 - Machine files name record IDs in `skip` and `after` patterns, and a pattern that names no record stops the load. So a change that deletes or renames a record ID, or retires a record that has a successor, takes a `**Breaking:**` changelog bullet that names the old ID.
+- Put each call to action of the docs in an admonition of the `tip` class: an invitation to open an issue, to share the output of a command, or to contribute. A test checks each link to an issue form on the pages that `inframac/pages.py` writes.
 
 ## Changelog
 

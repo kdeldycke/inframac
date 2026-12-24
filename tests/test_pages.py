@@ -576,15 +576,14 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
     server = f"[{emojis['server']} `server`](../roles.md#server)"
     ci = f"[{emojis['ci']} `ci`](../roles.md#ci)"
     assert "\n\n```{note}\nPicks the apples before the frost.\n```\n\n" in page
-    # The section opens on the card of the record: the roles that apply it, and
+    # The section opens on the facts of the record: the roles that apply it, and
     # its lines in its file, from its notes to its last key.
     assert (
         "\n\n## `defaults:org.example.orchard:PickHour`\n\n"
         "````{container} wrap-code record\n"
-        "```{card}\n:class-card: record-card\n\n"
-        f"**Applies to**\n: {server}, {ci}\n\n"
-        "**Source**\n: [`orchard.toml`, lines 3 to 9]"
-        f"({SOURCE_URL}/inframac/data/records/orchard.toml#L3-L9)\n```\n\n"
+        f"Applies to\n: {server}, {ci}\n\n"
+        "Source\n: [`orchard.toml`, lines 3 to 9]"
+        f"({SOURCE_URL}/inframac/data/records/orchard.toml#L3-L9)\n\n"
         "Pick at dawn.\n\n"
         '```toml\n[[defaults]]\ndomain = "org.example.orchard"\n'
     ) in page
@@ -788,13 +787,49 @@ def test_the_page_of_a_retired_record_links_its_successor_and_checks_nothing():
     # The record of the same ID keeps the title it had before the other retired.
     assert "\n\n## `defaults:org.example.orchard:PickHour`\n\n" in page
     assert "\n\n## `defaults:org.example.orchard:PickHour` (retired)\n\n" in page
+    # The facts of a retired record add its release, its successor and its tests.
     assert (
-        "Retired in `0.4.0`: no role applies it, and the `revive` of a machine file"
-        " runs it again. [`defaults:org.example.orchard:PickHour`]"
-        "(../records/orchard.md#defaults-org-example-orchard-pickhour) replaces it."
+        "\n\n## `defaults:org.example.orchard:PickMinute` (retired)\n\n"
+        "````{container} wrap-code record\n"
+        "Applies to\n: No role\n\n"
+        "Retired in\n: inframac `0.4.0`. A machine file runs it again with"
+        " [`revive`](../configuration.md#inventory).\n\n"
+        "Replaced by\n: [`defaults:org.example.orchard:PickHour`]"
+        "(../records/orchard.md#defaults-org-example-orchard-pickhour)\n\n"
+        "Tested\n: macOS `27.2.1`: ignored\n\n"
+        "Source\n: [`orchard.toml`, lines 15 to 22]"
     ) in page
     assert page.count("$ uvx inframac check") == 1
     assert page.count(RECORD_REPORT_FORM) == 2
+    # The call to report a test closes the section of each retired record.
+    call_end = "leave out the names of your machines, accounts and networks.\n```\n````"
+    for section in page.split("\n## ")[1:]:
+        title = section.split("\n", 1)[0]
+        assert section.rstrip().endswith(call_end) == title.endswith("(retired)"), title
+
+
+def test_each_call_to_action_of_a_generated_page_sits_in_an_admonition():
+    """Each link to an issue form, on each page that the docs build writes, sits in
+    an admonition, where `AGENTS.md` puts each call to action."""
+    records = bundled_records()
+    pages = {
+        **service_pages(load_catalog(), records),
+        **record_pages(bundled_files(), bundled_records(retired=True)),
+        "records": learn_call(),
+    }
+    for name, page in pages.items():
+        fences: list[tuple[str, str]] = []
+        for line in page.split("\n"):
+            mark = re.match(r"(`{3,})(.*)$", line)
+            if mark and mark[2]:
+                fences.append((mark[1], mark[2]))
+            elif mark and fences and len(mark[1]) >= len(fences[-1][0]):
+                fences.pop()
+            if "/issues/new?template=" in line:
+                infos = [info for _, info in fences]
+                assert any(info.startswith("{admonition}") for info in infos), name
+        classes = re.findall(r"^`{3,}\{admonition\}.*\n(.*)$", page, re.MULTILINE)
+        assert set(classes) <= {":class: tip"}, name
 
 
 @pytest.mark.parametrize(
