@@ -194,3 +194,7 @@ Update a test Mac with the Command Line Tools to a new major version of macOS, t
 ```{todo}
 On a test Mac of macOS 27 with FileVault on, create an account with a password of three characters through `sysadminctl -addUser`, and read its exit code. A report says that it exits with 0 when it refuses the password: see the docstring of `inframac/ops/accounts.py`. If it does, make `apply` read the account back with `dscl` after it creates it.
 ```
+
+```{todo}
+Read the [release notes of macOS](https://developer.apple.com/documentation/macos-release-notes) and the security content of each update of macOS that the [Apple security releases](https://support.apple.com/en-us/100100) page lists. Write each fact that they give about a service, a setting or a record into the catalog, the records and the docs, with its version of macOS. Then read the notes of each new version of macOS when it ships.
+```
