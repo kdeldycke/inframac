@@ -513,6 +513,9 @@ added = "15.8.2"
 description = "Prepares the FileVault login at startup."
 
 [daemon."com.apple.endpointsecurity.endpointsecurityd"]
+# On macOS 27.3.1, `eslogger` prints the events of Endpoint Security as JSON Lines, like `sudo eslogger open` for each file that a process opens. `eslogger --list-events` runs without root, and lists the events that it takes: each notify event of Endpoint Security, and no auth event. Of these, `btm_launch_item_add` reports each launch agent, launch daemon and login item that [`com.apple.backgroundtaskmanagementd`](com.apple.backgroundtaskmanagementd.md) learns of. `tcc_modify` reports each privacy permission that a process grants or revokes.
+#
+# Its manual page on macOS 27.3.1 says that `eslogger` runs as root, and that the process responsible for it needs Full Disk Access: Terminal, for a run in Terminal, or `eslogger` itself, for a launch daemon. Over SSH, *Allow full disk access for remote users* of Remote Login gives that access. The same page says that its output is no API: its format can change with each release.
 program = "/usr/libexec/endpointsecurityd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -627,6 +630,10 @@ description = "Checks the ports for liquid, a hardware safety check."
 # A report says that the system log held 2.9 GB on a beta of macOS 27.2: 1.6 GB of entries in `/private/var/db/diagnostics`, and 1.3 GB of format strings in `/private/var/db/uuidtext`. There, `Persist` rotated by size, after about a day, and `Special` kept its entries for up to 30 days. In that report, its `CacheDelete` service, `com.apple.logd.cachedelete`, answered 0 bytes at each urgency, so macOS never frees the log for space. `log erase --all`, then `log erase --uuidtext`, as root, took the two folders to 555 MB, and `logd` wrote new entries at once.
 #
 # A report says that on macOS 26, `log` shows the text of each entry that `NSLog` writes as `<private>`.
+#
+# A report that names no version of macOS says that a predicate on `eventMessage` makes `log show` scan the whole store, and run for minutes on a busy Mac. A predicate on `process`, which the store indexes, returns in seconds.
+#
+# On a desktop under macOS 27.3.1, `log show --last 6h` took a median of 17.3 s with `eventMessage CONTAINS "sudo"`, and 1.0 s with `process == "sudo"`, in 10 samples.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 90 MB, for the system.
 program = "/usr/libexec/logd"
@@ -931,7 +938,11 @@ description = "Mounts the cryptexes of Safari and of security responses."
 #
 # On macOS 27.3.1, `spctl --status` prints `assessments enabled` while the checks are on. A report on macOS 10.12 read the same answer, and turned the checks on with `spctl --master-enable`. The manual page of macOS 27.3.1 names that option `--global-enable`, which needs root, and `spctl` still takes the old name.
 #
+# On macOS 27.3.1, `spctl --assess` checks the execution of code unless `--type` names another check: its manual page names `install` for an installer package, and `open` for a document. A report that names no version of macOS says that, without `--type install`, a signed installer package fails the check with `no usable signature`.
+#
 # `xattr -cr {app}` deletes every extended attribute of an app and of its files, the quarantine attribute included. A report says that, from macOS 13, an app that Gatekeeper calls damaged then opens. The same report says that the command needs Full Disk Access for Terminal: without it, the command fails with `Operation not permitted`.
+#
+# A report that names no version of macOS says that Gatekeeper checks only a file that carries the quarantine attribute, `com.apple.quarantine`. Apps that download files, like Safari, Mail and Messages, add it. A command typed in Terminal, or a script that `curl` pipes into a shell, carries no such attribute and meets no check. The same report reads the address of a download with `mdls -name kMDItemWhereFroms {file}`.
 #
 # A report says that, on macOS 15, Gatekeeper called an app damaged when its zip archive left AppleDouble `._` files in its bundle: `spctl --assess --verbose` said `a sealed resource is missing or invalid`. Once those files were deleted, the app opened. `ditto -c -k --sequesterRsrc --keepParent` makes a zip archive of an app without them.
 #
@@ -951,6 +962,11 @@ first-seen = "27.2.1"
 description = "Gatekeeper and notarization checks."
 
 [daemon."com.apple.security.xprotectd"]
+# On macOS 27.3.1, Terminal can block a paste with the alert *Paste Blocked*: `This paste was blocked because it may contain malware that could harm your Mac or compromise your privacy.` Its button *Paste Anyway* pastes the text all the same. The `XProtect` domain of `/System/Library/FeatureFlags/Domain` turns on the feature flag `CopyPasteBlocking`, and `xprotectd` carries the name of that flag.
+#
+# A report says that, on macOS 26.4, the alert does not read the pasted text: a paste of `hello world` shows it too. It compares the signing identifier of the app that copied the text with a list of 74 apps, web browsers among them. The alert does not show while developer tools are installed or `/Library/Developer` exists. It also does not show when Terminal started in the last 30 days, or while SIP is off. The report also names a second form of the alert, with no button that pastes. On macOS 27.3.1, the binary of Terminal carries the name `_sourceSigningIdentifier`, and Terminal keeps the date of its last start in the key `LastTerminalStartTime` of `com.apple.Terminal`.
+#
+# On macOS 27.3.1, `xprotectd` is a client of Endpoint Security: it carries the private entitlement `com.apple.private.endpoint-security.client`, and Full Disk Access through `com.apple.private.tcc.allow`. The SDK of macOS 27.3 lists the event `ES_EVENT_TYPE_RESERVED_1`, number 149, among the events that macOS 26.3 added, with no description. A report says that, on macOS 26.4, it is the event of a paste, which only a client with the private entitlement receives.
 program = "/usr/libexec/xprotectd"
 starts = ["at load", "kept alive"]
 added = "26.7.2"
@@ -1498,6 +1514,8 @@ first-seen = "27.2.1"
 description = "Background downloads of the system and apps."
 
 [agent."com.apple.pboard"]
+# On macOS 27.3.1, System Settings > Privacy & Security > Paste from Other Apps lists the apps that may read what other apps copied, at any time. A report says that, from macOS 15.4, macOS can show a privacy alert when an app reads the pasteboard in the background.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 15 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/pboard"
 starts = ["on demand"]

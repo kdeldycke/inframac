@@ -13,7 +13,10 @@ key = "FocusFollowsMouse"
 value = true
 roles = ["desktop", "owner"]
 
-# Enable Secure Keyboard Entry in `Terminal.app`
+# Enable Secure Keyboard Entry in `Terminal.app`. A report that names no
+# version of macOS says that, without it, an app with Accessibility or Input
+# Monitoring can read the keys typed in Terminal, like a password at a `sudo`
+# prompt.
 # See: https://security.stackexchange.com/a/47786/8918
 [[defaults]]
 domain = "com.apple.Terminal"
@@ -66,7 +69,9 @@ roles = ["desktop", "owner"]
 
 # Terminal is a developer tool: the programs that it starts skip the security
 # checks of Gatekeeper, as System Settings > Privacy & Security > Developer Tools
-# describes. The access waits for a person at the screen.
+# describes. The access waits for a person at the screen. A report that names no
+# version of macOS says that these programs also get the other privacy
+# permissions of Terminal, like Full Disk Access.
 [[privacy]]
 service = "DeveloperTool"
 client = "com.apple.Terminal"

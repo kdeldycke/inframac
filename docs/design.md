@@ -196,5 +196,13 @@ On a test Mac of macOS 27 with FileVault on, create an account with a password o
 ```
 
 ```{todo}
+On a test Mac of macOS 27, paste in Terminal a command copied in Safari, with and without the Command Line Tools in `/Library/Developer`, after you delete the key `LastTerminalStartTime` of `com.apple.Terminal`. A report says that, on macOS 26.4, Terminal shows no *Paste Blocked* alert while `/Library/Developer` exists: see the note of [`com.apple.security.xprotectd`](services/com.apple.security.xprotectd.md). If so, the `command-line-tools` record of the `base` role keeps the alert off on each Mac: say so in its note. Also read what `UserAcknowledgedPasteWarning`, another key of `com.apple.Terminal` that the binary of Terminal carries, changes.
+```
+
+```{todo}
+On a test Mac of macOS 27, create an account with `inframac account add`, read the mode of its home folder with `stat -f %Sp`, and check whether another standard account can list the folder. A report that names no version of macOS says that macOS creates each home folder with mode 700. The discussion of the mSCP rule `os_home_folders_secure` says that, by default, each account can list the top of the home folder of another account. On a desktop under macOS 27.3.1, two home folders had mode 700, with the ACL `group:everyone deny delete`. If another account can list a new home folder, add a record that applies the rule.
+```
+
+```{todo}
 Read the [release notes of macOS](https://developer.apple.com/documentation/macos-release-notes) and the security content of each update of macOS that the [Apple security releases](https://support.apple.com/en-us/100100) page lists. Write each fact that they give about a service, a setting or a record into the catalog, the records and the docs, with its version of macOS. Then read the notes of each new version of macOS when it ships.
 ```
