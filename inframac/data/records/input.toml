@@ -100,6 +100,10 @@ roles = ["owner"]
 
 # Enable full keyboard access for all controls
 # (e.g. enable Tab in modal dialogs)
+#
+# Hardening scripts also set `keyboardNavigation` of `com.apple.universalaccess`
+# to `true`. On macOS 27.3.1, `MenuBarAgent` is the only system binary that
+# carries that key.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleKeyboardUIMode"

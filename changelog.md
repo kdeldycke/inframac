@@ -198,6 +198,16 @@
 - Note that the manual page of `softwareupdate` on macOS 27.3.1 says that `--schedule` reports the automatic check, which a report of 2018 turned on with it.
 - Note the commands of `networksetup` that remove known Wi-Fi networks on macOS 27.3.1, and that none turns off their auto-join.
 - Note that the manual page of `diskutil` on macOS 27.3.1 says that its erase of free space is no longer safe on modern drives.
+- Give `org.cups.cupsd` a role.
+- Note the keys of AirPlay, AirDrop, Wi-Fi, Bluetooth, dictation and keyboard navigation that hardening scripts write, and which of them the binaries of macOS 27.3.1 carry.
+- Note the keys of Safari, the installer, the update count and Lockdown Mode that hardening scripts write, and which of them the binaries of macOS 27.3.1 carry.
+- Note that `sysadminctl -screenLock status` answers on the standard error, and that `systemsetup -getremotelogin` without root exits with 0, on macOS 27.3.1.
+- Note the *Blocked by Firewall* captions of the Sharing pane on macOS 27.3.1, and reports on stealth mode and Remote Apple Events.
+- Note which payloads of the device management reference of macOS 27.3 hold the keys of Gatekeeper and FileVault.
+- Note a report that `configd` rejects a copy of its property lists made with `cp`.
+- Note where macOS 27.3.1 offers Erase All Content and Settings, and a report of the Macs that it needs.
+- Note that `pmset -g cap` of macOS 27.3.1 still lists `hibernatemode`, which hardening scripts set to 25.
+- Note five more labels that setup scripts name and that `launchd` of macOS 27.3.1 does not know.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

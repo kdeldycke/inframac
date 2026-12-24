@@ -25,7 +25,10 @@ start with its services off: see the docstring of `inframac/ops/services.py`.
 On macOS 27.2.1 with FileVault on, the one global account policy,
 `com.apple.defaultpasswordpolicy.fde`, asks for a password of four characters or
 more. `pwpolicy -getaccountpolicies` prints it, and
-`pwpolicy -clearaccountpolicies` deletes the global policies.
+`pwpolicy -clearaccountpolicies` deletes the global policies. A report of 2026
+that names no version of macOS says that a global policy that set
+`maxMinutesUntilChangePassword` locked out each account whose password was
+already older than that limit.
 
 A report of 2019 that names no version of macOS says that `sysadminctl -addUser`
 creates no account when the password breaks a password policy, like one that

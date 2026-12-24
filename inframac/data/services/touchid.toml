@@ -19,6 +19,8 @@ first-seen = "27.2.1"
 #
 # Lockdown Mode sets `LDMGlobalEnabled` to `1` in the global domain of the account that turns it on, and to `0` at the turn-off. Two other accounts and `/Library/Preferences/.GlobalPreferences` did not get the key. Until the turn-off, `~/Library/LockdownMode/state.plist` of that account keeps the earlier values of what Lockdown Mode changes: AirDrop, AirPlay Receiver, the firewall, Shared Albums and `TRM`.
 #
+# Hardening scripts write keys in place of a turn-on of Lockdown Mode: `LockdownModeEnabled` in `com.apple.Safari`, `com.apple.WebKit` and the global domain, `EnablePersistentConversions` and `LoadRemoteContent` in `com.apple.Messages`, and `blockUnknownCallers` in `com.apple.facetime`. On macOS 27.3.1, the shared cache carries `LockdownModeEnabled`, and Mail alone carries `LoadRemoteContent`. No system binary carries the other two keys.
+#
 # While Lockdown Mode is on, a profile still opens, and Device Management lists it under *Downloaded*. Its install then fails with the alert `Lockdown Mode prevented the installation of this profile.` The extension of System Settings in the session, `ProfilesSettingsExt`, logs that decision.
 #
 # ```{todo}

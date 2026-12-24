@@ -45,6 +45,8 @@ role = "Updates the firmware of accessories, like keyboards, mice, displays, aud
 #
 # A report on macOS 10.12 sent the HUP signal to `blued`, the process of Bluetooth on that version. It read `Connectable: Yes` in the output of `system_profiler SPBluetoothDataType` as the sign of a paired device. On a Mac under macOS 27.3.1, that output held no `Connectable` line, and listed the devices under `Connected` and `Not Connected`.
 #
+# On macOS 27.3.1, `bluetoothd` carries the name of the NVRAM variable `bluetoothHostControllerSwitchBehavior`, which hardening scripts set to `never`. On a MacBook with that version, the variable was not set: `nvram` printed `(iokit/common) data was not found`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 27 MB, for the system.
 program = "/usr/sbin/bluetoothd"
 starts = ["at load", "kept alive", "on an event", "on demand"]
@@ -155,6 +157,12 @@ role = "Predicts the discovery of audio accessories."
 #
 # ```{todo}
 # With Bluetooth on and a device nearby, check that `DisableAirDrop` also hides the Mac from AirDrop on that device, and that the Mac shows again once the key goes back to `false`: under macOS 14.2.1, by one report, the Mac stayed hidden after that step.
+# ```
+#
+# On macOS 27.3.1, the shared cache carries `DiscoverableMode`, a key of `com.apple.sharingd` that held `Off` in an account. A report says that from macOS 13, this key holds the AirDrop setting, with values like `Off` and `Contacts Only`. It also says that this agent keeps the value in memory and writes it back to its file when it quits, so that a write of the key takes effect only after the agent restarts.
+#
+# ```{todo}
+# In a test account, write `Off` to `DiscoverableMode`, restart this agent, and check that AirDrop shows *No One*. If it does, add a record of the key for the roles that get `DisableAirDrop`.
 # ```
 #
 # On a server under macOS 27.2.1, with SIP on, it held 159 MB, in the sessions of 2 accounts.

@@ -33,6 +33,11 @@ roles = ["server", "admin"]
 # of `com.apple.screensaver` held it on the desktop, in `/Library/Preferences`,
 # in the domain of the account or in its `-currentHost` domain.
 #
+# On macOS 27.3.1, `sysadminctl -screenLock status` prints its answer on the
+# standard error, as a log line that ends with `screenLock delay is immediate`,
+# and nothing on the standard output. Its usage text asks for `-password` with
+# each value, but `status` answered without one.
+#
 # A report on macOS 10.13 says that macOS moved the values of these keys to the
 # local keychain. A read of the keys then gave wrong values. It also says that a
 # profile that sets them takes effect only after the account logs out once. On

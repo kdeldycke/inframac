@@ -16,6 +16,7 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.DictationIM"]
+# On macOS 27.3.1, the shared cache carries `DictationIMMasterDictationEnabled`, a key of `com.apple.speech.recognition.AppleSpeechRecognition.prefs` that hardening scripts set to `false` to turn dictation off.
 program = "/System/Library/Input Methods/DictationIM.app/Contents/MacOS/DictationIM"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]

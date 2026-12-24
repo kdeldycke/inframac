@@ -192,6 +192,8 @@ role = "XProtect and malware removal checks."
 #
 # On macOS 27.3.1, `socketfilterfw --getstealthmode` prints `Firewall stealth mode is on` while stealth mode is on, and the first line of `socketfilterfw --listapps` is `Total number of apps = {count}`. A report on macOS 10.12 read `enabled` as the third word of the first answer, and the count on the line of the second answer that held `ALF`.
 #
+# A report of 2026 that names no version of macOS says that stealth mode stays set after the firewall is turned off: a check that read stealth mode alone then passed.
+#
 # On macOS 27.3.1, without root, `socketfilterfw --getloggingmode` and `socketfilterfw --getloggingopt` exit with 255 and print a usage text that lists no logging option. The binary still carries a longer usage text with `--setloggingmode on | off` and `--setloggingopt throttled | brief | detail`, and the answer `Log mode is on`. A report on macOS 10.15 turned the log of the firewall on with `--setloggingmode on`, and `--getloggingmode` then printed `Log mode is on`. A report on macOS 26.6.2 says that `sudo socketfilterfw --setloggingmode on` fails, and that the usage text lists no logging option there either.
 #
 # ```{todo}
@@ -203,6 +205,12 @@ role = "XProtect and malware removal checks."
 # A report of 2018 turned the firewall on with `globalstate` at 1 in the file of `/Library/Preferences`, and stealth mode with `stealthenabled` at 1. It names 2 as a stricter value: the state of block-all mode. Another report of 2018 says that at 1, the sharing services that were on, like Remote Login, kept their ports open. On macOS 27.3.1, `socketfilterfw` carries both keys, and the file of `/usr/libexec/ApplicationFirewall` holds `stealthenabled` at 0. That file also holds a `firewall` dictionary that names the process of each sharing service, like `sshd-keygen-wrapper` for `Remote Login - SSH`.
 #
 # On macOS 27.2.1, with the firewall and its stealth mode on, `sshd` and Screen Sharing took new connections over the LAN and over a tailnet. They also did with `--setallowsigned off` and `--setallowsignedapp off`. The firewall added `sshd-auth` and `screensharingd.bundle` to its list of allowed apps. A port with no listener gave no answer.
+#
+# On macOS 27.3.1, the Sharing pane of System Settings carries a caption for each sharing service that the firewall blocks, like `Remote Login: Blocked by Firewall` and `Remote Application Scripting: Blocked by Firewall`. A report of 2026 that names no version of macOS says that macOS showed it for Remote Apple Events when the firewall turned on while that service was on.
+#
+# ```{todo}
+# On a test Mac, turn the firewall on while Remote Apple Events is on, and read the Sharing pane. Then turn the firewall off while stealth mode is on, and read `socketfilterfw --getstealthmode`.
+# ```
 #
 # On macOS 27.3.1, System Settings shows a help text under *Enable stealth mode*. It says that the Mac then does not answer the test apps that use ICMP, like `ping`.
 #
@@ -243,6 +251,8 @@ role = "Keybags and keys of FileVault and data protection."
 # The unified log, which `log show` reads, is elsewhere: on macOS 27.2.1, the manual page of `log` names `/var/db/diagnostics`.
 #
 # On macOS 27.3.1, `/etc/asl/com.apple.install` sends the messages of the installer to `/var/log/install.log`, with `file_max=50M` and `all_max=150M` but no `ttl` option. The manual page of `aslmanager` says that it deletes rotated files after 7 days, unless a `ttl` option on the line of the file sets another number of days. A report on macOS 10.15 kept the rotated files of `install.log` for 365 days with `ttl=365`. A report on macOS 10.12 added the same option after `format=bsd` on the line of `install.log`. Another report says that on macOS 10.13.3, that line held no `format=bsd` but `format='$((Time)(JZ)) $Host $(Sender)[$(PID)]: $Message'`, as on macOS 27.3.1.
+#
+# No system binary of macOS 27.3.1 carries `UsePackageInstallationLog`, a key of `/Library/Preferences/com.apple.installer` that hardening scripts set to `true` to log the installs of packages.
 #
 # On macOS 27.3.1, `/etc/asl.conf` holds the lines of `/var/log/system.log` and of `appfirewall.log`, which takes the messages of the facility `com.apple.alf.logging`. `/etc/asl/com.apple.authd` holds the line of `/var/log/authd.log`. None of these lines has a `ttl` option. A report on macOS 10.12 kept the rotated files of the three logs for 90 days, with `ttl=90`.
 program = "/usr/sbin/aslmanager"
@@ -335,6 +345,8 @@ first-seen = "27.2.1"
 role = "Color profiles of the displays."
 
 [daemon."com.apple.configd"]
+# A report of 2026 that names no version of macOS says that `configd` rejects a copy of its property lists in `/Library/Preferences/SystemConfiguration` made with `cp`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 10 MB, for the system.
 program = "/usr/libexec/configd"
 starts = ["kept alive", "on demand"]
@@ -864,6 +876,8 @@ role = "Mounts the cryptexes of Safari and of security responses."
 #
 # On macOS 27.3.1, `syspolicyd` carries the key `GKAutoRearm` of the domain `com.apple.security`, and its background task `com.apple.security.syspolicy.rearm` runs once a day, at the priority `Maintenance`. A report of 2015 says that Gatekeeper turns itself on again 30 days after a person turns it off, unless `GKAutoRearm` of `/Library/Preferences/com.apple.security` is `false`.
 #
+# In the device management reference of macOS 27.3, a `com.apple.systempolicy.control` payload turns the checks on with `EnableAssessment`, and allows the apps of identified developers with `AllowIdentifiedDevelopers`. `DisableOverride`, which removes the item of the contextual menu of Finder that bypasses the checks, is a key of the `com.apple.systempolicy.managed` payload.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 61 MB, for the system.
 program = "/usr/libexec/syspolicyd"
 starts = ["on an event", "on demand"]
@@ -1046,6 +1060,8 @@ role = "Registers privileged helpers and login items."
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
 # On macOS 27.3.1, the usage text of `systemsetup` says that `-setremotelogin` requires Full Disk Access, and that `systemsetup -f -setremotelogin off` turns Remote Login off without a question. The binary carries the error `setremotelogin: Turning Remote Login on or off requires Full Disk Access privileges.` A report on macOS 10.15 says the same of `-setremotelogin off`. The question that `-f` skips is `Do you really want to turn remote login off? If you do, you will lose this connection and can only turn it back on locally at the server (yes/no)?`, which the binary carries. A report on macOS 10.12 says that a script waits at that question without `-f`. A report that names no version of macOS says that, without Full Disk Access, `systemsetup -setremotelogin off` leaves Remote Login on and still exits with 0.
+#
+# On macOS 27.3.1, `systemsetup -getremotelogin` without root prints `You need administrator access to run this tool... exiting!` and exits with 0, like `-getremoteappleevents` and `-getusingnetworktime`. The binary carries an error about Full Disk Access only for `-setremotelogin` and `-setremoteappleevents`. A report of 2026 that names no version of macOS says that `-getremotelogin` also needs Full Disk Access as root.
 #
 # On macOS 27.3.1, `sshd` and `/usr/bin/ssh` run OpenSSH 10.6p1. The `100-macos.conf` files of `/etc/ssh/sshd_config.d` and `/etc/ssh/ssh_config.d` include `/etc/ssh/crypto.conf`, a link to `crypto/apple.conf`. That file puts `ecdh-sha2-nistp256` first in the key exchange algorithms, with `KexAlgorithms ^ecdh-sha2-nistp256`. `crypto/fips.conf` allows only that algorithm. The comment of each file gives the `ln -fs` command that selects it.
 #
@@ -1332,6 +1348,7 @@ first-seen = "27.2.1"
 role = "Passes notifications between the processes of each account."
 
 [agent."com.apple.filevaultd"]
+# In the device management reference of macOS 27.3, `dontAllowFDEDisable` of the `com.apple.MCX` payload stops macOS from turning FileVault off, but does not turn it on. The `com.apple.MCX.FileVault2` payload turns FileVault on, with `Enable` set to `On`.
 program = "/usr/libexec/filevaultd"
 starts = ["on an event", "on demand"]
 added = "26.7.2"

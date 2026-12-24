@@ -24,6 +24,7 @@ added = "15.8.2"
 program = "/usr/sbin/cupsd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
+role = "The CUPS scheduler, which queues print jobs and shares printers."
 
 [agent."com.apple.icdd"]
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.

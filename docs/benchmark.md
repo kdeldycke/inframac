@@ -281,6 +281,7 @@ Another job than setting up and checking Macs:
 - [Contour](https://github.com/macadmins/contour) (~100 stars): writes configuration profiles and DDM declarations for an MDM to deliver.
 - [Dusty](https://github.com/yagcioglutoprak/dusty) (~90 stars): an app in the menu bar that cleans caches, logs, old installers and the build folders of old projects, and shows which apps hold the memory. Read at `2.1.0`, it deletes only the paths of a fixed list, through the Trash for an undo, and the local snapshots of Time Machine with `tmutil`. It quits idle apps on request, and runs nothing as root.
 - [fort](https://github.com/djadmin/fort) (~80 stars): runs more than 15 security checks, and fixes the settings it can.
+- [Opsek Hardening](https://github.com/Opsek/osk-device-hardening) (~70 stars): an app and shell scripts that scan and harden the security settings of macOS, Linux and Windows. Read at `1.0.0`, its scripts for macOS apply one of two sets of settings, save a restore point first, and write a configuration profile for an MDM to deliver.
 - [ModernSettings](https://github.com/ActuallyTaylor/ModernSettings) (~20 stars): a settings window for the developers of Mac apps.
 
 Other tools that do one thing:

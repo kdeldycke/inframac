@@ -32,6 +32,11 @@ mscp = "system_settings_bluetooth_sharing_disable"
 # Disable AirPlay receiver. Apple shipped a misspelled key for a while and both
 # spellings had to be pinned: only the correct one is left in `ControlCenter` now
 # (mSCP: `system_settings_airplay_receiver_disable`).
+#
+# On macOS 27.3.1, the shared cache carries this key. The `AirPlay Receiver` app
+# of `/System/Library/CoreServices` carries it too, and also
+# `AirPlayReceiverEnabled`, with a capital P, which hardening scripts write in
+# this domain.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true

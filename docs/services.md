@@ -155,7 +155,7 @@ Setup scripts also name labels that no scanned version, from 15.8.2 on, ships in
 Setup scripts also name these labels, which no scanned version ships in a property list either. `launchd` of macOS 27.3.1 knows them neither in the `system` domain nor in the domains of an account:
 
 ```{container} wrap-code
-`com.apple.biokitaggdd`, `com.apple.bluetoothReporter`, `com.apple.coreduetd.osx`, `com.apple.coreparsec.silhouette`, `com.apple.emond`, `com.apple.emond.aslmanager`, `com.apple.IMLoggingAgent`, `com.apple.managedconfiguration.teslad`, `com.apple.mrt`, `com.apple.powerlogd`, `com.apple.soagent`, `com.apple.SocialPushAgent`, `com.apple.speech.speechsynthesisd` and `com.apple.systemstatsd`.
+`com.apple.AppleFileServer`, `com.apple.AppleShareClientCore`, `com.apple.biokitaggdd`, `com.apple.blued`, `com.apple.bluetooth.cupsd`, `com.apple.bluetoothReporter`, `com.apple.BluetoothReporter`, `com.apple.coreduetd.osx`, `com.apple.coreparsec.silhouette`, `com.apple.emond`, `com.apple.emond.aslmanager`, `com.apple.IMLoggingAgent`, `com.apple.managedconfiguration.teslad`, `com.apple.mrt`, `com.apple.powerlogd`, `com.apple.soagent`, `com.apple.SocialPushAgent`, `com.apple.speech.speechsynthesisd` and `com.apple.systemstatsd`.
 ```
 
 ```{todo}

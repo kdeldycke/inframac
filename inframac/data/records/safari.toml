@@ -180,6 +180,11 @@ restart = ["Safari"]
 # binary of macOS 27.3.1 carries either key, WebKit of the shared cache
 # included, so a write of them changes nothing.
 
+# Hardening scripts also write `SendDoNotTrackHTTPHeader`, `WebKitJavaEnabled`,
+# `WebKitPluginsEnabled` and `SafariGeolocationPermissionPolicy` in
+# `com.apple.Safari`. No system binary of macOS 27.3.1 carries any of these
+# keys, WebKit of the shared cache included, so a write of them changes nothing.
+
 # Save downloaded files to
 [[defaults]]
 domain = "com.apple.Safari"

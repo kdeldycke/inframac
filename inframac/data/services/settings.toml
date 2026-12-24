@@ -3,6 +3,7 @@ does = "System Settings, its panes, and the App Intents extensions that give its
 cost = "System Settings and the settings actions of Shortcuts and Spotlight stop working."
 
 [daemon."com.apple.erasecontentsettingshelperd"]
+# On macOS 27.3.1, `TransferResetExtension`, the extension of System Settings named *Transfer or Reset*, carries the string `Erase All Content`. A report says that Erase All Content and Settings needs a Mac with Apple silicon or the T2 chip, and macOS 12 or later, and that from macOS 13 it is in System Settings > General > Transfer or Reset.
 program = "/System/Library/PrivateFrameworks/DeauthorizationKit.framework/Versions/A/Resources/erasecontentsettingshelperd"
 starts = ["on demand"]
 added = "15.8.2"
