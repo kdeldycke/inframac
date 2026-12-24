@@ -90,6 +90,11 @@ STATUS_EMOJIS: Final = {
 }
 """The emoji before each status, on the status page and in the summary of a run."""
 
+SYSTEM_MARK: Final = "system"
+"""The account of a record of the whole machine, like a daemon of the `system`
+domain of launchd, in the table and on the status page. The formats that
+scripts read leave that account empty, as for a failure of the whole machine."""
+
 
 def log_folder() -> Path:
     """Where each run writes its log, read from `HOME` at each call."""
@@ -110,32 +115,42 @@ def _in_order(outcomes: Sequence[Outcome], order: Sequence[Status]) -> list[Outc
     )
 
 
-def _cells(outcome: Outcome, *, emoji: bool = False) -> list[str]:
+def _cells(outcome: Outcome, *, plain: bool = True) -> list[str]:
     """The text of each column of `HEADERS`, for one outcome.
 
-    :param emoji: put the emoji of {data}`STATUS_EMOJIS` before the status.
+    :param plain: give the values that scripts read. Otherwise, the emoji of
+        {data}`STATUS_EMOJIS` comes before the status, and {data}`SYSTEM_MARK`
+        is the account of a record of the whole machine.
     """
     status = str(outcome.status)
+    if outcome.account is not None:
+        account = outcome.account
+    elif outcome.record and not plain:
+        account = SYSTEM_MARK
+    else:
+        account = ""
     return [
         outcome.machine,
-        outcome.account or "",
+        account,
         outcome.record.id if outcome.record else "",
-        f"{STATUS_EMOJIS[outcome.status]} {status}" if emoji else status,
+        status if plain else f"{STATUS_EMOJIS[outcome.status]} {status}",
         outcome.current,
         outcome.desired,
         outcome.note,
     ]
 
 
-def table_rows(outcomes: Sequence[Outcome], *, emoji: bool = False) -> list[list[str]]:
+def table_rows(outcomes: Sequence[Outcome], *, plain: bool = True) -> list[list[str]]:
     """The rows of the report, one per outcome, in the order of `REPORT_ORDER`.
 
     Within a status, the rows follow the machine, the account and the record ID.
+    A record of the whole machine has no account, so it comes before the records
+    of the accounts of its machine.
 
-    :param emoji: put the emoji of {data}`STATUS_EMOJIS` before each status.
+    :param plain: give the values that scripts read: see {func}`_cells`.
     """
     return [
-        _cells(outcome, emoji=emoji) for outcome in _in_order(outcomes, REPORT_ORDER)
+        _cells(outcome, plain=plain) for outcome in _in_order(outcomes, REPORT_ORDER)
     ]
 
 
@@ -213,7 +228,7 @@ def render_page(
     head = "".join(f"<th>{escape(column.label)}</th>" for column in columns)
     rows = []
     for outcome in _in_order(outcomes, PAGE_ORDER):
-        cells = [escape(cell) for cell in _cells(outcome, emoji=True)]
+        cells = [escape(cell) for cell in _cells(outcome, plain=False)]
         record = outcome.record
         # The records of a machine file named like a file of the package take
         # the sources of its records: only a record that the package holds

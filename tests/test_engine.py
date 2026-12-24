@@ -26,6 +26,7 @@ from inframac.engine.report import (
     PAGE_WIDTHS,
     REPORT_ORDER,
     STATUS_EMOJIS,
+    SYSTEM_MARK,
     render_page,
     summary,
     table_rows,
@@ -1322,9 +1323,27 @@ def test_report_lists_each_record_with_the_ones_to_act_on_last() -> None:
         ("porto", "", "change"),
         ("lisbon", "", "error"),
     ]
-    statuses = [row[3] for row in table_rows(outcomes, emoji=True)]
+    statuses = [row[3] for row in table_rows(outcomes, plain=False)]
     assert statuses[0] == "➖ skipped"
     assert statuses[-1] == "❗ error"
+
+
+def test_a_record_of_the_whole_machine_shows_system_as_its_account() -> None:
+    """In the table and on the status page, a record of the whole machine shows
+    `SYSTEM_MARK` as its account. The formats that scripts read leave it empty,
+    and a failure of the whole machine shows no account in either."""
+    record = records()[0]
+    outcomes = [
+        Outcome(record, "oslo", "alice", Status.OK),
+        Outcome(record, "oslo", None, Status.BLOCKED),
+        Outcome(None, "oslo", None, Status.ERROR),
+    ]
+    shown = [row[1] for row in table_rows(outcomes, plain=False)]
+    assert shown == ["alice", SYSTEM_MARK, ""]
+    assert [row[1] for row in table_rows(outcomes)] == ["alice", "", ""]
+    when = datetime(2026, 12, 20, 14, 5, tzinfo=UTC)
+    page = render_page("oslo", "check", outcomes, when=when)
+    assert page.count(f"<td>{SYSTEM_MARK}</td>") == 1
 
 
 def test_report_order_holds_each_status_once() -> None:

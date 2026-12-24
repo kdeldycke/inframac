@@ -285,11 +285,12 @@ def _report(ctx: Context, outcomes: list[Outcome], account: str | None = None) -
     A column with one value on each row tells nothing row by row. So the table
     leaves out the machine of a run on one machine, and the account of a run
     narrowed to `account`, and the summary names each of them once. Each status
-    comes after its emoji. The formats of {data}`SCRIPT_FORMATS` keep every
-    column and the plain status.
+    comes after its emoji, and a record of the whole machine shows
+    {data}`~inframac.engine.report.SYSTEM_MARK` as its account. The formats of
+    {data}`SCRIPT_FORMATS` keep every column and the plain values.
     """
     script = ctx.meta.get(TABLE_FORMAT) in SCRIPT_FORMATS
-    rows = table_rows(outcomes, emoji=not script)
+    rows = table_rows(outcomes, plain=script)
     left_out: dict[str, str] = {}
     if rows and not script:
         machines = {row[0] for row in rows}

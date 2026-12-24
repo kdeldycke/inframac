@@ -21,6 +21,7 @@
 - Run `capture` and `learn` on this Mac when no HOST and no inventory are given, with no account or host name in their output.
 - Print the fingerprint of the host key that `bootstrap` pins, and whether its SSH session has full disk access.
 - Draw the logo of inframac when `inframac --version` prints in color.
+- Show `system` as the account of a record of the whole machine, like a daemon, in the report and on the status page.
 - Apply the `app-extension` records of every account, not only the one of the connection.
 - Turn off the startup chime of each server, and App Nap for the apps of its `admin` account.
 - Keep `mobileassetd` on in each server, which brings the trust store, revoked keys and time zone data between macOS updates.
