@@ -109,3 +109,22 @@ def test_a_sweep_deletes_the_matches_at_its_depth_alone():
 
 def test_a_sweep_of_a_missing_folder_is_in_sync():
     assert statuses(FakeMac(), SWEEP) == [Status.OK]
+
+
+def test_a_sweep_that_cannot_open_a_folder_is_an_error():
+    """`find` lists what it reads, then fails on a folder that refuses access:
+    that folder may hold matches, so the sweep deletes nothing."""
+    folder = f"{HOME}/Library/Pantry"
+    mac = FakeMac(
+        folders={folder, f"{folder}/shelf"},
+        files={f"{folder}/bread.crumb": FakeFile(content="")},
+        refused={f"{folder}/shelf"},
+    )
+    text = SWEEP.replace("depth = 1\n", "")
+    (outcome,) = plan(mac, text)
+    assert outcome.status == Status.ERROR
+    assert outcome.note == f"find: {folder}/shelf: Operation not permitted"
+    assert [outcome.status for outcome in apply(mac, text)] == [Status.ERROR]
+    assert f"{folder}/bread.crumb" in mac.files
+    # At depth 1, find never opens the folder.
+    assert statuses(mac, SWEEP) == [Status.CHANGE]

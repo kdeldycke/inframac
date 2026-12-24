@@ -44,6 +44,7 @@
 - Fix `update --install`, which waited an hour for the unlock after a restart that unlocks FileVault by itself, then failed and kept the woken daemons on.
 - Fix `update --install`, which waited 15 minutes for a restart after `softwareupdate` failed, then hid its error and kept the woken daemons on.
 - Fix the Aerial wallpaper of each new `owner` account of a workstation, which `WallpaperAgent` replaced with the default one at the first login.
+- Fix `sweep` records, which reported a folder in sync when `find` could not open an entry of it: that is now an error.
 - Add a section to the page of each service that a record names, with one-line `check` and `apply` commands that run the records of this service on this Mac.
 - Add an *On for* fact to the page of each service that a role turns on, like `com.apple.FileProvider`.
 - End the section of each record, on the page of its file, with a one-line `check` command that runs this record on this Mac.

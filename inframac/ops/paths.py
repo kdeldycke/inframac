@@ -29,7 +29,10 @@ when the file has none: without it, the line joins the last one.
 
 A `sweep` record deletes the entries of a folder whose names match a pattern.
 It walks that folder alone: it never follows a link and never enters another
-volume, where a sweep of `/` would walk every disk the Mac mounts.
+volume, where a sweep of `/` would walk every disk the Mac mounts. A folder that
+does not exist is in sync. An entry that refuses access is an error, with the
+first line that `find` printed: on macOS 27.3.1, `find` lists the entries it
+can read, then exits 1 on those it cannot, like 3 entries of `/Library/Caches`.
 
 A `no-acl` record clears the access control lists of a folder and of what it
 holds. Data restored from Time Machine keeps a deny ACL that stops apps from
@@ -335,9 +338,16 @@ class SweepRecord(Record):
             self._find(path, "-print"), root=self.root, account=account
         )
         if not result.ok:
-            # A folder that does not exist holds nothing to sweep.
+            first = next(iter(result.stderr.splitlines()), "")
+            if first == f"find: {path}: No such file or directory":
+                # A folder that does not exist holds nothing to sweep.
+                return scope.outcome(
+                    self, Status.OK, current="no folder", desired="0 entries"
+                )
+            # An entry that refuses access hides what it holds, so the sweep
+            # cannot say that the folder holds no match.
             return scope.outcome(
-                self, Status.OK, current="no folder", desired="0 entries"
+                self, Status.ERROR, note=first or f"find did not finish in {path}."
             )
         found = [line for line in result.stdout.splitlines() if line]
         if not found:

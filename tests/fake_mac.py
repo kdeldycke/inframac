@@ -182,6 +182,8 @@ class FakeMac(Target):
     console: str = "alice"
     domains: dict[str, dict] = field(default_factory=dict)
     folders: set[str] = field(default_factory=set)
+    refused: set[str] = field(default_factory=set)
+    """Folders that `find` cannot open, like a folder that TCC protects."""
     executables: set[str] = field(default_factory=lambda: {MPM})
     installed: dict[str, list[str]] = field(default_factory=dict)
     package_versions: dict[str, dict[str, str]] = field(default_factory=dict)
@@ -1179,21 +1181,35 @@ class FakeMac(Target):
                 return ok(f"{self.links[path]}\n")
             case ("/usr/bin/find", "-P", root, "-xdev", "-mindepth", "1", *rest):
                 if root not in self.folders:
-                    return CommandResult(argv, 1, "", "")
+                    return CommandResult(
+                        argv, 1, "", f"find: {root}: No such file or directory\n"
+                    )
                 options = dict(zip(rest[:-1:2], rest[1::2], strict=False))
                 depth = int(options.get("-maxdepth", "99"))
+                # find opens a folder only above its maximum depth.
+                refused = sorted(
+                    folder
+                    for folder in self.refused
+                    if folder.startswith(root + "/")
+                    and folder[len(root) + 1 :].count("/") + 1 < depth
+                )
                 found = [
                     path
                     for path in sorted(self.files)
                     if path.startswith(root + "/")
                     and path[len(root) + 1 :].count("/") < depth
+                    and not any(path.startswith(folder + "/") for folder in refused)
                     and fnmatchcase(posixpath.basename(path), options["-name"])
                 ]
+                errors = "".join(
+                    f"find: {folder}: Operation not permitted\n" for folder in refused
+                )
                 if rest[-1] == "-delete":
                     for path in found:
                         del self.files[path]
-                    return ok()
-                return ok("".join(f"{path}\n" for path in found))
+                    return CommandResult(argv, 1 if errors else 0, "", errors)
+                output = "".join(f"{path}\n" for path in found)
+                return CommandResult(argv, 1 if errors else 0, output, errors)
             case ("/usr/sbin/system_profiler", "-json", "SPDisplaysDataType"):
                 displays = [
                     {"spdisplays_connection_type": kind} if kind else {}
