@@ -28,3 +28,15 @@ hasSeenTasksHint = true
 hasUsedBackslashReturn = true
 resumeReturnDismissed = true
 transcriptShareDismissed = true
+
+# Claude Code 2.1.352 deletes each transcript 30 days after its last change, by
+# default. Keep the transcripts 10 years, so the `owner` can move them in
+# batches to the history of another agent. A dotfiles checkout can hold this
+# file behind a link: the record then only reads it, and another value there
+# is an error.
+[[json]]
+path = "{home}/.claude/settings.json"
+roles = ["workstation", "owner"]
+
+[json.values]
+cleanupPeriodDays = 3650
