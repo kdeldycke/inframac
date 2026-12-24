@@ -28,8 +28,12 @@ A report on macOS 26 says that `-i off` sets the search level
 `kMDConfigSearchLevelFSSearchOnly`, where searches still run but are less
 thorough and less reliable, and that `-d` sets `kMDConfigSearchLevelOff`, where
 every search fails. `mds`, Spotlight and `spotlightknowledged` still run in both
-cases. A report on macOS 13.2 says that `system_profiler SPApplicationsDataType`
-lists no app while the indexing is off.
+cases. Reports on macOS 13.2 and 15.4.1 say that
+`system_profiler SPApplicationsDataType` lists no app while the indexing is
+off. The report on macOS 15.4.1 also says that the list can leave out an app,
+and that nothing in its output shows it. On macOS 27.3.1, the reporter of that
+list carries the Spotlight query
+`kMDItemContentTypeTree == com.apple.application`.
 
 A report says that an update of macOS turns the indexing back on after
 `mdutil -a -i off`, on a beta of macOS 27: a `check` after each update shows it.

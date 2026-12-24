@@ -179,11 +179,11 @@ The *Starts* fact of a service names the keys of its property list that make `la
 
 (start-every)=
 [`every N s`](#start-every)
-: `StartInterval`: `launchd` starts the service every N seconds.
+: `StartInterval`: `launchd` starts the service every N seconds. On macOS 27.3.1, the manual page says that `launchd` skips a start that falls while the Mac sleeps, or while the service still runs.
 
 (start-on-a-schedule)=
 [`on a schedule`](#start-on-a-schedule)
-: `StartCalendarInterval`: `launchd` starts the service at the times of the key, as `cron` does.
+: `StartCalendarInterval`: `launchd` starts the service at the times of the key, as `cron` does. The same page says that `launchd` starts the service at the next wake for the times that the Mac slept through, once for all of them, where `cron` skips them.
 
 (start-on-a-path)=
 [`on a path`](#start-on-a-path)

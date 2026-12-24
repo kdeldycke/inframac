@@ -42,6 +42,17 @@ full disk access and had restarted. On a desktop under macOS 27.3.1,
 `~/Library/Containers/com.apple.Safari/Data/Library/Cookies`, and its history
 in `~/Library/Safari/History.db`.
 
+A report on macOS 14 and 15 says that TCC shows no prompt for a LaunchDaemon:
+only a profile of a device management server grants it an access without a
+person. It also says that TCC takes the interpreter of a script as its
+client, so a grant of full disk access to `/bin/zsh` covers each zsh script.
+On macOS 27.3.1, the code requirement of `/bin/zsh` is
+`identifier "com.apple.zsh" and anchor apple`. The same report says that a
+LaunchDaemon reads `/Applications`, `~/.config` and the folders of the apps of
+other vendors in `~/Library/Application Support` without the access, where
+`~/Desktop`, `~/Documents`, `~/Downloads`, `~/Library/Safari`,
+`~/Library/Mail`, iCloud Drive and removable volumes need it.
+
 A report says that the kernel refuses a write in
 `~/Library/Caches/com.apple.containermanagerd`, `com.apple.ap.adprivacyd` and
 `com.apple.Safari.SafeBrowsing` with `EPERM`, even to root with full disk
