@@ -107,6 +107,9 @@ roles = ["server"]
 # `defaults write` gave this key. No system binary carries
 # `AutomaticallyInstallAppUpdates` of `com.apple.SoftwareUpdate`, the key of the
 # mSCP rule, and the switch ignores it.
+#
+# A report on macOS 10.15 says that a profile does not turn these updates on
+# with `AutoUpdate` in a custom payload of `com.apple.commerce`.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.commerce"
 key = "AutoUpdate"

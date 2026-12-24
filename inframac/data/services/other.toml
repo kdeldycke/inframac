@@ -26,6 +26,7 @@ program = "/System/Library/CoreServices/ODSAgent.app/Contents/MacOS/ODSAgent"
 starts = ["kept alive"]
 added = "15.8.2"
 removed = "26.7.2"
+role = "The DVD or CD Sharing server."
 
 [daemon."com.apple.afpfs_afpLoad"]
 program = "/System/Library/Filesystems/AppleShare/afpLoad"

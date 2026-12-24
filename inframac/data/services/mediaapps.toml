@@ -28,9 +28,11 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.amp.mediasharingd"]
+# On macOS 27.3.1, its binary carries the keys `home-sharing-enabled` and `public-sharing-enabled`. A report on macOS 10.15 read them in the `com.apple.amp.mediasharingd` domain of the account: at 0, or with no key, Home Sharing and the public sharing of the media library were off. By the same report, a write of 0 takes effect after a restart.
 program = "/System/Library/PrivateFrameworks/AMPSharing.framework/Versions/A/Support/mediasharingd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
+role = "Media Sharing: shares the media library of the account on the network."
 
 [agent."com.apple.bookassetd"]
 program = "/System/Library/PrivateFrameworks/BookLibraryCore.framework/Support/bookassetd"

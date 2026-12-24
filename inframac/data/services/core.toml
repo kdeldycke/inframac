@@ -188,6 +188,12 @@ role = "XProtect and malware removal checks."
 [daemon."com.apple.alf"]
 # On macOS 27.3, `socketfilterfw --getglobalstate` prints `Firewall is enabled. (State = 1)` while the firewall is on, and `socketfilterfw --getblockall` prints `Firewall has block all state set to disabled.` outside block-all mode. The program also carries the wording of that mode: a report on macOS 15 says that the first command then prints `Firewall is blocking all non-essential incoming connections. (State = 2)`.
 #
+# On macOS 27.3.1, without root, `socketfilterfw --getloggingmode` and `socketfilterfw --getloggingopt` exit with 255 and print a usage text that lists no logging option. The binary still carries a longer usage text with `--setloggingmode on | off` and `--setloggingopt throttled | brief | detail`, and the answer `Log mode is on`. A report on macOS 10.15 turned the log of the firewall on with `--setloggingmode on`, and `--getloggingmode` then printed `Log mode is on`.
+#
+# ```{todo}
+# Run `sudo socketfilterfw --getloggingmode` on macOS 27, to check whether root can still read and set the log of the firewall.
+# ```
+#
 # On macOS 10.14.4, the `globalstate` key of `/Library/Preferences/com.apple.alf.plist` held the state of the firewall: 0 while it was off. On a desktop under macOS 27.3.1, with the firewall on, that file did not exist, and a file of the same name in `/usr/libexec/ApplicationFirewall` held `globalstate` at 0.
 #
 # On macOS 27.2.1, with the firewall and its stealth mode on, `sshd` and Screen Sharing took new connections over the LAN and over a tailnet. They also did with `--setallowsigned off` and `--setallowsignedapp off`. The firewall added `sshd-auth` and `screensharingd.bundle` to its list of allowed apps. A port with no listener gave no answer.
@@ -227,6 +233,8 @@ role = "Keybags and keys of FileVault and data protection."
 # On macOS 27.2.1, [`com.apple.syslogd`](com.apple.syslogd.md) still writes the store of the Apple System Log in `/private/var/log/asl`. On a desktop, the store held one file a day of 5 to 50 KB, and two `BB` files of 520 and 610 KB, named after a month one year ahead. The manual page of `aslmanager` says that it removes the files of the store after 7 days by default, removes a file of messages with an expiry date once they all expire, and keeps the store under 150 MB.
 #
 # The unified log, which `log show` reads, is elsewhere: on macOS 27.2.1, the manual page of `log` names `/var/db/diagnostics`.
+#
+# On macOS 27.3.1, `/etc/asl/com.apple.install` sends the messages of the installer to `/var/log/install.log`, with `file_max=50M` and `all_max=150M` but no `ttl` option. The manual page of `aslmanager` says that it deletes rotated files after 7 days, unless a `ttl` option on the line of the file sets another number of days. A report on macOS 10.15 kept the rotated files of `install.log` for 365 days with `ttl=365`.
 program = "/usr/sbin/aslmanager"
 starts = ["on demand"]
 added = "15.8.2"
@@ -792,6 +800,7 @@ first-seen = "27.2.1"
 role = "Sets up the sandbox of each app."
 
 [daemon."com.apple.security.agent.login"]
+# On macOS 27.3.1, its binary carries the file names `PolicyBanner.txt`, `PolicyBanner.rtf` and `PolicyBanner.rtfd`, and the log lines `There is no PolicyBanner file.` and `Using PolicyBanner file %{public}@`. A report on macOS 10.15 shows a banner at the login window with a file of one of these names in `/Library/Security`.
 program = "/System/Library/Frameworks/Security.framework/Versions/A/MachServices/SecurityAgent.bundle/Contents/MacOS/SecurityAgent"
 starts = ["on demand"]
 added = "15.8.2"
@@ -1005,6 +1014,8 @@ role = "Registers privileged helpers and login items."
 
 [daemon."com.openssh.sshd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# On macOS 27.3.1, the usage text of `systemsetup` says that `-setremotelogin` requires Full Disk Access, and that `systemsetup -f -setremotelogin off` turns Remote Login off without a question. The binary carries the error `setremotelogin: Turning Remote Login on or off requires Full Disk Access privileges.` A report on macOS 10.15 says the same of `-setremotelogin off`.
 program = "/usr/libexec/sshd-keygen-wrapper"
 starts = ["on demand"]
 added = "15.8.2"

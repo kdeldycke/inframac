@@ -48,6 +48,10 @@ roles = ["base"]
 # Setup scripts also set `autopoweroff`, `sms` and `thermalstate` to 0. On Apple
 # silicon with macOS 27.3.1, neither `pmset -g custom` nor `pmset -g cap` lists
 # the first two, and the manual page of `pmset` names no `thermalstate`.
+# Hardening scripts set `standbydelayhigh`, `standbydelaylow`,
+# `highstandbythreshold` and `destroyfvkeyonstandby`, which the manual page of
+# `pmset` still describes on macOS 27.3.1. On Apple silicon with that version,
+# neither `pmset -g custom` nor `pmset -g cap` lists them.
 [[power]]
 supply = "all"
 setting = "powernap"

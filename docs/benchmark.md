@@ -227,6 +227,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [eligibility](https://github.com/XFrameworks/eligibility) (~150 stars), last commit February 2025. A reimplementation of `eligibilityd`, and a tool that forces its answers.
 - [customise_macos](https://github.com/tsujp/customise_macos) (~150 stars), last commit August 2022. Read at `0.1.0`, it holds asset catalogs of the system appearance edited for square window corners, the newest of them for macOS 12. Its readme gives the steps to copy them into the system with SIP partly off.
 - [AiOnMac](https://github.com/hyderay/AiOnMac) (~140 stars), last commit June 2025. A script that edits and locks the eligibility files, with SIP off.
+- [CIS-for-macOS-Catalina-CP](https://github.com/jamf/CIS-for-macOS-Catalina-CP) (~120 stars), archived. Its readme names mSCP as its successor. Read at `6c2f977`, its scripts audit and fix the items of the CIS Benchmark for macOS 10.15 with `defaults`, `launchctl`, `pmset` and `systemsetup`, and three profiles set the rest.
 - [management_tools](https://github.com/univ-of-utah-marriott-library-apple/management_tools) (~100 stars), last commit February 2016.
 - [loginitems](https://github.com/OJFord/loginitems) (~80 stars), last commit June 2019.
 - [XcodeLLM](https://gist.github.com/Kyle-Ye/4ad1aa92df3a31bd812487af65e16947) (~70 stars), last commit July 2024. A gist that edits and locks the eligibility file of Xcode, with SIP off.

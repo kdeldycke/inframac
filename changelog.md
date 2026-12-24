@@ -99,6 +99,22 @@
 - Note how a profile turns panes of System Settings off from macOS 13, and which old pane IDs System Settings of macOS 27.3.1 still carries.
 - Note what `csrutil status` prints for a custom configuration of SIP, which inframac reads as neither on nor off.
 - Note that the system volume stays read-only with SIP off, the errors of a write there, and which asset catalogs shape the window corners.
+- Give a role to the servers of Remote Apple Events, SMB, NFS, Internet Sharing, DVD or CD Sharing, Media Sharing and Content Caching, and to `auditd`.
+- Note that `systemsetup` of macOS 27.3.1 needs Full Disk Access to turn Remote Login or Remote Apple Events on or off.
+- Note that `socketfilterfw` of macOS 27.3.1 refuses its logging options without root.
+- Note the keys of Home Sharing that the binary of `mediasharingd` carries on macOS 27.3.1.
+- Note where macOS 10.15 kept the state of Internet Sharing, and that IP forwarding at 0 breaks it.
+- Note that `launchd` of macOS 27.3.1 runs `nfsd` only while `/etc/exports` exists.
+- Note that macOS 14.0 turned the BSM audit off, and how to turn it back on.
+- Note the two commands that turn printer sharing off, for the server and for each printer.
+- Note that the Bluetooth preferences of macOS 27.3.1 hold no `ControllerPowerState`, which turned Bluetooth off on macOS 10.15.
+- Note where macOS 27.3.1 writes the log of the installer, and how long `aslmanager` keeps it.
+- Note the output of `AssetCacheManagerUtil status` while Content Caching is off, on macOS 10.15, 11 and 27.3.1.
+- Note the policy banner files that the login window of macOS 27.3.1 reads.
+- Note that a report says no script can turn Location Services on since macOS 10.12.2.
+- Note that `pmset` on Apple silicon under macOS 27.3.1 lists no standby delays and no setting that destroys the FileVault key.
+- Note that a profile did not set the automatic app updates or the filename extensions on macOS 10.15.
+- Note that macOS 27.3.1 has no `Bluetooth.menu` in its folder of menu extras.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

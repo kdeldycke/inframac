@@ -51,6 +51,12 @@ role = "The daemon of Find My."
 [daemon."com.apple.locationd"]
 # On macOS 27.3.1, its binary carries the keys `SimulatedLocationLatitude`, `SimulatedLocationLongitude` and `SimulatedLocationAccuracy`, and the domain `com.apple.locationd.notbackedup`. A report that names no version of macOS says that the account `_locationd` can hold these keys, in its ByHost preferences of `com.apple.locationd` or `com.apple.locationd.notbackedup`. `locationd` then gives that location to the apps that use Core Location, in place of the real one. The report writes the keys as root, with `launchctl asuser` and `sudo -u _locationd defaults -currentHost write`.
 #
+# On macOS 27.3.1, its binary carries the key `LocationServicesEnabled`. A report on macOS 10.15 says that from macOS 10.12.2, no script can turn Location Services on or read its state: the user turns it on.
+#
+# ```{todo}
+# Check on macOS 27 whether `LocationServicesEnabled`, written as `_locationd` in its ByHost preferences of `com.apple.locationd`, turns Location Services on or off.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 21 MB, for the system.
 program = "/usr/libexec/locationd"
 starts = ["kept alive", "every 86400 s", "on an event", "on demand"]

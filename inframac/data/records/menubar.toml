@@ -99,6 +99,10 @@ key = "Battery"
 value = 8
 roles = ["owner"]
 
+# A report on macOS 10.15 shows Bluetooth in the menu bar with
+# `/System/Library/CoreServices/Menu Extras/Bluetooth.menu`, which the
+# `menuExtras` key of `com.apple.systemuiserver` then lists. On macOS 27.3.1,
+# that folder holds no `Bluetooth.menu`.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true

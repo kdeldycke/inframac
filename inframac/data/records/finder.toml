@@ -88,6 +88,9 @@ roles = ["owner", "admin", "guest"]
 restart = ["Finder"]
 
 # Show all filename extensions.
+#
+# A report on macOS 10.15 says that a profile for `.GlobalPreferences` does not
+# set it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleShowAllExtensions"
