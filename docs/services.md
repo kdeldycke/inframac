@@ -16,6 +16,8 @@ On macOS 27.3.1, the manual page of `launchctl` says that `launchctl load -w` wr
 
 On macOS 27.3.1, the manual page of `launchctl` also says that `load` and `unload` take folders of property lists, and exit with 0 unless their usage is wrong. A report on macOS 10.9 says that `launchctl unload -w /System/Library/LaunchDaemons/ com.apple.InternetSharing.plist` made the system unload itself: the space after the folder makes the folder a path of its own. On macOS 27.3.1, `launchctl error {code}` prints the text of an error code, like `113: Could not find specified service` and `119: Service is disabled`.
 
+On macOS 27.3.1, the manual page of `launchctl` says that `load` loads agents for the session type that `-S` names, `Aqua` by default. It also says that `launchd` loads an `Aqua` agent only after a GUI login, while a `Background` agent can load without one. A report that names no version of macOS says that an agent that `launchctl load -w` loads in an SSH session keeps running after the session closes.
+
 A report of 2026 that names no version of macOS says that `launchctl bootstrap` exits with 5, `Input/output error`, or with 17, `File exists`, when the agent is already loaded in the `gui` domain of the account. The new property list then takes effect at the next login.
 
 ```{todo}
@@ -187,7 +189,7 @@ The *Starts* fact of a service names the keys of its property list that make `la
 
 (start-kept-alive)=
 [`kept alive`](#start-kept-alive)
-: `KeepAlive`: `launchd` keeps the service running, or starts it again while a condition of the key holds.
+: `KeepAlive`: `launchd` keeps the service running, or starts it again while a condition of the key holds. On macOS 27.3.1, the manual page says that the key also starts the service at load. The same page says that `ThrottleInterval` sets the shortest time between two starts of a service, 10 seconds by default.
 
 (start-every)=
 [`every N s`](#start-every)
