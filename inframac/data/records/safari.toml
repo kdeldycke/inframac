@@ -590,6 +590,16 @@ gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Disable auto-correct
+#
+# A setup script of 2024 writes this key in the global domain, not in
+# `com.apple.Safari`, in a commit that calls the move a fix and quotes no error.
+#
+# ```{todo}
+# On a test Mac under macOS 27, write `WebAutomaticSpellingCorrectionEnabled` as
+# `false` in the global domain alone, then type a misspelled word in a text
+# field of Safari. If Safari leaves the word as typed, write the key there, with
+# no `full-disk-access` gate.
+# ```
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"

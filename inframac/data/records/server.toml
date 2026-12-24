@@ -63,6 +63,13 @@ roles = ["server"]
 # access. On macOS 27.3.1, the manual page of `pmset` calls `disksleep` the disk
 # spindown timer: a report of 2026 for macOS 15 and later says that it changes
 # nothing for an SSD.
+#
+# A guide of 2016 turns TRIM on for an SSD with `sudo trimforce enable`. On
+# macOS 27.3.1, the manual page of `trimforce` says that macOS sends no TRIM
+# command to a third-party drive by default. With `enable`, it sends them to
+# the third-party drives of an AHCI controller, after a restart. The binary
+# prints a notice that TRIM can then lose or corrupt data. It asks whether to
+# go on and whether the Mac can restart, then restarts it at once.
 [[power]]
 supply = "ac"
 setting = "sleep"

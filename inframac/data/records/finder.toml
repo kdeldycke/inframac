@@ -111,6 +111,12 @@ restart = ["Finder"]
 # folder with `xattr -d`. A script of 2022 comments both commands out, as broken
 # on Apple silicon, and quotes no error.
 #
+# A guide of 2017 shows that folder with the *Show Library Folder* checkbox of
+# the View Options of Finder: Shift-Command-H opens the home folder, Command-2
+# shows it as a list, and Command-J opens the View Options. On macOS 27.3.1, the
+# resources of Finder still hold that label, in the nib of the View Options
+# window.
+#
 # Setup scripts hide an item with `SetFile -a V`. On macOS 27.3.1, the manual
 # page of `SetFile` says that Xcode 6 deprecated it, and `/usr/bin/SetFile` runs
 # the copy of the Command Line Tools. On an APFS volume, `SetFile -a V` set the

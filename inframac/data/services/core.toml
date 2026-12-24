@@ -220,6 +220,12 @@ description = "XProtect and malware removal checks."
 #
 # A report of 2022 sets the firewall with a profile. Its Firewall payload holds `EnableFirewall`, `BlockAllIncoming` and `EnableStealthMode`. It also holds `AllowSigned` and `AllowSignedApp`, the two switches of `--setallowsigned` and `--setallowsignedapp`. Its `Applications` list allows or blocks an app by its bundle ID. The device management reference of macOS 27.3 says that macOS 12.3 added these two switches. It also says that a profile installed by hand can hold this payload, in the system scope only. On macOS 27.3.1, the shared cache carries `EnableFirewall`, `BlockAllIncoming` and `EnableStealthMode`.
 #
+# A setup script of 2024 runs `socketfilterfw --setglobalstate on`. It then writes `globalstate` as the boolean `true` in the file of `/Library/Preferences`, and `EnableFirewall` in the domain `com.apple.security.firewall` of the account, with `defaults write`. Apple's notes for macOS 15, above, say that a workflow must use `socketfilterfw` in place of that file. On macOS 27.3.1, `socketfilterfw` carries `EnableFirewall` beside `com.apple.security.firewall`, among the names of its options: no test checked whether it reads the key from the domain of an account.
+#
+# ```{todo}
+# On a test Mac with the firewall off, write `EnableFirewall` as `true` in the domain `com.apple.security.firewall`, of an account and then of root. After each write, read `socketfilterfw --getglobalstate`, then run `sudo socketfilterfw --setstealthmode on`, which the tool refuses on a Mac that an MDM manages.
+# ```
+#
 # On macOS 27.2.1, with the firewall and its stealth mode on, `sshd` and Screen Sharing took new connections over the LAN and over a tailnet. They also did with `--setallowsigned off` and `--setallowsignedapp off`. The firewall added `sshd-auth` and `screensharingd.bundle` to its list of allowed apps. A port with no listener gave no answer.
 #
 # On macOS 27.3.1, the Sharing pane of System Settings carries a caption for each sharing service that the firewall blocks, like `Remote Login: Blocked by Firewall` and `Remote Application Scripting: Blocked by Firewall`. A report of 2026 that names no version of macOS says that macOS showed it for Remote Apple Events when the firewall turned on while that service was on.
@@ -691,7 +697,7 @@ description = "The login window, and the session of each account that is logged 
 #
 # A report says that, from macOS 26.6.2 to 27.2.1, `lsregister -f {app}` failed with `failed to scan {app}: -10822`, the `kLSServerCommunicationErr` of Launch Services, in the sandbox where Homebrew 7 runs the install steps of a cask. That sandbox lets a process reach `com.apple.lsd.mapdb` and not `com.apple.lsd.modifydb`, two Mach services that `launchd` lists for `lsd` on macOS 27.3. The same command succeeded outside the sandbox.
 #
-# A report on macOS 15 says that a rebuild of the database with `lsregister -kill` can leave System Settings empty, and remove the desktop wallpaper. A report on macOS 10.14 says that the same rebuild, with `-kill -r -domain local -domain system -domain user`, made the icons of the apps disappear. A report on macOS 10.13 says the same, and that the icons came back with the update to macOS 10.13.5.
+# Setup scripts rebuild the database to remove the duplicate apps of the Open With menu. A report on macOS 15 says that a rebuild of the database with `lsregister -kill` can leave System Settings empty, and remove the desktop wallpaper. A report on macOS 10.14 says that the same rebuild, with `-kill -r -domain local -domain system -domain user`, made the icons of the apps disappear. A report on macOS 10.13 says the same, and that the icons came back with the update to macOS 10.13.5.
 #
 # On macOS 27.3.1, `~/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2` is an SQLite database of the quarantine events of the account, in its table `LSQuarantineEvent`. Its columns hold the time, the app that downloaded the file, the URL of the file and of its origin, and the name and the address of a sender. On a desktop, the last field of the `com.apple.quarantine` attribute of some files named the `LSQuarantineEventIdentifier` of their row. The third behavior rule of XProtect, in [`com.apple.security.syspolicy`](com.apple.security.syspolicy.md), names this file.
 #

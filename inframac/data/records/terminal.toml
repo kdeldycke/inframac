@@ -197,8 +197,9 @@ roles = ["workstation"]
 # On macOS 27.3.1, `/bin/bash` is GNU bash 3.2.57, and no `/usr/bin/bash`
 # exists: a script whose first line is `#!/usr/bin/bash` fails to run. With
 # `#!/usr/bin/env bash`, a script runs the first `bash` of `PATH`, like the one
-# of Homebrew when `/opt/homebrew/bin` comes before `/bin`. An interactive bash
-# prints `The default interactive shell is now zsh.`, then a line that asks for
+# of Homebrew when `/opt/homebrew/bin` comes before `/bin`. A report of 2019
+# says that macOS 10.15 makes zsh the default shell. An interactive bash prints
+# `The default interactive shell is now zsh.`, then a line that asks for
 # `chsh -s /bin/zsh`, even when the login shell of the account is zsh. It prints
 # nothing for a command that `-c` gives, or with
 # `BASH_SILENCE_DEPRECATION_WARNING=1` in its environment, which setup scripts

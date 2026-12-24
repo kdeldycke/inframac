@@ -68,6 +68,8 @@ first-seen = "27.2.1"
 [agent."com.apple.notificationcenterui.agent"]
 # No role turns it off: the policy keeps the alerts of the system.
 #
+# A setup script of 2018 sets `bannerTime` to 3 in the domain `com.apple.notificationcenterui`, to show each banner for 3 seconds. On macOS 27.3.1, `NotificationCenter` links Swift, and a scan of its strings and of the shared cache cannot tell for `bannerTime`, a name of 10 bytes: no test checked the key.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 120 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/NotificationCenter.app/Contents/MacOS/NotificationCenter"
 starts = ["kept alive", "on demand"]
