@@ -990,6 +990,13 @@ first-seen = "27.2.1"
 description = "Software Update."
 
 [daemon."com.apple.sysextd"]
+# On macOS 27.3.1, `systemextensionsctl list` prints the system extensions by category, like `com.apple.system_extension.network_extension`, with the pane of System Settings that sets them, under General > Login Items & Extensions. For each extension, it prints the team ID, the bundle ID, the version and the state, like `[activated enabled]`. An extension whose app installed a newer version stayed in the list as `[terminated waiting to uninstall on reboot]`, beside the new version.
+#
+# Its usage text also lists `uninstall`, with a team ID and a bundle ID, and `gc`, which deletes the orphaned system extensions: its manual page names neither. The binary carries `At this time, this tool cannot be used if System Integrity Protection is enabled.` A report on macOS 15 removes an extension with `systemextensionsctl uninstall`.
+#
+# ```{todo}
+# With SIP on, run `systemextensionsctl uninstall` on the extension of a test app, and read whether it stops with that message.
+# ```
 program = "/System/Library/Frameworks/SystemExtensions.framework/Versions/A/Helpers/sysextd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -1119,6 +1126,8 @@ description = "Registers privileged helpers and login items."
 [daemon."com.openssh.sshd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
+# On macOS 27.3.1, its property list is `/System/Library/LaunchDaemons/ssh.plist`, and that folder holds no `com.openssh.sshd.plist`.
+#
 # On macOS 27.3.1, the usage text of `systemsetup` says that `-setremotelogin` requires Full Disk Access, and that `systemsetup -f -setremotelogin off` turns Remote Login off without a question. The binary carries the error `setremotelogin: Turning Remote Login on or off requires Full Disk Access privileges.` A report on macOS 10.15 says the same of `-setremotelogin off`. The question that `-f` skips is `Do you really want to turn remote login off? If you do, you will lose this connection and can only turn it back on locally at the server (yes/no)?`, which the binary carries. A report on macOS 10.12 says that a script waits at that question without `-f`. A report that names no version of macOS says that, without Full Disk Access, `systemsetup -setremotelogin off` leaves Remote Login on and still exits with 0.
 #
 # On macOS 27.3.1, `systemsetup -getremotelogin` without root prints `You need administrator access to run this tool... exiting!` and exits with 0, like `-getremoteappleevents` and `-getusingnetworktime`. The binary carries an error about Full Disk Access only for `-setremotelogin` and `-setremoteappleevents`. A report of 2026 that names no version of macOS says that `-getremotelogin` also needs Full Disk Access as root.
@@ -1190,9 +1199,11 @@ added = "27.2.1"
 description = "XProtect and malware removal checks."
 
 [agent."com.apple.RemoteDesktop.agent"]
-# On macOS 27.3.1, `kickstart`, in `ARDAgent.app/Contents/Resources`, is a Perl script that turns Remote Management on and sets it: `kickstart -help` lists its options. `kickstart -activate` loads [`com.apple.screensharing`](com.apple.screensharing.md) with `launchctl load -wF` when `launchctl list` does not show it, then writes `enabled` to `/Library/Application Support/Apple/Remote Desktop/RemoteManagement.launchd`. `kickstart -deactivate` unloads the daemon and deletes that file. Its help gives `kickstart -deactivate -stop` to stop Remote Management and keep it off after the next restart, and `kickstart -configure -access -off` to turn off the access of the users.
+# On macOS 27.3.1, `kickstart`, in `ARDAgent.app/Contents/Resources`, is a Perl script that turns Remote Management on and sets it: `kickstart -help` lists its options. It has no `-check` option, which a report on macOS 15 runs to read whether Remote Management is on. `kickstart -activate` loads [`com.apple.screensharing`](com.apple.screensharing.md) with `launchctl load -wF` when `launchctl list` does not show it, then writes `enabled` to `/Library/Application Support/Apple/Remote Desktop/RemoteManagement.launchd`. `kickstart -deactivate` unloads the daemon and deletes that file. Its help gives `kickstart -deactivate -stop` to stop Remote Management and keep it off after the next restart, and `kickstart -configure -access -off` to turn off the access of the users.
 #
 # On macOS 27.3.1, the `KeepAlive` key of the property list of this agent holds a `PathState` condition on `RemoteManagement.launchd`. So `launchd` keeps `ARDAgent` running while that file exists. On a desktop under that version, with Remote Management off, the file did not exist, and `launchctl list` showed the agent with no PID.
+#
+# On a Mac under macOS 27.3.1 with Remote Management off, `/var/db/RemoteManagement` did not exist either: `ARDAgent` carries that path. A report on macOS 15 reads the file `com.apple.RemoteManagement.plist` of that folder as the sign that Remote Management is on.
 #
 # `kickstart -configure` writes the privileges of an account to the `naprivs` attribute of its record in the local directory, as a signed 32-bit integer: `dscl . -list /Users naprivs` lists them. The bit `0x80000000` gives access, and `0x40000000` shows the user at the screen that someone observes or controls it. The low bits, from `0x00000001` for text messages to `0x00000100` for observe only, give the actions. For all local accounts, it writes `ARD_AllLocalUsers` and `ARD_AllLocalUsersPrivs` to `/Library/Preferences/com.apple.RemoteManagement.plist`. The four computer info fields go to `Text1` to `Text4` of `/Library/Preferences/com.apple.RemoteDesktop.plist`.
 #

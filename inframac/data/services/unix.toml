@@ -68,6 +68,8 @@ description = "The SNTP server, which gives the time to clients on the network."
 
 [daemon."com.apple.tftpd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# On macOS 27.3.1, its property list is `/System/Library/LaunchDaemons/tftp.plist`, and that folder holds no `com.apple.tftpd.plist`.
 program = "/usr/libexec/tftpd"
 starts = ["on demand"]
 added = "15.8.2"

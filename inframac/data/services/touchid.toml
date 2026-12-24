@@ -3,10 +3,12 @@ does = "The Touch ID sensor and Lockdown Mode."
 cost = "Touch ID stops, and Lockdown Mode cannot turn on."
 
 [daemon."com.apple.biometrickitd"]
+# On macOS 27.3.1, `bioutil -r` printed the Touch ID settings of the account under `User Touch ID configuration:`, one per line: `Biometrics for unlock: 1`, `Biometrics for ApplePay: 1`, `Effective biometrics for unlock: 1` and `Effective biometrics for ApplePay: 1`. Its manual page says that `bioutil -w` writes them, with 1 for on and 0 for off, and that `-s` reads or writes the settings of the whole system in place of those of the account.
 program = "/usr/libexec/biometrickitd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Runs the biometric operations of Touch ID, with the fingerprints that the accounts enroll."
 
 [agent."com.apple.lockdownmoded"]
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, in the sessions of 2 accounts.

@@ -54,8 +54,10 @@ description = "The daemon of Find My."
 #
 # On macOS 27.3.1, its binary carries the key `LocationServicesEnabled`. A report on macOS 10.15 says that from macOS 10.12.2, no script can turn Location Services on or read its state: the user turns it on. A setup script of 2019 writes the key as 1 with `defaults write`, as root, to `com.apple.locationd` and to `com.apple.locationd.{uuid}` in `/var/db/locationd/Library/Preferences/ByHost`, to turn Location Services on for the automatic time zone. `{uuid}` is the Hardware UUID that `system_profiler SPHardwareDataType` prints.
 #
+# A report on macOS 15 reads `LocationServicesEnabled` as root in the `com.apple.locationd.*.plist` file of that folder. It turns Location Services off with a write of `false` there, then `killall locationd`.
+#
 # ```{todo}
-# Check on macOS 27 whether `LocationServicesEnabled`, written as `_locationd` or as root in its ByHost preferences of `com.apple.locationd`, turns Location Services on or off.
+# Check on macOS 27 whether `LocationServicesEnabled`, written as `_locationd` or as root in its ByHost preferences of `com.apple.locationd`, turns Location Services on or off, and whether `locationd` must restart to read it.
 # ```
 #
 # On a server under macOS 27.2.1, with SIP on, it held 21 MB, for the system.

@@ -103,13 +103,14 @@ mscp = "system_settings_guest_access_smb_disable"
 # type its password after the first restart while `lastUser` of this domain held
 # `Restart`. With `loggedIn` there, it logged in. The same report sets
 # `autoLoginUserScreenLocked` to false, a key that `loginwindow` of macOS 27.3.1
-# still carries.
+# still carries. A report on macOS 15 deletes `autoLoginUserUID` with
+# `autoLoginUser`: the shared cache of macOS 27.3.1 carries that key.
 #
 # ```{todo}
 # On a test Mac, turn the automatic login on, then off, in System Settings, and
-# check whether macOS deletes `/etc/kcpassword`. Then turn it on again and apply
-# this record, which deletes `autoLoginUser` alone. If the file stays, add a
-# record that deletes it.
+# check whether macOS deletes `/etc/kcpassword` and `autoLoginUserUID`. Then turn
+# it on again and apply this record, which deletes `autoLoginUser` alone. If the
+# file or the key stays, add a record that deletes it.
 # ```
 [[defaults]]
 domain = "/Library/Preferences/com.apple.loginwindow"
@@ -155,6 +156,13 @@ mscp = "os_bonjour_disable"
 # root is off. The manual page of `dsenableroot` of macOS 27.3.1 says that
 # `dsenableroot -d` removes the passwords of root and turns the account off. It
 # asks for the password of an administrator unless `-p` gives it.
+#
+# A report on macOS 15 turns root off with `;DisabledUser;` as its
+# `AuthenticationAuthority`, written with `dscl . -create`, then runs
+# `passwd -l root`. On macOS 27.3.1, `opendirectoryd` and `odutil` carry
+# `;DisabledUser;`. The manual page of `passwd` says that `-l` names the
+# location, in the directory system, where the password changes: so
+# `passwd -l root` locks no account.
 
 # Show location icon in menu bar when System Services request your location.
 [[defaults]]

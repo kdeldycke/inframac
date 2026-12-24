@@ -106,6 +106,8 @@ first-seen = "27.2.1"
 
 [agent."com.apple.ensemble"]
 # On macOS 27.3.1, the Displays pane holds the switches of Universal Control. Its text says that Universal Control needs Handoff, which [`com.apple.coreservices.useractivityd`](com.apple.coreservices.useractivityd.md) runs, and a Mac or iPad signed in to the same iCloud account.
+#
+# On macOS 27.3.1, the program of this agent sits in `UniversalControl.app`, whose bundle ID is `com.apple.universalcontrol`. Its binary carries the keys `Disable`, `DisableMagicEdges` and `DisableNearbyInteraction`, beside `Configuration`, a key that the current-host domain `com.apple.universalcontrol` of an account held. A report on macOS 15 turns Universal Control off with `Disable` at `true` in that domain.
 program = "/System/Library/CoreServices/UniversalControl.app/Contents/MacOS/UniversalControl"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

@@ -305,6 +305,18 @@
 - Note the `autorestart` setting of `pmset`, which a laptop under macOS 27.3.1 lacks, with a test on a desktop server.
 - Give `pfctl` and `pfd` a description, and note that macOS 27.3.1 loads the rules of the packet filter at startup but leaves it off.
 - Give `wifip2pd` a description, and note the peer-to-peer interfaces that a report says AirDrop uses, and those of macOS 27.3.1.
+- Give `biometrickitd` a description, and note what `bioutil -r` prints on macOS 27.3.1.
+- Note the keys of Universal Control that macOS 27.3.1 carries, like `Disable`.
+- Note what `systemextensionsctl list` prints on macOS 27.3.1, and the two subcommands that its manual page leaves out.
+- Note that the `kickstart` script of macOS 27.3.1 has no `-check` option, and the folder of Remote Management that a report reads.
+- Note the preference file that holds the state of Content Caching on macOS 27.3.1.
+- Note a report that turns Location Services off in the preferences of `locationd`, then restarts the daemon.
+- Note the `Everyone` value of the AirDrop setting, and a report that restarts `sharingd` after a write.
+- Note the property lists of `tftpd` and `sshd` on macOS 27.3.1, whose names differ from their labels.
+- Note that `passwd -l` locks no account on macOS 27.3.1, and that `opendirectoryd` carries `;DisabledUser;`.
+- Add the `autoLoginUserUID` key to the test of the automatic login.
+- Note the `screenLock is off` answer that `sysadminctl` of macOS 27.3.1 carries.
+- Note that a Mac with Apple silicon under macOS 27.3.1 has no `AppleSecureBootPolicy` variable in NVRAM, and that `bputil` names no firmware password.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 
