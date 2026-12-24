@@ -332,6 +332,20 @@ tested = { "27.2.1" = "works" }
 
 # No app opens again at the next login: macOS reopens the apps left open at a
 # logout, like System Settings, which then hold memory in a session nobody uses.
+#
+# A setup script of 2023 sets `ApplePersistence` to `false` in the global
+# domain, so that no app opens again at the next startup. On macOS 27.3.1,
+# `loginwindow` and the shared cache carry that key. `loginwindow` also carries
+# the log line
+# `%s | ApplePersistence = -1 or 0 setting returnAppsEnabled to NO prefValue:%ld`:
+# no test checked it.
+#
+# ```{todo}
+# In a new `guest` account of macOS 27.3, set `ApplePersistence` to `false` in
+# the global domain without this record. Open an app, log out, then log in
+# again. If the app does not open again and saves no state of its windows, add
+# a record of that key for the `admin` and `guest` accounts.
+# ```
 [[defaults]]
 domain = "com.apple.loginwindow"
 key = "TALLogoutSavesState"

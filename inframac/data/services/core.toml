@@ -787,6 +787,8 @@ description = "Mounts network shares, like the Time Machine NAS."
 
 [daemon."com.apple.newsyslog"]
 # On macOS 27.3.1, its property list starts it each hour, at minute 30. It rotates the logs that `/etc/newsyslog.conf` and the `.conf` files of `/etc/newsyslog.d` list. On a desktop, `/etc/newsyslog.d/wifi.conf` rotated `/var/log/wifi.log` each day, and kept the archives `wifi.log.0.bz2` to `wifi.log.10.bz2`, compressed with bzip2.
+#
+# A setup guide of 2016 adds a copy of the property list of this daemon to `~/Library/LaunchAgents`, with the same label and schedule, to rotate the logs that it lists in `/etc/newsyslog.d`. On macOS 27.3.1, the daemon already reads that folder at minute 30 of each hour, as root.
 program = "/usr/sbin/newsyslog"
 starts = ["on a schedule"]
 added = "15.8.2"

@@ -92,6 +92,19 @@ roles = ["base"]
 file = "desktop.toml"
 roles = ["desktop"]
 
+# In `mas` 7.0.0, `mas help` gives `install` for the App Store apps that the
+# Apple Account got before, and `get` for the free apps. mpm 8.4.0 runs
+# `mas install` for each app of the `mas` section. A report of 2024 says that
+# `mas install` of an app that the account never got fails with
+# `Redownload Unavailable with This Apple Account`.
+#
+# ```{todo}
+# On a test Mac with the `workstation` role, sign in to the App Store with an
+# Apple Account that never got the apps of the `mas` section of
+# `workstation.toml`, then run `apply`. If `mas install` fails with
+# `Redownload Unavailable with This Apple Account`, make mpm run `mas get` for
+# the free apps.
+# ```
 [[packages]]
 file = "workstation.toml"
 roles = ["workstation"]
