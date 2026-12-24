@@ -1,6 +1,6 @@
 # Changelog
 
-## [`0.4.0.dev0` (unreleased)](https://github.com/kdeldycke/inframac/compare/v0.3.0...main)
+## [`1.0.0.dev0` (unreleased)](https://github.com/kdeldycke/inframac/compare/v0.3.0...main)
 
 > [!WARNING]
 > This version is **not released yet** and is under active development.
