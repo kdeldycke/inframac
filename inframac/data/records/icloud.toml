@@ -14,6 +14,13 @@ roles = ["owner"]
 # and key-value data with `allowCloudDocumentSync`, from macOS 10.11. A report
 # on macOS 10.12 sets both to `false` with a profile. ManagedClient of macOS
 # 27.3.1 carries both keys.
+#
+# A setup script of 2026 sets `FXICloudDriveDesktop` of `com.apple.finder` to
+# `false`, to keep the desktop and the documents out of iCloud Drive. On a Mac
+# under macOS 27.3.1, `com.apple.finder` held `FXICloudDriveDesktop` and
+# `FXICloudDriveDocuments` at `false`, beside `FXICloudDriveEnabled` and
+# `FXICloudLoggedIn` at `true`. No test checked whether a write of the first two
+# changes the sync.
 
 # No record restricts Handoff or iPhone Mirroring. The restrictions payload of
 # the device management reference of macOS 27.3 turns off Handoff with

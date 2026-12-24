@@ -380,7 +380,11 @@ A domain in a group container takes its full path, like `{home}/Library/Group Co
 
 The manual page of `defaults` names the global domain `NSGlobalDomain`, `-g` or `-globalDomain`, and the records name it `NSGlobalDomain`. On macOS 27.3.1, `defaults` also takes `kCFPreferencesAnyApplication`, a name that some setup scripts write. It exports the same property list, and an error of `defaults read -g` names the domain `kCFPreferencesAnyApplication`.
 
-On a Mac under macOS 27.3.1, `defaults read com.apple.Dock tilesize` and `defaults read com.apple.dock tilesize` gave the same value, and `~/Library/Preferences` held the file in lowercase, `com.apple.dock.plist`. In the same way, the records name `com.apple.AppStore` and setup scripts `com.apple.appstore`: both names read the keys of `com.apple.appstore.plist`. No test checked a write through one name and a read through the other, or a Mac whose volume is case-sensitive.
+On a Mac under macOS 27.3.1, `defaults read com.apple.Dock tilesize` and `defaults read com.apple.dock tilesize` gave the same value, and `~/Library/Preferences` held the file in lowercase, `com.apple.dock.plist`. In the same way, the records name `com.apple.AppStore` and setup scripts `com.apple.appstore`: both names read the keys of `com.apple.appstore.plist`. A setup script of 2026 says that macOS ignored its write of `FXPreferredViewStyle` through `com.apple.Finder`, and moves the write to `com.apple.finder`. No test checked a write through one name and a read through the other, or a Mac whose volume is case-sensitive.
+
+```{todo}
+On a test Mac with macOS 27.3, write `FXPreferredViewStyle` through `com.apple.Finder`, start Finder again, and check the view of a new window. If the write did not apply, check that each record names its domain with the case that its app reads.
+```
 
 On macOS 27.3.1, the manual page of `defaults` says that a value with no type flag is a string. So `defaults write com.apple.desktopservices DSDontWriteNetworkStores true`, as some setup scripts write it, stores the string `true`, and `check` reports it as a change from the boolean of the record. No test checked whether macOS reads that string as true.
 

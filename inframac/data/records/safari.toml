@@ -79,6 +79,11 @@ restart = ["Safari"]
 # - `false`, `false`: A new window
 # - `false`, `true`: A new private window
 # - `true`, `false`: All windows from last session
+#
+# A setup script of 2024 also sets
+# `ExcludePrivateWindowWhenRestoringSessionAtLaunch` to 1, so that Safari opens
+# no private window of the last session again. The shared cache of macOS 27.3.1
+# carries that key: no test checked it.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -399,6 +404,13 @@ restart = ["Safari"]
 # defaults export com.apple.Safari - | plutil -extract StartPageSections raw -o - - |
 #     base64 -D | plutil -convert xml1 -o - -
 # ```
+#
+# A setup script of 2024 sets four keys of these sections to 1:
+# `ShowFrequentlyVisitedSites`, `ShowHighlightsInFavorites`,
+# `ShowPrivacyReportInFavorites` and `ShowRecentlyClosedTabsPreferenceKey`. No
+# system binary of macOS 27.3.1 carries the first, so its write changes nothing.
+# The shared cache carries the other three: no test checked whether Safari reads
+# them beside the archive.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"

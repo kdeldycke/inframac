@@ -232,6 +232,20 @@ roles = ["owner"]
 # domain of the app holds no `NSStatusItem Preferred Position` key. Neither key
 # hid the icon of Control Center, `BentoBox`, after Control Center started again.
 #
+# A setup script of 2026 writes `NSStatusItem VisibleCC BentoBox-0` of this
+# domain at `true`, with no current host: it copies the values from a Mac whose
+# version of macOS it does not name. It copies `NSStatusItem VisibleCC` of
+# `Battery`, `Clock`, `FocusModes` and `WiFi` in the same way. On macOS 27, the
+# positions of the menu bar agent, below, name the icon of Control Center
+# `module:BentoBox-0`.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, set `NSStatusItem VisibleCC BentoBox-0` of this
+# domain to `false`, start Control Center again, and check whether its icon
+# leaves the menu bar. If it does, write that key in place of
+# `NSStatusItem Visible BentoBox`.
+# ```
+#
 # A report of 2024 that names no version of macOS sets `FaceTime`, `TimeMachine`
 # and 7 module codes of this domain to 18 with a profile, with no current host.
 # On macOS 27.3.1, `ControlCenter.app` holds `FaceTime.loctable`, the strings of

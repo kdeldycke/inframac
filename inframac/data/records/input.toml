@@ -95,6 +95,18 @@ roles = ["owner"]
 # current host to 0, like `com.apple.trackpad.pinchGesture`. The shared cache
 # of macOS 27.3.1 carries the eight keys, and Notification Center also carries
 # the key of its swipe: no test checked them.
+#
+# On macOS 27.3.1, the `Info.plist` of `AppleBluetoothMultitouch.kext` gives the
+# defaults of 22 keys of the trackpad, in `DefaultMultitouchPreferences`.
+# `Clicking`, `Dragging`, `DragLock` and `TrackpadCornerSecondaryClick` are 0,
+# `TrackpadThreeFingerDrag` is `false`, and `TrackpadRightClick` and
+# `TrackpadHandResting` are `true`. A setup script of 2026 writes these seven
+# values to both domains of the trackpad, with `false` in place of 0 for the
+# first three. `TrackpadThreeFingerTapGesture` is 2, `TrackpadPinch`,
+# `TrackpadRotate` and `TrackpadTwoFingerDoubleTapGesture` are 1, and
+# `TrackpadTwoFingerFromRightEdgeSwipeGesture` is 3. The key scan of
+# `lint-records` reads no kernel extension: it finds `DragLock` in the shared
+# cache alone, and `TrackpadHandResting` in no binary.
 
 # Trackpad: right-click by tapping with two fingers
 [[defaults]]
@@ -333,6 +345,10 @@ roles = ["owner", "admin", "guest"]
 # so that another app can take that key. It gives 64 the `parameters` 65535, 49
 # and 1048576: no character, the key code of the space bar, and the mask of
 # Command. On macOS 27.3.1, an account held no entry for 64.
+#
+# A setup script of 2026 turns off 164, which it calls the hot corner of Quick
+# Note, with the `parameters` 65535, 65535 and 0. On macOS 27.3.1, an account
+# held 164 turned off, with these `parameters`: no test checked what it sets.
 #
 # A script of 2021 moves to Desktop 1 to 10 with SIP on: it presses Control and
 # the digit of the Desktop through System Events. It gives the key codes 18, 19,

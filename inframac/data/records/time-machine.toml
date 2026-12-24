@@ -38,3 +38,10 @@ roles = ["base"]
 path = "/Users/Shared/Aerial/Cache"
 root = true
 roles = ["workstation"]
+
+# On macOS 27.3.1, `tmutil isexcluded` printed `[Excluded]` for
+# `~/Library/Caches`, `~/Library/Logs` and the `Library/Caches` folders of the
+# containers of apps, and `[Included]` for `~/.cache`. None of these folders
+# held an exclusion attribute, and `SkipPaths` listed none of them. A setup
+# script of 2026 says that macOS leaves `~/Library/Caches` out of the backups,
+# so that the caches of the tools that write there need no exclusion.

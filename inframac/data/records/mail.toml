@@ -59,6 +59,17 @@ Send = "@\u21a9"
 # key: no test checked the global domain.
 
 # Display emails in threaded mode, sorted by date
+#
+# A setup script of 2024 writes the same three keys into
+# `InboxViewerAttributes`. The shared cache of macOS 27.3.1 carries
+# `InboxViewerAttributes`, `DraftsViewerAttributes` and
+# `SentMessagesViewerAttributes`: no test checked which mailbox each key sets.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, change the view of the inbox in Mail, then read
+# which of these keys changes. If it is `InboxViewerAttributes`, write this
+# record to that key.
+# ```
 [[defaults]]
 domain = "com.apple.mail"
 key = "DraftsViewerAttributes"

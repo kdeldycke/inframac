@@ -84,6 +84,13 @@ key = "AppleShowScrollBars"
 value = "Always"
 roles = ["owner"]
 
+# A setup script of 2026 sets `AppleScrollerPagingBehavior` of the global domain
+# to `true`, so that a click in the scroll bar jumps to the spot that is
+# clicked. It also sets `AppleReduceDesktopTinting` to `false`, so that the
+# background of a window takes the color of the wallpaper. On macOS 27.3.1, the
+# Appearance pane carries both keys, and offers *Click in the scroll bar to* and
+# *Tint window background with wallpaper color*. No test checked them.
+
 # Disable the over-the-top focus ring animation
 [[defaults]]
 domain = "NSGlobalDomain"
@@ -577,6 +584,14 @@ domain = "NSGlobalDomain"
 key = "NSAutomaticSpellingCorrectionEnabled"
 value = false
 roles = ["owner"]
+
+# A setup script of 2026 writes text replacements into
+# `NSUserDictionaryReplacementItems` of the global domain. It deletes the key,
+# then adds each replacement as a dictionary with `on` at 1, `replace` and
+# `with`. On a Mac under macOS 27.3.1, each item of that key held these three
+# keys, and `~/Library/KeyboardServices` held the database
+# `TextReplacements.db`. The shared cache carries the key: no test checked which
+# of the two the text system reads.
 
 # No sound from the system for any account: no interface sound effects, no
 # feedback when the volume changes, and alerts at a volume of zero for the

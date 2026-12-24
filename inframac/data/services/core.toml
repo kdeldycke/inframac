@@ -1601,6 +1601,8 @@ description = "Background downloads of the system and apps."
 #
 # A report of 2015 says that on OS X, `pbcopy` and `pbpaste` in a session of `tmux` can need the third-party wrapper `reattach-to-user-namespace` to reach the pasteboard.
 #
+# On macOS 27.3.1, the manual page of `pbcopy` says that `pbcopy` and `pbpaste` take the encoding of their input and output from the locale variables, like `LANG`, and use the standard C encoding when the locale gives none. On that version, `launchctl print` lists only `PATH` in the default environment of this agent. A setup script of 2023 that runs `pbcopy` and `pbpaste` as jobs of `launchd`, on ports of `127.0.0.1`, sets `LC_CTYPE` to `UTF-8` in their `EnvironmentVariables`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 15 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/pboard"
 starts = ["on demand"]

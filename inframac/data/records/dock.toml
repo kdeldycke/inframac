@@ -7,6 +7,11 @@ roles = ["owner"]
 restart = ["Dock"]
 
 # Set the icon size of Dock items to 36 pixels
+#
+# The Dock payload of the device management reference of macOS 27.3 takes a
+# `tilesize` from 16 to 128, and locks the size slider with `size-immutable`. A
+# setup script of 2024 sets that lock to `true`. The Dock of macOS 27.3.1
+# carries `size-immutable`.
 [[defaults]]
 domain = "com.apple.dock"
 key = "tilesize"
@@ -272,6 +277,16 @@ restart = ["Dock"]
 # then Proton Pass, Fork, NetNewsWire, Signal, Tor Browser and Visual Studio
 # Code. `once` writes it only into an account whose Dock holds no app yet, like
 # a new account before its first login, so the person changes it freely after.
+#
+# A setup script of 2026 adds an app to `persistent-apps` only when the app
+# exists, so that the Dock shows no tile with a question mark. No test checked
+# what the Dock of macOS 27.3.1 shows for the tile of a missing app.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, apply this record in a new account where one of
+# its apps is missing, and read what the Dock shows. If it shows a question mark
+# for that app, make the record leave out the tiles of missing apps.
+# ```
 [[defaults]]
 domain = "com.apple.dock"
 key = "persistent-apps"

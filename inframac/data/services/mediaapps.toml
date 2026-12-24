@@ -8,6 +8,9 @@ starts = ["on demand"]
 added = "26.7.2"
 
 [agent."com.apple.AMPArtworkAgent"]
+# On macOS 27.3.1, it keeps the artwork in `~/Library/Containers/com.apple.AMPArtworkAgent/Data/Documents/artwork`, outside the `Library/Caches` folder of its container. `tmutil isexcluded` printed `[Included]` for that folder and `[Excluded]` for the caches, so Time Machine backs up the artwork. A setup script of 2026 leaves the whole container out of the backups.
+#
+# On a Mac under macOS 27.3.1, the artwork folder held 421 MB.
 program = "/System/Library/PrivateFrameworks/AMPLibrary.framework/Versions/A/Support/AMPArtworkAgent"
 starts = ["on demand"]
 added = "15.8.2"

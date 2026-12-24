@@ -10,8 +10,9 @@ restart = ["Finder"]
 # *Show items* > *On Desktop*. On macOS 27.3.1, the string table of that pane
 # holds *Show items*, *On Desktop* and *In Stage Manager*, and the shared cache
 # carries `StandardHideDesktopIcons` and `HideDesktop`. On a desktop under that
-# version, `com.apple.WindowManager` held `HideDesktop`: no test checked which
-# switch writes which key.
+# version, `com.apple.WindowManager` held `HideDesktop`. A setup script of 2026
+# sets that key to `true`, to hide the items of the desktop until a click on
+# the wallpaper. No test checked which switch writes which key.
 
 # Finder: allow quitting via ⌘ + Q; doing so will also hide desktop icons
 [[defaults]]
