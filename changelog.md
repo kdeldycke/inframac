@@ -59,6 +59,7 @@
 - Add a section to the page of each service that a record names, with one-line `check` and `apply` commands that run the records of this service on this Mac.
 - Add an *On for* fact to the page of each service that a role turns on, like `com.apple.FileProvider`.
 - End the section of each record, on the page of its file, with a one-line `check` command that runs this record on this Mac.
+- Open the features of the readme with the memory that a server frees, and the privacy settings of a single-user laptop.
 - Note that macOS 27.3.1 has no `periodic` command and no daily, weekly or monthly maintenance scripts, and what `tmp_cleaner` cleans each day.
 - Note where macOS 27.3.1 keeps a second copy of the XProtect definitions, which `xprotect version` reports, and their list of blocked Safari extensions.
 - Note that Safari sits in a cryptex on macOS 27.3.1, so `du` gives 0 for `/Applications/Safari.app`.

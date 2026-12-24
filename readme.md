@@ -14,8 +14,9 @@ inframac sets up macOS machines and accounts, then checks them for drift. One co
 
 ## Features
 
+- More memory for the work: every role but the `owner` of a `desktop` turns off what it does not need. On a server, Spotlight and more than half of the background services of macOS go off, in the system and in each `admin` and `guest` account. With SIP off, an early version of the `server` role [freed 0.7 GB at the login window and 1.6 GB in a session](https://inframac.run/tutorials/server#sip-on-or-off), under macOS 27.2.1.
+- More privacy on a single-user laptop: Siri, personalized ads and Mac Analytics go off. Safari blocks cross-site tracking, sends Global Privacy Control and clears its history after 14 days. Helium comes with uBlock Origin and Consent-O-Matic, and deletes the site data when it quits.
 - [Roles](https://inframac.run/roles) for machines (`desktop`, `workstation`, `server`, `ci`) and for accounts (`owner`, `admin`, `guest`), with bundled records for macOS settings, packages, services, files and login items.
-- Every role but the `owner` of a `desktop` turns off what it does not need: on a server, Spotlight and more than half of the background services of macOS, in the system and in each `admin` and `guest` account.
 - `check` reports the drift of a machine and changes no setting, so a scheduled run cannot change it.
 - `apply` reads each change back. A record that waits on a step done by hand, like a profile that macOS installs only at the screen, reports ✋ blocked.
 - FileVault unlock over SSH after a restart, with the password from the keychain of the controller.

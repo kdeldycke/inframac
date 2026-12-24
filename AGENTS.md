@@ -11,6 +11,16 @@ The commands to run the tests and to build the docs are on the [contributing pag
 - When a test on a Mac shows that a record is wrong, retire the record in its file: do not delete it. Set `retired` to the next release, the result of the test in `tested`, and `successor` when another record replaces it. A later test on another version of macOS can then check the record again.
 - Machine files name record IDs in `skip` and `after` patterns, and a pattern that names no record stops the load. So a change that deletes or renames a record ID, or retires a record that has a successor, takes a `**Breaking:**` changelog bullet that names the old ID.
 
+## Changelog
+
+A section of the changelog sums up what changed for a user. The docs hold the details:
+
+- Give each feature one bullet, at the level of a command, an option, a record kind or a field. The records and fixes that build it in the same release go in that bullet.
+- Give each change of a default one bullet: what a role now sets, keeps or leaves. Name the setting as System Settings or the app names it, not by its key.
+- Group the notes by family: list the families of services, the files of records and the pages of the docs that gained notes. Do not retell the notes.
+- Give a fix its own bullet only when the last release had the bug.
+- A `**Breaking:**` bullet keeps the old record ID and the change that a machine file needs.
+
 ## Tests on a Mac that inframac manages
 
 When the owner names a Mac that inframac manages as a test machine, test a feature there by iteration, against what the Mac does, before you write the fix into the records. This finds what no log, document or unit test shows:
