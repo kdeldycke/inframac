@@ -68,6 +68,10 @@ mscp = "system_settings_password_hints_disable"
 
 # Disable guest account login. The guest account is off by default: macOS 14.5
 # shipped without the key.
+#
+# On a desktop under macOS 27.3.1, `sysadminctl -guestAccount status` read the
+# state without root. It printed `Guest account disabled.` as a log line on the
+# standard error, and nothing on the standard output.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.loginwindow"
 key = "GuestEnabled"
@@ -83,6 +87,10 @@ roles = ["base"]
 # The guest access of AFP has no record: macOS 27.2.1 ships no AFP server, and
 # `sysadminctl -afpGuestAccess status` prints
 # `NetFSServer:nsc_server_guest_access failed.` before its answer.
+#
+# The usage text of `sysadminctl` of macOS 27.3.1 lists no `-guestAccess`, which
+# a report of 2026 for macOS 14 and later runs to turn off the guest access to
+# shared folders.
 [[defaults]]
 domain = "/Library/Preferences/SystemConfiguration/com.apple.smb.server"
 key = "AllowGuestAccess"

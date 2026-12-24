@@ -35,6 +35,10 @@ that names no version of macOS says that a global policy that set
 `maxMinutesUntilChangePassword` locked out each account whose password was
 already older than that limit.
 
+On macOS 27.3.1, the usage text of `pwpolicy` says that `setaccountpolicies`
+takes the path of a file that holds the policies as an XML property list. It has
+no option that sets one policy, like the minimum length of a password.
+
 A report on macOS 10.10 read the lockout threshold of the accounts from the
 `policyAttributeMaximumFailedAuthentications` key in the output of
 `pwpolicy -getaccountpolicies`. On a laptop under macOS 27.3.1, that output held

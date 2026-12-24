@@ -23,6 +23,13 @@ roles = ["desktop", "owner"]
 # report on macOS 10.12 turns the check off with `AutomaticCheckEnabled` in that
 # payload.
 #
+# That payload also held `AllowPreReleaseInstallation`, true by default: at
+# false, no prerelease software installs on the Mac. A report of 2026 for
+# macOS 14 and later writes the key in
+# `/Library/Preferences/com.apple.SoftwareUpdate` instead. On macOS 27.3.1, the
+# shared cache carries it, with the log line
+# `AllowPreReleaseInstallation: %{public}@`.
+#
 # On a desktop under macOS 27.3.1, with no `AutomaticCheckEnabled` key,
 # `softwareupdate --schedule` printed
 # `Automatic checking for updates is turned on`. Its manual page says that this

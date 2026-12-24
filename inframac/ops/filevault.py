@@ -15,6 +15,15 @@ password = "keychain:lab-admin"
 The alias turns public keys off and pins the host key of that `sshd` under a
 `HostKeyAlias`. inframac adds a short keepalive, so that `ssh` returns once
 the Mac drops the session.
+
+On macOS 27.3.1, the manual page of `fdesetup` says that
+`fdesetup enable -defer {file}` turns FileVault on only after an account logs
+in or out, so that the command itself asks for no password: the account types
+it at that logout or login. `fdesetup` then writes the recovery key to the
+file, owned by root with mode 600, in a folder that must exist. When a file
+that root does not own, a link or a file with an immutable flag is already at
+that path, the turn-on fails with exit status 38. `fdesetup showdeferralinfo`
+shows the deferral, and `fdesetup disable` removes it, even with FileVault off.
 """
 
 from __future__ import annotations

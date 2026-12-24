@@ -86,6 +86,7 @@ added = "26.7.2"
 description = "Authentication prompts of apps (LocalAuthentication)."
 
 [daemon."com.apple.MRTd"]
+# A report of 2026 for macOS 14 and later reads the date of the last update of MRT from `LastUpdated` in `/Library/Preferences/com.apple.mrt.plist`. On a desktop under macOS 27.3.1, that file did not exist, and `MRT.app` had version 1.93.
 program = "/Library/Apple/System/Library/CoreServices/MRT.app/Contents/MacOS/MRT"
 starts = ["at load", "kept alive"]
 added = "27.2.1"
@@ -1139,6 +1140,14 @@ description = "Registers privileged helpers and login items."
 # On macOS 27.3.1, `/usr/bin/ssh` took `ecdh-sha2-nistp256` from `sshd`, which logged `is not using a post-quantum key exchange algorithm: "ecdh-sha2-nistp256"`. A client with no configuration file took the post-quantum `mlkem768x25519-sha256` from the same `sshd`. So did `/usr/bin/ssh` with `KexAlgorithms ^mlkem768x25519-sha256` read before `crypto.conf`, like in `~/.ssh/config`. Against a server that offered only `ecdh-sha2-nistp256`, a client with the line of `crypto/apple.conf` printed no warning. Without that line, it printed `** WARNING: connection is not using a post-quantum key exchange algorithm`.
 #
 # On a desktop under macOS 27.3.1, with Remote Login off, `/etc/ssh` held no host key, and `sshd -T` without root printed `sshd: no hostkeys available -- exiting.` and exited with 1. The program of this daemon, `sshd-keygen-wrapper`, carries the message `Generated %s host key`.
+#
+# On macOS 27.3.1, `/etc/ssh/sshd_config` names `PermitRootLogin` in a comment only, so `sshd` keeps its default, `prohibit-password`. Its manual page says that this value refuses the password and keyboard-interactive logins of root. A comment of the file says that, with PAM on, a keyboard-interactive login may bypass that value. `100-macos.conf` sets `UsePAM yes`.
+#
+# The file includes `sshd_config.d` before its other lines: a value in a file of that folder wins over a line of `sshd_config`. A report of 2026 for macOS 14 and later writes `PermitRootLogin no` in `sshd_config` itself.
+#
+# ```{todo}
+# On a server, add `PermitRootLogin no` to `/etc/ssh/sshd_config.d/010-key-only.conf`, and check that `sshd -T` as root prints `permitrootlogin no`. Then add the line to the record of that file, so that no key of root opens a session either.
+# ```
 program = "/usr/libexec/sshd-keygen-wrapper"
 starts = ["on demand"]
 added = "15.8.2"
