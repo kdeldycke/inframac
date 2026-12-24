@@ -43,6 +43,7 @@
 - Fix the reports of `sweep` and `no-acl` records, which counted one entry as `1 entries`.
 - Fix `json` records, which replaced a symbolic link with a copy of its file to change a value: that is now an error.
 - Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
+- Open the section of each record, on the page of its file, on a card with the roles that apply it and a link to its lines on GitHub.
 - Open the features of the readme with the memory that a server frees, and the privacy settings of a single-user laptop.
 - Add descriptions and notes to the services of the accessibility, analytics, audio and video, Bluetooth, core, developer tools, device management, disk, display, Home, iCloud, iPhone, location, Messages and Music families.
 - Add descriptions and notes to the services of the notification, Other, printing, Screen Time, session apps, Siri, software update, Spotlight, System Settings, text input, Touch ID, UNIX, VPN, Wallet and Wi-Fi families.

@@ -46,6 +46,7 @@ from inframac.pages import (
     ROLE_CHECK,
     SERVICE_FOLDER,
     SIP_CAUTION,
+    SOURCE_URL,
     Feature,
     MscpRelease,
     MscpRule,
@@ -352,6 +353,8 @@ def test_record_blocks_part_the_notes_from_the_loose_comments():
             "Pick at dawn.",
             '[[defaults]]\ndomain = "org.example.orchard"\n# The hour is local.\n'
             'key = "PickHour"\nvalue = 6\nroles = ["server"]',
+            3,
+            9,
         ),
         "The basket has no record: the orchard sells it.",
         RecordBlock(
@@ -360,8 +363,27 @@ def test_record_blocks_part_the_notes_from_the_loose_comments():
             '[[defaults]]\ndomain = "org.example.orchard"\nkey = "Recipe"\n'
             "value = '''\n# Apple pie\n\nBake for 40 minutes.\n'''\n"
             'roles = ["admin"]',
+            13,
+            21,
         ),
     ]
+
+
+def test_the_lines_of_each_record_block_hold_its_notes_and_its_toml():
+    """The lines that the card of a record links to hold its notes, then its TOML."""
+    for name, text in bundled_files():
+        lines = text.split("\n")
+        for block in record_blocks(text):
+            if not isinstance(block, RecordBlock):
+                continue
+            toml = block.text.split("\n")
+            header = block.last - len(toml) + 1
+            assert block.first <= header, (name, block.first)
+            assert lines[header - 1 : block.last] == toml, (name, block.first)
+            above = lines[block.first - 1 : header - 1]
+            notes = block.notes.split("\n") if block.notes else []
+            assert len(above) == len(notes), (name, block.first)
+            assert all(line.startswith("#") for line in above), (name, block.first)
 
 
 def test_each_record_block_is_the_toml_of_its_record():
@@ -509,22 +531,28 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
     server = f"[{emojis['server']} `server`](../roles.md#server)"
     ci = f"[{emojis['ci']} `ci`](../roles.md#ci)"
     assert "\n\n```{note}\nPicks the apples before the frost.\n```\n\n" in page
+    # The section opens on the card of the record: the roles that apply it, and
+    # its lines in its file, from its notes to its last key.
     assert (
         "\n\n## `defaults:org.example.orchard:PickHour`\n\n"
-        "````{container} wrap-code\n"
-        f"{APPLY_MARK} Applies to {server}, {ci}.\n\nPick at dawn.\n\n"
+        "````{container} wrap-code record\n"
+        "```{card}\n:class-card: record-card\n\n"
+        f"**Applies to**\n: {server}, {ci}\n\n"
+        "**Source**\n: [`orchard.toml`, lines 3 to 9]"
+        f"({SOURCE_URL}/inframac/data/records/orchard.toml#L3-L9)\n```\n\n"
+        "Pick at dawn.\n\n"
         '```toml\n[[defaults]]\ndomain = "org.example.orchard"\n'
     ) in page
-    # The section ends with the command of its record, which the text above the
-    # records explains once.
+    # The section ends with the command of its record, after the line that says
+    # what it checks.
     assert (
-        'roles = ["server"]\n```\n\n```shell-session\n'
+        f'roles = ["server"]\n```\n\n{RECORD_CHECK}\n\n```shell-session\n'
         "$ uvx inframac check --only defaults:org.example.orchard:PickHour\n"
         "```\n````"
     ) in page
-    assert (
-        f"\n```\n\n{RECORD_CHECK}\n\n```{{note}}\nPicks the apples before the frost."
-    ) in page
+    # No text explains the commands above the records.
+    assert "\n```\n\n```{note}\nPicks the apples before the frost." in page
+    assert page.count(RECORD_CHECK) == page.count("$ uvx inframac check") == 2
     # The services have pages of their own.
     assert record_pages([("services.toml", "")], []) == {}
 
@@ -532,8 +560,8 @@ def test_the_page_of_a_file_of_records_marks_its_roles_and_follows_the_file():
 def test_a_command_names_the_roles_or_the_machine_that_its_record_needs():
     """Records of one ID that set the same thing for two roles get commands that
     name the roles of their record. A record that a run on this Mac leaves out gets
-    a command that names a machine of an inventory. The text above the records
-    explains both, once.
+    a command that names a machine of an inventory. The line above each command
+    says which Mac it checks.
     """
     records = load_records([("orchard.toml", RIVAL_RECORDS)], RECORD_KINDS)
     page = record_pages([("orchard.toml", RIVAL_RECORDS)], records)["orchard"]
@@ -556,7 +584,10 @@ def test_a_command_names_the_roles_or_the_machine_that_its_record_needs():
         ("", "defaults:org.example.orchard:Basket", ""),
         ("", "machine-name:ComputerName", f" {EXAMPLE_HOST}"),
     ]
-    assert page.count(f"{RECORD_CHECK} {ROLE_CHECK} {HOST_CHECK}\n") == 1
+    leads = re.findall(
+        r"^(.*)\n\n```shell-session\n\$ uvx inframac check", page, re.MULTILINE
+    )
+    assert leads == [*(ROLE_CHECK,) * 4, RECORD_CHECK, HOST_CHECK]
 
 
 def test_the_section_of_each_record_checks_its_records_on_this_mac(monkeypatch):
@@ -566,8 +597,8 @@ def test_the_section_of_each_record_checks_its_records_on_this_mac(monkeypatch):
 
     A run on this Mac leaves out some records, like the names of the Mac: their
     command runs on a machine of an inventory. `--only` reads a glob, which the ID of
-    a key path with brackets breaks: the pattern escapes it. A page explains the
-    roles and the machines that its commands name.
+    a key path with brackets breaks: the pattern escapes it. The line above each
+    command says which Mac it checks.
     """
     records = bundled_records()
     monkeypatch.setattr("inframac.cli.machines.bundled_records", lambda: records)
@@ -578,15 +609,7 @@ def test_the_section_of_each_record_checks_its_records_on_this_mac(monkeypatch):
             applied.setdefault(record.id, []).append(record)
     ran: dict[str, list[Record]] = {}
     pages = record_pages(bundled_files(), bundled_records(retired=True))
-    for stem, page in pages.items():
-        assert page.count(RECORD_CHECK) == 1, stem
-        commands = page_commands(page)
-        assert (ROLE_CHECK in page) == any(
-            params["machine_roles"] for _, params in commands
-        ), stem
-        assert (HOST_CHECK in page) == any(params["hosts"] for _, params in commands), (
-            stem
-        )
+    for page in pages.values():
         for section in page.split("\n## ")[1:]:
             record_id = section.split("`")[1]
             if section.split("\n", 1)[0].endswith("retired)"):
@@ -595,6 +618,14 @@ def test_the_section_of_each_record_checks_its_records_on_this_mac(monkeypatch):
                 continue
             ((name, params),) = page_commands(section)
             assert name == "check", record_id
+            lead = (
+                HOST_CHECK
+                if params["hosts"]
+                else ROLE_CHECK
+                if params["machine_roles"]
+                else RECORD_CHECK
+            )
+            assert f"\n\n{lead}\n\n```shell-session\n" in section, record_id
             if select(applied[record_id], skip=THIS_MAC_SKIP):
                 assert params["hosts"] == (), record_id
                 found = run_on_this_mac(name, params, records)

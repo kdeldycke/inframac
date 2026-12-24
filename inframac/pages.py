@@ -29,7 +29,7 @@ from .catalog import KINDS, OTHER, turned_by, version_key, write_texts
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator, Mapping, Sequence
+    from collections.abc import Iterable, Mapping, Sequence
 
     from .catalog import Catalog, Entry, Family
     from .engine.plan import Roles
@@ -116,25 +116,20 @@ RUN_SCOPE: Final = (
 )
 """Where the commands of a page run, with or without an inventory."""
 
-RECORD_CHECK: Final = (
-    "The section of each record ends with a `check` command. It compares this Mac"
-    " with the records of its ID, and changes nothing. To apply them, replace"
-    f" `check` with `apply`. {RUN_SCOPE}"
-)
-"""What the command of each record does, above the records of the page of a file."""
+RECORD_CHECK: Final = "Check the current value of your Mac:"
+"""The line above the `check` command of a record, on the page of its file."""
 
 ROLE_CHECK: Final = (
-    "When records of other roles set the same thing, the command names the roles of"
-    " its record with `--machine-role` and `--account`."
+    "Check the current value of your Mac, with the roles of this record:"
 )
-"""Why some commands of the page of a file name roles: see {func}`_run_options`."""
+"""The line above a `check` command that names the roles of its record, because
+records of other roles set the same thing: see {func}`_run_options`."""
 
 HOST_CHECK: Final = (
-    "A run on this Mac leaves out the records of its names: only an inventory names"
-    " a Mac. Their commands run on a machine of an inventory, like"
-    f" `{EXAMPLE_HOST}`."
+    f"Check the current value of `{EXAMPLE_HOST}`, a machine of your inventory:"
 )
-"""Why some commands of the page of a file name a machine: see {func}`_run_options`."""
+"""The line above a `check` command that names a machine, because a run on this
+Mac leaves out its record: see {func}`_run_options`."""
 
 SERVICE_FOLDER: Final = "services"
 """The folder of the pages of the services, in `docs/`."""
@@ -145,11 +140,24 @@ SERVICE_SOURCE: Final = "inframac/data/services"
 SERVICES_FILE: Final = "services.toml"
 """The file of records whose services have pages of their own."""
 
+SOURCE_URL: Final = "https://github.com/kdeldycke/inframac/blob/main"
+"""The files of the default branch on GitHub, which the card of each record links
+to. The build writes the pages again from each commit of the branch, so the lines
+of each link match the file."""
+
 URL_RE: Final = re.compile(r"(?<![<(`])https?://[^\s<>`]*[^\s<>`.,:;!?)\]]")
 """A bare URL of a comment, without the punctuation that ends its sentence."""
 
 WRAP_CLASS: Final = "wrap-code"
 """A class whose long code wraps, by a rule of `docs/_static/custom.css`."""
+
+RECORD_CLASS: Final = "record"
+"""The class of the section of a record. By the rules of `docs/_static/custom.css`,
+its title takes the size of a fourth-level heading, where a long ID takes fewer
+lines, and it holds the float of its card."""
+
+RECORD_CARD_CLASS: Final = "record-card"
+"""The class of the card of a record, which floats beside its notes."""
 
 
 def _added(entry: Entry, oldest: str | None) -> str:
@@ -610,6 +618,13 @@ class RecordBlock:
     text: str
     """The TOML of the record, from its header to its last key."""
 
+    first: int
+    """The line of the file where the record starts: the first line of its notes,
+    or its header."""
+
+    last: int
+    """The line of the file where the TOML of the record ends."""
+
 
 def _comment(line: str) -> str:
     """The text of a comment line, without its `#` and the space after it."""
@@ -647,7 +662,8 @@ def record_blocks(text: str) -> list[RecordBlock | str]:
     kind = notes = ""
     held: list[str] = []
     quote = None
-    for line in text.split("\n"):
+    first = start = 1
+    for number, line in enumerate(text.split("\n"), start=1):
         if quote:
             lines.append(line)
             if line.count(quote) % 2:
@@ -659,9 +675,14 @@ def record_blocks(text: str) -> list[RecordBlock | str]:
             while held and held[-1].startswith("#"):
                 above.insert(0, _comment(held.pop()))
             if lines:
-                blocks.append(RecordBlock(kind, notes, "\n".join(lines)))
+                blocks.append(
+                    RecordBlock(
+                        kind, notes, "\n".join(lines), first, start + len(lines) - 1
+                    )
+                )
             blocks.extend(_loose(held))
             kind, notes, lines, held = header["kind"], "\n".join(above), [line], []
+            first, start = number - len(above), number
         elif not line.strip() or line.startswith("#"):
             held.append(line)
         else:
@@ -671,7 +692,9 @@ def record_blocks(text: str) -> list[RecordBlock | str]:
                 (mark for mark in ("'''", '"""') if line.count(mark) % 2), None
             )
     if lines:
-        blocks.append(RecordBlock(kind, notes, "\n".join(lines)))
+        blocks.append(
+            RecordBlock(kind, notes, "\n".join(lines), first, start + len(lines) - 1)
+        )
     blocks.extend(_loose(held))
     return blocks
 
@@ -738,11 +761,12 @@ def _record_page(
     """The page of the file of records `name`: a table of its records, then the file.
 
     The ID of each record titles its section, with the roles that `_suffixes`
-    adds to some. The section of a record that a role applies ends with the
-    `check` command of its ID, and {data}`RECORD_CHECK` explains these commands
-    once, above the records. A record that no role applies gets no command: it
-    would select a record that acts nowhere. No role applies a retired record:
-    its section links its successor instead.
+    adds to some. The section opens on the card of the record: see
+    {func}`_record_card`. The section of a record that a role applies ends with
+    the `check` command of its ID, after the line of {func}`_check_lead`. A
+    record that no role applies gets no command: it would select a record that
+    acts nowhere. No role applies a retired record: its section links its
+    successor instead.
 
     :param options: the options and the machine of the command of each record
         that is not retired, by source: see {func}`_run_options`.
@@ -752,7 +776,6 @@ def _record_page(
         _row((":-----", *(":-:" for _ in roles.axes))),
     ]
     parts: list[str] = []
-    checked = named = hosted = False
     counts: Counter[str] = Counter()
     for block in blocks:
         if isinstance(block, str):
@@ -772,26 +795,26 @@ def _record_page(
         names = [
             _role_link(roles, role, "../") for role in roles.axes if role in applying
         ]
-        if record.retired:
-            reach = _retired_reach(record, records.values(), suffixes)
-        elif names:
-            reach = f"{APPLY_MARK} Applies to {', '.join(names)}."
-        else:
-            reach = "No role applies it."
         flags, host = options[record.source] if names else ("", "")
-        command = _command("check", record.id, flags, host) if names else ""
-        checked = checked or bool(command)
-        named = named or bool(command and flags)
-        hosted = hosted or bool(command and host)
         body = (
-            reach,
+            _record_card(name, block, ", ".join(names) or "No role"),
+            _retired_reach(record, records.values(), suffixes)
+            if record.retired
+            else "",
             _linked(block.notes.strip()),
             _fence("toml", block.text),
-            command,
+            *(
+                (_check_lead(flags, host), _command("check", record.id, flags, host))
+                if names
+                else ()
+            ),
         )
         parts.append(
             f"## {title}\n\n"
-            + _fence(f"{{container}} {WRAP_CLASS}", "\n\n".join(filter(None, body)))
+            + _fence(
+                f"{{container}} {WRAP_CLASS} {RECORD_CLASS}",
+                "\n\n".join(filter(None, body)),
+            )
         )
     legend = (
         f"{APPLY_MARK} marks each role that applies a record. A role also gets the"
@@ -803,18 +826,61 @@ def _record_page(
             f"# {{octicon}}`checklist` {name}",
             legend,
             _fence(f"{{container}} {WRAP_CLASS}", "\n".join(rows)),
-            *([" ".join(_explained(named=named, hosted=hosted))] if checked else []),
             *parts,
         ))
         + "\n"
     )
 
 
+def _record_card(name: str, block: RecordBlock, applies: str) -> str:
+    """The card of a record: the roles that apply it, and its lines in its file.
+
+    The card floats beside the notes, like the infobox of an encyclopedia. It
+    holds only what the TOML of the record does not say: the roles that apply it,
+    with the roles that include them, and the link to its lines on GitHub.
+
+    :param applies: the links to the roles that apply the record, or why none
+        does.
+    """
+    lines = (
+        f"line {block.first}"
+        if block.first == block.last
+        else f"lines {block.first} to {block.last}"
+    )
+    anchor = (
+        f"L{block.first}"
+        if block.first == block.last
+        else f"L{block.first}-L{block.last}"
+    )
+    facts = (
+        ("Applies to", applies),
+        (
+            "Source",
+            f"[`{name}`, {lines}]({SOURCE_URL}/{RECORD_SOURCE}/{name}#{anchor})",
+        ),
+    )
+    rows = "\n\n".join(f"**{label}**\n: {value}" for label, value in facts)
+    return _fence("{card}", f":class-card: {RECORD_CARD_CLASS}\n\n{rows}")
+
+
+def _check_lead(flags: str, host: str) -> str:
+    """The line above the `check` command of a record: what it checks, and where.
+
+    :param flags: the options of the command: see {func}`_run_options`.
+    :param host: the machine of the command, if any.
+    """
+    if host:
+        return HOST_CHECK
+    if flags:
+        return ROLE_CHECK
+    return RECORD_CHECK
+
+
 def _retired_reach(
     record: Record, records: Iterable[Record], suffixes: Mapping[str, str]
 ) -> str:
-    """What the section of the retired `record` says in place of its roles: its
-    release, the link to its successor, and the call to report a test of it.
+    """What the section of the retired `record` says below its card: its release,
+    the link to its successor, and the call to report a test of it.
 
     The query of the link to {data}`RECORD_REPORT_FORM` fills the `record` field of
     the form and the title of the issue with the ID of the record.
@@ -839,19 +905,6 @@ def _retired_reach(
         f"{text} To report what it does on another version of macOS, open an issue"
         f" with the [record report form]({RECORD_REPORT_FORM}&{query})."
     )
-
-
-def _explained(*, named: bool, hosted: bool) -> Iterator[str]:
-    """The sentences that explain the commands of the page of a file of records.
-
-    :param named: whether a command names roles.
-    :param hosted: whether a command names a machine.
-    """
-    yield RECORD_CHECK
-    if named:
-        yield ROLE_CHECK
-    if hosted:
-        yield HOST_CHECK
 
 
 def record_pages(
