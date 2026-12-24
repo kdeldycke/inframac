@@ -1141,6 +1141,7 @@ added = "15.8.2"
 description = "Checks certificates and their trust."
 
 [daemon."com.apple.usbsmartcardreaderd"]
+# On macOS 27.3.1, the launch event of its property list starts it when a USB interface of class 11, the class of smart card readers, appears in the I/O Registry. A report of 2026 says that SIP refuses `launchctl kickstart` of this daemon and of [`com.apple.ctkd`](com.apple.ctkd.md). To make the Mac read a card again, the report connects the reader again in software: a program that runs as root calls `USBDeviceReEnumerate` of IOKit on the reader. `security list-smartcards` then lists the card. On macOS 27.3.1, with no card, that command prints `No smartcards found.` and exits with 44.
 program = "/System/Library/CryptoTokenKit/usbsmartcardreaderd.slotd/Contents/MacOS/usbsmartcardreaderd"
 starts = ["on an event"]
 added = "15.8.2"

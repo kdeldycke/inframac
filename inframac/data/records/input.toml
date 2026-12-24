@@ -179,7 +179,8 @@ roles = ["owner"]
 # `com.apple.inputmethodkit.getxpcendpoint`, a service of `imklaunchagent`, which
 # the role turns off (macOS 27.2.1). A report on macOS 26 says that an app reads
 # this key when it starts, and that the dead keys, like Option-E, still type
-# accents.
+# accents. A setup script of 2026 writes the key in the domain of one app
+# instead, so that only that app repeats a held key.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "ApplePressAndHoldEnabled"
@@ -220,7 +221,10 @@ roles = ["owner", "admin", "guest"]
 # `0x700000029` for Escape, `0x7000000E7` for the right Command key and
 # `0x7000000E4` for the right Control key. On macOS 27.3.1, the manual page of
 # `hidutil` calls it a debug utility of the HID event system, and the shared
-# cache carries `UserKeyMapping`: no test checked the mapping.
+# cache carries `UserKeyMapping`: no test checked the mapping. On macOS 27.3.1,
+# `hidutil property --get UserKeyMapping` prints the mapping of each service of
+# the HID event system, by its registry ID, and `(null)` for a service with no
+# mapping.
 
 # macOS keeps the shortcuts of Keyboard Shortcuts, in the Keyboard pane, in the
 # `AppleSymbolicHotKeys` dictionary of `com.apple.symbolichotkeys`, by number. A

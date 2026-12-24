@@ -155,6 +155,12 @@ roles = ["workstation"]
 # `BASH_SILENCE_DEPRECATION_WARNING=1` in its environment, which setup scripts
 # export from the startup files of zsh.
 #
+# A report of 2026 says that macOS has no GNU `timeout`, and limits the time of
+# a command with the `alarm` function of Perl instead. On macOS 27.3.1,
+# `/usr/bin/timeout` runs a command with a time limit: its manual page says that
+# it conforms to POSIX.1-2024, and lists options like `-k` and `-s`. On that
+# version, `/usr/bin/ruby` is Ruby 2.6.10, of April 2022.
+#
 # On macOS 27.3.1, Terminal starts the shell of each window with
 # `login -pfl {account} /bin/bash -c "exec -la zsh /bin/zsh"`, where `/bin/zsh`
 # is the login shell of the account. The manual page of `login` says that it
@@ -174,4 +180,6 @@ roles = ["workstation"]
 # session that Ghostty opens over SSH, `clear` fails with
 # `'xterm-ghostty': unknown terminal type.` and `tput` with
 # `tput: unknown terminal "xterm-ghostty"`. They work again once `TERM` names an
-# entry that the Mac holds, like `xterm-256color`.
+# entry that the Mac holds, like `xterm-256color`. `/usr/share/terminfo` also
+# holds `tmux-256color`, which setup scripts give to the `default-terminal`
+# option of tmux: with it, `tput colors` prints 256.
