@@ -81,6 +81,8 @@ first-seen = "27.2.1"
 # On macOS 27.2.1, with the records of `telemetry.toml`, it logged `Initiating submission for 'Primary' optIn: OUT` 22 times in 4 days, in the subsystem `com.apple.osanalytics.daFlow`, and never `optIn: IN`. In that time, `LastFullSubmissionSuccess` of `/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist` still moved: that date proves no upload.
 #
 # A report says that a beta of macOS 27.2 sets `SeedAutoSubmit` in that file, then sends the diagnostics whatever `AutoSubmit` says, with `optIn: IN`. A profile that forces `AutoSubmit` of `com.apple.SubmitDiagInfo` and the restriction `allowDiagnosticSubmission` turned the decision to `optIn: OUT`. The binaries of macOS 27.2.1 carry both keys.
+#
+# A report of 2026 that names no version of macOS reads `AutoSubmit` and `SubmitDiagInfo` in `/Library/Application Support/CrashReporter/DiagnosticReporting`, then `AutoSubmit` in `/Library/Preferences/com.apple.SubmitDiagInfo.plist`. On a desktop under macOS 27.3.1, neither file existed. No system binary of that version carries the path of the first, or `DiagnosticReporting` alone. The records of `telemetry.toml` write `DiagnosticMessagesHistory.plist`, in the same folder.
 program = "/System/Library/CoreServices/SubmitDiagInfo"
 starts = ["on demand"]
 added = "15.8.2"

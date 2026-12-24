@@ -18,6 +18,10 @@ added = "15.8.2"
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
 # On macOS 27.3.1, the manual page of `auditd` says that the audit subsystem is deprecated since macOS 11.0 and off since macOS 14.0, and that a future version of macOS removes it. It turns the audit back on in three steps: a copy of `/etc/security/audit_control.example` to `/etc/security/audit_control`, `launchctl enable system/com.apple.auditd` as root, and a restart.
+#
+# On a desktop under macOS 27.3.1, with `auditd` running, `audit -c` without root printed `Error querying audit condition: Operation not permitted`, then `audit condition: 0`, and exited with 1. Its manual page says that `-c` exits with 0 only while the kernel audits: a check without root reads the audit as off. The binary of `audit` carries the names `(AUC_AUDITING)` and `(AUC_NOAUDIT)`, beside the format `audit condition: %d`.
+#
+# A report of 2026 that names no version of macOS turns the audit on with no restart, as root: `launchctl enable system/com.apple.auditd`, then `launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.auditd.plist` and `audit -i`. On macOS 27.3.1, the manual page of `audit` says that `-i` starts the audit, and needs `auditd` set to run under `launchd`.
 program = "/usr/sbin/auditd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"

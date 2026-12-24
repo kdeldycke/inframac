@@ -272,6 +272,16 @@
 - Note the key of the account lockout threshold, which `opendirectoryd` of macOS 27.3.1 carries.
 - Note a report that the check of saved passwords against leaks runs on the Mac, and what the sandbox of `PasswordBreachAgent` allows on macOS 27.3.1.
 - Note that Safari of macOS 27.3.1 keeps no JavaScript setting per website: *Enable JavaScript* applies to every website.
+- Note that the property list of Remote Apple Events is `com.apple.eppc.plist` on macOS 27.3.1, and which port `launchd` listens on for it.
+- Note that `audit -c` of macOS 27.3.1 reads the audit as off without root, and a report that turns the audit on with no restart.
+- Note when `launchd` of macOS 27.3.1 starts `cron`, and the folder that holds the crontab of each account.
+- Note the log keys of the firewall file that macOS 27.3.1 keeps in `/usr/libexec/ApplicationFirewall`.
+- Note that no system binary of macOS 27.3.1 carries `AutoJoinIsOpenNetwork`, which a report reads to tell whether the Mac joins open networks.
+- Note that no system binary of macOS 27.3.1 carries the `DiagnosticReporting` path of the diagnostics settings, which a report reads.
+- Note a report that `sfltool dumpbtm` did not return within 4 seconds without root.
+- Note that `sshd -T` failed on macOS 27.3.1 while `/etc/ssh` held no host key.
+- Note that no binary of macOS 27.3.1 carries the domain that a report reads for the approval of new accessories, and which restriction skips that approval.
+- Note how to read the startup security of a Mac from a shell, on macOS 27.3.1.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

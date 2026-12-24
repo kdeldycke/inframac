@@ -136,6 +136,15 @@ mscp = "os_bonjour_disable"
 # receiver off. On macOS 27.3.1, `rcd`, the program of the media keys, still
 # carries the name of that domain.
 
+# The approval of new accessories has no record. A report of 2026 that names no
+# version of macOS reads it as USB Restricted Mode, from the key `restrict-usb`
+# of the domain `com.apple.security.restrict-usb`. No system binary of macOS
+# 27.3.1 carries that domain. The device management reference of macOS 27.3 says
+# that macOS 13.0 added the restriction `allowUSBRestrictedMode`: at `false`,
+# new USB and Thunderbolt accessories and SD cards connect without an approval,
+# and Lockdown Mode ignores the value. On macOS 27.3.1, `ManagedClient` carries
+# that key.
+
 # The root account has no record. On a laptop under macOS 27.3.1,
 # `dscl . -read /Users/root AuthenticationAuthority` printed
 # `No such key: AuthenticationAuthority` and exited with 0, and the `Password`

@@ -206,6 +206,8 @@ role = "XProtect and malware removal checks."
 #
 # A report of 2018 turned the firewall on with `globalstate` at 1 in the file of `/Library/Preferences`, and stealth mode with `stealthenabled` at 1. It names 2 as a stricter value: the state of block-all mode. Another report of 2018 says that at 1, the sharing services that were on, like Remote Login, kept their ports open. On macOS 27.3.1, `socketfilterfw` carries both keys, and the file of `/usr/libexec/ApplicationFirewall` holds `stealthenabled` at 0. That file also holds a `firewall` dictionary that names the process of each sharing service, like `sshd-keygen-wrapper` for `Remote Login - SSH`.
 #
+# A report of 2026 that names no version of macOS reads the log setting of the firewall from the `loggingenabled` key of the file of `/Library/Preferences`. On macOS 27.3.1, the file of `/usr/libexec/ApplicationFirewall` holds `loggingenabled` at 1 and `loggingoption` at 0.
+#
 # Apple's notes for macOS 15 say that the settings of the firewall are no longer in a property list: a workflow that changed `/Library/Preferences/com.apple.alf.plist` must use `socketfilterfw`. They also say that the `EnableLogging` and `LoggingOption` keys of the Firewall payload are deprecated, as the firewall logs more by default. A report says that `socketfilterfw` refuses each change on a Mac that an MDM manages, and the binary of macOS 27.3.1 carries `Firewall settings cannot be modified from command line on managed Mac computers.`
 #
 # A report of 2022 sets the firewall with a profile. Its Firewall payload holds `EnableFirewall`, `BlockAllIncoming` and `EnableStealthMode`. It also holds `AllowSigned` and `AllowSignedApp`, the two switches of `--setallowsigned` and `--setallowsignedapp`. Its `Applications` list allows or blocks an app by its bundle ID. The device management reference of macOS 27.3 says that macOS 12.3 added these two switches. It also says that a profile installed by hand can hold this payload, in the system scope only. On macOS 27.3.1, the shared cache carries `EnableFirewall`, `BlockAllIncoming` and `EnableStealthMode`.
@@ -276,7 +278,7 @@ role = "Writes and rotates the system log."
 #
 # On a desktop under macOS 27.3.1, that folder held one file for each account, and one each for root and for `nobody`, the user ID -2. The name of each file holds the `GeneratedUID` of its account, like `BackgroundItems-v18-FFFFEEEE-DDDD-CCCC-BBBB-AAAA00000000.btm` for root. One more file, `BackgroundItems-v18.btm`, holds no ID in its name.
 #
-# On macOS 27.3.1, `sfltool dumpbtm` asks for the right `system.privilege.admin` before it reads the database. A run that could not get the right exited 1 with `authorization failed`, and printed no item.
+# On macOS 27.3.1, `sfltool dumpbtm` asks for the right `system.privilege.admin` before it reads the database. A run that could not get the right exited 1 with `authorization failed`, and printed no item. A report of 2026 that names no version of macOS says that, without root, `sfltool dumpbtm` did not return within 4 seconds, and that it can show an authorization prompt.
 #
 # A report that names no version of macOS says that the database keeps the item of a deleted app, with the last path of the app, like a path in `~/.Trash`. The report adds that macOS has no command to delete one item. `sfltool resetbtm` clears the items of every app, and the Mac then needs a restart. After the restart, the apps that remain register their items again, and some items need an approval again.
 #
@@ -1105,12 +1107,15 @@ role = "Registers privileged helpers and login items."
 # On macOS 27.3.1, `sshd` and `/usr/bin/ssh` run OpenSSH 10.6p1. The `100-macos.conf` files of `/etc/ssh/sshd_config.d` and `/etc/ssh/ssh_config.d` include `/etc/ssh/crypto.conf`, a link to `crypto/apple.conf`. That file puts `ecdh-sha2-nistp256` first in the key exchange algorithms, with `KexAlgorithms ^ecdh-sha2-nistp256`. `crypto/fips.conf` allows only that algorithm. The comment of each file gives the `ln -fs` command that selects it.
 #
 # On macOS 27.3.1, `/usr/bin/ssh` took `ecdh-sha2-nistp256` from `sshd`, which logged `is not using a post-quantum key exchange algorithm: "ecdh-sha2-nistp256"`. A client with no configuration file took the post-quantum `mlkem768x25519-sha256` from the same `sshd`. So did `/usr/bin/ssh` with `KexAlgorithms ^mlkem768x25519-sha256` read before `crypto.conf`, like in `~/.ssh/config`. Against a server that offered only `ecdh-sha2-nistp256`, a client with the line of `crypto/apple.conf` printed no warning. Without that line, it printed `** WARNING: connection is not using a post-quantum key exchange algorithm`.
+#
+# On a desktop under macOS 27.3.1, with Remote Login off, `/etc/ssh` held no host key, and `sshd -T` without root printed `sshd: no hostkeys available -- exiting.` and exited with 1. The program of this daemon, `sshd-keygen-wrapper`, carries the message `Generated %s host key`.
 program = "/usr/libexec/sshd-keygen-wrapper"
 starts = ["on demand"]
 added = "15.8.2"
 role = "SSH logins."
 
 [daemon."com.vix.cron"]
+# On macOS 27.3.1, its property list keeps `cron` running while `/etc/crontab` exists, and starts it while `/usr/lib/cron/tabs` holds a file. That folder holds the crontab of each account that has one, and only root can list it: `/usr/lib/cron` is a link to `/private/var/at`. On a desktop under that version, with no `/etc/crontab`, `launchctl print system/com.vix.cron` printed `state = not running` and `runs = 0`.
 program = "/usr/sbin/cron"
 starts = ["kept alive", "on a path"]
 added = "15.8.2"
