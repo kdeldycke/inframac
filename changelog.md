@@ -300,6 +300,9 @@
 - Note the switch *Show 24-hour time* of the Lock Screen pane of macOS 27.3.1, with a test of the clock of the login window.
 - Give `com.apple.ensemble` a description, and note that Universal Control needs Handoff on macOS 27.3.1.
 - Note a report that 11 app restrictions of Screen Time seem to act on iOS only.
+- Note that `launchd` of macOS 27.3.1 keeps `ARDAgent` running while the file of Remote Management exists, and its privilege proxy loaded with Remote Management off.
+- Note what `fdesetup status` prints on macOS 27.3.1, and its sentences for a change of FileVault that waits for a restart.
+- Note the `autorestart` setting of `pmset`, which a laptop under macOS 27.3.1 lacks, with a test on a desktop server.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

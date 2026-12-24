@@ -106,6 +106,7 @@ added = "15.8.2"
 description = "Passes the input of a Screen Sharing client to the session."
 
 [daemon."com.apple.RemoteDesktop.PrivilegeProxy"]
+# On a desktop under macOS 27.3.1, with Remote Management off, `launchctl print system/com.apple.RemoteDesktop.PrivilegeProxy` printed `state = not running` and `runs = 0`. As root, `launchctl list` lists the `system` domain, and so shows this daemon while Remote Management is off. A search there for `com.apple.RemoteDesktop` then does not tell whether Remote Management is on.
 program = "/System/Library/CoreServices/RemoteManagement/AppleVNCServer.bundle/Contents/Support/VNCPrivilegeProxy"
 starts = ["on demand"]
 added = "15.8.2"
@@ -1179,6 +1180,8 @@ description = "XProtect and malware removal checks."
 
 [agent."com.apple.RemoteDesktop.agent"]
 # On macOS 27.3.1, `kickstart`, in `ARDAgent.app/Contents/Resources`, is a Perl script that turns Remote Management on and sets it: `kickstart -help` lists its options. `kickstart -activate` loads [`com.apple.screensharing`](com.apple.screensharing.md) with `launchctl load -wF` when `launchctl list` does not show it, then writes `enabled` to `/Library/Application Support/Apple/Remote Desktop/RemoteManagement.launchd`. `kickstart -deactivate` unloads the daemon and deletes that file. Its help gives `kickstart -deactivate -stop` to stop Remote Management and keep it off after the next restart, and `kickstart -configure -access -off` to turn off the access of the users.
+#
+# On macOS 27.3.1, the `KeepAlive` key of the property list of this agent holds a `PathState` condition on `RemoteManagement.launchd`. So `launchd` keeps `ARDAgent` running while that file exists. On a desktop under that version, with Remote Management off, the file did not exist, and `launchctl list` showed the agent with no PID.
 #
 # `kickstart -configure` writes the privileges of an account to the `naprivs` attribute of its record in the local directory, as a signed 32-bit integer: `dscl . -list /Users naprivs` lists them. The bit `0x80000000` gives access, and `0x40000000` shows the user at the screen that someone observes or controls it. The low bits, from `0x00000001` for text messages to `0x00000100` for observe only, give the actions. For all local accounts, it writes `ARD_AllLocalUsers` and `ARD_AllLocalUsersPrivs` to `/Library/Preferences/com.apple.RemoteManagement.plist`. The four computer info fields go to `Text1` to `Text4` of `/Library/Preferences/com.apple.RemoteDesktop.plist`.
 #
