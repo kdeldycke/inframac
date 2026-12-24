@@ -111,9 +111,17 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.tzlinkd"]
+# On macOS 27.3.1, `/etc/localtime` is a symbolic link to `/var/db/timezone/zoneinfo/{zone}`, like `/var/db/timezone/zoneinfo/Asia/Tokyo`. `/var/db/timezone/zoneinfo` links to the time zone data of the Mac, like `/var/db/timezone/tz/2026f.1.0/zoneinfo`. So any account reads the zone of the Mac with `readlink /etc/localtime`. `systemsetup -gettimezone` needs root: in an administrator account, it prints `You need administrator access to run this tool... exiting!`, and exits with 0.
+#
+# On macOS 27.3.1, its binary carries the entitlements `com.apple.rootless.storage.timezone` and `com.apple.rootless.volume.Preboot`, and the message `Error while updating preboot localtime link`. The Preboot volume holds another `localtime` link, `/System/Volumes/Preboot/{uuid}/etc/localtime`, where `sysctl -n kern.apfsprebootuuid` prints the `{uuid}`. On a desktop under macOS 27.3.1, that link named the zone `US/Pacific`, and `/etc/localtime` another zone.
+#
+# ```{todo}
+# On a Mac that inframac manages, under macOS 27.3.1, change the time zone, then read both links. Restart the Mac, and read the clock of the FileVault screen after 13:00. Then write here whether `tzlinkd` updates the link of the Preboot volume, and which zone the clock of that screen follows.
+# ```
 program = "/usr/libexec/tzlinkd"
 starts = ["on demand"]
 added = "15.8.2"
+description = "Updates the links of the time zone, like `/etc/localtime`."
 
 [agent."com.apple.AssetCache.agent"]
 program = "/usr/libexec/AssetCacheAgent/AssetCacheAgent"

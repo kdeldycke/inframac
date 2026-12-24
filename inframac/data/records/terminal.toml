@@ -150,10 +150,13 @@ roles = ["workstation"]
 # `[Process completed]`, and took no command. The reply changes the login shell
 # in the advanced options of the account, in Users & Groups.
 #
-# On macOS 27.3.1, `/bin/bash` is GNU bash 3.2.57. An interactive bash prints
-# `The default interactive shell is now zsh.`, then a line that asks for
-# `chsh -s /bin/zsh`, even when the login shell of the account is zsh. It
-# prints nothing for a command that `-c` gives, or with
+# On macOS 27.3.1, `/bin/bash` is GNU bash 3.2.57, and no `/usr/bin/bash`
+# exists: a script whose first line is `#!/usr/bin/bash` fails to run. With
+# `#!/usr/bin/env bash`, a script runs the first `bash` of `PATH`, like the one
+# of Homebrew when `/opt/homebrew/bin` comes before `/bin`. An interactive bash
+# prints `The default interactive shell is now zsh.`, then a line that asks for
+# `chsh -s /bin/zsh`, even when the login shell of the account is zsh. It prints
+# nothing for a command that `-c` gives, or with
 # `BASH_SILENCE_DEPRECATION_WARNING=1` in its environment, which setup scripts
 # export from the startup files of zsh.
 #
@@ -161,7 +164,21 @@ roles = ["workstation"]
 # a command with the `alarm` function of Perl instead. On macOS 27.3.1,
 # `/usr/bin/timeout` runs a command with a time limit: its manual page says that
 # it conforms to POSIX.1-2024, and lists options like `-k` and `-s`. On that
-# version, `/usr/bin/ruby` is Ruby 2.6.10, of April 2022.
+# version, `/usr/bin/ruby` is Ruby 2.6.10, of April 2022, and `/usr/bin/perl` is
+# Perl 5.34.1, of March 2022.
+#
+# On macOS 27.3.1, `/usr/bin/tar` is bsdtar 3.5.3. Its manual page says that
+# `--mac-metadata`, the default when it creates an archive, keeps the extended
+# attributes in AppleDouble format. In a test on a desktop under macOS 27.3.1,
+# an archive held the extended attributes of each file and folder twice. A `._`
+# entry before the item held them, and so did the pax headers
+# `LIBARCHIVE.xattr.{name}` and `SCHILY.xattr.{name}` of the item. `tar -t`
+# listed no `._` entry. Each new file and folder of the test carried
+# `com.apple.provenance`, so each one got both. `COPYFILE_DISABLE=1` in the
+# environment left the `._` entries out, like `--no-mac-metadata`: the manual
+# page does not name that variable. `--no-xattrs` left the pax headers out. GNU
+# tar 1.35 extracted each `._` entry as a file, and printed
+# `Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'`.
 #
 # On macOS 27.3.1, Terminal starts the shell of each window with
 # `login -pfl {account} /bin/bash -c "exec -la zsh /bin/zsh"`, where `/bin/zsh`
