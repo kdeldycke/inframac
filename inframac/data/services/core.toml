@@ -1544,6 +1544,8 @@ description = "Background downloads of the system and apps."
 [agent."com.apple.pboard"]
 # On macOS 27.3.1, System Settings > Privacy & Security > Paste from Other Apps lists the apps that may read what other apps copied, at any time. A report says that, from macOS 15.4, macOS can show a privacy alert when an app reads the pasteboard in the background.
 #
+# A report of 2015 says that on OS X, `pbcopy` and `pbpaste` in a session of `tmux` can need the third-party wrapper `reattach-to-user-namespace` to reach the pasteboard.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 15 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/pboard"
 starts = ["on demand"]

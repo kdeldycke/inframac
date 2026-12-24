@@ -217,6 +217,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [stronghold](https://github.com/alichtman/stronghold) (~1,200 stars): last release in May 2018, and two small commits since 2019.
 - [zouxian](https://github.com/CatMe0w/zouxian) (~960 stars), last commit February 2025. A LaunchDaemon that changes the region code inside `eligibilityd` at each startup, with SIP partly off.
 - [osxlockdown](https://github.com/SummitRoute/osxlockdown) (~800 stars), archived.
+- [Jarvis](https://github.com/ctaylo21/jarvis) (~730 stars), last commit May 2021. Read at `7507fe5`, it holds the dotfiles of one developer for Neovim, tmux, zsh and iTerm2, and writes no `defaults` key. Its shell script, which its install guide marks as unsupported, installs Homebrew, 10 formulae, a font cask, and npm, pip and gem packages. It links the configuration files, and makes the zsh of Homebrew the login shell, with a line in `/etc/shells`.
 - [Stethoscope](https://github.com/Netflix-Skunkworks/stethoscope-app) (~460 stars), last commit June 2022. Its readme marks it as deprecated. Read at `5.0.0`, it reports on FileVault, the firewall, the screen saver, Remote Login, the automatic updates and the open Wi-Fi networks that the Mac knows, and changes nothing.
 - [ForceEnablingXcodeLLM](https://gist.github.com/unixzii/6f25be1842399022e16ad6477a304286) (~300 stars), last commit June 2024. A gist that changes the region code inside `eligibilityd` with a debugger.
 - [prefsniff](https://github.com/zcutlip/prefsniff) (~260 stars), last commit January 2024.
