@@ -99,6 +99,14 @@ roles = ["workstation"]
 # desktop under macOS 27.3.1, `/etc/paths` and `/etc/zprofile` have the
 # modification time of the files that the update to macOS 27.3 installed.
 #
+# On macOS 27.3.1, `sshd` runs the command of `ssh {host} {command}` with the
+# `-c` option of the shell of the account, as its manual page says. That zsh is
+# no login shell and no interactive shell, so it reads `~/.zshenv` alone, and
+# `path_helper` does not run. The command gets the `PATH` that `sshd` was
+# compiled with, `/usr/bin:/bin:/usr/sbin:/sbin`, as a comment of
+# `/etc/ssh/sshd_config` says. So a program of Homebrew runs there only by its
+# full path, or when `~/.zshenv` adds `/opt/homebrew/bin` to `PATH`.
+#
 # On macOS 27.3.1, `chsh` lets an account other than root pick only a shell
 # that `/etc/shells` lists, as the manual of `chpass` says. For another shell,
 # it fails with `{shell}: non-standard shell`. `/etc/shells` lists the shells
@@ -116,3 +124,12 @@ roles = ["workstation"]
 # is the login shell of the account. The manual page of `login` says that it
 # prints the date and time of the last login and the message of the day, unless
 # the home folder holds a `.hushlogin` file.
+#
+# On macOS 27.3.1, `infocmp -V` prints `ncurses 6.0.20150808`, and
+# `/usr/share/terminfo` holds no entry for `xterm-ghostty`, the `TERM` that the
+# Ghostty terminal sets. `ssh` sends the `TERM` of the client each time it asks
+# for a pseudo-terminal, as the manual page of `ssh_config` says. So in a
+# session that Ghostty opens over SSH, `clear` fails with
+# `'xterm-ghostty': unknown terminal type.` and `tput` with
+# `tput: unknown terminal "xterm-ghostty"`. They work again once `TERM` names an
+# entry that the Mac holds, like `xterm-256color`.
