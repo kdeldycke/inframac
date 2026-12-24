@@ -112,6 +112,13 @@ starts = ["on demand"]
 added = "15.8.2"
 description = "Trains the voice of Siri."
 
+[agent."com.apple.agentmanagerd"]
+program = "/usr/libexec/agentmanagerd"
+starts = ["on an event", "on demand"]
+disabled-flags = ["AgentManager/AgentManager"]
+added = "27.3.1"
+description = "The background tasks of Apple Intelligence that learn from the days, places and events of the account."
+
 [agent."com.apple.assistant_cdmd"]
 # On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/ContinuousDialogManagerService.framework/assistant_cdmd"
@@ -289,6 +296,12 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 description = "Speaks text in the voices of Siri."
+
+[agent."com.apple.siriusergroundingd"]
+program = "/usr/libexec/siriusergroundingd"
+starts = ["on demand"]
+added = "27.3.1"
+description = "An index of the words and phrases of the account, for the generative search of Siri."
 
 [agent."com.apple.speechmaintenanced"]
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.

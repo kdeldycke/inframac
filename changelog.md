@@ -23,7 +23,7 @@
 - Draw the logo of inframac when `inframac --version` prints in color.
 - Show `system` as the account of a record of the whole machine, like a daemon, in the report and on the status page.
 - Add a *macOS default* fact to the page of each service: on, off, or set by a feature flag, from the new `disabled` and `disabled-flags` keys of the catalog.
-- Scan macOS 27.3.1 into the catalog of services, which adds three agents.
+- Scan macOS 27.3.1 into the catalog of services, which adds three agents to the Bluetooth and Siri families.
 - Apply the `app-extension` records of every account, not only the one of the connection.
 - Turn off the startup chime of each server, and App Nap for the apps of its `admin` account.
 - Keep `mobileassetd` on in each server, which brings the trust store, revoked keys and time zone data between macOS updates.

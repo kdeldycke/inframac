@@ -92,6 +92,14 @@ added = "15.8.2"
 first-seen = "27.2.1"
 description = "Peer-to-peer Wi-Fi discovery and links, like those of AirDrop and AirPlay."
 
+[agent."com.apple.AirPlayReceiverLaunchAgent"]
+program = "/System/Library/CoreServices/AirPlay Receiver.app/Contents/MacOS/AirPlay Receiver"
+starts = ["at load", "kept alive", "on an event"]
+sessions = ["Aqua"]
+disabled-flags = ["AirPlay/AirPlayReceiverMacApp"]
+added = "27.3.1"
+description = "The interface that receives AirPlay from another device, like an iPhone."
+
 [agent."com.apple.AirPlayUIAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/AirPlayUIAgent.app/Contents/MacOS/AirPlayUIAgent"
