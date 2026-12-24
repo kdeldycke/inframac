@@ -218,7 +218,8 @@ def _records_mac(
 
     :param skip: the patterns of `--skip`. `roles` holds those of `--role`.
     :raises UsageError: when two of these records set the same thing for different
-        roles: `--machine-role` and `--account` choose between them.
+        roles: `--role` keeps the records of one role, or `--machine-role` and
+        `--account` choose the roles of this Mac.
     """
     known = bundled_roles()
     kept = select(
@@ -237,8 +238,9 @@ def _records_mac(
         between = named_roles((record for group in clashes for record in group), known)
         msg = (
             f"The records of {', '.join(ids)} set the same thing for the roles"
-            f" {', '.join((*between[0], *between[1]))}: choose the roles of this Mac"
-            " with --machine-role and --account."
+            f" {', '.join((*between[0], *between[1]))}: keep the records of one role"
+            " with --role, or choose the roles of this Mac with --machine-role and"
+            " --account."
         )
         raise UsageError(msg, ctx=ctx)
     return machine

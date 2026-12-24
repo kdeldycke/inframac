@@ -10,7 +10,7 @@ Without an inventory, `--only` runs its records on this Mac. The Mac takes the m
 $ inframac check --only service:com.apple.KeyboardAccessAgent
 ```
 
-When records of one ID set the same thing for different roles, the run stops and names these roles: choose one with `--machine-role` and `--account`.
+When records of one ID set the same thing for different roles, the run stops and names these roles. Keep the records of one role with `--role`, or choose the roles of this Mac with `--machine-role` and `--account`. The page of each record gives the options that its line needs.
 
 `--machine-role ROLE` and `--account NAME=ROLE` describe this Mac to `apply` and `check` in place of an inventory, and run each record of these roles:
 

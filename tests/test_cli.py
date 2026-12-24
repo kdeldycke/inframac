@@ -401,8 +401,8 @@ def test_only_stops_on_records_that_set_the_same_thing_for_two_roles(
     assert result.exit_code == 2
     assert (
         "The records of defaults:org.example.orchard:PickHour set the same thing for"
-        " the roles desktop, server: choose the roles of this Mac with --machine-role"
-        " and --account."
+        " the roles desktop, server: keep the records of one role with --role, or"
+        " choose the roles of this Mac with --machine-role and --account."
     ) in result.stderr
     assert orchard_mac == []
 
