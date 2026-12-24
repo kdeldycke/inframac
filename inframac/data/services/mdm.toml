@@ -15,6 +15,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.ManagedClient"]
+# On macOS 27.3.1, `ManagedClient.app` also holds `createmobileaccount`, which creates a mobile account for an account of a network directory, like Active Directory. The manual page of `dsconfigad` says that a mobile account allows a login while the Mac is offline. The usage text of the tool says that it must run as root. It also says that the account unlocks FileVault at startup only when the tool gets the name and password of an administrator with a secure token. A report of 2014 ran `createmobileaccount -n {name}` for an Active Directory account, after it moved the home folder of a deleted local account to that name.
 program = "/System/Library/CoreServices/ManagedClient.app/Contents/MacOS/ManagedClient"
 starts = ["on demand"]
 added = "15.8.2"

@@ -13,7 +13,7 @@ first-seen = "27.2.1"
 #
 # A report says that `airport prefs JoinMode=Strongest` kept Wi-Fi on the strongest access point on macOS 14.3.1. Later reports say that the tool stopped working in macOS 14.4, 13.6.5 and 12.7.4. One of them says that on macOS 14.4.1, `airport prefs` printed only a warning, which starts with `WARNING: The airport command line tool is deprecated and will be removed in a future release.`
 #
-# The binary of `airportd` carries the usage text of a command line, `Usage: airportd <interface> <verb> <options>`, with the verbs `prefs`, `logger` and `sniff`. Its `prefs` verb lists preferences like `DisconnectOnLogout`, `JoinMode`, `RequireAdminNetworkChange` and `RequireAdminPowerToggle`.
+# On macOS 27.3.1, the binary of `airportd` carries the usage text of a command line, `Usage: airportd <interface> <verb> <options>`, with the verbs `prefs`, `logger` and `sniff`. Its `prefs` verb takes `YES` or `NO` for a Boolean preference, like `DisconnectOnLogout`, `RememberRecentNetworks`, `RequireAdmin`, `RequireAdminIBSS`, `RequireAdminNetworkChange`, `RequireAdminPowerToggle` or `WoWEnabled`. `JoinMode` takes `Automatic`, `Preferred`, `Ranked`, `Recent` or `Strongest`, and `JoinModeFallback` takes `Prompt`, `JoinOpen`, `KeepLooking` or `DoNothing`. A report on macOS 10.12 set these preferences with `airport {interface} prefs {key}={value}`.
 #
 # ```{todo}
 # Test on a Mac that inframac manages whether `sudo /usr/libexec/airportd prefs` reads and sets these preferences. If it does, `RequireAdminPowerToggle=YES` could keep a standard account from turning Wi-Fi off.

@@ -644,6 +644,8 @@ role = "Finds and opens apps and documents (Launch Services)."
 [daemon."com.apple.mDNSResponder.reloaded"]
 # Setup scripts empty the DNS cache with `dscacheutil -flushcache`, then `killall -HUP mDNSResponder`, as root. On macOS 27.2.1, the manual page of `dscacheutil` says that `-flushcache` empties the cache of Directory Service, and that only extreme cases need it. The manual page of `mDNSResponder` documents the signals `USR1`, `USR2` and `INFO`, and not `HUP`.
 #
+# On macOS 27.3.1, the binary of `mDNSResponder` carries the log lines `SIGHUP: Purge cache` and `SIGWINCH: Purge unicast assist cache`. A report on macOS 10.12 sent `HUP` alone from Mac OS X 10.7. On OS X 10.10.0 to 10.10.3, it ran `discoveryutil mdnsflushcache` instead, a command that macOS 27.3.1 does not have. On Mac OS X 10.4 to 10.6, it ran only `dscacheutil -flushcache`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/usr/sbin/mDNSResponder"
 starts = ["on demand"]
@@ -751,6 +753,8 @@ added = "15.8.2"
 role = "Checks certificates and their trust."
 
 [daemon."com.apple.opendirectoryd"]
+# A report of 2014 deleted a local account with `dscl`, then ran `killall opendirectoryd` to refresh the directory. Before Mac OS X 10.7, it ran `killall DirectoryService` instead. It also deleted the file of the account in `/private/var/db/shadow/hash`, named by its `GeneratedUID`, when that file existed. On macOS 27.3.1, `/private/var/db/shadow` does not exist.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 33 MB, for the system.
 program = "/usr/libexec/opendirectoryd"
 starts = ["kept alive", "on demand"]

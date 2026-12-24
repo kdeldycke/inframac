@@ -208,6 +208,10 @@
 - Note where macOS 27.3.1 offers Erase All Content and Settings, and a report of the Macs that it needs.
 - Note that `pmset -g cap` of macOS 27.3.1 still lists `hibernatemode`, which hardening scripts set to 25.
 - Note five more labels that setup scripts name and that `launchd` of macOS 27.3.1 does not know.
+- Note that the binary of `mDNSResponder` on macOS 27.3.1 carries a log line for a purge of its cache at `HUP`, and the older commands that emptied that cache.
+- Note the values that the `prefs` verb of `airportd` takes on macOS 27.3.1, like those of `JoinMode` and `JoinModeFallback`.
+- Note that a printer stops at an error under the default policy of `lpadmin` on macOS 27.3.1, and that CUPS has an `smb` backend for Windows print servers.
+- Note that macOS 27.3.1 has no `/private/var/db/shadow`, and what `createmobileaccount` needs for a mobile account to unlock FileVault at startup.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

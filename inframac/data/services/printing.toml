@@ -21,6 +21,8 @@ added = "15.8.2"
 # On macOS 27.3.1, the manual page of `cupsctl` turns printer sharing off with `cupsctl --no-share-printers`. The manual page of `lpadmin` says that each printer also has a `printer-is-shared` option, true by default, which `lpadmin -p {printer} -o printer-is-shared=false` sets to false.
 #
 # On macOS 27.3.1, the printers report of `system_profiler` carries the labels `System Printer Sharing` and `Shared`. A report on macOS 10.12 counted the lines `Shared: Yes` of `system_profiler SPPrintersDataType` to find the shared printers.
+#
+# On macOS 27.3.1, the manual page of `lpadmin` says that, under the default policy `stop-printer`, a printer stops at an error, like a device that CUPS cannot find. With `-o printer-error-policy=retry-current-job`, the printer retries the current job at once. `cupsenable {printer}` starts a stopped printer again, as its manual page says. A report on macOS 10.12 added the printers of a Windows print server with `lpadmin`, an `smb://{server}/{printer}` address and `-o auth-info-required=negotiate`. On macOS 27.3.1, CUPS has an `smb` backend in `/usr/libexec/cups/backend`.
 program = "/usr/sbin/cupsd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
