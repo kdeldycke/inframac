@@ -199,10 +199,19 @@ roles = ["owner"]
 # domain of the app holds no `NSStatusItem Preferred Position` key. Neither key
 # hid the icon of Control Center, `BentoBox`, after Control Center started again.
 #
+# A report of 2024 that names no version of macOS sets `FaceTime`, `TimeMachine`
+# and 7 module codes of this domain to 18 with a profile, with no current host.
+# On macOS 27.3.1, `ControlCenter.app` holds `FaceTime.loctable`, the strings of
+# calls and SharePlay, and no table for Time Machine. The item of Time Machine
+# is the menu extra `TimeMachine.menu`, which the `menuExtras` key of
+# `com.apple.systemuiserver` lists.
+#
 # ```{todo}
 # Test during a FaceTime call whether Control Center reads
-# `NSStatusItem VisibleCC FaceTime`, then write that key in place of
-# `NSStatusItem Visible FaceTime`, which stops counting once the first exists.
+# `NSStatusItem VisibleCC FaceTime`, or `FaceTime` of the current host as a
+# module code. Then write the key that it reads in place of
+# `NSStatusItem Visible FaceTime`, which stops counting once
+# `NSStatusItem VisibleCC FaceTime` exists.
 # ```
 [[defaults]]
 domain = "com.apple.controlcenter"

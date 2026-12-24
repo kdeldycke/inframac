@@ -241,6 +241,13 @@ value = true
 roles = ["owner", "admin", "guest"]
 restart = ["Finder"]
 
+# The Finder payload of the device management reference of macOS 27.3 holds the
+# 4 keys that show disks and servers on the desktop, `WarnOnEmptyTrash`, and 4
+# keys that turn commands of Finder off: `ProhibitBurn` for burning discs,
+# `ProhibitConnectTo` for Connect to Server, `ProhibitEject` for Eject and
+# `ProhibitGoToFolder` for Go to Folder. A profile installed by hand can hold
+# this payload. Finder of macOS 27.3.1 carries the 4 keys of the commands.
+
 # Enable AirDrop over Ethernet and on unsupported Macs running Lion
 [[defaults]]
 domain = "com.apple.NetworkBrowser"

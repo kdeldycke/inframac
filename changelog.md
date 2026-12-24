@@ -237,6 +237,11 @@
 - Note a report that Background Task Management holds a new LaunchDaemon on macOS 26, with a test for the `sysctl` records.
 - Note reports on `lsregister -kill`, on the `<private>` text of `NSLog` entries, and on restarts of `coreaudiod` and `bluetoothd`.
 - Note which `socketfilterfw` flags set the firewall options for signed software, and that the firewall pane of macOS 27.3.1 names incoming connections only.
+- Note a report that macOS merges the keys of two profiles that set different keys of one domain.
+- Note the `FaceTime` and `TimeMachine` keys of Control Center that a profile sets, and that macOS 27.3.1 shows Time Machine as a menu extra.
+- Note the 4 keys of the Finder payload that turn off commands of Finder, and that Finder of macOS 27.3.1 carries them.
+- Note 11 keys of Safari that a profile sets and no binary of macOS 27.3.1 carries, 5 keys that the binaries still carry, and a restriction for iOS only.
+- Note a report that a profile dims the AutoFill settings of Safari, with a test of such a profile on macOS 27.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

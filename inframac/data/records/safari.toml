@@ -185,6 +185,36 @@ restart = ["Safari"]
 # `com.apple.Safari`. No system binary of macOS 27.3.1 carries any of these
 # keys, WebKit of the shared cache included, so a write of them changes nothing.
 
+# A report of 2024 that names no version of macOS sets keys of
+# `com.apple.Safari` with a profile. No system binary of macOS 27.3.1 carries 11
+# of them, so a write of them changes nothing:
+# `AskBeforeSubmittingInsecureForms`, `BookmarksCollectionsIncludeAddressBook`,
+# `BookmarksCollectionsIncludeRendezvous`,
+# `BookmarksMenuIncludesBookmarksToolbar`, `BookmarksMenuIncludesRendezvous`,
+# `ConfirmClosingMultiplePages`, `DefaultBrowserPromptingState3`,
+# `DidShowWhatsNewInSafari`, and `WebKit2JavaEnabled`, `WebKit2PluginsEnabled`
+# and `WebKit2PrivateBrowsingEnabled` after the prefix
+# `com.apple.Safari.ContentPageGroupIdentifier.`. The manifest of the managed
+# settings of Safari, `com.apple.Safari.manifest` in its resources, still lists
+# `AskBeforeSubmittingInsecureForms`, `ConfirmClosingMultiplePages` and the key
+# of private browsing.
+#
+# The binaries of macOS 27.3.1 carry 5 other keys of that profile:
+# `DefaultBrowserPromptingState2`, which the shared cache holds beside
+# `DefaultBrowserDateOfLastPrompt2`,
+# `WebKitPreferences.showsToolTipOverTruncatedText`, and
+# `WebKit2JavaScriptEnabled`, `WebKit2LoadsImagesAutomatically` and
+# `WebKit2TabsToLinks` after the same prefix. The manifest names these 3 keys
+# `JavaScript Enabled`, `Display Images` and `Tab to Links`.
+# `WebKit2TabsToLinks` is the legacy key of the setting that
+# `WebKitPreferences.tabFocusesLinks` sets, above. No test checked what these 5
+# keys change.
+#
+# The profile also sets `safariAllowPopups` in this domain. The device
+# management reference of macOS 27.3 lists that key in the restrictions payload,
+# for iOS only. The shared cache of macOS 27.3.1 holds it among the restriction
+# keys of Safari, like `safariAllowJavaScript`.
+
 # Save downloaded files to
 [[defaults]]
 domain = "com.apple.Safari"
@@ -584,6 +614,18 @@ value = false
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
+
+# A report of 2024 that names no version of macOS shows the AutoFill pane of
+# Safari under a profile that sets `AutoFillFromAddressBook`,
+# `AutoFillPasswords`, `AutoFillCreditCardData` and `AutoFillMiscellaneousForms`
+# of `com.apple.Safari` to false: its four checkboxes are off and dimmed.
+#
+# ```{todo}
+# Test on macOS 27 whether Safari reads the keys of `com.apple.Safari` that a
+# profile installed by hand forces, like these four. If it does, a profile
+# record can set the privacy settings of Safari in every account, without the
+# `full-disk-access` gate.
+# ```
 
 # Warn about fraudulent websites
 [[defaults]]

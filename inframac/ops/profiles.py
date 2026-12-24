@@ -30,7 +30,10 @@ under `Forced`, or under `Set-Once`, which the device management reference of
 macOS 27.3 calls one-time settings. On macOS 27.3.1, `ManagedClient` and
 `mdmclient` carry `Set-Once`. A report on macOS 10.11 says that two profiles
 that manage the same domain can conflict, and keeps the managed keys of each
-domain in one profile.
+domain in one profile. A report of 2024 that names no version of macOS says
+that two profiles that set different keys of one domain both apply: macOS
+merges their keys in the managed preferences of the domain. That report puts
+no key in both profiles.
 """
 
 from __future__ import annotations
