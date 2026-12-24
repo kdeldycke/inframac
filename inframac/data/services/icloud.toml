@@ -60,6 +60,12 @@ first-seen = "27.2.1"
 #
 # A report on macOS 10.12 read files in `~/Library/Mobile Documents/com~apple~CloudDocs/Desktop` and `Documents` as the sign that iCloud Drive synced the Desktop and Documents folders of the account.
 #
+# A script of 2020 for macOS 10.15, which turns off many agents, leaves this one on: it says that the save dialog of the apps does not show without it.
+#
+# ```{todo}
+# In a guest account, where a record turns this agent off, save a new document of TextEdit. If no save dialog shows, turn the agent back on in the `admin` and `guest` accounts.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/iCloudDriveCore.framework/Versions/A/Support/bird"
 starts = ["on an event", "on demand"]

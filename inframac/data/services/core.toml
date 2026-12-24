@@ -1203,6 +1203,8 @@ description = "SSH logins."
 
 [daemon."com.vix.cron"]
 # On macOS 27.3.1, its property list keeps `cron` running while `/etc/crontab` exists, and starts it while `/usr/lib/cron/tabs` holds a file. That folder holds the crontab of each account that has one, and only root can list it: `/usr/lib/cron` is a link to `/private/var/at`. On a desktop under that version, with no `/etc/crontab`, `launchctl print system/com.vix.cron` printed `state = not running` and `runs = 0`.
+#
+# On macOS 27.3.1, the manual page `crontab(5)` says that `cron` sets `SHELL`, `LOGNAME` and `HOME` for the jobs of a crontab, and names no `PATH`. The binary of `cron` carries `/usr/bin:/bin` beside `PATH`. Setup scripts set `PATH` on the first line of a crontab, with `/opt/homebrew/bin` first, so that its jobs find the programs of Homebrew.
 program = "/usr/sbin/cron"
 starts = ["kept alive", "on a path"]
 added = "15.8.2"
@@ -1277,6 +1279,8 @@ description = "Remote Management, which shares the VNC server with Screen Sharin
 
 [agent."com.apple.TMHelperAgent"]
 # On macOS 27.3.1, its log lines say that it offers each new disk for the backups, unless `DoNotOfferNewDisksForBackup` is true in `com.apple.TimeMachine` or in `com.apple.TMHelperAgent`. They also say that it offers no disk in the Guest User account, no disk that holds the home folder, no disk that the user ignored, and no disk that it offered a short time before.
+#
+# On macOS 27.3.1, its binary also carries the file name `.com.apple.timemachine.donotpresent`, among the strings that come after these log lines. A `.gitignore` template lists a file of that name among the files that can appear at the root of a volume. No test checked whether such a file keeps its disk from an offer.
 program = "/System/Library/CoreServices/TimeMachine/TMHelperAgent.app/Contents/MacOS/TMHelperAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

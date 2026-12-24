@@ -21,11 +21,12 @@ System Settings > Sound reads `StartupMute`: the switch showed off with the
 variable at `%01`, and on once `nvram -d StartupMute` deleted it.
 
 Setup scripts for OS X 10.10 and 10.11 set `SystemAudioVolume` to a space, to
-turn off the startup chime. On a laptop with Apple silicon under macOS 27.3.1,
-`nvram SystemAudioVolume` printed `%80` while `StartupMute` was not set: no test
-checked what a change of it does. These scripts also set `boot-args` to
-`mbasd=1`, so that the USB SuperDrive of Apple works on a Mac other than a
-MacBook Air: no test checked it either. A report on macOS 10.12 says that
+turn off the startup chime. A script of 2018 sets it to `%01`. On a laptop with
+Apple silicon under macOS 27.3.1, `nvram SystemAudioVolume` printed `%80` while
+`StartupMute` was not set: no test checked what a change of it does. The
+scripts for OS X 10.10 and 10.11 also set `boot-args` to `mbasd=1`, so that the
+USB SuperDrive of Apple works on a Mac other than a MacBook Air: no test checked
+it either. A report on macOS 10.12 says that
 `sudo nvram boot-args="mbasd=1"` printed
 `nvram: Error setting variable - 'boot-args': (iokit/common) general error`.
 

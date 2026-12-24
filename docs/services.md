@@ -10,7 +10,7 @@ print(role_legend())
 
 Some services stay off until an override turns them on. On macOS 27.2.1, the property lists of 31 daemons and 1 agent set `Disabled`, like those of `com.apple.smbd`, `com.apple.AEServer` and `com.apple.tftpd`. `launchd` runs such a service only after `launchctl enable` writes an override for it, as for `com.openssh.sshd` once Remote Login is on. A record that turns one off pins that state.
 
-On macOS 27.3.1, the manual page of `launchctl` says that `launchctl load -w` writes an override that turns a service on, and `launchctl unload -w` one that turns it off. Earlier versions wrote the `Disabled` key of the property list instead. A report on macOS 10.12 turned Screen Sharing and the Apache web server off with a write of `Disabled` in their property lists, in `/System/Library/LaunchDaemons`. On macOS 27.3.1, that folder is on the sealed system volume, which macOS mounts read-only.
+On macOS 27.3.1, the manual page of `launchctl` says that `launchctl load -w` writes an override that turns a service on, and `launchctl unload -w` one that turns it off. Earlier versions wrote the `Disabled` key of the property list instead. A report on macOS 10.12 turned Screen Sharing and the Apache web server off with a write of `Disabled` in their property lists, in `/System/Library/LaunchDaemons`. On macOS 27.3.1, that folder is on the sealed system volume, which macOS mounts read-only. A script of 2020 for macOS 10.15 turned services off with a rename of their property lists, in that folder and in `/System/Library/LaunchAgents`. It ran from recoveryOS, as macOS 10.15 mounts the system volume read-only. A report of 2023 says that such scripts no longer work on newer versions of macOS.
 
 `launchctl help` of macOS 27.3.1 gives `bootout` and `disable` as the recommended alternatives to `unload`. The service records use these two. Its manual page says that a legacy subcommand like `unload` acts on the `system` domain when root runs it. A report says that, on macOS 14.4.1, `launchctl unload -w /System/Library/LaunchDaemons/com.apple.newsyslog.plist` printed `` Try running `launchctl bootout` as root for richer errors. `` after `Unload failed: 5: Input/output error`. A report that names no version of macOS got the same error as root for the path of an agent, after `Warning: Expecting a LaunchDaemons path since the command was ran as root. Got LaunchAgents instead.` A report says that, on macOS 15, `launchctl load` of a LaunchDaemon of `/Library/LaunchDaemons` printed `Load failed: 5: Input/output error`. Its hint named `bootstrap` in place of `bootout`. On macOS 27.3.1, `launchctl` carries these messages, with `was run as` in place of `was ran as`.
 
@@ -145,6 +145,9 @@ Setup scripts also name these files of macOS 27.3.1 in place of their labels:
 `com.apple.mDNSResponder.plist`
 : [`com.apple.mDNSResponder.reloaded`](services/com.apple.mDNSResponder.reloaded.md)
 
+`com.apple.RemoteDesktop.plist`
+: [`com.apple.RemoteDesktop.agent`](services/com.apple.RemoteDesktop.agent.md)
+
 `com.apple.remotepairtool.plist`
 : [`com.apple.RemotePairTool`](services/com.apple.RemotePairTool.md)
 
@@ -171,7 +174,7 @@ Setup scripts also name labels that no scanned version, from 15.8.2 on, ships in
 Setup scripts also name these labels, which no scanned version ships in a property list either. `launchd` of macOS 27.3.1 knows them neither in the `system` domain nor in the domains of an account:
 
 ```{container} wrap-code
-`com.apple.amfid`, `com.apple.AppleFileServer`, `com.apple.AppleShareClientCore`, `com.apple.biokitaggdd`, `com.apple.blued`, `com.apple.bluetooth.cupsd`, `com.apple.bluetoothReporter`, `com.apple.BluetoothReporter`, `com.apple.coreduetd.osx`, `com.apple.coreparsec.silhouette`, `com.apple.emond`, `com.apple.emond.aslmanager`, `com.apple.endpointsecurityd`, `com.apple.FileVault`, `com.apple.IMLoggingAgent`, `com.apple.launchservicesd`, `com.apple.managedconfiguration.teslad`, `com.apple.mrt`, `com.apple.powerlogd`, `com.apple.soagent`, `com.apple.SocialPushAgent`, `com.apple.speech.speechsynthesisd`, `com.apple.syspolicyd` and `com.apple.systemstatsd`.
+`com.apple.amfid`, `com.apple.AppleFileServer`, `com.apple.AppleShareClientCore`, `com.apple.biokitaggdd`, `com.apple.blued`, `com.apple.bluetooth.cupsd`, `com.apple.bluetoothReporter`, `com.apple.BluetoothReporter`, `com.apple.cloudphotosd`, `com.apple.coreduetd.osx`, `com.apple.coreparsec.silhouette`, `com.apple.emond`, `com.apple.emond.aslmanager`, `com.apple.endpointsecurityd`, `com.apple.FileVault`, `com.apple.IMLoggingAgent`, `com.apple.launchservicesd`, `com.apple.managedconfiguration.teslad`, `com.apple.mrt`, `com.apple.powerlogd`, `com.apple.soagent`, `com.apple.SocialPushAgent`, `com.apple.speech.speechsynthesisd`, `com.apple.syspolicyd`, `com.apple.systemstatsd`, `com.apple.touristd` and `com.apple.WebKit.PluginAgent`.
 ```
 
 ```{todo}

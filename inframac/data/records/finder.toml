@@ -92,6 +92,10 @@ restart = ["Finder"]
 #
 # A report on macOS 26 says that Cmd+Shift+Period shows or hides the hidden
 # files at any time, in Finder and in the Open and Save dialogs.
+#
+# A script of 2020 shows the `Library` folder of the home folder in Finder with
+# `chflags nohidden ~/Library`. On macOS 27.3.1, the manual page of `chflags`
+# still describes the `hidden` flag, which hides an item from the GUI.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleShowAllFiles"

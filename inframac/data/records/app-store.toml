@@ -225,3 +225,17 @@ roles = ["desktop", "owner"]
 # `Could not assign applications to your account`. A report of 2022 sets
 # `restrict-store-disable-app-adoption` with a profile, to keep these messages
 # off new Macs.
+
+# No record turns off the requests of apps for a rating or a review. Setup
+# scripts set `InAppReviewEnabled` to 0 in `com.apple.appstore` for that. On
+# macOS 27.3.1, the shared cache carries this key, beside other keys of the App
+# Store like `PurchaseByTouchID`. The strings of the App Store app hold
+# *In-App Ratings & Reviews*, a title of the General pane of its settings. A Mac
+# under that version held no `InAppReviewEnabled` in `com.apple.appstore`.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, turn off *In-App Ratings & Reviews* in the
+# settings of the App Store, and read which key changes, like
+# `InAppReviewEnabled`, and in which domain. Then give that key to the `admin`
+# and `guest` accounts, which do not need these requests.
+# ```

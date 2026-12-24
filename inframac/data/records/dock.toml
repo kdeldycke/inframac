@@ -217,6 +217,7 @@ restart = ["Dock"]
 # - `4`: Desktop
 # - `5`: Start screen saver
 # - `6`: Disable screen saver
+# - `7`: Dashboard, which macOS 10.15 removes
 # - `10`: Put display to sleep
 # - `11`: Launchpad
 # - `12`: Notification Center

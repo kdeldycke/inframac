@@ -119,6 +119,7 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.speech.speechdatainstallerd"]
+# A script of 2020 says that the Edit menus freeze without this agent: see the notes of [`com.apple.speech.synthesisserver`](com.apple.speech.synthesisserver.md).
 program = "/System/Library/PrivateFrameworks/SpeechObjects.framework/Versions/A/SpeechDataInstallerd.app/Contents/MacOS/SpeechDataInstallerd"
 starts = ["on a schedule", "on demand"]
 sessions = ["Aqua"]
@@ -139,6 +140,11 @@ added = "15.8.2"
 description = "Text to speech, on Intel and under Rosetta."
 
 [agent."com.apple.speech.synthesisserver"]
+# A script of 2020 for macOS 10.15, which turns off many agents, leaves this one on, with [`com.apple.speech.speechdatainstallerd`](com.apple.speech.speechdatainstallerd.md) and `com.apple.speech.speechsynthesisd`: it says that the Edit menus freeze when these agents are off. On macOS 27.3.1, two labels run the program `com.apple.speech.speechsynthesisd`: [`com.apple.speech.speechsynthesisd.arm64`](com.apple.speech.speechsynthesisd.arm64.md) and [`com.apple.speech.speechsynthesisd.x86_64`](com.apple.speech.speechsynthesisd.x86_64.md).
+#
+# ```{todo}
+# In a guest account, where the records turn the speech agents off, open the Edit menu of TextEdit, then its Speech submenu. If a menu freezes, turn these agents back on in the `admin` and `guest` accounts.
+# ```
 program = "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/System Speech.app/Contents/MacOS/System Speech"
 starts = ["on demand"]
 sessions = ["Aqua"]

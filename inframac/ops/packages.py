@@ -72,6 +72,13 @@ runs `xcodebuild -license accept` after the install of the tools needs Xcode.
 A report on OS X 10.11.6 says that Homebrew did not install while an installed
 Xcode waited for the approval of its license.
 
+On macOS 27.3.1, with the Command Line Tools and no Xcode, `/usr/include` does
+not exist, and `xcrun --show-sdk-path` prints
+`/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk`. That folder is a link to
+`MacOSX27.3.sdk`, whose `usr/include` holds the C headers, like `stdio.h`. Setup
+scripts add the `usr/include` folder of the SDK to `CFLAGS` with `-I`, after the
+output of `xcrun --show-sdk-path`.
+
 `file` names a file of `inframac/data/packages/`, in the format that
 `mpm snapshot` writes. The fact is the output of `mpm installed`, for the
 managers the file names. The change runs `mpm restore` on the packages the
