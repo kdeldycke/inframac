@@ -194,7 +194,7 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.quicklook.ThumbnailsAgent"]
-# On a desktop under macOS 27.3.1, the thumbnail cache of an account sits in `com.apple.quicklook.ThumbnailsAgent/com.apple.QuickLook.thumbnailcache`, in the folder that `getconf DARWIN_USER_CACHE_DIR` prints. `~/Library/Caches` holds no `com.apple.QuickLook.thumbnailcache` and no `com.apple.QuickLookDaemon`, the paths that some cleaners name. `stat` failed with `Operation not permitted` on the cache, for a process with full disk access. The help of `qlmanage` lists `-r cache`, which resets the thumbnail cache on disk.
+# On a desktop under macOS 27.3.1, the thumbnail cache of an account sits in `com.apple.quicklook.ThumbnailsAgent/com.apple.QuickLook.thumbnailcache`, in the folder that `getconf DARWIN_USER_CACHE_DIR` prints. `~/Library/Caches` holds no `com.apple.QuickLook.thumbnailcache` and no `com.apple.QuickLookDaemon`, the paths that some cleaners name. `stat` failed with `Operation not permitted` on the cache, for a process with full disk access. The help of `qlmanage` lists `-r cache`, which resets the thumbnail cache on disk, and `-r` alone, which reloads the list of the Quick Look generators.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/QuickLookThumbnailing.framework/Support/com.apple.quicklook.ThumbnailsAgent"

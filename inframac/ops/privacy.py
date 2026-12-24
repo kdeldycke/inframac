@@ -39,8 +39,9 @@ After the password, Finder failed with error `-5000` to move protected files to
 the Trash. An app could move the files of `~/Library/Cookies` only once it had
 full disk access and had restarted. On a desktop under macOS 27.3.1,
 `~/Library/Cookies` was empty: Safari kept its cookies in its container, in
-`~/Library/Containers/com.apple.Safari/Data/Library/Cookies`, and its history
-in `~/Library/Safari/History.db`.
+`~/Library/Containers/com.apple.Safari/Data/Library/Cookies`, its history in
+`~/Library/Safari/History.db`, and its top sites in `TopSites.plist` of that
+folder, which held no `TopSites.db`.
 
 A report on macOS 14 and 15 says that TCC shows no prompt for a LaunchDaemon:
 only a profile of a device management server grants it an access without a

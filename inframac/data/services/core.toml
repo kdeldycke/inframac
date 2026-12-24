@@ -273,11 +273,13 @@ description = "Keybags and keys of FileVault and data protection."
 # No system binary of macOS 27.3.1 carries `UsePackageInstallationLog`, a key of `/Library/Preferences/com.apple.installer` that hardening scripts set to `true` to log the installs of packages.
 #
 # On macOS 27.3.1, `/etc/asl.conf` holds the lines of `/var/log/system.log` and of `appfirewall.log`, which takes the messages of the facility `com.apple.alf.logging`. `/etc/asl/com.apple.authd` holds the line of `/var/log/authd.log`. None of these lines has a `ttl` option. A report on macOS 10.12 kept the rotated files of the three logs for 90 days, with `ttl=90`.
+#
+# On a desktop under macOS 27.3.1, the last update of macOS wrote `/etc/asl.conf` and `/etc/asl/com.apple.install`, whose lines of `system.log` and `install.log` set `rotate=seq`. The files of `system.log` rotated since then have numbers, like `system.log.0.gz`. Five days after the update, `/private/var/log` still held the 40 files of the two logs rotated in the 3 weeks before it, with names by UTC time, like `system.log.{date}T{time}Z.gz`: the oldest was 26 days old. The manual page of `asl.conf` says that `aslmanager` reads the age of a rotated file from its name.
 program = "/usr/sbin/aslmanager"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-description = "Writes and rotates the system log."
+description = "Renames, compresses and deletes the files that `syslogd` rotates, and the old files of the Apple System Log."
 
 [daemon."com.apple.backgroundtaskmanagementd"]
 # On macOS 27.2.1, it keeps the login items and the background items of every account in `/private/var/db/com.apple.backgroundtaskmanagement`. Every account can read its files, `BackgroundItems-v18*.btm`, and only root can write them. Its manual page names `/var/db/backgroundtaskmanagement` and `btmtool`, and neither exists on macOS 27.2.1. The usage of `sfltool` lists the verbs `dumpbtm` and `resetbtm`. An account holds no `~/Library/Application Support/com.apple.backgroundtaskmanagementagent`, a folder that setup scripts delete to clear the login items.
@@ -677,11 +679,13 @@ added = "15.8.2"
 description = "The login window, and the session of each account that is logged in."
 
 [daemon."com.apple.lsd"]
-# On macOS 27.2.1, the help of `lsregister` lists no `-kill` and no `-domain`, the options that setup scripts pass to rebuild the database of Launch Services. Its `-delete` deletes the database file, then asks for a restart. The tool is in `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/`.
+# On macOS 27.2.1, the help of `lsregister` lists no `-kill` and no `-domain`, the options that setup scripts pass to rebuild the database of Launch Services. Its `-delete` deletes the database file, then asks for a restart. On macOS 27.3.1, the help gives the domains as a list after `-apps`, `-libs` or `-all`, like `-all local,system,user`. It also lists `-gc`, which removes old data and compacts the database. The tool is in `/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/`.
 #
 # A report says that, from macOS 26.6.2 to 27.2.1, `lsregister -f {app}` failed with `failed to scan {app}: -10822`, the `kLSServerCommunicationErr` of Launch Services, in the sandbox where Homebrew 7 runs the install steps of a cask. That sandbox lets a process reach `com.apple.lsd.mapdb` and not `com.apple.lsd.modifydb`, two Mach services that `launchd` lists for `lsd` on macOS 27.3. The same command succeeded outside the sandbox.
 #
 # A report on macOS 15 says that a rebuild of the database with `lsregister -kill` can leave System Settings empty, and remove the desktop wallpaper.
+#
+# On macOS 27.3.1, `~/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2` is an SQLite database of the quarantine events of the account, in its table `LSQuarantineEvent`. Its columns hold the time, the app that downloaded the file, the URL of the file and of its origin, and the name and the address of a sender. On a desktop, the last field of the `com.apple.quarantine` attribute of some files named the `LSQuarantineEventIdentifier` of their row. The third behavior rule of XProtect, in [`com.apple.security.syspolicy`](com.apple.security.syspolicy.md), names this file.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 92 MB, for the system and in the sessions of 3 accounts.
 program = "/usr/libexec/lsd"
@@ -772,10 +776,11 @@ added = "15.8.2"
 description = "Mounts network shares, like the Time Machine NAS."
 
 [daemon."com.apple.newsyslog"]
+# On macOS 27.3.1, its property list starts it each hour, at minute 30. It rotates the logs that `/etc/newsyslog.conf` and the `.conf` files of `/etc/newsyslog.d` list. On a desktop, `/etc/newsyslog.d/wifi.conf` rotated `/var/log/wifi.log` each day, and kept the archives `wifi.log.0.bz2` to `wifi.log.10.bz2`, compressed with bzip2.
 program = "/usr/sbin/newsyslog"
 starts = ["on a schedule"]
 added = "15.8.2"
-description = "Writes and rotates the system log."
+description = "Rotates the log files that `/etc/newsyslog.conf` lists."
 
 [daemon."com.apple.notifyd"]
 # On a server under macOS 27.2.1, with SIP on, it held 11 MB, for the system.
@@ -958,6 +963,16 @@ description = "Mounts the cryptexes of Safari and of security responses."
 #
 # On macOS 27.3.1, `syspolicyd` keeps the approvals of kernel extensions in `/var/db/SystemPolicyConfiguration/KextPolicy`, an SQLite database that belongs to root, with mode 600. Its table `kext_policy` holds the `team_id`, `bundle_id`, `allowed` and `developer_name` of each kernel extension, and its table `kext_policy_mdm` holds those of the profiles. A report of 2020 reads that table with `sqlite3`, as root, to look up the team ID of a kernel extension. In the device management reference of macOS 27.3, the `com.apple.syspolicy.kernel-extension-policy` payload lets the kernel extensions of the teams in `AllowedTeamIdentifiers` load with no approval, and only an MDM that the user approved installs it. On macOS 27.3.1, the `ExecutionPolicyService` of the ConfigurationProfiles framework carries its keys.
 #
+# On macOS 27.3.1, `syspolicyd` carries the behavior rules of XProtect: a sandbox profile that marks each access of a rule with `(with user-approval "BastionRule-{N}")`. Rule 1 covers any access to a file of `~/Library/Safari`, or of the profile folders of Chrome and Firefox, in the home folder of any account. Rule 2 covers `~/Library/Messages` and the folders of Teams, Slack and WhatsApp in `~/Library/Application Support`. Rule 3 covers `~/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2`, the database of quarantine events that the notes of [`com.apple.lsd`](com.apple.lsd.md) describe. Rule 4 covers the `SIOCIFCREATE` and `SIOCGIFDESC` calls on a socket by a binary that is not a platform binary. Rule 5 covers a write in `/Library/PrivilegedHelperTools` to a name that starts with a dot.
+#
+# Rules 1, 2, 3 and 5 skip a list of system binaries, like `mds`, `mdworker_shared` and `fseventsd`. Rules 1 to 3 also skip a list of their own: Finder, Safari and `backupd` for rule 1, Messages, `photolibraryd` and Spotlight for rule 2, and `cfprefsd`, `lsd`, `sharingd` and `defaults` for rule 3. The same binary lists one behavior for each rule, from `macOS.Browser.Generic` to `macOS.HiddenPrivilegedHelpers.Generic`, like `macOS.QntDb.Generic` for rule 3. Each behavior sets `ImmediateReport` to true.
+#
+# On a desktop under macOS 27.3.1, listings of `~/Library/Safari`, a read of a file there and a read of the database of quarantine events with `sqlite3 -readonly`, from a shell with full disk access, logged no line that names a rule or a behavior. `/private/var/protected/xprotect/db/XPdb`, a database that only root can read, and its `-wal` file did not change.
+#
+# ```{todo}
+# On a Mac that inframac manages, under macOS 27.3.1, read `XPdb` as root before and after an `apply` whose `safari-bookmark` record writes `~/Library/Safari/Bookmarks.plist`, a file that rule 1 covers. Then write here whether XProtect records the write, and with which behavior.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 61 MB, for the system.
 program = "/usr/libexec/syspolicyd"
 starts = ["on an event", "on demand"]
@@ -1090,6 +1105,8 @@ description = "Sets the clock over the network (NTP)."
 
 [daemon."com.apple.tmp_cleaner"]
 # On macOS 27.3.1, its manual page says that it removes old content from `/tmp` each day, and that it first appeared in macOS 14.0.
+#
+# On macOS 27.3.1, the binary carries the shell script that it runs, which sets `daily_clean_tmps_dirs="/tmp"` and `daily_clean_tmps_days="3"`. In `/tmp`, without crossing into another volume, the script deletes each file whose times of access, change and modification are all more than 3 days old, then each empty folder that changed more than 3 days ago. It keeps the lock files and the sockets of X11, like `.X11-unix`, and the files `quota.user` and `quota.group`. It does not clean `/private/var/tmp`.
 #
 # On macOS 27.3.1, the `periodic` command and its daily, weekly and monthly maintenance scripts are gone: `/usr/sbin/periodic`, `/etc/periodic` and `/etc/defaults/periodic.conf` do not exist. No scan of the catalog, from macOS 15.8.2 on, found a `com.apple.periodic-*` daemon. A report says that, on macOS 26.5.2, a cleaner that runs these scripts gets `/bin/sh: /usr/sbin/periodic: No such file or directory`.
 program = "/usr/libexec/tmp_cleaner"

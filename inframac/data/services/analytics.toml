@@ -354,6 +354,8 @@ description = "Shows the dialog of an app that quit unexpectedly, with its Repor
 # On macOS 27.3.1, the group `_analyticsusers` nests the group `admin`, so each administrator can open `/Library/Logs/DiagnosticReports` and the reports in it.
 #
 # On a Mac under macOS 27.3.1, `~/Library/Logs/CrashReporter` held no crash report. It held a report of [`com.apple.corespotlightd`](com.apple.corespotlightd.md) on the Spotlight indexes, and an empty `MobileDevice` folder. `MDCrashReportTool`, in the MobileDevice framework, carries the path of that folder beside the names of the iPhone and the iPad.
+#
+# On a desktop under macOS 27.3.1, `~/Library/Application Support/CrashReporter` held no `.crash`, `.ips` or `.log` file. It held a property list per program, `{program}_{UUID}.plist`, named after the `IOPlatformUUID` of the Mac. For each program with a report in `~/Library/Logs/DiagnosticReports`, the `Date` of its list was the time of the newest one. The lists of Finder and Safari held a `ForceQuitDate` instead. `Intervals_{UUID}.plist` held `appRecords`: the name, the bundle ID, the versions and counters of apps, like Safari and Finder.
 program = "/System/Library/CoreServices/ReportCrash"
 starts = ["on demand"]
 added = "15.8.2"
