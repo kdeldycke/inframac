@@ -303,6 +303,8 @@
 - Note that `launchd` of macOS 27.3.1 keeps `ARDAgent` running while the file of Remote Management exists, and its privilege proxy loaded with Remote Management off.
 - Note what `fdesetup status` prints on macOS 27.3.1, and its sentences for a change of FileVault that waits for a restart.
 - Note the `autorestart` setting of `pmset`, which a laptop under macOS 27.3.1 lacks, with a test on a desktop server.
+- Give `pfctl` and `pfd` a description, and note that macOS 27.3.1 loads the rules of the packet filter at startup but leaves it off.
+- Give `wifip2pd` a description, and note the peer-to-peer interfaces that a report says AirDrop uses, and those of macOS 27.3.1.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

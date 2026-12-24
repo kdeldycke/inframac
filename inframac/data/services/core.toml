@@ -804,16 +804,27 @@ first-seen = "27.2.1"
 description = "Peak power limits of the battery."
 
 [daemon."com.apple.pfctl"]
+# On macOS 27.3.1, this daemon runs `pfctl -f /etc/pf.conf` at load, with no `-e`. It loads the rules of that file, and leaves the packet filter off. The comment at the top of `/etc/pf.conf` says so too. Each component that uses the filter turns it on with `pfctl -E`, and releases it with `pfctl -X`. The filter goes off when the last of them releases it. The comment also warns against a flush of the main ruleset: the nested anchors need the anchor point that it defines.
+#
+# On macOS 27.3.1, `/etc/pf.conf` loads `/etc/pf.anchors/com.apple`. That file holds the anchor point of AirDrop, `200.AirDrop/*`, and that of the application firewall of [`com.apple.alf`](com.apple.alf.md), `250.ApplicationFirewall/*`. The comment of `/etc/pf.conf` says that some system services add anchors of their own while they run. A report on macOS 26.4 says that services like Internet Sharing use the anchors of macOS for address translation and port redirection.
+#
+# A report on macOS 26.4 turned the packet filter on at each startup with a LaunchDaemon of its own. The daemon waits 5 seconds, for the network interfaces to come up, then runs `pfctl -e -f /etc/pf.conf`. Its `WatchPaths` key runs it again at each change of `/etc/pf.conf`. The report put its own rules in an anchor that `/etc/pf.conf` names before `anchor "com.apple/*"`. The filter then reads them before the rules of macOS.
+#
+# On macOS 27.3.1, `pfctl -n -f`, which only parses a file, prints `Use of -f option, could result in flushing of rules present in the main ruleset added by the system at startup.` It prints it with `-q` too. A report on macOS 26.4 says that ALTQ queueing is off in the kernel of macOS, and that `pfctl` prints `No ALTQ support in kernel`. On macOS 27.3.1, the binary of `pfctl` carries that line and `ALTQ related functions disabled`.
+#
+# On macOS 27.3.1, `pfctl -n -f` refuses the `max-pkt-rate` option. As a rule option, it fails with `syntax error`. Among the state options, it fails with `illegal timeout name max-pkt-rate`. The same rule parses with `max-src-conn-rate` in its place. A report on macOS 26.4 replaced the first option with the second, so that its rules load.
+#
+# A report on macOS 26.4 names `/var/log/pf.log` as the log of the packets that the rules with `log` match. On a laptop under macOS 27.3.1, that file did not exist, and macOS has no `pflogd` to write it. The manual page of `pflog` says that these packets show on a `pflog` interface. As root, `ifconfig pflog1 create` creates one, and `tcpdump -n -e -ttt -i pflog1` reads it.
 program = "/sbin/pfctl"
 starts = ["at load"]
 added = "15.8.2"
-description = "The packet filter."
+description = "Loads the rules of the packet filter from `/etc/pf.conf` at startup."
 
 [daemon."com.apple.pfd"]
 program = "/usr/libexec/pfd"
 starts = ["on demand"]
 added = "15.8.2"
-description = "The packet filter."
+description = "Sets the packet filter and Internet Sharing on behalf of apps."
 
 [daemon."com.apple.postupgraded"]
 program = "/System/Installation/CDIS/postupgraded"

@@ -81,11 +81,16 @@ starts = ["on an event"]
 added = "26.7.2"
 
 [daemon."com.apple.wifip2pd"]
+# A report on macOS 26.4 says that AirDrop and AirPlay use Apple Wireless Direct Link (AWDL), on the `awdl0` interface, with `llw0` as a low-latency interface for the same links. It says that older versions of AirDrop used `p2p0`, and that AirDrop stops while the packet filter blocks these three interfaces.
+#
+# On a laptop under macOS 27.3.1, `ifconfig -l` lists `awdl0`, `llw0` and `nan0`, and no `p2p0`. The manual page of `wifip2pd` says that it sets up the Wi-Fi interface for peer-to-peer protocols. Its binary carries names for AWDL and for NAN, the protocol of Wi-Fi Aware, like `monitorAWDLState` and `createNANPublish`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/libexec/wifip2pd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Peer-to-peer Wi-Fi discovery and links, like those of AirDrop and AirPlay."
 
 [agent."com.apple.AirPlayUIAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
