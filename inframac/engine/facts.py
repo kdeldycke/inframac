@@ -120,7 +120,17 @@ def _filevault(result: CommandResult) -> bool | None:
 
 
 def _sip(result: CommandResult) -> bool | None:
-    """`csrutil status` ends with `enabled.` or `disabled.`."""
+    """The first line of `csrutil status` ends with `enabled.` or `disabled.`.
+
+    A custom configuration, like the one of `csrutil enable --without fs`, ends
+    it with `unknown (Custom Configuration).` instead. The output then lists
+    each protection, like `Filesystem Protections: disabled`, and ends with
+    `This is an unsupported configuration, likely to break in the future and
+    leave your machine in an unknown state.` A report shows this output on
+    macOS 12.4, and the binary of `csrutil` carries these strings on macOS
+    27.3.1. The parser then returns `None`, and no record of a service reports
+    ✋ blocked.
+    """
     if "status: enabled" in result.stdout:
         return True
     if "status: disabled" in result.stdout:

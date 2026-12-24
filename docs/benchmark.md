@@ -225,6 +225,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [clburlison/profiles](https://github.com/clburlison/profiles) (~170 stars), last commit May 2021. Read at `2f23dad`, it gathers the profiles of 13 repositories and 7 gists of other administrators as Git submodules, beside 16 profiles of its own.
 - [macos_hardening](https://github.com/ataumo/macos_hardening) (~160 stars), last commit September 2023.
 - [eligibility](https://github.com/XFrameworks/eligibility) (~150 stars), last commit February 2025. A reimplementation of `eligibilityd`, and a tool that forces its answers.
+- [customise_macos](https://github.com/tsujp/customise_macos) (~150 stars), last commit August 2022. Read at `0.1.0`, it holds asset catalogs of the system appearance edited for square window corners, the newest of them for macOS 12. Its readme gives the steps to copy them into the system with SIP partly off.
 - [AiOnMac](https://github.com/hyderay/AiOnMac) (~140 stars), last commit June 2025. A script that edits and locks the eligibility files, with SIP off.
 - [management_tools](https://github.com/univ-of-utah-marriott-library-apple/management_tools) (~100 stars), last commit February 2016.
 - [loginitems](https://github.com/OJFord/loginitems) (~80 stars), last commit June 2019.

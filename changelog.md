@@ -97,6 +97,8 @@
 - Note the key that a report says allows the remote control of a Mac while Apple Remote Desktop is open on it.
 - Note that macOS 27.3.1 has no `User.menu` menu extra, which a profile of `com.apple.mcxMenuExtras` turned off to remove the menu of fast user switching.
 - Note how a profile turns panes of System Settings off from macOS 13, and which old pane IDs System Settings of macOS 27.3.1 still carries.
+- Note what `csrutil status` prints for a custom configuration of SIP, which inframac reads as neither on nor off.
+- Note that the system volume stays read-only with SIP off, the errors of a write there, and which asset catalogs shape the window corners.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 
