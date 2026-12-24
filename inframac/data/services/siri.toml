@@ -113,6 +113,7 @@ added = "15.8.2"
 description = "Trains the voice of Siri."
 
 [agent."com.apple.agentmanagerd"]
+# On macOS 27.3.1, its feature flag `AgentManager/AgentManager` is on by default. `/System/Library/FeatureFlags/Domain/AgentManager.plist` declares the flag with the `DevelopmentPhase` `FeatureComplete`. On a desktop with no override in `/Library/Preferences/FeatureFlags`, this agent runs.
 program = "/usr/libexec/agentmanagerd"
 starts = ["on an event", "on demand"]
 disabled-flags = ["AgentManager/AgentManager"]
