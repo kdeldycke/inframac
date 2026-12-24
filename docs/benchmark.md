@@ -249,6 +249,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [ITSecGuide](https://github.com/JosefEreq/ITSecGuide) (3 stars), archived. Read at `3d81a83`, it is a guide to the security of Windows 10 and 11, iOS, Firefox, Thunderbird and home routers. It announces a section on macOS, which it never wrote.
 - [macos-screencapture-fix](https://github.com/churris-x/macos-screencapture-fix) (2 stars), last commit July 2025. Read at `d318ce1`, its LaunchAgent keeps the floating thumbnail of screenshots off: each time the preferences file of `com.apple.screencapture` changes, it writes `show-thumbnail` `false` again and restarts `SystemUIServer`.
 - [fjrd](https://github.com/RATIU5/fjrd) (1 star), last commit December 2025.
+- [kral2/macos-scripts](https://github.com/kral2/macos-scripts) (no star), last commit December 2022. Read at `0.7.0`, its shell scripts empty the DNS cache, show or hide the hidden files in Finder, restart Core Audio and stop McAfee Endpoint Security. Other scripts print the model and the cores of the CPU, and list what Homebrew, the Mac App Store and Setapp installed. Older, unmaintained scripts turn Spotlight indexing on or off, and Gatekeeper off. An Ansible playbook installs Homebrew packages.
 
 A guide or a reference, not a tool:
 
