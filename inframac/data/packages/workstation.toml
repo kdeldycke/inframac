@@ -6,6 +6,11 @@
 # extensions install on the run after the one that installs `mas` and Visual
 # Studio Code. `mas` installs an app only for an account signed in to the App
 # Store, and asks for root itself.
+#
+# `mas` 7.0.0 finds the App Store apps of the Mac in the Spotlight index, which
+# must stay on for the folders that hold them. For an App Store app that the
+# index lacks, it indexes the app with `mdimport`, unless `MAS_NO_AUTO_INDEX` is
+# set.
 
 [brew]
 actionlint = "1.7.12"

@@ -385,6 +385,17 @@ roles = ["workstation"]
 # `pam_reattach` comes before it. A report of 2022 says that it also fails in
 # iTerm2 while its setting *Allow sessions to survive logging out and back in*
 # is on.
+#
+# A page of 2021 says that Touch ID for `sudo` takes no Apple Watch. A setup
+# script of 2026 adds a third-party module after `pam_tid.so`. The module asks
+# LocalAuthentication for a finger or a watch, with the policy
+# `deviceOwnerAuthenticationWithBiometricsOrWatch`. The script says that this
+# policy picks the watch whenever an unlocked, paired watch is near. So the
+# module comes last: a finger works first, and a cancel of the Touch ID prompt
+# goes on to the watch. The script also says that the module needs the switch
+# of the watch in System Settings > *Touch ID & Password*. On macOS 27.3.1,
+# `/etc/pam.d/authorization_lacont` calls `pam_localauthentication.so` with the
+# option `continuityunlock`. No PAM file of `sudo` calls that module.
 [[file]]
 path = "/etc/pam.d/sudo_local"
 content = """

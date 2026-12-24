@@ -43,6 +43,11 @@ name, like `orchard/tap/cider`, or, for a tap with a URL of its own, under that
 URL and the name. The facts are the output of `brew tap` and of
 `brew trust --json=v1`.
 
+Homebrew 7.0.22 deprecates `HOMEBREW_REQUIRE_TAP_TRUST`, which made it check
+that trust before the check became the default. It also deprecates
+`HOMEBREW_NO_REQUIRE_TAP_TRUST`, which turns the check off, and says that a
+later release removes that variable.
+
 On macOS 27.2.1, Software Update downloads the packages of the Command Line
 Tools to `/Library/Updates`, in a folder named after the product key of the
 update, which `index.plist` lists. The folder carries the `restricted` flag of

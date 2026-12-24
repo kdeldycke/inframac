@@ -17,6 +17,13 @@ value = "YES"
 roles = ["owner"]
 
 # Enable auto dark mode: macOS then sets `AppleInterfaceStyle` itself.
+#
+# In light mode, the global domain holds no `AppleInterfaceStyle`. On macOS
+# 27.3.1, `defaults read -g AppleInterfaceStyle` then exits with status 1, and
+# prints:
+# `Error: Could not find key 'AppleInterfaceStyle' in domain 'kCFPreferencesAnyApplication'.`
+# A shell function of 2026 from a dotfiles repository reads light mode from that
+# exit status.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleInterfaceStyleSwitchesAutomatically"

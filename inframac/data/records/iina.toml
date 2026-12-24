@@ -23,6 +23,12 @@ key = "SUScheduledCheckInterval"
 value = 604800
 roles = ["workstation", "owner"]
 
+# A preferences file of IINA from 2023 holds `SUSendProfileInfo` at `false`.
+# The updater sends a profile of the Mac with its checks, at most once a week,
+# only while that key is true. It offers that choice only to an app whose
+# `Info.plist` sets `SUEnableSystemProfiling`, and IINA 1.5.2 does not: no
+# record needs the key.
+
 # The Advanced tab of the settings.
 [[defaults]]
 domain = "com.colliderli.iina"
