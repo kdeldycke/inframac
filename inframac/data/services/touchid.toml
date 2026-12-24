@@ -10,6 +10,16 @@ first-seen = "27.2.1"
 
 [agent."com.apple.lockdownmoded"]
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, in the sessions of 2 accounts.
+#
+# On macOS 27.3.1, while this agent is off in an account, the *Turn On* button of Lockdown Mode in System Settings does nothing and shows no alert. `launchd` logs a failed look-up of `com.apple.lockdownmoded`, and System Settings logs `Could not obtain synchronousRemoteObjectProxyWithErrorHandler`.
+#
+# With the agent on, the button opens a sheet that lists what Lockdown Mode limits, configuration profiles included. On a Mac with SIP off, an alert then says that its protections will be limited. Lockdown Mode then asks to confirm, asks for the password of the account, and restarts the Mac.
+#
+# On a server under macOS 27.3.1, with SIP off and FileVault on, the unlock over SSH worked after that restart. Then `sshd` and Screen Sharing reset each connection right after the TCP handshake, over the LAN and over a tailnet, for at least 10 minutes. Two restarts before it, with Lockdown Mode off, gave SSH back within two minutes.
+#
+# ```{todo}
+# Find why `sshd` and Screen Sharing reset each connection while Lockdown Mode is on: read their log and the state of the firewall at the Mac.
+# ```
 program = "/System/Library/PrivateFrameworks/LockdownMode.framework/Versions/A/XPCServices/lockdownmoded"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
