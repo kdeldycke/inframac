@@ -136,6 +136,7 @@ sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.powerchime"]
+# On macOS 27.3.1, the program carries the keys `ChimeOnAllHardware` and `ChimeOnNoHardware`, beside the log lines `PowerChime enabled by ChimeOnAllHardware default` and `PowerChime disabled - ChimeOnNoHardware default: %hhd`. A report on OS X 10.10 writes `ChimeOnAllHardware` as true to the domain `com.apple.PowerChime`, the identifier of its bundle, then opens `/System/Library/CoreServices/PowerChime.app`, to turn the chime on.
 program = "/System/Library/CoreServices/PowerChime.app/Contents/MacOS/PowerChime"
 starts = ["on an event"]
 sessions = ["LoginWindow", "Aqua"]

@@ -182,4 +182,13 @@ roles = ["workstation"]
 # `tput: unknown terminal "xterm-ghostty"`. They work again once `TERM` names an
 # entry that the Mac holds, like `xterm-256color`. `/usr/share/terminfo` also
 # holds `tmux-256color`, which setup scripts give to the `default-terminal`
-# option of tmux: with it, `tput colors` prints 256.
+# option of tmux: with it, `tput colors` prints 256. Both `tmux-256color` and
+# `xterm-256color` carry `sitm` and `ritm`, which start and end italics.
+#
+# The documentation of Ghostty gives two features of
+# `shell-integration-features` for `xterm-ghostty` over SSH, since its version
+# 1.2.0. With `ssh-env`, Ghostty gives `ssh` the `TERM` `xterm-256color`, and
+# sends `COLORTERM`, `TERM_PROGRAM` and `TERM_PROGRAM_VERSION`. With
+# `ssh-terminfo`, it installs its entry on the host with `tic`. On macOS 27.3.1,
+# `/etc/ssh/sshd_config.d/100-macos.conf` accepts only `LANG` and `LC_*` with
+# `AcceptEnv`, so the `sshd` of a Mac drops the three other variables.

@@ -55,6 +55,8 @@ Most of these commands ship with macOS, and its version and build stand for thei
 
 Some of the commands that ship with macOS take no long option. On macOS 27.3.1, `/bin/mkdir --parents` and `/bin/mv --force` exit 64 with `illegal option -- -`, and a report on macOS 11.6.1 says the same of `rm --force --recursive`. So the scripts of inframac give these commands their short options, like `-p` and `-f`.
 
+Two options that reports call GNU-only work on macOS 27.3.1. There, `/usr/bin/readlink -f /tmp` prints `/private/tmp`, and a report dates `-f` from macOS 12.3. `/bin/date +%s%N` prints the time in nanoseconds, and the manual page of `date` says that FreeBSD 14.1 added `%N`. In 6 runs, its last three digits were 0 each time, so its precision is a microsecond. A report of July 2025, from a CI runner of macOS, says that its `date` took no `%N`.
+
 The engine runs its scripts with `/bin/sh`. On macOS 27.3.1, the manual page of `sh` says that it runs bash, dash or zsh, as the link `/private/var/select/sh` names. That link names `/bin/bash`, which `sh` runs in POSIX mode. In that mode, the `echo` of `/bin/bash` takes no option and reads backslash escapes, like `\t`: `/bin/sh -c 'echo -n x'` prints `-n x` and a new line. A report of 2016 says that `echo -n` did not work on OS X. So the scripts of inframac print a password or a line of a file with `printf '%s'`, which prints a backslash as it is.
 
 ## A run
@@ -157,6 +159,10 @@ meta-package-manager `8.4.0` keeps the comments of the file that `dump --update-
 
 ```{todo}
 On a desktop where Helium was installed by hand, without Homebrew, run `apply` with the `packages` record that names `desktop.toml`. If `mpm restore` stops with `It seems there is already an App at`, make the change take over the app with `--adopt`, or report the app as a step done by hand: see the docstring of `inframac/ops/packages.py`.
+```
+
+```{todo}
+On a desktop that holds a version of Helium older than the one of `desktop.toml`, run `apply` with the `packages` record that names that file. A report says that an upgrade of a cask marked `auto_updates` stops with `It seems there is already an App at`. If `mpm upgrade` stops so, make the change upgrade such a cask with `--force`: see the docstring of `inframac/ops/packages.py`.
 ```
 
 ```{todo}

@@ -99,7 +99,11 @@ that its cached Homebrew API knows. On Homebrew 7.0.21, a cask that the command
 names upgrades even with `auto_updates`, which a plain `brew upgrade` skips. So a
 new version in a file, past the cooldown, updates an app like Helium, which
 turns its own updater off with its services. When the read-back finds the
-package still older, it reports the version that the machine reached.
+package still older, it reports the version that the machine reached. A report
+of July 2026 says that an upgrade of a cask marked `auto_updates` fails with
+`It seems there is already an App at`. Homebrew does not uninstall the old
+version of such a cask, then refuses to write over its app, and reverts. The
+report adds that `--force` makes Homebrew replace the app.
 
 On Homebrew 7.0.22, `brew install --cask` stops when `/Applications` already
 holds the app of the cask, like an app installed by hand. Its error starts with

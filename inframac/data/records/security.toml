@@ -110,6 +110,19 @@ mscp = "system_settings_password_hints_disable"
 # macOS deletes all the files of its home folder, after `loginwindow` asks first,
 # with a button like *Delete Files & Log Out*. Users & Groups warns that
 # FileVault limits the guest to a web browser.
+#
+# A report on OS X 10.10 says that this key alone left the guest account on,
+# and blames a bug of Parental Controls. A later report says the same of OS X
+# 10.11. On macOS 27.3.1, `loginwindow`, `sysadminctl` and Control Center carry
+# the key.
+#
+# ```{todo}
+# On a test Mac, turn the guest account on in Users & Groups, then apply this
+# record. Check that `sysadminctl -guestAccount status` prints
+# `Guest account disabled.` and that the login window no longer shows the
+# guest. If the guest stays, turn it off with `sysadminctl -guestAccount off`
+# in place of the key.
+# ```
 [[defaults]]
 domain = "/Library/Preferences/com.apple.loginwindow"
 key = "GuestEnabled"

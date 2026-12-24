@@ -34,6 +34,28 @@ transcriptShareDismissed = true
 # batches to the history of another agent. A dotfiles checkout can hold this
 # file behind a link: the record then only reads it, and another value there
 # is an error.
+#
+# Claude Code 2.1.352 reads `DISABLE_TELEMETRY`, `DO_NOT_TRACK` and
+# `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, from the environment and from the
+# `env` key of this file. Each of them stops Remote Control, which then prints
+# `This needs telemetry on. Unset DISABLE_TELEMETRY, DO_NOT_TRACK and
+# CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC in your shell and settings.` Other
+# tools read `DO_NOT_TRACK` too, like gh, so a variable that an account exports
+# for another tool also stops Remote Control. A report of December 2026 says
+# that with `DISABLE_TELEMETRY` set, the server refuses Remote Control on an
+# account that requires trusted devices: HTTP 403, with
+# `elevated session requires a trusted device`. The report moves the variable
+# to the file that `CLAUDE_ENV_FILE` names, which Claude Code loads before each
+# of its Bash commands. These commands then get the variable, and Claude Code
+# does not.
+#
+# Claude Code 2.1.352 carries `syncClaudeAiSkills`, a key of this file, and the
+# folders `skills/synced` and `skills/.trash`. A report says that from version
+# 2.1.273, Claude Code copies the skills that the claude.ai account turns on to
+# `~/.claude/skills/synced`, about 200 files. When `~/.claude/skills` is a link
+# into a dotfiles checkout, these files land in the checkout, untracked. The
+# report adds that `syncClaudeAiSkills` set to `false` stops the copy, and moves
+# the copied skills to `~/.claude/skills/.trash` at the next start.
 [[json]]
 path = "{home}/.claude/settings.json"
 roles = ["workstation", "owner"]

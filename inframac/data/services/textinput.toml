@@ -55,6 +55,8 @@ first-seen = "27.2.1"
 [agent."com.apple.applespell"]
 # On a desktop under macOS 27.3.1, an account kept language models in `~/Library/LanguageModeling`, one bundle per language, like `en-dynamic.lm`. Only the account can read the files `dynamic-lexicon.dat` and `dynamic.dat` of each bundle. AppleSpell logged `Begin background task maintainLanguageModels` in the same second that these files changed. Each bundle carries the sticky exclusion of Time Machine, the attribute `com.apple.metadata:com_apple_backup_excludeItem`, and `tmutil isexcluded` reports it as `[Excluded]`. A report says that macOS makes these files again as the account types and dictates.
 #
+# A report on OS X 10.10 copies the two files of a Hunspell dictionary, an `.aff` and a `.dic`, to `~/Library/Spelling`, to add a language to the spelling checker. On macOS 27.3.1, the shared cache carries the name `libhunspell-1.2.0.dylib` and the symbols of Hunspell, like `Hunspell_stem`. It also carries `Library/Spelling` beside `group.com.apple.AppleSpell`. On a desktop under macOS 27.3.1, an account had no `~/Library/Spelling`. The folder `Library/Spelling` of its group container `group.com.apple.AppleSpell` held two empty files, `dynamic-text.dat` and `dynamic-text-tmp.dat`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 32 MB, in the session of 1 account.
 #
 # On a desktop under macOS 27.3.1, the bundles of one account held 176 KB in total.
