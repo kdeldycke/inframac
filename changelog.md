@@ -144,6 +144,22 @@
 - Note what `tmutil listlocalsnapshotdates` prints on macOS 27.3.1, and a report that `deletelocalsnapshots` needs root.
 - Give `SystemUIServer` and the Dock a role, and note which menu bar item `SystemUIServer` still loads on macOS 27.3.1.
 - Note where `ioreg` lists the cycle count and the capacities of a battery on macOS 27.3.1, which lists no temperature.
+- Give `sntpd` a role, the SNTP server that the UNIX family called a client, and note that macOS 27.3.1 has no `ntpd`.
+- Note that `launchctl load -w` and `unload -w` write an override on macOS 27.3.1, as `apachectl` does to start and stop Apache.
+- Note what `socketfilterfw` of macOS 27.3.1 prints for the stealth mode and for the list of apps.
+- Note the system, firewall and authorization logs that have no `ttl` option on macOS 27.3.1, and the line of the installer log since macOS 10.13.3.
+- Note that `timed` reads its server in `/etc/ntp.conf` on macOS 27.3.1, which has `sntp -S` but no `ntpdate`.
+- Note that `security set-keychain-settings` sets every lock setting of a keychain in one call on macOS 27.3.1.
+- Note the keys of the revocation checks of certificates that the shared cache of macOS 27.3.1 still carries.
+- Note the question that `systemsetup -setremotelogin off` asks without `-f` on macOS 27.3.1.
+- Note what `spctl --status` prints on macOS 27.3.1, and the old name of `spctl --global-enable`.
+- Note that a report says `cfprefsd` can write its copy of a domain over a change made to the file without it.
+- Note that `system_profiler` of macOS 27.3.1 prints no `Connectable` line for Bluetooth devices.
+- Note the labels of printer sharing in the printers report of `system_profiler` on macOS 27.3.1.
+- Note where a report on macOS 10.12 found the Desktop and Documents folders that iCloud Drive synced.
+- Note that macOS 27.3.1 still has `AirPort.menu` in its folder of menu extras.
+- Note the `pam_group` line of `/etc/pam.d/screensaver` on macOS 27.3.1, which a report edited to stop administrators from unlocking other sessions.
+- Note the hot corner value `1`, which a report writes to turn a corner off.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

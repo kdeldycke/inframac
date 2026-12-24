@@ -19,6 +19,8 @@ added = "15.8.2"
 # On a desktop under macOS 27.2.1, `cupsctl` printed `_share_printers=0`, `_remote_any=0` and `_remote_admin=0`: printer sharing, printing from any address and remote administration were off. With the daemon off, as on a server, `cupsctl` fails with `Unable to connect to server: Bad file descriptor`.
 #
 # On macOS 27.3.1, the manual page of `cupsctl` turns printer sharing off with `cupsctl --no-share-printers`. The manual page of `lpadmin` says that each printer also has a `printer-is-shared` option, true by default, which `lpadmin -p {printer} -o printer-is-shared=false` sets to false.
+#
+# On macOS 27.3.1, the printers report of `system_profiler` carries the labels `System Printer Sharing` and `Shared`. A report on macOS 10.12 counted the lines `Shared: Yes` of `system_profiler SPPrintersDataType` to find the shared printers.
 program = "/usr/sbin/cupsd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"

@@ -1,5 +1,5 @@
 name = "UNIX and directory servers"
-does = "The UNIX services that macOS ships turned off: the Apache web server, TFTP, SNMP, talk and UUCP, the login on a serial console, the server of kernel core dumps, `at` jobs, the `locate` database, the BSM audit, the SNTP client, and the LDAP, password, proxy and certificate servers of Open Directory."
+does = "The UNIX services that macOS ships turned off: the Apache web server, TFTP, SNMP, talk and UUCP, the login on a serial console, the server of kernel core dumps, `at` jobs, the `locate` database, the BSM audit, the SNTP server, and the LDAP, password, proxy and certificate servers of Open Directory."
 cost = "None while they stay off: each one starts only once an administrator turns it on."
 
 [daemon."com.apple.PasswordService"]
@@ -54,9 +54,13 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.sntpd"]
+# On macOS 27.3.1, its property list holds `Disabled` at true, and its manual page gives `launchctl enable system/com.apple.sntpd` to turn it on. The manual page says that it first appeared in macOS 11.1, and that it can give the time to clients like [`com.apple.timed`](com.apple.timed.md).
+#
+# A report on macOS 10.12 limited the NTP server to the loopback interface, with the line `restrict lo interface ignore wildcard interface listen lo` at the end of `/etc/ntp-restrict.conf`. On macOS 27.3.1, neither that file nor `ntpd` exists.
 program = "/usr/sbin/sntpd"
 starts = ["at load", "kept alive"]
 added = "15.8.2"
+role = "The SNTP server, which gives the time to clients on the network."
 
 [daemon."com.apple.tftpd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -90,6 +94,8 @@ added = "15.8.2"
 
 [daemon."org.apache.httpd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# On macOS 27.3.1, `apachectl start` runs `launchctl load -w` on its property list, and `apachectl stop` runs `launchctl unload -w`: both commands write the override of the service.
 program = "/usr/sbin/httpd-wrapper"
 starts = ["kept alive"]
 added = "15.8.2"

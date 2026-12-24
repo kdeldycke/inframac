@@ -154,6 +154,11 @@ roles = ["desktop"]
 # Secretive key at Notify. Writing the default also repairs a Mac that took the
 # mSCP rule, from its next login: `loginwindow` reads the rule when it starts. On
 # a Mac with one account, no other user can unlock anyway.
+#
+# On macOS 27.3.1, `/etc/pam.d/screensaver` holds
+# `account required pam_group.so no_warn group=admin,wheel fail_safe`. A report
+# on macOS 10.12 removed `admin` from that line, so that an administrator could
+# no longer log in to the active and locked session of another account.
 [[authorization]]
 right = "system.login.screensaver"
 rule = "use-login-window-ui"

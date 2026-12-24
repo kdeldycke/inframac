@@ -230,6 +230,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 - [AiOnMac](https://github.com/hyderay/AiOnMac) (~140 stars), last commit June 2025. A script that edits and locks the eligibility files, with SIP off.
 - [CIS-for-macOS-Catalina-CP](https://github.com/jamf/CIS-for-macOS-Catalina-CP) (~120 stars), archived. Its readme names mSCP as its successor. Read at `6c2f977`, its scripts audit and fix the items of the CIS Benchmark for macOS 10.15 with `defaults`, `launchctl`, `pmset` and `systemsetup`, and three profiles set the rest.
 - [management_tools](https://github.com/univ-of-utah-marriott-library-apple/management_tools) (~100 stars), last commit February 2016.
+- [CIS-for-macOS-Sierra](https://github.com/jamf/CIS-for-macOS-Sierra) (~100 stars), last commit September 2018. Read at `5b7c227`, its scripts audit and fix the items of the CIS Benchmark for macOS 10.12 with `defaults`, `launchctl`, `pmset`, `security` and `systemsetup`.
 - [loginitems](https://github.com/OJFord/loginitems) (~80 stars), last commit June 2019.
 - [XcodeLLM](https://gist.github.com/Kyle-Ye/4ad1aa92df3a31bd812487af65e16947) (~70 stars), last commit July 2024. A gist that edits and locks the eligibility file of Xcode, with SIP off.
 - [Disable-Tahoe-Bloatware](https://gist.github.com/b0gdanw/0c20c2fd5d0a7e6cff01849b57108967) (~60 stars), last commit September 2025. A gist that turns off 100 agents and 22 daemons of macOS 26 with SIP off, and says what each one does.

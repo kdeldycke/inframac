@@ -43,6 +43,8 @@ role = "Updates the firmware of accessories, like keyboards, mice, displays, aud
 #
 # The same report says that from OS X 10.9, a Mac is discoverable over Bluetooth only while the Bluetooth pane of System Preferences is open. On a Mac under macOS 27.3.1, with Bluetooth on, `system_profiler SPBluetoothDataType` printed `Discoverable: Off`.
 #
+# A report on macOS 10.12 sent the HUP signal to `blued`, the process of Bluetooth on that version. It read `Connectable: Yes` in the output of `system_profiler SPBluetoothDataType` as the sign of a paired device. On a Mac under macOS 27.3.1, that output held no `Connectable` line, and listed the devices under `Connected` and `Not Connected`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 27 MB, for the system.
 program = "/usr/sbin/bluetoothd"
 starts = ["at load", "kept alive", "on an event", "on demand"]

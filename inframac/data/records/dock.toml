@@ -132,6 +132,7 @@ restart = ["Dock"]
 # Hot corners
 # Possible values:
 # - `0`: no-op
+# - `1`: none, which a report on macOS 10.12 writes to turn a corner off
 # - `2`: Mission Control
 # - `3`: Show application windows
 # - `4`: Desktop

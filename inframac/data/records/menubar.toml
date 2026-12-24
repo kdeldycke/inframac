@@ -70,6 +70,10 @@ key = "UserSwitcher"
 value = 24
 roles = ["owner"]
 
+# A report on macOS 10.12 shows Wi-Fi in the menu bar with `open` on
+# `/System/Library/CoreServices/Menu Extras/AirPort.menu`, which the
+# `menuExtras` key of `com.apple.systemuiserver` then lists. On macOS 27.3.1,
+# that folder still holds `AirPort.menu`.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true

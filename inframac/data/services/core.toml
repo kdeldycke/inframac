@@ -188,6 +188,8 @@ role = "XProtect and malware removal checks."
 [daemon."com.apple.alf"]
 # On macOS 27.3, `socketfilterfw --getglobalstate` prints `Firewall is enabled. (State = 1)` while the firewall is on, and `socketfilterfw --getblockall` prints `Firewall has block all state set to disabled.` outside block-all mode. The program also carries the wording of that mode: a report on macOS 15 says that the first command then prints `Firewall is blocking all non-essential incoming connections. (State = 2)`.
 #
+# On macOS 27.3.1, `socketfilterfw --getstealthmode` prints `Firewall stealth mode is on` while stealth mode is on, and the first line of `socketfilterfw --listapps` is `Total number of apps = {count}`. A report on macOS 10.12 read `enabled` as the third word of the first answer, and the count on the line of the second answer that held `ALF`.
+#
 # On macOS 27.3.1, without root, `socketfilterfw --getloggingmode` and `socketfilterfw --getloggingopt` exit with 255 and print a usage text that lists no logging option. The binary still carries a longer usage text with `--setloggingmode on | off` and `--setloggingopt throttled | brief | detail`, and the answer `Log mode is on`. A report on macOS 10.15 turned the log of the firewall on with `--setloggingmode on`, and `--getloggingmode` then printed `Log mode is on`.
 #
 # ```{todo}
@@ -236,7 +238,9 @@ role = "Keybags and keys of FileVault and data protection."
 #
 # The unified log, which `log show` reads, is elsewhere: on macOS 27.2.1, the manual page of `log` names `/var/db/diagnostics`.
 #
-# On macOS 27.3.1, `/etc/asl/com.apple.install` sends the messages of the installer to `/var/log/install.log`, with `file_max=50M` and `all_max=150M` but no `ttl` option. The manual page of `aslmanager` says that it deletes rotated files after 7 days, unless a `ttl` option on the line of the file sets another number of days. A report on macOS 10.15 kept the rotated files of `install.log` for 365 days with `ttl=365`.
+# On macOS 27.3.1, `/etc/asl/com.apple.install` sends the messages of the installer to `/var/log/install.log`, with `file_max=50M` and `all_max=150M` but no `ttl` option. The manual page of `aslmanager` says that it deletes rotated files after 7 days, unless a `ttl` option on the line of the file sets another number of days. A report on macOS 10.15 kept the rotated files of `install.log` for 365 days with `ttl=365`. A report on macOS 10.12 added the same option after `format=bsd` on the line of `install.log`. Another report says that on macOS 10.13.3, that line held no `format=bsd` but `format='$((Time)(JZ)) $Host $(Sender)[$(PID)]: $Message'`, as on macOS 27.3.1.
+#
+# On macOS 27.3.1, `/etc/asl.conf` holds the lines of `/var/log/system.log` and of `appfirewall.log`, which takes the messages of the facility `com.apple.alf.logging`. `/etc/asl/com.apple.authd` holds the line of `/var/log/authd.log`. None of these lines has a `ttl` option. A report on macOS 10.12 kept the rotated files of the three logs for 90 days, with `ttl=90`.
 program = "/usr/sbin/aslmanager"
 starts = ["on demand"]
 added = "15.8.2"
@@ -843,6 +847,8 @@ role = "Mounts the cryptexes of Safari and of security responses."
 [daemon."com.apple.security.syspolicy"]
 # On macOS 27.2.1, `spctl --global-disable`, which `spctl` also takes as `--master-disable`, does not turn the checks off. Its manual page says that the command only shows the option to allow apps from anywhere in Privacy & Security. A person must choose that option in System Settings.
 #
+# On macOS 27.3.1, `spctl --status` prints `assessments enabled` while the checks are on. A report on macOS 10.12 read the same answer, and turned the checks on with `spctl --master-enable`. The manual page of macOS 27.3.1 names that option `--global-enable`, which needs root, and `spctl` still takes the old name.
+#
 # `xattr -cr {app}` deletes every extended attribute of an app and of its files, the quarantine attribute included. A report says that, from macOS 13, an app that Gatekeeper calls damaged then opens. The same report says that the command needs Full Disk Access for Terminal: without it, the command fails with `Operation not permitted`.
 #
 # A report says that, on macOS 15, Gatekeeper called an app damaged when its zip archive left AppleDouble `._` files in its bundle: `spctl --assess --verbose` said `a sealed resource is missing or invalid`. Once those files were deleted, the app opened. `ditto -c -k --sequesterRsrc --keepParent` makes a zip archive of an app without them.
@@ -864,6 +870,8 @@ first-seen = "27.2.1"
 role = "XProtect and malware removal checks."
 
 [daemon."com.apple.securityd"]
+# On macOS 27.3.1, `security set-keychain-settings` sets the lock settings of a keychain in one call: `-l` locks it when the Mac sleeps, and `-u` locks it after the time-out that `-t` gives in seconds. Its manual page says that a call without `-t` sets no time-out. A report on macOS 10.12 says that a call for each setting undoes the setting of the other call, so it gives all of them in one call. `security show-keychain-info` prints the settings: `lock-on-sleep`, then `timeout={seconds}s` or `no-timeout`. The login keychain is the file `~/Library/Keychains/login.keychain-db`, and `security` also takes its older name, `login.keychain`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 15 MB, for the system.
 program = "/usr/sbin/securityd"
 starts = ["at load", "on demand"]
@@ -956,6 +964,7 @@ first-seen = "27.2.1"
 role = "Thermal limits of the hardware."
 
 [daemon."com.apple.timed"]
+# On macOS 27.3.1, the manual page of `timed` says that it first appeared in Mac OS X 10.13, and that it reads the NTP server in `/etc/ntp.conf`. A report on macOS 10.12 set the clock with `ntpdate -sv {server}`, from the server that `systemsetup -getnetworktimeserver` printed. On macOS 27.3.1, `ntpdate` does not exist, and the manual page of `sntp` says that `sntp -S` sets the clock when the offset is more than 50 milliseconds.
 program = "/usr/libexec/timed"
 starts = ["at load", "kept alive", "every 3600 s", "on an event", "on demand"]
 added = "15.8.2"
@@ -1027,7 +1036,7 @@ role = "Registers privileged helpers and login items."
 [daemon."com.openssh.sshd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
-# On macOS 27.3.1, the usage text of `systemsetup` says that `-setremotelogin` requires Full Disk Access, and that `systemsetup -f -setremotelogin off` turns Remote Login off without a question. The binary carries the error `setremotelogin: Turning Remote Login on or off requires Full Disk Access privileges.` A report on macOS 10.15 says the same of `-setremotelogin off`.
+# On macOS 27.3.1, the usage text of `systemsetup` says that `-setremotelogin` requires Full Disk Access, and that `systemsetup -f -setremotelogin off` turns Remote Login off without a question. The binary carries the error `setremotelogin: Turning Remote Login on or off requires Full Disk Access privileges.` A report on macOS 10.15 says the same of `-setremotelogin off`. The question that `-f` skips is `Do you really want to turn remote login off? If you do, you will lose this connection and can only turn it back on locally at the server (yes/no)?`, which the binary carries. A report on macOS 10.12 says that a script waits at that question without `-f`.
 #
 # On macOS 27.3.1, `sshd` and `/usr/bin/ssh` run OpenSSH 10.6p1. The `100-macos.conf` files of `/etc/ssh/sshd_config.d` and `/etc/ssh/ssh_config.d` include `/etc/ssh/crypto.conf`, a link to `crypto/apple.conf`. That file puts `ecdh-sha2-nistp256` first in the key exchange algorithms, with `KexAlgorithms ^ecdh-sha2-nistp256`. `crypto/fips.conf` allows only that algorithm. The comment of each file gives the `ln -fs` command that selects it.
 #
@@ -1192,6 +1201,8 @@ first-seen = "27.2.1"
 role = "Frees purgeable space, like old local snapshots, when the disk fills up."
 
 [agent."com.apple.cfprefsd.xpc.agent"]
+# A report on macOS 10.12 wrote the preferences files of an account by their path, as root, then stopped `cfprefsd` with `killall cfprefsd`. It says that `cfprefsd` can otherwise write its copy of a domain over the change, which is then lost. The report marks this change as untested.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 30 MB, in the sessions of 3 accounts.
 program = "/usr/sbin/cfprefsd"
 starts = ["on demand"]
@@ -1483,6 +1494,8 @@ first-seen = "27.2.1"
 role = "Privacy permissions (TCC), like the screen recording right of Screen Sharing."
 
 [agent."com.apple.trustd.agent"]
+# On macOS 27.3.1, the shared cache carries the domain `com.apple.security.revocation`, its keys `OCSPStyle` and `CRLStyle`, and the value `RequireIfPresent`. A report on macOS 10.12 set both keys to that value, in the domain of root and in that of the account, to require the revocation checks of OCSP and CRL.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 54 MB, in the sessions of 3 accounts.
 program = "/usr/libexec/trustd"
 starts = ["on demand"]
