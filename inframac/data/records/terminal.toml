@@ -99,6 +99,16 @@ roles = ["workstation"]
 # `SHELL_SESSIONS_DISABLE=1`, like in `~/.zshenv`, turns the whole mechanism
 # off. `/etc/zshrc` keeps 1000 lines of history, with `SAVEHIST`.
 #
+# On macOS 27.3.1, `/etc/zshrc` sets `HISTFILE` to
+# `${ZDOTDIR:-$HOME}/.zsh_history`, and `/etc/zshrc_Apple_Terminal` keeps the
+# sessions in `${ZDOTDIR:-$HOME}/.zsh_sessions`. Both files read `ZDOTDIR` when
+# zsh runs them, before `~/.zshrc`. A `.zshrc` of 2021 from a dotfiles
+# repository exports `ZDOTDIR=$HOME/.config/zsh`. In a test with zsh 5.9 under
+# macOS 27.3.1, a `ZDOTDIR` exported from `~/.zshrc` did not move these files in
+# the shell that ran it. That shell used `~/.zsh_history` and `~/.zsh_sessions`,
+# and only the shells that it started used the new folder. A `ZDOTDIR` exported
+# from `~/.zshenv` moved both files in each shell.
+#
 # On macOS 27.3.1, `/etc/zshrc` binds Delete, Home, End, Up and Down, with the
 # sequences of the terminfo entry of `TERM`, in the `main` keymap of zsh. The
 # manual page of `zshzle` says that `main` is `viins` when `VISUAL` or `EDITOR`
@@ -106,7 +116,10 @@ roles = ["workstation"]
 # `bindkey -e` in `~/.zshrc` gives a keymap without these bindings: under zsh
 # 5.9 with the `TERM` `xterm-256color`, `bindkey` then gave `undefined-key` for
 # Delete, `^[[3~`, and for Home and End, and `up-line-or-history` for Up.
-# Setup scripts bind `^[[3~` to `delete-char` again after `bindkey -e`.
+# Setup scripts bind `^[[3~` to `delete-char` again after `bindkey -e`. With no
+# `EDITOR` as the shell starts, a `bindkey -v` in `~/.zshrc` gives the same
+# result in the `viins` keymap. With `EDITOR=nvim` in the environment, `main` is
+# already `viins` when `/etc/zshrc` runs, so `bindkey -v` keeps these bindings.
 #
 # On macOS 27.3.1, `/etc/zshrc_Apple_Terminal` adds `update_terminal_cwd` to the
 # `precmd` hooks of zsh, and `/etc/bashrc_Apple_Terminal` adds it to
