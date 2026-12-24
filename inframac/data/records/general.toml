@@ -317,6 +317,12 @@ key = "DialogType"
 value = "none"
 roles = ["owner"]
 
+# Delete the crash reports of each account that are more than 30 days old. A
+# search for the root cause of a crash reads the recent ones, which stay.
+[[sweep]]
+path = "{home}/Library/Logs/DiagnosticReports"
+roles = ["owner", "admin", "guest"]
+
 # Set Help Viewer windows to non-floating mode
 [[defaults]]
 domain = "com.apple.helpviewer"

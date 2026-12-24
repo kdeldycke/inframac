@@ -152,6 +152,11 @@ name = "Trash emptied after 30 days"
 records = ["defaults:com.apple.finder:FXRemoveOldTrashItems"]
 
 [[feature]]
+theme = "Interface"
+name = "Caches of browsers and crash reports deleted after 30 days"
+records = ["sweep:*"]
+
+[[feature]]
 theme = "Services"
 name = "Background services of macOS off"
 records = ["service:*"]

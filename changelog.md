@@ -7,6 +7,7 @@
 
 - **Breaking:** Retire the record `defaults:com.apple.Spotlight:orderedItems`, which macOS 27.2.1 ignores, for its successor `defaults:com.apple.Spotlight:EnabledPreferenceRules`, which also hides related content from Spotlight and Look Up in every account. Update each `skip` and `after` pattern that names the old ID.
 - **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari. Update each `skip` and `after` pattern of a machine file that names one of them.
+- **Breaking:** Keep the entries that changed in the last 30 days in a `sweep` record. Add `age = 0` to a sweep of a machine file that must delete every match.
 - Retire a record that a test revised in place, with the new `retired`, `successor` and `tested` keys: no run applies it.
 - Add `revive` to machine files, which runs retired records again, like on a Mac whose version of macOS still reads their keys.
 - Retire the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates`, a key that the App Store ignores on macOS 27.2.1.
@@ -28,9 +29,11 @@
 - Turn off Live Text in the `admin` and `guest` accounts, and write the keys that System Settings adds for reduced motion and transparency.
 - Turn off AirDrop in Finder in the `admin` and `guest` accounts, with the `DisableAirDrop` key of `com.apple.NetworkBrowser`.
 - Allow the notifications of Secretive in the `owner` account of each workstation, as temporary banners kept off the lock screen.
+- Delete the entries of the caches of Helium and Safari, and the crash reports, that changed more than 30 days ago, in every account.
 - Keep the transcripts of Claude Code 10 years in the `owner` account of each workstation.
 - Add `launch` to `container` records: `launch = false` creates the folder of the container without opening the app, which takes it at its first start.
 - Add `seed` to `defaults` records: keys that the write adds where the domain holds none, and that no check compares.
+- Add `age`, `folders`, `keep` and `closed` to `sweep` records, which delete old files or whole folders, like the `node_modules` of old projects.
 - Run `apply` and `check` on this Mac, with no inventory, when `--only` selects records: the Mac takes the roles of these records.
 - Draw the logo of inframac beside its version, the Python, the platform and the address of the docs, when `inframac --version` prints in color.
 - Apply the `app-extension` records of every account, not only the one of the connection: `pluginkit` runs through `launchctl asuser` for the others.

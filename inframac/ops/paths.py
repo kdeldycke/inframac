@@ -13,9 +13,17 @@ root = true
 roles = ["base"]
 
 [[sweep]]
-path = "{home}/Library/Application Support/Dock"
-name = "*-*.db"
+path = "{home}/Library/Caches/org.example.weather"
+closed = ["Weather"]
 roles = ["owner"]
+
+[[sweep]]
+path = "{home}"
+name = "node_modules"
+folders = true
+keep = ["Library", ".*"]
+gates = ["full-disk-access"]
+roles = ["guest"]
 ```
 
 A `link` record replaces the link in one rename, and never writes through a
@@ -27,12 +35,26 @@ must match one path, or the record is blocked.
 A `line` record appends its line to a file that lacks it, after a final newline
 when the file has none: without it, the line joins the last one.
 
-A `sweep` record deletes the entries of a folder whose names match a pattern.
-It walks that folder alone: it never follows a link and never enters another
-volume, where a sweep of `/` would walk every disk the Mac mounts. A folder that
-does not exist is in sync. An entry that refuses access is an error, with the
-first line that `find` printed: on macOS 27.3.1, `find` lists the entries it
-can read, then exits 1 on those it cannot, like 3 entries of `/Library/Caches`.
+A `sweep` record deletes the entries of a folder whose names match a pattern
+and that changed more than `age` days ago, 30 by default: `age = 0` takes every
+match. It deletes the files, links and other entries that are not folders, and
+leaves the folders, even empty ones. With `folders = true`, it deletes the
+folders whose names match instead, each with what it holds, and never walks into
+them, old or young: a `node_modules` folder holds more folders of that name. The
+age of a folder is that of its list of entries, which changes when an entry
+comes or goes, not when a file inside it changes. `keep` names the entries that
+the sweep leaves whole, at every level, and `closed` the processes that write in
+the folder: the delete waits until they stop.
+
+A sweep walks its folder alone: it never follows a link and never enters another
+volume, where a sweep of `/` would walk every disk the Mac mounts. With
+`folders = true`, the delete of a folder that holds a mount point stops at the
+mount. On macOS 27.3.1, `rm -x` deletes the entries on the volume of the folder,
+then fails with `Resource busy` on the mount point, so the record fails. A
+folder that does not exist is in sync. An entry that refuses access is an error,
+with the first line that `find` printed: on macOS 27.3.1, `find` lists the
+entries it can read, then exits 1 on those it cannot, like 3 entries of
+`/Library/Caches`. The sweep then deletes nothing.
 
 A `no-acl` record clears the access control lists of a folder and of what it
 holds. Data restored from Time Machine keeps a deny ACL that stops apps from
@@ -60,6 +82,7 @@ from typing import Any, ClassVar, Final
 from ..engine.facts import CHECKS
 from ..engine.plan import Status, Step
 from ..engine.records import Record
+from .defaults import check_closed, running
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -76,6 +99,7 @@ FIND: Final = "/usr/bin/find"
 GIT: Final = "/usr/bin/git"
 LS: Final = "/bin/ls"
 READLINK: Final = "/usr/bin/readlink"
+RM: Final = "/bin/rm"
 STAT: Final = "/usr/bin/stat"
 
 HOME_PLACEHOLDER: Final = "{home}"
@@ -281,7 +305,7 @@ class LineRecord(Record):
 
 @dataclass(frozen=True, kw_only=True)
 class SweepRecord(Record):
-    """A folder that holds no entry whose name matches a pattern."""
+    """A folder that holds no old entry whose name matches a pattern."""
 
     kind: ClassVar[str] = "sweep"
 
@@ -295,11 +319,30 @@ class SweepRecord(Record):
     """How deep the sweep goes: `1` for the entries of the folder alone. `None`
     walks every level."""
 
+    age: int = 30
+    """The days since the last change of an entry, above which it goes, as
+    `find -mtime` counts them. `0` takes every match, whatever its age."""
+
+    folders: bool = False
+    """Delete the folders whose names match, each with what it holds, in place
+    of the entries that are not folders."""
+
+    keep: tuple[str, ...] = ()
+    """Patterns of the names of entries that the sweep leaves whole, at every
+    level."""
+
+    closed: tuple[str, ...] = ()
+    """Processes that write in the folder: the delete waits until they stop."""
+
     def __post_init__(self) -> None:
         super().__post_init__()
         _check_path(self.path)
+        check_closed(self.closed)
         if self.depth is not None and self.depth < 1:
             msg = "depth must be 1 or more."
+            raise ValueError(msg)
+        if isinstance(self.age, bool) or not isinstance(self.age, int) or self.age < 0:
+            msg = "age must be a number of days, 0 or more."
             raise ValueError(msg)
 
     @property
@@ -313,6 +356,17 @@ class SweepRecord(Record):
     def _find(self, path: str, *action: str) -> tuple[str, ...]:
         """A `find` of the matches under `path` that stays on its volume."""
         depth = ("-maxdepth", str(self.depth)) if self.depth else ()
+        keep: tuple[str, ...] = ()
+        for pattern in self.keep:
+            keep += ("-o", "-name", pattern) if keep else ("-name", pattern)
+        if keep:
+            keep = ("(", *keep, ")", "-prune", "-o")
+        if self.folders:
+            # A match goes whole, so the walk never enters one, old or young.
+            match = ("-type", "d", "-name", self.name, "-prune")
+        else:
+            match = ("!", "-type", "d", "-name", self.name)
+        age = ("-mtime", f"+{self.age}") if self.age else ()
         return (
             FIND,
             "-P",
@@ -321,8 +375,9 @@ class SweepRecord(Record):
             "-mindepth",
             "1",
             *depth,
-            "-name",
-            self.name,
+            *keep,
+            *match,
+            *age,
             *action,
         )
 
@@ -354,14 +409,28 @@ class SweepRecord(Record):
             return scope.outcome(
                 self, Status.OK, current="0 entries", desired="0 entries"
             )
+        current = f"{len(found)} entries"
+        if self.closed:
+            names = running(scope, self.closed, root=self.root)
+            if names:
+                return scope.outcome(
+                    self,
+                    Status.BLOCKED,
+                    current=current,
+                    desired="0 entries",
+                    note=f"Quit {', '.join(names)}: it writes in {path}.",
+                )
         scope.facts.planned[key] = True
-        step = Step(self._find(path, "-delete"), root=self.root, account=account)
+        # find -delete walks the deepest entries first, where -prune does
+        # nothing, so the matches go through rm.
+        remove = (RM, "-r", "-f", "-x") if self.folders else (RM, "-f")
+        step = Step(
+            self._find(path, "-exec", *remove, "--", "{}", "+"),
+            root=self.root,
+            account=account,
+        )
         return scope.outcome(
-            self,
-            Status.CHANGE,
-            current=f"{len(found)} entries",
-            desired="0 entries",
-            steps=(step,),
+            self, Status.CHANGE, current=current, desired="0 entries", steps=(step,)
         )
 
 

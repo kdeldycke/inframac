@@ -184,6 +184,9 @@ class FakeMac(Target):
     folders: set[str] = field(default_factory=set)
     refused: set[str] = field(default_factory=set)
     """Folders that `find` cannot open, like a folder that TCC protects."""
+    ages: dict[str, int] = field(default_factory=dict)
+    """The days since the last change of some files and folders, as `find -mtime`
+    counts them. The others changed today."""
     executables: set[str] = field(default_factory=lambda: {MPM})
     installed: dict[str, list[str]] = field(default_factory=dict)
     package_versions: dict[str, dict[str, str]] = field(default_factory=dict)
@@ -1180,36 +1183,7 @@ class FakeMac(Target):
             case ("/usr/bin/readlink", path) if path in self.links:
                 return ok(f"{self.links[path]}\n")
             case ("/usr/bin/find", "-P", root, "-xdev", "-mindepth", "1", *rest):
-                if root not in self.folders:
-                    return CommandResult(
-                        argv, 1, "", f"find: {root}: No such file or directory\n"
-                    )
-                options = dict(zip(rest[:-1:2], rest[1::2], strict=False))
-                depth = int(options.get("-maxdepth", "99"))
-                # find opens a folder only above its maximum depth.
-                refused = sorted(
-                    folder
-                    for folder in self.refused
-                    if folder.startswith(root + "/")
-                    and folder[len(root) + 1 :].count("/") + 1 < depth
-                )
-                found = [
-                    path
-                    for path in sorted(self.files)
-                    if path.startswith(root + "/")
-                    and path[len(root) + 1 :].count("/") < depth
-                    and not any(path.startswith(folder + "/") for folder in refused)
-                    and fnmatchcase(posixpath.basename(path), options["-name"])
-                ]
-                errors = "".join(
-                    f"find: {folder}: Operation not permitted\n" for folder in refused
-                )
-                if rest[-1] == "-delete":
-                    for path in found:
-                        del self.files[path]
-                    return CommandResult(argv, 1 if errors else 0, "", errors)
-                output = "".join(f"{path}\n" for path in found)
-                return CommandResult(argv, 1 if errors else 0, output, errors)
+                return self._find(argv, root, list(rest))
             case ("/usr/sbin/system_profiler", "-json", "SPDisplaysDataType"):
                 displays = [
                     {"spdisplays_connection_type": kind} if kind else {}
@@ -1219,6 +1193,81 @@ class FakeMac(Target):
                     json.dumps({"SPDisplaysDataType": [{"spdisplays_ndrvs": displays}]})
                 )
         return None
+
+    def _find(self, argv: tuple[str, ...], root: str, rest: list[str]) -> CommandResult:
+        """Answer the `find` of a sweep record: its walk, its tests and its action."""
+        if root not in self.folders:
+            return CommandResult(
+                argv, 1, "", f"find: {root}: No such file or directory\n"
+            )
+        depth = 99
+        if rest[:1] == ["-maxdepth"]:
+            depth = int(rest[1])
+            del rest[:2]
+        keep: list[str] = []
+        if rest[:1] == ["("]:
+            end = rest.index(")")
+            keep = [rest[i + 1] for i in range(end) if rest[i] == "-name"]
+            assert rest[end + 1 : end + 3] == ["-prune", "-o"]
+            del rest[: end + 3]
+        folders = rest[:2] == ["-type", "d"]
+        assert folders or rest[:3] == ["!", "-type", "d"]
+        del rest[: 2 if folders else 3]
+        assert rest[0] == "-name"
+        name = rest[1]
+        del rest[:2]
+        if folders:
+            assert rest[0] == "-prune"
+            del rest[:1]
+        age = None
+        if rest[:1] == ["-mtime"]:
+            age = int(rest[1].removeprefix("+"))
+            del rest[:2]
+        found: list[str] = []
+        pruned: list[str] = []
+        errors = ""
+        for path in sorted(
+            entry
+            for entry in {*self.files, *self.folders}
+            if entry.startswith(root + "/")
+        ):
+            level = path[len(root) + 1 :].count("/") + 1
+            if level > depth or any(path.startswith(folder + "/") for folder in pruned):
+                continue
+            base = posixpath.basename(path)
+            folder = path in self.folders
+            old = age is None or self.ages.get(path, 0) > age
+            if any(fnmatchcase(base, pattern) for pattern in keep):
+                pruned.append(path)
+                continue
+            if folders and folder and fnmatchcase(base, name):
+                pruned.append(path)
+                if old:
+                    found.append(path)
+                continue
+            if not folders and not folder and fnmatchcase(base, name) and old:
+                found.append(path)
+            # find opens a folder only above its maximum depth.
+            if folder and path in self.refused and level < depth:
+                errors += f"find: {path}: Operation not permitted\n"
+                pruned.append(path)
+        code = 1 if errors else 0
+        match rest:
+            case ["-print"]:
+                output = "".join(f"{path}\n" for path in found)
+                return CommandResult(argv, code, output, errors)
+            case ["-exec", "/bin/rm", "-f", "--", "{}", "+"] if not folders:
+                for path in found:
+                    del self.files[path]
+            case ["-exec", "/bin/rm", "-r", "-f", "-x", "--", "{}", "+"] if folders:
+                for path in found:
+                    for entry in [*self.files, *self.folders]:
+                        if entry == path or entry.startswith(path + "/"):
+                            self.files.pop(entry, None)
+                            self.folders.discard(entry)
+            case _:
+                raise AssertionError(f"unexpected action {rest}")
+        return CommandResult(argv, code, "", errors)
 
     def _operations(
         self, argv: tuple[str, ...], input: str | None

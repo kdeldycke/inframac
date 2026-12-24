@@ -178,7 +178,7 @@ roles = ["owner"]
 
 (kind-sweep)=
 [`sweep`](#kind-sweep)
-: A folder that holds no entry whose name matches a pattern, walked on its own volume.
+: A folder that holds no file older than 30 days whose name matches a pattern, or no such folder, walked on its own volume.
 
 (kind-no-acl)=
 [`no-acl`](#kind-no-acl)
@@ -367,3 +367,40 @@ tested = { "27.2.1" = "ignored" }
 On macOS 27.2.1, `cfprefsd` rejects the write of a sandboxed app outside its container, like a key of the global domain: it logs that such a write "requires user-preference-write or file-write-data sandbox access". `CFPreferencesAppSynchronize` then returns false, but the getter of that app still returns the unsaved value. A fresh process reads what `cfprefsd` saved, so a record reads its domain with `defaults export`, in a new process.
 
 A domain in a group container takes its full path, like `{home}/Library/Group Containers/group.com.apple.controlcenter/Library/Preferences/group.com.apple.controlcenter`. On macOS 27.2.1, Control Center holds that group in its `com.apple.security.application-groups` entitlement, and keeps `trackedApplications` in the group container. `defaults` holds no such entitlement: given the name `group.com.apple.controlcenter` alone, it reads and writes `~/Library/Preferences/group.com.apple.controlcenter.plist`, which holds none of these keys.
+
+A `sweep` record deletes what an app leaves behind, by age: the entries that changed more than 30 days ago, or more than its `age`, and every match with `age = 0`. `closed` names the processes that write in its folder, and `keep` the entries that it leaves whole. With `folders = true`, it deletes whole folders, each with what it holds, and never walks into one. The records of the package delete the old entries of the caches of Helium and Safari, and the old crash reports. A machine file changes the age of one of them with `skip` and a record of its own. A scan of the whole home folder deletes from the projects of the account, so no record of the package does it: a machine file adds it where it belongs, like on a Mac where guests come and go. There, `keep` leaves `Library`, which holds the data of the apps, and the hidden folders, where tools keep packages of their own, like the extensions of an editor:
+
+```toml
+skip = ["sweep:{home}/Library/Caches/net.imput.helium:*"]
+
+[[sweep]]
+path = "{home}/Library/Caches/net.imput.helium"
+age = 0
+closed = ["Helium"]
+roles = ["owner", "admin", "guest"]
+
+[[sweep]]
+path = "{home}"
+name = ".DS_Store"
+keep = ["Library"]
+gates = ["full-disk-access"]
+roles = ["guest"]
+
+[[sweep]]
+path = "{home}"
+name = "node_modules"
+folders = true
+keep = ["Library", ".*"]
+gates = ["full-disk-access"]
+roles = ["guest"]
+
+[[sweep]]
+path = "{home}"
+name = "__pycache__"
+folders = true
+keep = ["Library", ".*"]
+gates = ["full-disk-access"]
+roles = ["guest"]
+```
+
+A folder that the account cannot read makes a scan of the home folder an error, which deletes nothing: add that folder to its `keep`.

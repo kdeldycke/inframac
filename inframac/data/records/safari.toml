@@ -889,6 +889,26 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
+# Delete the entries of the caches of Safari that changed more than 30 days ago,
+# while Safari is closed. On macOS 27.3.1, the caches of its container hold the
+# HTTP cache, `WebKitCache`, and the snapshots of the tabs: 880 MB in an account
+# of a workstation. Safari keeps its history, its cookies and its list of the
+# sites that must open over HTTPS outside these folders: that list is in
+# `Caches/WebKit/HSTS/` of its container.
+[[sweep]]
+path = "{home}/Library/Containers/com.apple.Safari/Data/Library/Caches/com.apple.Safari"
+closed = ["Safari"]
+roles = ["owner", "admin", "guest"]
+gates = ["full-disk-access"]
+
+# The caches of Safari outside its container, like the icons of the extensions
+# that its onboarding shows.
+[[sweep]]
+path = "{home}/Library/Caches/com.apple.Safari"
+closed = ["Safari"]
+roles = ["owner", "admin", "guest"]
+gates = ["full-disk-access"]
+
 # On macOS 27.3.1, the schema of the declaration
 # `com.apple.configuration.safari.settings`, in `ManagedSettingsSubscriber.xpc`
 # of `RemoteManagement.framework`, lists 5 keys for macOS: `AllowHistoryClearing`,

@@ -226,3 +226,13 @@ default_browser_infobar_rejected = true
 
 [json.values.helium.crash_reporting]
 mode = -1
+
+# Delete the entries of the cache of Helium that changed more than 30 days ago:
+# compiled JavaScript and the HTTP cache, 60 MB in an account of a workstation
+# under macOS 27.3.1. Helium keeps its cookies and settings in its profile,
+# outside this folder, so the Claude extension stays signed in. Helium writes
+# the cache while it runs, so the delete waits until it quits.
+[[sweep]]
+path = "{home}/Library/Caches/net.imput.helium"
+closed = ["Helium"]
+roles = ["owner", "admin", "guest"]

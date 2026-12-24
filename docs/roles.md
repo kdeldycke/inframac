@@ -157,6 +157,7 @@ print(
 | Fast key repeat, no press-and-hold                                 |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
 | Hidden files shown                                                 |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
 | Trash emptied after 30 days                                        |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Caches of browsers and crash reports deleted after 30 days         |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
 | **Services**                                                       |             |                |                    |               |           |              |              |              |
 | Background services of macOS off                                   |             |                |                    |      ✔️       |    ✔️     |              |      ✔️      |      ✔️      |
 | Spotlight index off                                                |             |                |                    |      ✔️       |    ✔️     |              |              |              |

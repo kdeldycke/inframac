@@ -179,6 +179,8 @@ CLOSED_SAMPLES = {
     "file": "[[file]]\npath = '/etc/orchard'\ncontent = 'pears'\nroles = ['base']\n",
     "json": "[[json]]\npath = '{home}/.orchard.json'\nvalues = { pears = 1 }\n"
     "roles = ['owner']\n",
+    "sweep": "[[sweep]]\npath = '{home}/Library/Caches/org.example.orchard'\n"
+    "roles = ['owner']\n",
 }
 """A record of each kind that has `closed`, before its `closed`."""
 
