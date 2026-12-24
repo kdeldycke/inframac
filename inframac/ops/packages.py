@@ -127,8 +127,9 @@ report adds that `--force` makes Homebrew replace the app.
 
 On Homebrew 7.0.22, `brew install --cask` stops when `/Applications` already
 holds the app of the cask, like an app installed by hand. Its error starts with
-`It seems there is already an App at`. With `--adopt`, Homebrew takes over that
-app if its bundle versions match those of the cask, or with no check for a cask
+`It seems there is already an App at`. Homebrew downloads and unpacks the cask
+before it looks for the app there. With `--adopt`, Homebrew takes over that app
+if its bundle versions match those of the cask, or with no check for a cask
 marked `auto_updates`. `--force` replaces the app. mpm 8.4.0 installs a cask
 with neither option.
 
