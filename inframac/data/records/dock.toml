@@ -244,6 +244,7 @@ restart = ["Dock"]
 # - `11`: Launchpad
 # - `12`: Notification Center
 # - `13`: Lock Screen
+# - `14`: Quick Note, which a setup script of 2023 lists
 #
 # A report on macOS 26 says that in a new account, the bottom-right hot corner
 # opens a Quick Note. To turn that corner off, the report sets `wvous-br-corner`

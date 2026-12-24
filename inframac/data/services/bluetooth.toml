@@ -49,6 +49,10 @@ description = "Updates the firmware of accessories, like keyboards, mice, displa
 #
 # A report says that from macOS 12, the Bluetooth menu has no debug items, and that `sudo pkill bluetoothd` takes their place to reset the module. A user on macOS 26.5.2 says that this was not enough.
 #
+# A script of 2022 reads the battery levels of AirPods from `BatteryPercentLeft`, `BatteryPercentRight` and `BatteryPercentCase` in `/Library/Preferences/com.apple.Bluetooth.plist`. On a Mac under macOS 27.3.1, that file held no key of a battery, while `system_profiler` gave the level of a connected device. The shared cache, `bluetoothd` and `bluetoothuserd` carry the three keys only inside longer names, like `kCBMsgArgBatteryPercentLeft`.
+#
+# The same script finds the AirPods in the `device_title` list of `system_profiler SPBluetoothDataType -json`, by the keys `device_isconnected` and `device_minorClassOfDevice_string`. On macOS 27.3.1, no file of `/System/Library/SystemProfiler/SPBluetoothReporter.spreporter` carries these three keys. That output lists the devices under `device_connected` and `device_not_connected`, with the type of each in `device_minorType`. The reporter carries `device_batteryLevelLeft`, `device_batteryLevelRight`, `device_batteryLevelCase` and `device_batteryLevelMain`, the key that held the level of the connected device.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 27 MB, for the system.
 program = "/usr/sbin/bluetoothd"
 starts = ["at load", "kept alive", "on an event", "on demand"]

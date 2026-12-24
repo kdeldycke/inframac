@@ -356,6 +356,14 @@ roles = ["owner", "admin", "guest"]
 # codes as the `Events.h` header of HIToolbox in the SDK of macOS 27.3. On
 # macOS 27.3.1, the strings of the Keyboard settings name the shortcuts from
 # *Switch to Desktop 1* to *Switch to Desktop 16*.
+#
+# A setup script of 2023 turns off 118 to 124, with the `parameters` 65535, the
+# key code of a digit from 1 to 7, and 262144, the mask of Control. These are
+# the keys that the script of 2021 presses to move to Desktop 1 to 7. It also
+# turns off 79 and 81, with the key codes 123 and 124 of the Left and Right
+# Arrow keys, and the mask 8650752: Control and the bit of the Fn key. On macOS
+# 27.3.1, an account held no entry for 118 to 124, and held 79 to 82 with
+# `enabled` alone.
 
 # Set language and text formats
 # Note: if you’re in the US, replace `EUR` with `USD`, `Centimeters` with

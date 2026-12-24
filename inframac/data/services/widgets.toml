@@ -52,6 +52,8 @@ description = "Hosts the widgets, which Notification Center loads on demand."
 #
 # On macOS 27.3.1, `~/Library/DoNotDisturb/DB/` holds the Focus files of each account, like `ModeConfigurations.json`, `Assertions.json` and `Settings.sqlite`. In both JSON files, `data` is a list whose first item holds the values. A script of 2025 that names no version of macOS reads a Focus turned on by hand from `storeAssertionRecords` in `Assertions.json`, then its name from `modeConfigurations.{mode}.mode.name` in `ModeConfigurations.json`. A Focus that a schedule turns on leaves no such record: the same script compares the clock with the `triggers` of each mode.
 #
+# A script of 2022 reads the state of Do Not Disturb from `dnd_prefs` in `~/Library/Preferences/com.apple.ncprefs.plist`: a property list in a data value, whose `userPref` dictionary holds `enabled`. On macOS 27.3.1, the shared cache still carries `dnd_prefs`, but for an account, `defaults read com.apple.ncprefs` printed `Error: Domain 'com.apple.ncprefs' not found.`
+#
 # On a server under macOS 27.2.1, with SIP on, it held 43 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/DoNotDisturbServer.framework/Support/donotdisturbd"
 starts = ["on an event", "on demand"]

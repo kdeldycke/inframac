@@ -437,6 +437,18 @@ roles = ["workstation"]
 # lacked the line `#includedir /private/etc/sudoers.d`. On macOS 27.3.1,
 # `/etc/sudoers` has the mode 440, with root as owner and `wheel` as group, so
 # an `admin` account cannot read it without `sudo`.
+#
+# A setup script of 2023 lets an account run one command as root with no
+# password, through a file of `/etc/sudoers.d` that pins the command with
+# `sha256:` and its digest. After each update of the tool, the script writes the
+# new digest into that file with `shasum -a 256` and `sed`. On macOS 27.3.1, the
+# manual page of `sudoers` says that such a command matches only while it has
+# that digest, in hex or base64, for sha224, sha256, sha384 or sha512. It warns
+# that an account that can write the command can replace it between the check
+# and the run. On a system with no `fexecve`, an account that can write the
+# folder of the command can do the same, and no header of the SDK of macOS 27.3
+# declares `fexecve`. On a Mac under that version, the account that installed
+# Homebrew owned `/opt/homebrew/bin`, and the `admin` group could write in it.
 [[file]]
 path = "/etc/sudoers.d/mscp"
 content = """

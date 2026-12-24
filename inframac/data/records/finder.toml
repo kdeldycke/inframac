@@ -118,6 +118,13 @@ restart = ["Finder"]
 # resources of Finder still hold that label, in the nib of the View Options
 # window.
 #
+# A setup script of 2023 runs `sudo chflags nohidden /Volumes`, to show that
+# folder in Finder. On macOS 27.3.1, `ls -lO` showed no flag on `/Volumes`, so
+# the command changes no flag there. It showed `hidden` on `/opt`, and
+# `restricted` and `hidden` on `/usr`. `/usr/share/firmlinks` lists `/Volumes`
+# as a firmlink to the folder of that name on the data volume. No test checked
+# whether Finder shows `/Volumes` at the root of the disk.
+#
 # Setup scripts hide an item with `SetFile -a V`. On macOS 27.3.1, the manual
 # page of `SetFile` says that Xcode 6 deprecated it, and `/usr/bin/SetFile` runs
 # the copy of the Command Line Tools. On an APFS volume, `SetFile -a V` set the

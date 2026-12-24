@@ -341,3 +341,11 @@ roles = ["workstation"]
 # `ssh-terminfo`, it installs its entry on the host with `tic`. On macOS 27.3.1,
 # `/etc/ssh/sshd_config.d/100-macos.conf` accepts only `LANG` and `LC_*` with
 # `AcceptEnv`, so the `sshd` of a Mac drops the three other variables.
+#
+# A setup of 2022 copies the entry of kitty into `~/.terminfo/78/xterm-kitty`,
+# as a fix for SSH. It also links `~/.terminfo/61/alacritty` to the entry in the
+# bundle of Alacritty. On macOS 27.3.1, the manual page of `terminfo` says that
+# ncurses looks in `$HOME/.terminfo` before `/usr/share/terminfo`, and takes the
+# first entry that it finds. Each of the 42 folders of `/usr/share/terminfo`
+# takes as its name the hexadecimal code of the first character of its entries,
+# like `78` for `xterm-256color`. None of them holds an `alacritty` entry.

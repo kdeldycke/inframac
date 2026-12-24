@@ -700,6 +700,8 @@ description = "Tracks the login sessions."
 # On macOS 27.3.1, `lastUserName` of `/Library/Preferences/com.apple.loginwindow` held the short name of the account that was logged in, and `loginwindow` carries the log line `launchWorkspace - setting lastUserName: %@`. The file has mode 644, so any account can read it. A script of 2020 reads it to find the last account that logged in.
 #
 # A report on macOS 27 says that `loginwindow` sometimes keeps the secure keyboard entry on after an unlock of the screen, and that only a new lock and unlock turns it off. While a process holds that entry, no event tap sees the keyboard. `ioreg -l -w 0` names the process in `kCGSSessionSecureInputPID`, and shows `CGSSessionScreenIsLocked` while the screen is locked. On macOS 27.3.1, the shared cache carries `kCGSSessionSecureInputPID`, and `loginwindow` carries `CGSSessionScreenIsLocked`.
+#
+# A setup of 2023 binds two hotkeys to `osascript` commands that send the raw events `aevtrrst` and `aevtrsdn` to `loginwindow`, to restart and to shut down the Mac. The `AERegistry.h` header of the SDK of macOS 27.3 lists four events that a process can send to `loginwindow`: `logo` (`kAELogOut`), `rlgo` (`kAEReallyLogOut`), `rrst` (`kAEShowRestartDialog`) and `rsdn` (`kAEShowShutdownDialog`). No test checked whether `loginwindow` of macOS 27.3.1 shows a dialog for `rrst` and `rsdn`, or restarts and shuts down at once.
 program = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"
 starts = ["on demand"]
 added = "15.8.2"
@@ -1755,6 +1757,8 @@ description = "Registers the login items of apps."
 # On macOS 27.2.1, `atsutil server -ping` and `atsutil server -shutdown` only print `ATS is not supported starting macOS 14.`
 #
 # The manual page of `atsutil` says that `sudo atsutil databases -remove` deletes the font databases and caches of `fontd`, for the system and the current account. With `-removeUser` in place of `-remove`, it deletes those of the current account only. It adds that `fontd` builds them again from the standard font folders at the next logout, restart or start of `fontd`. The removal can lose the fonts turned on outside those folders, the font faces turned off and the font libraries.
+#
+# A setup of 2023 moves its fonts from `~/.fonts` into `~/Library/Fonts`. It says that macOS reads no font from `~/.fonts`, and no font that a symbolic link in `~/Library/Fonts` points to. No test checked it.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 56 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd"

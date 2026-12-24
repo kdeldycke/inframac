@@ -371,6 +371,12 @@ def restart(target: Target, applied: Sequence[Outcome], connection: str | None) 
 
     A process that does not run is no failure: it reads the change when it
     starts.
+
+    On macOS 27.3.1, `killall` matches the name with its case, and exits with 1
+    when no process matches, as for a process that does not run. `killall -s dock`
+    printed `No matching processes belonging to you were found`, and
+    `killall -s Dock` named the process of the Dock. So a name with the wrong case
+    restarts nothing, with no warning.
     """
     processes: dict[str | None, set[str]] = {}
     for outcome in applied:

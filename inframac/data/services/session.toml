@@ -99,10 +99,12 @@ first-seen = "27.2.1"
 description = "Draws the menu bar and its items."
 
 [agent."com.apple.OSDUIHelper"]
+# A setup of 2022 stops this agent with `launchctl unload -F` on its property list, so that a change of the volume shows no overlay. On a Mac under macOS 27.3.1, the agent ran in the session of the account at the screen, started by a call to its Mach service. Its bundle holds the images of the overlays, like `Volume.pdf`, `Mute.pdf`, `Brightness.pdf` and `Eject.pdf`. No test checked what a change of the volume shows without it.
 program = "/System/Library/CoreServices/OSDUIHelper.app/Contents/MacOS/OSDUIHelper"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
+description = "Draws the on-screen graphics of the volume and brightness keys."
 
 [agent."com.apple.ScriptMenuApp"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.

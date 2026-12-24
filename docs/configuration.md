@@ -380,6 +380,8 @@ A domain in a group container takes its full path, like `{home}/Library/Group Co
 
 The manual page of `defaults` names the global domain `NSGlobalDomain`, `-g` or `-globalDomain`, and the records name it `NSGlobalDomain`. On macOS 27.3.1, `defaults` also takes `kCFPreferencesAnyApplication`, a name that some setup scripts write. It exports the same property list, and an error of `defaults read -g` names the domain `kCFPreferencesAnyApplication`.
 
+On macOS 27.3.1, `defaults read com.apple.symbolichotkeys.plist` printed the same dictionary as `defaults read com.apple.symbolichotkeys`. The manual page of `defaults` says only that a domain given as a path can end in `.plist` or not. A setup script of 2023 writes `AppleSymbolicHotKeys` through the name with `.plist`. No test checked a write through such a name.
+
 On a Mac under macOS 27.3.1, `defaults read com.apple.Dock tilesize` and `defaults read com.apple.dock tilesize` gave the same value, and `~/Library/Preferences` held the file in lowercase, `com.apple.dock.plist`. In the same way, the records name `com.apple.AppStore` and setup scripts `com.apple.appstore`: both names read the keys of `com.apple.appstore.plist`. A setup script of 2026 says that macOS ignored its write of `FXPreferredViewStyle` through `com.apple.Finder`, and moves the write to `com.apple.finder`. No test checked a write through one name and a read through the other, or a Mac whose volume is case-sensitive.
 
 ```{todo}
@@ -390,7 +392,7 @@ On macOS 27.3.1, the manual page of `defaults` says that a value with no type fl
 
 On macOS 27.3.1, `defaults write` with `-int` keeps the integer part of a decimal number, and stores 0 for a word, with exit status 0 in both cases. So a setup script of 2016 that writes `KeyRepeat` with `-int 0.02` sets it to 0. With `-float`, `defaults write` stores the nearest 32-bit float: for `0.02`, `defaults read` prints `0.02`, and `defaults export` prints `0.019999999552965164`. `check` and `apply` compare a record with the exact value that `defaults export` reads, so a float in a record takes its 32-bit value, like `0.0010000000474974513` for the `0.001` of `NSWindowResizeTime`.
 
-A setup script of 2019 quits System Preferences with `osascript` before its `defaults write` commands, so that an open pane does not override them. No test checked whether System Settings of macOS 27 does that.
+A setup script of 2019 quits System Preferences with `osascript` before its `defaults write` commands, so that an open pane does not override them. No test checked whether System Settings of macOS 27 does that. On macOS 27.3.1, the `Info.plist` of System Settings lists `System Preferences`, `System Settings`, `Preferences` and `Settings` in `CFBundleAlternateNames`, and sets `NSAppleScriptEnabled`. A setup script of 2023 still quits the app by the name System Preferences. No test checked whether `osascript` finds System Settings by that name.
 
 ```{todo}
 In a new account on a test Mac with macOS 27.3, open System Settings > Desktop & Dock, apply `defaults:com.apple.dock:mru-spaces` with `--only`, then quit System Settings and read the key back. If the key lost the value of the record, make `apply` quit System Settings before it writes a `defaults` record.

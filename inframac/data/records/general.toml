@@ -375,6 +375,13 @@ tested = { "27.2.1" = "works" }
 # `.madesktop` files, like `Monterey Graphic.madesktop`: a property list of 523
 # bytes that names a `mobileAssetID` and a thumbnail. No test checked whether
 # System Events takes such a file.
+#
+# A setup of 2023 gives each Space its own picture. It moves to each Space in
+# turn with a window manager, then sets `desktop picture` of Finder. A report of
+# the same setup says that AppleScript cannot list the Spaces. On macOS 27.3.1,
+# the scripting dictionary of Finder says that `desktop picture` is the picture
+# of the main display. That of System Events names the display of each
+# `desktop`, and holds no class for a Space.
 
 # No app opens again at the next login: macOS reopens the apps left open at a
 # logout, like System Settings, which then hold memory in a session nobody uses.
