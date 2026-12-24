@@ -30,6 +30,19 @@ does not add the app to the list, where a read of a protected file does. TCC
 also ties a grant to the code signature of the app: a report says that, on
 macOS 26.5.2, an app signed again ad hoc lost its grants, and macOS asked again.
 
+A report of 2026 says that TCC follows a symbolic link to its target, and keys
+the grant of a program with no stable signature on the path of the target. A
+program that each update puts at a new path, like the `Cellar` folder of
+Homebrew, then loses its Input Monitoring at each update, and a link at a fixed
+path does not keep it: the report copies the program to a fixed path. Another
+report says that a program signed with a Developer ID certificate kept its
+grants from one build to the next, as TCC then checks its designated
+requirement, which names its identifier, its certificate and its team. A report
+on macOS 26 says that, for a program signed ad hoc whose grants of Full Disk
+Access and Accessibility no longer matched it, a switch off and on in the list
+did not change the code requirement that TCC kept. A removal of the entry and a
+new add of the program restored Full Disk Access.
+
 A report says that, on macOS 26.5.2, a LaunchDaemon that an app installed got
 `EPERM` when it opened the `~/.Trash` of an account, though it ran as root and
 the app could open that folder. The `AssociatedBundleIdentifiers` key of its
@@ -85,6 +98,20 @@ each change inside the bundle of a notarized app that ran once, even to root,
 with `Operation not permitted` on each file, where a rename of the whole bundle
 works. The same report says that macOS refuses each write to a bundle for about
 half a second while it checks the first launch of that bundle.
+
+Another report of 2026, which names no version of macOS, says that App
+Management also refused the rename of a whole app bundle in `/Applications`, and
+that `sudo mv` failed the same way: TCC charges a command that `sudo` runs to
+the terminal that started it. The same report says that a grant of App
+Management to the terminal acts only in a terminal process that starts after the
+grant.
+
+A report of 2026 says that, without Input Monitoring, `CGEvent.tapCreate` makes
+an event tap with no error, and the tap gets no event. The same report says that
+`CGPreflightListenEventAccess()` can return false after the grant. On macOS
+27.3.1, `tccd` carries `kTCCServiceAudioCapture`, for the audio of the system: a
+report of 2026 grants it in the Screen & System Audio Recording list, beside
+`ScreenCapture`.
 """
 
 from __future__ import annotations

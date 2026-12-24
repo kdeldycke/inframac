@@ -114,7 +114,12 @@ PMSET: Final = "/usr/bin/pmset"
 SCUTIL: Final = "/usr/sbin/scutil"
 
 SMB_SERVER: Final = "/Library/Preferences/SystemConfiguration/com.apple.smb.server"
-"""The preferences of the SMB server, which hold its NetBIOS name."""
+"""The preferences of the SMB server, which hold its NetBIOS name.
+
+A report on macOS 15 says that a `defaults write` to this file failed from the
+activation of a configuration tool that `launchd` ran. On macOS 27.3.1, the file
+carries no flag, and its folder carries `sunlnk`, which only keeps the folder
+from being deleted."""
 
 SCUTIL_NAMES: Final = ("ComputerName", "HostName", "LocalHostName")
 """The names that `scutil --get` and `scutil --set` take."""

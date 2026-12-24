@@ -22,6 +22,9 @@ of Helium, `{home}/Library/Application Support/net.imput.helium`:
 Helium reads the folder when it starts. It installs the CRX of a new extension,
 and installs it again when the JSON file names a higher version.
 
+A report of 2026 says that Helium uninstalls an extension at its next start once
+its JSON file is gone, and then does not install it again from the folder.
+
 The CRX is the zip of a release behind a fixed header. The header holds the
 public key of a signing key, the signature of that exact zip, and the extension
 ID that the key gives. So a change needs no key: it downloads the zip with
@@ -173,7 +176,10 @@ WEBSTORE_QUERY: Final = (
 )
 """The query of the update service: `updatecheck` answers with the newest
 version, `redirect` with its CRX. `prodversion` names the version of Chromium,
-which a build of the extension can require."""
+which a build of the extension can require.
+
+A report of 2026 says that Helium leaves `prodversion` out of the update
+requests of its extensions, and that the service then answers `noupdate`."""
 
 CHROMIUM_VERSION: Final = "CHROMIUM_VERSION"
 """Stands for the version of Chromium in the URL of {data}`WEBSTORE_CHECK_SCRIPT`,

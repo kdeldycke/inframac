@@ -19,6 +19,11 @@
 #
 # One step stays by hand: sign in to Claude from its side panel, once per Mac.
 #
+# A report of 2026 says that Helium 0.12.5.1 shipped without the Widevine
+# module, which plays video that DRM protects. On a desktop under macOS 27.3.1,
+# Helium 0.23.4.1 held none either: no `WidevineCdm` folder in its framework or
+# in its data folder.
+#
 # To move to a new release of Helium, past the cooldown, set its version in
 # `inframac/data/packages/desktop.toml`, then run `apply`: the `packages` record
 # upgrades Helium, and the record of uBlock Origin reports what the new bundle

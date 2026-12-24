@@ -128,12 +128,16 @@ roles = ["desktop"]
 # `mas install` of an app that the account never got fails with
 # `Redownload Unavailable with This Apple Account`.
 #
+# A report of 2025 says that `mas install` exited with 0 when the install
+# failed, and that `mas account` does not work from macOS 12.
+#
 # ```{todo}
 # On a test Mac with the `workstation` role, sign in to the App Store with an
 # Apple Account that never got the apps of the `mas` section of
 # `workstation.toml`, then run `apply`. If `mas install` fails with
 # `Redownload Unavailable with This Apple Account`, make mpm run `mas get` for
-# the free apps.
+# the free apps. Read its exit code too: if it is 0 on that failure, make mpm
+# check the output of `mas install`.
 # ```
 [[packages]]
 file = "workstation.toml"

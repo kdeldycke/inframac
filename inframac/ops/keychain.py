@@ -18,6 +18,11 @@ On macOS 27.3.1, `security -i` reads one command per line: a quoted value ends
 at a newline, and the rest of the value runs as the next command, which fails
 with `security: unknown command`. A report of August 2026 says that a newline
 in a password cuts the stored password there.
+
+A report of 2026 says that, over SSH, `security export` of a private key fails
+in `SecKeychainItemExport`, as user interaction is not allowed, even after
+`security unlock-keychain` and `security set-key-partition-list`. Keychain
+Access exported the key at the screen.
 """
 
 from __future__ import annotations

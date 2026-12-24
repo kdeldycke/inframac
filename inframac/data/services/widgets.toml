@@ -50,6 +50,8 @@ description = "Hosts the widgets, which Notification Center loads on demand."
 [agent."com.apple.donotdisturbd"]
 # On macOS 27.2.1, without it, Notification Center keeps each notification in its list but shows no banner. `NotificationCenter` logs that it failed to get the suppression info of the notification, then mutes its banner as if Do Not Disturb were on: `muted by DND suppression: silence`. Once the agent runs, the banner shows. A report says that on macOS 26, Notification Center stops working without it.
 #
+# On macOS 27.3.1, `~/Library/DoNotDisturb/DB/` holds the Focus files of each account, like `ModeConfigurations.json`, `Assertions.json` and `Settings.sqlite`. In both JSON files, `data` is a list whose first item holds the values. A script of 2025 that names no version of macOS reads a Focus turned on by hand from `storeAssertionRecords` in `Assertions.json`, then its name from `modeConfigurations.{mode}.mode.name` in `ModeConfigurations.json`. A Focus that a schedule turns on leaves no such record: the same script compares the clock with the `triggers` of each mode.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 43 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/DoNotDisturbServer.framework/Support/donotdisturbd"
 starts = ["on an event", "on demand"]
@@ -93,6 +95,8 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.usernoted"]
+# On macOS 27.3.1, `usernoted` keeps the notifications of each account in `~/Library/Group Containers/group.com.apple.usernoted/db2/db`, an SQLite database with the tables `app`, `categories`, `dbinfo`, `delivered`, `displayed`, `record` and `requests`. Each row of `record` holds one notification: its `app_id`, its `data`, the dates of its request and of its delivery, and whether it was `presented`. A report on macOS 26.6.2 says that `data` holds a binary property list, with the title in `req.titl`, the subtitle in `req.subt` and the text in `req.body`, and that a read of the database needs Full Disk Access. The same report says that `usernoted` writes the row about 5 to 6 seconds after the banner shows.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 71 MB, in the sessions of 2 accounts.
 program = "/usr/sbin/usernoted"
 starts = ["at load", "kept alive", "on demand"]
