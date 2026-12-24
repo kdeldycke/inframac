@@ -80,8 +80,8 @@ ROOTLESS_PLIST: Final = "/System/Library/Sandbox/com.apple.xpc.launchd.rootless.
 launchd stop."""
 
 SIP_STEP: Final = (
-    "SIP is on, and launchd loads this service of macOS whatever its override:"
-    " turn SIP off from recoveryOS (`csrutil disable`), then apply again."
+    "SIP is on and blocks the change. Turn SIP off from recoveryOS"
+    " (`csrutil disable`) to allow changes."
 )
 """The manual step of a service of macOS that runs while SIP is on."""
 
