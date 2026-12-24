@@ -237,6 +237,9 @@ roles = ["owner"]
 # Column View : `clmv`
 # Gallery View: `glyv`
 #
+# Some setup scripts list `Flwv` in place of `glyv`. That is the code of Cover
+# Flow, which Gallery View replaced in macOS 10.14.
+#
 # A report on macOS 26 says that a folder with a view of its own keeps it.
 [[defaults]]
 domain = "com.apple.finder"
