@@ -1,5 +1,10 @@
 # Changelog
 
+## [`0.4.1.dev0` (unreleased)](https://github.com/kdeldycke/inframac/compare/v0.4.0...main)
+
+> [!WARNING]
+> This version is **not released yet** and is under active development.
+
 ## [`0.4.0` (2026-12-24)](https://github.com/kdeldycke/inframac/compare/v0.3.0...v0.4.0)
 
 - **Breaking:** Retire the record `defaults:com.apple.Spotlight:orderedItems`, which macOS 27.2.1 ignores, for its successor `defaults:com.apple.Spotlight:EnabledPreferenceRules`. Update each `skip` and `after` pattern that names the old ID.
