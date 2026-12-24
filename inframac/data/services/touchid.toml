@@ -11,7 +11,7 @@ first-seen = "27.2.1"
 [agent."com.apple.lockdownmoded"]
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, in the sessions of 2 accounts.
 #
-# On macOS 27.3.1, while this agent is off in an account, the *Turn On* button of Lockdown Mode in System Settings does nothing and shows no alert. `launchd` logs a failed look-up of `com.apple.lockdownmoded`, and System Settings logs `Could not obtain synchronousRemoteObjectProxyWithErrorHandler`.
+# On macOS 27.3.1, while this agent is off in an administrator account, the *Turn On* button of Lockdown Mode in System Settings does nothing and shows no alert. `launchd` logs a failed look-up of `com.apple.lockdownmoded`, and System Settings logs `Could not obtain synchronousRemoteObjectProxyWithErrorHandler`. In a standard account, the button is dimmed, with the agent on or off, and a click on it does nothing.
 #
 # With the agent on, the button opens a sheet that lists what Lockdown Mode limits, configuration profiles included. On a Mac with SIP off, an alert then says that its protections will be limited. Lockdown Mode then asks to confirm, asks for the password of the account, and restarts the Mac. Its *Turn Off* button also asks to confirm and for the password, then restarts the Mac.
 #

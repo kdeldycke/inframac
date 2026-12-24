@@ -19,6 +19,7 @@
 - Add the `nvram` record kind, which sets a variable of the firmware, and turn off the startup chime of each server.
 - Turn off App Nap for the apps of the `admin` account of each server, which App Nap slowed once the display slept.
 - Keep `mobileassetd` on in each server, which brings the trust store, revoked keys, refused kernel extensions and time zone data between macOS updates.
+- Turn `lockdownmoded` on again in the `admin` and `guest` accounts, so that an administrator can turn Lockdown Mode on.
 - Add a `group` field to `screen-sharing-connection` records, which lists the connection in a group of the sidebar of Screen Sharing, created when it is missing.
 - Add a `password` field to `time-machine-destination` records, which adds a missing destination with the password of its share from the keychain of the controller.
 - Print the fingerprint of the host key that `bootstrap` pins, and tell whether its SSH session has full disk access, which the records of sandboxed apps need.

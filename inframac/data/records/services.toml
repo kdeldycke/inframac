@@ -2619,9 +2619,13 @@ label = "com.apple.biometrickitd"
 enabled = true
 roles = ["server"]
 
+# In an administrator account, without this agent, the *Turn On* button of
+# Lockdown Mode does nothing and shows no alert (macOS 27.3.1). In a standard
+# account, the button is dimmed, with the agent on or off. The record enables
+# the agent, which clears a `disabled` override.
 [[service]]
 label = "com.apple.lockdownmoded"
-enabled = false
+enabled = true
 roles = ["admin", "guest"]
 
 # VPN, sharing and network extras.
