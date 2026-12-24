@@ -284,6 +284,8 @@ first-seen = "27.2.1"
 [agent."com.apple.siriknowledged"]
 # Its service `com.apple.siri.uaf.service` passes the operations on the models of Apple Intelligence to [`com.apple.assetsubscriptiond`](com.apple.assetsubscriptiond.md), with no check of the signature of the client, on macOS 27.2.1 and 27.3.
 #
+# On a desktop under macOS 27.3.1, `~/Library/com.apple.internal.ck` held three SQLite databases: `main.db`, `history.db` and `synched.db`. This agent runs in the sandbox of the profile `com.apple.siriknowledged.sb`. Its entitlement `com.apple.security.exception.files.home-relative-path.read-write` lets it write that folder, and its binary names the project `CoreKnowledge-1`. A script of January 2025 that names no version of macOS says that `find` gets `Operation not permitted` on that folder. On macOS 27.3.1, a process with full disk access lists it, and the folder carries no flag.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 50 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/siriknowledged"
 starts = ["on an event", "on demand"]
