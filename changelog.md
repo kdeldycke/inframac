@@ -133,6 +133,7 @@
 - Note the keys of Setup Assistant that reports set after an update of macOS, which the binary of macOS 27.3.1 still carries.
 - Note that a report says `systemsetup` cannot set a restart after a power failure on a MacBook.
 - List three open tests: the labels of the Command Line Tools from Xcode 26, these tools after a major update, and a refused `sysadminctl` password.
+- Note which settings of Safari a declaration of device management sets on macOS 27.3.1, and that it needs a supervised Mac.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

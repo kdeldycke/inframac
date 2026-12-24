@@ -883,3 +883,16 @@ value = false
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
+
+# On macOS 27.3.1, the schema of the declaration
+# `com.apple.configuration.safari.settings`, in `ManagedSettingsSubscriber.xpc`
+# of `RemoteManagement.framework`, lists 5 keys for macOS: `AllowHistoryClearing`,
+# `AllowPrivateBrowsing`, `AllowSummary`, `NewTabStartPage` and
+# `Privacy.PermissionDefaults`. It allows them only on a supervised Mac, in the
+# scope of the user. It lists `AcceptCookies`, `AllowDisablingFraudWarning`,
+# `AllowJavaScript` and `AllowPopups` for iOS, not for macOS. `AllowSummary` and
+# `Apps.Safari.AllowSummary` of the declaration
+# `com.apple.configuration.intelligence.settings` map to the same managed
+# setting: `safari.denySummary`. The restrictions payload holds two of these
+# settings too, with keys that only a device management server may set: see the
+# docstring of `inframac/ops/profiles.py`.
