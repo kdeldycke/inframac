@@ -5,319 +5,50 @@
 > [!WARNING]
 > This version is **not released yet** and is under active development.
 
-- **Breaking:** Retire the record `defaults:com.apple.Spotlight:orderedItems`, which macOS 27.2.1 ignores, for its successor `defaults:com.apple.Spotlight:EnabledPreferenceRules`, which also hides related content from Spotlight and Look Up in every account. Update each `skip` and `after` pattern that names the old ID.
-- **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari. Update each `skip` and `after` pattern of a machine file that names one of them.
+- **Breaking:** Retire the record `defaults:com.apple.Spotlight:orderedItems`, which macOS 27.2.1 ignores, for its successor `defaults:com.apple.Spotlight:EnabledPreferenceRules`. Update each `skip` and `after` pattern that names the old ID.
+- **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari. Update each `skip` and `after` pattern that names one of them.
 - **Breaking:** Keep the entries that changed in the last 30 days in a `sweep` record. Add `age = 0` to a sweep of a machine file that must delete every match.
 - **Breaking:** Rename the `role` key of the services of the catalog to `description`. Rename the key in a catalog folder that `--catalog` names.
-- Retire a record that a test revised in place, with the new `retired`, `successor` and `tested` keys: no run applies it.
-- Add `revive` to machine files, which runs retired records again, like on a Mac whose version of macOS still reads their keys.
-- Retire the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates`, a key that the App Store ignores on macOS 27.2.1.
-- Retire the record `service:com.apple.diagnosticextensionsd`, an agent that `launchd` of macOS 27.2.1 starts whatever its override.
-- Add `--save`, `--load` and `--update` to `lint-records`, which keep in `inframac/data/keys.toml` the versions of macOS whose binaries carry each key.
-- Scan the keys of the records each week on the macOS runners, beside the services.
-- Note in the reports of `check` and `apply` each record whose key no scanned binary of the macOS of the machine carries.
-- Add a record report form, which the section of each retired record links to, for the result of a test on another version of macOS.
-- Add the `nvram` record kind, which sets a variable of the firmware, and turn off the startup chime of each server.
-- Turn off App Nap for the apps of the `admin` account of each server, which App Nap slowed once the display slept.
-- Keep `mobileassetd` on in each server, which brings the trust store, revoked keys, refused kernel extensions and time zone data between macOS updates.
-- Turn `lockdownmoded` on again in the `admin` and `guest` accounts, so that an administrator can turn Lockdown Mode on.
-- Add a `group` field to `screen-sharing-connection` records, which lists the connection in a group of the sidebar of Screen Sharing, created when it is missing.
-- Add a `password` field to `time-machine-destination` records, which adds a missing destination with the password of its share from the keychain of the controller.
-- Print the fingerprint of the host key that `bootstrap` pins, and tell whether its SSH session has full disk access, which the records of sandboxed apps need.
-- Remove the login item of SwiftBar from the `owner` account of workstations, where `mpm.app` replaces it.
-- Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account, not only in the `owner` account.
-- Open the sidebar of Safari on its bookmarks in the `owner` account of each desktop.
-- Turn off the telemetry of Wrangler `4.176.1`, and its notice, in every account of each desktop.
-- Turn off Live Text in the `admin` and `guest` accounts, and write the keys that System Settings adds for reduced motion and transparency.
-- Turn off AirDrop in Finder in the `admin` and `guest` accounts, with the `DisableAirDrop` key of `com.apple.NetworkBrowser`.
-- Allow the notifications of Secretive in the `owner` account of each workstation, as temporary banners kept off the lock screen.
-- Delete the entries of the caches of Helium and Safari, and the crash reports, that changed more than 30 days ago, in every account.
-- Keep the transcripts of Claude Code 10 years in the `owner` account of each workstation.
-- Add `launch` to `container` records: `launch = false` creates the folder of the container without opening the app, which takes it at its first start.
-- Add `seed` to `defaults` records: keys that the write adds where the domain holds none, and that no check compares.
+- Retire a record that a test proved wrong with the new `retired`, `successor` and `tested` keys, and run retired records again with `revive` in a machine file.
+- Add a form to report the result of a test of a retired record on another version of macOS.
+- Add `--save`, `--load` and `--update` to `lint-records`, and note in the reports of `check` and `apply` each record whose key no scanned binary of the macOS of the machine carries.
+- Add the `nvram` record kind, which sets a variable of the firmware.
 - Add `age`, `folders`, `keep` and `closed` to `sweep` records, which delete old files or whole folders, like the `node_modules` of old projects.
-- Run `apply` and `check` on this Mac, with no inventory, when `--only` selects records: the Mac takes the roles of these records.
-- Draw the logo of inframac beside its version, the Python, the platform and the address of the docs, when `inframac --version` prints in color.
-- Apply the `app-extension` records of every account, not only the one of the connection: `pluginkit` runs through `launchctl asuser` for the others.
-- Refuse a `closed` process name that holds a character that `pgrep` reads as a pattern, like a parenthesis, which no running process matches.
-- Fix `account remove`, which left the name of the account in the access lists of Remote Login and Screen Sharing, where a new account of that name got in.
-- Fix `account remove` and `account lock`, which failed on macOS 27.3.1 for an account with no session since the last restart.
-- Fix `reboot` and `unlock`, which blamed the password when no `sshd` answered after an unlock that worked, like behind the block-all firewall of Lockdown Mode.
-- Fix the Safari settings of each new account, which the first start of Safari dropped: inframac writes them in the container of Safari before that start.
-- Fix `apply`, which left a registered service that does not run loaded when it turned the service off, so a client could start it on demand.
-- Fix the `container` records of each account but the one of the connection, which failed to open their app: they open it through `launchctl asuser`.
-- Fix `screen-sharing-connection` records, which failed on a connection list that holds the `distantPast` date of a connection that never reached its Mac.
-- Fix the black wallpaper of each new `admin` and `guest` account, which `WallpaperAgent` replaced with the default one at the first login.
+- Add `launch` to `container` records, `seed` to `defaults` records, `group` to `screen-sharing-connection` records and `password` to `time-machine-destination` records.
+- Run `apply` and `check` on this Mac with no inventory when `--only` selects records.
+- Print the fingerprint of the host key that `bootstrap` pins, and whether its SSH session has full disk access.
+- Draw the logo of inframac when `inframac --version` prints in color.
+- Apply the `app-extension` records of every account, not only the one of the connection.
+- Turn off the startup chime of each server, and App Nap for the apps of its `admin` account.
+- Keep `mobileassetd` on in each server, which brings the trust store, revoked keys and time zone data between macOS updates.
+- Turn off Live Text and AirDrop in Finder in the `admin` and `guest` accounts.
+- Turn `lockdownmoded` on again in the `admin` and `guest` accounts, so that an administrator can turn Lockdown Mode on.
+- Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account.
+- Turn off the telemetry of Wrangler in every account of each desktop.
+- Delete the entries of the caches of Helium and Safari, and the crash reports, that changed more than 30 days ago, in every account.
+- Open the sidebar of Safari on its bookmarks in the `owner` account of each desktop.
+- In the `owner` account of each workstation, allow the notifications of Secretive, keep the transcripts of Claude Code 10 years, and remove SwiftBar from the login items, where `mpm.app` replaces it.
+- Retire the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates` and `service:com.apple.diagnosticextensionsd`, which have no effect on macOS 27.2.1.
+- Fix `account remove`, which left the account in the access lists of Remote Login and Screen Sharing.
+- Fix `account remove` and `account lock` on macOS 27.3.1, for an account with no session since the last restart.
+- Fix the Safari settings of each new account, which the first start of Safari dropped.
+- Fix `apply`, which left a service loaded when it turned off a service that did not run, so a client could start it.
+- Fix the `container` records of each account but the one of the connection, which failed to open their app.
+- Fix `screen-sharing-connection` records, which failed on a list that holds a connection that never reached its Mac.
+- Fix the wallpaper of each new `admin` and `guest` account, and of each new `owner` account of a workstation, which `WallpaperAgent` replaced with the default one at the first login.
 - Fix `apply` and `account add`, which failed when the key agent of the controller signed no test connection after a change as root.
-- Fix `update --install` on a laptop with the `server` role, where macOS failed the update before its download while the records kept `nfcd` off.
-- Fix `update --install`, which waited an hour for the unlock after a restart that unlocks FileVault by itself, then failed and kept the woken daemons on.
-- Fix `update --install`, which waited 15 minutes for a restart after `softwareupdate` failed, then hid its error and kept the woken daemons on.
-- Fix the Aerial wallpaper of each new `owner` account of a workstation, which `WallpaperAgent` replaced with the default one at the first login.
+- Fix `update --install`, which failed on a laptop with the `server` role, waited too long after a restart or a failed update, hid its error, and kept the woken daemons on.
+- Fix `reboot` and `unlock`, which blamed the password when no `sshd` answered after an unlock that worked, like behind the block-all firewall of Lockdown Mode.
 - Fix `sweep` records, which reported a folder in sync when `find` could not open an entry of it: that is now an error.
-- Fix `json` records, which replaced a symbolic link with a copy of its file to change a value: that is now an error.
 - Fix the reports of `sweep` and `no-acl` records, which counted one entry as `1 entries`.
-- Add a section to the page of each service that a record names, with one-line `check` and `apply` commands that run the records of this service on this Mac.
-- Add an *On for* fact to the page of each service that a role turns on, like `com.apple.FileProvider`.
-- End the section of each record, on the page of its file, with a one-line `check` command that runs this record on this Mac.
+- Fix `json` records, which replaced a symbolic link with a copy of its file to change a value: that is now an error.
+- Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
 - Open the features of the readme with the memory that a server frees, and the privacy settings of a single-user laptop.
-- Note that macOS 27.3.1 has no `periodic` command and no daily, weekly or monthly maintenance scripts, and what `tmp_cleaner` cleans each day.
-- Note where macOS 27.3.1 keeps a second copy of the XProtect definitions, which `xprotect version` reports, and their list of blocked Safari extensions.
-- Note that Safari sits in a cryptex on macOS 27.3.1, so `du` gives 0 for `/Applications/Safari.app`.
-- Note where Universal Clipboard keeps its archives, which a report says can take tens of gigabytes.
-- Note that `df` leaves the purgeable space out of the free space on macOS 27.3.1.
-- Note that three caches that a report calls data vaults carry no file flag on macOS 27.3.1.
-- Note that `launchd` looks up a bare command of `ProgramArguments` in the standard folders of commands.
-- Note where Launch Services keeps the default apps of each account, on macOS 27.3.1.
-- Note that macOS 27.3.1 has no `airport` command, and that the binary of `airportd` carries its `prefs` verb.
-- Note that `pmset` on Apple silicon under macOS 27.3.1 has no `autopoweroff`, `sms` or `thermalstate` setting.
-- Note the default of `net.inet.tcp.delayed_ack` on macOS 27.3.1, and when macOS reads `/etc/sysctl.conf`.
-- Note that no binary of macOS 27.3.1 carries the `OpenWindowAnimation`, `springboard-show-animation-duration` or `Quit When Finished` keys.
-- Note that on macOS 27.3.1, the `kickstart` tool of Remote Management does not let Screen Sharing capture the screen or control the Mac.
-- Note what `com.apple.universalaccessAuthWarn` asks on macOS 27.3.1, like the control of one app by another for a limited time, and what its domain holds.
-- Note in which versions of macOS the `airport` command stopped working.
-- Note that no system binary of macOS 27.3.1 carries `DisableScreenLock`, and which key `loginwindow` reads to block a lock.
-- Note the key that `loginwindow` of macOS 27.3.1 reads for fast user switching, and that no system binary carries its plural form.
-- Note that `launchctl bootstrap` also exits with the code 5 when `launchd` refuses a property list that carries the quarantine attribute.
-- Note that a LaunchDaemon gets none of the privacy accesses of its app on macOS 26.5.2, and that an administrator password grants none.
-- Note three folders of `/Library/Caches` that refuse `stat` to a process with full disk access, on macOS 27.3.1.
-- Note how `thermalmonitord` lets go of the fans when a process writes the `Ftst` key of the SMC.
-- Note the metadata file that names the app of each container, on macOS 27.3.1.
-- Note that `kern.memorypressure_manual_trigger` is a trigger that no record must set.
-- Note that the memory that `inframac services` shows is the resident set size, not the footprint that `top` shows.
-- Note that a report says macOS 10.13 moved the password settings of the screen saver from its keys to the keychain.
-- Note that a new Mac with macOS 10.14.6 had no files of the update settings until one changed, with the automatic updates on.
-- Note the key of the automatic macOS updates on macOS 10.13, which the shared cache of macOS 27.3.1 still carries.
-- Note that macOS 27.3.1 keeps no `/Library/Preferences/com.apple.alf.plist`, whose `globalstate` held the state of the firewall on macOS 10.14.4.
-- Note where macOS 10.14.5 listed the known Wi-Fi networks, a file that lists none on macOS 27.3.1.
-- Note how macOS 27.3.1 declares the URL that opens each pane of System Settings, and the anchors of the lists of Privacy & Security.
-- Note when `launchd` starts `eligibilityd`, which daemons set its inputs, and which domains read the country, on macOS 27.3.1.
-- Note how `countryd` keeps its estimates of the country on macOS 27.3.1, and that root can lock its cache file with SIP on.
-- Note the keys of a simulated location that the binary of `locationd` carries on macOS 27.3.1.
-- Note where the map services of GeoServices keep the country of the Mac, on macOS 27.3.1.
-- Give `networkserviceproxy` a role, and note where Private Relay gets its configuration and how the ChatGPT requests leave the Mac.
-- Note that the model extensions of other providers refuse a TLS chain that ends at no root of macOS, from macOS 27.3.1.
-- Note how `modelcatalogd` and `modelmanagerd` answer `SIGTERM`, on macOS 27.
-- Note where System Settings asks to approve a new kernel extension, on macOS 15 and later.
-- Note that `csrutil enable --without kext` also stops iPhone and iPad apps, on macOS 27.
-- Note how System Settings writes a region that differs from the language in `AppleLocale`, from macOS 14.
-- Note that macOS 27.3.1 keeps the background items of each account in a file of its own, and what a report says `sfltool resetbtm` clears.
-- Note where an account keeps its language models on macOS 27.3.1, which Time Machine skips.
-- Note the folders of `~/Library/iTunes` that the device agent of macOS 27.3.1 names for the firmware of devices.
-- Note the `.inProgress` folders that a report says a failed Time Machine backup leaves on its destination.
-- Note that the SQLite of macOS 27.3.1 needs the `-wal` file of a database to read it with `-readonly`, and keeps that file after the last connection closes.
-- Give `parentalcontrolsd` a role, and note the keys of the app restrictions of Parental Controls that it still carries on macOS 27.3.1.
-- Note the key that a report says keeps the icon of Remote Management out of the menu bar, which the Screen Sharing menu agent of macOS 27.3.1 carries.
-- Note the key that a report says allows the remote control of a Mac while Apple Remote Desktop is open on it.
-- Note that macOS 27.3.1 has no `User.menu` menu extra, which a profile of `com.apple.mcxMenuExtras` turned off to remove the menu of fast user switching.
-- Note how a profile turns panes of System Settings off from macOS 13, and which old pane IDs System Settings of macOS 27.3.1 still carries.
-- Note what `csrutil status` prints for a custom configuration of SIP, which inframac reads as neither on nor off.
-- Note that the system volume stays read-only with SIP off, the errors of a write there, and which asset catalogs shape the window corners.
-- Give a role to the servers of Remote Apple Events, SMB, NFS, Internet Sharing, DVD or CD Sharing, Media Sharing and Content Caching, and to `auditd`.
-- Note that `systemsetup` of macOS 27.3.1 needs Full Disk Access to turn Remote Login or Remote Apple Events on or off.
-- Note that `socketfilterfw` of macOS 27.3.1 refuses its logging options without root.
-- Note the keys of Home Sharing that the binary of `mediasharingd` carries on macOS 27.3.1.
-- Note where macOS 10.15 kept the state of Internet Sharing, and that IP forwarding at 0 breaks it.
-- Note that `launchd` of macOS 27.3.1 runs `nfsd` only while `/etc/exports` exists.
-- Note that macOS 14.0 turned the BSM audit off, and how to turn it back on.
-- Note the two commands that turn printer sharing off, for the server and for each printer.
-- Note that the Bluetooth preferences of macOS 27.3.1 hold no `ControllerPowerState`, which turned Bluetooth off on macOS 10.15.
-- Note where macOS 27.3.1 writes the log of the installer, and how long `aslmanager` keeps it.
-- Note the output of `AssetCacheManagerUtil status` while Content Caching is off, on macOS 10.15, 11 and 27.3.1.
-- Note the policy banner files that the login window of macOS 27.3.1 reads.
-- Note that a report says no script can turn Location Services on since macOS 10.12.2.
-- Note that `pmset` on Apple silicon under macOS 27.3.1 lists no standby delays and no setting that destroys the FileVault key.
-- Note that a profile did not set the automatic app updates or the filename extensions on macOS 10.15.
-- Note that macOS 27.3.1 has no `Bluetooth.menu` in its folder of menu extras.
-- Note that a report says Safari uses its advanced fingerprinting protection in all browsing by default from macOS 26.0.
-- Note that the stealth mode of the firewall leaves ICMP requests like `ping` with no answer, as System Settings of macOS 27.3.1 says.
-- Note that `/usr/bin/ssh` of macOS 27.3.1 takes a key exchange that is not post-quantum, and how a `KexAlgorithms` line changes it.
-- Give `accessoryupdaterd` and `fudHelperAgent` a role, for the firmware updates of accessories.
-- Give `userfsd` a role, fix the role of `fskitd`, and note which file systems run in user space on macOS 27.3.1.
-- Note the policies that `networkserviceproxy` adds for Safari and Mail on macOS 27.3.1, and its use of Oblivious DNS over HTTPS.
-- Note the Hide IP address setting of Safari and the privacy settings of Mail on macOS 27.3.1, whose keys inframac still lacks.
-- Note where macOS 27.3.1 keeps the Quick Look thumbnail cache of an account, and that `qlmanage -r cache` resets it.
-- Note the lists of the Finder sidebar that macOS 27.3.1 keeps beside the recent items, which a delete of that folder clears.
-- Note that no binary of macOS 27.3.1 carries `PowerButtonDisabled`, and which power keys of the login window it carries.
-- Note that `sfltool dumpbtm` asks for an administrator right on macOS 27.3.1, and a report of high CPU use on macOS 26.4.
-- Note the services of `/System/Library/LaunchAngels`, which macOS 27.3.1 loads in each session and the catalog lacks.
-- Note where macOS 27.3.1 keeps the settings of Remote Management, and that a report says Remote Management on macOS 12 waited for a restart of `tccd`.
-- Note that a report says macOS 15 keeps the security responses on until `ConfigDataInstall` is false, even with the automatic downloads off.
-- Note what `/etc/kcpassword` holds for the automatic login, and the `lastUser` value that let the automatic login of macOS 10.13.4 skip the password.
-- Note the keys of Setup Assistant that reports set after an update of macOS, which the binary of macOS 27.3.1 still carries.
-- Note that a report says `systemsetup` cannot set a restart after a power failure on a MacBook.
-- List three open tests: the labels of the Command Line Tools from Xcode 26, these tools after a major update, and a refused `sysadminctl` password.
-- Note which settings of Safari a declaration of device management sets on macOS 27.3.1, and that it needs a supervised Mac.
-- Note the cache folders whose read a report says brings up the privacy prompt of Media & Apple Music or of Contacts.
-- Note that Safari of macOS 27.3.1 keeps its cookies in its container, and leaves `~/Library/Cookies` empty.
-- Note why a listing of `/private/var/db/diagnostics` cannot tell whether a standard account has Full Disk Access on macOS 27.3.1.
-- Note the bundle ID of the Privacy & Security pane, which a URL of System Settings can name from macOS 15.
-- Note that macOS 27.3.1 keeps the swap file on a volume of its own, not in the `/private/var/vm` that the manual page names.
-- Note what `tmutil listlocalsnapshotdates` prints on macOS 27.3.1, and a report that `deletelocalsnapshots` needs root.
-- Give `SystemUIServer` and the Dock a role, and note which menu bar item `SystemUIServer` still loads on macOS 27.3.1.
-- Note where `ioreg` lists the cycle count and the capacities of a battery on macOS 27.3.1, which lists no temperature.
-- Give `sntpd` a role, the SNTP server that the UNIX family called a client, and note that macOS 27.3.1 has no `ntpd`.
-- Note that `launchctl load -w` and `unload -w` write an override on macOS 27.3.1, as `apachectl` does to start and stop Apache.
-- Note what `socketfilterfw` of macOS 27.3.1 prints for the stealth mode and for the list of apps.
-- Note the system, firewall and authorization logs that have no `ttl` option on macOS 27.3.1, and the line of the installer log since macOS 10.13.3.
-- Note that `timed` reads its server in `/etc/ntp.conf` on macOS 27.3.1, which has `sntp -S` but no `ntpdate`.
-- Note that `security set-keychain-settings` sets every lock setting of a keychain in one call on macOS 27.3.1.
-- Note the keys of the revocation checks of certificates that the shared cache of macOS 27.3.1 still carries.
-- Note the question that `systemsetup -setremotelogin off` asks without `-f` on macOS 27.3.1.
-- Note what `spctl --status` prints on macOS 27.3.1, and the old name of `spctl --global-enable`.
-- Note that a report says `cfprefsd` can write its copy of a domain over a change made to the file without it.
-- Note that `system_profiler` of macOS 27.3.1 prints no `Connectable` line for Bluetooth devices.
-- Note the labels of printer sharing in the printers report of `system_profiler` on macOS 27.3.1.
-- Note where a report on macOS 10.12 found the Desktop and Documents folders that iCloud Drive synced.
-- Note that macOS 27.3.1 still has `AirPort.menu` in its folder of menu extras.
-- Note the `pam_group` line of `/etc/pam.d/screensaver` on macOS 27.3.1, which a report edited to stop administrators from unlocking other sessions.
-- Note the hot corner value `1`, which a report writes to turn a corner off.
-- Note that `tmutil listlocalsnapshots` lists no snapshot of an update on macOS 27.3.1, and a report that `tmutil` can exit with 0 when a delete fails.
-- Note that each administrator can open the crash reports of the system on macOS 27.3.1, and what `~/Library/Logs/CrashReporter` holds.
-- Note a report on where Language & Region keeps the language of one app, and which apps its list offers.
-- Note which `sysctl` name reads the level of memory pressure on macOS 27.3.1, which `sysctl -a` does not list.
-- Note that `launchctl` of macOS 27.3.1 recommends `bootout` and `disable` over `unload`, which acts on the `system` domain as root, and the errors that reports quote.
-- Note that `pkd` is force-enabled too on macOS 27.3.1, and that the jetsam properties set `DisableAllowed` to false for each force-enabled service.
-- Note six more property lists whose label differs from their file name, and the services of `/Library/Apple/System/Library`, on macOS 27.3.1.
-- Note 14 more labels that setup scripts name and that `launchd` of macOS 27.3.1 does not know.
-- Note that a widget of macOS 27.3.1 is an app extension that `launchd` knows by no label, and that `/Applications` holds no `News.app`.
-- Note what the manual page of `ocspd` says it caches, and the `None` value that setup scripts give the revocation keys.
-- Note how the Bonjour key starts `mDNSResponder` with `-NoMulticastAdvertisements`, as its manual page of macOS 27.3.1 says.
-- Note that a desktop with Apple silicon under macOS 27.3.1 lists no infrared receiver, which setup scripts turn off.
-- Note the keys of the Dock, Finder, Mail, Safari, disk images and the global domain that setup scripts write, and which of them the binaries of macOS 27.3.1 carry.
-- Note that no binary of macOS 27.3.1 carries `network_enable-l4s`, and the defaults of its L4S kernel settings.
-- Note what `bless --create-snapshot` and `--last-sealed-snapshot` do, as the manual page of macOS 27.3.1 says.
-- Note which data of the apps no record cleans, like the cookie jar of Safari, and why.
-- Note a report that `sudo socketfilterfw --setloggingmode on` fails on macOS 26.6.2.
-- Note that `AssetCacheManagerUtil isActivated` answers only on the standard error on macOS 27.3.1, while Content Caching is off.
-- Note the `GKAutoRearm` key and the daily rearm task of `syspolicyd` on macOS 27.3.1, and a report that Gatekeeper turns itself on again.
-- Note a report that `systemsetup -setremotelogin off` exits with 0 and leaves Remote Login on without Full Disk Access.
-- Note that macOS 27.3.1 keeps the saved windows of each app in the container of `talagent`, not in `~/Library/Saved Application State`.
-- Note the keys of `com.apple.finder` that hold the recent folders and the history of Go to Folder, on macOS 27.3.1.
-- Give `usbmuxd` a role, and note the owner of `/var/db/lockdown`, which a report says holds the pairing records of iPhones and iPads.
-- Note a report that a delete in the backups of iPhones and iPads fails without Full Disk Access.
-- Note a report that only a profile turns media sharing off from macOS 15, and the pane of System Settings that carries its key.
-- Note a report that `NSStatusItem Visible Siri` of `com.apple.systemuiserver` changes nothing from macOS 11.
-- Note how the zsh of Terminal keeps a history for each window in `~/.zsh_sessions` on macOS 27.3.1, and how to turn that off.
-- Note that SIP protects only `com.apple.kext.caches` in `/System/Library/Caches` on macOS 27.3.1, against a report that root cannot clear that folder.
-- Note the firewall keys `globalstate` and `stealthenabled` that a report of 2018 wrote, and the sharing services that the template of macOS 27.3.1 lists.
-- Note that the manual page of `softwareupdate` on macOS 27.3.1 says that `--schedule` reports the automatic check, which a report of 2018 turned on with it.
-- Note the commands of `networksetup` that remove known Wi-Fi networks on macOS 27.3.1, and that none turns off their auto-join.
-- Note that the manual page of `diskutil` on macOS 27.3.1 says that its erase of free space is no longer safe on modern drives.
-- Give `org.cups.cupsd` a role.
-- Note the keys of AirPlay, AirDrop, Wi-Fi, Bluetooth, dictation and keyboard navigation that hardening scripts write, and which of them the binaries of macOS 27.3.1 carry.
-- Note the keys of Safari, the installer, the update count and Lockdown Mode that hardening scripts write, and which of them the binaries of macOS 27.3.1 carry.
-- Note that `sysadminctl -screenLock status` answers on the standard error, and that `systemsetup -getremotelogin` without root exits with 0, on macOS 27.3.1.
-- Note the *Blocked by Firewall* captions of the Sharing pane on macOS 27.3.1, and reports on stealth mode and Remote Apple Events.
-- Note which payloads of the device management reference of macOS 27.3 hold the keys of Gatekeeper and FileVault.
-- Note a report that `configd` rejects a copy of its property lists made with `cp`.
-- Note where macOS 27.3.1 offers Erase All Content and Settings, and a report of the Macs that it needs.
-- Note that `pmset -g cap` of macOS 27.3.1 still lists `hibernatemode`, which hardening scripts set to 25.
-- Note five more labels that setup scripts name and that `launchd` of macOS 27.3.1 does not know.
-- Note that the binary of `mDNSResponder` on macOS 27.3.1 carries a log line for a purge of its cache at `HUP`, and the older commands that emptied that cache.
-- Note the values that the `prefs` verb of `airportd` takes on macOS 27.3.1, like those of `JoinMode` and `JoinModeFallback`.
-- Note that a printer stops at an error under the default policy of `lpadmin` on macOS 27.3.1, and that CUPS has an `smb` backend for Windows print servers.
-- Note that macOS 27.3.1 has no `/private/var/db/shadow`, and what `createmobileaccount` needs for a mobile account to unlock FileVault at startup.
-- Note where macOS 27.3.1 shows the preference for tabs, and that IntelliJ IDEA reopens its projects in tabs only when it is Always.
-- Note how the charge limit of macOS 26.4 behaves, how root sets it below 80, and a report of a limit that does not hold.
-- Note that `pmset` may name the energy mode by the supply that powers the Mac, with a test to run on battery.
-- Note what `hibernatemode`, the sleep image and `tcpkeepalive` do on macOS 27.3.1, from the manual page and the binary of `pmset`.
-- Note how `BootPreference` keeps a laptop with Apple silicon off when its lid opens or when it gets power.
-- Note how the kernel sizes `kern.maxproc`, `kern.maxfiles` and `kern.maxvnodes` by the memory, and that `launchctl limit maxfiles` fails on macOS 26.
-- Note the search levels that `mdutil -i off` and `mdutil -d` set, and what each leaves of the searches.
-- Note that `tmutil` needs full disk access for `enable`, `disable` and `addexclusion -p`, with a test for the Time Machine records.
-- Note that macOS 27 closes the TCC database to apps, while macOS 27.3.1 still opens it to a process with full disk access.
-- Note what Liquid Glass and a new window animation of macOS 26 and 27 leave to the records of reduced motion and transparency.
-- Note that macOS 27.3.1 carries `expose-group-apps` for Mission Control, and not the older `expose-group-by-app` that setup scripts write.
-- Note that `sudo` keeps no log by default from macOS 15, and two cases where Touch ID for `sudo` does not work.
-- Give `com.apple.PowerUIAgent`, `com.apple.airportd` and `com.apple.oahd` a role.
-- Note what macOS 14.4 to 15.6 hide of the Wi-Fi network from `wdutil`, `ipconfig` and `networksetup`, and the modes of the private Wi-Fi address.
-- Note that macOS 27 is the last release with Rosetta for every app, and the files of Rosetta on macOS 27.3.1.
-- Note that the firewall of macOS 15 no longer reads its property list, and refuses changes from the command line on a managed Mac.
-- Note the tiling keys of `com.apple.WindowManager`, and the Electron apps that load WindowServer on macOS 26.
-- Note the levels of thermal pressure that macOS reports, and what `pmset -g therm` prints with no warning.
-- Note what `profiles` reads of the enrollment state on macOS 27.3.1, and its limit of 10 fetches in 23 hours.
-- Note a report that Background Task Management holds a new LaunchDaemon on macOS 26, with a test for the `sysctl` records.
-- Note reports on `lsregister -kill`, on the `<private>` text of `NSLog` entries, and on restarts of `coreaudiod` and `bluetoothd`.
-- Note which `socketfilterfw` flags set the firewall options for signed software, and that the firewall pane of macOS 27.3.1 names incoming connections only.
-- Note a report that macOS merges the keys of two profiles that set different keys of one domain.
-- Note the `FaceTime` and `TimeMachine` keys of Control Center that a profile sets, and that macOS 27.3.1 shows Time Machine as a menu extra.
-- Note the 4 keys of the Finder payload that turn off commands of Finder, and that Finder of macOS 27.3.1 carries them.
-- Note 11 keys of Safari that a profile sets and no binary of macOS 27.3.1 carries, 5 keys that the binaries still carry, and a restriction for iOS only.
-- Note a report that a profile dims the AutoFill settings of Safari, with a test of such a profile on macOS 27.
-- Note that `loginwindow` of macOS 27.3.1 carries `loginWindowIdleTime`, which setup scripts write to keep the screen saver off at the login window.
-- Note that setup scripts write `LocationServicesEnabled` as root in the ByHost preferences of `locationd`, to turn Location Services on.
-- Note the three keys of the `com.apple.appstore` payload that restrict the App Store, which the shared cache of macOS 27.3.1 still carries.
-- Note the `DisableFMMiCloudSetting` key of `com.apple.icloud.managed`, which blocks a change of the Find My Mac switch on macOS 27.3.1.
-- Note where `syspolicyd` keeps the approvals of kernel extensions on macOS 27.3.1, and the payload that approves them by team.
-- Note how `lpinfo` lists the drivers of a printer model, and how `lpoptions` and `lpadmin` read and set its options, on macOS 27.3.1.
-- Note that `lastUserName` of `com.apple.loginwindow` names the last account that logged in on macOS 27.3.1, and that any account can read it.
-- Note a report that set the AirDrop setting of `sharingd` with a profile before macOS 13.
-- Note the keys of the Firewall payload of a profile, and which of them the shared cache of macOS 27.3.1 carries.
-- Note the payload that marks login items and background items as managed from macOS 13, which only an MDM installs.
-- Note the messages with which the App Store of macOS 27.3.1 offers to assign the apps of a Mac to the Apple Account.
-- Note the `EmailDomains` key of a profile, with which Mail marks in red the addresses outside the domains of an organization.
-- Note the keys of a profile that turned fast user switching on under macOS 12, and `userMenuExtraStyle`, which macOS 27.3.1 carries.
-- Note the values of a profile for the question of Safari about the default browser, with a test before a record.
-- Note the keys of a profile that set the screen saver, and that macOS 27.3.1 keeps most screen savers as app extensions.
-- Note that `launchctl load` and `unload` take folders and exit with 0 on macOS 27.3.1, and what `launchctl error` prints for a code.
-- Note that macOS 27.3.1 has no `com.apple.InternetSharing.plist`, which a report on macOS 10.9 unloads to turn Internet Sharing off.
-- Note the token extensions of CryptoTokenKit on macOS 27.3.1, and the `security` commands that turn a token off and on.
-- Note the `kickstart` commands that stop Remote Management and turn off the access of the users, on macOS 27.3.1.
-- Note that the property list of Screen Sharing sets `Disabled` on macOS 27.3.1, and that its override holds its state.
-- Give `org.apache.httpd` a role, and note the error of `launchctl` that `apachectl stop` printed on macOS 10.11.
-- Note that `rcd` of macOS 27.3.1 still carries the domain of the infrared receiver.
-- Note what `dscl` reads for the root account on macOS 27.3.1, and what `dsenableroot -d` does.
-- Note that a report says the automatic download of updates on macOS 10.11 also fetched macOS 10.12.
-- Note that a report on macOS 10.10 and 10.11 writes `AutoUpdateRestartRequired` to install the updates of the system.
-- Note that no system binary of macOS 27.3.1 carries `EmptyTrashSecurely`, which setup scripts write to empty the Trash securely.
-- Note that macOS 27.3.1 writes a core file only for a process that raises its soft limit of 0.
-- Note the key of the account lockout threshold, which `opendirectoryd` of macOS 27.3.1 carries.
-- Note a report that the check of saved passwords against leaks runs on the Mac, and what the sandbox of `PasswordBreachAgent` allows on macOS 27.3.1.
-- Note that Safari of macOS 27.3.1 keeps no JavaScript setting per website: *Enable JavaScript* applies to every website.
-- Note that the property list of Remote Apple Events is `com.apple.eppc.plist` on macOS 27.3.1, and which port `launchd` listens on for it.
-- Note that `audit -c` of macOS 27.3.1 reads the audit as off without root, and a report that turns the audit on with no restart.
-- Note when `launchd` of macOS 27.3.1 starts `cron`, and the folder that holds the crontab of each account.
-- Note the log keys of the firewall file that macOS 27.3.1 keeps in `/usr/libexec/ApplicationFirewall`.
-- Note that no system binary of macOS 27.3.1 carries `AutoJoinIsOpenNetwork`, which a report reads to tell whether the Mac joins open networks.
-- Note that no system binary of macOS 27.3.1 carries the `DiagnosticReporting` path of the diagnostics settings, which a report reads.
-- Note a report that `sfltool dumpbtm` did not return within 4 seconds without root.
-- Note that `sshd -T` failed on macOS 27.3.1 while `/etc/ssh` held no host key.
-- Note that no binary of macOS 27.3.1 carries the domain that a report reads for the approval of new accessories, and which restriction skips that approval.
-- Note how to read the startup security of a Mac from a shell, on macOS 27.3.1.
-- Note how `pmset -g sched` names the wakes that services set with an alarm on macOS 27.3.1, like the wake of `AppleCredentialManagerDaemon`.
-- Give `apsd` a role, and note a report that a PC under macOS 15 failed to sleep with scheduled wakes, and at times with `apsd` on.
-- Note how Login Items lists a LaunchDaemon that runs a shell script, as a report shows on macOS 15.
-- Note that a report says `launchctl load` printed `Load failed: 5: Input/output error` on macOS 15.
-- Note that a report says root stopped `apsd` on macOS 15 under a custom configuration of SIP, which `csrutil status` reads as unknown.
-- Note that macOS asks for an administrator or a password before it removes a profile installed by hand that sets `PayloadRemovalDisallowed`, with a test for the `profile` records.
-- Note the Dock payload of a profile, and the `suck` effect, the spacer tiles and the `home directory relative` key that the Dock of macOS 27.3.1 carries.
-- Note 8 keys of `com.apple.SetupAssistant` that a profile sets to skip panes of the first login, and the 6 that macOS 27.3.1 still carries.
-- Note that macOS 27.0 removed the `com.apple.SoftwareUpdate` payload of profiles, for a declaration of declarative management.
-- Note the keys of Finder that a profile adds to the Finder payload, and the Quick Look and save panel keys that no binary of macOS 27.3.1 carries.
-- Note the desktop payload of a profile, and the two restrictions that turn off iCloud Desktop and Documents and the sync of documents.
-- Note the `SHOWOTHERUSERS_MANAGED` key of the login window, and the extension of System Settings that replaces the Time Machine pane on macOS 27.3.1.
-- Note the *On-Device Translation* setting of macOS 27.3.1, with a test to set it to *Always* in every account.
-- Note the switch *Auto-play animated images* of macOS 27.3.1, with a test to turn it off for the `admin` and `guest` accounts.
-- Note the switch *Show 24-hour time* of the Lock Screen pane of macOS 27.3.1, with a test of the clock of the login window.
-- Give `com.apple.ensemble` a description, and note that Universal Control needs Handoff on macOS 27.3.1.
-- Note a report that 11 app restrictions of Screen Time seem to act on iOS only.
-- Note that `launchd` of macOS 27.3.1 keeps `ARDAgent` running while the file of Remote Management exists, and its privilege proxy loaded with Remote Management off.
-- Note what `fdesetup status` prints on macOS 27.3.1, and its sentences for a change of FileVault that waits for a restart.
-- Note the `autorestart` setting of `pmset`, which a laptop under macOS 27.3.1 lacks, with a test on a desktop server.
-- Give `pfctl` and `pfd` a description, and note that macOS 27.3.1 loads the rules of the packet filter at startup but leaves it off.
-- Give `wifip2pd` a description, and note the peer-to-peer interfaces that a report says AirDrop uses, and those of macOS 27.3.1.
-- Give `biometrickitd` a description, and note what `bioutil -r` prints on macOS 27.3.1.
-- Note the keys of Universal Control that macOS 27.3.1 carries, like `Disable`.
-- Note what `systemextensionsctl list` prints on macOS 27.3.1, and the two subcommands that its manual page leaves out.
-- Note that the `kickstart` script of macOS 27.3.1 has no `-check` option, and the folder of Remote Management that a report reads.
-- Note the preference file that holds the state of Content Caching on macOS 27.3.1.
-- Note a report that turns Location Services off in the preferences of `locationd`, then restarts the daemon.
-- Note the `Everyone` value of the AirDrop setting, and a report that restarts `sharingd` after a write.
-- Note the property lists of `tftpd` and `sshd` on macOS 27.3.1, whose names differ from their labels.
-- Note that `passwd -l` locks no account on macOS 27.3.1, and that `opendirectoryd` carries `;DisabledUser;`.
-- Add the `autoLoginUserUID` key to the test of the automatic login.
-- Note the `screenLock is off` answer that `sysadminctl` of macOS 27.3.1 carries.
-- Note that a Mac with Apple silicon under macOS 27.3.1 has no `AppleSecureBootPolicy` variable in NVRAM, and that `bputil` names no firmware password.
+- Add descriptions and notes to the services of the accessibility, analytics, audio and video, Bluetooth, core, developer tools, device management, disk, display, Home, iCloud, iPhone, location, Messages and Music families.
+- Add descriptions and notes to the services of the notification, Other, printing, Screen Time, session apps, Siri, software update, Spotlight, System Settings, text input, Touch ID, UNIX, VPN, Wallet and Wi-Fi families.
+- Add notes to the records of the App Store, the battery, the Dock, Finder, the general settings, iCloud, input, Mail, the menu bar, onboarding, Safari, the screen saver, security, telemetry, Terminal and Time Machine.
+- Add notes and open tests to the CLI, configuration, design and services pages, and to the server tutorial.
+- List 42 more projects as read in the benchmark.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 
