@@ -184,6 +184,12 @@ roles = ["workstation"]
 # Intel code and installs in `/usr/local`. It then calls that Homebrew as
 # `arch -x86_64 /usr/local/bin/brew`, which needs Rosetta: no test checked it.
 #
+# A setup script of 2020 sets `share/zsh` and `share/zsh/site-functions` of
+# Homebrew in `/usr/local` to mode 755, for the completion system of zsh. On a
+# Mac with macOS 27.3.1 and Homebrew 7.0.22, both folders in `/opt/homebrew`
+# have mode 755. With `site-functions` in `fpath`, `compaudit` of zsh 5.9 lists
+# no insecure folder.
+#
 # On macOS 27.3.1, a login bash reads `/etc/profile`, which runs the same
 # `path_helper -s`, then reads `/etc/bashrc`. The manual page of `path_helper`
 # says that it changes `MANPATH` only when the environment sets it already.
