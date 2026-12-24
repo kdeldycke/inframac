@@ -8,11 +8,14 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.apsd"]
+# A report from a PC that runs macOS 15 says that it sometimes failed to sleep while `apsd` ran.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 85 MB, for the system.
 program = "/System/Library/PrivateFrameworks/ApplePushService.framework/apsd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "The Apple Push Notification service, which receives the push notifications of apps and services."
 
 [agent."com.apple.StatusKitAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 29 MB, in the sessions of 2 accounts.

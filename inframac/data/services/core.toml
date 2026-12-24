@@ -3,6 +3,7 @@ does = "What macOS needs to start, log in, keep its network, serve SSH and Scree
 cost = "Turning one off can stop the Mac from starting, from letting anyone log in, or from serving its network."
 
 [daemon."com.apple.AppleCredentialManagerDaemon"]
+# On macOS 27.3.1, it sets an alarm that wakes the Mac. `pmset -g sched` lists that wake by `com.apple.alarm.user-invisible-com.apple.acmd.alarm`. The binary of the daemon carries `com.apple.acmd.alarm`, and calls the daemon `acmd` in its log. Its property list makes `launchd` start it at the IOKit event `ACMTRMEvent_ScheduleWakeup` of the kernel extension `AppleCredentialManager`. A report shows the same wake on macOS 15, by `com.apple.alarm.user-visible-com.apple.acmd.alarm`.
 program = "/System/Library/PrivateFrameworks/AppleCredentialManager.framework/AppleCredentialManagerDaemon"
 starts = ["at load", "on an event"]
 added = "15.8.2"
@@ -285,6 +286,8 @@ role = "Writes and rotates the system log."
 # A report says that, after the update to macOS 26.4, `backgroundtaskmanagementd` used 400% of the CPU, and login items failed.
 #
 # A report on macOS 13.2 says that `sfltool dumpbtm` ran there without root, and listed a LaunchDaemon that runs `launchctl` under the name `launchctl`, not under its label.
+#
+# A report on macOS 15 shows that System Settings > General > Login Items & Extensions also lists a LaunchDaemon under the name of its program. A LaunchDaemon that runs a shell script shows there under the name of the script, as an `Item from unidentified developer.`
 #
 # A report on macOS 26 says that Background Task Management keeps a new LaunchDaemon from running until the user allows it in System Settings > General > Login Items.
 #
@@ -819,6 +822,10 @@ role = "Finishes the install of a macOS update after its restart."
 
 [daemon."com.apple.powerd"]
 # A report on a Mac with an M1 Max under macOS 27 says that a charge limit of 80% did not hold, set in System Settings or by a script. For some users, a delete of `/private/var/root/Library/Preferences/com.apple.powerd.batterygauging.plist` fixed it. On macOS 27.3.1, `powerd` carries the name of that domain.
+#
+# On macOS 27.3.1, the plugin `com.apple.alarm` of `UserEventAgent`, in `/System/Library/UserEventPlugins`, serves the alarms that services set. For an alarm that wakes the Mac, it asks `powerd` for a wake. `pmset -g sched` lists each such wake by the name of its alarm, after the prefix `com.apple.alarm.user-visible-` or `com.apple.alarm.user-invisible-`. One of them is the wake of [`com.apple.AppleCredentialManagerDaemon`](com.apple.AppleCredentialManagerDaemon.md).
+#
+# A report from a PC that runs macOS 15 says that it often failed to sleep when services had scheduled such wakes. After `sudo pmset schedule cancelall` deleted them, it slept. With the same `pmset` settings, it slept under macOS 13 and 14. The report shows these wakes in the Power section of System Information too.
 program = "/System/Library/CoreServices/powerd.bundle/powerd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"

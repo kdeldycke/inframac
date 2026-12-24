@@ -137,6 +137,13 @@ def _sip(result: CommandResult) -> bool | None:
     macOS 12.4, and the binary of `csrutil` carries these strings on macOS
     27.3.1. The parser then returns `None`, and no record of a service reports
     ✋ blocked.
+
+    A report says that, on macOS 15, the custom configuration `0x803` reads as
+    unknown too. It sets `CSR_ALLOW_UNTRUSTED_KEXTS`, `CSR_ALLOW_UNRESTRICTED_FS`
+    and `CSR_ALLOW_UNAUTHENTICATED_ROOT`. The same report says that root stopped
+    `com.apple.apsd` with `launchctl unload -w` under it, and not with SIP on. On
+    macOS 27.3.1, the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`
+    does not list that service.
     """
     if "status: enabled" in result.stdout:
         return True

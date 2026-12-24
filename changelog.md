@@ -282,6 +282,11 @@
 - Note that `sshd -T` failed on macOS 27.3.1 while `/etc/ssh` held no host key.
 - Note that no binary of macOS 27.3.1 carries the domain that a report reads for the approval of new accessories, and which restriction skips that approval.
 - Note how to read the startup security of a Mac from a shell, on macOS 27.3.1.
+- Note how `pmset -g sched` names the wakes that services set with an alarm on macOS 27.3.1, like the wake of `AppleCredentialManagerDaemon`.
+- Give `apsd` a role, and note a report that a PC under macOS 15 failed to sleep with scheduled wakes, and at times with `apsd` on.
+- Note how Login Items lists a LaunchDaemon that runs a shell script, as a report shows on macOS 15.
+- Note that a report says `launchctl load` printed `Load failed: 5: Input/output error` on macOS 15.
+- Note that a report says root stopped `apsd` on macOS 15 under a custom configuration of SIP, which `csrutil status` reads as unknown.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 
