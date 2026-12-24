@@ -110,15 +110,6 @@ an issue form from the query parameter named after its `id`.
 ROLE_FEATURES_FILE: Final = Path(__file__).parent / "data" / "role-features.toml"
 """What each role gets, for the roles page: see {func}`role_feature_rows`."""
 
-RUN_SCOPE: Final = (
-    "Without an inventory, these commands run on this Mac: the Mac takes the"
-    " machine roles of the records, and your account their account roles. With an"
-    " inventory, they run on each of its machines, or on the one that you add, like"
-    f" `{EXAMPLE_HOST}`. `uvx` runs inframac without installing it: see"
-    " [CLI](../cli.md#commands)."
-)
-"""Where the commands of a page run, with or without an inventory."""
-
 RECORD_CHECK: Final = "Check the current value of your Mac:"
 """The line above the `check` command of a record, on the page of its file."""
 
@@ -606,21 +597,53 @@ def _run_options(
     return options, ""
 
 
-def _run_call(record_id: str) -> str:
+def _run_call(record_id: str, setting: str) -> str:
     """The section of the commands that check, then apply, the records of a service
     on this Mac.
 
     `--only` keeps the records of `record_id` alone: the records of the daemon and
     of the agent of one label share it.
+
+    :param setting: the line above the `apply` command: see {func}`_apply_lead`.
     """
     return "\n\n".join((
-        "## Check and apply this service",
-        "`check` compares this Mac with the records of this service, and changes nothing:",
+        "## Check and apply",
+        "`check` the current status of this service:",
         _command("check", record_id),
-        "`apply` changes this Mac to match them:",
+        setting,
         _command("apply", record_id),
-        RUN_SCOPE,
     ))
+
+
+def _apply_lead(
+    found: Sequence[tuple[Family, Entry]],
+    off: Mapping[tuple[str, str], list[str]],
+    on: Mapping[tuple[str, str], list[str]],
+    roles: Roles,
+) -> str:
+    """The line above the `apply` command of a service: the state that its records
+    set, and the roles that they set it for."""
+    states = []
+    for state, turned in (("off", off), ("on", on)):
+        named = {
+            role
+            for _, entry in found
+            for group in turned.get((entry.kind, entry.label), [])
+            for role in group.split()
+        }
+        links = [_role_link(roles, role, "../") for role in roles.axes if role in named]
+        if links:
+            states.append(f"{state} for {_listed(links)}")
+    if not states:
+        return "`apply` sets this service as its records say:"
+    return (
+        f"`apply` turns this service {', and '.join(states)}, as inframac recommends:"
+    )
+
+
+def _listed(items: Sequence[str]) -> str:
+    """`items` in a sentence, like `a, b and c`."""
+    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
 
 
 def _paragraphs(notes: str) -> list[str]:
@@ -685,7 +708,7 @@ def _service_page(
         if kept:
             blocks.append("\n\n".join(kept))
     if record_id:
-        blocks.append(_run_call(record_id))
+        blocks.append(_run_call(record_id, _apply_lead(found, off, on, roles)))
     blocks.append(_report_call(label, record_id))
     return "\n\n".join(blocks) + "\n"
 

@@ -218,20 +218,15 @@ def test_the_page_of_a_service_merges_its_kinds_and_ends_on_a_call_to_report():
     assert (
         f"\n\n{OFF_MARK} Off for\n: daemon: {server}\n: agent: No role\n```\n\n" in page
     )
+    # The line above `apply` names the state that the records set, and their roles.
     run = (
-        "## Check and apply this service\n\n"
-        "`check` compares this Mac with the records of this service, and changes"
-        " nothing:\n\n"
+        "## Check and apply\n\n"
+        "`check` the current status of this service:\n\n"
         "```shell-session\n"
         "$ uvx inframac check --only service:com.apple.weatherd\n```\n\n"
-        "`apply` changes this Mac to match them:\n\n"
+        f"`apply` turns this service off for {server}, as inframac recommends:\n\n"
         "```shell-session\n"
-        "$ uvx inframac apply --only service:com.apple.weatherd\n```\n\n"
-        "Without an inventory, these commands run on this Mac: the Mac takes the"
-        " machine roles of the records, and your account their account roles. With an"
-        " inventory, they run on each of its machines, or on the one that you add, like"
-        " `orchard-mac`. `uvx` runs inframac without installing it: see"
-        " [CLI](../cli.md#commands)."
+        "$ uvx inframac apply --only service:com.apple.weatherd\n```"
     )
     assert page.endswith(
         f"\n\nReads the barometer of the roof.\n\n{run}\n\n"
