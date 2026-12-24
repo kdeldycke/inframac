@@ -166,7 +166,7 @@ Sort into their families the services that only older versions of macOS ship, wh
 
 ## What starts a service
 
-The *Starts* fact of a service names the keys of its property list that make `launchd` start it. The manual page of `launchd.plist` documents each key.
+The *Starts* fact of a service names the keys of its property list that make `launchd` start it. The [manual page of `launchd.plist`](https://keith.github.io/xcode-man-pages/launchd.plist.5.html) documents each key.
 
 ```{container} wrap-code
 (start-at-load)=
