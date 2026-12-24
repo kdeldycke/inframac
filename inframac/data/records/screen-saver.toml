@@ -49,3 +49,19 @@ roles = ["server", "admin"]
 # `loginwindow` carries `DisableScreenLockImmediate`: its log lines say that
 # this preference blocks a lock that the `kAELockScreenEvent` Apple event or a
 # press of Touch ID asks for.
+#
+# No record sets the screen saver of the login window. Setup scripts write
+# `loginWindowIdleTime` as 0 to `/Library/Preferences/com.apple.screensaver`, as
+# root, so that the screen saver never starts there. On macOS 27.3.1,
+# `loginwindow` carries this key beside the path of `ScreenSaverEngine.app`, and
+# a Mac under that version had no such file. The device management reference of
+# macOS 27.3 lists `loginWindowModulePath` in the `com.apple.screensaver`
+# payload, but not this key. A server waits at the login window after each
+# restart: see the `DisableFDEAutoLogin` record of `server.toml`.
+#
+# ```{todo}
+# On a server under macOS 27, leave the login window idle for an hour, then
+# check with `ps` whether `ScreenSaverEngine` runs. If it does, write
+# `loginWindowIdleTime` as 0, restart, and check again. If the screen saver
+# then stays off, add a record of the `server` role that writes the key.
+# ```

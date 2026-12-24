@@ -242,6 +242,13 @@
 - Note the 4 keys of the Finder payload that turn off commands of Finder, and that Finder of macOS 27.3.1 carries them.
 - Note 11 keys of Safari that a profile sets and no binary of macOS 27.3.1 carries, 5 keys that the binaries still carry, and a restriction for iOS only.
 - Note a report that a profile dims the AutoFill settings of Safari, with a test of such a profile on macOS 27.
+- Note that `loginwindow` of macOS 27.3.1 carries `loginWindowIdleTime`, which setup scripts write to keep the screen saver off at the login window.
+- Note that setup scripts write `LocationServicesEnabled` as root in the ByHost preferences of `locationd`, to turn Location Services on.
+- Note the three keys of the `com.apple.appstore` payload that restrict the App Store, which the shared cache of macOS 27.3.1 still carries.
+- Note the `DisableFMMiCloudSetting` key of `com.apple.icloud.managed`, which blocks a change of the Find My Mac switch on macOS 27.3.1.
+- Note where `syspolicyd` keeps the approvals of kernel extensions on macOS 27.3.1, and the payload that approves them by team.
+- Note how `lpinfo` lists the drivers of a printer model, and how `lpoptions` and `lpadmin` read and set its options, on macOS 27.3.1.
+- Note that `lastUserName` of `com.apple.loginwindow` names the last account that logged in on macOS 27.3.1, and that any account can read it.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

@@ -24,6 +24,11 @@ The key `Active` of `/Library/Preferences/com.apple.timezone.auto`, which older
 setups write, does nothing on macOS 27.2.1: `timed` reported the switch off with
 that key at `1`, also after a restart of `timed`.
 
+A setup script of 2019 also writes `TMAutomaticTimeZoneEnabled` to the file of
+`timed` with `defaults write`, as root, with `TMAutomaticTimeOnlyEnabled` beside
+it. On macOS 27.3.1, `timed` carries both keys, and the folder of that file
+belongs to `_timed`, with mode 750.
+
 When the switch turns on, `timed` looks up the zone of the location at once.
 That needs Location Services, with *Setting time zone* on in their System
 Services: on macOS 27.3, with that service off, `timed` logged

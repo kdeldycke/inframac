@@ -15,6 +15,11 @@ gives it no secure token: the account cannot unlock FileVault at startup, nor
 install macOS updates. `full-name` in the machine file sets the name that the
 login window shows.
 
+On macOS 27.3.1, `sysadminctl -secureTokenStatus {name}` tells whether an
+account holds a secure token, without root. It prints its answer on the standard
+error, as a log line that ends with `Secure token is ENABLED for user {name}`,
+and nothing on the standard output.
+
 A new account takes a user ID above those of the accounts of the machine: the
 lowest one for which launchd keeps no overrides, as
 `launchctl print-disabled user/{uid}` reads them as root. On macOS 27.2.1,

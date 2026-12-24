@@ -460,6 +460,12 @@ class FileVaultUserRecord(Record):
     remove`: they log in once an account of FileVault unlocked the disk. It
     never adds one, which needs the password of the account at the screen, and
     it never takes out the last account of FileVault.
+
+    A report of 2019 runs `diskutil apfs updatePreboot /` after `fdesetup list`,
+    as a fix for a FileVault that fails. On macOS 27.3.1, the usage text of this
+    command says that it matches the crypto users of an APFS volume with the
+    accounts of Open Directory. It then updates the Preboot volume with their
+    data, like the graphics of the login screen that unlocks FileVault.
     """
 
     kind: ClassVar[str] = "filevault-user"

@@ -176,3 +176,15 @@ domain = "com.apple.AppStore"
 key = "UserSetAutoPlayVideoSetting"
 value = 1
 roles = ["desktop", "owner"]
+
+# No record restricts the App Store. A profile of 2019 sets three keys of the
+# `com.apple.appstore` payload to true, and the shared cache of macOS 27.3.1
+# carries all three. The device management reference of macOS 27.3 says that a
+# profile installed by hand can carry this payload. It also says that
+# `restrict-store-softwareupdate-only` keeps the App Store from opening, and
+# that on macOS 10.10 to 10.13, it allowed the installs of updates only.
+# `restrict-store-disable-app-adoption` turns off app adoption by users.
+# `restrict-store-require-admin-to-install`, which let administrators alone
+# install apps, is deprecated since macOS 10.14, for
+# `restrict-software-update-require-admin-to-install` of the
+# `com.apple.SoftwareUpdate` payload.

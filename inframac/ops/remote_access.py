@@ -106,7 +106,11 @@ ACCESS_LISTS: Final[dict[str, tuple[str, str]]] = {
 """The name of each service in System Settings, and the group of its access list.
 
 On macOS 27.2.1 and 27.3, each group held the administrators only, as a nested
-group.
+group. On macOS 27.3.1, `dscl . -read` showed that nested group as the
+`GeneratedUID` of the group `admin`, in the `NestedGroups` attribute of both
+groups, and no `GroupMembership` attribute. A report of 2020 deletes both
+attributes with `dscl`, then creates `GroupMembership` with one account, to let
+in that account alone.
 """
 
 DSEDITGROUP: Final = "/usr/sbin/dseditgroup"

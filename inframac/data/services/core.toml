@@ -642,6 +642,8 @@ role = "Tracks the login sessions."
 
 [daemon."com.apple.loginwindow"]
 # No system binary of macOS 27.3.1 carries `PowerButtonDisabled`, a key of `/Library/Preferences/com.apple.loginwindow` that some tools write to hide the Restart, Sleep and Shut Down buttons of the login window. On that version, `loginwindow` carries `PowerOffDisabled`, and the shared cache carries `RestartDisabled`, `ShutDownDisabled` and `SleepDisabled`.
+#
+# On macOS 27.3.1, `lastUserName` of `/Library/Preferences/com.apple.loginwindow` held the short name of the account that was logged in, and `loginwindow` carries the log line `launchWorkspace - setting lastUserName: %@`. The file has mode 644, so any account can read it. A script of 2020 reads it to find the last account that logged in.
 program = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"
 starts = ["on demand"]
 added = "15.8.2"
@@ -902,6 +904,8 @@ role = "Mounts the cryptexes of Safari and of security responses."
 # On macOS 27.3.1, `syspolicyd` carries the key `GKAutoRearm` of the domain `com.apple.security`, and its background task `com.apple.security.syspolicy.rearm` runs once a day, at the priority `Maintenance`. A report of 2015 says that Gatekeeper turns itself on again 30 days after a person turns it off, unless `GKAutoRearm` of `/Library/Preferences/com.apple.security` is `false`.
 #
 # In the device management reference of macOS 27.3, a `com.apple.systempolicy.control` payload turns the checks on with `EnableAssessment`, and allows the apps of identified developers with `AllowIdentifiedDevelopers`. `DisableOverride`, which removes the item of the contextual menu of Finder that bypasses the checks, is a key of the `com.apple.systempolicy.managed` payload.
+#
+# On macOS 27.3.1, `syspolicyd` keeps the approvals of kernel extensions in `/var/db/SystemPolicyConfiguration/KextPolicy`, an SQLite database that belongs to root, with mode 600. Its table `kext_policy` holds the `team_id`, `bundle_id`, `allowed` and `developer_name` of each kernel extension, and its table `kext_policy_mdm` holds those of the profiles. A report of 2020 reads that table with `sqlite3`, as root, to look up the team ID of a kernel extension. In the device management reference of macOS 27.3, the `com.apple.syspolicy.kernel-extension-policy` payload lets the kernel extensions of the teams in `AllowedTeamIdentifiers` load with no approval, and only an MDM that the user approved installs it. On macOS 27.3.1, the `ExecutionPolicyService` of the ConfigurationProfiles framework carries its keys.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 61 MB, for the system.
 program = "/usr/libexec/syspolicyd"
