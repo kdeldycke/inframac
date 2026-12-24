@@ -29,6 +29,12 @@ roles = ["owner"]
 # Dock. A script of 2019 sets `CGFontRenderingFontSmoothingDisabled` to `false`,
 # to turn subpixel antialiasing back on.
 
+# Setup scripts set `AppleFontSmoothing` of the global domain to 2, for subpixel
+# font rendering on screens that Apple did not make. They carry a command that
+# sets `AppleHighlightColor` to three numbers, the red, green and blue of the
+# color of selected text. The shared cache of macOS 27.3.1 carries both keys,
+# and `screencapture` the second: no test checked what they change.
+
 # Set sidebar icon size to medium: 3 sets it to large. The Appearance pane of
 # macOS 27.3.1 carries this key.
 [[defaults]]

@@ -69,3 +69,7 @@ SortOrder = "received-date"
 # Setup scripts set `DisableSendAnimations` and `DisableReplyAnimations` of
 # `com.apple.mail` to `true`. No system binary of macOS 27.3.1 carries either
 # key, so a write of them changes nothing.
+
+# Setup scripts set `AddressesIncludeNameOnPasteboard` of `com.apple.mail` to
+# `false`, so that Mail copies an address without the name before it. No system
+# binary of macOS 27.3.1 carries that key, so the write changes nothing.

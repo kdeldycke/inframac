@@ -153,6 +153,19 @@ restart = ["Dock"]
 # `workspaces-auto-swoosh` at `false` stops the move to another Space at a
 # Command-Tab, so an app in full screen does not come to the front: the app
 # switcher opens, and nothing happens at the release of the keys.
+#
+# Setup scripts carry a command that sets `showLaunchpadGestureEnabled` to 0, to
+# turn off the pinch that opens Launchpad. They set `dashboard-in-overlay` to
+# `true`, so that Dashboard is not a Space. No system binary of macOS 27.3.1
+# carries either key. They also set `devmode` of `com.apple.dashboard` to
+# `true`, to keep widgets on the desktop, and carry commands that set
+# `mcx-disabled` of that domain to `true`, to turn Dashboard off, and
+# `showhidden` to `true`, to dim the icons of the hidden apps: a scan cannot
+# tell for keys of 7 to 12 bytes.
+#
+# To reset Launchpad, setup scripts delete the files `*-*.db` of
+# `~/Library/Application Support/Dock`. On a laptop under macOS 27.3.1, one
+# account held no such folder.
 
 # Do not rearrange the Spaces by recent use: by default, a switch to an app in
 # another Space, like with Command-Tab, puts the two Spaces side by side, so

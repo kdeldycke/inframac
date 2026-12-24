@@ -98,6 +98,10 @@ key = "AppleEnableSwipeNavigateWithScrolls"
 value = true
 roles = ["owner"]
 
+# Setup scripts set `AppleEnableMouseSwipeNavigateWithScrolls` to `false` in
+# the domain of a browser, to turn off the swipe between pages on a Magic
+# Mouse. The shared cache of macOS 27.3.1 carries that key: no test checked it.
+
 [[defaults]]
 domain = "NSGlobalDomain"
 current-host = true

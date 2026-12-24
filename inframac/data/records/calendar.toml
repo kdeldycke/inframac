@@ -96,3 +96,7 @@ value = true
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Calendar"]
+
+# Setup scripts set `IncludeDebugMenu` of `com.apple.iCal` to `true`, for the
+# debug menu of iCal before OS X 10.8. The shared cache of macOS 27.3.1 carries
+# that key: no test checked it in Calendar.

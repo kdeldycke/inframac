@@ -219,6 +219,11 @@ key = "auto-open-rw-root"
 value = false
 roles = ["owner"]
 
+# Setup scripts also set `OpenWindowForNewRemovableDisk` of `com.apple.finder`
+# to `true`, so that Finder opens a window for each removable disk that mounts.
+# No system binary of macOS 27.3.1 carries that key, so the write changes
+# nothing.
+
 # Setup scripts also set `skip-verify`, `skip-verify-locked` and
 # `skip-verify-remote` of `com.apple.frameworks.diskimages` to `true`, to skip
 # the check of a disk image when it opens. No system binary of macOS 27.3.1

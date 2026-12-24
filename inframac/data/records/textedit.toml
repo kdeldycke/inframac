@@ -25,12 +25,21 @@ value = 4
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 
+# Setup scripts also set `TabWidth` of this domain to the string `4`, for tabs
+# of 4 characters and not 8. TextEdit of macOS 27.3.1 carries that key: no test
+# checked it.
+
 # Show All Devices
 [[defaults]]
 domain = "com.apple.DiskUtility"
 key = "SidebarShowAllDevices"
 value = true
 roles = ["desktop", "owner"]
+
+# Setup scripts set `DUDebugMenuEnabled` and `advanced-image-options` of
+# `com.apple.DiskUtility` to `true`, for the debug menu of Disk Utility. No
+# system binary of macOS 27.3.1 carries either key, so a write of them changes
+# nothing.
 
 # QuickTime Player is sandboxed: it keeps its settings in its container.
 [[container]]

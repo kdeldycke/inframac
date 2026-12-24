@@ -69,6 +69,8 @@ On macOS 27.3.1, the Command Line Tools hold no `xcodebuild`. With them and no
 Xcode, `/usr/bin/xcodebuild` exits 1 with an error that starts with
 `xcode-select: error: tool 'xcodebuild' requires Xcode`. So a setup step that
 runs `xcodebuild -license accept` after the install of the tools needs Xcode.
+A report on OS X 10.11.6 says that Homebrew did not install while an installed
+Xcode waited for the approval of its license.
 
 `file` names a file of `inframac/data/packages/`, in the format that
 `mpm snapshot` writes. The fact is the output of `mpm installed`, for the
@@ -145,7 +147,11 @@ fi
 /usr/sbin/softwareupdate --install "$label" --verbose
 """
 """Install the newest Command Line Tools: the marker file makes `softwareupdate`
-list them, as `xcode-select --install` does."""
+list them, as `xcode-select --install` does.
+
+`softwareupdate` takes `--verbose` with no short form: on macOS 27.3.1, its help
+lists no `-v`. Reports on macOS 10.12.6 and 10.14 say that `-v` fails with
+`softwareupdate: invalid option -- v`."""
 
 HOMEBREW_SCRIPT: Final = """\
 set -eu

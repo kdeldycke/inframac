@@ -204,6 +204,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 
 - [mathiasbynens/dotfiles](https://github.com/mathiasbynens/dotfiles) (~31,500 stars), last commit April 2024. Its `.macos` script is the source of many `defaults` commands that later setups copy.
 - [Puppet](https://github.com/puppetlabs/puppet) (~8,000 stars), last commit December 2024. Its community fork, [OpenVox](https://github.com/OpenVoxProject/openvox), has about 200 stars.
+- [donnemartin/dev-setup](https://github.com/donnemartin/dev-setup) (~6,300 stars), last commit April 2019. Read at `d86102d`, its shell scripts install Homebrew packages and the tools of Python, AWS and web development, and write about 200 `defaults` keys of macOS and of apps, most of them from the `.osx` script of mathiasbynens/dotfiles as of 2015.
 - [privacy.sexy](https://github.com/undergroundwires/privacy.sexy) (~6,200 stars), last commit April 2025. It builds scripts for Windows, macOS and Linux, and runs no drift check. Read at `0.13.8`, its 144 scripts for macOS clear caches, logs and privacy permissions, and turn off telemetry, sharing services and automatic updates.
 - [enableAppleAI](https://github.com/kanshurichard/enableAppleAI) (~4,300 stars), archived.
 - [XcodeLLMEligible](https://github.com/Kyle-Ye/XcodeLLMEligible) (~3,100 stars), archived. It forced the eligibility answers of macOS 15.0 to 15.3.1, for Apple Intelligence and the code completion of Xcode.

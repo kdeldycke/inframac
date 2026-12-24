@@ -37,6 +37,13 @@ and that nothing in its output shows it. On macOS 27.3.1, the reporter of that
 list carries the Spotlight query
 `kMDItemContentTypeTree == com.apple.application`.
 
+Setup scripts write `/Volumes` in `Exclusions` of
+`/.Spotlight-V100/VolumeConfiguration`, so that Spotlight indexes no volume
+that mounts later. On macOS 27.3.1, the sealed system volume holds no
+`/.Spotlight-V100`: that folder sits on the Data volume, at
+`/System/Volumes/Data/.Spotlight-V100`. No test checked whether Spotlight reads
+`Exclusions` there.
+
 A report says that an update of macOS turns the indexing back on after
 `mdutil -a -i off`, on a beta of macOS 27: a `check` after each update shows it.
 """

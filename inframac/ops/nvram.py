@@ -20,6 +20,13 @@ On macOS 27.2.1 on Apple silicon, the switch *Play sound on startup* of
 System Settings > Sound reads `StartupMute`: the switch showed off with the
 variable at `%01`, and on once `nvram -d StartupMute` deleted it.
 
+Setup scripts for OS X 10.10 and 10.11 set `SystemAudioVolume` to a space, to
+turn off the startup chime. On a laptop with Apple silicon under macOS 27.3.1,
+`nvram SystemAudioVolume` printed `%80` while `StartupMute` was not set: no test
+checked what a change of it does. These scripts also set `boot-args` to
+`mbasd=1`, so that the USB SuperDrive of Apple works on a Mac other than a
+MacBook Air: no test checked it either.
+
 Apple documents `BootPreference` for the laptops with Apple silicon, from macOS
 15: `%00` keeps the Mac off when its lid opens or when it gets power, `%01` only
 when its lid opens, and `%02` only when it gets power. `nvram -d BootPreference`

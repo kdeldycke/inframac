@@ -66,7 +66,9 @@ roles = ["owner"]
 # profile, which sets `User.menu` to false in the `com.apple.mcxMenuExtras`
 # payload. The device management reference of macOS 27.3 still lists that key,
 # but on macOS 27.3.1, `/System/Library/CoreServices/Menu Extras` holds no
-# `User.menu`.
+# `User.menu`. The `CGSession` tool of that bundle, whose `-suspend` showed the
+# login window, is gone with it: a report of 2022 locks the screen with
+# Control-Command-Q instead.
 #
 # A report on macOS 12 turns fast user switching on with a profile. Its payload
 # of `.GlobalPreferences` sets `MultipleSessionEnabled` to true and
@@ -263,6 +265,14 @@ domain = "com.apple.Siri"
 key = "StatusMenuVisible"
 value = false
 roles = ["owner"]
+
+# Setup scripts list `TimeMachine.menu`, `Volume.menu` and `User.menu` in the
+# `dontAutoLoad` key of `com.apple.systemuiserver`, with the current host, so
+# that the menu bar loads none of them, and `Bluetooth.menu`, `AirPort.menu`,
+# `Battery.menu` and `Clock.menu` in `menuExtras`. `SystemUIServer` of macOS
+# 27.3.1 carries `dontAutoLoad`: no test checked it. Of these seven menus,
+# `/System/Library/CoreServices/Menu Extras` holds only `AirPort.menu` and
+# `TimeMachine.menu` on that version.
 
 # Three keys macOS still stores here and no menu bar process reads any more,
 # left behind by earlier releases. `Spotlight` and `VPN` were module codes

@@ -102,4 +102,12 @@ roles = ["workstation"]
 # On macOS 27.3.1, `chsh` lets an account other than root pick only a shell
 # that `/etc/shells` lists, as the manual of `chpass` says. For another shell,
 # it fails with `{shell}: non-standard shell`. `/etc/shells` lists the shells
-# of macOS only, so the zsh or the bash of Homebrew needs a line in it first.
+# of macOS only, so the zsh or the bash of Homebrew needs a line in it first. A
+# report on OS X 10.11.6 says that Terminal could not open a shell once the
+# login shell of the account named a shell that was not installed.
+#
+# On macOS 27.3.1, Terminal starts the shell of each window with
+# `login -pfl {account} /bin/bash -c "exec -la zsh /bin/zsh"`, where `/bin/zsh`
+# is the login shell of the account. The manual page of `login` says that it
+# prints the date and time of the last login and the message of the day, unless
+# the home folder holds a `.hushlogin` file.

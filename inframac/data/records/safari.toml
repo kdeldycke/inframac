@@ -56,6 +56,13 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
+# Setup scripts also set `WebKitTabToLinksPreferenceKey` of `com.apple.Safari`
+# to `true` for this setting. They carry a command that sets
+# `WebKit2BackspaceKeyNavigationEnabled`, after the prefix
+# `com.apple.Safari.ContentPageGroupIdentifier.`, to `true`, so that the Delete
+# key goes back a page. The shared cache of macOS 27.3.1 carries both keys: no
+# test checked what they change.
+
 # Show the full URL in the address bar (note: this still hides the scheme)
 [[defaults]]
 domain = "com.apple.Safari"
@@ -276,6 +283,12 @@ value = false
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
+
+# Setup scripts set `ProxiesInBookmarksBar` of `com.apple.Safari` to an empty
+# array, to take the default icons off the bookmarks bar, and
+# `DebugSnapshotsUpdatePolicy` to 2, to turn off the thumbnail cache of History
+# and Top Sites. No system binary of macOS 27.3.1 carries either key, so a write
+# of them changes nothing.
 
 # Show status bar
 [[defaults]]
@@ -526,6 +539,10 @@ domain = "NSGlobalDomain"
 key = "WebKitDeveloperExtras"
 value = true
 roles = ["desktop", "owner"]
+
+# Setup scripts also set `WebKit2DeveloperExtrasEnabled`, after the prefix
+# `com.apple.Safari.ContentPageGroupIdentifier.`, to `true`. The shared cache of
+# macOS 27.3.1 carries that key: no test checked what it changes.
 
 # Enable Safari’s debug menu
 [[defaults]]

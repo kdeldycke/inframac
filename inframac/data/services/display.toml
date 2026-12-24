@@ -129,6 +129,7 @@ added = "15.8.2"
 description = "The default controls of the system on the Touch Bar."
 
 [agent."com.apple.menuextra.battery.helper"]
+# On a laptop under macOS 27.3.1, `launchd` loads this agent in the session of an account, but its program does not exist: `/System/Library/CoreServices/Menu Extras` holds no `Battery.menu`. `launchctl print` counted no run of it.
 program = "/System/Library/CoreServices/Menu Extras/Battery.menu/Contents/Resources/bmehelper"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]

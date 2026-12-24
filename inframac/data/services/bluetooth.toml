@@ -138,6 +138,7 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.bluetoothaudiod"]
+# Setup scripts set `Apple Bitpool Min (editable)` of `com.apple.BluetoothAudioAgent` to 40, for a better sound in Bluetooth headphones. On macOS 27.3.1, `/System/Library/CoreServices` holds no `BluetoothAudioAgent.app`, and no system binary carries that key or the name of that domain, this program included: a write of them changes nothing.
 program = "/usr/sbin/bluetoothaudiod"
 starts = ["on demand"]
 added = "26.7.2"
