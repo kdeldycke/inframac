@@ -1,5 +1,11 @@
 # The tools each Mac needs before its packages: the Command Line Tools, then
 # Homebrew, its taps, then mpm.
+#
+# On macOS 27.3.1, the `git` of the Command Line Tools 27.3, version
+# `2.54.0 (Apple Git-157)`, reads
+# `/Library/Developer/CommandLineTools/usr/share/git-core/gitconfig`. That file
+# sets `credential.helper` to `osxkeychain`, which keeps the passwords of Git in
+# the keychain of the account, and `init.defaultBranch` to `main`.
 [[command-line-tools]]
 roles = ["base"]
 

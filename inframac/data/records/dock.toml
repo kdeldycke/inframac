@@ -148,6 +148,11 @@ restart = ["Dock"]
 # 1216 ms with `firenze-animation-time` at 0.2. `expose-animation-duration` at
 # 0.2, 0.05 and 0.001, `workspaces-edge-delay` and Reduce motion did not make it
 # faster either.
+#
+# A report of December 2025, which names no version of macOS, says that
+# `workspaces-auto-swoosh` at `false` stops the move to another Space at a
+# Command-Tab, so an app in full screen does not come to the front: the app
+# switcher opens, and nothing happens at the release of the keys.
 
 # Do not rearrange the Spaces by recent use: by default, a switch to an app in
 # another Space, like with Command-Tab, puts the two Spaces side by side, so

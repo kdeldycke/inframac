@@ -85,3 +85,21 @@ roles = ["workstation"]
 # day. `SHELL_SESSION_HISTORY=0` keeps one history for all windows, and
 # `SHELL_SESSIONS_DISABLE=1`, like in `~/.zshenv`, turns the whole mechanism
 # off. `/etc/zshrc` keeps 1000 lines of history, with `SAVEHIST`.
+#
+# On macOS 27.3.1, a login zsh runs `~/.zshenv`, then `/etc/zprofile`, then
+# `~/.zprofile`, as the manual of zsh says: macOS ships no `/etc/zshenv` and no
+# `/etc/zlogin`. `/etc/zprofile` sets `LANG` to `C.UTF-8` when it is empty,
+# then runs `/usr/libexec/path_helper -s`. That tool puts the folders of
+# `/etc/paths` first in `PATH`, from `/usr/local/bin` to `/sbin`, then the
+# folders of the files of `/etc/paths.d`, then the other folders that `PATH`
+# held. So a folder that `~/.zshenv` puts first in `PATH` comes after
+# `/usr/bin` in a login shell, and a folder that `~/.zprofile` puts first stays
+# first. A report says that an update of macOS can write `/etc/paths` again,
+# and drop a line added to it, where a file of `/etc/paths.d` stays. On a
+# desktop under macOS 27.3.1, `/etc/paths` and `/etc/zprofile` have the
+# modification time of the files that the update to macOS 27.3 installed.
+#
+# On macOS 27.3.1, `chsh` lets an account other than root pick only a shell
+# that `/etc/shells` lists, as the manual of `chpass` says. For another shell,
+# it fails with `{shell}: non-standard shell`. `/etc/shells` lists the shells
+# of macOS only, so the zsh or the bash of Homebrew needs a line in it first.

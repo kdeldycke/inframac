@@ -1393,6 +1393,8 @@ description = "Manages the data containers of sandboxed apps."
 [agent."com.apple.coreservices.uiagent"]
 # On macOS 27.2.1, its headline for an app whose signature fails the check is `“%@” is damaged and can’t be opened.`, with the advice `You should move it to the Trash.` [`com.apple.security.syspolicy`](com.apple.security.syspolicy.md) runs the check.
 #
+# A report of October 2019, which names no version of macOS, quotes the headline `“MacVim” can’t be opened because Apple cannot check it for malicious software.` On macOS 27.3.1, no string table of the agent holds that headline. For an app that Apple could not verify, its tables hold the headline `“%@” Not Opened`, with the detail `Apple could not verify “%@” is free of malware that may harm your Mac or compromise your privacy.` For a notarized app, they hold the detail `Apple checked it for malicious software and none was detected.`
+#
 # Apple's [note on macOS 15](https://developer.apple.com/news/?id=saqachfa) says that a Control-click no longer opens software that is not signed correctly or notarized. A person must review it in System Settings > Privacy & Security, then allow it.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 46 MB, in the sessions of 2 accounts.
@@ -1704,7 +1706,7 @@ description = "Serves fonts to every app that draws text (fontd)."
 [agent."com.openssh.ssh-agent"]
 # Setup scripts add a key to the agent with `ssh-add -K`, which also stores its passphrase in the keychain of the account. On macOS 27.3.1, the manual page of `/usr/bin/ssh-add` renames `-K` to `--apple-use-keychain`, and `-A`, which adds the keys whose passphrases the keychain holds, to `--apple-load-keychain`. The old options still work. They print `WARNING: The -K and -A flags are deprecated and have been replaced` on standard error, unless `APPLE_SSH_ADD_BEHAVIOR` is `macos`. With that variable at `openssh`, or with a security provider, `-K` loads the resident keys of a FIDO authenticator, as in OpenSSH. The manual page says that a later release of macOS drops `-A` and `-K` without the variable.
 #
-# These scripts also set `UseKeychain yes` and `AddKeysToAgent yes` in `~/.ssh/config`. On macOS 27.3.1, the manual page of `ssh_config` says that `UseKeychain`, an option of macOS alone, makes `ssh` look for the passphrase of a key in the keychain. It also stores a passphrase that the user types, once the passphrase proves correct. Its default is `no`.
+# These scripts also set `UseKeychain yes` and `AddKeysToAgent yes` in `~/.ssh/config`. On macOS 27.3.1, the manual page of `ssh_config` says that `UseKeychain`, an option of macOS alone, makes `ssh` look for the passphrase of a key in the keychain. It also stores a passphrase that the user types, once the passphrase proves correct. Its default is `no`. `UseKeychain` does not work with `PKCS11Provider`. With `AddKeysToAgent yes`, `ssh` also gives each key that it loads from a file to this agent. A report says that from macOS 10.12.2, `ssh` needs these two lines to load the keys into the agent and keep their passphrases in the keychain.
 program = "/usr/bin/ssh-agent"
 starts = ["on demand"]
 added = "15.8.2"

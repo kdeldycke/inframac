@@ -355,7 +355,9 @@ roles = ["workstation"]
 # `with administrator privileges` offers no Touch ID, while a `sudo` that
 # `do shell script` runs uses this file. Another report says that in a session
 # of `tmux` or `screen`, `pam_tid.so` fails unless the third-party module
-# `pam_reattach` comes before it.
+# `pam_reattach` comes before it. A report of 2022 says that it also fails in
+# iTerm2 while its setting *Allow sessions to survive logging out and back in*
+# is on.
 [[file]]
 path = "/etc/pam.d/sudo_local"
 content = """

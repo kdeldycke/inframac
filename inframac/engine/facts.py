@@ -120,8 +120,9 @@ def _filevault(result: CommandResult) -> bool | None:
     With FileVault off, it also exits with status 1, as its manual page says on
     macOS 27.3.1: the parser reads the output, not the exit code. A report that
     names no version of macOS says that a Mac with a T2 chip encrypts its disk
-    even with FileVault off, so a check of the disk encryption cannot tell
-    whether FileVault is on.
+    even with FileVault off, and a report of 2026 says the same of a Mac with
+    Apple silicon: a check of the disk encryption cannot tell whether FileVault
+    is on.
 
     `fdesetup status` prints a sentence instead, like `FileVault is On.` on a
     desktop under macOS 27.3.1. Its binary also carries the sentences of a

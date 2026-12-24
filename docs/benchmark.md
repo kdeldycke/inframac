@@ -256,6 +256,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 A guide or a reference, not a tool:
 
 - [macOS Security and Privacy Guide](https://github.com/drduh/macOS-Security-and-Privacy-Guide) (~22,600 stars).
+- [macOS Setup Guide](https://github.com/sb2nov/mac-setup) (~7,400 stars): a guide to set up a development environment, with Homebrew, the shell, Git and the tools of each language. Read at `55b07fa`, it gives three `defaults` commands, and the steps to turn on the firewall and FileVault.
 - [macos-defaults.com](https://github.com/yannbertrand/macos-defaults) (~1,700 stars): a list of `defaults` commands, each with a demo.
 - [ssnhd/mac](https://github.com/ssnhd/mac) (~210 stars): a list of apps and 14 tips for macOS, in Chinese.
 - [macOS Hardening Guide](https://github.com/beerisgood/macOS_Hardening) (~200 stars): a checklist of settings for the security and privacy of macOS, with a reading list. Read at `56c83fb`.
