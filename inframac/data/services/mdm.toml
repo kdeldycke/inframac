@@ -129,10 +129,12 @@ sessions = ["LoginWindow", "Aqua"]
 added = "27.0.1"
 
 [agent."com.apple.RemoteManagementAgent"]
+# On a desktop under macOS 27.3.1, with no enrollment in device management and Remote Management off, this agent ran in the session of the account. `launchctl list` listed it with a PID, so a search there for `remotemanagement` does not tell whether the Remote Management of the Sharing pane is on. [`com.apple.RemoteDesktop.agent`](com.apple.RemoteDesktop.agent.md) runs that service.
 program = "/System/Library/PrivateFrameworks/RemoteManagement.framework/RemoteManagementAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Declarative device management of the account, over HTTP with a device management server."
 
 [agent."com.apple.assessmentagent"]
 # On a server under macOS 27.2.1, with SIP on, it held 16 MB, in the sessions of 2 accounts.

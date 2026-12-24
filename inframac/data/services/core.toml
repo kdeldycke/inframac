@@ -197,6 +197,8 @@ description = "XProtect and malware removal checks."
 #
 # On macOS 27.3.1, `socketfilterfw --getstealthmode` prints `Firewall stealth mode is on` while stealth mode is on, and the first line of `socketfilterfw --listapps` is `Total number of apps = {count}`. A report on macOS 10.12 read `enabled` as the third word of the first answer, and the count on the line of the second answer that held `ALF`.
 #
+# On a desktop under macOS 27.3.1, an account without root ran `--getglobalstate`, `--getblockall` and `--getstealthmode`. Each one printed the answers above and exited with 0.
+#
 # A report of 2026 that names no version of macOS says that stealth mode stays set after the firewall is turned off: a check that read stealth mode alone then passed.
 #
 # On macOS 27.3.1, without root, `socketfilterfw --getloggingmode` and `socketfilterfw --getloggingopt` exit with 255 and print a usage text that lists no logging option. The binary still carries a longer usage text with `--setloggingmode on | off` and `--setloggingopt throttled | brief | detail`, and the answer `Log mode is on`. A report on macOS 10.15 turned the log of the firewall on with `--setloggingmode on`, and `--getloggingmode` then printed `Log mode is on`. A report on macOS 26.6.2 says that `sudo socketfilterfw --setloggingmode on` fails, and that the usage text lists no logging option there either.
@@ -880,6 +882,8 @@ description = "Part of the app sandbox."
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
 # A report on macOS 10.11 read the `Disabled` key of its property list as the state of Screen Sharing. On macOS 27.3.1, that file sets the key to true, and the override that `launchctl print-disabled system` lists holds the state.
+#
+# On a desktop under macOS 27.3.1, with Screen Sharing off, `launchctl list` in the session of an account listed four of its agents with no PID: `com.apple.screensharing.agent`, `com.apple.screensharing.menuextra`, `com.apple.screensharing.liveactivityextra` and `com.apple.screensharing.MessagesAgent`. A search there for `screensharing` then does not tell whether Screen Sharing is on.
 program = "/System/Library/CoreServices/RemoteManagement/screensharingd.bundle/Contents/MacOS/screensharingd"
 starts = ["on demand"]
 added = "15.8.2"
