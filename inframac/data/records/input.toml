@@ -283,6 +283,12 @@ roles = ["owner", "admin", "guest"]
 # that the keyboard of a MacBook lights up in low light, and `kDimTime` to 300,
 # so that the light goes off after 5 minutes without use. No test checked them,
 # and a scan cannot tell for keys of 4 and 8 bytes.
+#
+# A setup script of 2026 sets that delay as root, with `Keyboard Dim Time` at 30
+# in `/var/root/Library/Preferences/com.apple.CoreBrightness.plist`, then
+# restarts `corebrightnessd`. The shared cache of macOS 27.3.1 carries that key:
+# no test checked it. The notes of `display.toml` give the keys of Night Shift
+# in the same file.
 
 # A setup script of 2026 maps Caps Lock to Escape and the right Command key to
 # the right Control key. Its launch agent runs `/usr/bin/hidutil property --set`
@@ -345,6 +351,17 @@ roles = ["owner", "admin", "guest"]
 # so that another app can take that key. It gives 64 the `parameters` 65535, 49
 # and 1048576: no character, the key code of the space bar, and the mask of
 # Command. On macOS 27.3.1, an account held no entry for 64.
+#
+# Another setup script of 2026 turns off 64 and also 65, which opens the
+# search window of Finder with Option-Command-Space. It writes
+# `{enabled = 0; value = {};}` for both. A fix of 2024 to that script added the
+# empty `value`, where it first wrote `{enabled = 0;}` alone: no test checked
+# whether macOS needs it. On macOS 27.3.1, the `DefaultShortcutsTable.xml` of
+# each language, in the resources of
+# `/System/Library/ExtensionKit/Extensions/KeyboardSettings.appex`, lists each
+# default shortcut with its number, its key code, the mask of its modifier keys
+# and its character. The table gives 65 the key code 49, the mask 1572864 of
+# Option and Command, and the character 32.
 #
 # A setup script of 2026 turns off 164, which it calls the hot corner of Quick
 # Note, with the `parameters` 65535, 65535 and 0. On macOS 27.3.1, an account

@@ -60,7 +60,7 @@
 - Add descriptions and notes to the services of the notification, Other, printing, Safari, Screen Time, session apps, Siri, software update, Spotlight, System Settings, text input, Touch ID, UNIX, VPN, Wallet and Wi-Fi families.
 - Add notes to the records of Activity Monitor, the App Store, Apple Intelligence, the battery, Calendar, ClamAV, Claude Code, the displays, the Dock, Finder, the general settings, GnuPG, Helium, iCloud, IINA, input, Mail and the menu bar.
 - Add notes to the records of Messages, the machine names, onboarding, the packages, Photos, Safari, the screen saver, the screenshots, security, the servers, Spotlight, telemetry, Terminal, TextEdit and Time Machine.
-- Add notes and open tests to the CLI, configuration, design and services pages, and to the server tutorial.
+- Add notes and open tests to the benchmark, CLI, configuration, design and services pages, and to the server tutorial.
 - List 42 more projects as read in the benchmark.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)

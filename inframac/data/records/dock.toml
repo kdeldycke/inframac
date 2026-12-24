@@ -60,6 +60,8 @@ restart = ["Dock"]
 # On macOS 27.3.1, the shared cache carries that key beside the strings
 # `Minimize`, `Maximize` and `None`, and `Fill` beside the key
 # `AppleMiniaturizeOnDoubleClick`. No test checked what `Fill` changes.
+# A setup script of 2026 sets `Maximize` in its place, to zoom the window: no
+# test checked that value either.
 
 # Enable spring loading for all Dock items
 [[defaults]]
@@ -224,6 +226,12 @@ key = "autohide"
 value = true
 roles = ["owner"]
 restart = ["Dock"]
+
+# A setup script of 2026 hides the Dock, and binds a key of its window manager
+# to `killall Dock`. Its comment says that after Mission Control, the
+# `visibleFrame` of the screen still leaves out a strip for the Dock, so the
+# windows that the window manager tiles leave a gap until the Dock restarts: no
+# test checked it.
 
 # The Dock payload of the device management reference of macOS 27.3 sets the
 # position of the Dock on the screen with `orientation`: `bottom`, `left` or

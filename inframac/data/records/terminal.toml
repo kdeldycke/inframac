@@ -234,6 +234,16 @@ roles = ["workstation"]
 # `declare -A` fails with `declare: -A: invalid option`, and `mapfile` and
 # `readarray` fail with `command not found`.
 #
+# On macOS 27.3.1, `/bin/bash` misreads a quoted heredoc inside `$(...)`. A
+# lone backtick in the heredoc makes it look for a closing backtick up to the
+# end of the file: it then stops with `syntax error: unexpected end of file`
+# and the exit code 2. A lone `)` ends the command substitution early: bash
+# runs the words after it, and the line `EOF`, as commands, then stops on the
+# last `)` with a syntax error. zsh reads both heredocs as text. So does bash
+# with `IFS= read -r -d '' {name} <<'EOF'`, which a setup script of 2026 uses in
+# place of `$(cat <<'EOF' ...)`. That `read` exits with 1 at the end of the
+# heredoc, and keeps the last newline.
+#
 # A report of 2026 says that macOS has no GNU `timeout`, and limits the time of
 # a command with the `alarm` function of Perl instead. On macOS 27.3.1,
 # `/usr/bin/timeout` runs a command with a time limit: its manual page says that

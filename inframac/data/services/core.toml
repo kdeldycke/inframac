@@ -1774,6 +1774,12 @@ description = "Serves fonts to every app that draws text (fontd)."
 # These scripts also set `UseKeychain yes` and `AddKeysToAgent yes` in `~/.ssh/config`. On macOS 27.3.1, the manual page of `ssh_config` says that `UseKeychain`, an option of macOS alone, makes `ssh` look for the passphrase of a key in the keychain. It also stores a passphrase that the user types, once the passphrase proves correct. Its default is `no`. `UseKeychain` does not work with `PKCS11Provider`. With `AddKeysToAgent yes`, `ssh` also gives each key that it loads from a file to this agent. A report says that from macOS 10.12.2, `ssh` needs these two lines to load the keys into the agent and keep their passphrases in the keychain.
 #
 # On macOS 27.3.1, the `ssh` of Homebrew, OpenSSH 10.6p2, stops on a configuration file that holds `UseKeychain`, with `Bad configuration option: usekeychain`, then `terminating, 1 bad configuration options`. An `IgnoreUnknown UseKeychain` line before it lets that `ssh` read the file, and the `ssh` of macOS accepts both lines. After it, that line changes nothing: the manual page of `ssh_config` says that `IgnoreUnknown` does not apply to the options above it.
+#
+# A setup script of 2026 runs the `ssh-agent` of Homebrew in a LaunchAgent of its own, on a fixed socket, and points `SSH_AUTH_SOCK` at that socket with `launchctl setenv`. It says that this agent of macOS cannot hold keys of the type `ssh-mldsa44-ed25519`. On macOS 27.3.1, `ssh-keygen` offers `-t mldsa44-ed25519`, `ssh -Q key` lists `ssh-mldsa44-ed25519`, and `/usr/bin/ssh-agent` carries that name: no test added such a key to this agent.
+#
+# ```{todo}
+# On macOS 27.3.1, create a key with `ssh-keygen -t mldsa44-ed25519`, add it to this agent with `ssh-add`, and list it with `ssh-add -l`.
+# ```
 program = "/usr/bin/ssh-agent"
 starts = ["on demand"]
 added = "15.8.2"

@@ -449,6 +449,14 @@ roles = ["workstation"]
 # folder of the command can do the same, and no header of the SDK of macOS 27.3
 # declares `fexecve`. On a Mac under that version, the account that installed
 # Homebrew owned `/opt/homebrew/bin`, and the `admin` group could write in it.
+#
+# On macOS 27.3.1, the manual page of `sudoers`, of sudo 1.9.17p2, says that
+# `sudo` matches the arguments of a command as one string. So a `*` there also
+# matches spaces and the words after them. A setup script of 2026 says the same
+# of its first rule, for `/usr/bin/pmset -a disablesleep *`: it also allowed
+# other settings after the value. The script now names the two whole commands.
+# The manual page also offers a regular expression between `^` and `$`, from
+# sudo 1.9.10.
 [[file]]
 path = "/etc/sudoers.d/mscp"
 content = """

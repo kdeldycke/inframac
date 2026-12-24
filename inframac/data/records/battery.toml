@@ -176,3 +176,9 @@ roles = ["workstation"]
 # `ioreg -r -k AppleClamshellState`. On a laptop under macOS 27.3.1 with its lid
 # open, that command printed `"AppleClamshellState" = No` and
 # `"AppleClamshellCausesSleep" = Yes`.
+#
+# A setup script of 2026 says that `pmset -a disablesleep 1` keeps a laptop
+# awake with its lid closed, and that `pmset -a disablesleep 0` lets it sleep
+# again when the lid closes. It reads the state from the `SleepDisabled` line of
+# `pmset -g`, at 1 while sleep is off. On macOS 27.3.1, the manual page of
+# `pmset` names neither, and `pmset` carries both: no test checked them.

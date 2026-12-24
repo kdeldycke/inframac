@@ -22,3 +22,14 @@ roles = ["desktop", "owner", "admin", "guest"]
 # key: no test checked it. On a laptop of that version, `/Library/Preferences`
 # held `com.apple.windowserver.displays.plist` and no
 # `com.apple.windowserver.plist`.
+
+# A setup script of 2026 sets Night Shift as root, in
+# `/var/root/Library/Preferences/com.apple.CoreBrightness.plist`, then restarts
+# `corebrightnessd`. The settings of each account are in the dictionary
+# `CBUser-{uid}`, where `{uid}` is the `GeneratedUID` of the account. In it,
+# `CBBlueReductionStatus` holds keys like `BlueReductionEnabled`,
+# `BlueReductionSunScheduleAllowed` and `BlueReductionMode`. The script says
+# that a `BlueReductionMode` of 2 sets a schedule from sunset to sunrise. It
+# sets `CBBlueLightReductionCCTTargetRaw` to 2997, for a color temperature of
+# about 2997 K. On macOS 27.3.1, `corebrightnessd` carries `CBUser-%@`, and the
+# shared cache carries the other keys: no test checked them.
