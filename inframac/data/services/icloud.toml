@@ -132,6 +132,12 @@ added = "26.7.2"
 #
 # A report says that on macOS 27.3, its configuration sends the requests of the ChatGPT extension of Apple Intelligence through a relay of Apple to an Oblivious HTTP gateway of Cloudflare, `oai-gateway.cloudflare.com`. These requests go to `api.chatgpt.com`, `auth.openai.com` and `api.openai.com`. The extension encrypts them with HPKE first, so `/etc/hosts` and a local certificate authority cannot redirect or read them.
 #
+# On macOS 27.3.1, its binary adds network policies for Safari and for Mail: it carries `adding policies for Safari Bundles` and `adding policies for Mail App`. Its strings also name the Oblivious DNS over HTTPS (ODoH) servers of Private Relay, like `private_relay_ODoH_server_authentication_failure`. It waits for the end of an ODoH outage to install its policies.
+#
+# ```{todo}
+# In a guest account, where a record turns this agent off, check whether Safari hides the IP address from trackers and whether Mail protects its activity. If either one needs the agent, turn it back on in the `admin` and `guest` accounts, as both protect privacy.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 58 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/networkserviceproxy"
 starts = ["on an event", "on demand"]

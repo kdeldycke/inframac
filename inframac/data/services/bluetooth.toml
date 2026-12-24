@@ -36,6 +36,7 @@ program = "/System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Su
 starts = ["at load", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Updates the firmware of accessories, like keyboards, mice, displays, audio devices, and USB-C and Thunderbolt devices."
 
 [daemon."com.apple.bluetoothd"]
 # A report on macOS 10.15 turned Bluetooth off with a write of false to `ControllerPowerState` in `/Library/Preferences/com.apple.Bluetooth.plist`, then `killall -HUP bluetoothd`. On a Mac under macOS 27.3.1, with Bluetooth on, that file held no such key, but the shared cache still carries it.
@@ -106,6 +107,7 @@ program = "/System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Su
 starts = ["on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
+role = "Asks to update the firmware of an accessory, and tells when the update is complete."
 
 [agent."com.apple.bluetoothUIServer"]
 program = "/System/Library/CoreServices/BluetoothUIServer.app/Contents/MacOS/BluetoothUIServer"

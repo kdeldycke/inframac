@@ -40,12 +40,14 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.filesystems.fskitd"]
+# On macOS 27.3.1, the FSKit modules of Apple for exFAT, MS-DOS (FAT) and FTP sit in `/System/Library/ExtensionKit/Extensions`: `com.apple.fskit.exfat.appex`, `com.apple.fskit.msdos.appex` and `com.apple.fskit.ftp.appex`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/libexec/fskitd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-role = "FSKit, for the file systems of other vendors."
+role = "Manages the volumes of FSKit, and passes the requests of the kernel to the file systems that run in user space."
 
 [daemon."com.apple.filesystems.userfs_helper"]
 program = "/System/Library/PrivateFrameworks/UserFS.framework/Resources/userfs_helper"
@@ -53,9 +55,15 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.filesystems.userfsd"]
+# On macOS 27.3.1, the `FSImplementation` key of the `exfat.fs` and `msdos.fs` bundles of `/System/Library/Filesystems` lists `UserFS` before `kext`, and the one of `ntfs.fs` lists `UserFS` alone. `exfat.kext` and `msdosfs.kext` still ship. A report says that from macOS 14.0, services in user space run the exFAT and MS-DOS (FAT) file systems, in place of kernel extensions.
+#
+# ```{todo}
+# On a server, where the records turn off `userfsd`, `userfs_helper`, `fskitd` and `fskit_helper`, connect an exFAT drive and a FAT drive. Read with `mount` whether each one mounts, and with which file system. Do the same in a guest account, where `fskit_agent` is off. If a drive does not mount, add it to the `cost` of this family.
+# ```
 program = "/System/Library/PrivateFrameworks/UserFS.framework/userfsd"
 starts = ["on demand"]
 added = "15.8.2"
+role = "Mounts the disks whose file system runs in user space, like exFAT, MS-DOS (FAT) and NTFS."
 
 [daemon."com.apple.fskit.fskit_helper"]
 program = "/usr/libexec/fskit_helper"

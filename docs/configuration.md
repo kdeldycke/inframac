@@ -38,6 +38,8 @@ password = "keychain:orchard-mac-alice"
 
 `host` is a `Host` alias of the controller's SSH configuration: the transport runs `/usr/bin/ssh`, which applies that configuration as written. `transport = "local"` marks the controller itself.
 
+On macOS 27.3.1, the crypto policy of macOS makes `/usr/bin/ssh` take a key exchange that is not post-quantum. A `KexAlgorithms` line in the SSH configuration changes it: see [`com.openssh.sshd`](services/com.openssh.sshd.md).
+
 The `password` of an account names its password in the controller's login keychain. `bootstrap` types it for the first connection and the first `sudo`, through `SSH_ASKPASS` and the stdin of `sudo -S`: the password never enters a command line or a log. An `account` record creates a missing account with it, on the stdin of `sysadminctl`, and with its `full-name`, the name that the login window shows.
 
 `ssh-keys` lists the public keys that log in to the account over SSH, one line of a `.pub` file each: the `authorized-keys` record of a guest writes them to its `~/.ssh/authorized_keys`, and no other key logs in. `locked = true` disables the password of the account, so it logs in neither at the screen nor over SSH, with a key or not. The [`account` commands](tutorials/server.md#guest-accounts) write these keys for you, in a block of the machine file:

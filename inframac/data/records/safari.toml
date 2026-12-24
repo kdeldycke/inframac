@@ -688,6 +688,13 @@ restart = ["Safari"]
 # websites can break. `SafariShared` of macOS 27.3 holds a key for each mode: the
 # key below, and `EnableEnhancedPrivacyInPrivateBrowsing`. On macOS 27.3, the
 # popup reads the key below: with it `true`, the popup shows *in all browsing*.
+# A report says that from macOS 26.0, Safari uses this protection in all
+# browsing by default.
+#
+# ```{todo}
+# In a new account under macOS 27.3.1, read the popup before this record runs.
+# If it shows *in all browsing*, the record only writes the default of Safari.
+# ```
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -727,6 +734,15 @@ value = true
 roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
+
+# On macOS 27.3.1, Settings > Privacy > Hide IP address of Safari shows a
+# checkbox and a popup: *from Trackers Only* and *from Trackers and Websites*. A
+# report says that the second choice needs iCloud Private Relay.
+#
+# ```{todo}
+# Find the key of Hide IP address on macOS 27.3.1 and its value in a new
+# account, then give the setting to every account, as it protects privacy.
+# ```
 
 # Allow websites to ask for permission to send push notifications
 [[defaults]]

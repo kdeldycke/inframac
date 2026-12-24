@@ -198,6 +198,8 @@ role = "XProtect and malware removal checks."
 #
 # On macOS 27.2.1, with the firewall and its stealth mode on, `sshd` and Screen Sharing took new connections over the LAN and over a tailnet. They also did with `--setallowsigned off` and `--setallowsignedapp off`. The firewall added `sshd-auth` and `screensharingd.bundle` to its list of allowed apps. A port with no listener gave no answer.
 #
+# On macOS 27.3.1, System Settings shows a help text under *Enable stealth mode*. It says that the Mac then does not answer the test apps that use ICMP, like `ping`.
+#
 # On macOS 27.2.1, the firewall asked the account at the console about each program that it did not allow by itself and that had no rule. It asked about one program at a time, and logged `Not prompting user until existing response received` for the next one. While nobody was logged in, it logged `Queuing up firewall app flows until a user is logged in`. While a question waited, a client got its TCP handshake after about 2 seconds, but no byte reached the program. When the account logged out with the question open, the firewall saved a rule that blocks the program: it logged `DoAnswer: received filtering decision with filterflag: 2`, then `Dropping app`.
 #
 # On macOS 27.2.1, with `--setallowsigned on`, the firewall allowed `/usr/bin/nc` at its first connection and added it to the list. A program with an ad-hoc signature, like the Homebrew build of `tailscaled`, still waited for an answer. While the firewall held the connections to `tailscaled`, `tailscale ping` still went direct. On macOS 27.3, `--setallowsigned off` made the firewall ask about `remotepairingd.xpc` at its first inbound connection. `--setallowsignedapp off` made it ask about a third-party app when `mDNSResponder` handled an inbound flow for it.
@@ -1016,6 +1018,10 @@ role = "Registers privileged helpers and login items."
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
 # On macOS 27.3.1, the usage text of `systemsetup` says that `-setremotelogin` requires Full Disk Access, and that `systemsetup -f -setremotelogin off` turns Remote Login off without a question. The binary carries the error `setremotelogin: Turning Remote Login on or off requires Full Disk Access privileges.` A report on macOS 10.15 says the same of `-setremotelogin off`.
+#
+# On macOS 27.3.1, `sshd` and `/usr/bin/ssh` run OpenSSH 10.6p1. The `100-macos.conf` files of `/etc/ssh/sshd_config.d` and `/etc/ssh/ssh_config.d` include `/etc/ssh/crypto.conf`, a link to `crypto/apple.conf`. That file puts `ecdh-sha2-nistp256` first in the key exchange algorithms, with `KexAlgorithms ^ecdh-sha2-nistp256`. `crypto/fips.conf` allows only that algorithm. The comment of each file gives the `ln -fs` command that selects it.
+#
+# On macOS 27.3.1, `/usr/bin/ssh` took `ecdh-sha2-nistp256` from `sshd`, which logged `is not using a post-quantum key exchange algorithm: "ecdh-sha2-nistp256"`. A client with no configuration file took the post-quantum `mlkem768x25519-sha256` from the same `sshd`. So did `/usr/bin/ssh` with `KexAlgorithms ^mlkem768x25519-sha256` read before `crypto.conf`, like in `~/.ssh/config`. Against a server that offered only `ecdh-sha2-nistp256`, a client with the line of `crypto/apple.conf` printed no warning. Without that line, it printed `** WARNING: connection is not using a post-quantum key exchange algorithm`.
 program = "/usr/libexec/sshd-keygen-wrapper"
 starts = ["on demand"]
 added = "15.8.2"

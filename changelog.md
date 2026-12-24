@@ -115,6 +115,13 @@
 - Note that `pmset` on Apple silicon under macOS 27.3.1 lists no standby delays and no setting that destroys the FileVault key.
 - Note that a profile did not set the automatic app updates or the filename extensions on macOS 10.15.
 - Note that macOS 27.3.1 has no `Bluetooth.menu` in its folder of menu extras.
+- Note that a report says Safari uses its advanced fingerprinting protection in all browsing by default from macOS 26.0.
+- Note that the stealth mode of the firewall leaves ICMP requests like `ping` with no answer, as System Settings of macOS 27.3.1 says.
+- Note that `/usr/bin/ssh` of macOS 27.3.1 takes a key exchange that is not post-quantum, and how a `KexAlgorithms` line changes it.
+- Give `accessoryupdaterd` and `fudHelperAgent` a role, for the firmware updates of accessories.
+- Give `userfsd` a role, fix the role of `fskitd`, and note which file systems run in user space on macOS 27.3.1.
+- Note the policies that `networkserviceproxy` adds for Safari and Mail on macOS 27.3.1, and its use of Oblivious DNS over HTTPS.
+- Note the Hide IP address setting of Safari and the privacy settings of Mail on macOS 27.3.1, whose keys inframac still lacks.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

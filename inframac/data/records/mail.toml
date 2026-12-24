@@ -1,3 +1,12 @@
+# On macOS 27.3.1, the Privacy settings of Mail hold *Protect Mail Activity*,
+# *Hide IP Address* and *Block All Remote Content*.
+#
+# ```{todo}
+# Find the keys of these settings on macOS 27.3.1 and their values in a new
+# account, then give *Protect Mail Activity* to every account, as it protects
+# privacy.
+# ```
+
 # Disable inline attachments (just show the icons)
 [[defaults]]
 domain = "com.apple.mail"
