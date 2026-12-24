@@ -125,6 +125,10 @@ DEFAULTS: Final = "/usr/bin/defaults"
 
 PGREP: Final = "/usr/bin/pgrep"
 
+PATTERN_CHARACTERS: Final = frozenset(".[]()*+?{}|^$\\")
+"""The characters that `pgrep` reads as a pattern in a process name: see
+{func}`check_closed`."""
+
 KEEP_MODE_SCRIPT: Final = """\
 set -eu
 file=$1
@@ -289,6 +293,27 @@ def running(scope: Scope, names: Sequence[str], *, root: bool = False) -> list[s
         [(PGREP, "-x", *owner, name) for name in names], account=account
     )
     return [name for name, result in zip(names, results, strict=True) if result.ok]
+
+
+def check_closed(names: Sequence[str]) -> None:
+    """Refuse a process name of `closed` that `pgrep` reads as a pattern.
+
+    {func}`running` passes each name to `pgrep -x`, which matches the whole name
+    as an extended regular expression. On macOS 27.3.1, `pgrep -x` finds no
+    `Claude Helper (Renderer)` while one runs: the parentheses group, so the
+    pattern matches `Claude Helper Renderer`. A record with such a name would
+    never wait for the process.
+
+    :raises ValueError: on such a name.
+    """
+    for name in names:
+        found = sorted(PATTERN_CHARACTERS.intersection(name))
+        if found:
+            msg = (
+                f"closed {name!r} holds {' '.join(found)}, which pgrep reads as a"
+                " pattern: no running process would match it."
+            )
+            raise ValueError(msg)
 
 
 def load_value(name: str) -> Any:
@@ -537,6 +562,7 @@ class DefaultsRecord(Record):
 
     def __post_init__(self) -> None:
         super().__post_init__()
+        check_closed(self.closed)
         if self.value_file is not None:
             if self.value is not None:
                 msg = "value-file replaces value: give one of them."

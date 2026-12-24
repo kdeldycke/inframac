@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import dataclasses
 import plistlib
 import re
 import subprocess
@@ -168,6 +169,34 @@ PREFIX = "inframac."
 )
 def test_load_records_refuses_bad_records(text, message):
     with pytest.raises(RecordError, match=message):
+        load_records([("test.toml", text)], RECORD_KINDS)
+
+
+CLOSED_SAMPLES = {
+    "authorized-keys": "[[authorized-keys]]\nroles = ['guest']\n",
+    "defaults": "[[defaults]]\ndomain = 'org.example.orchard'\nkey = 'Pears'\nvalue = 1\n"
+    "roles = ['owner']\n",
+    "file": "[[file]]\npath = '/etc/orchard'\ncontent = 'pears'\nroles = ['base']\n",
+    "json": "[[json]]\npath = '{home}/.orchard.json'\nvalues = { pears = 1 }\n"
+    "roles = ['owner']\n",
+}
+"""A record of each kind that has `closed`, before its `closed`."""
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        kind
+        for kind, record in RECORD_KINDS.items()
+        if "closed" in {field.name for field in dataclasses.fields(record)}
+    ],
+)
+def test_each_kind_refuses_a_closed_name_that_pgrep_reads_as_a_pattern(kind):
+    """`pgrep -x` reads each name of `closed` as a pattern: a name that holds
+    one of its characters matches no running process, so the record would
+    never wait."""
+    text = CLOSED_SAMPLES[kind] + "closed = ['Orchard Helper (Pears)']\n"
+    with pytest.raises(RecordError, match=r"holds \( \), which pgrep reads"):
         load_records([("test.toml", text)], RECORD_KINDS)
 
 

@@ -65,7 +65,7 @@ from click_extra import deep_merge
 from ..engine.plan import Status, Step
 from ..engine.records import Record
 from ..transport.base import check_argv
-from .defaults import holds_value, running, show
+from .defaults import check_closed, holds_value, running, show
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -240,6 +240,7 @@ class FileRecord(Record):
 
     def __post_init__(self) -> None:
         super().__post_init__()
+        check_closed(self.closed)
         if self.once and self.content is None:
             msg = "once = true needs a content to write."
             raise ValueError(msg)
@@ -467,6 +468,7 @@ class JsonRecord(Record):
 
     def __post_init__(self) -> None:
         super().__post_init__()
+        check_closed(self.closed)
         path = self.path.replace(HOME_PLACEHOLDER, "/home", 1)
         if not path.startswith("/") or ".." in path.split("/"):
             msg = f"refuses the path {self.path!r}: give an absolute path."
