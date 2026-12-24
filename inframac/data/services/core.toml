@@ -208,6 +208,8 @@ role = "XProtect and malware removal checks."
 #
 # Apple's notes for macOS 15 say that the settings of the firewall are no longer in a property list: a workflow that changed `/Library/Preferences/com.apple.alf.plist` must use `socketfilterfw`. They also say that the `EnableLogging` and `LoggingOption` keys of the Firewall payload are deprecated, as the firewall logs more by default. A report says that `socketfilterfw` refuses each change on a Mac that an MDM manages, and the binary of macOS 27.3.1 carries `Firewall settings cannot be modified from command line on managed Mac computers.`
 #
+# A report of 2022 sets the firewall with a profile. Its Firewall payload holds `EnableFirewall`, `BlockAllIncoming` and `EnableStealthMode`. It also holds `AllowSigned` and `AllowSignedApp`, the two switches of `--setallowsigned` and `--setallowsignedapp`. Its `Applications` list allows or blocks an app by its bundle ID. The device management reference of macOS 27.3 says that macOS 12.3 added these two switches. It also says that a profile installed by hand can hold this payload, in the system scope only. On macOS 27.3.1, the shared cache carries `EnableFirewall`, `BlockAllIncoming` and `EnableStealthMode`.
+#
 # On macOS 27.2.1, with the firewall and its stealth mode on, `sshd` and Screen Sharing took new connections over the LAN and over a tailnet. They also did with `--setallowsigned off` and `--setallowsignedapp off`. The firewall added `sshd-auth` and `screensharingd.bundle` to its list of allowed apps. A port with no listener gave no answer.
 #
 # On macOS 27.3.1, the Sharing pane of System Settings carries a caption for each sharing service that the firewall blocks, like `Remote Login: Blocked by Firewall` and `Remote Application Scripting: Blocked by Firewall`. A report of 2026 that names no version of macOS says that macOS showed it for Remote Apple Events when the firewall turned on while that service was on.
@@ -287,6 +289,8 @@ role = "Writes and rotates the system log."
 # ```{todo}
 # Restart a Mac after an `apply` that writes the LaunchDaemon of a `sysctl` record. Then check with `launchctl print system/inframac.sysctl.{name}` that it ran, and whether Login Items lists it.
 # ```
+#
+# From macOS 13, the `com.apple.servicemanagement` payload of a profile marks login items and background items as managed: macOS turns them on and allows them. A rule of the payload matches an item by `TeamIdentifier`, `Label`, `LabelPrefix`, `BundleIdentifier` or `BundleIdentifierPrefix`. The device management reference of macOS 27.3 marks that payload `allowmanualinstall: false`: only an MDM installs it.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/System/Library/PrivateFrameworks/BackgroundTaskManagement.framework/Resources/backgroundtaskmanagementd"

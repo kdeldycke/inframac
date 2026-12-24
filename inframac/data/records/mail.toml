@@ -7,6 +7,12 @@
 # privacy.
 # ```
 
+# The `com.apple.domains` payload of a profile lists the domains of an
+# organization in `EmailDomains`. The device management reference of macOS 27.3
+# says that Mail then marks in red each address outside these domains, and that
+# a profile installed by hand can hold this payload. On macOS 27.3.1, the shared
+# cache carries `EmailDomains` beside `com.apple.domains`.
+
 # Disable inline attachments (just show the icons)
 [[defaults]]
 domain = "com.apple.mail"

@@ -188,3 +188,10 @@ roles = ["desktop", "owner"]
 # install apps, is deprecated since macOS 10.14, for
 # `restrict-software-update-require-admin-to-install` of the
 # `com.apple.SoftwareUpdate` payload.
+#
+# On macOS 27.3.1, the App Store offers to assign apps of the Mac to the Apple
+# Account. The strings of `AppStoreKit` hold `You Have %d Apps To Adopt`, an
+# `Accept` button and the error
+# `Could not assign applications to your account`. A report of 2022 sets
+# `restrict-store-disable-app-adoption` with a profile, to keep these messages
+# off new Macs.

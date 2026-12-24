@@ -65,3 +65,13 @@ roles = ["server", "admin"]
 # `loginWindowIdleTime` as 0, restart, and check again. If the screen saver
 # then stays off, add a record of the `server` role that writes the key.
 # ```
+
+# A report of 2022 sets the screen saver with a profile. Its
+# `com.apple.screensaver` payload sets `moduleName` to `Monterey.saver`, and
+# `loginWindowModulePath` to `/System/Library/Screen Savers/Monterey.saver`. The
+# device management reference of macOS 27.3 lists `moduleName`, the name of the
+# screen saver, and the shared cache of macOS 27.3.1 carries
+# `loginWindowModulePath`. That version keeps two screen savers in
+# `/System/Library/Screen Savers`: `FloatingMessage.saver` and `Random.saver`.
+# It keeps 11 others, like `Monterey.appex`, `Hello.appex` and `Flurry.appex`,
+# as app extensions in `/System/Library/ExtensionKit/Extensions`.

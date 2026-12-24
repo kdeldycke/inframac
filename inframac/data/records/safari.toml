@@ -214,6 +214,16 @@ restart = ["Safari"]
 # management reference of macOS 27.3 lists that key in the restrictions payload,
 # for iOS only. The shared cache of macOS 27.3.1 holds it among the restriction
 # keys of Safari, like `safariAllowJavaScript`.
+#
+# A report of 2022 sets `DefaultBrowserPromptingState2` to 1, and
+# `DefaultBrowserPromptingState3` to 2, with a profile.
+#
+# ```{todo}
+# In a test account under macOS 27 with another default browser, set
+# `DefaultBrowserPromptingState2` of Safari to 1, then open Safari. If Safari no
+# longer asks to be the default browser, add a record for every account, as
+# `default_browser_infobar_rejected` does for Helium.
+# ```
 
 # Save downloaded files to
 [[defaults]]

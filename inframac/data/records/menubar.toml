@@ -63,6 +63,16 @@ roles = ["owner"]
 # payload. The device management reference of macOS 27.3 still lists that key,
 # but on macOS 27.3.1, `/System/Library/CoreServices/Menu Extras` holds no
 # `User.menu`.
+#
+# A report on macOS 12 turns fast user switching on with a profile. Its payload
+# of `.GlobalPreferences` sets `MultipleSessionEnabled` to true and
+# `userMenuExtraStyle` to 0. Its payload of `com.apple.controlcenter` sets
+# `UserSwitcher` to 2, with no current host. On macOS 27.3.1, the shared cache
+# carries `userMenuExtraStyle` beside `MultipleSessionEnabled`, among the strings
+# of Control Center. The device management reference of macOS 27.3 does not
+# list it. A laptop under macOS 27.3.1 held no `userMenuExtraStyle` in
+# `/Library/Preferences/.GlobalPreferences`, and no `UserSwitcher` outside the
+# current host.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true

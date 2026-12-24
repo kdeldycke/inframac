@@ -249,6 +249,14 @@
 - Note where `syspolicyd` keeps the approvals of kernel extensions on macOS 27.3.1, and the payload that approves them by team.
 - Note how `lpinfo` lists the drivers of a printer model, and how `lpoptions` and `lpadmin` read and set its options, on macOS 27.3.1.
 - Note that `lastUserName` of `com.apple.loginwindow` names the last account that logged in on macOS 27.3.1, and that any account can read it.
+- Note a report that set the AirDrop setting of `sharingd` with a profile before macOS 13.
+- Note the keys of the Firewall payload of a profile, and which of them the shared cache of macOS 27.3.1 carries.
+- Note the payload that marks login items and background items as managed from macOS 13, which only an MDM installs.
+- Note the messages with which the App Store of macOS 27.3.1 offers to assign the apps of a Mac to the Apple Account.
+- Note the `EmailDomains` key of a profile, with which Mail marks in red the addresses outside the domains of an organization.
+- Note the keys of a profile that turned fast user switching on under macOS 12, and `userMenuExtraStyle`, which macOS 27.3.1 carries.
+- Note the values of a profile for the question of Safari about the default browser, with a test before a record.
+- Note the keys of a profile that set the screen saver, and that macOS 27.3.1 keeps most screen savers as app extensions.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

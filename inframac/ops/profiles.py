@@ -33,7 +33,9 @@ that manage the same domain can conflict, and keeps the managed keys of each
 domain in one profile. A report of 2024 that names no version of macOS says
 that two profiles that set different keys of one domain both apply: macOS
 merges their keys in the managed preferences of the domain. That report puts
-no key in both profiles.
+no key in both profiles. A report of 2022 sets the keys of an app in a payload
+whose `PayloadType` is the domain of the app, outside
+`com.apple.ManagedClient.preferences`.
 """
 
 from __future__ import annotations
