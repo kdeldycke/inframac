@@ -112,6 +112,12 @@ key = "AirDrop"
 value = 8
 roles = ["owner"]
 
+# Setup scripts hide the battery percentage of the menu bar with `ShowPercent`
+# set to `NO` in `com.apple.menuextra.battery`. On macOS 27.3.1, the shared
+# cache carries `BatteryShowPercentage` beside `BatteryShowEnergyMode`, among
+# the strings of Control Center. A laptop under that version held no
+# `com.apple.menuextra.battery` domain, and no `BatteryShowPercentage` in
+# `com.apple.controlcenter`, with or without the current host.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true

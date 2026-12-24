@@ -126,6 +126,9 @@ restart = ["Dock"]
 # of Mission Control, nor the `springboard-show-duration`,
 # `springboard-hide-duration`, `springboard-page-duration`, `springboard-rows`
 # and `springboard-columns` keys of Launchpad: a write of them changes nothing.
+# A report on macOS 10.12 says that from that version, the animation of Mission
+# Control follows the speed of the gesture, and `expose-animation-duration` no
+# longer changes it.
 # macOS 27.2.1 ships the Apps app, and no Launchpad app.
 # On macOS 27.3.1, no system binary carries these keys either, nor
 # `springboard-show-animation-duration` or `workspaces-swoosh-animation-off`.

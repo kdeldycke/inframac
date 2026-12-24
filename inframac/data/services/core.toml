@@ -1362,6 +1362,8 @@ description = "Frees purgeable space, like old local snapshots, when the disk fi
 [agent."com.apple.cfprefsd.xpc.agent"]
 # A report on macOS 10.12 wrote the preferences files of an account by their path, as root, then stopped `cfprefsd` with `killall cfprefsd`. It says that `cfprefsd` can otherwise write its copy of a domain over the change, which is then lost. The report marks this change as untested.
 #
+# A report on OS X 10.9 says that `cfprefsd` caches the preferences from that version, so a change that `PlistBuddy` writes in a preferences file takes effect only after `killall cfprefsd`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 30 MB, in the sessions of 3 accounts.
 program = "/usr/sbin/cfprefsd"
 starts = ["on demand"]

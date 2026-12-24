@@ -193,6 +193,10 @@ key = "KeyRepeat"
 value = 1
 roles = ["owner", "admin", "guest"]
 
+# Setup scripts also write `InitialKeyRepeat_Level_Saved` to 10, to set the
+# delay until repeat. On macOS 27.3.1, the Keyboard extension of System Settings
+# carries that key beside `InitialKeyRepeat`. A Mac under that version, with
+# `InitialKeyRepeat` at 10, held no `InitialKeyRepeat_Level_Saved`.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "InitialKeyRepeat"

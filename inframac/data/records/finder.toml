@@ -393,6 +393,18 @@ arrangeBy = "grid"
 gridSpacing = 100.0
 iconSize = 32.0
 
+# A report on OS X 10.11 says that the changes to the icon view of
+# `FK_StandardViewSettings` no longer worked on that version. On a Mac under
+# macOS 27.3.1, `com.apple.finder` held that dictionary with keys that no record
+# writes, like `SettingsType`, `ListViewSettings`, and the `backgroundType` and
+# `textSize` of its icon view. The shared cache of that version carries it
+# beside other keys of the `FK_` prefix, like `FK_DefaultIconViewSettings` and
+# `FK_SearchListViewSettingsV2`.
+#
+# ```{todo}
+# Change the icon size of this record, then check which view of macOS shows it,
+# like Finder or an open or save dialog. Retire the record if no view does.
+# ```
 [[defaults]]
 domain = "com.apple.finder"
 key = "FK_StandardViewSettings"

@@ -53,6 +53,8 @@ Each group of the diagram calls these commands, by their absolute path:
 
 Most of these commands ship with macOS, and its version and build stand for theirs. `inframac versions HOST` prints them, with the version of each tool that has one of its own, like `ssh`, `sudo`, Homebrew and mpm.
 
+Some of the commands that ship with macOS take no long option. On macOS 27.3.1, `/bin/mkdir --parents` and `/bin/mv --force` exit 64 with `illegal option -- -`, and a report on macOS 11.6.1 says the same of `rm --force --recursive`. So the scripts of inframac give these commands their short options, like `-p` and `-f`.
+
 ## A run
 
 1. Load the records and the roles of the package, then the inventory, whose machine files add records of their own.
@@ -181,6 +183,10 @@ Evaluate whether to merge the macOS capture code of [kdeldycke/mpm-app](https://
 
 ```{todo}
 Evaluate a scan of Apple's restore images (IPSW) for the versions of macOS that no GitHub-hosted runner has, like `14` and older. Each image holds the system binaries of its version, and a Linux runner can download it. First, test whether a Linux runner can read the system volume and the shared cache of an image. `inframac lint-records --save` reads the binaries and the version of the running Mac: to scan an image, it needs an option that names the root folder of the extracted image. Then a temporary workflow saves one scan per image, and `inframac lint-records --load … --update` merges the scans into `inframac/data/keys.toml`. Delete the workflow after the merge.
+```
+
+```{todo}
+Add the executables of the extensions in `/System/Library/ExtensionKit/Extensions` to the binaries that `lint-records` scans. On macOS 27.3.1, the Keyboard extension of System Settings carries `InitialKeyRepeat_Level_Saved`, which no scanned binary carries.
 ```
 
 ```{todo}
