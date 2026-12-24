@@ -240,10 +240,15 @@ def run_in_session(session: Session, argv: list[str]) -> int:
     stays stopped, in the state `T` of `ps`, until someone answers, and `run`
     stops at the timeout of 300 seconds of its SSH call. A shot of the session
     does not show the prompt: see {func}`save_shot`.
+
+    The command gets the home folder of the account with `sudo -H`. On macOS
+    27.3.1, `sudo` keeps the `HOME` of the SSH user, and `open` gives the
+    environment of its caller to the app. Without `-H`, Helium found no
+    keychain in that home and showed `Keychain Not Found`.
     """
     result = session.mac.run(
         f"sudo -n /bin/launchctl asuser {session.uid()}"
-        f" sudo -n -u {shlex.quote(session.account)} {shlex.join(argv)}"
+        f" sudo -n -u {shlex.quote(session.account)} -H {shlex.join(argv)}"
     )
     sys.stdout.write(result.stdout)
     sys.stderr.write(result.stderr)
