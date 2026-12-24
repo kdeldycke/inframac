@@ -65,6 +65,11 @@ tools on a beta of macOS, another report of 2023 creates the file
 27.3.1, neither the shared cache nor the installer of the Command Line Tools
 carries that path.
 
+On macOS 27.3.1, the Command Line Tools hold no `xcodebuild`. With them and no
+Xcode, `/usr/bin/xcodebuild` exits 1 with an error that starts with
+`xcode-select: error: tool 'xcodebuild' requires Xcode`. So a setup step that
+runs `xcodebuild -license accept` after the install of the tools needs Xcode.
+
 `file` names a file of `inframac/data/packages/`, in the format that
 `mpm snapshot` writes. The fact is the output of `mpm installed`, for the
 managers the file names. The change runs `mpm restore` on the packages the
@@ -81,6 +86,13 @@ names upgrades even with `auto_updates`, which a plain `brew upgrade` skips. So 
 new version in a file, past the cooldown, updates an app like Helium, which
 turns its own updater off with its services. When the read-back finds the
 package still older, it reports the version that the machine reached.
+
+On Homebrew 7.0.22, `brew install --cask` stops when `/Applications` already
+holds the app of the cask, like an app installed by hand. Its error starts with
+`It seems there is already an App at`. With `--adopt`, Homebrew takes over that
+app if its bundle versions match those of the cask, or with no check for a cask
+marked `auto_updates`. `--force` replaces the app. mpm 8.4.0 installs a cask
+with neither option.
 
 The restore runs with a configuration file of its own, so the configuration of
 mpm on the machine does not change what a role installs.

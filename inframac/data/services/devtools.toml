@@ -46,6 +46,8 @@ added = "15.8.2"
 # A report on macOS 15.4.1 checks that list with `lipo -archs` on the main executable of each app. It counts `x86_64` code only: Rosetta translates no 32-bit Intel code, which no macOS runs since 10.15. The same report says that a universal app can still hold a helper with Intel code only.
 #
 # On macOS 27.3.1 without Rosetta, `/usr/libexec/rosetta` held `oahd`, `oahd-helper`, `oahd-root-helper`, `runtime`, `translate_tool` and `debugserver`, and `/Library/Apple/usr/libexec/oah` held only `RosettaLinux`, for Linux virtual machines. Reports on macOS 13.2 and 15.4.1 found `/Library/Apple/usr/libexec/oah/libRosettaRuntime` with Rosetta installed.
+#
+# On macOS 27.3.1 without Rosetta, the XPC activity `com.apple.rosetta.report` still starts `oahd`, about once a day. `oahd` connects to [`com.apple.analyticsd`](com.apple.analyticsd.md), logs `Rosetta not installed, exiting`, and quits about 11 seconds later. So `pgrep oahd` does not tell whether Rosetta is installed. Without Rosetta, `/usr/bin/arch -x86_64 /usr/bin/true` fails with `Bad CPU type in executable`.
 program = "/usr/libexec/rosetta/oahd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

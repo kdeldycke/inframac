@@ -22,6 +22,10 @@
 # restriction of `apple-intelligence.toml` was installed, and changed none of
 # this. With the rule, both showed local results only. `LookupSuggestionsDisabled`
 # of `com.apple.lookup.shared` set to `true` changed nothing in Look Up.
+#
+# Setup scripts set `SuggestionsEnabled` of this domain to `false`, to turn off
+# the suggestions of Apple in Spotlight. The shared cache of macOS 27.3.1
+# carries the key. No test checked it.
 [[defaults]]
 domain = "com.apple.Spotlight"
 key = "EnabledPreferenceRules"

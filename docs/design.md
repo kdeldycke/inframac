@@ -152,6 +152,10 @@ meta-package-manager `8.4.0` keeps the comments of the file that `dump --update-
 ```
 
 ```{todo}
+On a desktop where Helium was installed by hand, without Homebrew, run `apply` with the `packages` record that names `desktop.toml`. If `mpm restore` stops with `It seems there is already an App at`, make the change take over the app with `--adopt`, or report the app as a step done by hand: see the docstring of `inframac/ops/packages.py`.
+```
+
+```{todo}
 Check that `launchctl bootout` stops an agent that `RemovableServices` lists, like `com.apple.Siri.agent`, in a session while SIP is on. The test on macOS 27.2.1 ran no session: it saw only that the override of such an agent holds across restarts.
 ```
 

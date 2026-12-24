@@ -39,6 +39,9 @@ roles = ["base"]
 # Opt out of sharing Siri and dictation recordings with Apple, and of search
 # queries data sharing (mSCP: `system_settings_improve_siri_dictation_disable`
 # / `system_settings_improve_search_disable`).
+#
+# Setup scripts write this key as `false` in `com.apple.assistant.backedup`. No
+# test checked that domain.
 [[defaults]]
 domain = "com.apple.assistant.support"
 key = "Siri Data Sharing Opt-In Status"
