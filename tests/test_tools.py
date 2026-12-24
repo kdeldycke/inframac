@@ -6,7 +6,11 @@ import importlib.util
 import plistlib
 from pathlib import Path
 
+import click
 import pytest
+
+from inframac.cli.main import inframac
+from inframac.engine.run import bundled_roles
 
 TOOLS = Path(__file__).parents[1] / "tools"
 
@@ -86,6 +90,27 @@ def test_each_login_is_timed_until_the_agent_of_its_session_checks_in():
         {"agent after": 128, "display gaps": 1},
         {"agent after": 13, "display gaps": 0},
     ]
+
+
+@pytest.mark.parametrize("role", [None, "owner"])
+def test_the_account_add_of_a_first_login_takes_the_role_of_its_option(role):
+    """The real `account add` parses the arguments that the tool gives it."""
+    group, name, *args = load("first_login").account_add("orchard-mac", "alice", role)
+    accounts = inframac.get_command(click.Context(inframac), group)
+    assert isinstance(accounts, click.Group)
+    command = accounts.get_command(click.Context(accounts), name)
+    assert command is not None
+    params = command.make_context(name, args).params
+    assert params["host"] == "orchard-mac"
+    assert params["name"] == "alice"
+    assert params["role"] == role
+
+
+def test_the_role_option_of_a_first_login_takes_each_account_role():
+    tool = load("first_login")
+    roles = tool.account_roles(tool.ROLES.read_text(encoding="UTF-8"))
+    axes = bundled_roles().axes
+    assert sorted(roles) == sorted(role for role in axes if axes[role] == "account")
 
 
 def test_the_password_of_an_account_comes_from_its_reference_in_the_machine_file():

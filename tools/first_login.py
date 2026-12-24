@@ -26,10 +26,13 @@ the login window takes the console of the Mac. See *Tests on a Mac that
 inframac manages* in `AGENTS.md`.
 
     uv run --script tools/first_login.py --inventory DIR MACHINE NAME
-        [--enable-system LABEL]... [--disable-system LABEL]...
+        [--role ROLE] [--enable-system LABEL]... [--disable-system LABEL]...
         [--enable-user LABEL]... [--write DOMAIN KEY TYPE VALUE]...
         [--save DOMAIN]... [--frames 15,45,90] [--relogin] [--mode auto|WxH]
         [--keep] [--out DIR]
+
+`--role` sets the account role that `inframac account add` writes into the
+machine file. Without it, the account gets the `guest` role.
 
 `--enable-system` enables a daemon and loads it, `--disable-system` stops and
 disables one, and `--enable-user` enables an agent in the `user` domain of the
@@ -80,6 +83,9 @@ if TYPE_CHECKING:
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 """The checkout whose inframac the run calls."""
+
+ROLES = REPOSITORY / "inframac" / "data" / "roles.toml"
+"""The roles of inframac: `--role` takes a role of the `account` axis."""
 
 CONSOLE_USERS = "/usr/sbin/ioreg -n Root -d1 -a | /usr/bin/plutil -extract IOConsoleUsers xml1 -o - -"
 """Print the `IOConsoleUsers` array of the I/O registry, one session of the
@@ -670,6 +676,21 @@ def check_ins(log: str, uid: str, starts: list[str]) -> list[dict]:
     return timings
 
 
+def account_roles(text: str) -> list[str]:
+    """The roles of the `account` axis in `text`, the content of a roles file."""
+    return [
+        name for name, role in tomllib.loads(text).items() if role["axis"] == "account"
+    ]
+
+
+def account_add(machine: str, account: str, role: str | None) -> list[str]:
+    """The arguments of `inframac account add` that apply the records of `account`.
+
+    With `role` at `None`, `account add` gives the account its default role.
+    """
+    return ["account", "add", machine, account, *(["--role", role] if role else [])]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -677,6 +698,11 @@ def main() -> int:
     )
     parser.add_argument("machine", help="the machine file, without .toml")
     parser.add_argument("account", help="the short name of the new account")
+    parser.add_argument(
+        "--role",
+        choices=account_roles(ROLES.read_text(encoding="UTF-8")),
+        help="the account role: guest when left out",
+    )
     parser.add_argument("--enable-system", action="append", default=[], metavar="LABEL")
     parser.add_argument(
         "--disable-system", action="append", default=[], metavar="LABEL"
@@ -731,7 +757,7 @@ def main() -> int:
         print(made.stderr[-500:], file=sys.stderr)
         return 1
     added = subprocess.run(
-        [*inframac, "account", "add", args.machine, account],
+        [*inframac, *account_add(args.machine, account, args.role)],
         capture_output=True,
         text=True,
         encoding="UTF-8",
