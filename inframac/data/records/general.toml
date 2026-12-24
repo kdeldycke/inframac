@@ -65,6 +65,14 @@ roles = ["owner"]
 # `0.968627 0.831373 1.000000`. The shared cache of macOS 27.3.1 carries both
 # keys, and `screencapture` the second: no test checked what they change.
 
+# A preferences file of iTerm2 of 2017 holds these keys, in the domain of that
+# app: `AppleAntiAliasingThreshold` and `AppleSmoothFixedFontsSizeThreshold` at
+# 1, `AppleScrollAnimationEnabled` at 0, `NSScrollViewShouldScrollUnderTitlebar`
+# at `false`, and `NSQuotedKeystrokeBinding` and `NSRepeatCountBinding` with
+# empty strings. On macOS 27.3.1, the shared cache carries each of them but
+# `AppleScrollAnimationEnabled`, which no system binary carries. No test checked
+# what the others change.
+
 # Setup scripts set `AppleAquaColorVariant` of the global domain to 6, for the
 # Graphite accent color. On macOS 27.3.1, Music, TV and the shared cache carry
 # that key, and the Dock and WindowManager carry `AppleAccentColor`. A setup

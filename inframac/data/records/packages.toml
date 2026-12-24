@@ -24,6 +24,15 @@
 # `gitcredentials` says. `git config --get-all credential.helper` still lists
 # `osxkeychain` first.
 #
+# With the same `git`, a section for one host changes the helpers of that host
+# alone. In a test, `~/.gitconfig` held a helper under `[credential]`, then an
+# empty `helper =` line and a second helper under
+# `[credential "https://github.com"]`. `git credential fill` then ran the second
+# helper alone for `github.com`. For `gist.github.com`, it ran
+# `git credential-osxkeychain get`, then the first helper. A setup of September
+# 2026 writes such a section for each of these two hosts, with the helper
+# `!/opt/homebrew/bin/gh auth git-credential`.
+#
 # On macOS 27.3.1, no `/etc/gitconfig` exists: with the `git` of the Command
 # Line Tools, `git config --system --list` fails with
 # `fatal: unable to read config file '/etc/gitconfig': No such file or directory`,

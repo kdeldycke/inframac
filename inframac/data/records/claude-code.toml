@@ -1,3 +1,16 @@
+# Claude Code 2.1.352 reads the path of its configuration folder from
+# `CLAUDE_CONFIG_DIR`, with `~/.claude` as the default. Its messages say that
+# `.claude.json` then sits in the folder that the variable names, and that
+# `~/.claude/CLAUDE.md` and `~/.claude/rules` no longer load. Another message
+# says that the variable needs a full path: with `~`, each project gets a folder
+# of its own. So an account that sets the variable to another folder reads
+# neither file of these records.
+#
+# A note of September 2026 says that the install script of the vendor puts
+# Claude Code in `~/.local/bin`. Claude Code 2.1.352 warns when a native
+# installation exists and `PATH` lacks that folder. The warning gives a command
+# that adds the folder to `PATH` in a startup file of the shell.
+
 # Claude Code keeps its state and a few preferences in ~/.claude.json, which it
 # rewrites at every start, so the file cannot be a link into a repository. Set
 # the keys that skip the first-run onboarding, with its theme picker, and the
@@ -77,13 +90,39 @@ transcriptShareDismissed = true
 # Claude Code 2.1.352 carries the names of its built-in modules, like
 # `cc-plugin-telemetry`, `cc-plugin-tips` and `cc-plugin-promos`. A setup of
 # November 2026 turns the first one off in this file, with
-# `"cc-plugin-telemetry@builtin": false` in `enabledPlugins`.
+# `"cc-plugin-telemetry@builtin": false` in `enabledPlugins`. Another setup of
+# that month turns plugins on there, and names their marketplaces in
+# `extraKnownMarketplaces`, a key that Claude Code 2.1.352 carries. That setup
+# says that Claude Code then adds the marketplaces and downloads the plugins in
+# the background, after it starts.
 #
 # ```{todo}
 # In a new account with Claude Code 2.1.352, set
 # `"cc-plugin-telemetry@builtin": false` in `enabledPlugins` of this file.
 # Check whether Claude Code then stops its telemetry, and whether Remote
 # Control still works. If both hold, add the key to this record.
+# ```
+#
+# Claude Code 2.1.352 describes `attribution` in this file as the text that it
+# adds to its commits and pull requests. An empty `commit` or `pr` hides that
+# text. The sessions on the web and in Remote Control also add a link to the
+# session, as a `Claude-Session` trailer of the commit and in the body of the
+# pull request. `sessionUrl` set to `false` omits that link. `attribution` set
+# to `false` hides all three, but the description says that older versions
+# reject that value. Claude Code also describes `includeCoAuthoredBy` as a
+# deprecated key that `attribution` replaces. A setup of November 2026 empties
+# `commit` and `pr`. It also sets `CLAUDE_CODE_SUPPRESS_SESSION_ATTRIBUTION` to
+# `1` in `env`, and says that the variable suppresses the attribution of the
+# session. Claude Code 2.1.352 carries that name once, in a list of names of
+# variables: no test checked what it changes.
+#
+# ```{todo}
+# In a new account with Claude Code 2.1.352, set `commit` and `pr` to empty
+# strings and `sessionUrl` to `false` under `attribution` in this file. Check
+# that the commits and pull requests of a local session and of a Remote Control
+# session then carry no attribution. If so, add these keys to this record. In
+# another new account, set only `CLAUDE_CODE_SUPPRESS_SESSION_ATTRIBUTION` to
+# `1` in `env`, and check what it removes.
 # ```
 [[json]]
 path = "{home}/.claude/settings.json"
