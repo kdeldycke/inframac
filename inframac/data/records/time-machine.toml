@@ -13,7 +13,9 @@ roles = ["owner", "admin", "guest"]
 # Setup scripts run `tmutil disablelocal` to stop the local backups of a
 # laptop. The usage that `tmutil` prints on macOS 27.3.1 lists no such verb: its
 # verbs for local snapshots are `localsnapshot`, `listlocalsnapshots`,
-# `listlocalsnapshotdates`, `deletelocalsnapshots` and `thinlocalsnapshots`.
+# `listlocalsnapshotdates`, `deletelocalsnapshots` and `thinlocalsnapshots`. A
+# script of 2026 runs `tmutil disable` in its place: the manual page of that
+# version says that this verb turns off the automatic backups.
 #
 # A report of 2026 for macOS 15 and later says that a process without full disk
 # access cannot open `/Library/Preferences/com.apple.TimeMachine.plist`, and

@@ -44,6 +44,11 @@ roles = ["desktop", "owner"]
 # `clear-catalog`, with the message
 # `Catalog management is no longer supported.`
 #
+# A completion file of zsh reads the updates that the Mac ignores with
+# `softwareupdate --ignored`. On macOS 27.3.1, `softwareupdate` rejects that
+# option as an `unrecognized option`, and its help lists no option that
+# ignores an update.
+#
 # A report says that a new Mac with macOS 10.14.6 had no
 # `com.apple.SoftwareUpdate` or `com.apple.commerce` file in
 # `/Library/Preferences` until a setting of the updates changed. Without these

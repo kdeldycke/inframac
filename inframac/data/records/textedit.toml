@@ -29,6 +29,10 @@ gates = ["full-disk-access"]
 # of 4 characters and not 8. TextEdit of macOS 27.3.1 carries that key: no test
 # checked it.
 
+# Setup scripts set `CheckSpellingWhileTyping` of the global domain to `true`.
+# Of the system binaries of macOS 27.3.1, only TextEdit carries that key: no
+# test checked it.
+
 # Show All Devices
 [[defaults]]
 domain = "com.apple.DiskUtility"
@@ -56,3 +60,7 @@ container = "com.apple.QuickTimePlayerX"
 key = "MGRecordingCompressionPresetIdentifier"
 value = "MGCompressionPresetMaximumQuality"
 roles = ["desktop", "owner"]
+
+# Setup scripts set `MGPlayMovieOnOpen` of `com.apple.QuickTimePlayerX` to
+# `true`, so that a video plays as soon as it opens. No system binary of macOS
+# 27.3.1 carries that key, so a write of it changes nothing.

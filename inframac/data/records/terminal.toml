@@ -148,6 +148,13 @@ roles = ["workstation"]
 # `[Process completed]`, and took no command. The reply changes the login shell
 # in the advanced options of the account, in Users & Groups.
 #
+# On macOS 27.3.1, `/bin/bash` is GNU bash 3.2.57. An interactive bash prints
+# `The default interactive shell is now zsh.`, then a line that asks for
+# `chsh -s /bin/zsh`, even when the login shell of the account is zsh. It
+# prints nothing for a command that `-c` gives, or with
+# `BASH_SILENCE_DEPRECATION_WARNING=1` in its environment, which setup scripts
+# export from the startup files of zsh.
+#
 # On macOS 27.3.1, Terminal starts the shell of each window with
 # `login -pfl {account} /bin/bash -c "exec -la zsh /bin/zsh"`, where `/bin/zsh`
 # is the login shell of the account. The manual page of `login` says that it

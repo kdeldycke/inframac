@@ -1,6 +1,11 @@
 # The tools each Mac needs before its packages: the Command Line Tools, then
 # Homebrew, its taps, then mpm.
 #
+# Setup scripts run `xcodebuild -license` once `xcode-select --install` ends.
+# On a laptop under macOS 27.3.1, with the Command Line Tools 27.3 and no
+# Xcode, that command fails with
+# `xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance`.
+#
 # On macOS 27.3.1, the `git` of the Command Line Tools 27.3, version
 # `2.54.0 (Apple Git-157)`, reads
 # `/Library/Developer/CommandLineTools/usr/share/git-core/gitconfig`. That file

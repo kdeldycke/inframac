@@ -55,6 +55,10 @@ restart = ["Finder"]
 # window, not in a tab. Finder of macOS 27.3.1 carries that key: no test checked
 # it.
 
+# Setup scripts set `FinderSounds` to `false`, to turn off the sounds of
+# Finder. Finder and the shared cache of macOS 27.3.1 carry that key: no test
+# checked it.
+
 # Don't show icons for hard drives, servers, and removable media on the desktop
 [[defaults]]
 domain = "com.apple.finder"

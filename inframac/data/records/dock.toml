@@ -50,6 +50,12 @@ value = true
 roles = ["owner"]
 restart = ["Dock"]
 
+# Setup scripts set `AppleActionOnDoubleClick` of the global domain to `Fill`,
+# so that a double-click on the title bar of a window makes it fill the screen.
+# On macOS 27.3.1, the shared cache carries that key beside the strings
+# `Minimize`, `Maximize` and `None`, and `Fill` beside the key
+# `AppleMiniaturizeOnDoubleClick`. No test checked what `Fill` changes.
+
 # Enable spring loading for all Dock items
 [[defaults]]
 domain = "com.apple.dock"
@@ -221,11 +227,17 @@ restart = ["Dock"]
 # - `10`: Put display to sleep
 # - `11`: Launchpad
 # - `12`: Notification Center
+# - `13`: Lock Screen
 #
 # A report on macOS 26 says that in a new account, the bottom-right hot corner
 # opens a Quick Note. To turn that corner off, the report sets `wvous-br-corner`
 # to 1 and `wvous-br-modifier` to 0. On macOS 27.3.1, the Dock carries the keys
 # of the four corners, and Desktop & Dock offers *Quick Note* for a hot corner.
+#
+# Setup scripts set a `wvous-*-modifier` key to 524288, the flag of the Option
+# key in AppKit, so that the corner acts only while Option is down. A report
+# says that a corner picked in Desktop & Dock while Option is down also acts
+# only while Option is down. No test checked it on macOS 27.3.1.
 #
 # Top left screen corner → Start screen saver
 [[defaults]]

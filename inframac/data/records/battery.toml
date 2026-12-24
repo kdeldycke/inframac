@@ -125,6 +125,16 @@ roles = ["workstation"]
 # `pmset` of macOS 27.3.1 carries both lines, and the records of a workstation
 # give the battery 10 minutes of display sleep and 5 of system sleep.
 #
+# Setup scripts set `lessbright` to 1 on battery, and `halfdim` to 1. The
+# manual page of `pmset` of macOS 27.3.1 says that `lessbright` turns the
+# display down a little when the Mac moves to that supply, and that with
+# `halfdim`, display sleep goes through half brightness before the display
+# turns off. On a laptop with Apple silicon under that version,
+# `pmset -g custom` lists `lessbright` at 1 on battery, and neither that
+# command nor `pmset -g cap` lists `halfdim`. Setup scripts also set
+# `panicrestart` to 15, to restart the Mac after a freeze: neither the manual
+# page nor the binary of that `pmset` names it.
+#
 # ```{todo}
 # On a laptop under macOS 27.3.1, read what `pmset` prints when `apply` sets
 # these records, then time the idle sleep on battery. If the Mac sleeps later

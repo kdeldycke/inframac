@@ -674,6 +674,23 @@ restart = ["Safari"]
 # for each setting that Safari keeps for one website, like
 # `WBSPerSitePreferenceNameCamera`, and none of these names is for JavaScript.
 
+# Setup scripts set `WarnAboutNonSecureWebsites` of `com.apple.Safari` to
+# `true`, to warn before a website opens over HTTP, and
+# `InstallExtensionUpdatesAutomatically` to `true`, so that Safari updates its
+# extensions by itself. No system binary of macOS 27.3.1 carries either key,
+# so a write of them changes nothing. On that version, the English strings of
+# the Safari framework hold the label
+# *Warn before connecting to a website over HTTP*, and the shared cache holds
+# the key `UseHTTPSOnly` and the method
+# `-[SecurityPreferences toggleHTTPSOnlyEnabled:]`.
+#
+# ```{todo}
+# In Safari on a test Mac with macOS 27.3, find the switch *Warn before
+# connecting to a website over HTTP*, turn it on, and read which key of the
+# container of Safari changes, like `UseHTTPSOnly`. Then give that key to every
+# account, as a setting that protects privacy.
+# ```
+
 # Block pop-up windows
 [[defaults]]
 domain = "com.apple.Safari"

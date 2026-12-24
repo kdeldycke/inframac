@@ -38,13 +38,19 @@ roles = ["owner"]
 # `CGFontRenderingFontSmoothingDisabled` to `false`, to turn subpixel
 # antialiasing back on.
 
-# Setup scripts set `AppleFontSmoothing` of the global domain to 2, for subpixel
-# font rendering on screens that Apple did not make. A script of 2026 says that
-# macOS 10.14 removed subpixel rendering, and that the key now sets the weight
-# of the strokes. Setup scripts also carry a command that sets
+# Setup scripts set `AppleFontSmoothing` of the global domain to 1 or 2, for
+# subpixel font rendering on screens that Apple did not make. A script of 2026
+# says that macOS 10.14 removed subpixel rendering, and that the key now sets
+# the weight of the strokes. Setup scripts also carry a command that sets
 # `AppleHighlightColor` to three numbers, the red, green and blue of the color
-# of selected text. The shared cache of macOS 27.3.1 carries both keys, and
+# of selected text. A script of 2025 adds the word `Other` after them, for a
+# color of its own. The shared cache of macOS 27.3.1 carries both keys, and
 # `screencapture` the second: no test checked what they change.
+
+# Setup scripts set `AppleAquaColorVariant` of the global domain to 6, for the
+# Graphite accent color. On macOS 27.3.1, Music, TV and the shared cache carry
+# that key, and the Dock and WindowManager carry `AppleAccentColor`. No test
+# checked which of the two keys the Appearance pane writes.
 
 # Set sidebar icon size to medium: 3 sets it to large. The Appearance pane of
 # macOS 27.3.1 carries this key.
@@ -417,6 +423,10 @@ roles = ["owner"]
 # Setup scripts carry a command that sets the same key to `true` in the global
 # domain, so that each app keeps its windows when it quits. The Desktop & Dock
 # pane of macOS 27.3.1 carries that key.
+#
+# Setup scripts also set `ApplePersistenceIgnoreState` of `com.apple.Preview`
+# to `YES`, so that Preview opens a file without the files of its last session.
+# The shared cache of macOS 27.3.1 carries that key: no test checked it.
 [[defaults]]
 domain = "com.apple.systempreferences"
 key = "NSQuitAlwaysKeepsWindows"

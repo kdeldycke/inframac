@@ -88,6 +88,11 @@ roles = ["server"]
 # No chime at startup: the switch Play sound on startup of the Sound pane reads
 # `StartupMute`. With `coreaudiod` off, as the service records leave it while
 # SIP is off, the Sound pane lists no output device, so no record mutes one.
+#
+# Setup scripts set `SystemAudioVolume` to `%80` to turn the chime down. On a
+# laptop with Apple silicon under macOS 27.3.1, `nvram` read `%80` for that
+# variable, and found no `StartupMute`: no test checked what
+# `SystemAudioVolume` changes there.
 [[nvram]]
 name = "StartupMute"
 value = "%01"

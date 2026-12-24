@@ -51,6 +51,12 @@ key = "disable-shadow"
 value = true
 roles = ["owner"]
 
+# Setup scripts set `showsCursor` of this domain to `true`, to show the pointer
+# in screenshots, and `name` to a word that replaces `Screenshot` in the names
+# of the files. No test checked them, and a scan cannot tell for keys of 11 and
+# 4 bytes. On macOS 27.3.1, `screencaptureui` carries the label
+# *Show Mouse Pointer* and the method `optionsShowMouseCursor:`.
+
 # The names of the screenshots keep their date and time. With `include-date`
 # `false`, macOS 15.3 names them `Screenshot.png`, then `Screenshot 1.png`,
 # `Screenshot 2.png` and so on, and a new one takes the first free number.

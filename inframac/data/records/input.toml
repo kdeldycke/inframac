@@ -283,6 +283,10 @@ key = "AppleMetricUnits"
 value = true
 roles = ["owner"]
 
+# Setup scripts also set `AppleTemperatureUnit` of the global domain to
+# `Celsius`. On macOS 27.3.1, the shared cache carries that key beside
+# `AppleMetricUnits` and `AppleMeasurementUnits`: no test checked it.
+
 # Show language menu in the top right corner of the boot screen
 [[defaults]]
 domain = "/Library/Preferences/com.apple.loginwindow"
