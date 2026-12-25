@@ -459,6 +459,13 @@ tested = { "27.2.1" = "works" }
 # `TALAppsToRelaunchAtLogin`. On a desktop under that version, that ByHost file
 # of an account held no key: no test checked the hook.
 #
+# On macOS 27.3.1, the scripting dictionary of System Events says that its
+# `restart` and `shut down` commands always save the state, unless their
+# `state saving preference` parameter is `true`. With `true`, they follow the
+# choice of the user. A setup script of 2022 restarts and shuts down the Mac
+# with these commands and no parameter: no test checked whether the apps then
+# open again at the next login, with this record.
+#
 # ```{todo}
 # In a new `guest` account of macOS 27.3, set `ApplePersistence` to `false` in
 # the global domain without this record. Open an app, log out, then log in

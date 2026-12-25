@@ -15,6 +15,13 @@
 # show the menu bar* to *Always* once, in System Settings > Control Center: no
 # test checked it.
 #
+# On macOS 27.3.1, the scripting dictionary of System Events gives its
+# `dock preferences` an `autohide menu bar` property, a boolean. A setup script
+# of 2022 hides the menu bar with
+# `set autohide menu bar to not autohide menu bar`, which changes the value to
+# its opposite. No test checked whether the change applies at once, nor which
+# value of *Automatically hide and show the menu bar* the property sets.
+#
 # On macOS 13.5, *Automatically hide and show the menu bar* is in System
 # Settings > Desktop & Dock. On macOS 14 and 15.1, it is in Control Center,
 # under *Menu Bar Only*. On macOS 27.3.1, the string tables of both panes hold

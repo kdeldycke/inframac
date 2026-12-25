@@ -231,6 +231,12 @@ restart = ["Dock"]
 # that key: no test checked it.
 
 # Automatically hide and show the Dock
+#
+# On macOS 27.3.1, the scripting dictionary of System Events gives its
+# `dock preferences` an `autohide` property, a boolean. A setup script of 2022
+# hides the Dock with `set the autohide of the dock preferences to true`, and
+# does not restart the Dock: no test checked whether the Dock then hides at
+# once.
 [[defaults]]
 domain = "com.apple.dock"
 key = "autohide"

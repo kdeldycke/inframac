@@ -30,6 +30,11 @@ does not add the app to the list, where a read of a protected file does. TCC
 also ties a grant to the code signature of the app: a report says that, on
 macOS 26.5.2, an app signed again ad hoc lost its grants, and macOS asked again.
 
+A setup script of 2022 for macOS 13.1 opens System Settings, and
+`/opt/homebrew/bin` in Finder, then asks the person to drag two programs into
+the Accessibility list, so that they hold the access before they start: no
+test checked it.
+
 A report of 2026 says that TCC follows a symbolic link to its target, and keys
 the grant of a program with no stable signature on the path of the target. A
 program that each update puts at a new path, like the `Cellar` folder of
