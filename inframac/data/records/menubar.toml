@@ -15,6 +15,18 @@
 # show the menu bar* to *Always* once, in System Settings > Control Center: no
 # test checked it.
 #
+# Another setup script of 2026 writes `_HIHideMenuBar` in the global domain and
+# in that of the current host. It also sets `AutoHideMenuBarOption` of
+# `com.apple.controlcenter` to 0 for *Always* and to 3 for *Never*. Then it
+# restarts the Dock, Control Center and `SystemUIServer`. On macOS 27.3.1, the
+# shared cache carries no `AutoHideMenuBarOption`. Of the two panes of System
+# Settings that hold that setting, only *Menu Bar* carries it, beside
+# `AppleMenuBarVisibleInFullscreen`. That setting offers *Always*, *On Desktop
+# Only*, *In Full Screen Only* and *Never*: no test checked which value each
+# choice writes. The script also sets `AutoHide` of `com.apple.WindowManager` to
+# the value of `_HIHideMenuBar`. A scan cannot tell for a key of 8 bytes, and no
+# test checked what it changes.
+#
 # On macOS 27.3.1, the scripting dictionary of System Events gives its
 # `dock preferences` an `autohide menu bar` property, a boolean. A setup script
 # of 2022 hides the menu bar with
@@ -25,7 +37,10 @@
 # On macOS 13.5, *Automatically hide and show the menu bar* is in System
 # Settings > Desktop & Dock. On macOS 14 and 15.1, it is in Control Center,
 # under *Menu Bar Only*. On macOS 27.3.1, the string tables of both panes hold
-# that label.
+# that label. On that version, the pane of Control Center, the extension
+# `com.apple.ControlCenter-Settings.extension`, is named *Menu Bar*. A script of
+# 2026 finds the menu of the setting there by its accessibility identifier,
+# `autohide-menubar`, which the binary of the pane carries.
 
 # Enable input menu in menu bar.
 [[defaults]]

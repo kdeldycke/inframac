@@ -1752,7 +1752,7 @@ description = "Registers the login items of apps."
 #
 # The manual page of `atsutil` says that `sudo atsutil databases -remove` deletes the font databases and caches of `fontd`, for the system and the current account. With `-removeUser` in place of `-remove`, it deletes those of the current account only. It adds that `fontd` builds them again from the standard font folders at the next logout, restart or start of `fontd`. The removal can lose the fonts turned on outside those folders, the font faces turned off and the font libraries.
 #
-# A setup of 2023 moves its fonts from `~/.fonts` into `~/Library/Fonts`. It says that macOS reads no font from `~/.fonts`, and no font that a symbolic link in `~/Library/Fonts` points to. No test checked it.
+# A setup of 2023 moves its fonts from `~/.fonts` into `~/Library/Fonts`. It says that macOS reads no font from `~/.fonts`, and no font that a symbolic link in `~/Library/Fonts` points to. A setup script of 2026 copies a font into `~/Library/Fonts` in place of a link, and says that CoreText ignores a symbolic link that points into a hidden folder. No test checked either claim.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 56 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd"

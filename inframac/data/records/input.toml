@@ -29,6 +29,13 @@ roles = ["owner"]
 # sets this key. The same report says that the key acts on a mouse alone, not
 # on a trackpad, and that a change applies at the next login. On macOS 27.3.1,
 # the Mouse settings still name that switch.
+#
+# A dotfiles repository of 2021 holds a program that turns off the acceleration
+# of a mouse or a trackpad. It opens the HID system with `NXOpenEventStatus`,
+# then sets `HIDMouseAcceleration` or `HIDTrackpadAcceleration` with
+# `IOHIDSetParameter`. The SDK of macOS 27.3 marks both calls as deprecated from
+# macOS 10.12. The shared cache of macOS 27.3.1 carries the names of both
+# parameters: no test checked the program.
 
 # A setup script of 2015 sets `CGDisableCursorLocationMagnification` of the
 # global domain to `true`, so that a shake of the mouse no longer makes the
@@ -237,7 +244,9 @@ roles = ["owner"]
 # `~/Library/KeyBindings/DefaultKeyBinding.dict`, which maps keys to the actions
 # of the text fields of apps, like `"^w" = "deleteWordBackward:";` for
 # Control-W. The shared cache of macOS 27.3.1 carries the path
-# `KeyBindings/DefaultKeyBinding.dict`: no test checked it.
+# `KeyBindings/DefaultKeyBinding.dict`: no test checked it. No system binary of
+# that version carries `DefaultKeyBindings.dict`, with an `s`, the name that a
+# setup script of 2017 gave the file at first.
 
 # Disable press-and-hold for keys in favor of key repeat, in every account. In
 # an `admin` account with press-and-hold on, a held key did not repeat, and

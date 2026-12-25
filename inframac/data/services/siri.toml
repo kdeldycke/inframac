@@ -260,6 +260,8 @@ description = "Private Cloud Compute, which runs requests of Apple Intelligence 
 [agent."com.apple.siriactionsd"]
 # It also runs the Shortcuts app.
 #
+# On macOS 27.3.1, the entitlements of `/usr/bin/shortcuts` let it look up two Mach services of this agent: `com.apple.siriactionsd.xpc` and `com.apple.siri.VoiceShortcuts.xpc`. The manual page of `shortcuts` says that `shortcuts run` takes the input of a shortcut from a file with `--input-path`, or from the standard input with `--input-path -`. No test checked `shortcuts run` with this agent off.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 634 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/VoiceShortcuts.framework/Versions/A/Support/siriactionsd"
 starts = ["on an event", "on demand"]
