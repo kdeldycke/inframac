@@ -29,6 +29,9 @@ was not set: no test checked what a change of it does. The scripts for OS X
 of Apple works on a Mac other than a MacBook Air: no test checked it either. A
 report on macOS 10.12 says that `sudo nvram boot-args="mbasd=1"` printed
 `nvram: Error setting variable - 'boot-args': (iokit/common) general error`.
+A report on macOS 10.15 shows
+`nvram: Error setting variable - 'boot-args': (iokit/common) not permitted`
+for the same command.
 
 Other setup scripts set `boot-args` to `-v`, for a verbose startup. A report of
 2017 says that the Mac then shows lines of text after the login and before the

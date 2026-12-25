@@ -227,6 +227,13 @@ key = "closeViewZoomFollowsFocus"
 value = true
 roles = ["owner"]
 
+# A setup script of 2019 sets `closeViewSmoothImages` of
+# `com.apple.universalaccess` to `false`, so that the zoom of the screen
+# enlarges the pixels without smoothing. On macOS 27.3.1, the shared cache
+# carries that key beside the other keys of the zoom, and the Accessibility
+# settings carry the label *Smooth images* for the zoom: no test checked that
+# this setting writes the key.
+
 # Setup scripts set `com.apple.keyboard.fnState` of the global domain to
 # `false`, so that the keys of the top row run the features printed on them.
 # They set `AppleFnUsageType` of `com.apple.HIToolbox` to 1, so that the Fn or
@@ -334,6 +341,12 @@ roles = ["owner", "admin", "guest"]
 # `hidutil property --get UserKeyMapping` prints the mapping of each service of
 # the HID event system, by its registry ID, and `(null)` for a service with no
 # mapping.
+#
+# Another setup script of 2026 maps Caps Lock to the left Control key,
+# `0x7000000E0`, with a launch agent of the same kind. To check the mapping, it
+# searches the output of `hidutil property --get UserKeyMapping` for
+# `HIDKeyboardModifierMappingDst = 30064771296`, the same value in decimal: no
+# test checked that output.
 
 # A setup of 2023 writes `~/Library/KeyBindings/DefaultKeyBinding.dict`, which
 # adds to the key bindings of the Cocoa text system. It stops the alert sound of

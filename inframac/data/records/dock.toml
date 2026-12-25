@@ -279,9 +279,10 @@ restart = ["Dock"]
 # Note.
 #
 # Setup scripts set a `wvous-*-modifier` key to 524288, the flag of the Option
-# key in AppKit, so that the corner acts only while Option is down. A report
-# says that a corner picked in Desktop & Dock while Option is down also acts
-# only while Option is down. No test checked it on macOS 27.3.1.
+# key in AppKit, so that the corner acts only while Option is down. A setup
+# script of 2019 sets 1048576, the flag of the Command key. A report says that a
+# corner picked in Desktop & Dock while Option is down also acts only while
+# Option is down. No test checked it on macOS 27.3.1.
 #
 # Top left screen corner → Start screen saver
 [[defaults]]

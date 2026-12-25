@@ -117,6 +117,13 @@ an event tap with no error, and the tap gets no event. The same report says that
 27.3.1, `tccd` carries `kTCCServiceAudioCapture`, for the audio of the system: a
 report of 2026 grants it in the Screen & System Audio Recording list, beside
 `ScreenCapture`.
+
+A setup script of 2019 writes `/private/var/db/.AccessibilityAPIEnabled` as
+root, then makes it read-only, to turn on the access for assistive devices. On
+macOS 27.3.1, that file did not exist. The shared cache carries its name once,
+beside strings of the migration from another Mac, like
+`SystemMigrationGatherSpotlightInformation`: no test checked whether the file
+changes anything.
 """
 
 from __future__ import annotations

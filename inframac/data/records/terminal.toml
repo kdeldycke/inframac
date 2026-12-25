@@ -535,6 +535,15 @@ roles = ["workstation"]
 # as `en_US.UTF-8` from the startup files of fish and zsh. With it, each session
 # that `ssh` opens on another Mac gets these values too.
 #
+# A setup script of 2026 sets `LANG` to `en_US.UTF-8` in place of `en_US`. On
+# macOS 27.3.1, `locale charmap` prints `UTF-8` for `en_US.UTF-8`, and an empty
+# line for `en_US`. With `LANG=en_US`, the Python 3.9.6 of the Command Line
+# Tools stops at its start with
+# `Fatal Python error: config_get_locale_encoding: failed to get the locale encoding: nl_langinfo(CODESET) failed`,
+# and `/usr/bin/ruby` takes `ASCII-8BIT` as its default external encoding. The
+# `LC_CTYPE` of both locales links to that of `C.UTF-8`, so zsh and bash count
+# `é` as one character with both.
+#
 # A setup of 2022 copies the entry of kitty into `~/.terminfo/78/xterm-kitty`,
 # as a fix for SSH. It also links `~/.terminfo/61/alacritty` to the entry in the
 # bundle of Alacritty. On macOS 27.3.1, the manual page of `terminfo` says that

@@ -45,10 +45,11 @@ still index. The read of `/` does not show such a volume.
 Setup scripts write `/Volumes` in `Exclusions` of
 `/.Spotlight-V100/VolumeConfiguration`, so that Spotlight indexes no volume
 that mounts later. A report says that, on macOS 10.14, this write failed with
-`Could not write domain`. On macOS 27.3.1, the sealed system volume holds no
-`/.Spotlight-V100`: that folder sits on the Data volume, at
-`/System/Volumes/Data/.Spotlight-V100`. No test checked whether Spotlight reads
-`Exclusions` there.
+`Could not write domain`. On macOS 10.15, another report shows the whole line:
+`Could not write domain /.Spotlight-V100/VolumeConfiguration; exiting`. On
+macOS 27.3.1, the sealed system volume holds no `/.Spotlight-V100`: that folder
+sits on the Data volume, at `/System/Volumes/Data/.Spotlight-V100`. No test
+checked whether Spotlight reads `Exclusions` there.
 
 A setup script of 2026 writes an empty `.metadata_never_index` file into each
 folder that Spotlight must skip, like the build folders of projects. On macOS

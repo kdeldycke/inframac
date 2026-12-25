@@ -83,9 +83,13 @@ roles = ["base"]
 # scripts set 0 and delete that copy, `/private/var/vm/sleepimage`, which held
 # 2 GB on a laptop with 128 GB under that version. The page also says that the
 # Mac writes no copy once `hibernatemode`, `standby` and `autopoweroff` are
-# all 0. Setup scripts also set `tcpkeepalive` to 0, which `pmset -g cap` lists
-# on Apple silicon with macOS 27.3.1, and which the manual page does not
-# describe.
+# all 0.
+# A report on macOS 10.15 shows that `sudo touch` and `sudo chflags uchg` fail
+# on that file with `Operation not permitted`, and that `sudo rm` asks first,
+# with `override rw------T  root/wheel for /private/var/vm/sleepimage?`. On
+# macOS 27.3.1, the file had the mode `rw------T` and no file flag.
+# Setup scripts also set `tcpkeepalive` to 0, which `pmset -g cap` lists on
+# Apple silicon with macOS 27.3.1, and which the manual page does not describe.
 # The binary of `pmset` carries a warning for that change:
 # `Warning: This option disables TCP Keep Alive mechanism when system is sleeping.`
 # `This will result in some critical features like 'Find My Mac' not to function properly.`
