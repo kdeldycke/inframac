@@ -88,6 +88,11 @@ value = 2
 roles = ["owner"]
 
 # Always show scrollbars
+#
+# A setup script of 2026 writes `AppleShowScrollbars`, with a lowercase `b`, to
+# `com.apple.Terminal`, to show the scroll bars of Terminal only during a
+# scroll. No system binary of macOS 27.3.1 carries that spelling, so the write
+# changes nothing.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleShowScrollBars"
@@ -638,3 +643,25 @@ domain = "NSGlobalDomain"
 key = "com.apple.sound.beep.volume"
 value = 0.0
 roles = ["admin", "guest"]
+
+# A setup script of 2026 writes `com.apple.sound.uiaudio.enabled` to the domain
+# `com.apple.systemsound`, where the record of that key writes the global
+# domain. On macOS 27.3.1, the shared cache carries the key beside the other
+# keys of alert sounds, with no name of a domain. It also names
+# `Library/Preferences/com.apple.systemsound.plist`, in a list of the
+# preferences files of an account. No test checked which domain *Play user
+# interface sound effects* of Sound settings writes.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, turn off *Play user interface sound effects* in
+# Sound settings, then read `com.apple.sound.uiaudio.enabled` in the global
+# domain and in `com.apple.systemsound`. If only `com.apple.systemsound`
+# changes, move the record of that key to that domain.
+# ```
+#
+# A setup script of 2023 sets the alert sound with `com.apple.sound.beep.sound`
+# of the global domain, to the path of a file of `/System/Library/Sounds`, like
+# `Tink.aiff`. On macOS 27.3.1, that folder holds 14 sounds, and Sound settings
+# give each one another name, like *Boop* for `Tink` and *Funky* for `Funk`. The
+# shared cache carries the key, followed by the path of `Tink.aiff`: no test
+# checked whether that sound is the default.

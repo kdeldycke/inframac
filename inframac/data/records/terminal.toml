@@ -49,6 +49,15 @@ roles = ["desktop", "owner"]
 # key, at 2. Setup scripts set it in the Basic profile with `PlistBuddy`, whose
 # `Set` fails on an entry that the file does not hold, with
 # `Set: Entry, ":Window Settings:Basic:shellExitAction", Does Not Exist`.
+#
+# In a profile, `TerminalType` holds *Declare terminal as*, in the Advanced tab.
+# Terminal sets `TERM` in the shell to that value. A setup script of 2023 sets
+# it to `ansi`, so that the numeric keypad types digits. On macOS 27.3.1, the
+# `ansi` entry of `/usr/share/terminfo` holds no `smkx`, which turns on the
+# application mode of the keypad. The `xterm-256color` entry holds
+# `smkx=\E[?1h\E=`, and `kent=\EOM` for the Enter key of the keypad in that
+# mode. The same tab holds *Allow VT100 application keypad mode*, the key
+# `StrictVTKeypad` of a profile: no test checked it.
 [[defaults]]
 domain = "com.apple.Terminal"
 key = "Window Settings"
@@ -414,6 +423,15 @@ roles = ["workstation"]
 # `ssh-terminfo`, it installs its entry on the host with `tic`. On macOS 27.3.1,
 # `/etc/ssh/sshd_config.d/100-macos.conf` accepts only `LANG` and `LC_*` with
 # `AcceptEnv`, so the `sshd` of a Mac drops the three other variables.
+#
+# A setup of 2026 says that `sudo` drops `TERMINFO`, which Ghostty sets to a
+# folder in its bundle. In a session of Ghostty, it adds
+# `--preserve-env=TERMINFO` to each `sudo` command, except `sudoedit`, which
+# takes no `--preserve-env`. On macOS 27.3.1, the manual page of `sudo` lists no
+# such option for `sudoedit`. The manual page of `sudoers` says that
+# `env_reset`, on by default, gives a command a minimal environment: it keeps a
+# variable of the account, like `TERM`, only when `env_check` or `env_keep`
+# allows it.
 #
 # On macOS 27.3.1, `/etc/ssh/ssh_config.d/100-macos.conf` sends `LANG` and
 # `LC_*` to each host with `SendEnv`. So a session that `ssh` opens on another

@@ -23,6 +23,10 @@ gates = ["full-disk-access"]
 restart = ["Mail"]
 
 # Disable automatic spell checking
+#
+# A setup script of 2026 sets this key to `InlineSpellCheckingEnabled`, to check
+# the spelling during typing, with `WebContinuousSpellCheckingEnabled` at
+# `true`. Mail of macOS 27.3.1 carries both names: no test checked them.
 [[defaults]]
 domain = "com.apple.mail"
 key = "SpellCheckingBehavior"
@@ -57,6 +61,11 @@ Send = "@\u21a9"
 # an item of the Window menu, the shortcut `@~^f`: Command, Option, Control and
 # F. Of the system binaries of macOS 27.3.1, only the shared cache carries that
 # key: no test checked the global domain.
+#
+# A setup script of 2014 adds each shortcut of Mail twice: under the English
+# title of its menu item, like `Send`, and under the Czech one, like `Odeslat`.
+# On macOS 27.3.1, the main menu of Mail gives these two titles to the same
+# item. No test checked whether a shortcut follows the language of the menus.
 
 # Display emails in threaded mode, sorted by date
 #
@@ -98,5 +107,24 @@ SortOrder = "received-date"
 # as read when it opens, and `ConversationViewSortDescending` at `true` puts the
 # newest message first. `IndexTrash` at `false` keeps the messages of the Trash
 # out of a search. `AutoFetch` at `true`, with `PollTime` at `-1`, checks for
-# new messages automatically, in place of every 5 minutes. No test checked
-# these keys.
+# new messages automatically, in place of every 5 minutes. No test checked these
+# keys. A setup script of 2026 says that `PollTime` at `-1` makes Mail check for
+# new messages only on request: no test checked which claim holds.
+
+# A setup script of 2026 writes 12 more keys of `com.apple.mail` that Mail of
+# macOS 27.3.1 carries. `AddLinkPreviews` at `false` shows a link in a message
+# without its preview. `BottomPreview` at `true` shows the message below the
+# list, and at `false` beside it. `ColumnLayoutMessageList` at `false` gives
+# each message of the list one line. `EnableContactPhotos` at `true` shows the
+# photos of the contacts in the list. `ThreadingDefault` at `true` groups the
+# messages by conversation. `MailShowFlags` at `false` hides the column of
+# flags, and `FlagColorToDisplay` sets the color of the flags to show.
+# `ShowCcHeader`, `ShowBccHeader`, `ShowReplyToHeader` and `ShowPriorityControl`
+# show or hide these fields in a new message. `MessageListNextMessageDirection`
+# sets the direction of the move to the next message. No test checked these
+# keys.
+#
+# The same script sets `HeaderDetail` to `Default`, and the fonts of messages
+# with `NSFont`, `NSFontSize`, `NSFixedPitchFont` and `NSFixedPitchFontSize`.
+# The shared cache of macOS 27.3.1 carries these five keys: no test checked them
+# in Mail.

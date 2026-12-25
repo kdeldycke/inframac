@@ -187,6 +187,10 @@ roles = ["owner"]
 # Hardening scripts also set `keyboardNavigation` of `com.apple.universalaccess`
 # to `true`. On macOS 27.3.1, `MenuBarAgent` is the only system binary that
 # carries that key.
+#
+# A setup script of 2026 sets this key to 1, and says that Tab then moves only
+# between text boxes and lists. On macOS 27.3.1, Keyboard settings call the
+# setting *Keyboard navigation*: no test checked the value that it writes.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleKeyboardUIMode"
@@ -296,7 +300,8 @@ roles = ["owner", "admin", "guest"]
 # A setup script of 2013 sets `kDim` of `com.apple.BezelServices` to `true`, so
 # that the keyboard of a MacBook lights up in low light, and `kDimTime` to 300,
 # so that the light goes off after 5 minutes without use. No test checked them,
-# and a scan cannot tell for keys of 4 and 8 bytes.
+# and a scan cannot tell for keys of 4 and 8 bytes. A setup script of 2026 calls
+# both keys obsolete, and drops them.
 #
 # A setup script of 2026 sets that delay as root, with `Keyboard Dim Time` at 30
 # in `/var/root/Library/Preferences/com.apple.CoreBrightness.plist`, then

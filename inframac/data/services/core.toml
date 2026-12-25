@@ -1423,6 +1423,8 @@ description = "Frees purgeable space, like old local snapshots, when the disk fi
 #
 # Setup scripts run `defaults read` on a domain after a change that `PlistBuddy` writes in its file. On a laptop under macOS 27.3.1, after a `defaults write` of a key in a scratch domain named by its path, `PlistBuddy` changed the value in the file, and `defaults read` printed the new value at once. No test checked a domain named by its name, or what an app that runs reads.
 #
+# A setup script of 2023 converts its copy of `com.apple.Terminal.plist` to XML with `plutil -convert xml1`. It says that a restore needs the binary format again, with `plutil -convert binary1`, before it copies the file to `~/Library/Preferences` and quits Terminal. On macOS 27.3.1, `defaults read` of a scratch domain named by its path printed the keys of a file in XML format. No test checked a domain named by its name.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 30 MB, in the sessions of 3 accounts.
 program = "/usr/sbin/cfprefsd"
 starts = ["on demand"]
