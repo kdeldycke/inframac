@@ -39,6 +39,25 @@ nothing in the system domain. A kill does not help either: launchd starts the
 service again at the next call of a client. Such a record is blocked while SIP
 is on, and its manual step turns SIP off.
 
+On macOS 27.3.1 with SIP on, launchd drops the overrides of the system domain at
+startup. It drops those of an account when it creates the domain of the
+account: at a login, an SSH login included, or at `launchctl print-disabled
+user/{uid}` as root, which `check` runs. It then logs `Clearing enabled state
+for service {label}` for each override, and rewrites the file of the account.
+`launchctl disable` still writes the override while SIP is on, and the override
+applies after a startup with the file system protections of SIP off. launchd
+also dropped the override of `com.apple.mobiledeviceupdater`, which the
+`InstallerRemovableServices` of the same file lists. It kept the override of
+`com.apple.CSCSupportd`, but started that daemon at startup anyway.
+
+`csrutil enable --without fs` turns SIP on apart from its file system
+protections. On macOS 27.3.1, launchd then keeps and applies every override, as
+with SIP off: across two startups, in the domain that it creates for an account,
+and for the overrides that `launchctl disable` wrote while SIP was on. `bootout`
+stops the services of macOS too, apart from `com.apple.cloudtelemetryd`: see its
+note in `inframac/data/services/analytics.toml`. The `sip` fact reads that
+configuration as unknown, so the records of services apply.
+
 launchd also starts a service that `launchctl print` marks `force-enabled`
 whatever its override, with SIP on or off, so no record keeps it off. The
 services page lists the 15 such services of macOS 27.2.1.
@@ -49,7 +68,9 @@ The services that the `RemovableServices` of
 hold across restarts, even when SIP comes back on. So their records apply while
 SIP is on too. A record reads that list from the file of the machine, once per
 run, and only while SIP is on. The override of an agent holds too, like that of
-`com.apple.Siri.agent` in the `user` domain of an account.
+`com.apple.Siri.agent` in the `user` domain of an account. On macOS 27.3.1 with
+SIP on, `launchctl bootout` stopped that agent in a session, and
+`com.apple.deviceinterfaced` in the system domain.
 """
 
 from __future__ import annotations

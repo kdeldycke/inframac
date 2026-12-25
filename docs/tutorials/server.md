@@ -353,29 +353,36 @@ Set it to the memory of the Mac minus what macOS uses at the login window, plus 
 
 ## SIP on or off
 
-Servers and their `admin` and `guest` accounts turn off more than half of the background services of macOS 27.2.1, and Spotlight. `launchd` keeps them off only while System Integrity Protection is off, apart from 12 daemons and 3 agents that its `RemovableServices` lists, whose records apply with SIP on too. With SIP on, it loads them at each startup whatever their override, and their records report ✋ blocked, which a drift check does not count as a change. A LaunchDaemon that writes the overrides again at each startup does not help: `launchd` refuses to stop a service that it loaded. A kill does not help either: on macOS 27.2.1, 34 of the 56 daemons that root killed ran again within 10 seconds, and `launchd` starts the others at the next call of a client. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
+Servers and their `admin` and `guest` accounts turn off more than half of the background services of macOS 27.2.1, and Spotlight. `launchd` keeps them off only while the file system protections of System Integrity Protection are off, apart from 12 daemons and 3 agents that its `RemovableServices` lists, whose records apply with SIP on too. With SIP on, it loads them at each startup whatever their override, and their records report ✋ blocked, which a drift check does not count as a change. On macOS 27.3.1, `csrutil enable --without fs` turns SIP on apart from these protections, and `launchd` then keeps the services off, as with SIP off. A LaunchDaemon that writes the overrides again at each startup does not help: `launchd` refuses to stop a service that it loaded. A kill does not help either: on macOS 27.2.1, 34 of the 56 daemons that root killed ran again within 10 seconds, and `launchd` starts the others at the next call of a client. Whether to run a server with SIP off is a policy choice. Apple advises to turn SIP off [only for a short time](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection).
 
-The values below come from the server role of inframac `0.4.0.dev0`, which turned off 177 daemons, and 359 agents in the `admin` account. The Mac was a MacBook Pro M1 Pro with 32 GB, under macOS 27.3.1, with SIP off. For the SIP on column, the overrides of the role were cleared on the same Mac, except those that `RemovableServices` lists, which `launchd` keeps with SIP on.
+The values below come from the server role of inframac `0.4.0.dev0`, which turned off 177 daemons, and 359 agents in the `admin` account. The Mac was a laptop with 32 GB, under macOS 27.3.1, with SIP off. For the SIP on column, the overrides of the role were cleared on the same Mac, except those that `RemovableServices` lists, which `launchd` keeps with SIP on.
 
 Memory in use is the anonymous memory that is not purgeable, plus the wired and the compressed memory, from `vm_stat`. The memory of the processes is the sum of their physical footprints, from `footprint -a`. Each value is the mean of the samples 10 to 20 minutes after the startup, or 10 to 15 minutes after the login of the `admin` account. That account ran the same servers in both columns. Its session began 24 minutes after the startup with SIP on, and 69 minutes after it with SIP off.
 
-|                                                                                 |    SIP on     |       SIP off       |
-| :------------------------------------------------------------------------------ | :-----------: | :-----------------: |
-| Memory in use, at the login window                                              |    3.8 GB     |       2.4 GB        |
-| Memory of all processes, at the login window                                    |    1.79 GB    |       1.35 GB       |
-| Processes, at the login window                                                  |      271      |         161         |
-| Memory in use, in a session                                                     |    11.5 GB    |       3.1 GB        |
-| Memory of the processes of the account, in a session                            |    3.07 GB    |       0.97 GB       |
-| Processes of the account, in a session                                          |      420      |         70          |
-| The services stay off                                                           |      ❌       |         ✅          |
-| Startup security                                                                | Full Security | Permissive Security |
-| The Mac starts only a macOS that Apple signed                                   |      ✅       |         ❌          |
-| The Mac loads only the kernel extensions of macOS                               |      ✅       |         ❌          |
-| Root cannot change the protected files of macOS, like the rules of XProtect     |      ✅       |         ❌          |
-| Root cannot attach a debugger to the processes of macOS, like the window server |      ✅       |         ❌          |
-| The system volume stays sealed                                                  |      ✅       |         ✅          |
-| SSH, Screen Sharing and Tailscale work                                          |      ✅       |         ✅          |
-| `softwareupdate --list` lists the updates of macOS, outside `inframac update`   |      ✅       |         ❌          |
+|                                                      | SIP on  | SIP off |
+| :--------------------------------------------------- | :-----: | :-----: |
+| Memory in use, at the login window                   | 3.8 GB  | 2.4 GB  |
+| Memory of all processes, at the login window         | 1.79 GB | 1.35 GB |
+| Processes, at the login window                       |   271   |   161   |
+| Memory in use, in a session                          | 11.5 GB | 3.1 GB  |
+| Memory of the processes of the account, in a session | 3.07 GB | 0.97 GB |
+| Processes of the account, in a session               |   420   |   70    |
+
+On the same Mac under macOS 27.3.1, one sample 12 minutes after a startup with SIP on counted 271 processes at the login window, and 3.2 GB of memory in use. With `csrutil enable --without fs` and the records of the role, it counted 168 processes and 2.3 GB. 12 minutes after the login of an `admin` account made for the test, which ran no server, the account ran 370 processes with SIP on, 64 with `--without fs`, and 63 with SIP off.
+
+The column `--without fs` comes from `csrutil status` and `bputil -d` under `csrutil enable --without fs`, and from tests as root: a write to `TCC.db` and to `/Library/Apple` worked.
+
+|                                                                                 |    SIP on     |   `--without fs`    |       SIP off       |
+| :------------------------------------------------------------------------------ | :-----------: | :-----------------: | :-----------------: |
+| The services stay off                                                           |      ❌       |         ✅          |         ✅          |
+| Startup security                                                                | Full Security | Permissive Security | Permissive Security |
+| The Mac starts only a macOS that Apple signed                                   |      ✅       |         ❌          |         ❌          |
+| The Mac loads only the kernel extensions of macOS                               |      ✅       |         ✅          |         ❌          |
+| Root cannot change the protected files of macOS, like the rules of XProtect     |      ✅       |         ❌          |         ❌          |
+| Root cannot attach a debugger to the processes of macOS, like the window server |      ✅       |         ✅          |         ❌          |
+| The system volume stays sealed                                                  |      ✅       |         ✅          |         ✅          |
+| SSH, Screen Sharing and Tailscale work                                          |      ✅       |         ✅          |         ✅          |
+| `softwareupdate --list` lists the updates of macOS, outside `inframac update`   |      ✅       |      untested       |         ❌          |
 
 On macOS 27.2.1, SIP keeps root from changing a path whose flags hold `restricted`, which `ls -lO` lists, like `/Library/Apple` and `/Library/Updates`. Some of these paths also carry the attribute `com.apple.rootless`, like `/Library/Updates`, with the value `SoftwareUpdate`. The attribute also sits on folders without that flag, like the two-letter folders of `/private/var/folders`, with the value `folders`. An account cannot set it on its own file: `xattr -w com.apple.rootless` fails with `Operation not permitted`, where another attribute works. A report says that SIP keeps root from deleting the content of `/System/Library/Caches`. On macOS 27.3.1, `/System/Library/Sandbox/rootless.conf` marks that folder with `*`, as it marks `/usr/local` and `/Users`, which SIP does not protect. In that folder, only `com.apple.kext.caches` carried `restricted`.
 
@@ -387,14 +394,12 @@ On a Mac with Apple silicon under macOS 27.3.1, `nvram 94b73556-2197-4702-82a8-3
 
 Reports say that iPhone and iPad apps open only under Full Security or Reduced Security: on macOS 27, none opened under Permissive Security. On a beta of macOS 15.1, such an app showed `To open this app, you’ll need to start up your Mac from macOS Recovery and change the Security Policy to Full Security or Reduced Security.` A report says that `csrutil enable --without debug`, which lets a debugger attach to the processes of macOS, also stops them, on macOS 15. A report says that `csrutil enable --without kext`, which turns off the check of the signature of kernel extensions, also stops them, on macOS 27.
 
-Each change of SIP takes recoveryOS, at the Mac itself: no command changes it over SSH. Turning SIP back on resets the overrides: the services start again at the next startup.
+Each change of SIP takes recoveryOS, at the Mac itself: no command changes it over SSH. Turning SIP back on resets the overrides, and the services start again. On macOS 27.3.1, `launchd` drops the overrides of the system at the next startup, and those of an account when it creates the domain of the account: at a login, or at a `check` of the records of the account.
+
+On macOS 27.3.1, `csrutil enable --without fs` asks `Allow booting unsigned operating systems and any kernel extensions for OS "Macintosh HD"? [y/n]`, which sets Permissive Security. After the restart, `csrutil status` prints `unknown (Custom Configuration).`, then lists `Filesystem Protections: disabled` and the other protections enabled, like `Kext Signing`, `Debugging Restrictions` and `NVRAM Protections`, apart from `Apple Internal`. It ends with `This is an unsupported configuration, likely to break in the future and leave your machine in an unknown state.` `launchd` kept the overrides across two startups, `systemextensionsctl uninstall` still refused to run, and `nvram boot-args` took a write as root, as it does with SIP on. A report says that iPhone and iPad apps then stop opening, as under Permissive Security.
 
 ```{todo}
-Test `csrutil enable --without fs` on a server, which turns SIP on apart from its file system protection. A report says that `launchd` then keeps the overrides of the services of macOS, as with SIP off, on macOS 26 on Intel and on macOS 27.2 on Apple silicon. The same report says that this partial SIP sets Permissive Security, that iPhone and iPad apps then stop opening, and that macOS warns of an unsupported configuration.
-```
-
-```{todo}
-After the next update of macOS on a server with SIP off, run `check` before `apply`, and read whether the records of services report a change. A report says that an update clears the overrides, on a beta of macOS 27, on a Mac with SIP on, where each startup drops them anyway.
+After the next update of macOS on a server with SIP off, or with `csrutil enable --without fs`, run `check` before `apply`, and read whether the records of services report a change. With `--without fs`, also read whether `softwareupdate --list` lists the update before `inframac update` runs. A report says that an update clears the overrides, on a beta of macOS 27, on a Mac with SIP on, where each startup drops them anyway.
 ```
 
 ### Risk by kind of server
@@ -403,6 +408,8 @@ SIP limits what root can do. It does not keep an account from becoming root, and
 
 - Root can attach to the processes of macOS, like the window server, which draws the screen and receives the keystrokes of every session.
 - Root can change the rules of XProtect, and the Mac loads any kernel extension, so a compromise is harder to find.
+
+With `csrutil enable --without fs`, only the change of the rules of XProtect stays: `csrutil status` lists `Debugging Restrictions` and `Kext Signing` as enabled. Root can also write `TCC.db`, which holds the privacy permissions of every account.
 
 So the risk of SIP off depends on who can become root, and on whose sessions root can then watch. On a server, the `sudo` rule gives root, with no password, to each process of the account that the controller connects as.
 
@@ -444,13 +451,13 @@ The gain is about 1.4 GB at the login window, about 4% of a Mac of 32 GB.
 
 3. Pick an administrator account and type its password.
 
-4. Choose Utilities > Terminal, then run `csrutil disable` or `csrutil enable`. Confirm, then type the account and its password when asked. After `csrutil disable`, leave the policy at Permissive Security: reports say that a switch to Reduced Security in Startup Security Utility turns SIP back on before the restart, on macOS 26.5 and on a beta of macOS 27.
+4. Choose Utilities > Terminal, then run `csrutil disable`, `csrutil enable --without fs` or `csrutil enable`. Confirm, then type the account and its password when asked. After `csrutil disable`, leave the policy at Permissive Security: reports say that a switch to Reduced Security in Startup Security Utility turns SIP back on before the restart, on macOS 26.5 and on a beta of macOS 27.
 
-5. After `csrutil enable`, choose Utilities > Startup Security Utility, select the startup disk, click Security Policy, then choose Full Security.
+5. After `csrutil enable`, answer `y` to `Raise security level to full boot security for OS "Macintosh HD"? [y/n]`: on macOS 27.3.1, the Mac then starts with Full Security. If the question does not show, choose Utilities > Startup Security Utility, select the startup disk, click Security Policy, then choose Full Security.
 
 6. Restart the Mac, then unlock it: `inframac unlock orchard-mac`.
 
-7. With SIP off, apply the records of the services again:
+7. With SIP off or with `--without fs`, apply the records of the services again:
 
    ```shell-session
    $ inframac apply --only 'service:*' orchard-mac

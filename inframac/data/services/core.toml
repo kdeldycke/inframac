@@ -1089,11 +1089,7 @@ description = "Software Update."
 [daemon."com.apple.sysextd"]
 # On macOS 27.3.1, `systemextensionsctl list` prints the system extensions by category, like `com.apple.system_extension.network_extension`, with the pane of System Settings that sets them, under General > Login Items & Extensions. For each extension, it prints the team ID, the bundle ID, the version and the state, like `[activated enabled]`. An extension whose app installed a newer version stayed in the list as `[terminated waiting to uninstall on reboot]`, beside the new version.
 #
-# Its usage text also lists `uninstall`, with a team ID and a bundle ID, and `gc`, which deletes the orphaned system extensions: its manual page names neither. The binary carries `At this time, this tool cannot be used if System Integrity Protection is enabled.` A report on macOS 15 removes an extension with `systemextensionsctl uninstall`.
-#
-# ```{todo}
-# With SIP on, run `systemextensionsctl uninstall` on the extension of a test app, and read whether it stops with that message.
-# ```
+# Its usage text also lists `uninstall`, with a team ID and a bundle ID, and `gc`, which deletes the orphaned system extensions: its manual page names neither. A report on macOS 15 removes an extension with `systemextensionsctl uninstall`. On macOS 27.3.1, `systemextensionsctl uninstall` as root stopped with `At this time, this tool cannot be used if System Integrity Protection is enabled. This limitation will be removed in the near future. Please remember to re-enable System Integrity Protection!` and the exit code 1, before it looked up the extension. It did so with SIP on and with `csrutil enable --without fs`.
 program = "/System/Library/Frameworks/SystemExtensions.framework/Versions/A/Helpers/sysextd"
 starts = ["on demand"]
 added = "15.8.2"

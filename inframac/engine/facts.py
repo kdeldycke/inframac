@@ -140,9 +140,11 @@ def _sip(result: CommandResult) -> bool | None:
     each protection, like `Filesystem Protections: disabled`, and ends with
     `This is an unsupported configuration, likely to break in the future and
     leave your machine in an unknown state.` A report shows this output on
-    macOS 12.4, and the binary of `csrutil` carries these strings on macOS
-    27.3.1. The parser then returns `None`, and no record of a service reports
-    ✋ blocked.
+    macOS 12.4. On macOS 27.3.1, `csrutil enable --without fs` gave it too, with
+    `Filesystem Protections: disabled` and the other protections enabled, apart
+    from `Apple Internal`. The parser then returns `None`, and no record of a
+    service reports ✋ blocked: launchd keeps the overrides under that
+    configuration, as the docstring of `inframac/ops/services.py` says.
 
     A report says that, on macOS 15, the custom configuration `0x803` reads as
     unknown too. It sets `CSR_ALLOW_UNTRUSTED_KEXTS`, `CSR_ALLOW_UNRESTRICTED_FS`

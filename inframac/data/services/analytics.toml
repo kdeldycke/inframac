@@ -120,6 +120,7 @@ first-seen = "27.2.1"
 description = "Collects the audio usage data, for the accounts that share analytics."
 
 [daemon."com.apple.cloudtelemetryd"]
+# On macOS 27.3.1 with `csrutil enable --without fs`, `launchctl bootout` failed for this daemon with `Boot-out failed: 1: Operation not permitted`, and `launchd` logged `caller (PID {pid}) is not allowed to signal target process`. Its override kept it off from the next startup. `syspolicyd` then logged a failed look-up of its name, with `error = 3: No such process`.
 program = "/System/Library/PrivateFrameworks/CloudTelemetry.framework/Support/cloudtelemetryd"
 starts = ["on demand"]
 added = "27.0.1"
