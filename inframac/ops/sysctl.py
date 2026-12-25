@@ -55,7 +55,10 @@ that on macOS 26, with SIP on, the command fails with
 both, as with SIP off. A setup
 script of December 2025 runs `launchctl limit maxfiles 65536 65536` from a
 LaunchAgent of the account instead, at each login: no test checked whether an
-agent, which does not run as root, raises the limit.
+agent, which does not run as root, raises the limit. A setup of 2026 says that
+an app started from the Dock gets a soft limit of 256 open files, and that such
+an app uses them up when it starts two `git` commands for each of a few hundred
+repositories at once.
 
 A setup script of 2020 also runs `launchctl limit maxproc 2048 2048` from a
 second LaunchDaemon, and `ulimit -n 200000` and `ulimit -u 2048` in the startup

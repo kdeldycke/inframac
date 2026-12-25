@@ -38,10 +38,15 @@ default the account of the connection. `formula` installs one formula with
 when its repository is not named `homebrew-{name}`. It then trusts the formulae
 and casks of the tap that it names, with `brew trust`: Homebrew 7.0.22 loads no
 package of a tap that it does not trust. Homebrew keeps that trust for each
-account, in `~/.homebrew/trust.json`. It files a package under the tap and its
-name, like `orchard/tap/cider`, or, for a tap with a URL of its own, under that
-URL and the name. The facts are the output of `brew tap` and of
-`brew trust --json=v1`.
+account, in `~/.homebrew/trust.json`, or in
+`$XDG_CONFIG_HOME/homebrew/trust.json` when `XDG_CONFIG_HOME` is set, as
+`brew trust --help` says. It files a package under the tap and its name, like
+`orchard/tap/cider`, or, for a tap with a URL of its own, under that URL and
+the name. The facts are the output of `brew tap` and of `brew trust --json=v1`.
+
+For each change, Homebrew locks the file `trust.json.lock`, which it creates in
+the same folder. A setup of 2026 links that folder to its dotfiles repository,
+so the repository holds an empty `trust.json.lock`.
 
 Homebrew 7.0.22 deprecates `HOMEBREW_REQUIRE_TAP_TRUST`, which made it check
 that trust before the check became the default. It also deprecates
@@ -57,7 +62,10 @@ Homebrew 7.0.22 also lists `homebrew/bundle` and `homebrew/services` among
 these taps, and `brew tap` stops on both. Their commands, `brew bundle` and
 `brew services`, are part of Homebrew itself. `brew bundle dump` writes a `tap`
 line for each tap of the Mac, so a Brewfile of 2026 from a Mac that still had
-both taps lists them.
+both taps lists them. In Homebrew 7.0.22, `brew bundle dump` also adds
+`trusted: true` to the line of each formula and cask that the account trusts,
+and `brew bundle install` trusts the packages of these lines before it loads any
+package of the Brewfile.
 
 On macOS 27.2.1, Software Update downloads the packages of the Command Line
 Tools to `/Library/Updates`, in a folder named after the product key of the

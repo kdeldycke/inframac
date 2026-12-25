@@ -703,3 +703,8 @@ roles = ["admin", "guest"]
 # give each one another name, like *Boop* for `Tink` and *Funky* for `Funk`. The
 # shared cache carries the key, followed by the path of `Tink.aiff`: no test
 # checked whether that sound is the default.
+#
+# A setup of 2024 passes *Crystal*, the name of `Glass` in Sound settings, as
+# the `sound name` of `display notification`, in `osascript`. On macOS 27.3.1,
+# no file of `/System/Library/Sounds` carries that name: no test checked
+# whether the notification then plays a sound.

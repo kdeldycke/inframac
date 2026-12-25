@@ -172,6 +172,10 @@ On a test Mac with the `workstation` role whose `owner` account does not run `br
 ```
 
 ```{todo}
+On a test Mac, export `XDG_CONFIG_HOME` from the `~/.zshrc` of an account, apply the `homebrew-tap` records over SSH to that account, then run `brew trust` in Terminal. Homebrew 7.0.22 keeps the trust in `$XDG_CONFIG_HOME/homebrew/trust.json` when that variable is set, and in `~/.homebrew/trust.json` when it is not: see the docstring of `inframac/ops/packages.py`. A command over SSH runs in a zsh that reads `~/.zshenv` alone. If Terminal lists none of the packages that the records trust, make the records trust them in the file that the shells of the account read.
+```
+
+```{todo}
 Once a Magic Keyboard with Touch ID is at hand, test its Touch ID on its cable, on a server with SIP off. The records keep `bluetoothd` off there, and the Apple Platform Security guide does not say whether the cable carries the Touch ID data. Write the result in the server tutorial: a Mac mini or a Mac Studio has no sensor of its own.
 ```
 

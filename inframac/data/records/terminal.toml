@@ -133,6 +133,11 @@ roles = ["workstation"]
 # history file, and also appends each command to it, like `INC_APPEND_HISTORY`,
 # which should then be off.
 #
+# A setup of 2024 sets `HISTDUP=erase` in its `.zshrc`. On macOS 27.3.1, the
+# manual page of `zshparam` lists the parameters that the shell uses, and names
+# no `HISTDUP`. The option `HIST_IGNORE_ALL_DUPS` removes the older copy of a
+# command line from the history list, as the manual page of `zshoptions` says.
+#
 # On macOS 27.3.1, `/etc/zshrc` runs `/etc/zshrc_$TERM_PROGRAM`, and
 # `/etc/bashrc` runs `/etc/bashrc_$TERM_PROGRAM`, when that file exists.
 # Terminal 2.15 sets `TERM_PROGRAM` to `Apple_Terminal`, which scripts test to
