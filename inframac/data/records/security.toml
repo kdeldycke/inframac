@@ -116,13 +116,13 @@ mscp = "system_settings_password_hints_disable"
 # 10.11. On macOS 27.3.1, `loginwindow`, `sysadminctl` and Control Center carry
 # the key.
 #
-# ```{todo}
-# On a test Mac, turn the guest account on in Users & Groups, then apply this
-# record. Check that `sysadminctl -guestAccount status` prints
-# `Guest account disabled.` and that the login window no longer shows the
-# guest. If the guest stays, turn it off with `sysadminctl -guestAccount off`
-# in place of the key.
-# ```
+# On a server under macOS 27.3.1, `sysadminctl -guestAccount on` created the
+# account `Guest`, with the user ID 201 and a home folder. With `SHOWFULLNAME`
+# at `false`, the login window then listed *Guest User*. After this record,
+# `sysadminctl -guestAccount status` printed `Guest account disabled.` The
+# login window that was running still listed the guest, and the next one,
+# after a logout, did not. The account `Guest` and its home folder stayed,
+# also after `sysadminctl -guestAccount off`.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.loginwindow"
 key = "GuestEnabled"
