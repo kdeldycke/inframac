@@ -48,8 +48,11 @@ key.
 A report of 2019 that names no version of macOS says that `sysadminctl -addUser`
 creates no account when the password breaks a password policy, like one that
 refuses the same letter twice in a row. It then prints
-`New account password error.  (5402)`, and exits with 0. The `sysadminctl` of
-macOS 27.3.1 still carries that message.
+`New account password error.  (5402)`, and exits with 0. On macOS 27.3.1 with
+FileVault on, a password of three characters gave that message: `sysadminctl
+-addUser` exited with 0 and created no account. The read-back of `apply` then
+reports the record of the account ❌ failed, with `Read back absent, not
+standard.`
 
 `apply` creates the missing accounts first, then plans the other records again,
 so the records of a new account apply in the same run, before its first login.

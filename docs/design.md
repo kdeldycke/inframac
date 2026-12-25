@@ -212,10 +212,6 @@ Update a test Mac with the Command Line Tools to a new major version of macOS, t
 ```
 
 ```{todo}
-On a test Mac of macOS 27 with FileVault on, create an account with a password of three characters through `sysadminctl -addUser`, and read its exit code. A report says that it exits with 0 when it refuses the password: see the docstring of `inframac/ops/accounts.py`. If it does, make `apply` read the account back with `dscl` after it creates it.
-```
-
-```{todo}
 On a test Mac of macOS 27, paste in Terminal a command copied in Safari, with and without the Command Line Tools in `/Library/Developer`, after you delete the key `LastTerminalStartTime` of `com.apple.Terminal`. A report says that, on macOS 26.4, Terminal shows no *Paste Blocked* alert while `/Library/Developer` exists: see the note of [`com.apple.security.xprotectd`](services/com.apple.security.xprotectd.md). If so, the `command-line-tools` record of the `base` role keeps the alert off on each Mac: say so in its note. Also read what `UserAcknowledgedPasteWarning`, another key of `com.apple.Terminal` that the binary of Terminal carries, changes.
 ```
 
