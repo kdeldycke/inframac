@@ -147,6 +147,11 @@ roles = ["workstation"]
 # result in the `viins` keymap. With `EDITOR=nvim` in the environment, `main` is
 # already `viins` when `/etc/zshrc` runs, so `bindkey -v` keeps these bindings.
 #
+# On macOS 27.3.1, `stty -a` in a pseudo-terminal that `script` opens shows
+# `ixon` and `ixany`, with `stop = ^S`. So Ctrl+S stops the output of the
+# terminal, and any key starts it again. A dotfiles repository of 2013 runs
+# `stty -ixon`, so that Ctrl+S reaches the shell.
+#
 # On macOS 27.3.1, `/etc/zshrc_Apple_Terminal` adds `update_terminal_cwd` to the
 # `precmd` hooks of zsh, and `/etc/bashrc_Apple_Terminal` adds it to
 # `PROMPT_COMMAND` of bash. At each prompt, that function prints the escape
@@ -221,6 +226,15 @@ roles = ["workstation"]
 # On that version, `man -T pdf {page}` fails with `illegal option -- T`, and
 # `mandoc -T pdf {file}` writes PDF, from the file that `man -w {page}` prints.
 #
+# On macOS 27.3.1, `man` formats a page with `mandoc`, then shows it in `less`,
+# unless `MANPAGER` or `PAGER` names another pager. `mandoc` marks bold and
+# underlined text with backspaces. In a test, `less` 668 drew that text with the
+# strings of `LESS_TERMCAP_md` and `LESS_TERMCAP_us`, which setup scripts set to
+# colors. macOS ships no `groff` and no `nroff`, and `man` uses the commands
+# that `NROFF` and `TROFF` name only for a page that `mandoc` does not support.
+# So `GROFF_NO_SGR`, which a dotfiles repository of 2016 exports for these
+# colors, changes nothing there.
+#
 # On macOS 27.3.1, `sshd` runs the command of `ssh {host} {command}` with the
 # `-c` option of the shell of the account, as its manual page says. That zsh is
 # no login shell and no interactive shell, so it reads `~/.zshenv` alone, and
@@ -279,7 +293,13 @@ roles = ["workstation"]
 #
 # On macOS 27.3.1, `/bin/bash` has no associative arrays and no `mapfile`:
 # `declare -A` fails with `declare: -A: invalid option`, and `mapfile` and
-# `readarray` fail with `command not found`.
+# `readarray` fail with `command not found`. It also lacks the case conversion
+# of bash 4.0 and the `-v` test of bash 4.2, which a setup script of 2018 uses
+# under `#!/bin/bash`. `${fruit^^}` fails with `bad substitution`, and
+# `[ -v fruit ]` fails with `[: -v: unary operator expected` and the exit code
+# 2, which an `if` reads as false. In a test with a script file, a
+# `bad substitution` in a function stopped that function, and the script went on
+# with its next command.
 #
 # On macOS 27.3.1, `/bin/bash` misreads a quoted heredoc inside `$(...)`. A
 # lone backtick in the heredoc makes it look for a closing backtick up to the
@@ -315,7 +335,9 @@ roles = ["workstation"]
 # commands that `pip` installs for the account. On macOS 27.3.1, the `python3`
 # of the Command Line Tools is Python 3.9.6. Its scheme for the account,
 # `osx_framework_user`, puts these commands in `~/Library/Python/3.9/bin`, which
-# `/etc/paths` does not list.
+# `/etc/paths` does not list. On that version, `/usr/bin` holds no `python`: a
+# `json` alias of 2014 that runs `python -m json.tool` fails in zsh with
+# `command not found: python`.
 #
 # On macOS 27.3.1, `/usr/bin/tar` is bsdtar 3.5.3. Its manual page says that
 # `--mac-metadata`, the default when it creates an archive, keeps the extended
@@ -356,8 +378,12 @@ roles = ["workstation"]
 # `CLICOLOR_FORCE`, as its manual page says.
 # Its colors come from `LSCOLORS`: that page names no `LS_COLORS`, the
 # variable of GNU `ls`. That `ls` also accepts `--color`, so a test of
-# `ls --color` cannot tell GNU `ls` from the `ls` of macOS. `ls --version`
-# fails there, with an `unrecognized option` error.
+# `ls --color` cannot tell GNU `ls` from the `ls` of macOS. `ls --version` fails
+# there, with an `unrecognized option` error. In a test in a new
+# pseudo-terminal, `ls -G` showed colors, as `CLICOLOR` does. `ls --color=auto`,
+# which setup scripts pass to GNU `ls`, showed colors only with `CLICOLOR` or a
+# `COLORTERM` that is not empty. `COLORTERM` alone, with no `--color=auto`,
+# showed none.
 # `/usr/bin/find` needs a folder before its expression: `find -name {file}`
 # fails with `find: illegal option -- n`.
 #
@@ -383,12 +409,28 @@ roles = ["workstation"]
 # none of `lesspipe`, `dircolors` and `clear_console`, which setup scripts run
 # only when they exist.
 #
+# On macOS 27.3.1, `netstat` reads `-p` as the option of a protocol, so the
+# `netstat -tlnp` of Linux fails with `-tlnp: option requires an argument -- p`
+# and the exit code 64. There, `netstat -anv -p tcp` names the process of each
+# socket, with its ID, in its `process:pid` column, those of root included.
+# `lsof -iTCP -sTCP:LISTEN -n -P` lists the TCP sockets that wait for a
+# connection, with their programs. Without `sudo`, it listed only the sockets of
+# the processes of the account.
+#
+# On macOS 27.3.1, `/usr/bin/ctags` runs the `ctags` of the Command Line Tools.
+# Its manual page says that it reads C, Pascal, Fortran, yacc, lex and Lisp, and
+# it takes no long option: `ctags --version` fails with `illegal option -- -`. A
+# `.vimrc` of 2014 points the TagList plugin of vim at the `ctags` that Homebrew
+# installs in `/usr/local/bin`.
+#
 # On macOS 27.3.1, `/usr/bin/vim` is Vim 9.1. It reads its system file
 # `/usr/share/vim/vimrc` before `~/.vimrc`. That file sets `modelines` to 0,
 # with a comment that names CVE-2007-2438, so vim reads no modeline in the files
 # that it opens. It also sets `skip_defaults_vim`, so vim loads no
 # `defaults.vim` when the account has no `~/.vimrc`. Setup scripts also set
-# `modelines=0` and `nomodeline` in `~/.vimrc`.
+# `modelines=0` and `nomodeline` in `~/.vimrc`. `/usr/share/vim/vimrc` also sets
+# `backspace=2`, the same as `indent,eol,start`, which the help of Vim 9.1 gives
+# as the default of Vim. A `.vimrc` of 2015 sets it again, for Vim 7.4 on macOS.
 #
 # On macOS 27.3.1, Terminal starts the shell of each window with
 # `login -pfl {account} /bin/bash -c "exec -la zsh /bin/zsh"`, where `/bin/zsh`
