@@ -357,6 +357,15 @@ roles = ["workstation"]
 # a Mac with another JDK and none of that version, the variable then names the
 # other JDK. No test checked it.
 #
+# On macOS 27.3.1, `pkgutil --file-info` says that
+# `/Library/Java/JavaVirtualMachines`, a folder of root with the mode 755, comes
+# from the package `com.apple.files.data-template`. The shared cache of `dyld`
+# holds that path next to `JAVA_VERSION` and `JAVA_ARCH`, two variables that the
+# manual page of `java_home` names. With no JDK in that folder, `java_home -V`
+# prints `Unable to locate a Java Runtime.` A setup of 2021 links the `.jdk`
+# bundle of the JDK that it selects into that folder, for all accounts. No test
+# checked it.
+#
 # A setup script of 2020 added `~/Library/Python/3.7/bin` to `PATH`, for the
 # commands that `pip` installs for the account. On macOS 27.3.1, the `python3`
 # of the Command Line Tools is Python 3.9.6. Its scheme for the account,

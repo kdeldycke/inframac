@@ -1302,6 +1302,8 @@ description = "XProtect and malware removal checks."
 # `tccstate`, in `ARDAgent.app/Contents/Support`, prints a property list whose `screenCapture` and `postEvent` keys say whether Screen Sharing holds its two privacy permissions. `kickstart -activate` reads it, and prints a line for each missing one: see [Before you start](../tutorials/server.md#before-you-start).
 #
 # On macOS 27.3.1, `ARDAgent`, `AppleVNCServer` and `screensharingd`, the program of [`com.apple.screensharing`](com.apple.screensharing.md), carry `AdminConsoleAllowsRemoteControl`, a key of the `com.apple.RemoteManagement` domain. A report on macOS 10.11 sets it to true in a profile, to allow the remote control of a Mac while Apple Remote Desktop is open on it.
+#
+# A report of 2025 gives `kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw {password} -restart -agent -privs -all` to reach a Mac over VNC. On macOS 27.3.1, the help of `kickstart` says that `-setvnclegacy` allows the VNC Legacy password mode, and that `-setvncpw` sets that password. The first option writes `VNCLegacyConnectionsEnabled` to `/Library/Preferences/com.apple.RemoteManagement.plist`. The second keeps the first 8 characters of the password. It writes them in hexadecimal, after an XOR with a fixed key, to the first 32 characters of `/Library/Preferences/com.apple.VNCSettings.txt`, which only root can read. `screensharingd` and `AppleVNCServer` carry `VNCLegacyConnectionsEnabled` and `VerifyLegacyVNCPassword`.
 program = "/System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/MacOS/ARDAgent"
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua", "LoginWindow"]

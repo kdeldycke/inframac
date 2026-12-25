@@ -23,6 +23,10 @@
 # the generic password `Claude Code-credentials` holds a JSON document, with
 # the token at `claudeAiOauth.accessToken`. Claude Code 2.1.352 carries
 # `claudeAiOauth`, and the arguments of `security find-generic-password`.
+# Another script of 2026 says that with `CLAUDE_CONFIG_DIR` set, the name of
+# that item ends in a dash and the first 8 hexadecimal digits of the SHA-256 of
+# the path of the folder, in the Unicode NFC form. So each configuration folder
+# keeps a sign-in of its own. No test checked it.
 [[json]]
 path = "{home}/.claude.json"
 closed = ["claude"]
