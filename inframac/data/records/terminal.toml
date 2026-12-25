@@ -156,6 +156,16 @@ roles = ["workstation"]
 # and only the shells that it started used the new folder. A `ZDOTDIR` exported
 # from `~/.zshenv` moved both files in each shell.
 #
+# `/etc/zshrc` and `/etc/zshrc_Apple_Terminal` set `HISTFILE` and
+# `SHELL_SESSION_DIR` again, over the values that `~/.zshenv` exports. In a
+# test with zsh 5.9 under macOS 27.3.1, with `TERM_PROGRAM` and
+# `TERM_SESSION_ID` set as Terminal sets them, `~/.zshenv` exported both beside
+# `ZDOTDIR`. In an interactive shell and in a login shell, `HISTFILE` was
+# `$ZDOTDIR/.zsh_history` after the startup files ran, and the sessions went to
+# `$ZDOTDIR/.zsh_sessions`. A `HISTFILE` set in `$ZDOTDIR/.zshrc` held. A
+# `~/.zshenv` of 2025 also exports `ZSH_SESSION_DIR`, a name that neither file
+# reads.
+#
 # On macOS 27.3.1, `/etc/zshrc` binds Delete, Home, End, Up and Down, with the
 # sequences of the terminfo entry of `TERM`, in the `main` keymap of zsh. The
 # manual page of `zshzle` says that `main` is `viins` when `VISUAL` or `EDITOR`

@@ -1756,6 +1756,10 @@ description = "Registers the login items of apps."
 #
 # A setup of 2023 moves its fonts from `~/.fonts` into `~/Library/Fonts`. It says that macOS reads no font from `~/.fonts`, and no font that a symbolic link in `~/Library/Fonts` points to. A setup script of 2026 copies a font into `~/Library/Fonts` in place of a link, and says that CoreText ignores a symbolic link that points into a hidden folder. No test checked either claim.
 #
+# On macOS 27.3.1, Terminal 2.15 keeps the SF Mono fonts in `Contents/Resources/Fonts` of its bundle, the folder that the `ATSApplicationFontsPath` key of its `Info.plist` names. Apple's [reference of the property list keys](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/GeneralPurposeKeys.html) says that macOS activates these fonts for that app only. In another process, AppKit found no font for the names `SF Mono` and `SFMono-Regular`, and gave `.AppleSystemUIFontMonospaced` as its monospaced system font.
+#
+# Setup scripts copy these fonts into `/Library/Fonts`, or install SF Mono with a Homebrew cask, so that other apps, like another terminal, find it by its name. On macOS 27.3.1, the files are `SF-Mono-Regular.otf` and 11 other `SF-Mono-*.otf` files: the pattern `SFMono-*.otf` of a script of 2019 matches none of them.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 56 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd"
 starts = ["on demand"]

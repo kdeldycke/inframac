@@ -165,6 +165,14 @@ roles = ["workstation"]
 # exits with 1, and the Mac does not sleep. On macOS 27.3.1, the manual page of
 # `pmset` gives `pmset sleepnow` for a sleep at once.
 #
+# Setup scripts turn the system sleep off with
+# `systemsetup -setcomputersleep Off`. On macOS 27.3.1, the manual page of
+# `systemsetup` says that this verb sets the idle time before the computer
+# sleeps, in minutes, and takes `Never` or `Off` for never. The page names no
+# power source. Without `sudo`, even in an account of the `admin` group,
+# `systemsetup -getcomputersleep` prints
+# `You need administrator access to run this tool... exiting!` and exits with 0.
+#
 # A setup script of 2022 runs `tell application "Finder" to sleep` for its menu
 # item *Lock Screen*. On macOS 27.3.1, the scripting dictionary of Finder says
 # that `sleep` puts the computer to sleep. It lists `sleep` in its
