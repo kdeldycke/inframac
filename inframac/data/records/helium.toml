@@ -31,7 +31,7 @@
 # download the zip of that release, run `inframac pack-extension` on it, then
 # paste the keys it prints.
 
-# uBlock Origin, which Helium bundles, at version 1.77.4 in Helium 0.23.1.1. Its
+# uBlock Origin, which Helium bundles, at version 1.77.4 in Helium 0.23.4.1. Its
 # lists come with the release, since Helium fetches no list with its services
 # off. The record keeps the 9 default lists of uBlock Origin and the filters of
 # the user. It turns off the two lists of Helium itself, Helium filters –
@@ -39,7 +39,7 @@
 # but that load through its services only. Each list stays open to a change in
 # the dashboard, which a check then reports.
 #
-# `defaults` and `rules` pin the bundle of Helium 0.23.1.1: the lists that it
+# `defaults` and `rules` pin the bundle of Helium 0.23.4.1: the lists that it
 # turns on by default, and the rules of its two lists. Unbreak cancels 5 rules of
 # uBlock filters – Privacy, which add a `Permissions-Policy` header against
 # Topics, ad interest groups, ad auctions, Attribution Reporting and Private

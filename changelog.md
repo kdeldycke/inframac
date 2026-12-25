@@ -36,6 +36,7 @@
 - Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account.
 - Turn off the telemetry of Wrangler in every account of each desktop.
 - Delete the entries of the caches of Helium and Safari, and the crash reports, that changed more than 30 days ago, in every account.
+- Upgrade Helium to `0.23.4.1` on each desktop.
 - Open the sidebar of Safari on its bookmarks in the `owner` account of each desktop.
 - In the `owner` account of each workstation, allow the notifications of Secretive, keep the transcripts of Claude Code 10 years, and remove SwiftBar from the login items, where `mpm.app` replaces it.
 - Retire the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates` and `service:com.apple.diagnosticextensionsd`, which have no effect on macOS 27.2.1.
