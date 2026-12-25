@@ -159,8 +159,10 @@ Other labels have no property list: `launchd` runs each XPC service of a framewo
 
 On macOS 27.3.1, `launchd` also loads the 8 property lists of `/System/Library/LaunchAngels`, in the `gui` domain of each account, where `launchctl print` gives them the type `LaunchAngel`. Each one runs an app of `/System/Library/CoreServices`, like `ClockAngel.app` or `AuthorizationPromptService.app`. The scan reads only the `LaunchDaemons` and `LaunchAgents` folders, so the catalog holds none of them.
 
+On a server under macOS 27.3.1, `com.apple.AccessibilityUIServer` was the only angel that ran after the login of a new account: `launchd` started it `because launch job demand`. `launchctl disable gui/{uid}/com.apple.AccessibilityUIServer` kept it from loading at the next login. `launchctl print` then found no such service in the `gui` domain, and `launchd` logged `failed lookup: name = com.apple.AccessibilityUIServer` with `requestor = universalaccess` and `error = 3: No such process`. So a record can turn an angel off.
+
 ```{todo}
-Read the property lists of `/System/Library/LaunchAngels` in the scan. First, test on a Mac whether `launchctl disable` keeps one of them from starting, which tells whether a record can turn it off.
+Read the property lists of `/System/Library/LaunchAngels` in the scan.
 ```
 
 Setup scripts also name labels that no scanned version, from 15.8.2 on, ships in a property list, and that `launchd` of macOS 27.2.1 knows neither in the `system` domain nor in the domains of an account. A record that names one of them would act on nothing:
