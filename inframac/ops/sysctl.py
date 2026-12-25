@@ -8,7 +8,11 @@ roles = ["server"]
 ```
 
 A setting that `sysctl -w` makes lasts until the next restart, so the record
-also writes a LaunchDaemon that sets it again at each startup. The facts are the
+also writes a LaunchDaemon that sets it again at each startup. On macOS 27.3.1
+with SIP on, the startup also set the names that `/etc/sysctl.conf` listed:
+`net.inet.tcp.delayed_ack`, a name of the kernel, read 2 in place of 3, and
+`iogpu.wired_lwm_mb`, which the kernel extension `IOGPUFamily` adds, read 64 in
+place of 0. The facts are the
 value that `sysctl -n` reads and the content of that LaunchDaemon, read in one
 round trip. A change sets the value, then writes the LaunchDaemon through a
 checked temporary file, as root.
@@ -45,7 +49,10 @@ did not. `launchctl limit maxfiles` still printed 256 and `unlimited`. Then the
 `errno = 24 (Too many open files)`. So a record must not run the command with
 the limits that `launchctl limit maxfiles` prints. A report says
 that on macOS 26, with SIP on, the command fails with
-`Operation not permitted while System Integrity Protection is engaged`. A setup
+`Operation not permitted while System Integrity Protection is engaged`. On macOS
+27.3.1 with SIP on, it exited with 0, set `kern.maxfiles` to 2147483647, and left
+`kern.maxfilesperproc` as it was. With `csrutil enable --without fs`, it set
+both, as with SIP off. A setup
 script of December 2025 runs `launchctl limit maxfiles 65536 65536` from a
 LaunchAgent of the account instead, at each login: no test checked whether an
 agent, which does not run as root, raises the limit.

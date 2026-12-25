@@ -200,7 +200,7 @@ Add the executables of the extensions in `/System/Library/ExtensionKit/Extension
 ```
 
 ```{todo}
-Test whether `launchd` of macOS 27.3.1 sets at startup the names that `/etc/sysctl.conf` lists, both a name of the kernel and a name that a kernel extension adds. If it does, a `sysctl` record could write one line of that file in place of its LaunchDaemon: see the docstring of `inframac/ops/sysctl.py`.
+Evaluate a `sysctl` record that writes one line of `/etc/sysctl.conf` in place of its LaunchDaemon. On macOS 27.3.1, the startup sets the names of that file: see the docstring of `inframac/ops/sysctl.py`.
 ```
 
 ```{todo}
