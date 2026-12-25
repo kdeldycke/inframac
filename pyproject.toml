@@ -164,6 +164,9 @@ default.extend-ignore-identifiers-re = [
   # Apple shipped this Control Center key misspelled for a while: the menu bar
   # records delete it by that exact name.
   "^AirplayRecieverEnabled$",
+  # Finder names the disclosure of the Tags section of its sidebar with this
+  # misspelled key: the notes of the records quote it as Finder spells it.
+  "^SidebarTagsSctionDisclosedState$",
   # Messages names this key after iMessage: "Enabled" then "iMessage".
   "^automaticEmojiSubstitutionEnablediMessage$",
   # The catalog of services copies the labels and programs of macOS as they are,

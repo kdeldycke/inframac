@@ -13,6 +13,15 @@
 # a profile installed by hand can hold this payload. On macOS 27.3.1, the shared
 # cache carries `EmailDomains` beside `com.apple.domains`.
 
+# A setup script of 2013 adds a signature to Mail. It adds an entry to
+# `AllSignatures.plist` of `~/Library/Mail/V3/MailData/Signatures`, with
+# `SignatureIsRich`, `SignatureName` and `SignatureUniqueId`. It writes the
+# signature in a `{id}.mailsignature` file of that folder: MIME headers, then
+# HTML. It writes to `V2` before OS X 10.11, and to `V3` from that version. On
+# macOS 27.3.1, Mail keeps its data in `~/Library/Mail/V10`, and the shared
+# cache carries `AllSignatures`, `SignatureUniqueId`, `SignatureIsRich` and
+# `mailsignature`: no test checked a signature written this way.
+
 # Disable inline attachments (just show the icons)
 [[defaults]]
 domain = "com.apple.mail"

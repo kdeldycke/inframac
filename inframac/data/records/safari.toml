@@ -125,6 +125,17 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
+# A setup script of 2013 also sets `ConvertedNewWindowBehaviorForTopSites` to
+# `true`, beside `NewWindowBehavior` at 1. No system binary of macOS 27.3.1
+# carries that key, so its write changes nothing.
+#
+# To reset Safari, the same script deletes
+# `~/Library/Preferences/com.apple.Safari.plist`, the caches
+# `~/Library/Caches/com.apple.Safari` and `~/Library/Caches/Metadata/Safari`,
+# and `~/Library/Safari/Configurations.plist.signed`. The shared cache of macOS
+# 27.3.1 still names that last file in the code of Safari: no test checked what
+# it holds.
+
 # Open pages in tabs instead of windows:
 # - `0`: Never
 # - `1`: Automatically

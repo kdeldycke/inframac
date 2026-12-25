@@ -107,6 +107,12 @@ roles = ["server"]
 # `RunNonInteractive` and `SkipFirstLoginOptimization`. The binary of Setup
 # Assistant of macOS 27.3.1 carries 6 of them: no system binary carries
 # `GestureMovieSeen` or `RunNonInteractive`.
+#
+# A setup script of 2014, for OS X 10.10, also sets `LastSeenBuddyBuildVersion`
+# to the build of macOS, which `sw_vers -buildVersion` prints, beside
+# `DidSeeCloudSetup` and `LastSeenCloudProductVersion`, so that the first login
+# skips the iCloud pane. The binary of Setup Assistant of macOS 27.3.1 carries
+# that key.
 [[defaults]]
 domain = "com.apple.SetupAssistant"
 key = "LastSeenAgeRangeSelectionProductVersion"

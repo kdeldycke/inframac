@@ -177,6 +177,22 @@ restart = ["Finder"]
 
 # Setup scripts set `ShowSidebar` to `true`, to show the sidebar of the windows
 # of Finder. Finder of macOS 27.3.1 carries that key: no test checked it.
+#
+# A setup script of 2015 collapses the Tags section of that sidebar: it sets
+# `SidebarTagsSctionDisclosedState` to `false`, with that spelling. Finder of
+# macOS 27.3.1 carries that key, beside `SidebarPlacesSectionDisclosedState`,
+# `SidebarSharedSectionDisclosedState` and the keys of its other sections: no
+# test checked it.
+#
+# The same script hides Back to My Mac and the Bonjour computers from the Shared
+# section of the sidebar. It writes the `networkbrowser` dictionary of
+# `com.apple.sidebarlists`, with `com.apple.NetworkBrowser.backToMyMacEnabled`
+# and `com.apple.NetworkBrowser.bonjourEnabled` at `false` in its
+# `CustomListProperties`, and a report of May 2015 says that it worked. On macOS
+# 27.3.1, no system binary carries `com.apple.sidebarlists`. The shared cache
+# carries the two keys, beside `com.apple.NetworkBrowser.connectedEnabled` and
+# `com.apple.NetworkBrowser.allEnabled`, and Finder carries `bonjourEnabled`: no
+# test checked where Finder keeps its setting *Bonjour computers*.
 
 # Display full POSIX path as Finder window title
 [[defaults]]

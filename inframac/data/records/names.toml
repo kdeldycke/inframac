@@ -37,3 +37,7 @@ roles = ["base"]
 setting = "NetBIOSName"
 root = true
 roles = ["base"]
+
+# A setup script of 2015 also names the startup volume after the computer, with
+# `diskutil rename / '{name} SSD'`. No test checked that command on macOS
+# 27.3.1, where `/` mounts a snapshot of the sealed system volume.

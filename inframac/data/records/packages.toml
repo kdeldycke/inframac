@@ -5,6 +5,9 @@
 # On a laptop under macOS 27.3.1, with the Command Line Tools 27.3 and no
 # Xcode, that command fails with
 # `xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance`.
+# A report on macOS 10.12.1 shows the same error, and says that the install of
+# the tools already asks to accept their license. A setup guide of 2014 says
+# that `xcode-select --install` must run at the Mac, not over SSH.
 #
 # On macOS 27.3.1, `xcode-select` carries the note
 # `Command line tools are already installed`, which `--install` prints when the

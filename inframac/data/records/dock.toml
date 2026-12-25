@@ -198,6 +198,11 @@ restart = ["Dock"]
 # that sets `no-glass` to `true`, for a flat Dock: a scan cannot tell for these
 # keys either.
 #
+# A setup script of 2016 sets `showAppExposeGestureEnabled` to `true`, to turn
+# on the App Exposé gesture of the trackpad. The Dock of macOS 27.3.1 carries
+# that key, beside `showMissionControlGestureEnabled` and
+# `showDesktopGestureEnabled`: no test checked them.
+#
 # To reset Launchpad, setup scripts delete the files `*-*.db` of
 # `~/Library/Application Support/Dock`. On a laptop under macOS 27.3.1, one
 # account held no such folder. Other setup scripts carry a command that sets
@@ -293,6 +298,21 @@ restart = ["Dock"]
 # Code. `once` writes it only into an account whose Dock holds no app yet, like
 # a new account before its first login, so the person changes it freely after.
 #
+# A report on macOS 10.12 says that the `defaults write` commands of a setup
+# script did not set the Dock of a new account before its first login. The same
+# commands worked in an account that had logged in once. The script wrote
+# `version` at 1 and empty arrays with `defaults write`, then added the apps. To
+# fix it, the script copies a whole `com.apple.dock.plist` that holds these keys
+# first, then adds the apps with `defaults write`.
+#
+# A report of November 2014, which names no version of macOS, says that the
+# first login added iBooks and Maps at the end of a Dock written before that
+# login. On macOS 27.2.1, the first login wrote the default apps over a Dock
+# with no `version`, and added the apps of
+# `Dock.app/Contents/Resources/com.apple.dockfixup.plist` to a Dock with one. On
+# macOS 27.3.1, the `add-app` list of that file gives each app the version of
+# macOS that added it, like 10.9 for Maps and 10.15 for TV.
+#
 # A setup script of 2026 adds an app to `persistent-apps` only when the app
 # exists, so that the Dock shows no tile with a question mark. No test checked
 # what the Dock of macOS 27.3.1 shows for the tile of a missing app.
@@ -342,6 +362,18 @@ roles = ["workstation", "owner"]
 # `persistent-apps`, with
 # `defaults write com.apple.dock persistent-apps -array-add '{"tile-type"="spacer-tile";}'`,
 # then restarts the Dock: no test checked it on macOS 27.3.1.
+#
+# A report of July 2015, which names no version of macOS, says that a folder
+# added to `persistent-others` with no `tile-type` showed as a plain alias, with
+# none of the options of a stack. A setup script then sets `tile-type` to
+# `directory-tile`, and gives each folder an `arrangement` from 1 to 5 in its
+# `tile-data`. In an account under macOS 27.3.1, the Downloads tile was a
+# `directory-tile` with `arrangement` at 2 and `showas` at 1, the values that
+# the `add-doc` list of `com.apple.dockfixup.plist` gives to `~/Downloads`.
+#
+# A setup script of 2014 names each app of `persistent-apps` by its path, with
+# `_CFURLStringType` at 0, where the records give a `file://` URL with 15: no
+# test checked a path on macOS 27.3.1.
 
 # On a desktop under macOS 27.3.1, the `tile-data` of each tile of
 # `persistent-apps` held `dock-extra`: true on Calendar, Phone and System

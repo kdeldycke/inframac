@@ -74,10 +74,12 @@ roles = ["owner"]
 # what the others change.
 
 # Setup scripts set `AppleAquaColorVariant` of the global domain to 6, for the
-# Graphite accent color. On macOS 27.3.1, Music, TV and the shared cache carry
-# that key, and the Dock and WindowManager carry `AppleAccentColor`. A setup
-# script of 2026 sets `AppleAccentColor` to 5, for a purple accent color. No
-# test checked which of the two keys the Appearance pane writes.
+# Graphite accent color. A setup script of 2015 resets the appearance to Blue,
+# the default: it writes 1, then deletes the key. On macOS 27.3.1, Music, TV and
+# the shared cache carry that key, and the Dock and WindowManager carry
+# `AppleAccentColor`. A setup script of 2026 sets `AppleAccentColor` to 5, for a
+# purple accent color. No test checked which of the two keys the Appearance pane
+# writes.
 
 # Set sidebar icon size to medium: 1 sets it to small, and 3 to large. The
 # Appearance pane of macOS 27.3.1 carries this key.
@@ -405,6 +407,33 @@ tested = { "27.2.1" = "works" }
 # the scripting dictionary of Finder says that `desktop picture` is the picture
 # of the main display. That of System Events names the display of each
 # `desktop`, and holds no class for a Space.
+#
+# A setup script of 2015 sets the picture of a new account in
+# `~/Library/Application Support/Dock/desktoppicture.db`, with `sqlite3` and
+# `UPDATE data SET VALUE = '{path}'`, then restarts the Dock. A report on OS X
+# 10.11 says that on a new system, this changed nothing until the person had set
+# a picture once by hand. The same report says that `desktop picture` of Finder
+# works on that version, and a report of 2016 says that it does not work in an
+# account that is not logged in. So from 2016, the script first copies a
+# database whose `data` table holds one path, then updates it. On macOS 27.3.1,
+# the shared cache names `desktoppicture.db` in the code of the wallpaper,
+# beside the key `LegacyDesktopPictureDatabaseMigrated` and a query that joins
+# the tables `pictures`, `spaces`, `displays`, `preferences` and `data`. In an
+# account under that version, `~/Library/Application Support/Dock` did not
+# exist, and `com.apple.wallpaper` held `SonomaFirstRunMigrationPerformed` at 1.
+#
+# A setup script of 2013 sets the picture with the `Background` dictionary of
+# `com.apple.desktop`, whose `default` entry holds `ImageFilePath`. On macOS
+# 27.3.1, `WallpaperAgent` carries `com.apple.desktop` beside
+# `override-picture-path`, the key of the profile above: no test checked a
+# `Background` written this way.
+#
+# A report on OS X 10.11 found the solid colors in
+# `/Library/Desktop Pictures/Solid Colors`. It says that a custom color is a PNG
+# file of 128 by 128 pixels, and that a GIF file did not work. On macOS 27.3.1,
+# `/Library/Desktop Pictures` does not exist, and
+# `/System/Library/Desktop Pictures/Solid Colors` holds 19 such PNG files, like
+# `Black.png`.
 
 # No app opens again at the next login: macOS reopens the apps left open at a
 # logout, like System Settings, which then hold memory in a session nobody uses.

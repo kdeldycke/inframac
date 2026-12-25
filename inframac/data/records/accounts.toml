@@ -6,6 +6,18 @@ admin = true
 root = true
 roles = ["owner", "admin"]
 
+# A setup script of 2013 creates an account with `dscl` alone, adds it to the
+# `admin` group, then copies `English.lproj` of `/System/Library/User Template`
+# as its home folder. On macOS 27.3.1, that path is a link to
+# `/Library/User Template`, where `English.lproj` holds only
+# `.CFUserTextEncoding` and a `Library` folder: `Desktop`, `Documents`,
+# `Downloads` and the other folders of a home are in `Non_localized`.
+#
+# To change the picture of an account, the same setup deletes its `JPEGPhoto`
+# and `Picture` attributes with `dscl`, then sets `Picture` to the path of an
+# image. On macOS 27.3.1, `/Library/User Pictures` holds the pictures of macOS
+# in six folders, like `Animals` and `Flowers`.
+
 # A guest is a standard account, which cannot change the settings of the
 # machine. A created guest gets no secure token: it cannot unlock FileVault at
 # startup.
