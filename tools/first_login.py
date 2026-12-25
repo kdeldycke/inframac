@@ -5,8 +5,13 @@
 # ///
 """Test the first login of a new account on a Mac that inframac manages.
 
-One run creates an account with a random password, which it never prints, and
-applies its records with `inframac account add`. Then it logs in to Screen
+One run creates an account and applies its records with `inframac account add`.
+It types a random password at the hidden prompt of that command, and never
+prints it. So the account gets the user ID that inframac gives, one for which
+launchd keeps no overrides: an account that `sysadminctl` creates takes the
+lowest free user ID, and the overrides that launchd kept for it. On macOS
+27.3.1, such an account started with the 367 overrides of a deleted account,
+Siri AI among them. Then the run logs in to Screen
 Sharing with Apple's Diffie-Hellman login, RFB security type 30, as a guest on
 Windows or Linux does. While the session starts, it keeps a copy of the screen
 over VNC and saves it as frames, and it reads the processes of the account over
@@ -748,24 +753,23 @@ def main() -> int:
         str(args.inventory),
     ]
     report: dict = {"account": account}
-    password = "".join(secrets.choice(PASSWORD_LETTERS) for _ in range(20))
-    made = mac.run(
-        f"sudo -n /usr/sbin/sysadminctl -addUser {account} -password -",
-        input=password + "\n",
-    )
-    if made.returncode:
-        print(made.stderr[-500:], file=sys.stderr)
+    if mac.run(f"id -u {account}").stdout.strip():
+        print(f"{account} already exists: pick a new name.", file=sys.stderr)
         return 1
+    password = "".join(secrets.choice(PASSWORD_LETTERS) for _ in range(20))
     added = subprocess.run(
         [*inframac, *account_add(args.machine, account, args.role)],
         capture_output=True,
         text=True,
         encoding="UTF-8",
         check=False,
-        stdin=subprocess.DEVNULL,
+        input=f"{password}\n{password}\n",
     )
     report["account add"] = added.stderr.strip().splitlines()[-1:]
     uid = mac.run(f"id -u {account}").stdout.strip()
+    if not uid:
+        print(added.stderr[-500:], file=sys.stderr)
+        return 1
     for label in args.disable_system:
         mac.run(
             f"sudo -n launchctl bootout system/{label}; sudo -n launchctl disable system/{label}"
