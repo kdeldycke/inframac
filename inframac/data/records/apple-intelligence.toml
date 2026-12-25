@@ -52,9 +52,9 @@
 # natural-language editing of Calendar. A report says that the declaration
 # `com.apple.configuration.intelligence.settings` takes
 # `AllowVisualIntelligence` and `Apps.Calendar.AllowNaturalLanguageEditing`
-# from macOS 27, through supervised device management only. Another report keeps
-# the agents of Visual Intelligence and Siri AI off with feature flags, even with
-# SIP on: see the services page.
+# from macOS 27, through supervised device management only. The two `file`
+# records of feature flags below keep the agents of Siri AI and Visual
+# Intelligence off instead, even with SIP on.
 #
 # The profile holds no key that blocks the downloads of the models: a download
 # blocked on a closed local port stalls each macOS update, as the docstring of
@@ -378,6 +378,59 @@ identifier = "inframac.apple-intelligence"
 uuid = "DD2E19E0-5D20-48DA-A5D9-663570E0BBCA"
 path = "/Library/Application Support/Apple Intelligence off.mobileconfig"
 roles = ["server"]
+
+# No Siri AI on a server, from the next restart, even while SIP is on. While
+# the feature flag `IntelligenceFlow/Campo` is off, the property list of
+# `com.apple.campo` sets `Disabled`, and that of `com.apple.Spotlight` does not.
+# On macOS 27.3.1 with SIP on, after a restart with this file and the next one,
+# `launchd` loaded neither Siri AI nor Visual Intelligence in a session, and
+# Command-Space opened the classic Spotlight panel: see the services page.
+[[file]]
+path = "/Library/Preferences/FeatureFlags/Domain/IntelligenceFlow.plist"
+mode = "644"
+owner = "root"
+group = "wheel"
+root = true
+validate = ["/usr/bin/plutil", "-lint", "{path}"]
+roles = ["server"]
+content = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Campo</key>
+    <dict>
+        <key>Enabled</key>
+        <false/>
+    </dict>
+</dict>
+</plist>
+'''
+
+# No Visual Intelligence on a server, from the next restart, even while SIP is
+# on. While the feature flag `Tamale/DaemonEnabled` is off, the property list of
+# `com.apple.visualintelligenced` sets `Disabled`.
+[[file]]
+path = "/Library/Preferences/FeatureFlags/Domain/Tamale.plist"
+mode = "644"
+owner = "root"
+group = "wheel"
+root = true
+validate = ["/usr/bin/plutil", "-lint", "{path}"]
+roles = ["server"]
+content = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>DaemonEnabled</key>
+    <dict>
+        <key>Enabled</key>
+        <false/>
+    </dict>
+</dict>
+</plist>
+'''
 
 # Setup scripts carry a command that writes `545129924` of
 # `com.apple.CloudSubscriptionFeatures.optIn` to `false`, to turn Apple

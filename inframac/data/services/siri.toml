@@ -153,7 +153,7 @@ description = "The core of Siri."
 #
 # On macOS 27, the four-finger pinch that opens Apps needs it too. With the Spotlight index off, Command-Space still finds an app from its typed name, through Launch Services, and the empty panel lists no app.
 #
-# On macOS 27.2.1, its property list sets `Disabled` while the feature flag `IntelligenceFlow/Campo` is off. A report says that an override of that flag to `false`, in `/Library/Preferences/FeatureFlags/Domain/IntelligenceFlow.plist`, kept `launchd` from loading Siri AI after a restart, with SIP on, on a beta of macOS 27.2. [`com.apple.Spotlight`](com.apple.Spotlight.md) then drew the panel of Command-Space again.
+# On macOS 27.2.1, its property list sets `Disabled` while the feature flag `IntelligenceFlow/Campo` is off. A report says that an override of that flag to `false`, in `/Library/Preferences/FeatureFlags/Domain/IntelligenceFlow.plist`, kept `launchd` from loading Siri AI after a restart, with SIP on, on a beta of macOS 27.2. [`com.apple.Spotlight`](com.apple.Spotlight.md) then drew the panel of Command-Space again. On macOS 27.3.1 with SIP on, that override held too, and the `server` role writes it.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 186 MB, in the sessions of 2 accounts.
 program = "/System/Applications/Siri AI.app/Contents/MacOS/Siri AI"
@@ -337,7 +337,7 @@ starts = ["on an event", "on demand"]
 added = "26.7.2"
 
 [agent."com.apple.visualintelligenced"]
-# On macOS 27.2.1, its property list sets `Disabled` while the feature flag `Tamale/DaemonEnabled` is off. A report says that an override of that flag to `false` kept `launchd` from loading it after a restart, with SIP on, on a beta of macOS 27.2.
+# On macOS 27.2.1, its property list sets `Disabled` while the feature flag `Tamale/DaemonEnabled` is off. A report says that an override of that flag to `false` kept `launchd` from loading it after a restart, with SIP on, on a beta of macOS 27.2. On macOS 27.3.1 with SIP on, that override held too, and the `server` role writes it, in `/Library/Preferences/FeatureFlags/Domain/Tamale.plist`.
 program = "/System/Library/PrivateFrameworks/VisualIntelligenceServices.framework/visualintelligenced"
 starts = ["on an event", "on demand"]
 disabled-flags = ["Tamale/DaemonEnabled"]
