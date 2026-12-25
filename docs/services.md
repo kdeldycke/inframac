@@ -18,11 +18,7 @@ On macOS 27.3.1, the manual page of `launchctl` also says that `load` and `unloa
 
 On macOS 27.3.1, the manual page of `launchctl` says that `load` loads agents for the session type that `-S` names, `Aqua` by default. It also says that `launchd` loads an `Aqua` agent only after a GUI login, while a `Background` agent can load without one. A report that names no version of macOS says that an agent that `launchctl load -w` loads in an SSH session keeps running after the session closes.
 
-A report of 2026 that names no version of macOS says that `launchctl bootstrap` exits with 5, `Input/output error`, or with 17, `File exists`, when the agent is already loaded in the `gui` domain of the account. The new property list then takes effect at the next login.
-
-```{todo}
-Run `launchctl bootstrap` a second time for an agent that runs in the `gui` domain and for a daemon that runs in the `system` domain, on macOS 27, and read each exit code. If one is 17, add 17 to `ALREADY_LOADED` of `inframac/ops/remote_access.py`.
-```
+A report of 2026 that names no version of macOS says that `launchctl bootstrap` exits with 5, `Input/output error`, or with 17, `File exists`, when the agent is already loaded in the `gui` domain of the account. The new property list then takes effect at the next login. On macOS 27.3.1, a second `launchctl bootstrap` of `com.apple.Finder` in the `gui` domain, and of `com.apple.Kerberos.kdc` in the `system` domain, exited with 5, `Bootstrap failed: 5: Input/output error`, with SIP on, with SIP off and with `csrutil enable --without fs`. `ALREADY_LOADED` of `inframac/ops/remote_access.py` holds 5.
 
 A report of 2026 for macOS 15 and later says that `launchctl bootout` exits with 3, 36 or 113 for a service that does not run. On macOS 27.3.1, `launchctl error 36` prints `36: Operation now in progress`.
 
