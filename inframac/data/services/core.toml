@@ -1225,11 +1225,7 @@ description = "Registers privileged helpers and login items."
 #
 # On macOS 27.3.1, `/etc/ssh/sshd_config` names `PermitRootLogin` in a comment only, so `sshd` keeps its default, `prohibit-password`. Its manual page says that this value refuses the password and keyboard-interactive logins of root. A comment of the file says that, with PAM on, a keyboard-interactive login may bypass that value. `100-macos.conf` sets `UsePAM yes`.
 #
-# The file includes `sshd_config.d` before its other lines: a value in a file of that folder wins over a line of `sshd_config`. A report of 2026 for macOS 14 and later writes `PermitRootLogin no` in `sshd_config` itself.
-#
-# ```{todo}
-# On a server, add `PermitRootLogin no` to `/etc/ssh/sshd_config.d/010-key-only.conf`, and check that `sshd -T` as root prints `permitrootlogin no`. Then add the line to the record of that file, so that no key of root opens a session either.
-# ```
+# The file includes `sshd_config.d` before its other lines: a value in a file of that folder wins over a line of `sshd_config`. A report of 2026 for macOS 14 and later writes `PermitRootLogin no` in `sshd_config` itself. On a server under macOS 27.3.1, `PermitRootLogin no` in `010-key-only.conf` of `sshd_config.d` won: `sshd -T` as root printed `PermitRootLogin no`, with each name of option in mixed case, and a new SSH login of an administrator still worked. The `server` role writes that line.
 program = "/usr/libexec/sshd-keygen-wrapper"
 starts = ["on demand"]
 disabled = true

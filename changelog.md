@@ -29,6 +29,7 @@
 - Turn off the startup chime of each server, and App Nap for the apps of its `admin` account.
 - Keep `mobileassetd` on in each server, which brings the trust store, revoked keys and time zone data between macOS updates.
 - Keep Siri AI and Visual Intelligence off in each server with SIP on too, through their feature flags.
+- Refuse every SSH login of root in each server, with a key too.
 - Turn off Live Text and AirDrop in Finder in the `admin` and `guest` accounts.
 - Turn off the three agents that macOS 27.3.1 adds in the `admin` and `guest` accounts: AirPlay Receiver, `agentmanagerd` and `siriusergroundingd`.
 - Show the columns Name, Date Added and Size in the list views of Finder, in every account.

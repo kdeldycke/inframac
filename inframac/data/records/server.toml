@@ -5,12 +5,15 @@
 # `sshd_config` says that PAM keyboard-interactive authentication then usually
 # serves the same role as password authentication, and that
 # `KbdInteractiveAuthentication` is on by default: so this file turns off both.
+# The default of `PermitRootLogin`, `prohibit-password`, still takes a key of
+# root: `no` refuses it too.
 [[file]]
 path = "/etc/ssh/sshd_config.d/010-key-only.conf"
 content = """
-# Key-only logins. The FileVault unlock over SSH does not read this file: see apple_ssh_and_filevault(7).
+# Key-only logins, and none of root. The FileVault unlock over SSH does not read this file: see apple_ssh_and_filevault(7).
 PasswordAuthentication no
 KbdInteractiveAuthentication no
+PermitRootLogin no
 """
 mode = "644"
 owner = "root"
