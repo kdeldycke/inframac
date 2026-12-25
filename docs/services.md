@@ -24,9 +24,7 @@ A report of 2026 that names no version of macOS says that `launchctl bootstrap` 
 
 A report of 2026 for macOS 15 and later says that `launchctl bootout` exits with 3, 36 or 113 for a service that does not run. On macOS 27.3.1, `launchctl error 36` prints `36: Operation now in progress`.
 
-```{todo}
-Boot out a service that is slow to stop, on macOS 27, and read the exit code of `launchctl bootout`. If it is 36, add 36 to `NOT_LOADED` of `inframac/ops/remote_access.py`, so that the wait and the read-back after the boot-out of a service record judge.
-```
+On a server under macOS 27.3.1, `launchctl bootout` of a test daemon that stopped 8 seconds after `SIGTERM` exited with 0 at once, while the daemon still ran. `launchctl print` then showed `state = SIGTERMed`, a second `bootout` exited with 0 too, and `bootstrap` failed with 5 until the daemon stopped. Once it had stopped, `bootout` exited with 3. With `--wait`, `bootout` exited with 0 after 8.3 seconds, once the daemon had stopped.
 
 On macOS 27.3.1, `launchctl help bootout` gives the option `--wait`, which waits until a single service unloads, with the warning `this may block indefinitely`. A report of 2026 says that `launchctl` of macOS 15 does not know `--wait`: it reads the option as the target, and fails with `Unrecognized target specifier.`
 
