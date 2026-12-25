@@ -94,9 +94,7 @@ The service records of a server stop `cloudd`, through which XProtect gets its d
 
 The update of a server from macOS 27.2.1 to 27.3.1 reset no record: each change that `check` found after it was older than the update.
 
-```{todo}
-Check that the catalogs of `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2`, `KextDenyList` and `TimeZoneUpdate` in `/System/Library/AssetsV2` get a new date within a day after `mobileassetd` goes back on in a server.
-```
+On a server under macOS 27.3.1, the catalogs of `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2`, `KextDenyList` and `TimeZoneUpdate` in `/System/Library/AssetsV2` each got a new date within 16 hours after `mobileassetd` went back on.
 
 ## At the console
 
