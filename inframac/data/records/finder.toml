@@ -45,6 +45,9 @@ restart = ["Finder"]
 # Documents    : `PfDo`
 # All My Files : `PfAF`
 # Other…       : `PfLo`
+#
+# A setup guide of 2016 says that new windows of Finder opened *All My Files*
+# by default.
 [[defaults]]
 domain = "com.apple.finder"
 key = "NewWindowTarget"

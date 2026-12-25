@@ -139,7 +139,9 @@ roles = ["owner"]
 # shared cache carries `BatteryShowPercentage` beside `BatteryShowEnergyMode`,
 # among the strings of Control Center. A laptop under that version held no
 # `com.apple.menuextra.battery` domain, and no `BatteryShowPercentage` in
-# `com.apple.controlcenter`, with or without the current host.
+# `com.apple.controlcenter`, with or without the current host. A setup guide of
+# 2016 shows the percentage with *Show Percentage*, in the menu of the battery
+# icon.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true

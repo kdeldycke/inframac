@@ -76,7 +76,10 @@ roles = ["owner"]
 #
 # On macOS 27.3.1, the trackpad options of the Pointer Control settings of
 # Accessibility offer three styles of dragging: *without drag lock*, *with drag
-# lock* and *three finger drag*.
+# lock* and *three finger drag*. A setup guide of 2016 turns on three finger
+# drag in the trackpad options of the Mouse & Trackpad settings of
+# Accessibility. It says that older versions of OS X set it in the Trackpad
+# settings.
 #
 # A setup script of 2022 sets `com.apple.trackpad.threeFingerSwipeGesture` to 1
 # in the global domain of the current host, to drag with three fingers. On macOS

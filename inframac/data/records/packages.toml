@@ -14,6 +14,13 @@
 # tools are in place. A setup script of 2026 says that `xcode-select --install`
 # then exits with a status other than 0: no test checked it.
 #
+# A setup guide of 2016 reads the active developer directory with
+# `xcode-select -p`, and changes it with `xcode-select -s`. On macOS 27.3.1, the
+# manual page of `xcode-select` says that `-s` needs root and changes the
+# directory for every account, and that the `DEVELOPER_DIR` variable changes it
+# for one shell. A Mac under that version with no Xcode printed
+# `/Library/Developer/CommandLineTools` for `xcode-select -p`.
+#
 # On macOS 27.3.1, the `git` of the Command Line Tools 27.3, version
 # `2.54.0 (Apple Git-157)`, reads
 # `/Library/Developer/CommandLineTools/usr/share/git-core/gitconfig`. That file
@@ -50,6 +57,19 @@
 # of the new repository, and that file wins over `~/.gitconfig`. The manual
 # page of `git-config` says that `git clone` sets `core.ignoreCase` in the same
 # way, and that a change of it may result in unexpected behavior.
+#
+# With no `GIT_EDITOR`, `core.editor`, `VISUAL` or `EDITOR`, the same `git`
+# opens `vi` for the message of a commit, and `/usr/bin/vi` of macOS 27.3.1 is
+# a link to `vim`. A setup guide of 2016 says that on OS X, `git commit` failed
+# with `error: There was a problem with the editor 'vi'`, and sets
+# `core.editor` to `/usr/bin/vim`: no test checked the error.
+#
+# A setup guide of 2016 puts the ignore rules of Git for every repository in
+# `~/.gitignore_global`. On macOS 27.3.1, the `gitconfig` of the Command Line
+# Tools sets no `core.excludesFile`, and the manual page of `gitignore` gives
+# `~/.config/git/ignore` as the default of that key, when `XDG_CONFIG_HOME` is
+# not set. So Git reads `~/.gitignore_global` only once `core.excludesFile`
+# names it.
 [[command-line-tools]]
 roles = ["base"]
 

@@ -288,7 +288,12 @@ roles = ["workstation"]
 # gives the error for the login shell `/usr/local/bin/zsh`: Terminal printed
 # `login: /usr/local/bin/zsh: No such file or directory`, then
 # `[Process completed]`, and took no command. The reply changes the login shell
-# in the advanced options of the account, in Users & Groups.
+# in the advanced options of the account, in Users & Groups. A setup guide of
+# 2019 quotes the error of `/usr/local/bin/zsh`, the zsh of Homebrew, once a
+# library that it loads was gone:
+# `dyld: Library not loaded: /usr/local/opt/gdbm/lib/libgdbm.4.dylib`, with
+# `Reason: image not found`, then `zsh: trace trap`. It installs the `gdbm`
+# formula again.
 #
 # A setup script of 2026 runs `chsh` with `sudo`, as `chsh` otherwise asks for
 # the password of the account, with `Password for {account}:`. On macOS 27.3.1,
@@ -353,7 +358,8 @@ roles = ["workstation"]
 # `osx_framework_user`, puts these commands in `~/Library/Python/3.9/bin`, which
 # `/etc/paths` does not list. On that version, `/usr/bin` holds no `python`: a
 # `json` alias of 2014 that runs `python -m json.tool` fails in zsh with
-# `command not found: python`.
+# `command not found: python`. A setup guide of 2018 says that macOS shipped
+# Python 2 as `python`.
 #
 # On macOS 27.3.1, `/usr/bin/tar` is bsdtar 3.5.3. Its manual page says that
 # `--mac-metadata`, the default when it creates an archive, keeps the extended
@@ -432,6 +438,14 @@ roles = ["workstation"]
 # `lsof -iTCP -sTCP:LISTEN -n -P` lists the TCP sockets that wait for a
 # connection, with their programs. Without `sudo`, it listed only the sockets of
 # the processes of the account.
+#
+# On macOS 27.3.1, the manual page of `nc` says that `-x` names a proxy, and
+# `-X` its protocol: `4` or `5` for SOCKS, and `connect` for an HTTPS proxy.
+# Without `-X`, `nc` uses SOCKS 5. The page gives 1080 as the default port of
+# SOCKS, and 3128 as that of HTTPS. A setup guide of 2017 routes `ssh` through
+# a local proxy with `ProxyCommand nc -X connect -x 127.0.0.1:1080 %h %p` in
+# `~/.ssh/config`, and sets `ALL_PROXY` to `socks5://127.0.0.1:1080` for other
+# commands: no test checked which protocol that port serves.
 #
 # On macOS 27.3.1, `/usr/bin/ctags` runs the `ctags` of the Command Line Tools.
 # Its manual page says that it reads C, Pascal, Fortran, yacc, lex and Lisp, and
