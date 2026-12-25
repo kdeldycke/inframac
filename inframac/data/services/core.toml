@@ -204,13 +204,9 @@ description = "XProtect and malware removal checks."
 #
 # On a desktop under macOS 27.3.1, an account without root ran `--getglobalstate`, `--getblockall` and `--getstealthmode`. Each one printed the answers above and exited with 0.
 #
-# A report of 2026 that names no version of macOS says that stealth mode stays set after the firewall is turned off: a check that read stealth mode alone then passed.
+# A report of 2026 that names no version of macOS says that stealth mode stays set after the firewall is turned off: a check that read stealth mode alone then passed. On macOS 27.3.1, `sudo socketfilterfw --setglobalstate off` turned stealth mode off too, and `--setglobalstate on` did not turn it back on: `--getstealthmode` printed `Firewall stealth mode is off` after each one.
 #
-# On macOS 27.3.1, without root, `socketfilterfw --getloggingmode` and `socketfilterfw --getloggingopt` exit with 255 and print a usage text that lists no logging option. The binary still carries a longer usage text with `--setloggingmode on | off` and `--setloggingopt throttled | brief | detail`, and the answer `Log mode is on`. A report on macOS 10.15 turned the log of the firewall on with `--setloggingmode on`, and `--getloggingmode` then printed `Log mode is on`. A report on macOS 26.6.2 says that `sudo socketfilterfw --setloggingmode on` fails, and that the usage text lists no logging option there either.
-#
-# ```{todo}
-# Run `sudo socketfilterfw --getloggingmode` on macOS 27, to check whether root can still read and set the log of the firewall.
-# ```
+# On macOS 27.3.1, `socketfilterfw --getloggingmode` and `socketfilterfw --getloggingopt` exit with 255 and print a usage text that lists no logging option, with root and without it. As root, `--setloggingmode on` does the same. The binary still carries a longer usage text with `--setloggingmode on | off` and `--setloggingopt throttled | brief | detail`, and the answer `Log mode is on`. A report on macOS 10.15 turned the log of the firewall on with `--setloggingmode on`, and `--getloggingmode` then printed `Log mode is on`. A report on macOS 26.6.2 says that `sudo socketfilterfw --setloggingmode on` fails, and that the usage text lists no logging option there either.
 #
 # On macOS 10.14.4, the `globalstate` key of `/Library/Preferences/com.apple.alf.plist` held the state of the firewall: 0 while it was off. On a desktop under macOS 27.3.1, with the firewall on, that file did not exist, and a file of the same name in `/usr/libexec/ApplicationFirewall` held `globalstate` at 0.
 #
@@ -222,19 +218,11 @@ description = "XProtect and malware removal checks."
 #
 # A report of 2022 sets the firewall with a profile. Its Firewall payload holds `EnableFirewall`, `BlockAllIncoming` and `EnableStealthMode`. It also holds `AllowSigned` and `AllowSignedApp`, the two switches of `--setallowsigned` and `--setallowsignedapp`. Its `Applications` list allows or blocks an app by its bundle ID. The device management reference of macOS 27.3 says that macOS 12.3 added these two switches. It also says that a profile installed by hand can hold this payload, in the system scope only. On macOS 27.3.1, the shared cache carries `EnableFirewall`, `BlockAllIncoming` and `EnableStealthMode`.
 #
-# A setup script of 2024 runs `socketfilterfw --setglobalstate on`. It then writes `globalstate` as the boolean `true` in the file of `/Library/Preferences`, and `EnableFirewall` in the domain `com.apple.security.firewall` of the account, with `defaults write`. Apple's notes for macOS 15, above, say that a workflow must use `socketfilterfw` in place of that file. On macOS 27.3.1, `socketfilterfw` carries `EnableFirewall` beside `com.apple.security.firewall`, among the names of its options: no test checked whether it reads the key from the domain of an account.
-#
-# ```{todo}
-# On a test Mac with the firewall off, write `EnableFirewall` as `true` in the domain `com.apple.security.firewall`, of an account and then of root. After each write, read `socketfilterfw --getglobalstate`, then run `sudo socketfilterfw --setstealthmode on`, which the tool refuses on a Mac that an MDM manages.
-# ```
+# A setup script of 2024 runs `socketfilterfw --setglobalstate on`. It then writes `globalstate` as the boolean `true` in the file of `/Library/Preferences`, and `EnableFirewall` in the domain `com.apple.security.firewall` of the account, with `defaults write`. Apple's notes for macOS 15, above, say that a workflow must use `socketfilterfw` in place of that file. On macOS 27.3.1, `socketfilterfw` carries `EnableFirewall` beside `com.apple.security.firewall`, among the names of its options. With the firewall off, `EnableFirewall` at `true` in that domain, of an account and then of root, did not turn it on: `--getglobalstate` still printed `Firewall is disabled. (State = 0)`. `sudo socketfilterfw --setstealthmode on` then exited with 0, and stealth mode was on while the firewall stayed off.
 #
 # On macOS 27.2.1, with the firewall and its stealth mode on, `sshd` and Screen Sharing took new connections over the LAN and over a tailnet. They also did with `--setallowsigned off` and `--setallowsignedapp off`. The firewall added `sshd-auth` and `screensharingd.bundle` to its list of allowed apps. A port with no listener gave no answer.
 #
-# On macOS 27.3.1, the Sharing pane of System Settings carries a caption for each sharing service that the firewall blocks, like `Remote Login: Blocked by Firewall` and `Remote Application Scripting: Blocked by Firewall`. A report of 2026 that names no version of macOS says that macOS showed it for Remote Apple Events when the firewall turned on while that service was on.
-#
-# ```{todo}
-# On a test Mac, turn the firewall on while Remote Apple Events is on, and read the Sharing pane. Then turn the firewall off while stealth mode is on, and read `socketfilterfw --getstealthmode`.
-# ```
+# On macOS 27.3.1, the Sharing pane of System Settings carries a caption for each sharing service that the firewall blocks, like `Remote Login: Blocked by Firewall` and `Remote Application Scripting: Blocked by Firewall`. A report of 2026 that names no version of macOS says that macOS showed it for Remote Apple Events when the firewall turned on while that service was on. On macOS 27.3.1, with Remote Apple Events on, `sudo socketfilterfw --setglobalstate on` added no caption: the Sharing pane, opened after it, showed Remote Login and Remote Application Scripting on, with no `Blocked by Firewall`. *Automatically allow built-in software to receive incoming connections* was on.
 #
 # On macOS 27.3.1, System Settings shows a help text under *Enable stealth mode*. It says that the Mac then does not answer the test apps that use ICMP, like `ping`.
 #
