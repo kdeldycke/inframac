@@ -23,6 +23,10 @@ roles = ["base"]
 # of GitHub under macOS 26.7.2, the check passed 40 seconds after the change,
 # with no restart.
 #
+# A guide of 2023 for macOS 13 says that a name set with `sudo hostname` goes
+# back after about a minute, and that a change of the name in System Settings >
+# General > About leaves `HostName` as it was.
+#
 # A setup script of 2016, which names no version of macOS, sets `HostName` to
 # the name with `.local` at its end. It says that `getaddrinfo` then stops
 # looking up a fully qualified domain name for the Mac: that lookup delayed the

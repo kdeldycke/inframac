@@ -331,6 +331,11 @@ roles = ["admin", "guest"]
 # - `NSMenuEnableActionImages` at `false` removes the icons that macOS 26 adds
 #   to the items of the menus. Some apps ignore it. No system binary of macOS
 #   27.3.1 carries that key, so the write changes nothing there.
+#
+# A setup script of 2026 also sets `NSSolariumWindowTabs` of the global domain
+# to `false`, to turn off the Liquid Glass look of the tabs of a window. The
+# shared cache of macOS 27.3.1 carries that key beside the keys of the tab bar
+# of AppKit, like `NSTabBarDetachTabOnMouseDown`: no test checked it.
 
 # No Live Text for the `admin` and `guest` accounts, which select no text in
 # images. On macOS 27.2.1, the switch of Language & Region writes this key, and

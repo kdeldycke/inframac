@@ -153,7 +153,9 @@ roles = ["workstation"]
 # `pmset -g custom` lists `lessbright` at 1 on battery, and neither that
 # command nor `pmset -g cap` lists `halfdim`. Setup scripts also set
 # `panicrestart` to 15, to restart the Mac after a freeze: neither the manual
-# page nor the binary of that `pmset` names it.
+# page nor the binary of that `pmset` names it. A setup script of 2026 says that
+# `pmset` has no `panicrestart` since macOS 12, and that the command failed on a
+# new install of macOS 27.0.1.
 #
 # ```{todo}
 # On a laptop under macOS 27.3.1, read what `pmset` prints when `apply` sets
@@ -206,7 +208,9 @@ roles = ["workstation"]
 # awake with its lid closed, and that `pmset -a disablesleep 0` lets it sleep
 # again when the lid closes. It reads the state from the `SleepDisabled` line of
 # `pmset -g`, at 1 while sleep is off. On macOS 27.3.1, the manual page of
-# `pmset` names neither, and `pmset` carries both: no test checked them.
+# `pmset` names neither, and `pmset` carries both: no test checked them. A setup
+# script of 2025 set `disablesleep` to 1 for the same purpose, then back to 0
+# three weeks later: its commit says that with 1, the Mac never sleeps.
 #
 # A setup of 2020 tells the charger from the battery with `pmset -g ac`. On a
 # laptop under macOS 27.3.1, on battery, that command printed

@@ -6,6 +6,9 @@ value = true
 roles = ["desktop", "owner"]
 
 # Enable Debug Menu in the Mac App Store
+#
+# A setup script of 2015 says that the key did not work on OS X 10.10.5. It
+# wrote the key with `sudo`, so in the domain of root, to `com.apple.appstore`.
 [[defaults]]
 domain = "com.apple.AppStore"
 key = "ShowDebugMenu"

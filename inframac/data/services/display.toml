@@ -76,6 +76,8 @@ first-seen = "27.2.1"
 
 [daemon."com.apple.touchbarserver"]
 # A setup script of 2019 sets `PresentationModeGlobal` of `com.apple.touchbar.agent` to `fullControlStrip`, so that the Touch Bar always shows the full Control Strip and no controls of the app. On macOS 27.3.1, `TouchBarServer` carries that key, beside `PresentationModeFnModes` and `PresentationModePerApp`, and the values `fullControlStrip`, `appWithControlStrip`, `spacesWithControlStrip` and `workflowsWithControlStrip`. The Keyboard settings of that version carry *Touch Bar shows*, with *App Controls*, *Expanded Control Strip*, *Quick Actions* and *Spaces*: no test checked which value each choice writes. A setup script of 2022 sets `PresentationModeGlobal` to `appWithControlStrip`, so that the Touch Bar shows the controls of the app beside the Control Strip. The Keyboard settings of macOS 27.3.1 also carry *Show Control Strip*.
+#
+# A setup script of 2022 sets `PresentationModePerApp` to a dictionary that maps the bundle ID of an app, like `com.apple.Terminal`, to `functionKeys`, so that the Touch Bar shows F1 to F12 in that app. It also sets `PresentationModeGlobal` to `workflowsWithControlStrip`, says that these two writes do not work, then stops `TouchBarServer` as root with `killall`. On macOS 27.3.1, the shared cache carries `functionKeys` beside these keys: no test checked them.
 program = "/usr/libexec/TouchBarServer"
 starts = ["on demand"]
 added = "15.8.2"
@@ -123,6 +125,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.controlstrip"]
+# A setup script of 2022 sets the items of the Control Strip in `com.apple.controlstrip`: `MiniCustomized` lists those of the collapsed strip, and `FullCustomized` those of the expanded strip, by identifiers like `com.apple.system.volume` and `com.apple.system.group.brightness`. It then stops `ControlStrip` with `killall`, so that the agent starts again and reads them. On macOS 27.3.1, the shared cache carries both keys beside `PresentationModePerApp`, and `ControlStrip` carries these identifiers: no test checked them.
 program = "/System/Library/CoreServices/ControlStrip.app/Contents/MacOS/ControlStrip"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow"]

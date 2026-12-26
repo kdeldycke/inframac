@@ -88,6 +88,11 @@ Setup scripts also set `net.inet.tcp.delayed_ack` to 0. On macOS 27.3.1, it is
 3 by default, and `sysctl -d` describes it as
 `Delay ACK to try and piggyback it onto a data packet`.
 
+A setup script of 2025 sets `net.inet.tcp.msl` to 2000, so that a closed TCP
+connection leaves `TIME_WAIT` sooner: it stays there for twice that time. On
+macOS 27.3.1, it is 15000 by default, in milliseconds, and `sysctl -d`
+describes it as `Maximum segment lifetime`.
+
 Setup scripts also write `network_enable-l4s` to the global domain, to turn L4S
 on. No system binary of macOS 27.3.1 carries that key: the shared cache carries
 `network_enable_l4s`. On that version, `net.inet.tcp.l4s` reads 0, which

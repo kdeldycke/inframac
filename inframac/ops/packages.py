@@ -65,7 +65,10 @@ these taps, and `brew tap` stops on both. Their commands, `brew bundle` and
 `brew services`, are part of Homebrew itself. `brew bundle dump` writes a `tap`
 line for each tap of the Mac, so a Brewfile of 2026 from a Mac that still had
 both taps lists them. The list also holds `homebrew/cask-versions`: the casks of
-other versions of an app, like `firefox@beta`, are in `homebrew/cask`.
+other versions of an app, like `firefox@beta`, are in `homebrew/cask`. It also
+holds `homebrew/command-not-found`, which a setup script of 2026 dropped:
+Homebrew itself holds its commands, `brew command-not-found-init` and
+`brew which-formula`.
 
 In Homebrew 7.0.22, `brew tap homebrew/core` stops with
 `Tapping homebrew/core is no longer typically necessary.`, and
@@ -218,6 +221,19 @@ an administrator. On macOS 27.3.1, `/Applications` belongs to root and to the
 group `admin`, with the mode `drwxrwxr-x`, so such an account cannot write
 there.
 
+In an upgrade, Homebrew 7.0.22 puts the new contents of an app in its existing
+folder, and keeps the folder: a comment of its source says that macOS takes an
+app whose folder is deleted as uninstalled, and removes some of its data. It
+does so only when it can write a test file, `.homebrew-write-test`, in the app,
+which needs App Management or full disk access for the terminal. Otherwise it
+deletes the folder. With `HOMEBREW_NO_APP_MANAGEMENT_PERMISSIONS_PROMPT` set,
+it then warns that the app can lose settings, like its notifications and its
+place in the Dock. On macOS 13 and later, an upgrade of an app that the account
+does not own stops instead, with
+`Cannot upgrade '{app}' because your terminal does not have App Management permissions.`
+A setup script of 2026 asks the person to give App Management to the terminal,
+to update the apps and to delete their quarantine attribute.
+
 The restore runs with a configuration file of its own, so the configuration of
 mpm on the machine does not change what a role installs.
 
@@ -275,7 +291,16 @@ tools are in place.
 
 `softwareupdate` takes `--verbose` with no short form: on macOS 27.3.1, its help
 lists no `-v`. Reports on macOS 10.12.6 and 10.14 say that `-v` fails with
-`softwareupdate: invalid option -- v`."""
+`softwareupdate: invalid option -- v`.
+
+A setup script of 2026 says that over SSH, `xcode-select --install` fails with
+`no install could be requested (perhaps no UI is present)`, as it asks the
+window server for its dialog. It also says that the download often fails with
+`PKDownloadError error 8`, in a virtual machine most of all, and that
+`softwareupdate` can then print `Error downloading updates` and still exit with
+0. This script then exits with 0 too, and the read-back of the record finds no
+tools: it reports the record as failed, with
+`Read back absent, not installed.`"""
 
 HOMEBREW_SCRIPT: Final = """\
 set -eu

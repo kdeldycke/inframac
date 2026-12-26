@@ -82,6 +82,17 @@ roles = ["desktop", "owner"]
 # `Appending to a non-array at key path`. The manual page says that `-append`
 # first appeared in macOS 12. `-replace` with `-dictionary -append` exits with
 # 0, and puts an empty dictionary in place of the array.
+#
+# In a profile, `keyMapBoundKeys` holds the list of keys and actions of the
+# Keyboard tab: each key names a key with its modifiers, and its value is the
+# text that Terminal sends, or the name of an action. A setup script of 2014
+# writes it, to send the sequences of xterm for the function keys with each
+# modifier. On macOS 27.3.1, Terminal 2.15 carries the key, and its
+# `keyMappings.plist` holds 58 mappings by default. There, a key name starts
+# with `$` for Shift, `^` for Control, `~` for Option and `#` for the numeric
+# keypad, then gives the code of the key in hexadecimal, like `F702` for the
+# Left Arrow. `^F702` sends `\E[1;5D`, `~F702` sends `\Eb`, and `#F739` runs
+# `toggleNumLock:`. The file maps no key for Home, End, Page Up or Page Down.
 [[defaults]]
 domain = "com.apple.Terminal"
 key = "Window Settings"

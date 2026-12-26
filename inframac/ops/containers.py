@@ -19,6 +19,12 @@ connection, the script runs in that session through `launchctl asuser`, as
 root: on macOS 27.2.1, an `open` that runs through `sudo -u` alone fails with
 `Domain does not support specified action`.
 
+A setup script of 2026 says that on macOS 27.0.1, `open -a {name}` fails with
+`Unable to find application` right after Homebrew installs the app, as Launch
+Services has not registered it yet: it opens the app by its path instead. The
+record opens the app by its bundle ID, which Launch Services resolves too: no
+test checked a record right after an install.
+
 With `launch = false`, the record creates the preferences folder alone, with
 no session, and the app takes that folder as its container at its first
 start. On macOS 27.2.1, Safari kept each key that a record wrote there before

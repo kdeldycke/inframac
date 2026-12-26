@@ -53,6 +53,8 @@ The controller is the Mac that runs inframac, like your laptop.
 
 4. Continue with [Set up a server](server.md): the machine file, the password in the keychain, then `inframac bootstrap`, which installs the key of the controller and the `sudo` rule.
 
+A setup script of 2026 says that from macOS 15, an app needs the Local Network access to reach an address of the local network, and that a terminal app without it fails to reach a Mac there with `No route to host`. It also says that the list of System Settings shows a new app only after System Settings starts again. No test checked it with inframac.
+
 ```{todo}
 Test whether the `sshd` that unlocks FileVault answers over Wi-Fi: users report that only Ethernet is up before the unlock.
 ```

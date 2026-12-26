@@ -10,7 +10,9 @@
 # `mas` 7.0.0 finds the App Store apps of the Mac in the Spotlight index, which
 # must stay on for the folders that hold them. For an App Store app that the
 # index lacks, it indexes the app with `mdimport`, unless `MAS_NO_AUTO_INDEX` is
-# set.
+# set. A setup script of 2026 says that on a new install of macOS 27.0.1,
+# `mas list` printed `No installed apps found` while Spotlight had not yet
+# indexed the disk.
 
 [brew]
 actionlint = "1.7.12"

@@ -88,6 +88,14 @@ Send = "@\u21a9"
 # the escape of the ellipsis character. In 2022, another commit changes `For` to
 # `for` in the title of an item of Xcode, after Xcode changed that title. No
 # test checked whether a title must match its menu item to the character.
+#
+# A setup script of 2016 says that a zero-width space, U+200B, as the shortcut
+# removes the shortcut of a menu item, and that the path of an item of a submenu
+# puts an escape character before each title, like `\033Format\033Font\033Bold`
+# in the shell. In 2026, the same script says that a shortcut of
+# `NSUserKeyEquivalents` replaces the one shortcut of its item, so it cannot add
+# a second one, and that it acts only on the menus of Cocoa apps. No test
+# checked these claims.
 
 # Display emails in threaded mode, sorted by date
 #
@@ -117,6 +125,12 @@ SortOrder = "received-date"
 # Setup scripts set `DisableSendAnimations` and `DisableReplyAnimations` of
 # `com.apple.mail` to `true`. No system binary of macOS 27.3.1 carries either
 # key, so a write of them changes nothing.
+#
+# A setup script of 2016 sets `PreferPlainText` of `com.apple.mail` to `true`.
+# In 2023, it sets `MarkAsReadDelay` to 10, so that a message stays unread until
+# it is selected for 10 seconds, and says that this delay does not work on
+# macOS 12 and later. No test checked these keys, and a scan cannot tell for
+# keys of 15 bytes.
 
 # Setup scripts set `AddressesIncludeNameOnPasteboard` of `com.apple.mail` to
 # `false`, so that Mail copies an address without the name before it. No system

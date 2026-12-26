@@ -73,4 +73,6 @@ roles = ["owner"]
 
 # The names of the screenshots keep their date and time. With `include-date`
 # `false`, macOS 15.3 names them `Screenshot.png`, then `Screenshot 1.png`,
-# `Screenshot 2.png` and so on, and a new one takes the first free number.
+# `Screenshot 2.png` and so on, and a new one takes the first free number. A
+# setup script of 2026 says that on macOS 27.0.1, with a 12-hour clock, these
+# names hold a narrow no-break space, U+202F, before AM or PM.

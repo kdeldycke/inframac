@@ -259,6 +259,21 @@ key = "closeViewScrollWheelToggle"
 value = true
 roles = ["owner"]
 
+# The modifier key of that zoom: 262144 is the mask of the Control key. A setup
+# script of 2023 also writes `closeViewScrollWheelModifiersInt` at 262144 in
+# this domain, and `HIDScrollZoomModifierMask` at 262144 in the domains of the
+# trackpads, `com.apple.AppleMultitouchTrackpad` and
+# `com.apple.driver.AppleBluetoothMultitouch.trackpad`. On macOS 27.3.1, the
+# shared cache carries `closeViewScrollWheelModifiersInt` beside the other keys
+# of the zoom, and `HIDScrollZoomModifierMask` beside the names of these two
+# domains: no test checked which keys the Zoom settings write.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, pick another modifier key for the scroll
+# gesture in the Zoom settings of Accessibility. Read the keys that change in
+# `com.apple.universalaccess` and in the domains of the trackpads, then write
+# the records of the zoom to these keys.
+# ```
 [[defaults]]
 domain = "com.apple.universalaccess"
 key = "HIDScrollZoomModifierMask"
@@ -290,6 +305,10 @@ roles = ["owner"]
 # Keyboard settings carry one switch for the function keys, *Use F1, F2, etc.
 # keys as standard function keys*, and none for an external keyboard alone: no
 # test checked that this switch writes the key.
+#
+# A setup script of 2016 sets `com.apple.keyboard.fnState` to `true`, and says
+# that the change applies only after a restart. In 2021, the same script says
+# that the key does not change the Touch Bar.
 #
 # A report on macOS 26 sets `AppleFnUsageType` to 0, so that a press of the Fn
 # or Globe key alone does nothing. The report says that a change applies at the
@@ -329,7 +348,9 @@ roles = ["owner"]
 # the role turns off (macOS 27.2.1). A report on macOS 26 says that an app reads
 # this key when it starts, and that the dead keys, like Option-E, still type
 # accents. A setup script of 2026 writes the key in the domain of one app
-# instead, so that only that app repeats a held key.
+# instead, so that only that app repeats a held key. A setup script of 2023
+# turns press-and-hold on, and says that its menu of accented characters does
+# not open in terminal apps.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "ApplePressAndHoldEnabled"
@@ -435,6 +456,15 @@ roles = ["owner", "admin", "guest"]
 # `InitialKeyRepeat` and `KeyRepeat`. On a Mac under that version, neither the
 # global domain nor that of the current host held a key that starts with that
 # name: no test checked where the sheet writes its mapping.
+#
+# A setup script of 2016 turns Caps Lock off with `defaults -currentHost`. In
+# the global domain, it adds a dictionary to
+# `com.apple.keyboard.modifiermapping.{vendor}-{product}-0`, with
+# `HIDKeyboardModifierMappingSrc` at 0 and `HIDKeyboardModifierMappingDst` at
+# -1, and reads the IDs of the keyboard with `ioreg`. Its comments give 1452 as
+# the vendor ID of Apple, and 610 and 628 as the product IDs of the internal
+# keyboards of the MacBook Pro of mid-2012 and of mid-2015. It dropped the
+# mapping in 2025.
 
 # A setup of 2023 writes `~/Library/KeyBindings/DefaultKeyBinding.dict`, which
 # adds to the key bindings of the Cocoa text system. It stops the alert sound of

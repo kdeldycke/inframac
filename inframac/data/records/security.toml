@@ -430,6 +430,13 @@ roles = ["workstation"]
 # of the watch in System Settings > *Touch ID & Password*. On macOS 27.3.1,
 # `/etc/pam.d/authorization_lacont` calls `pam_localauthentication.so` with the
 # option `continuityunlock`. No PAM file of `sudo` calls that module.
+#
+# A setup script of 2023 writes `ignoreArd` at `true` in the domain
+# `com.apple.security.authorization` of the account, to keep Touch ID while the
+# screen is shared. On macOS 27.3.1, `SecurityAgent` carries that key beside the
+# name of that domain: no test checked it. The same script says that
+# `pam_tid.so` cannot work over SSH, as a remote session has no way to take a
+# fingerprint.
 [[file]]
 path = "/etc/pam.d/sudo_local"
 content = """

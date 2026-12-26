@@ -4,6 +4,8 @@ cost = "Messages, FaceTime, calls, Handoff and Universal Control stop. All of th
 
 [daemon."com.apple.rapportd"]
 # It runs as a daemon and as an agent, and an override counts only in the domain that runs the service, so turning it off takes both.
+#
+# A guide of 2023 for macOS 13 turns on the application firewall with *Automatically allow built-in software to receive incoming connections* off. The firewall then asked whether `rapportd` may take incoming connections, which Handoff needs between Apple devices.
 program = "/usr/libexec/rapportd"
 starts = ["on demand"]
 added = "15.8.2"
