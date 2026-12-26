@@ -557,7 +557,11 @@ roles = ["workstation"]
 # ignored `skip-completed-text`, with no error. `/bin/zsh` carries neither
 # `inputrc` nor `INPUTRC`, so zsh, the default shell, does not read the file.
 # Beside `~/.inputrc`, the binary of bash names `/etc/inputrc`, which
-# macOS 27.3.1 does not ship.
+# macOS 27.3.1 does not ship. A dotfiles repository of 2024 writes the readline
+# lines `set completion-ignore-case on` and `set match-hidden-files off` in
+# `~/.zshrc`. In a test, zsh 5.9 read each one as its own `set` command, which
+# made the two words the positional parameters: the options of zsh did not
+# change, and no error showed.
 #
 # A report of 2026 says that macOS has no GNU `timeout`, and limits the time of
 # a command with the `alarm` function of Perl instead. On macOS 27.3.1,
@@ -660,6 +664,16 @@ roles = ["workstation"]
 # `python3` itself, it got the variable. So a script whose first line names
 # `/bin/bash` or `/usr/bin/env` drops the variable for each program that it
 # starts.
+#
+# A dotfiles repository of 2025 adds `$HOMEBREW_PREFIX/include` to `CPATH`, and
+# `$HOMEBREW_PREFIX/lib` to `LIBRARY_PATH`, in `~/.zshrc`. On macOS 27.3.1, the
+# `clang` of the Command Line Tools 27.3, Apple clang 21.0.0, looks for headers
+# in `/usr/local/include` and for libraries in `/usr/local/lib` before the
+# folders of the SDK, but not in `/opt/homebrew`, the prefix of Homebrew on
+# Apple silicon. With these two variables, it looks in `/opt/homebrew/include`
+# and `/opt/homebrew/lib` first. When a variable was not set before, its new
+# value ends with a colon, and `clang` then also looks in `.`, the current
+# folder: `clang -###` showed `-L.`.
 #
 # On macOS 27.3.1, `/usr/bin/tar` is bsdtar 3.5.3. Its manual page says that
 # `--mac-metadata`, the default when it creates an archive, keeps the extended
@@ -833,7 +847,10 @@ roles = ["workstation"]
 # for kitty aliases `ssh` to `TERM=xterm-256color ssh`. `/usr/share/terminfo`
 # also holds `tmux-256color`, which setup scripts give to the `default-terminal`
 # option of tmux: with it, `tput colors` prints 256. Both `tmux-256color` and
-# `xterm-256color` carry `sitm` and `ritm`, which start and end italics.
+# `xterm-256color` carry `sitm` and `ritm`, which start and end italics. A
+# dotfiles repository of 2023 exports `TERM=screen-256color` from `~/.zshrc`.
+# That entry is in `/usr/share/terminfo` too, with 256 colors, but it carries no
+# `sitm` or `ritm`.
 #
 # The documentation of Ghostty gives two features of
 # `shell-integration-features` for `xterm-ghostty` over SSH, since its version
@@ -866,6 +883,15 @@ roles = ["workstation"]
 # A setup of 2025 exports `LANG`, `LC_ALL` and the six other `LC_*` variables
 # as `en_US.UTF-8` from the startup files of fish and zsh. With it, each session
 # that `ssh` opens on another Mac gets these values too.
+#
+# A dotfiles repository of 2023 sets `HashKnownHosts yes` in `~/.ssh/config`. On
+# macOS 27.3.1, neither `/etc/ssh/ssh_config` nor the files that it includes set
+# that option, and `ssh -G` with no file of the user prints `hashknownhosts no`.
+# The manual page of `ssh_config` says that `yes` hashes the names and addresses
+# of the hosts that `ssh` adds to `~/.ssh/known_hosts`, and leaves the entries
+# already in the file as they are. The manual page of `ssh-keygen` says that
+# `ssh-keygen -H` hashes them, and moves the old content to a file with the
+# suffix `.old`.
 #
 # A setup script of 2026 sets `LANG` to `en_US.UTF-8` in place of `en_US`. On
 # macOS 27.3.1, `locale charmap` prints `UTF-8` for `en_US.UTF-8`, and an empty

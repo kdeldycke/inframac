@@ -93,6 +93,17 @@
 # not set. So Git reads `~/.gitignore_global` only once `core.excludesFile`
 # names it.
 #
+# A dotfiles repository of 2023 lists `Icon` in that file, for the file that
+# holds the custom icon of a folder. On a desktop under macOS 27.3.1, that file
+# was empty and named `Icon` and a carriage return, and its
+# `com.apple.ResourceFork` attribute held the icon. In a test, neither the `git`
+# of the Command Line Tools 27.3 nor the `git` of Homebrew, version 2.98.0,
+# ignored it with the line `Icon`, which ignored a folder named `Icon`, or with
+# `Icon` and one carriage return before the end of the line. They ignored it
+# with two carriage returns after `Icon`, with a carriage return between
+# brackets, or with `Icon?`, which also matches other names of five characters
+# that start with `Icon`.
+#
 # On macOS 27.3.1, with the Command Line Tools 27.3,
 # `/Library/Developer/CommandLineTools/usr/share/git-core` also holds
 # `git-completion.bash`, `git-completion.zsh`, `git-completion.tcsh` and
@@ -125,6 +136,14 @@ roles = ["base"]
 # cached credentials for `sudo`, the install then stops with
 # `Insufficient permissions to install Homebrew to "/opt/homebrew".`, unless
 # the account can write `/opt`.
+#
+# A setup script of 2022 runs `sudo --validate` before the installer, which it
+# starts with `NONINTERACTIVE=1`, a variable that also starts that mode. The
+# manual page of `sudo` of macOS 27.3.1 says that `--validate` updates the
+# cached credentials, with the password when needed, and that the sudoers plugin
+# then keeps them 5 more minutes by default. In the same source, that mode then
+# runs `sudo -n` with these credentials, and does not clear them at its exit: no
+# test checked the install.
 [[homebrew]]
 version = "7.0.16"
 sha256 = "577808c0d0102681ff2aa196d4b27ce64d6a07e32b44cfbad2a2a490c85a4e37"
@@ -144,6 +163,13 @@ roles = ["base"]
 # `InfluxDB analytics are disabled.` when `HOMEBREW_NO_ANALYTICS` is set or
 # `analyticsdisabled` is `true`, and `InfluxDB analytics are enabled.` in the
 # other cases.
+#
+# A dotfiles repository of 2023 exports `HOMEBREW_NO_INSECURE_REDIRECT` from
+# `~/.zshrc`. In Homebrew 7.0.22, that variable puts `--proto-redir =https`
+# before the options of each download that follows redirects with
+# `curl --location`, so `curl` refuses a redirect to a URL that is not HTTPS.
+# Its description in Homebrew warns that the sources of some formulae, hosted by
+# SourceForge, GNU or GNOME, can then fail to download.
 [[file]]
 path = "/etc/homebrew/brew.env"
 content = """

@@ -43,6 +43,12 @@ roles = ["server", "admin"]
 # `screenLock is off`, which a report on macOS 15 reads as the answer of a screen
 # lock that is off.
 #
+# A dotfiles repository of 2023 locks the screen with
+# `open /System/Library/CoreServices/ScreenSaverEngine.app`, which starts the
+# screen saver. That app exists on macOS 27.3.1. The screen then asks for the
+# password after the delay that `sysadminctl -screenLock` reads: no test checked
+# it.
+#
 # A report on macOS 10.13 says that macOS moved the values of these keys to the
 # local keychain. A read of the keys then gave wrong values. It also says that a
 # profile that sets them takes effect only after the account logs out once. On

@@ -1,6 +1,20 @@
 # The layouts that Shift+Opt+Space cycles through, in this order. Every other
 # setting keeps the default of the app. Amethyst writes a default only for a key
 # with no value, so this list also holds when written before the first launch.
+#
+# The documentation of Amethyst 0.25.1 says that it also reads a file of
+# settings, `~/.amethyst.yml` or else `~/.config/amethyst/amethyst.yml`, with
+# keys like `layouts`. Its binary carries the warning
+# `You have a .amethyst file, which can override in-app preferences. You may encounter unexpected behavior.`
+# A dotfiles repository of 2023 sets the layouts and the shortcuts in
+# `~/.config/amethyst/amethyst.yml`: no test checked whether such a file wins
+# over this record.
+#
+# The same documentation says that Amethyst creates
+# `~/Library/Application Support/Amethyst/Layouts` at its first launch, and
+# loads each JavaScript file of that folder as a layout, whose key is the name
+# of the file. A dotfiles repository of 2025 puts two layouts there, and names
+# them in the `layouts` of its file.
 [[defaults]]
 domain = "com.amethyst.Amethyst"
 key = "layouts"
