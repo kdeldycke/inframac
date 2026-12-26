@@ -700,7 +700,12 @@ roles = ["workstation"]
 # `chsh -s /bin/zsh`, even when the login shell of the account is zsh. It prints
 # nothing for a command that `-c` gives, or with
 # `BASH_SILENCE_DEPRECATION_WARNING=1` in its environment, which setup scripts
-# export from the startup files of zsh.
+# export from the startup files of zsh. In a test on macOS 27.3.1, `/bin/bash`
+# read the variable after its own startup files. An `export` in
+# `~/.bash_profile` silenced a login shell, like the one that Terminal starts,
+# and one in `~/.bashrc` silenced an interactive shell that is not a login
+# shell. An assignment with no `export` did not. Only a value that starts with
+# `1` silenced it: `true`, `yes` and `0` did not.
 #
 # On macOS 27.3.1, `/bin/bash` has no associative arrays and no `mapfile`:
 # `declare -A` fails with `declare: -A: invalid option`, and `mapfile` and
@@ -1034,6 +1039,20 @@ roles = ["workstation"]
 # GNU tar 1.35 read the list in the folder of the `-C` before `-T`, in both
 # orders, and exited with 0.
 #
+# On macOS 27.3.1, the manual page of `ditto` gives
+# `ditto -c -k --sequesterRsrc --keepParent {folder} {archive}` as the command
+# that makes a zip archive like the *Compress* command of Finder.
+# `--sequesterRsrc` keeps the resource forks and the metadata in a `__MACOSX`
+# folder of the archive. In a test on that version, that folder held a `._` file
+# in AppleDouble format for each file, as each new file carried
+# `com.apple.provenance`. Without `--sequesterRsrc`, each `._` file sat beside
+# its file, and `/usr/bin/zip` 3.0 stored no `._` file. `ditto -x -k` and
+# `/usr/bin/tar -x` gave each file its extended attributes back, and wrote no
+# `__MACOSX` folder. `/usr/bin/unzip` 6.00 wrote that folder and its `._` files
+# as plain files, and an extended attribute that the test had set on a file did
+# not come back. A dotfiles repository of 2020 deletes the `__MACOSX` folder
+# after each `unzip`.
+#
 # A report of 2024 says that the `sed` of macOS takes an optional group, like
 # `(x)?`, only with `-E`, and uses `{0,1}` in its place. On macOS 27.3.1,
 # `/usr/bin/sed` reads a basic regular expression without the enhanced
@@ -1060,7 +1079,11 @@ roles = ["workstation"]
 #
 # On macOS 27.3.1, `/usr/bin/grep` is BSD grep 2.6.0, which takes default
 # options from `GREP_OPTIONS`, like `--color=auto`: GNU grep 3.12 ignores that
-# variable, with no warning. BSD grep cuts that value at each space, and puts
+# variable, with no warning. The NEWS file of GNU grep 3.12 says that versions
+# 2.21 to 3.5 warned at each use of the variable. A dotfiles repository of 2020
+# quotes that warning, from the GNU grep of Homebrew:
+# `grep: warning: GREP_OPTIONS is deprecated; please use an alias or script`.
+# BSD grep cuts that value at each space, and puts
 # the words before the other arguments, so a word that is no option becomes
 # the pattern. A `.bashrc` of 2019 sets the value to an em dash, a space and
 # `color=auto`: there, `grep apple` printed
