@@ -387,6 +387,10 @@ roles = ["desktop"]
 # `macappstores`, `itms-apps` and `itms-appss`. `mas open` of 7.0.0 also opens
 # the page of an app in it.
 #
+# A report on macOS 13.1 says that `mas install` of an app that the account
+# never got printed `No downloads`, and that `mas purchase` printed
+# `Error: This command is not supported on this macOS version due to changes in macOS.`
+#
 # A report of 2025 says that `mas install` exited with 0 when the install
 # failed, and that `mas account` does not work from macOS 12. In `mas` 7.0.0,
 # `mas help` gives `signout`, but no command to sign in and no `account`

@@ -15,6 +15,24 @@
 # alias of `KbdInteractiveAuthentication`. That file holds a line of the new
 # name only, `#KbdInteractiveAuthentication yes`: the `sed` of the alias changes
 # no line, and keyboard-interactive authentication stays on.
+#
+# On a Mac under macOS 27.3.1 with Remote Login off, `/etc/ssh` held no host
+# key. There, `sshd -t -f {path}` without root stopped with
+# `sshd: no hostkeys available -- exiting.` and exited with 1, where
+# `sshd -G -f {path}` read the same file and exited with 0. Both commands
+# reported a bad value, like `PasswordAuthentication maybe`, with
+# `unsupported option "maybe".`, and an unknown option with
+# `Bad configuration option:`, and exited with 255. A setup script of 2026
+# validates its files of `sshd_config.d` with `-G`, as `-t` fails on a Mac that
+# never turned Remote Login on. These records validate with `-t`, as root, on a
+# server that the controller reaches over SSH, where the host keys exist.
+#
+# ```{todo}
+# On a test Mac whose `/etc/ssh` holds no host key, apply the `file` records of
+# `sshd_config.d` from the Mac itself. If `validate` fails with
+# `sshd: no hostkeys available -- exiting.`, make these records validate with
+# `sshd -G -f {path}`.
+# ```
 [[file]]
 path = "/etc/ssh/sshd_config.d/010-key-only.conf"
 content = """

@@ -204,6 +204,10 @@ Add the executables of the frameworks and of the plugin bundles of the system to
 ```
 
 ```{todo}
+On a test Mac where `mdutil -s /System/Volumes/Data` prints `Index is read-only.`, run `check` with a `spotlight` record that sets `indexing = true`, then look for a new file with `mdfind`. A report says that Spotlight indexes no new file in that state: see the docstring of `inframac/ops/spotlight.py`. If `check` finds no change to make while `mdfind` finds no new file, make the record read the Data volume too, and count that answer as off.
+```
+
+```{todo}
 Evaluate a `sysctl` record that writes one line of `/etc/sysctl.conf` in place of its LaunchDaemon. On macOS 27.3.1, the startup sets the names of that file: see the docstring of `inframac/ops/sysctl.py`.
 ```
 

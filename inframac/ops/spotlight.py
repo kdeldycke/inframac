@@ -65,11 +65,36 @@ no such file: no test checked either key.
 A setup script of 2026 writes an empty `.metadata_never_index` file into each
 folder that Spotlight must skip, like the build folders of projects. On macOS
 27.3.1, `mds` carries that name, `.metadata_never_index_unless_rootfs` and the
-log line `Found metadata_never_index token:%s`. No test checked whether `mds`
-reads the file in a folder that is not the root of a volume. A setup checklist
-of October 2026 says that this file is not a reliable way to keep a folder out
-of the index, and adds the folder to the Privacy list of the Spotlight settings
-in its place.
+log line `Found metadata_never_index token:%s`, and `mdutil` carries the answer
+`Indexing and searching disabled because of ".metadata_never_index" file at root of volume.`
+A report on macOS 26.7.3 says that the file does not keep its folder out of the
+index: a file written into the folder later was in the index within 4 seconds.
+A setup checklist of October 2026 also says that this file is not a reliable
+way to keep a folder out of the index, and adds the folder to the Privacy list
+of the Spotlight settings in its place.
+
+The same report says that Spotlight indexes no file of a folder whose name ends
+in `.noindex`, or of its subfolders. A file written through a symbolic link to
+such a folder stayed out of the index too, and the rename of an indexed folder
+to such a name took its files out of the index within 2 seconds. The report
+looked for each file with `mdfind -onlyin`, 60 seconds after it wrote the file.
+
+The report also sampled the CPU of `mds`, `mds_stores` and `mdworker` each
+second for 2 minutes, while a script wrote 40,426 files and committed them to
+git. In a `.noindex` folder, these processes took 2.1% on average, 26.9% at the
+peak and 2.5 seconds of CPU in all. In an indexed folder of the home, they took
+190.1% on average, 376.8% at the peak and 228.2 seconds. With no load, they
+took 2.6% on average.
+
+A report of November 2026 that names no version of macOS says that
+`mdutil -s /System/Volumes/Data` printed `Index is read-only`, and that
+Spotlight then indexed no new file and no new app. `mdutil -i on`, then
+`mdutil -E`, on that volume, as root, fixed it. The report adds that `/`
+normally answers read-only, as the system volume is sealed. On a laptop under
+macOS 27.3.1, `mdutil -s` printed `Indexing enabled.` for `/` and for
+`/System/Volumes/Data`, and `mdutil` carries the answer `Index is read-only.`
+The record reads `/` alone, and counts that answer as a rebuild, which a record
+that wants indexing on leaves alone.
 
 A report says that an update of macOS turns the indexing back on after
 `mdutil -a -i off`, on a beta of macOS 27: a `check` after each update shows it.

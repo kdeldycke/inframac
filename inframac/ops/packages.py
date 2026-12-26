@@ -120,6 +120,18 @@ A report says that from Xcode 26, `softwareupdate --list` names the tools like
 `Command Line Tools for Xcode 26.0-26.0`: from a list that holds both forms, the
 script installs the older tools.
 
+A report of September 2026 on macOS 26.6 says that `xcode-select --install`
+let Software Update install three packages of the tools in the same second,
+26.5, 27.0 and 26.6, into the one folder `/Library/Developer/CommandLineTools`.
+A Swift build then stopped with `dyld[...]: Symbol not found`, or with
+`error: SessionFailedError(error: Could not initialize build system)`. The
+report finds such a mix in the `DTXcode` value of the `Info.plist` files of the
+frameworks in `usr/lib/swift/pm` and `usr/lib/swift/host`, like `2700` for
+Xcode 27.0: more than one major version there means a mix. On a laptop under
+macOS 27.3.1, with the tools 27.3, all 53 of these files held `2730`. Another
+report of September 2026 says that on macOS 26, `brew doctor` of Homebrew 7
+expects the clang of the tools 27.0, and reports the tools 26.6 as outdated.
+
 A report of 2023 says that a major update of macOS usually deletes the Command
 Line Tools, while `/Library/Receipts/InstallHistory.plist` still lists their
 install. That report tells installed tools apart by
@@ -136,14 +148,20 @@ Homebrew 7.0.22 counts the tools as installed when
 On macOS 27.3.1, that command printed `version: 27.3.0.0.1796019205` for the
 Command Line Tools 27.3. A setup script of 2020 fixes a missing receipt of the
 tools: it deletes `/Library/Developer/CommandLineTools`, then runs
-`xcode-select --install` again.
+`xcode-select --install` again. In a report of September 2025, `brew doctor`
+gives the same fix after
+`Warning: No Cask quarantine support available: Swift compilation failed.`,
+a warning that it relates to a broken or incompatible install of the tools.
 
 On macOS 27.3.1, the Command Line Tools hold no `xcodebuild`. With them and no
 Xcode, `/usr/bin/xcodebuild` exits 1 with an error that starts with
 `xcode-select: error: tool 'xcodebuild' requires Xcode`. So a setup step that
 runs `xcodebuild -license accept` after the install of the tools needs Xcode.
 A report on OS X 10.11.6 says that Homebrew did not install while an installed
-Xcode waited for the approval of its license.
+Xcode waited for the approval of its license. A report of September 2025 shows
+the error of `brew upgrade` in that state:
+`Error: You have not agreed to the Xcode license. Please resolve this by running:`,
+then `sudo xcodebuild -license accept` on the next line.
 
 On macOS 27.3.1, with the Command Line Tools and no Xcode, `/usr/include` does
 not exist, and `xcrun --show-sdk-path` prints
@@ -224,6 +242,14 @@ setup playbook of 2018 marks the `gpg-suite` cask, which holds such a package,
 as one that asks for the password. On a target that inframac reaches over SSH,
 the restore runs `brew` as the account of the connection, whose `sudo` rule asks
 for no password.
+
+A report of May 2026 that names no version of macOS says that `brew install`
+failed with
+`Error: Permission denied @ apply2files - /opt/homebrew/lib/python3.14/site-packages/__pycache__/typing_extensions.cpython-314.pyc`.
+It blames an earlier `sudo` or `pip` run, which left files of root in
+`/opt/homebrew/lib/python3.14` and `/opt/homebrew/Cellar/python@3.14`. The
+report fixes it with a `chown` of these files, as root, to the account that runs
+`brew`.
 
 In Homebrew 7.0.22, `brew install` upgrades a named formula or cask that is
 already installed but outdated, unless `HOMEBREW_NO_INSTALL_UPGRADE` is set. A

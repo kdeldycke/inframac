@@ -21,7 +21,8 @@ roles = ["desktop", "owner"]
 # Enable Secure Keyboard Entry in `Terminal.app`. A report that names no
 # version of macOS says that, without it, an app with Accessibility or Input
 # Monitoring can read the keys typed in Terminal, like a password at a `sudo`
-# prompt.
+# prompt. A setup script of 2026 says that the key applies at the next launch of
+# Terminal.
 # See: https://security.stackexchange.com/a/47786/8918
 [[defaults]]
 domain = "com.apple.Terminal"

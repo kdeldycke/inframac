@@ -603,6 +603,15 @@ roles = ["owner", "admin", "guest"]
 # `/System/Library/Frameworks/AppKit.framework/Resources`. That file binds 128
 # of its 233 keys to `noop:` and Control-/ to `insertRightToLeftSlash:`, and
 # holds no binding for the three other combinations.
+#
+# A setup of 2021 binds Home and End, `\UF729` and `\UF72B` in that file, to the
+# actions that move the insertion point to the start and the end of the
+# paragraph. In the `StandardKeyBinding.dict` of macOS 27.3.1, Home and End
+# scroll to the start and the end of the document, with
+# `scrollToBeginningOfDocument:` and `scrollToEndOfDocument:`, and leave the
+# insertion point in place. Shift-Home and Shift-End select to the start and the
+# end of the document, Control-Home and Control-End have no binding, and
+# Command-Left Arrow and Command-Right Arrow move to the ends of the line.
 
 # macOS keeps the shortcuts of Keyboard Shortcuts, in the Keyboard pane, in the
 # `AppleSymbolicHotKeys` dictionary of `com.apple.symbolichotkeys`, by number. A

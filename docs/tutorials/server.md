@@ -334,7 +334,7 @@ A MacBook Pro in High Power Mode showed this under a median load of 126 W:
 
 To compare a charger with the load, read the `Wattage` that `pmset -g ac` prints, and the `SystemLoad` in the `PowerTelemetryData` that `ioreg -rn AppleSmartBattery` prints, in milliwatts.
 
-The same output also shows the wear of the battery. On macOS 27.3.1, it lists `CycleCount` at the top level, and the capacities in mAh only in `BatteryData`, like `DesignCapacity` and `NominalChargeCapacity`. At the top level, `MaxCapacity` and `CurrentCapacity` count in percent, and no key gives the temperature of the battery.
+The same output also shows the wear of the battery. On macOS 27.3.1, it lists `CycleCount` at the top level, and the capacities in mAh only in `BatteryData`, like `DesignCapacity` and `NominalChargeCapacity`. At the top level, `MaxCapacity` and `CurrentCapacity` count in percent, and no key gives the temperature of the battery. A script of 2026 also reads `DesignCycleCount9C` at the top level, and `DailyMaxSoc` and the temperatures of `LifetimeData` in `BatteryData`: on a laptop under macOS 27.3.1, the output held none of them. On that laptop, `system_profiler SPPowerDataType -json` gave the condition of the battery, `Good`, in `sppower_battery_health`, with the maximum capacity in percent and the cycle count. The script says that System Settings shows that condition as *Normal*.
 
 ## Memory for a language model
 
