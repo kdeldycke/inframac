@@ -124,6 +124,12 @@ key = "NSTableViewDefaultSizeMode"
 value = 2
 roles = ["owner"]
 
+# A setup of 2026 read `UIPreferredContentSizeCategoryName` in the global domain
+# and `FontSizeCategory` in `com.apple.finder`, in an account under
+# macOS 27.0.1. On macOS 27.3.1, the extension of the Accessibility settings
+# carries both keys, and Finder carries `FontSizeCategory`: no test checked
+# which setting writes them.
+
 # Always show scrollbars
 #
 # A setup script of 2026 writes `AppleShowScrollbars`, with a lowercase `b`, to

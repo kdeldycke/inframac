@@ -35,6 +35,9 @@ value = true
 roles = ["owner"]
 restart = ["Dock"]
 
+# A setup of 2026 says that magnification had no effect on a Mac under
+# macOS 27.0.1, as `largesize` was 30, below the `tilesize` of 64. No test
+# checked it.
 [[defaults]]
 domain = "com.apple.dock"
 key = "largesize"
@@ -69,7 +72,10 @@ restart = ["Dock"]
 # `Minimize`, `Maximize` and `None`, and `Fill` beside the key
 # `AppleMiniaturizeOnDoubleClick`. No test checked what `Fill` changes.
 # A setup script of 2026 sets `Maximize` in its place, to zoom the window: no
-# test checked that value either.
+# test checked that value either. A setup of 2026 says that a double-click
+# filled the screen on a Mac under macOS 27.0.1 whose global domain held
+# `Fill`, and that `Maximize` is the *Zoom* of System Settings, which often
+# only fits the window to its content.
 
 # Enable spring loading for all Dock items
 [[defaults]]

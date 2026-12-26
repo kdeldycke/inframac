@@ -35,3 +35,9 @@ launchChromeImportPrompt = "dismissed"
 # On a desktop under macOS 27.3.1, with Claude Desktop 20.3155.1, that bundle
 # held `rootfs.img`, a sparse disk image of 10 GiB with 5.5 GiB allocated, and
 # `rootfs.img.zst`, of 1.6 GiB.
+
+# Claude Desktop 20.3155.1 writes its Quick Actions to `~/Library/Services`, as
+# `Claude - {id}.workflow`, from templates that the app carries. On a Mac under
+# macOS 27.3.1, that folder held `Claude - ask.workflow`,
+# `Claude - codeHere.workflow` and `Claude - send.workflow`. A setup of 2026
+# lists three such workflows in an account under macOS 27.0.1.

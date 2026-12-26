@@ -39,6 +39,11 @@ macos = ">=27.2.1"
 # beside the keys of the location for each kind of capture: no test checked
 # whether `target` alone still holds for screenshots.
 #
+# A setup of October 2026 read `target-screenshot` at `file` and `style` at
+# `window` in this domain, in an account under macOS 27.0.1 that held no
+# `location` and no `type`. No test checked what `style` changes, and a scan
+# cannot tell for a key of 5 bytes.
+#
 # ```{todo}
 # On a test Mac with macOS 27.3, pick *Clipboard* in the Options menu of
 # Cmd+Shift+5, then read `target` and `target-screenshot` of

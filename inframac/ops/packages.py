@@ -47,6 +47,15 @@ which that tap adds. Homebrew keeps that trust for each account, in
 `orchard/tap/cider`, or, for a tap with a URL of its own, under that URL and
 the name. The facts are the output of `brew tap` and of `brew trust --json=v1`.
 
+In Homebrew 7.0.22, `brew install`, `brew reinstall` and `brew upgrade` load
+a formula of a tap that the account does not trust when the command names it
+in full. A dependency of that formula from the same tap gets no such
+exception: its load stops the command with an error that starts with
+`Refusing to load formula`. A setup of 2026 says that a Brewfile stopped this
+way on a dependency, with an empty trust store, until the line of each
+formula held `trusted: true`. No test checked whether a `homebrew-tap` record
+must name each formula of its tap that a named formula depends on.
+
 For each change, Homebrew locks the file `trust.json.lock`, which it creates in
 the same folder. A setup of 2026 links that folder to its dotfiles repository,
 so the repository holds an empty `trust.json.lock`.
@@ -126,6 +135,16 @@ formulae of third-party taps, like `oven-sh/bun/bun`, which stay installed.
 With Homebrew 7.0.22 on macOS 27.3.1, the dump listed the formula of a
 third-party tap that the Mac had.
 
+In Homebrew 7.0.22, `brew bundle dump` writes the description of each package
+as a comment above its line, unless `--no-describe` or
+`HOMEBREW_BUNDLE_NO_DESCRIBE` is set. A setup of 2026 says that Homebrew 7.0.9
+stopped `brew bundle dump --describe` with
+``Error: Calling the `--describe` switch is disabled! Use the default behaviour instead.``
+The same setup met a formula of an unmaintained tap that Homebrew 7 refused to
+load, with ``Calling `depends_on :macos` with `depends_on macos:` is disabled!``:
+Homebrew 7.0.22 takes a version of macOS beside `depends_on :macos` only inside
+an `on_macos` block.
+
 On macOS 27.2.1, Software Update downloads the packages of the Command Line
 Tools to `/Library/Updates`, in a folder named after the product key of the
 update, which `index.plist` lists. The folder carries the `restricted` flag of
@@ -171,6 +190,14 @@ tools: it deletes `/Library/Developer/CommandLineTools`, then runs
 gives the same fix after
 `Warning: No Cask quarantine support available: Swift compilation failed.`,
 a warning that it relates to a broken or incompatible install of the tools.
+
+Homebrew 7.0.22 stops a build from source with
+`Your Command Line Tools are too outdated.` when the version of that receipt
+is below a minimum: from macOS 26, the major version of macOS, like `27.0.0`
+on macOS 27, and `16.0.0` on macOS 15. A setup of 2026 says that a Mac kept
+the tools 14.3.1 after updates of macOS to 26.7.1, and that Homebrew 7 found
+them too old to install a formula: the setup installed the tools for
+Xcode 27.0.
 
 On macOS 27.3.1, the Command Line Tools hold no `xcodebuild`. With them and no
 Xcode, `/usr/bin/xcodebuild` exits 1 with an error that starts with
@@ -302,7 +329,9 @@ its 42 font files. The Monokai Soda profile of Terminal names the regular one,
 `SauceCodeProNF`. The `--fontdir` option, which `HOMEBREW_CASK_OPTS` gives to
 each cask command, picks another folder, like `/Library/Fonts`.
 On macOS 27.3.1, that folder belongs to root and to the group `admin`, with the
-mode `drwxrwxr-t`, so an administrator writes there without `sudo`.
+mode `drwxrwxr-t`, so an administrator writes there without `sudo`. The
+template of the data volume puts one file there: `Arial Unicode.ttf`, a link to
+the copy in `/System/Library/Fonts/Supplemental`.
 The `--appdir` option picks the folder of the apps in the same way. A setup
 guide gives `--appdir=~/Applications` to each cask, for an account that is not
 an administrator. On macOS 27.3.1, `/Applications` belongs to root and to the

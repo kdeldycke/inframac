@@ -16,6 +16,20 @@
 # `claude-code@latest` its `latest` channel. On 2026-12-26, the first one gave
 # 2.1.352, and the second one 2.1.358.
 #
+# A setup of 2026 says that each session of Claude Code from the
+# `claude-code@latest` cask showed
+# `Update available! Run: brew upgrade claude-code@latest`, while
+# `brew upgrade`, with `HOMEBREW_NO_AUTO_UPDATE` set, said that the newest
+# version was already installed. With that variable, Homebrew upgrades a cask
+# only to the version that its cached API knows.
+#
+# A setup of 2026 says that Claude Code creates `Claude Code URL Handler.app` in
+# `~/Applications` again after its deletion. On a Mac with Claude Code 2.1.352
+# from the cask, that app has the bundle ID
+# `com.anthropic.claude-code-url-handler` and runs in the background only. It
+# declares the URL scheme `claude-cli`, and its executable is a link to the
+# `claude` binary of the cask, which carries the name of the app.
+#
 # Claude Code 2.1.352 says that the desktop app does not read
 # `~/.claude/keybindings.json`, which is for Claude Code in a terminal, and that
 # Claude Code reads that file again each time it is saved.
@@ -29,6 +43,13 @@
 # stays as Claude Code wrote it: the account, the machine IDs and the state of
 # each project come back at the first login. Claude Code writes the whole file
 # when it quits, so the record waits until it stops.
+#
+# A setup of 2026 says that the install script of the vendor writes
+# `installMethod` at `native` and `autoUpdatesProtectedForNative` at `true` to
+# `~/.claude.json`, with `autoUpdates` at `false`, and that Claude Code 2.1.308
+# still updates itself: `autoUpdates` only turns off the updates through npm.
+# Claude Code 2.1.352 carries the two other keys, and a Mac with the cask held
+# neither of them. No test checked the claim.
 #
 # A script of 2026 reads the sign-in of Claude Code from the login keychain:
 # the generic password `Claude Code-credentials` holds a JSON document, with

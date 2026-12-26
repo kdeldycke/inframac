@@ -180,6 +180,10 @@ On a test Mac, export `XDG_CONFIG_HOME` from the `~/.zshrc` of an account, apply
 ```
 
 ```{todo}
+On a test Mac, add a `homebrew-tap` record that names one formula of its tap, where that formula depends on another formula of the same tap, then install it with a `formula` record. Homebrew 7.0.22 loads no dependency from a tap that the account does not trust: see the docstring of `inframac/ops/packages.py`. If `apply` stops with `Refusing to load formula`, make the record also trust the formulae of its tap that each named formula depends on.
+```
+
+```{todo}
 Once a Magic Keyboard with Touch ID is at hand, test its Touch ID on its cable, on a server with SIP off. The records keep `bluetoothd` off there, and the Apple Platform Security guide does not say whether the cable carries the Touch ID data. Write the result in the server tutorial: a Mac mini or a Mac Studio has no sensor of its own.
 ```
 
@@ -216,7 +220,7 @@ On a Mac of macOS 15, list the Command Line Tools that `softwareupdate --list` o
 ```
 
 ```{todo}
-Update a test Mac with the Command Line Tools to a new major version of macOS, then check whether `xcode-select -p`, which the `command-line-tools` check reads, still succeeds. A report says that such an update usually deletes the tools: see the docstring of `inframac/ops/packages.py`. If it succeeds, make the check also test for `/Library/Developer/CommandLineTools/usr/lib/libxcrun.dylib`.
+Update a test Mac with the Command Line Tools to a new major version of macOS, then check whether `xcode-select -p`, which the `command-line-tools` check reads, still succeeds. A report says that such an update usually deletes the tools: see the docstring of `inframac/ops/packages.py`. If it succeeds, make the check also test for `/Library/Developer/CommandLineTools/usr/lib/libxcrun.dylib`. A setup says that the tools 14.3.1 stayed after updates to macOS 26.7.1, where Homebrew 7.0.22 builds from source only with the tools 26 or later. If the tools stay, also make the check compare the version of their receipt with the major version of macOS, and install the newest tools when it is lower.
 ```
 
 ```{todo}

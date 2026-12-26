@@ -259,6 +259,11 @@ roles = ["owner"]
 # setup script of 2020 writes `TwoButton` to that domain, for the secondary
 # click of the Mouse settings. No test checked what a write of these keys
 # changes.
+#
+# The same laptop held `MouseTwoFingerDoubleTapGesture` at 3 and
+# `MouseTwoFingerHorizSwipeGesture` at 2 in both domains. A setup of 2026 read
+# these values in both domains on a Mac under macOS 27.0.1. The shared cache of
+# macOS 27.3.1 carries both keys: no test checked what they change.
 
 [[defaults]]
 domain = "NSGlobalDomain"
@@ -649,6 +654,12 @@ roles = ["owner", "admin", "guest"]
 # keys, and says that updates of macOS can turn them on again. It also says that
 # the dictionary can lack the entry of a shortcut that keeps its default. On
 # macOS 27.3.1, an account held no entry for these five shortcuts.
+#
+# A setup of 2026 read 95 entries in the dictionary of an account under
+# macOS 27.0.1, 24 of them turned off, and 19 entries after a clean install of
+# macOS 26.7.1. On macOS 27.3.1, an account held 19 entries too: 15 to 26 and
+# 164 turned off, 60 and 61 with the `parameters` of their default shortcuts,
+# and 79 to 82 turned on with no `value`.
 #
 # A setup script of 2026 turns off 64, which opens Spotlight with Command-Space,
 # so that another app can take that key. It gives 64 the `parameters` 65535, 49

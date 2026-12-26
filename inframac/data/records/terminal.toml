@@ -318,6 +318,18 @@ roles = ["workstation"]
 # and `/etc/zprofile` have the modification time of the files that the update
 # to macOS 27.3 installed.
 #
+# On macOS 27.3.1, the template of the data volume holds two files of
+# `/etc/paths.d`. `pkgutil --file-info` names their package,
+# `com.apple.files.data-template`, for their paths in `/private/etc`, and no
+# package for their paths in `/etc`, a link. `10-cryptex` lists three folders
+# under `/var/run/com.apple.security.cryptexd/codex.system/bootstrap`, and
+# `10-pmk-global` lists `/pkg/env/global/bin`. On a Mac under that version,
+# none of these four folders existed, and `path_helper -s` still put them in
+# `PATH`, after the folders of `/etc/paths`. A setup of 2026 also counts
+# `100-rvictl` among the files of Apple in that folder, on a Mac under
+# macOS 27.0.1. The same setup found `go`, which lists `/usr/local/go/bin`, a
+# folder that no longer existed, and `MacGPG2`, from GPG Suite.
+#
 # A dotfiles repository of 2026 evaluates the output of `locale` in `~/.zshenv`
 # when `LANG` is empty. On macOS 27.3.1, `locale` in an empty environment prints
 # `LANG=""`, `"C"` for each of the six `LC_*` categories, and `LC_ALL=`. In a

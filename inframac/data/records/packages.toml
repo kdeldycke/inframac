@@ -422,6 +422,20 @@ roles = ["desktop"]
 # bundle holds `Contents/_MASReceipt/receipt`. On a Mac under macOS 27.3.1,
 # iMovie held that file, owned by root, and Safari held none.
 #
+# A setup of 2026 reads the ID of an App Store app with
+# `mdls -raw -name kMDItemAppStoreAdamID`, so that its list of the apps needs
+# no `mas`: in Homebrew 7.0.22, `brew bundle dump` writes a `mas` line only
+# when `mas` is installed. On macOS 27.3.1, that command printed `408981434`
+# for iMovie, and `(null)` for Safari and for the apps of casks.
+#
+# The same setup says that `pkgutil --file-info` on the folder of an app names
+# no package, even for an app that a cask installed from a package. On
+# macOS 27.3.1, the receipts of two such packages held
+# `location: Applications`, and listed their app by a path in that folder,
+# like `Mullvad VPN.app`: `--file-info` named no package for these apps. It
+# named the package of iMovie, whose receipt holds `location: /` and the path
+# `Applications/iMovie.app`.
+#
 # ```{todo}
 # On a test Mac with the `workstation` role, sign in to the App Store with an
 # Apple Account that never got the apps of the `mas` section of
