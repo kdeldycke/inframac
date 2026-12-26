@@ -26,3 +26,12 @@ allowAllBrowserActions = true
 claudeIosSimulatorAccessEnabled = false
 # The prompt to import Chrome's data stays dismissed.
 launchChromeImportPrompt = "dismissed"
+
+# A cleanup script of July 2026 says that Claude Desktop keeps a virtual machine
+# of about 10 GB in `~/Library/Application Support/Claude/vm_bundles`. It
+# deletes `vm_bundles/claudevm.bundle` while no `claudevm` process runs, and says
+# that the app builds it again when it needs it: no test checked the rebuild.
+#
+# On a desktop under macOS 27.3.1, with Claude Desktop 20.3155.1, that bundle
+# held `rootfs.img`, a sparse disk image of 10 GiB with 5.5 GiB allocated, and
+# `rootfs.img.zst`, of 1.6 GiB.

@@ -61,8 +61,8 @@
 - Open the features of the readme with the memory that a server frees, and the privacy settings of a single-user laptop.
 - Add descriptions and notes to the services of the accessibility, analytics, audio and video, Bluetooth, Calendar, core, developer tools, device management, disk, display, Game Center, Home, iCloud, iPhone, location, Messages and Music families.
 - Add descriptions and notes to the services of the notification, Other, printing, Safari, Screen Time, session apps, Siri, software update, Spotlight, System Settings, text input, Touch ID, UNIX, VPN, Wallet and Wi-Fi families.
-- Add notes to the records of the accounts, Activity Monitor, AdGuard, the App Store, Apple Intelligence, the battery, Calendar, ClamAV, Claude Code, the displays, the Dock, the dotfiles, Finder, the general settings, GnuPG, Helium, iCloud, IINA, input and iWork.
-- Add notes to the records of Mail, the menu bar, Messages, the machine names, onboarding, the packages, Photos, Safari, the screen saver, the screenshots, security, the servers, Spotlight, telemetry, Terminal, TextEdit, Time Machine and Transmission.
+- Add notes to the records of the accounts, Activity Monitor, AdGuard, the App Store, Apple Intelligence, the battery, Calendar, ClamAV, Claude Code, Claude Desktop, the displays, the Dock, the dotfiles, Finder, the general settings, GnuPG, Helium, iCloud, IINA and input.
+- Add notes to the records of iWork, Mail, the menu bar, Messages, the machine names, onboarding, the packages, Photos, Safari, the screen saver, the screenshots, security, the servers, Spotlight, telemetry, Terminal, TextEdit, Time Machine and Transmission.
 - Add notes and open tests to the benchmark, CLI, configuration, design and services pages, and to the server tutorial.
 - List 42 more projects as read in the benchmark.
 

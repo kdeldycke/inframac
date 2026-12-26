@@ -36,6 +36,8 @@ description = "Tracks the activity for proactive features."
 #
 # On macOS 27.3.1, the binary of `mds` carries `.Spotlight-V100`, the folder of the index at the root of a volume, and the paths `/System/Volumes/Data/.Spotlight-V100/` and `/private/var/db/Spotlight-V100/`. On a Mac under that version, the folder of the data volume belonged to root and the group `_mds_stores`, with the mode 710. A setup guide of 2016 lists `.Spotlight-V100` among the files that can appear on an external disk.
 #
+# A cleanup script of July 2026, which names no version of macOS, finds big files with `mdfind` on `kMDItemFSSize`, and says that Spotlight skips `~/Library` and the folders whose names start with a dot. It takes `kMDItemLastUsedDate` as the date that an app last opened a file, and says that the access time of a file can be too old or too new. On a desktop under macOS 27.3.1, `mdfind -onlyin {folder} -count 'kMDItemFSSize > 0'` found no file in five folders whose names start with a dot, like `~/.cache` and the `.git` folder of a repository. Under `~/Library`, it found none in `Caches`, `Containers` and `Preferences`, and found files in `Application Support` and `Logs`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 132 MB, for the system.
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds"
 starts = ["at load", "kept alive", "on an event", "on demand"]

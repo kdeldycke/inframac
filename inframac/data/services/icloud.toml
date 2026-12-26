@@ -40,6 +40,10 @@ first-seen = "27.2.1"
 #
 # A report says that, on macOS 26.5.2, a cleaner deleted the iCloud caches of `~/Library/Caches`, like `com.apple.bird` and `CloudKit`, while [`com.apple.bird`](com.apple.bird.md) kept them open. Finder then took 9 to 23 seconds to copy 36 files out of iCloud Drive, where it took an instant before. The check of `~/Library/Mobile Documents/com~apple~CloudDocs` found `is_on_disk_but_not_in_FS_Snapshot` on 513 of 19,693 files, and the service rebuilt the broken state about 10 seconds after each repair. macOS 27.3 keeps both cache folders in the account of a desktop.
 #
+# A setup of April 2025, which names no version of macOS, keeps folders like `.venv` and `node_modules` out of the sync of Dropbox, a provider in `~/Library/CloudStorage`. It sets the extended attribute `com.apple.fileprovider.ignore#P` of each folder to 1, with `xattr -w`, and its guide says that the attribute works for Google Drive and OneDrive too. On macOS 27.3.1, the shared cache carries that name, beside `com.apple.fileprovider.detached#B`: no test checked what the attribute does.
+#
+# A script of December 2026 frees the local copies of the files of Google Drive, once they are uploaded. It reads the state of each file with `fileproviderctl evaluate {path}`, whose output holds `isUploaded = 1;` once the file is uploaded, and `isUploading = 1;` while it uploads. It then evicts the file with `evictUbiquitousItem(at:)` of `FileManager`. On macOS 27.3.1, the help of `fileproviderctl` gives `evaluate {item}`, which evaluates the actions and decorations of Finder on an item, and its binary carries `isUploaded` and `isUploading`: no test checked the eviction.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
 #
 # On macOS 27.2.1, with this agent off in an `admin` or `guest` session, Finder retried its lookup of `com.apple.FileProvider` 185,732 times in 14 minutes and used about 65% of a core, for as long as the session ran. With the agent loaded in the same session, Finder went down to 0%. So a record turns it on in these sessions, which clears the `disabled` override of an earlier run.
@@ -65,6 +69,8 @@ first-seen = "27.2.1"
 # ```{todo}
 # In a guest account, where a record turns this agent off, save a new document of TextEdit. If no save dialog shows, turn the agent back on in the `admin` and `guest` accounts.
 # ```
+#
+# A setup of 2024, which names no version of macOS, finds the files of iCloud Drive that are not on the Mac by their placeholders, named `.{name}.icloud`, and downloads each one with `brctl download {name}`. It restarts the sync with `killall bird` and `killall cloudd`. In April 2025, it added a function that downloads a file by reading its first byte, with `head -c 1`. On macOS 27.3.1, the manual page of `brctl` gives `download` and `evict`, which download and evict the local copy of the document at a path: no test checked the placeholders or these commands.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/iCloudDriveCore.framework/Versions/A/Support/bird"

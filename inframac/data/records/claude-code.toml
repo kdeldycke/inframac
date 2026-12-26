@@ -126,6 +126,13 @@ transcriptShareDismissed = true
 # in the startup files of zsh while `CLAUDECODE` is set, and turns on `clobber`,
 # as it says that the commands of the model follow the habits of bash.
 #
+# On a desktop under macOS 27.3.1, the zsh of the Bash tool of Claude Code
+# 2.1.352 was a login shell, and not an interactive one. So each command reads
+# `~/.zprofile` and not `~/.zshrc`, as the manual page of zsh says. A setup of
+# June 2026 says that the command of its `~/.zprofile` that sets the input
+# source then ran at each command of Claude Code. It runs that command only in
+# an interactive shell, with `[[ -o interactive ]]`.
+#
 # Claude Code 2.1.352 carries `syncClaudeAiSkills`, a key of this file, and the
 # folders `skills/synced` and `skills/.trash`. A report says that from version
 # 2.1.273, Claude Code copies the skills that the claude.ai account turns on to

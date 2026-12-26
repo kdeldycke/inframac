@@ -421,6 +421,11 @@ roles = ["owner", "admin", "guest"]
 # turn the key off so that a key remapping app can take it. It later dropped
 # that agent and kept the app: no test checked the mapping.
 #
+# A setup script of 2023 swaps two keys with `hidutil`: `0x700000035` and
+# `0x700000064`, which the HID usage tables name the Grave Accent and Tilde key
+# and the Non-US Backslash key. To undo the swap, it sets `UserKeyMapping` to an
+# empty array: no test checked it.
+#
 # A setup script of 2014 sets Caps Lock to *No Action* in the *Modifier Keys*
 # sheet of the Keyboard pane. It drives System Preferences with System Events:
 # it types keys, with fixed delays between them. The Keyboard settings of macOS

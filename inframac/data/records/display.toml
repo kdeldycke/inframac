@@ -28,6 +28,17 @@ roles = ["desktop", "owner", "admin", "guest"]
 # held `com.apple.windowserver.displays.plist` and no
 # `com.apple.windowserver.plist`.
 
+# A setup of December 2026, which names no version of macOS, says that an update
+# of macOS dropped the saved settings of two external screens: one came back in
+# a mode of 2560 by 1080, and a rotated one came back unrotated. It says that the
+# UUID of each screen changed with the update, while the serial number in its
+# EDID stayed. So its launch agent sets the layout again at each login, with a
+# command-line tool that finds each screen by that serial number. A first
+# version also ran at each change of
+# `/Library/Preferences/com.apple.windowserver.displays.plist`. The next one
+# dropped that trigger, so that a change in System Settings holds: no test
+# checked it.
+
 # A setup script of 2026 sets Night Shift as root, in
 # `/var/root/Library/Preferences/com.apple.CoreBrightness.plist`, then restarts
 # `corebrightnessd`. The settings of each account are in the dictionary

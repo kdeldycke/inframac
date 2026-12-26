@@ -22,3 +22,10 @@ roles = ["desktop", "owner"]
 # message for the default library, `~/Pictures/Photos Library.photoslibrary`,
 # after a link of `~/Pictures` into iCloud Drive. Photos opened the library
 # again once it was moved to a local folder.
+
+# A script of December 2026, which names no version of macOS, reads the database
+# of the library, `database/Photos.sqlite`, and says that the process that runs
+# it needs Full Disk Access. It says that with *Optimize Mac Storage* on, the
+# thumbnails of the library stay on the Mac, in `resources/derivatives`, and
+# that Photos itself manages the local copies in `originals`: no test checked
+# it.

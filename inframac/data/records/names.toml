@@ -7,6 +7,12 @@
 # to the serial number at each check-in. On such a Mac, the server and these
 # records undo each other: skip them with `skip = ["machine-name:*"]` in its
 # machine file.
+#
+# On macOS 27.3.1, `scutil` keeps `ComputerName`, `HostName` and
+# `LocalHostName` in
+# `/Library/Preferences/SystemConfiguration/preferences.plist`. The `System`
+# dictionary of that file holds `ComputerName` and `HostName` in its own
+# `System` dictionary, and `LocalHostName` in `Network`, then `HostNames`.
 [[machine-name]]
 setting = "ComputerName"
 root = true
