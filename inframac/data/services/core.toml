@@ -746,6 +746,8 @@ description = "Finds and opens apps and documents (Launch Services)."
 #
 # On macOS 27.3.1, a comment at the top of `/etc/resolv.conf` says that most processes do not read the file to resolve names, and names `scutil --dns`. The manual page of `scutil` says that `--dns` lists the default resolver first, then the supplemental resolvers, which take the lookups of their own domain. The manual page of `dig` 9.10.6 says that it asks the servers of `/etc/resolv.conf`, unless the command names a server. A report of 2026 says that a VPN client added a supplemental resolver for the whole domain of its peers, which answered `NXDOMAIN` with authority for the public names of that domain. A browser then failed on these names, while `dig` resolved them. No test checked it.
 #
+# On macOS 27.3.1, `/etc/resolv.conf` is a link to `/var/run/resolv.conf`, and the comment of that file also says that macOS generates it. A setup script of 2022 adds the `nameserver` lines of a public DNS to it, with `sed` and `tee`: by that comment, most processes do not use them.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/usr/sbin/mDNSResponder"
 starts = ["on demand"]
@@ -1279,6 +1281,8 @@ description = "Registers privileged helpers and login items."
 # On macOS 27.3.1, the `account` stack of `/etc/pam.d/sshd` holds `pam_sacl.so sacl_service=ssh`. The manual page of `pam_sacl` says that the module checks the account against the access list of the service that `sacl_service` names: here the group `com.apple.access_ssh`, which *Allow access for* of Remote Login sets. So `sshd` applies that list through PAM, which `100-macos.conf` turns on with `UsePAM yes`. A report of 2018 says that the list also applied to an `sshd` that Homebrew built, with `UsePAM yes`.
 #
 # On macOS 27.3.1, `/etc/ssh/sshd_config` names `StrictModes` in a comment only, so `sshd` keeps its default, `yes`. The manual page of `sshd_config` says that `sshd` then checks the modes and the owner of the files and the home folder of the account before it accepts a login. `/usr/libexec/sshd-session` carries the messages `Authentication refused: %s` and `bad ownership or modes for directory %s`. A report of 2020 on iOS 9.3.5 found the line `Authentication refused: bad ownership or modes for directory /private/var/mobile` with `sshd -d`, for a home folder that its group could write. The client showed no reason, and key logins worked after a `chmod 755` of that folder.
+#
+# A setup playbook of 2019 sets `PubkeyAuthentication yes` and `UseDNS no` in `/etc/ssh/sshd_config`, then unloads and loads this daemon with `launchctl`. On macOS 27.3.1, the manual page of `sshd_config` gives both values as the defaults. The property list of this daemon sets `Wait` of `inetdCompatibility` to `false`: the manual page of `launchd.plist` says that `launchd` then accepts each connection for the job, and passes it on the standard descriptors. So `launchd` starts the program of this daemon for each connection.
 program = "/usr/libexec/sshd-keygen-wrapper"
 starts = ["on demand"]
 disabled = true

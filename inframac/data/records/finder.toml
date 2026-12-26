@@ -409,6 +409,12 @@ roles = ["owner"]
 # Flow, which Gallery View replaced in macOS 10.14.
 #
 # A report on macOS 26 says that a folder with a view of its own keeps it.
+#
+# A setup script of 2022 writes this key in `com.apple.Finder`, with a capital
+# F. On a Mac under macOS 27.3.1, whose volume ignores case,
+# `defaults read com.apple.Finder` printed the keys of `com.apple.finder`, from
+# the one file `com.apple.finder.plist`: no test checked a write under that
+# name.
 [[defaults]]
 domain = "com.apple.finder"
 key = "FXPreferredViewStyle"

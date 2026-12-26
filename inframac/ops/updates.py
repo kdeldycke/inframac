@@ -25,6 +25,13 @@ currently booted snapshot. Reboot to boot to the new snapshot to allow
 installation to this volume.` A report from macOS 26.5 says that a restart
 clears it, or else `sudo bless --mount / --last-sealed-snapshot --setBoot` and
 a restart, after which `diskutil info /` reads `Sealed: Yes`.
+
+On macOS 27.3.1, the manual page of `softwareupdate` says that `--restart` quits
+the apps, logs out and restarts when the user who runs it is logged in, and
+forces a restart, if one is needed, when that user is not. It gives `--force` as
+an option of `--restart` alone, which then always forces the restart. A setup
+script of 2022 runs `softwareupdate --all --force --install`, with no
+`--restart`: no test checked what `--force` does there.
 """
 
 from __future__ import annotations

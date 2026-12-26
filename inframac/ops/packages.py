@@ -104,6 +104,12 @@ holds `homebrew/command-not-found`, which a setup script of 2026 dropped:
 Homebrew itself holds its commands, `brew command-not-found-init` and
 `brew which-formula`.
 
+A Brewfile of 2021 taps `homebrew/autoupdate`, for `brew autoupdate`. Homebrew
+7.0.22 does not list that tap among its deprecated official taps. On 2026-12-26,
+the GitHub API answered for `Homebrew/homebrew-autoupdate`, the repository of
+that tap, with `DomT4/homebrew-autoupdate`, the repository of
+`domt4/autoupdate`, whose last push was in December 2026.
+
 In Homebrew 7.0.22, `brew tap homebrew/core` stops with
 `Tapping homebrew/core is no longer typically necessary.`, and
 `brew tap homebrew/cask` with the same line for that tap, unless `--force` or
@@ -130,6 +136,12 @@ That Brewfile of 2018 also gives `args: ['with-default-names']` to the formulae
 `Error: invalid option: --with-default-names`. Each formula puts its tool in
 `PATH` with a `g` before the name, like `gmake`, and its caveats give its
 `libexec/gnubin` folder, which holds the tool under the plain name.
+
+A Brewfile of 2021 skips some formulae and casks on Apple silicon, with a test
+of `arm64e` in `RUBY_PLATFORM`. On a Mac with Apple silicon under macOS 27.3.1,
+`brew bundle list` of Homebrew 7.0.22 read a Brewfile with `RUBY_PLATFORM` at
+`arm64-darwin20`, the platform of its portable Ruby 4.0.10: that test is false
+there. `/usr/bin/ruby` gives `universal.arm64e-darwin26` on the same Mac.
 
 In Homebrew 7.0.22, `brew bundle dump` also writes the trust of the account,
 and `brew bundle install` trusts what these lines name before it loads any

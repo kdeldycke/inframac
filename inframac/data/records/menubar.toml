@@ -182,6 +182,12 @@ roles = ["owner"]
 # `/System/Library/CoreServices/Menu Extras/Bluetooth.menu`, which the
 # `menuExtras` key of `com.apple.systemuiserver` then lists. On macOS 27.3.1,
 # that folder holds no `Bluetooth.menu`.
+#
+# A setup script of 2022 writes `NSStatusItem Visible Bluetooth` and
+# `NSStatusItem Visible WiFi` of this domain at `false`, with no current host.
+# On a Mac under macOS 27.3.1 with the records of this file, the domain held
+# neither key, and the current host held the module codes of both items: no test
+# checked the two keys.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true

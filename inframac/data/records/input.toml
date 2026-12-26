@@ -420,6 +420,12 @@ roles = ["owner"]
 # belongs to root, with the mode 755, and `pkgutil --file-info` names its
 # package, `com.apple.files.data-template`. The shared cache carries its path
 # and `~/Library/Keyboard Layouts/`: no test checked such a layout.
+#
+# A setup script of 2022 sets `JIMPrefLiveConversionKey` of
+# `com.apple.inputmethod.Kotoeri` to `false`. On macOS 27.3.1, the shared cache
+# carries that key and that domain, and the settings of the Japanese input
+# method hold a *Live Conversion* checkbox: no test checked that this checkbox
+# writes the key.
 
 # A setup script of 2014 links a file to
 # `~/Library/KeyBindings/DefaultKeyBinding.dict`, which maps keys to the actions

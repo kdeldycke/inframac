@@ -151,6 +151,12 @@ roles = ["desktop", "owner"]
 # dictionary lists the settings sets of the application with `access="r"`, as
 # read-only elements: no test checked whether `make` adds one.
 #
+# A setup script of 2021 opens a second window of Terminal to run a script, with
+# `osascript` and the `do script` command, which the scripting dictionary of
+# Terminal 2.15 lists on macOS 27.3.1. A report of 2026 says that the first such
+# call on a new Mac asks for the Automation of Terminal, and that `osascript`
+# fails when the user refuses: no test checked it.
+#
 # On macOS 27.3.1, the settings of Terminal 2.15 offer *Same Working Directory*
 # and *Default Working Directory* for *New windows open with* and for *New tabs
 # open with*. Terminal carries the keys `NewWindowWorkingDirectoryBehavior` and
@@ -723,6 +729,20 @@ roles = ["workstation"]
 # line can start with the name of a program and a colon, so that only that
 # program runs it. No test checked which of these programs read the file.
 #
+# On macOS 27.3.1, `/usr/bin/read` is a `/bin/sh` script that runs the builtin
+# of its own name, as do 14 more links to that file, like `/usr/bin/cd` and
+# `/usr/bin/wait`. A report of 2026 says that `timeout --foreground 7s read`
+# fails at once with the exit code 127, as `read` is a builtin of the shell. In
+# a test on macOS 27.3.1, `/usr/bin/timeout --foreground` ran that script, which
+# exited with 0 when a line came, 124 when the time ran out, and 1 at the end of
+# the input. The line that it reads is lost with its shell.
+#
+# A report of 2026 says that `mktemp` with no template works only in its GNU
+# version. On macOS 27.3.1, the manual page of `mktemp` says that with no
+# argument, or with `-d` alone, it acts as with `-t tmp`. In a test,
+# `/usr/bin/mktemp` with no argument picked the name `tmp.` and 10 random
+# characters.
+#
 # A report of 2026 says that macOS has no GNU `timeout`, and limits the time of
 # a command with the `alarm` function of Perl instead. On macOS 27.3.1,
 # `/usr/bin/timeout` runs a command with a time limit: its manual page says that
@@ -809,7 +829,7 @@ roles = ["workstation"]
 # `/etc/paths` does not list. On that version, `/usr/bin` holds no `python`: a
 # `json` alias of 2014 that runs `python -m json.tool` fails in zsh with
 # `command not found: python`. A setup guide of 2018 says that macOS shipped
-# Python 2 as `python`.
+# Python 2 as `python`, and a report of 2026 says that macOS 12.3 removed it.
 #
 # A setup script of 2017 installs `pip`, then Ansible, with `sudo easy_install`.
 # In a report of 2019 on macOS 10.14, `easy_install` builds `cryptography` 2.7

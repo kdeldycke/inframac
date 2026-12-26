@@ -442,6 +442,12 @@ roles = ["workstation"]
 # name of that domain: no test checked it. The same script says that
 # `pam_tid.so` cannot work over SSH, as a remote session has no way to take a
 # fingerprint.
+#
+# A setup playbook of 2019 gives `/etc/pam.d/sudo` the mode 644, so that a task
+# can add `auth sufficient pam_tid.so` at the top of that file: the playbook
+# keeps that task in a comment. On macOS 27.3.1, that file has the mode 444, and
+# its first line, `auth include sudo_local`, reads this file before its other
+# modules.
 [[file]]
 path = "/etc/pam.d/sudo_local"
 content = """

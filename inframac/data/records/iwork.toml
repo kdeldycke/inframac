@@ -29,3 +29,10 @@ gates = ["full-disk-access"]
 # 27.3.1, the shared cache carries `TSWPAutomaticQuoteSubstitution`. The record
 # of Keynote above writes `com.apple.Keynote`: no test checked which of the two
 # domains Keynote reads.
+#
+# A setup script of 2022 sets `KNAnimationMotionBlurEnabled` of
+# `com.apple.iWork.Keynote` to `true`. It also sets
+# `TSDMovieCompatibilityOptimizeForiOSOnInsert` to `true` in
+# `com.apple.iWork.Keynote`, `com.apple.iWork.Numbers` and
+# `com.apple.iWork.Pages`. On macOS 27.3.1, the shared cache carries both keys:
+# no test checked them.

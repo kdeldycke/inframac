@@ -41,6 +41,14 @@ gates = ["full-disk-access"]
 # Of the system binaries of macOS 27.3.1, only TextEdit carries that key: no
 # test checked it.
 
+# A setup script of 2022 sets `CheckGrammarWithSpelling` of this domain to
+# `true`. On macOS 27.3.1, TextEdit carries that key, and its settings window
+# binds the checkbox *Check grammar with spelling* to it. The same script sets
+# `UseXHTMLDocType` to `true` and `UseTransitionalDocType` to `false`, for XHTML
+# 1.0 Strict. TextEdit of that version carries both keys. Its settings offer
+# HTML 4.01 and XHTML 1.0, each Strict or Transitional, as the document type of
+# the HTML files that it saves: no test checked which key each choice writes.
+
 # Show All Devices
 [[defaults]]
 domain = "com.apple.DiskUtility"
@@ -72,3 +80,7 @@ roles = ["desktop", "owner"]
 # Setup scripts set `MGPlayMovieOnOpen` of `com.apple.QuickTimePlayerX` to
 # `true`, so that a video plays as soon as it opens. No system binary of macOS
 # 27.3.1 carries that key, so a write of it changes nothing.
+
+# A setup script of 2022 sets `FBResolveByMovingToTrashKey` of
+# `com.apple.FontBook` to `true`. No system binary of macOS 27.3.1 carries that
+# key, so a write of it changes nothing.

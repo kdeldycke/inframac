@@ -23,6 +23,11 @@ roles = ["owner", "admin"]
 # and `Picture` attributes with `dscl`, then sets `Picture` to the path of an
 # image. On macOS 27.3.1, `/Library/User Pictures` holds the pictures of macOS
 # in six folders, like `Animals` and `Flowers`.
+#
+# On macOS 27.3.1, no folder of `/Library/User Template` holds
+# `Library/LaunchAgents`, so macOS copies none into a new home folder. A setup
+# script of 2021 creates `~/Library/LaunchAgents` with `mkdir -p` before it runs
+# `brew autoupdate start`.
 
 # A guest is a standard account, which cannot change the settings of the
 # machine. A created guest gets no secure token: it cannot unlock FileVault at
