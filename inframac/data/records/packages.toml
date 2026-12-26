@@ -26,6 +26,19 @@
 # for one shell. A Mac under that version with no Xcode printed
 # `/Library/Developer/CommandLineTools` for `xcode-select -p`.
 #
+# A setup script of 2016, still kept in 2026, runs
+# `sudo xcode-select -switch /usr/bin` when the folder that
+# `xcode-select -print-path` prints does not exist, and calls this step the
+# install of Xcode. On macOS 27.3.1, `xcode-select` takes `-print-path` and
+# `-switch` like `--print-path` and `--switch`. Its manual page says that
+# `--install` opens a dialog to install the command line developer tools.
+# Without root, `xcode-select -s /usr/bin` fails with
+# `xcode-select: error: invalid developer directory '/usr/bin'`, and
+# `xcode-select -s /Library/Developer/CommandLineTools` fails with
+# `xcode-select: error: --switch must be run as root`: the check of the folder
+# comes first. With `DEVELOPER_DIR` at `/usr/bin`, `git --version` fails with
+# `xcrun: error: invalid DEVELOPER_DIR path (/usr/bin), missing xcrun at: /usr/bin/usr/bin/xcrun`.
+#
 # A setup script of 2026 says that `xcode-select -p` succeeds even when the
 # active developer directory is an Xcode that was deleted, and that `git` then
 # fails. It tells the person to run `sudo xcode-select -r`. On macOS 27.3.1,

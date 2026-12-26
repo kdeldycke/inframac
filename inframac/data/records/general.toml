@@ -785,6 +785,18 @@ roles = ["owner"]
 # domain, so that each app keeps its windows when it quits. The Desktop & Dock
 # pane of macOS 27.3.1 carries that key.
 #
+# A setup script of 2016, still kept in 2026, sets the key to `false` in this
+# domain, and says that this turns Resume off for the whole system. On macOS
+# 27.3.1, `com.apple.systempreferences` is the bundle ID of System Settings. No
+# test checked whether other apps read the key in this domain.
+#
+# ```{todo}
+# On a test Mac, in an account where this record applied, open a document in
+# TextEdit, quit TextEdit, then open it again. Delete the key, and do the same.
+# When TextEdit acts the same both times, the key changes System Settings
+# alone: make this record write the global domain.
+# ```
+#
 # Setup scripts also set `ApplePersistenceIgnoreState` of `com.apple.Preview`
 # to `YES`, so that Preview opens a file without the files of its last session.
 # A setup script of 2020 sets it in `com.apple.dt.Xcode`, so that Xcode does
