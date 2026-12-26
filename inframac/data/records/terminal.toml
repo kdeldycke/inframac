@@ -126,6 +126,20 @@ roles = ["desktop", "owner"]
 
 # The profile of new windows, and of the window that Terminal opens at launch.
 #
+# A setup script of 2018 changes the default profile while Terminal runs. It
+# opens the `.terminal` file of the profile, which it says opens two more
+# windows. With AppleScript, it then sets `default settings` to the new
+# profile, and closes the windows that the file opened. It also sets
+# `current settings` of the tabs of the other windows, so that they show the
+# profile immediately. An earlier version set `font name` and `font size` of
+# `window 1`. On macOS 27.3.1, the scripting dictionary of Terminal 2.15 calls
+# a profile a settings set. The application has `default settings`, the
+# profile of new windows, and `startup settings`, the profile of the window at
+# launch. A tab has `current settings`, and a settings set has `font name` and
+# `font size`. A tab also has these two, with the note
+# `Deprecated; use current settings instead.`, and a window has neither. No
+# test checked these commands.
+#
 # On macOS 27.3.1, the settings of Terminal 2.15 offer *Same Working Directory*
 # and *Default Working Directory* for *New windows open with* and for *New tabs
 # open with*. Terminal carries the keys `NewWindowWorkingDirectoryBehavior` and
