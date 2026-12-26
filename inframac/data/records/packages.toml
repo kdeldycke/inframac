@@ -290,6 +290,23 @@ roles = ["workstation"]
 # pinentry-touchid reads the passphrase of GnuPG with Touch ID: without it, a
 # signature waits for the passphrase typed by hand. It is not in homebrew-core,
 # and its last release is 0.0.3, from 2022.
+#
+# A setup of 2026 installs it from `lujstn/tap`, the tap of a fork whose release
+# 0.0.4 is from June 2025. The readme of that fork says that GnuPG 2.4 and later
+# need answers to the `GETINFO` queries of gpg-agent, and that 0.0.4 adds them.
+# It says that without them, a signature fails with
+# `failed to unprotect the secret key: Operation cancelled`. In the source of
+# GnuPG 2.5.24, gpg-agent goes on when a pinentry answers these queries with an
+# error: for `GETINFO pid`, it only logs
+# `You may want to update to a newer pinentry`. A desktop under macOS 27.3.1
+# runs GnuPG 2.5.24 with 0.0.3 of this tap.
+#
+# ```{todo}
+# On a workstation with GnuPG 2.5, after a run of the GnuPG records, sign with a
+# key whose passphrase pinentry-touchid holds. If the signature fails with
+# `Operation cancelled`, install pinentry-touchid from `lujstn/tap` in place of
+# this tap.
+# ```
 [[homebrew-tap]]
 name = "jorgelbg/tap"
 formulae = ["pinentry-touchid"]
