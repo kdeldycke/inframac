@@ -318,6 +318,15 @@ roles = ["workstation"]
 # result in the `viins` keymap. With `EDITOR=nvim` in the environment, `main` is
 # already `viins` when `/etc/zshrc` runs, so `bindkey -v` keeps these bindings.
 #
+# In the `emacs` keymap of zsh 5.9 under macOS 27.3.1, `^U` runs
+# `kill-whole-line`, which deletes the whole line, and `/etc/zshrc` leaves that
+# key as it is. In the `viins` keymap, `^U` runs `vi-kill-line`, which deletes
+# back to where insert mode started. In bash 3.2.57, `^U` runs
+# `unix-line-discard`, which deletes the text before the cursor. A setup
+# playbook of 2024 binds `^U` to `backward-kill-line` in `~/.zshrc`: the manual
+# page of `zshzle` says that this widget deletes from the start of the line to
+# the cursor.
+#
 # On macOS 27.3.1, `stty -a` in a pseudo-terminal that `script` opens shows
 # `ixon` and `ixany`, with `stop = ^S`. So Ctrl+S stops the output of the
 # terminal, and any key starts it again. A dotfiles repository of 2013 runs
@@ -331,6 +340,17 @@ roles = ["workstation"]
 # new window in it, and restores it with Resume. A report on macOS 10.12 says
 # that a `PROMPT_COMMAND` set without its earlier value drops the function, so
 # that Resume opens each window in the home folder.
+#
+# On macOS 27.3.1, the `NSServices` of Terminal 2.15 list two items of the
+# Services menu that open Terminal in a folder: `New Terminal at Folder` and
+# `New Terminal Tab at Folder`. Each one takes a folder from Finder, or a path
+# in the selected text. A setup playbook of 2024 installs the Go2Shell app for
+# the same task, with the `go2shell` cask: the app opens a terminal window at
+# the folder that Finder shows. Homebrew 7.0.22 disabled that cask on
+# 2026-03-30, and `brew info --cask go2shell` prints
+# `Disabled because it is not maintained upstream. It was disabled on 2026-03-30.`
+# The caveats of the cask also say that the app was built for Intel Macs, and
+# needs Rosetta 2.
 #
 # For Resume, `/etc/bashrc_Apple_Terminal` saves the sessions of bash in
 # `~/.bash_sessions`, unless a `~/.bash_sessions_disable` file exists. A report
@@ -1234,6 +1254,18 @@ roles = ["workstation"]
 # under their plain names, and its other commands with a `g` before the name.
 # The formula conflicts with the `telnet` and `tnftp` formulae, which also
 # install `telnet` and `ftp`.
+#
+# A setup playbook of 2023 installs the formulae `watch`, `tree`, `wget` and
+# `pidof`. On macOS 27.3.1, `/bin`, `/sbin`, `/usr/bin` and `/usr/sbin` hold
+# none of these commands. Homebrew 7.0.22 disabled the `pidof` formula on
+# 2026-01-12, and `brew info pidof` prints
+# `Disabled because it has a removed upstream repository. It was disabled on 2026-01-12.`
+# The manual page of `pgrep` says that it prints the ID of each process whose
+# name matches a pattern, as a substring by default, and that `-x` needs a
+# match of the whole name. The playbook also installs the `iproute2mac`
+# formula, which Homebrew 7.0.22 describes as a wrapper of the network tools
+# of macOS for the `ip` command. It installs `ip`, `bridge` and `ss`, which
+# macOS 27.3.1 lacks too.
 #
 # A dotfiles repository of 2016 holds settings for GNU Screen and for tmux. On
 # macOS 27.3.1, `/usr/bin/screen` is GNU Screen 4.00.03, of October 2006, and
