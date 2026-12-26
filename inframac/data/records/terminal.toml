@@ -316,6 +316,14 @@ roles = ["workstation"]
 # Intel code and installs in `/usr/local`. It then calls that Homebrew as
 # `arch -x86_64 /usr/local/bin/brew`, which needs Rosetta: no test checked it.
 #
+# A dotfiles repository of 2024 put `/opt/homebrew/bin` first in `PATH` from
+# `~/.zshenv` on Apple silicon, and `path_helper` then moved it after
+# `/usr/bin`. `brew doctor` warned
+# `Warning: /usr/bin occurs before /opt/homebrew/bin in your PATH.`, and listed
+# the tools that both folders held, like `git`, `less`, `openssl` and
+# `python3`. On macOS 27.3.1, `/usr/bin` holds each of the 11 tools of that
+# list.
+#
 # A setup of June 2026 kept the output of `brew shellenv` in a file, as it says
 # that each run took about 1.8 s on Apple silicon, to start Ruby. It dropped the
 # file the same day: it says that the delay came from a slow `direnv` hook in
@@ -578,6 +586,17 @@ roles = ["workstation"]
 # `~/.zshrc`. In a test, zsh 5.9 read each one as its own `set` command, which
 # made the two words the positional parameters: the options of zsh did not
 # change, and no error showed.
+#
+# A dotfiles repository of 2014 sets the keys of vi in `~/.editrc` with
+# `bind -v`, beside `set editing-mode vi` in `~/.inputrc`, for the shells of
+# databases. On macOS 27.3.1, 19 programs link `/usr/lib/libedit.3.dylib`, the
+# editline library, like `sqlite3`, `sftp`, `bc`, `nslookup`, `osascript` and
+# `scutil`, and no program of `/bin`, `/sbin`, `/usr/bin`, `/usr/sbin` or
+# `/usr/libexec` links a `libreadline`. The manual page of `editline`, in the
+# Command Line Tools, says that a call of `el_source` with no file tries
+# `$PWD/.editrc`, then `$HOME/.editrc`. The manual page of `editrc` says that a
+# line can start with the name of a program and a colon, so that only that
+# program runs it. No test checked which of these programs read the file.
 #
 # A report of 2026 says that macOS has no GNU `timeout`, and limits the time of
 # a command with the `alarm` function of Perl instead. On macOS 27.3.1,

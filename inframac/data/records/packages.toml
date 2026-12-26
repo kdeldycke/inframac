@@ -118,6 +118,14 @@
 # brackets, or with `Icon?`, which also matches other names of five characters
 # that start with `Icon`.
 #
+# A `.gitignore` template for macOS, which dotfiles repositories copy into that
+# file, lists more names. On macOS 27.3.1, Finder carries `.VolumeIcon.icns`,
+# `dirhelper` carries `.TemporaryItems`, and `diskimagesiod` carries
+# `Network Trash Folder` and `Temporary Items`. Security.framework carries
+# `.LSOverride` in one pattern only, with `.DS_Store`, `Icon` and a carriage
+# return, and `.SoftwareDepot.tracking`. That pattern comes after `^Contents$`,
+# among the strings of its code signing of bundles.
+#
 # On macOS 27.3.1, with the Command Line Tools 27.3,
 # `/Library/Developer/CommandLineTools/usr/share/git-core` also holds
 # `git-completion.bash`, `git-completion.zsh`, `git-completion.tcsh` and
@@ -362,6 +370,18 @@ roles = ["desktop"]
 # `Redownload Unavailable with This Apple Account`, make mpm run `mas get` for
 # the free apps. Read its exit code too: if it is 0 on that failure, make mpm
 # check the output of `mas install`.
+# ```
+#
+# The workstation installs five apps with a Quick Look preview extension:
+# Apparency, LibreOffice, QLMarkdown, Suspicious Package and Syntax Highlight.
+# On a desktop under macOS 27.3.1, `spctl --assess` accepted each of them as
+# `Notarized Developer ID`.
+#
+# ```{todo}
+# On a test Mac with the `workstation` role, run `apply`, then preview a `.pkg`
+# file with Quick Look before Suspicious Package opens. If Quick Look shows no
+# preview of its contents, add a record that opens each app with a Quick Look
+# extension once.
 # ```
 [[packages]]
 file = "workstation.toml"
