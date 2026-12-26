@@ -542,6 +542,19 @@ roles = ["owner", "admin", "guest"]
 # the vendor ID of Apple, and 610 and 628 as the product IDs of the internal
 # keyboards of the MacBook Pro of mid-2012 and of mid-2015. It dropped the
 # mapping in 2025.
+#
+# A setup script of 2026 maps Caps Lock to Escape with `defaults -currentHost`.
+# In the global domain, it writes an array of one dictionary to
+# `com.apple.keyboard.modifiermapping.1452-{product}-0`, with
+# `HIDKeyboardModifierMappingSrc` at 30064771129 for Caps Lock and
+# `HIDKeyboardModifierMappingDst` at 30064771113 for Escape. When the domain
+# already holds a key of that kind, it writes to that key. Else, it reads the
+# product ID from the line of `Apple Internal Keyboard` in `hidutil list` with
+# the usage page 1 and the usage 6. It puts 0 in place of the location ID, as
+# it says that macOS does. On a laptop under macOS 27.3.1, that line showed
+# `0x0` as the product ID, so the script writes `1452-0-0`. The I/O registry of
+# that laptop held no `VendorID` and no `ProductID` for that keyboard: no test
+# checked which key macOS reads for it.
 
 # A setup of 2023 writes `~/Library/KeyBindings/DefaultKeyBinding.dict`, which
 # adds to the key bindings of the Cocoa text system. It stops the alert sound of

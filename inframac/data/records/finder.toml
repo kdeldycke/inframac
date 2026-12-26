@@ -130,8 +130,9 @@ restart = ["Finder"]
 # still describes the `hidden` flag, which hides an item from the GUI. Setup
 # scripts also delete the `com.apple.FinderInfo` extended attribute of that
 # folder with `xattr -d`. A script of 2017 runs the `chflags` command alone, and
-# comments it out as broken on macOS 10.13. A script of 2022 comments both
-# commands out, as broken on Apple silicon. Neither script quotes an error.
+# comments it out as broken on macOS 10.13. A setup script of April 2020 drops
+# that command as one that does not work. A script of 2022 comments both
+# commands out, as broken on Apple silicon. None of the three quotes an error.
 #
 # A setup script of 2024 hid that folder with `chflags hidden`, and with
 # `xattr -wx` of a `com.apple.FinderInfo` attribute of 32 bytes, all 0 but 0x40

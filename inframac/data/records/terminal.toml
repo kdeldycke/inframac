@@ -1028,6 +1028,13 @@ roles = ["workstation"]
 # `/etc/ssh/sshd_config.d/100-macos.conf` accepts only `LANG` and `LC_*` with
 # `AcceptEnv`, so the `sshd` of a Mac drops the three other variables.
 #
+# A setup of 2024 sets `SetEnv TERM=xterm-256color` for each host in
+# `~/.ssh/config`. On macOS 27.3.1, the manual page of `ssh_config` says that
+# the server must accept each variable that `SetEnv` sends, except `TERM`. So
+# the `sshd` of a Mac takes that `TERM` with no `AcceptEnv` for it: no test
+# checked it. In 2026, the same setup dropped that line and turned on
+# `ssh-terminfo` in Ghostty.
+#
 # A setup of 2026 says that `sudo` drops `TERMINFO`, which Ghostty sets to a
 # folder in its bundle. In a session of Ghostty, it adds
 # `--preserve-env=TERMINFO` to each `sudo` command, except `sudoedit`, which

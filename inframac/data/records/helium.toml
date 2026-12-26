@@ -133,6 +133,17 @@ roles = ["desktop", "owner", "admin", "guest"]
 # four welcome screens of its side panel as seen. The first one is a notice
 # about the risks of a browser agent: the record accepts it for the user, who
 # signs in by hand.
+#
+# The extension connects to Claude Code through a native messaging host. Claude
+# Code 2.1.352 installs the manifest of that host,
+# `com.anthropic.claude_code_browser_extension.json`, for the browsers that its
+# strings name: Chrome, Chromium, Brave, Arc, Edge, Opera and Vivaldi, and not
+# Helium. Helium reads these manifests in
+# `~/Library/Application Support/net.imput.helium/NativeMessagingHosts`: on a
+# Mac under macOS 27.3.1, that folder held the manifest of the host of AdGuard.
+# A setup of 2026 links the manifest that Claude Code installs for Chrome into
+# that folder, so that Claude Code reaches the extension in Helium: no test
+# checked it.
 [[chromium-extension]]
 extension = "fcoeoabgfenejglbffodgkkbkcdhcgfn"
 webstore = true
