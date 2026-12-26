@@ -81,3 +81,8 @@ roles = ["owner"]
 # `Screenshot 2.png` and so on, and a new one takes the first free number. A
 # setup script of 2026 says that on macOS 27.0.1, with a 12-hour clock, these
 # names hold a narrow no-break space, U+202F, before AM or PM.
+#
+# A dotfiles repository of 2021 looks for screenshots on the Desktop with
+# `find ~/Desktop -iname 'screen shot*'`. On macOS 27.3.1, the English strings
+# of `screencaptureui` name a capture `Screenshot`, and hold no `Screen Shot`.
+# So that search finds no screenshot of this version.

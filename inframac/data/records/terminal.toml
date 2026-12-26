@@ -797,6 +797,12 @@ roles = ["workstation"]
 # the four other columns, and exited with 1. The manual page of `ps` gives
 # `args` and `command` for the command of a process with its arguments.
 #
+# On macOS 27.3.1, `/bin` holds 37 commands, like `cat`, `ls`, `ps` and `rm`,
+# and `/usr/bin` holds none of them. So `/usr/bin/cat` fails in zsh with
+# `no such file or directory: /usr/bin/cat` and the exit code 127. A dotfiles
+# repository of 2020, written for Linux, moved its calls of `/usr/bin/cat` and
+# `/usr/bin/ps` to `/bin`, so that they work on macOS.
+#
 # On macOS 27.3.1, the manual page of `nc` says that `-x` names a proxy, and
 # `-X` its protocol: `4` or `5` for SOCKS, and `connect` for an HTTPS proxy.
 # Without `-X`, `nc` uses SOCKS 5. The page gives 1080 as the default port of
