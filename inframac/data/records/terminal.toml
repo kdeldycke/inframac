@@ -238,6 +238,17 @@ roles = ["workstation"]
 # from its `.zprofile`, which a login shell, like that of Terminal, reads before
 # `/etc/zshrc`, as the manual of zsh says.
 #
+# A dotfiles repository of 2021 to 2023 writes `SHELL_SESSIONS_DISABLE=1` into
+# `~/.zshenv` with no `export`, to start zsh faster. `/etc/zshrc_Apple_Terminal`
+# tests the variable in the same shell, so it needs no `export`: in a test with
+# zsh 5.9 under macOS 27.3.1, the shell then wrote no `.zsh_sessions` folder.
+#
+# On a Mac under macOS 27.3.1, as the median of 25 runs of `zsh -il -c exit`
+# with `TERM_PROGRAM` and `TERM_SESSION_ID` set as Terminal sets them, the shell
+# took 27.3 ms for a new session, 31.3 ms for a session that it restored, and
+# 10.8 ms with `SHELL_SESSIONS_DISABLE=1`. With neither variable of Terminal, it
+# took 10.3 ms. The runs had no terminal, so none of them deleted old sessions.
+#
 # For a window with no saved history of its own, `/etc/zshrc_Apple_Terminal`
 # checks `SHARE_HISTORY`, `INC_APPEND_HISTORY` and `INC_APPEND_HISTORY_TIME` at
 # the first prompt, after `~/.zshrc` ran. When one of them is on, it keeps one
@@ -526,6 +537,21 @@ roles = ["workstation"]
 # `/etc/zshrc_Apple_Terminal` run no `compinit`. Neither they, the files of
 # `/usr/share/zsh` nor `/bin/zsh` hold the name of that variable, so it changes
 # nothing there.
+#
+# The manual page of `zshcompsys` of macOS 27.3.1 says that `compinit -C` reads
+# the dump file, `~/.zcompdump`, with no check for new completion functions. It
+# also skips the security check of `compaudit` while that file exists. A
+# `.zshrc` of 2019 runs `compinit -C`, and a full `compinit` only when
+# `stat -f '%Sm' -t '%j' ~/.zcompdump` differs from `date +'%j'`. On macOS
+# 27.3.1, `/usr/bin/stat` prints there the day of the year of the last change of
+# the file, like `353`. With no such file, `stat` prints
+# `stat: {file}: stat: No such file or directory`, and the test of zsh 5.9 fails
+# with `parse error: condition expected: {day}`. The shell then runs
+# `compinit -C`, which creates the file. The `stat` of the uutils-coreutils
+# 0.13.0 of Homebrew reads `-f` as a request for the status of the file system.
+# It prints `cannot read file system information for '%Sm'` and exits with 1.
+# With its `libexec/uubin` folder first in `PATH`, the test fails with
+# `too many arguments`, and the shell never runs the full `compinit`.
 #
 # A setup of June 2026 says that the default `fpath` of some zsh bottles of
 # Homebrew named a folder like `share/zsh/5.9.1/functions`, which did not exist
@@ -1394,6 +1420,12 @@ roles = ["workstation"]
 # a desktop under macOS 27.3.1, with 2,060 of these messages in the store, the
 # median of 11 calls of `getlastlogxbyname` took 0.6 ms.
 #
+# On macOS 27.3.1, Terminal 2.15 also carries `-pfql` and `-pfq` as options of
+# `login`. The manual page of `login` says that `-q` makes the login quiet, as a
+# `.hushlogin` file does. A report of 2019 says that a shell other than the zsh
+# of macOS starts with no lookup of the last login: no test checked when
+# Terminal passes `-q`.
+#
 # On macOS 27.3.1, the manual page of `login` names `/etc/motd` as the file of
 # the message of the day, and `/usr/bin/login` carries that path. On a desktop
 # under that version, no such file exists, and
@@ -1525,6 +1557,14 @@ roles = ["workstation"]
 # with no error, and exits with 0: `tr -d x` passes them on as they are, and
 # `tr -dc` deletes them. From the same 2000 random bytes, `tr -dc A-Za-z0-9`
 # wrote the same 472 characters under `en_US.UTF-8` and under `LC_ALL=C`.
+#
+# A setup script of 2019 sets `LC_ALL` and `LANG` to `C` before it deletes the
+# blank lines of each file of its zsh plugins with `sed -i ''`. In a test on
+# macOS 27.3.1, `/usr/bin/sed -i ''` under `en_US.UTF-8` stopped with
+# `sed: RE error: illegal byte sequence` and the exit code 1, when its regular
+# expression read a byte that is not UTF-8, like the `é` of Latin-1. It left
+# the file as it was, and an empty file named `.!{pid}!{file}` beside it. Under
+# `LC_ALL=C`, it edited the file and kept the byte.
 #
 # A setup of 2022 copies the entry of kitty into `~/.terminfo/78/xterm-kitty`,
 # as a fix for SSH. It also links `~/.terminfo/61/alacritty` to the entry in the
