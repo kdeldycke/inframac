@@ -139,6 +139,13 @@ roles = ["owner"]
 # `com.apple.Terminal`, to show the scroll bars of Terminal only during a
 # scroll. No system binary of macOS 27.3.1 carries that spelling, so the write
 # changes nothing.
+#
+# A setup script of 2022 lists three values: `WhenScrolling`, `Automatic` and
+# `Always`. On macOS 27.3.1, the Appearance settings carry this key beside the
+# same three values. Their *Show scroll bars* offers *Automatically based on
+# mouse or trackpad*, *When scrolling* and *Always*. The shared cache carries
+# the key beside `Always` and `WhenScrolling` only, among the strings of the
+# scrollers. No test checked which value each choice writes.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleShowScrollBars"

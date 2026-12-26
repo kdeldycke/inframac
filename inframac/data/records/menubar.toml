@@ -412,6 +412,12 @@ roles = ["owner"]
 # `/System/Library/CoreServices/Menu Extras` holds only `AirPort.menu` and
 # `TimeMachine.menu` on that version. A setup script stopped writing both keys
 # in 2016, in a commit that says that they did not work on macOS 10.12.
+#
+# A setup script of 2022 also lists `Volume.menu` in `menuExtras`, and sets
+# `NSStatusItem Visible {bundle ID}` of `com.apple.systemuiserver` to `true` for
+# `com.apple.menuextra.clock`, `com.apple.menuextra.airport` and
+# `com.apple.menuextra.volume`. On macOS 27.3.1, `com.apple.menuextra.airport`
+# is the bundle ID of `AirPort.menu`.
 
 # Three keys macOS still stores here and no menu bar process reads any more,
 # left behind by earlier releases. `Spotlight` and `VPN` were module codes

@@ -76,9 +76,10 @@ roles = ["base"]
 # `pmset` still describes on macOS 27.3.1. On Apple silicon with that version,
 # neither `pmset -g custom` nor `pmset -g cap` lists them. The manual page gives
 # their delays in seconds, where a report of 2018 gives `standbydelay` in
-# milliseconds, with 43200000 for 12 hours. Hardening scripts also set
-# `hibernatemode` to 25, which `pmset -g cap` still lists there:
-# `pmset -g custom` read 3 on a MacBook.
+# milliseconds, with 43200000 for 12 hours. A setup script of 2022 lists 10800
+# for a `standbydelay` of 3 hours, and says that the default is 1 hour.
+# Hardening scripts also set `hibernatemode` to 25, which `pmset -g cap` still
+# lists there: `pmset -g custom` read 3 on a MacBook.
 # The manual page of `pmset` of macOS 27.3.1 says that `hibernatemode` takes 0,
 # 3 or 25. With 3, the default of laptops, the Mac keeps a copy of its memory on
 # the disk, and with 0 it loses its session if it loses power in sleep. Setup
