@@ -437,6 +437,11 @@ roles = ["owner"]
 # no such key, beside the keys above and `ShowAMPM`. No test checked whether the
 # clock reads it, and a scan cannot tell for a key of 10 bytes.
 #
+# A setup script of 2026 for macOS 26.2 says that `DateFormat` is not reliable
+# on macOS 26, and sets `ShowAMPM`, `ShowDayOfWeek`, `ShowSeconds` and
+# `ShowDate` in its place. Its version of 2025 for macOS 15 set `DateFormat` to
+# `EEE d MMM h:mm:ss a`.
+#
 # A setup of 2024 sets `ShowDayOfMonth` of this domain to `true`. That desktop
 # held no such key either: no test checked whether the clock reads it, and a
 # scan cannot tell for a key of 14 bytes.

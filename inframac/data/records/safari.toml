@@ -619,6 +619,8 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
+# A setup script of 2026 for macOS 26.2 says that this key adds the developer
+# items to the context menu of the web views of many apps.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "WebKitDeveloperExtras"
@@ -633,6 +635,16 @@ roles = ["desktop", "owner"]
 # `com.apple.Safari` to `true`, in a change for macOS 13. The shared cache of
 # macOS 27.3.1 carries that key, in a list of keys with the prefix
 # `WebKitPreferences.`: no test checked what it changes.
+#
+# A setup script of 2026 for macOS 26.2 sets `IncludeDevelopMenuPreferenceKey`
+# of `com.apple.Safari` to `true`, as the name of the key in Safari 26. Its
+# version of 2025 for macOS 15 set `IncludeDevelopMenu`,
+# `WebKitDeveloperExtrasEnabledPreferenceKey` and `IncludeInternalDebugMenu` in
+# its place. On macOS 27.3.1, no binary carries
+# `IncludeDevelopMenuPreferenceKey` as a string: the shared cache holds it only
+# as the name of the symbol `_IncludeDevelopMenuPreferenceKey`, and carries the
+# string `IncludeDevelopMenu` beside `IncludeInternalDebugMenu`. So that write
+# changes nothing.
 
 # Enable Safari’s debug menu
 [[defaults]]
