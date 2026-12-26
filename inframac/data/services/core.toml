@@ -585,6 +585,8 @@ description = "Draws app and file icons."
 # On macOS 27.3, each account also keeps the icon caches `com.apple.iconservices` and `com.apple.dock.iconcache` in its cache folder of `/private/var/folders`, which `getconf DARWIN_USER_CACHE_DIR` names.
 #
 # A report on macOS 10.13 says that icons can show as generic placeholders. Its fix deletes the shared store and the caches `com.apple.iconservices` and `com.apple.dock.iconcache` of each account, runs `touch` on each app of `/Applications`, then restarts the Dock and Finder.
+#
+# A setup script of 2023 changes the icon of one app: it replaces the `.icns` file in the `Resources` folder of the bundle, runs `touch` on the bundle, then restarts Finder and the Dock. It deletes no cache.
 program = "/System/Library/CoreServices/iconservicesd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"

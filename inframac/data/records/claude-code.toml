@@ -11,6 +11,11 @@
 # installation exists and `PATH` lacks that folder. The warning gives a command
 # that adds the folder to `PATH` in a startup file of the shell.
 #
+# The `homebrew/cask` tap holds two casks of Claude Code, which conflict with
+# each other: `claude-code` follows the `stable` channel of the vendor, and
+# `claude-code@latest` its `latest` channel. On 2026-12-26, the first one gave
+# 2.1.352, and the second one 2.1.358.
+#
 # Claude Code 2.1.352 says that the desktop app does not read
 # `~/.claude/keybindings.json`, which is for Claude Code in a terminal, and that
 # Claude Code reads that file again each time it is saved.
@@ -61,9 +66,11 @@ transcriptShareDismissed = true
 # file behind a link: the record then only reads it, and another value there
 # is an error.
 #
-# A report of September 2026 says that Claude Code 2.1.274 and 2.1.281 write a
-# change, like `claude plugin disable`, through a link to this file: the link
-# stays, and its target changes. A report of November 2026 says that Claude Code
+# A report of July 2026 says that Claude Code replaced a link to this file with
+# a regular file, so the file in the checkout kept its old content. A report of
+# September 2026 says that Claude Code 2.1.274 and 2.1.281 write a change, like
+# `claude plugin disable`, through a link to this file: the link stays, and its
+# target changes. A report of November 2026 says that Claude Code
 # 2.1.321 rewrote this file in the order of the fields of its settings schema,
 # with no change by hand. It also added `theme`, with the value of
 # `~/.claude.json`, and reads the theme from this file first. Claude Code

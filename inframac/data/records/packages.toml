@@ -61,6 +61,13 @@
 # `/opt/homebrew/etc/gitconfig` as its system file, which also sets
 # `credential.helper` to `osxkeychain`.
 #
+# On macOS 27.3.1, the `git` of the Command Line Tools and the `git` of
+# Homebrew both read `~/.config/git/config`, then `~/.gitconfig`: a key of
+# `~/.gitconfig` wins, as the manual page of `git-config` says. Once
+# `~/.gitconfig` exists, `git config --global` reads and writes that file alone,
+# so it misses a key that only `~/.config/git/config` sets. The manual page says
+# that `--global` reads both files.
+#
 # Setup scripts set `core.ignorecase` and `core.precomposeunicode` to `false`
 # in `~/.gitconfig`. Under macOS 27.3.1, on an APFS volume that ignores case,
 # `git init` of the same `git` wrote both keys at `true` in the `.git/config`
@@ -186,6 +193,13 @@ roles = ["base"]
 file = "desktop.toml"
 roles = ["desktop"]
 
+# The `tor-browser` cask downloads its disk image from the `dist` folder of the
+# Tor Project, which keeps only the newest release and the newest alpha. On
+# 2026-12-26, that folder answered HTTP 404 for the disk image of 16.0.3, which
+# the archive of the Tor Project still served. A report of May 2026 says that
+# while the cask names an older release than that folder, its install fails
+# with HTTP 404.
+#
 # In `mas` 7.0.0, `mas help` gives `install` for the App Store apps that the
 # Apple Account got before, and `get` for the free apps. mpm 8.4.0 runs
 # `mas install` for each app of the `mas` section. A report of 2024 says that

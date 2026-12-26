@@ -64,7 +64,16 @@ Homebrew 7.0.22 also lists `homebrew/bundle` and `homebrew/services` among
 these taps, and `brew tap` stops on both. Their commands, `brew bundle` and
 `brew services`, are part of Homebrew itself. `brew bundle dump` writes a `tap`
 line for each tap of the Mac, so a Brewfile of 2026 from a Mac that still had
-both taps lists them.
+both taps lists them. The list also holds `homebrew/cask-versions`: the casks of
+other versions of an app, like `firefox@beta`, are in `homebrew/cask`.
+
+In Homebrew 7.0.22, `brew tap homebrew/core` stops with
+`Tapping homebrew/core is no longer typically necessary.`, and
+`brew tap homebrew/cask` with the same line for that tap, unless `--force` or
+`HOMEBREW_NO_INSTALL_FROM_API` is set. On a Mac that lacks a tap on which
+`brew tap` stops, `brew bundle install` counts the `tap` line of that tap as a
+dependency that failed to install: it installs the other lines, then reports
+the failure.
 
 In Homebrew 7.0.22, `brew bundle dump` also writes the trust of the account,
 and `brew bundle install` trusts what these lines name before it loads any

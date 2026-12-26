@@ -1,3 +1,10 @@
+# On 2026-12-26, the lookup service of the App Store finds Keynote, Pages and
+# Numbers under the IDs 361285480, 361309726 and 361304891. Each of these IDs
+# names one app for the Mac, the iPhone and the iPad. The service finds nothing
+# under 409183694, 409201541 and 409203825, the IDs of these apps in a Brewfile
+# that `brew bundle dump` wrote on a Mac in May 2026. The `mas` section of a
+# packages file names each app by its ID.
+
 # Skip the first-run screens of Keynote and Numbers, which the App Store now
 # ships as "Keynote Creator Studio" and "Numbers Creator Studio".
 [[defaults]]
