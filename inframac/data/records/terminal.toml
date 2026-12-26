@@ -609,8 +609,12 @@ roles = ["workstation"]
 # On macOS 27.3.1, `chsh` lets an account other than root pick only a shell
 # that `/etc/shells` lists, as the manual of `chpass` says. For another shell,
 # it fails with `{shell}: non-standard shell`. `/etc/shells` lists the shells
-# of macOS only, so the zsh or the bash of Homebrew needs a line in it first. A
-# report on OS X 10.11.6 says that Terminal could not open a shell once the
+# of macOS only, so the zsh or the bash of Homebrew needs a line in it first.
+# The zsh of macOS is `/bin/zsh`, and no `/usr/bin/zsh` exists. A setup script
+# of 2025 ran `chsh -s /usr/bin/zsh` on every system but Android, a path that
+# `/etc/shells` does not list.
+#
+# A report on OS X 10.11.6 says that Terminal could not open a shell once the
 # login shell of the account named a shell that was not installed. A report of
 # 2022 on a Mac with Apple silicon, where Homebrew installs in `/opt/homebrew`,
 # gives the error for the login shell `/usr/local/bin/zsh`: Terminal printed
@@ -1018,6 +1022,14 @@ roles = ["workstation"]
 # 2024 passes `--iconv=UTF8-MAC,UTF-8` to rsync on macOS: that rsync then stops
 # with `iconv_open("UTF-8", "UTF8-MAC") failed` and the exit code 4. openrsync
 # has no `--iconv` option, and stops with an `unrecognized option` error.
+#
+# On macOS 27.3.1, the manual page of `ping` gives its `-W` option, the wait
+# for the reply to each packet, in milliseconds. A setup script of 2025 checks
+# the network with `ping -c 1 -W 2 google.com`, and asks whether to go on when
+# that fails. In a test, `ping -c 1 -W 2` printed no line for a reply that came
+# after 44 ms. It still counted that reply, with `1 packets out of wait time`,
+# and exited with 0, as with `-W 2000`. To an address that never answers, it
+# exited with 2 after about 1 second.
 #
 # On macOS 27.3.1, `/usr/bin/nano` is a link to `pico` 5.09, an editor in the
 # style of the composer of the Alpine mail system. Neither its manual page nor
