@@ -621,6 +621,17 @@ roles = ["workstation"]
 # `/System/Cryptexes/App/usr/bin`, a folder of macOS that `/etc/paths` also
 # lists, so `launchd` does not build it from that file.
 #
+# When no `code` command of a terminal started it, so that `VSCODE_CLI` is not
+# set, Visual Studio Code 1.148.0 runs the shell that `SHELL` names with
+# `-i -l -c`. It gives the variables that this shell exports to its terminals
+# and its extensions. It waits for at most
+# `application.shellEnvironmentResolutionTimeout` seconds, 10 by default and 120
+# at most, then shows
+# `Unable to resolve your shell environment in a reasonable time. Please review your shell configuration and restart.`
+# A setup of 2025 sets that timeout to 45. The shell runs with
+# `VSCODE_RESOLVING_ENVIRONMENT` set to 1, a variable that a startup file can
+# test.
+#
 # On macOS 27.3.1, the manual page of `launchctl` says that
 # `launchctl setenv {key} {value}` sets a variable on each process that
 # `launchd` starts later in the context of the caller. A setup script of 2020
