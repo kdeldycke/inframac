@@ -74,6 +74,13 @@ roles = ["desktop", "owner"]
 # `NewTabWorkingDirectoryBehavior`. A setup script of 2025 sets the key of the
 # tabs to 1, and says that new tabs then open in the default folder: no test
 # checked which value picks which item.
+#
+# On macOS 27.3.1, `TTAppPreferences.nib` binds these menus to the tag of their
+# items: 1 for *Default Working Directory*, and 2 for *Same Working Directory*.
+# It binds the menus of the profile, through `NewWindowSettingsBehavior` and
+# `NewTabSettingsBehavior`, the same way: 1 for *Default Profile*, and 2 for
+# *Same Profile*. A setup script of 2014 writes `true` to the key of the tabs,
+# for the default folder: no test checked whether Terminal reads `true` as 1.
 [[defaults]]
 domain = "com.apple.Terminal"
 key = "Default Window Settings"
@@ -205,6 +212,15 @@ roles = ["workstation"]
 # ended up in the target of a link that an install script made. On macOS
 # 27.3.1, the files of zsh and of bash print that text on standard error, and
 # only while it is a terminal.
+#
+# On macOS 27.3.1, the comments of `/etc/bashrc_Apple_Terminal` say that it also
+# keeps the history of each window of bash apart, and merges its commands into
+# the shared history for new windows. It turns this off by default when the
+# `histappend` option is on, or when `HISTTIMEFORMAT` is set, as the time stamps
+# then apply in different ways to different parts of the history.
+# `SHELL_SESSION_HISTORY=1` turns it on again. A setup of 2014 sets
+# `HISTTIMEFORMAT` and moves `HISTFILE` to `~/.bash_eternal_history`, as it says
+# that some sessions of bash cut `~/.bash_history` at exit: no test checked it.
 #
 # On macOS 27.3.1, a login zsh runs `~/.zshenv`, then `/etc/zprofile`, then
 # `~/.zprofile`, as the manual of zsh says: macOS ships no `/etc/zshenv` and no
@@ -676,6 +692,15 @@ roles = ["workstation"]
 # a local proxy with `ProxyCommand nc -X connect -x 127.0.0.1:1080 %h %p` in
 # `~/.ssh/config`, and sets `ALL_PROXY` to `socks5://127.0.0.1:1080` for other
 # commands: no test checked which protocol that port serves.
+#
+# A script of 2015 makes a port of the local host the SOCKS proxy of the `Wi-Fi`
+# network service, with `networksetup -setsocksfirewallproxy "Wi-Fi" 127.0.0.1
+# {port} off`, then opens an SSH tunnel on that port with `ssh -N -f -D`. It
+# turns the proxy off with `-setsocksfirewallproxystate`, and reads its state
+# with `-getsocksfirewallproxy`. On macOS 27.3.1, the manual page of
+# `networksetup` says that `-setsocksfirewallproxy` also turns the proxy on, and
+# that the `off` after the port turns off the authentication of the proxy: no
+# test checked it.
 #
 # On macOS 27.3.1, `/usr/bin/ctags` runs the `ctags` of the Command Line Tools.
 # Its manual page says that it reads C, Pascal, Fortran, yacc, lex and Lisp, and

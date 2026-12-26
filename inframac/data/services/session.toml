@@ -190,6 +190,8 @@ description = "Indexes the Help viewer."
 #
 # Another setup copies Automator workflows to `~/Library/Services` from 2018, and gives each one a shortcut with `NSUserKeyEquivalents` of the global domain, under the title of its menu item, like `Sort Selection`. A workflow that changes the selected text also lists `public.utf8-plain-text` in `NSReturnTypes`, so that its output replaces the selection. No test checked either.
 #
+# A setup script of 2015 turns off items of the Services menu with `defaults write pbs NSServicesStatus`. Each key of that dictionary names an item as `{bundle ID} - {menu title} - {message}`, like `com.apple.Terminal - New Terminal at Folder - newTerminalAtFolder`. Its value sets `enabled_context_menu` and `enabled_services_menu` to 0 or 1, and can give the item a shortcut in `key_equivalent`, like `^t`. On macOS 27.3.1, the code of the Services menu in the shared cache carries these keys and `presentation_modes`, and logs that an item is on or off `via the older 'enabled_services_menu' key`, or the older `enabled_context_menu` key. The code of Shortcuts in the shared cache logs that it moves the keys of `NSServicesStatus` that name a shortcut to keys that use its UUID, and logs `NSServicesStatus not found in pbs - skipping migration`. On a Mac under that version, the `pbs` domain held no `NSServicesStatus`: no test checked a write.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/pbs"
 starts = ["on an event", "on demand"]

@@ -22,6 +22,16 @@ value = true
 roles = ["owner"]
 restart = ["Finder"]
 
+# A setup script of 2015 makes a third-party file manager open folders in place
+# of Finder. It writes the bundle ID of that app to `NSFileViewer`, in the
+# domain of each app that `CFPreferencesCopyApplicationList` lists, and makes
+# the app the viewer of `public.folder` for Launch Services. It says that this
+# worked for one file manager, not for three others, and that a fifth hung. On
+# macOS 27.3.1, the `NSWorkspace` code of the shared cache carries
+# `NSFileViewer` and the log line `Finder replacement %@ not found; "defaults
+# delete -g NSFileViewer" to remove log`, which names the global domain. Music,
+# TV and the Dock also carry the key: no test checked it.
+
 # Finder: disable window animations and Get Info animations. Setup scripts also
 # set the key `OpenWindowAnimation` to `false`: no system binary of macOS 27.3.1
 # carries it, so the write changes nothing.
@@ -194,6 +204,11 @@ restart = ["Finder"]
 # Setup scripts set `ShowSidebar` to `true`, to show the sidebar of the windows
 # of Finder. Finder of macOS 27.3.1 carries that key: no test checked it.
 #
+# A setup script of 2015 sets `ShowTabView` to `true`, to show the tab bar of
+# the windows of Finder. Finder of macOS 27.3.1 carries that key and
+# `shouldShowTabView`, and its menu bar holds the item *Hide Tab Bar*: no test
+# checked it.
+#
 # A setup script of 2015 collapses the Tags section of that sidebar: it sets
 # `SidebarTagsSctionDisclosedState` to `false`, with that spelling. Finder of
 # macOS 27.3.1 carries that key, beside `SidebarPlacesSectionDisclosedState`,
@@ -237,6 +252,13 @@ restart = ["Finder"]
 # desktop under that version, the array of an account held an empty string,
 # then Red, Orange, Yellow, Green, Blue, Purple and Gray. No test checked the
 # write.
+#
+# A setup script of 2015 gives two menu items of Finder a shortcut with
+# `NSUserKeyEquivalents` of `com.apple.finder`: `Show Package Contents` gets
+# Option-Command-O, `@~o`, and `Tags...`, with three periods, gets
+# Option-Command-T, `@~t`. On macOS 27.3.1, `MenuBar.nib` of Finder holds both
+# titles, and spells the second one `Tags…`, with the ellipsis character U+2026.
+# No test checked whether a title with three periods matches it.
 
 # Keep folders on top when sorting by name, in the windows of Finder. Setup
 # scripts also set `_FXSortFoldersFirstOnDesktop` to `true`, to do the same on

@@ -174,6 +174,9 @@ default.extend-ignore-identifiers-re = [
   "^abd$",
   "^CSCSupportd$",
   "^replayd$",
+  # The notes of the records name `discoveryd`, a daemon of OS X 10.10.0 to
+  # 10.10.3.
+  "^discoveryd$",
   # imput is the company that makes Helium, whose bundle ID is `net.imput.helium`.
   "(?i)^imput$",
   # The base64 of a CRX header starts with `Q3IyNA`, the magic `Cr24`.

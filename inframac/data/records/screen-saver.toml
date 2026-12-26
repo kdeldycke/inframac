@@ -90,3 +90,10 @@ roles = ["server", "admin"]
 # `moduleDict` with `moduleName` at `Aerial`, `path` at
 # `~/Library/Screen Savers/Aerial.saver` and `type` at 0. No test checked what
 # macOS does with a `path` that does not exist.
+#
+# A setup script of 2015 writes the same `moduleName` and `type`, with `path` at
+# `/System/Library/Screen Savers/Shell.qtz`, a Quartz Composer file. On macOS
+# 27.3.1, that folder holds no `.qtz` file. The script also sets `showClock` of
+# that domain to `true`, with the current host, to show a clock over the screen
+# saver. `loginwindow` and the shared cache of macOS 27.3.1 carry that key: no
+# test checked it.

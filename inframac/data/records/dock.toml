@@ -198,6 +198,11 @@ restart = ["Dock"]
 # that sets `no-glass` to `true`, for a flat Dock: a scan cannot tell for these
 # keys either.
 #
+# A setup script of 2014 sets `itunes-notifications` to `true`, for a notice of
+# each song that iTunes plays. To undo it, the script gives commands that delete
+# that key and `notification-always-show-image`. No system binary of macOS
+# 27.3.1 carries either key, so the write changes nothing.
+#
 # A setup script of 2016 sets `showAppExposeGestureEnabled` to `true`, to turn
 # on the App Exposé gesture of the trackpad. The Dock of macOS 27.3.1 carries
 # that key, beside `showMissionControlGestureEnabled` and

@@ -15,6 +15,11 @@ roles = ["desktop", "owner", "admin", "guest"]
 # off automatic brightness. On macOS 27.3.1, the shared cache and `systemstats`
 # carry that key, and the shared cache also carries the path of that file: no
 # test checked it.
+#
+# A setup script of 2014 sets `Automatic Keyboard Enabled` of the same file to
+# `false`, for *Adjust keyboard brightness in low light*. The shared cache of
+# macOS 27.3.1 carries that key, and the Keyboard settings of that version name
+# that setting: no test checked it.
 
 # Setup scripts set `DisplayResolutionEnabled` of
 # `/Library/Preferences/com.apple.windowserver` to `true`, for the HiDPI modes

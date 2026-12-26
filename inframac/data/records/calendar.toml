@@ -80,6 +80,11 @@ restart = ["Calendar"]
 # Setup scripts carry a command that deletes `RecentlyUsedTimeZones` of
 # `com.apple.iCal`, to clear the list of the time zones that Calendar used last.
 # The shared cache of macOS 27.3.1 carries that key: no test checked it.
+#
+# A setup script of 2015 sets `first minute of day time range` to 0 and `last
+# minute of day time range` to 1440, and writes the name of a time zone to
+# `lastViewsTimeZone`. Calendar and the shared cache of macOS 27.3.1 carry these
+# three keys: no test checked what they change.
 
 # Show events in year view
 [[defaults]]

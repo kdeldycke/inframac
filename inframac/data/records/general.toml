@@ -59,6 +59,11 @@ roles = ["owner"]
 # antialiasing back on. A configuration file of 2020 gives that command for
 # screens that are not Retina, on macOS 10.14 and later, and says that it
 # applies after a new login or a restart.
+#
+# A setup script of 2015 sets `_HIEnableThemeSwitchHotKey` to `true` in
+# `/Library/Preferences/.GlobalPreferences.plist`, as root, for a shortcut that
+# turns the dark mode on or off: Control-Option-Command-T. No system binary of
+# macOS 27.3.1 carries that key either, so the write changes nothing.
 
 # Setup scripts set `AppleFontSmoothing` of the global domain to 1 or 2, for
 # subpixel font rendering on screens that Apple did not make. A script of 2026

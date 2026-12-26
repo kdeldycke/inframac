@@ -320,6 +320,15 @@ roles = ["server"]
 # Dock adds keys of its own to each tile, like an ID, which `merge` leaves alone.
 # Safari lives in the App cryptex: the tile names the path that
 # `/Applications/Safari.app` links to, as the Dock stores it.
+#
+# A setup script of 2015 links 10 apps of `/System/Library/CoreServices` and of
+# its folder `Applications` into `/Applications/Utilities`, with `sudo ln -s`.
+# On macOS 27.3.1, `/System/Library/CoreServices/Applications` holds 12 apps,
+# like Keychain Access, Directory Utility, Ticket Viewer and Wireless
+# Diagnostics, and `/Applications/Utilities` holds only its `.localized` file.
+# Screen Sharing is in `/System/Applications/Utilities`. `/Applications`,
+# `/System/Applications` and `/System/Library/CoreServices` hold no Network
+# Utility, RAID Utility, System Image Utility or Network Diagnostics.
 [[defaults]]
 domain = "com.apple.dock"
 key = "persistent-apps"

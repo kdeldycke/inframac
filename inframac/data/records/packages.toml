@@ -237,6 +237,12 @@ name = "meta-package-manager"
 roles = ["base"]
 
 # The packages of each machine role.
+#
+# The caveats of the `htop` formula of Homebrew, at version 3.5.3, say that
+# `htop` needs root to show all the running processes, and ask for `sudo htop`.
+# A setup of 2014 runs `htop` through `sudo`, and says to allow
+# `/usr/local/bin/htop` with `NOPASSWD` in `/etc/sudoers`, with `visudo`: no
+# test checked what `htop` shows without root on macOS 27.3.1.
 [[packages]]
 file = "base.toml"
 roles = ["base"]
@@ -263,6 +269,11 @@ roles = ["desktop"]
 #
 # A report of 2025 says that `mas install` exited with 0 when the install
 # failed, and that `mas account` does not work from macOS 12.
+#
+# A script of 2015 lists the apps of the App Store: each app that Spotlight
+# finds with `kMDItemContentType == 'com.apple.application-bundle'`, and whose
+# bundle holds `Contents/_MASReceipt/receipt`. On a Mac under macOS 27.3.1,
+# iMovie held that file, owned by root, and Safari held none.
 #
 # ```{todo}
 # On a test Mac with the `workstation` role, sign in to the App Store with an

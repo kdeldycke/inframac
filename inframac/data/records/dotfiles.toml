@@ -18,3 +18,13 @@ roles = ["owner"]
 # Where a folder `linux` exists, `ln -s linux Linux` puts a link `linux` inside
 # it, which names itself too. A setup of 2021 got that error on macOS with a
 # link `Linux` to a folder `linux` beside it.
+
+# A setup script of 2015 backs up the settings of apps with `rsync`, from a list
+# of the files of each app in `~/Library`, like
+# `Preferences/com.apple.Stickies.plist` and `StickiesDatabase` for Stickies. On
+# macOS 27.3.1, Stickies runs in the App Sandbox, and its binary carries
+# `~/Library/Stickies/` and names of `.rtfd` files. Its `StickiesMigration`
+# service names `~/Library/StickiesDatabase` and
+# `~/Library/Containers/com.apple.Stickies/Data/Library/Stickies/`, with the
+# error `*** Error: Unrecognized format of Stickies database.`: no test checked
+# a migration.

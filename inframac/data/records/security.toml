@@ -197,6 +197,14 @@ roles = ["desktop"]
 # on, this key makes the daemon run with its option `-NoMulticastAdvertisements`
 # after a restart. Setup scripts add that option to the `ProgramArguments` of
 # `/System/Library/LaunchDaemons/com.apple.mDNSResponder.plist` instead.
+#
+# A setup script of 2015 edits that file on OS X 10.6 to 10.9, and from OS X
+# 10.10.4. On OS X 10.10.0 to 10.10.3, it adds `--no-multicast` to the
+# `ProgramArguments` of `com.apple.discoveryd.plist`, in the same folder,
+# instead. It warns that a wrong edit of these files can stop DNS, or the
+# startup of the Mac. On macOS 27.3.1, that folder holds no
+# `com.apple.discoveryd.plist`, and neither `/usr/sbin` nor `/usr/libexec` holds
+# a `discoveryd`.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.mDNSResponder"
 key = "NoMulticastAdvertisements"
@@ -470,6 +478,14 @@ roles = ["workstation"]
 # other settings after the value. The script now names the two whole commands.
 # The manual page also offers a regular expression between `^` and `$`, from
 # sudo 1.9.10.
+#
+# A setup guide of 2015 says that OS X ships `sudo` with `tty_tickets` off, so
+# that a password typed for `sudo` in one terminal also holds in the others, and
+# adds `Defaults tty_tickets` with `visudo`. On macOS 27.3.1, the manual page of
+# `sudoers` says that `timestamp_type` replaces that option, with `tty` as its
+# default: one time stamp record for each terminal, or for each parent process
+# when no terminal is present. No test read the `Defaults` lines of
+# `/etc/sudoers`.
 [[file]]
 path = "/etc/sudoers.d/mscp"
 content = """
