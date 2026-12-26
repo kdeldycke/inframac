@@ -214,6 +214,17 @@ if its bundle versions match those of the cask, or with no check for a cask
 marked `auto_updates`. `--force` replaces the app. mpm 8.4.0 installs a cask
 with neither option.
 
+In Homebrew 7.0.22, a cask whose artifact is an installer package runs
+`/usr/sbin/installer` as root, through `sudo`. `sudo` then asks for the password
+of the account, unless it has cached credentials or a rule with no password.
+With `SUDO_ASKPASS` set, Homebrew adds `-A`, so that `sudo` runs that program
+for the password. Of the casks of the package files, `adguard` and `mullvad-vpn`
+hold such a package, and `blockblock` runs its installer app through `sudo`. A
+setup playbook of 2018 marks the `gpg-suite` cask, which holds such a package,
+as one that asks for the password. On a target that inframac reaches over SSH,
+the restore runs `brew` as the account of the connection, whose `sudo` rule asks
+for no password.
+
 In Homebrew 7.0.22, `brew install` upgrades a named formula or cask that is
 already installed but outdated, unless `HOMEBREW_NO_INSTALL_UPGRADE` is set. A
 setup script of 2022 sets it, with `HOMEBREW_NO_AUTO_UPDATE`, before it installs

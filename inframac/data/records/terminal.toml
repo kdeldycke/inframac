@@ -746,6 +746,15 @@ roles = ["workstation"]
 # `python3` of `python@3.15`, and only the `libexec/bin` folder of that formula
 # holds `pip` and `python`.
 #
+# A setup script of 2022 installs Ansible into the Python of Homebrew, with
+# `pip3 install --user`. On macOS 27.3.1, the `python@3.15` 3.15.3 of Homebrew
+# holds the `EXTERNALLY-MANAGED` file of PEP 668 in its standard library. Its
+# pip 26.3 refuses that command with `error: externally-managed-environment`
+# and the exit code 1. The message names `brew install`, a virtual environment
+# and pipx in its place, and `--break-system-packages` as an override. The
+# `python3` of the Command Line Tools holds no such file, and its pip 21.2.4 has
+# no such check.
+#
 # A setup of 2026 exports `OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES` from
 # `~/.zshenv`. It says that from macOS 10.13, a child of `fork()` in `php-fpm`,
 # or in the `pcntl_fork` function of PHP, stops with `SIGABRT`. On macOS 27.3.1,
