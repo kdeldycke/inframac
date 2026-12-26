@@ -141,6 +141,16 @@ roles = ["desktop", "owner"]
 # `Deprecated; use current settings instead.`, and a window has neither. No
 # test checked these commands.
 #
+# In the same dictionary, a settings set has four colors: `background color`,
+# `normal text color`, `bold text color` and `cursor color`. The Monokai Soda
+# profile, which the `Window Settings` record imports, also holds
+# `SelectionColor` and the 16 colors of the ANSI palette, from `ANSIBlackColor`
+# to `ANSIBrightWhiteColor`, and the dictionary offers none of them. A setup
+# script of 2026 gives each color as three integers from 0 to 65535: each 8-bit
+# value times 257. It adds its profile with `make new settings set`. The
+# dictionary lists the settings sets of the application with `access="r"`, as
+# read-only elements: no test checked whether `make` adds one.
+#
 # On macOS 27.3.1, the settings of Terminal 2.15 offer *Same Working Directory*
 # and *Default Working Directory* for *New windows open with* and for *New tabs
 # open with*. Terminal carries the keys `NewWindowWorkingDirectoryBehavior` and
@@ -376,6 +386,9 @@ roles = ["workstation"]
 # Apple silicon: it runs the installer under `arch -x86_64`, so that it runs as
 # Intel code and installs in `/usr/local`. It then calls that Homebrew as
 # `arch -x86_64 /usr/local/bin/brew`, which needs Rosetta: no test checked it.
+# A setup script of 2026 picks the prefix of Homebrew with `uname -m`, and says
+# that a shell under Rosetta gets `x86_64` there, so that the script takes the
+# paths of an Intel Mac: no test checked it.
 #
 # A dotfiles repository of 2024 put `/opt/homebrew/bin` first in `PATH` from
 # `~/.zshenv` on Apple silicon, and `path_helper` then moved it after
@@ -756,6 +769,11 @@ roles = ["workstation"]
 # sets `JAVA_HOME` from `java_home -v 11.0.17` in its `.zshrc`, with no `-F`: on
 # a Mac with another JDK and none of that version, the variable then names the
 # other JDK. No test checked it.
+#
+# A setup script of 2026 for macOS 26.0.1 says that a call of `java_home` in
+# `.zshrc` adds about 100 ms to the start of each shell. No test checked it
+# with a JDK. On a Mac under macOS 27.3.1 with no JDK, `java_home` took 6.5 ms,
+# the median of 11 runs, and `/usr/bin/true` took 1.8 ms.
 #
 # On macOS 27.3.1, `pkgutil --file-info` says that
 # `/Library/Java/JavaVirtualMachines`, a folder of root with the mode 755, comes

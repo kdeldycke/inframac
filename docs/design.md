@@ -59,6 +59,8 @@ Two options that reports call GNU-only work on macOS 27.3.1. There, `/usr/bin/re
 
 The engine runs its scripts with `/bin/sh`. On macOS 27.3.1, the manual page of `sh` says that it runs bash, dash or zsh, as the link `/private/var/select/sh` names. That link names `/bin/bash`, which `sh` runs in POSIX mode. In that mode, the `echo` of `/bin/bash` takes no option and reads backslash escapes, like `\t`: `/bin/sh -c 'echo -n x'` prints `-n x` and a new line. A report of 2016 says that `echo -n` did not work on OS X. So the scripts of inframac print a password or a line of a file with `printf '%s'`, which prints a backslash as it is.
 
+In POSIX mode, `/bin/bash` 3.2.57 also refuses process substitution. On macOS 27.3.1, `/bin/sh -c 'cat < <(echo fruit)'` stops with `` syntax error near unexpected token `<' `` and the exit code 2. `/bin/bash -c` runs the same command and prints `fruit`. On that version, `sh` sets `BASH_VERSION` to `3.2.57(1)-release`, and `shopt -qo posix` exits 0 in `sh` and 1 in `bash`. A report on macOS 26.6 shows the same error for `sh {script}`, which ignores the `#!` line of the script. The scripts of inframac use no process substitution.
+
 ## A run
 
 1. Load the records and the roles of the package, then the inventory, whose machine files add records of their own.

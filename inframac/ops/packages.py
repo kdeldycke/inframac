@@ -326,8 +326,11 @@ Homebrew 7.0.22 installs each artifact of a cask in its folder of
 `~/Library/Fonts` of the account that runs `brew`. Of the casks of the package
 files, only `font-sauce-code-pro-nerd-font` 3.5.1 puts files in a home folder:
 its 42 font files. The Monokai Soda profile of Terminal names the regular one,
-`SauceCodeProNF`. The `--fontdir` option, which `HOMEBREW_CASK_OPTS` gives to
-each cask command, picks another folder, like `/Library/Fonts`.
+`SauceCodeProNF`. A setup script of 2026 for macOS 26.0.1 says that `NSFont`
+may not find a font that a cask has just installed, until the account logs out
+and in, or opens Font Book once: no test checked it. The `--fontdir` option,
+which `HOMEBREW_CASK_OPTS` gives to each cask command, picks another folder,
+like `/Library/Fonts`.
 On macOS 27.3.1, that folder belongs to root and to the group `admin`, with the
 mode `drwxrwxr-t`, so an administrator writes there without `sudo`. The
 template of the data volume puts one file there: `Arial Unicode.ttf`, a link to
