@@ -250,6 +250,18 @@ roles = ["base"]
 # default, turns on the issue reporter, the surveys and the other ways to send
 # feedback, and the policy `EnableFeedback` sets it.
 #
+# A setup of 2020 holds `~/.vscode/argv.json`, the file of the command line
+# arguments that VS Code applies at each start. In VS Code 1.148.0, the crash
+# reporter starts when that file sets `enable-crash-reporter` to `true` and the
+# command line lacks `--disable-crash-reporter`. Once its first window opens,
+# VS Code writes that key from the telemetry level. It writes `true` at `crash`
+# or higher, and `false` at `off` or when one of the two older settings is
+# `false`. Where the key is missing, it also writes `crash-reporter-id`, a
+# random UUID that each crash report carries to App Center. So a change of the
+# level reaches the crash reporter at the second start after it. On a laptop
+# under macOS 27.3.1, with the level at `off`, that file held
+# `enable-crash-reporter` at `false`.
+#
 # A setup of 2021 sets `workbench.enableExperiments` to `false`. In VS Code
 # 1.148.0, that setting, `true` by default, fetches experiments to run from an
 # online service of Microsoft, at `https://default.exp-tas.com/vscode/ab` in

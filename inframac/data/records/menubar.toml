@@ -433,6 +433,10 @@ roles = ["owner"]
 # no such key, beside the keys above and `ShowAMPM`. No test checked whether the
 # clock reads it, and a scan cannot tell for a key of 10 bytes.
 #
+# A dump of `defaults read` of 2022, from an account under macOS 10.15.7, holds
+# `DateFormat` at `H:mm:ss` in this domain, the pattern of a 24-hour clock with
+# seconds, beside `FlashDateSeparators` and `IsAnalog` at 0, and no other key.
+#
 # A setup script of 2021 names `ForceClock` of `com.apple.menuextra.clock`, a
 # date and a time like `2007:01:09:09:41` that the clock then shows at all
 # times, for screenshots and screen recordings. On macOS 27.3.1, the shared

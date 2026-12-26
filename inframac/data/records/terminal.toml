@@ -1080,6 +1080,12 @@ roles = ["workstation"]
 # `LC_CTYPE` of both locales links to that of `C.UTF-8`, so zsh and bash count
 # `é` as one character with both.
 #
+# A setup of 2026 exports `LANG` as `C.utf8` from its `.zshrc`. On macOS 27.3.1,
+# `locale -a` lists 83 locales whose names end in `.UTF-8`, and none in `.utf8`.
+# With `LANG=C.utf8`, `locale` shows `C` for each category and `locale charmap`
+# prints `US-ASCII`, so zsh counts the two bytes of `é` as two characters. The
+# same holds for `en_US.utf8`.
+#
 # A setup script of 2026 sets `LANG` to `C.UTF-8` in place of `en_US.UTF-8`. On
 # macOS 27.3.1, `sort` with `en_US.UTF-8` ignores case and puts Japanese first,
 # and with `C.UTF-8` it gives the order of the code points. With `en_US.UTF-8`,
