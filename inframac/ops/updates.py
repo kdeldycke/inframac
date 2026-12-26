@@ -94,7 +94,11 @@ RESTART_TIMEOUTS: Final = Timeouts(stop=900.0, locked=3600.0, running=1200.0)
 the `sshd` of the unlock answers."""
 
 LABEL_RE: Final = re.compile(r"^\* Label: (?P<label>.+)$", re.MULTILINE)
-"""An update in the output of `softwareupdate --list`."""
+"""An update in the output of `softwareupdate --list`.
+
+A setup script of 2016 reads `No new software` in the output of
+`softwareupdate -l` as the sign that no update waits. The binary of
+`softwareupdate` of macOS 27.3.1 carries `No new software available.`"""
 
 DETAILS_RE: Final = re.compile(r"^\tTitle: (?P<details>.+)$", re.MULTILINE)
 """The line under the label of an update, with its title, version and action."""

@@ -17,7 +17,11 @@ roles = ["owner", "admin"]
 # copies none into a new home folder. A setup script of 2026 links
 # `~/.ssh/config` with `ln -s`, and creates no `~/.ssh` first: where that
 # folder is missing, `ln` fails with
-# `ln: {home}/.ssh/config: No such file or directory`.
+# `ln: {home}/.ssh/config: No such file or directory`. A report of February
+# 2018 shows the same missing folder on a new Mac. There, a setup script that
+# writes the host key of `github.com` to `~/.ssh/known_hosts` with
+# `ssh-keyscan` failed with
+# `{home}/.ssh/known_hosts: No such file or directory`.
 #
 # To change the picture of an account, the same setup deletes its `JPEGPhoto`
 # and `Picture` attributes with `dscl`, then sets `Picture` to the path of an

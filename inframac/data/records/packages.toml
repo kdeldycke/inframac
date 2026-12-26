@@ -9,6 +9,11 @@
 # the tools already asks to accept their license. A setup guide of 2014 says
 # that `xcode-select --install` must run at the Mac, not over SSH.
 #
+# A setup script of 2016 runs `sudo xcodebuild -license` only when the output
+# of `xcrun clang` holds the word `license`. On a laptop under macOS 27.3.1,
+# with the Command Line Tools 27.3 and no Xcode, `xcrun clang` printed only
+# `clang: error: no input files`. That script then runs no `xcodebuild`.
+#
 # On macOS 27.3.1, `xcode-select` carries the note
 # `Command line tools are already installed`, which `--install` prints when the
 # tools are in place. A setup script of 2026 says that `xcode-select --install`

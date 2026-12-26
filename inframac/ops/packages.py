@@ -185,6 +185,11 @@ A report says that from Xcode 26, `softwareupdate --list` names the tools like
 `Command Line Tools for Xcode 26.0-26.0`: from a list that holds both forms, the
 script installs the older tools.
 
+A setup script of 2016 takes the label of the tools from the line that starts
+with `* Command Line Tools`. On macOS 27.3.1, the binary of `softwareupdate`
+carries `* Label: %s`, the format of the line of each update. That pattern
+matches no such line.
+
 A report of September 2026 on macOS 26.6 says that `xcode-select --install`
 let Software Update install three packages of the tools in the same second,
 26.5, 27.0 and 26.6, into the one folder `/Library/Developer/CommandLineTools`.
@@ -241,7 +246,10 @@ not exist, and `xcrun --show-sdk-path` prints
 `/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk`. That folder is a link to
 `MacOSX27.3.sdk`, whose `usr/include` holds the C headers, like `stdio.h`. Setup
 scripts add the `usr/include` folder of the SDK to `CFLAGS` with `-I`, after the
-output of `xcrun --show-sdk-path`.
+output of `xcrun --show-sdk-path`. A setup script of 2016 counts the tools as
+missing while `/usr/include/iconv.h` does not exist. On macOS 27.3.1, the
+tools keep that header in the `usr/include` of each SDK. The check then fails
+with the tools in place.
 
 On a laptop under macOS 27.3.1, the Command Line Tools 27.3 held two SDKs. The
 receipt `com.apple.pkg.CLTools_SDK_macOS_NMOS` holds `MacOSX27.3.sdk` and the

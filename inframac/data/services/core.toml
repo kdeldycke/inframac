@@ -1301,6 +1301,8 @@ description = "SSH logins."
 # On macOS 27.3.1, its property list keeps `cron` running while `/etc/crontab` exists, and starts it while `/usr/lib/cron/tabs` holds a file. That folder holds the crontab of each account that has one, and only root can list it: `/usr/lib/cron` is a link to `/private/var/at`. On a desktop under that version, with no `/etc/crontab`, `launchctl print system/com.vix.cron` printed `state = not running` and `runs = 0`.
 #
 # On macOS 27.3.1, the manual page `crontab(5)` says that `cron` sets `SHELL`, `LOGNAME` and `HOME` for the jobs of a crontab, and names no `PATH`. The binary of `cron` carries `/usr/bin:/bin` beside `PATH`. Setup scripts set `PATH` on the first line of a crontab, with `/opt/homebrew/bin` first, so that its jobs find the programs of Homebrew.
+#
+# The same manual page says that `cron` sends the output of a job by mail to the owner of its crontab, or to the address of `MAILTO`. With `MAILTO` empty, `cron` sends no mail. A setup script of 2016 sets `MAILTO` to an email address in each new crontab, for the output and the errors of the jobs. No test checked whether a Mac delivers such a mail outside the Mac.
 program = "/usr/sbin/cron"
 starts = ["kept alive", "on a path"]
 added = "15.8.2"
