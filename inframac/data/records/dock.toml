@@ -425,7 +425,9 @@ roles = ["workstation", "owner"]
 # A setup script of 2026 appends `spacer-tile` items with no `tile-data` to
 # `persistent-apps`, with
 # `defaults write com.apple.dock persistent-apps -array-add '{"tile-type"="spacer-tile";}'`,
-# then restarts the Dock: no test checked it on macOS 27.3.1.
+# then restarts the Dock: no test checked it on macOS 27.3.1. A setup of 2017
+# for macOS 10.12 appends them to `persistent-others` too, with an empty
+# `tile-data`.
 #
 # A report of July 2015, which names no version of macOS, says that a folder
 # added to `persistent-others` with no `tile-type` showed as a plain alias, with

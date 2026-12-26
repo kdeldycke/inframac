@@ -53,6 +53,10 @@
 # A dotfiles repository of 2026 sets `ScreenShotSaveLocation` of
 # `com.apple.iphonesimulator` to a folder of the Desktop, for the screenshots
 # that Simulator takes. Simulator ships with Xcode: no test checked the key.
+# A setup of 2017 puts a link to
+# `/Applications/Xcode.app/Contents/Developer/Applications/Simulator.app` in
+# `/Applications`, with `ln -s`. It says that Spotlight can miss Simulator
+# otherwise: no test checked it.
 #
 # On macOS 27.3.1, the `git` of the Command Line Tools 27.3, version
 # `2.54.0 (Apple Git-157)`, reads
@@ -438,6 +442,26 @@ roles = ["desktop"]
 # like `Mullvad VPN.app`: `--file-info` named no package for these apps. It
 # named the package of iMovie, whose receipt holds `location: /` and the path
 # `Applications/iMovie.app`.
+#
+# A setup of 2017 lists the files of GarageBand on a clean install of macOS
+# 10.12, to delete them by hand. It names the receipt of the app in
+# `/Library/Receipts`, and the receipt of a package of loops in
+# `/System/Library/Receipts`. On a Mac under macOS 27.3.1 with no GarageBand
+# app left in `/Applications`, `pkgutil --pkgs` still listed the two packages
+# of the app: `com.apple.pkg.GarageBand_AppStore` and
+# `com.apple.cdm.pkg.GarageBand_MASReceipt`. It also listed 38 packages of
+# sounds, named `com.apple.pkg.MAContent10_AssetPack_*`, which installed within
+# three minutes of the app. The receipts of the app sat in
+# `/private/var/db/receipts`, and those of the sounds in
+# `/Library/Apple/System/Library/Receipts`, with the `restricted` flag of SIP.
+# The sounds filled four folders: `/Library/Application Support/GarageBand`,
+# `/Library/Application Support/Logic`, `/Library/Audio/Apple Loops/Apple` and
+# `/Library/Audio/Impulse Responses/Apple`. No Logic Pro was installed. The
+# account kept the containers `com.apple.garageband10` and
+# `com.apple.STMExtension.GarageBand`, and the folder of that extension in
+# `~/Library/Application Scripts`.
+#
+# On that Mac, these four folders held 2.4 GB.
 #
 # ```{todo}
 # On a test Mac with the `workstation` role, sign in to the App Store with an
