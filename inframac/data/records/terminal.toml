@@ -232,6 +232,12 @@ roles = ["workstation"]
 # off. `/etc/zshrc` keeps 2000 events of history in memory, with `HISTSIZE`,
 # and saves 1000 of them in the file, with `SAVEHIST`.
 #
+# On macOS 27.3.1, `/etc/zshrc_Apple_Terminal` reads `SHELL_SESSIONS_DISABLE`
+# only as `/etc/zshrc` runs it, before `~/.zshrc`. So an export of the variable
+# in `~/.zshrc` comes too late. A dotfiles repository of 2023 to 2026 exports it
+# from its `.zprofile`, which a login shell, like that of Terminal, reads before
+# `/etc/zshrc`, as the manual of zsh says.
+#
 # For a window with no saved history of its own, `/etc/zshrc_Apple_Terminal`
 # checks `SHARE_HISTORY`, `INC_APPEND_HISTORY` and `INC_APPEND_HISTORY_TIME` at
 # the first prompt, after `~/.zshrc` ran. When one of them is on, it keeps one

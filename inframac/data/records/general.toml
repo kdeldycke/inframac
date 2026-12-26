@@ -518,6 +518,10 @@ tested = { "27.2.1" = "works" }
 # `/System/Library/Desktop Pictures`. A Mac under macOS 27.3.1 had no
 # `/Library/Desktop Pictures`.
 #
+# A setup script of 2024 to 2026 sets a picture in the home folder with System
+# Events. It says that macOS can then ask the person to give the terminal app
+# access to the home folder: no test checked it.
+#
 # A setup of 2023 gives each Space its own picture. It moves to each Space in
 # turn with a window manager, then sets `desktop picture` of Finder. A report of
 # the same setup says that AppleScript cannot list the Spaces. On macOS 27.3.1,

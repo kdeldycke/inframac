@@ -5,6 +5,9 @@
 #
 # A setup script of 2020 says that the tracking speed of the Mouse settings goes
 # up to 3, and writes 5: no test checked what a value above 3 changes.
+#
+# A setup script of 2025 writes 3, and says that the change applies only after a
+# restart: no test checked it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.mouse.scaling"
