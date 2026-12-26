@@ -75,6 +75,13 @@ Send = "@\u21a9"
 # title of its menu item, like `Send`, and under the Czech one, like `Odeslat`.
 # On macOS 27.3.1, the main menu of Mail gives these two titles to the same
 # item. No test checked whether a shortcut follows the language of the menus.
+#
+# A setup script of 2018 gives *Rename…*, an item of the File menu, the shortcut
+# `@$r`: Command, Shift and R. It first wrote the title with three periods. In
+# 2020, a commit that fixes this shortcut writes the title as `Rename\U2026`,
+# the escape of the ellipsis character. In 2022, another commit changes `For` to
+# `for` in the title of an item of Xcode, after Xcode changed that title. No
+# test checked whether a title must match its menu item to the character.
 
 # Display emails in threaded mode, sorted by date
 #

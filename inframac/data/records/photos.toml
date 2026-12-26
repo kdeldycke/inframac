@@ -9,3 +9,8 @@ current-host = true
 key = "disableHotPlug"
 value = true
 roles = ["desktop", "owner"]
+
+# A setup script of 2019 sets `ignore-devices` of `com.apple.iTunesHelper` to 1,
+# so that iTunes does not open when an iPhone connects. On macOS 27.3.1, the
+# shared cache carries the name of that domain, and the Music app carries
+# `ignore-devices`: no test checked it.

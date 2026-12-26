@@ -932,6 +932,11 @@ first-seen = "27.2.1"
 description = "Manages the life cycle of apps and daemons."
 
 [daemon."com.apple.sandboxd"]
+# On macOS 27.3.1, the manual page of `sandbox-exec` marks the command as deprecated. Its `-D key=value` option sets a parameter, which a profile reads with `(param "key")`. The manual page of `sandbox` says that a new process inherits the sandbox of its parent, and that a sandbox checks an access when the process gets a resource: a file that the process opened for writes before stays writable.
+#
+# A setup of 2026 starts a coding agent with `sandbox-exec`. Its profile blocks the reads of the agent in the home folder, but for a few folders, and its writes outside the project and the temporary folders. The setup says that a sandbox cannot start inside another one, and that a rule matches the real path of a file, like `/private/tmp` for `/tmp`.
+#
+# On macOS 27.3.1, `sandbox-exec` fails with `sandbox-exec: sandbox_apply: Operation not permitted` and the exit code 71 in a process whose sandbox holds a single `deny` rule, for a read, a write or the network. Under a profile of `(allow default)` alone, the second sandbox applies. On the same version, a `deny` of the writes under a symbolic link to a folder lets a write through the link pass, and a `deny` of the folder itself stops it.
 program = "/usr/libexec/sandboxd"
 starts = ["at load", "on an event", "on demand"]
 added = "15.8.2"

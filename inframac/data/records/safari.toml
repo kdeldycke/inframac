@@ -210,6 +210,13 @@ restart = ["Safari"]
 # `com.apple.Safari.ContentPageGroupIdentifier.`. No system binary of macOS
 # 27.3.1 carries any of these keys, WebKit of the shared cache included, so a
 # write of them changes nothing.
+#
+# A setup script of 2018 sets `WebKit2HyperlinkAuditingEnabled`, after the same
+# prefix, to `false`, to turn off hyperlink auditing: the request that a browser
+# sends to the URLs of the `ping` attribute of a link that is followed. No
+# system binary of macOS 27.3.1 carries that key, or
+# `WebKitPreferences.hyperlinkAuditingEnabled`, so a write of it changes
+# nothing.
 
 # A report of 2024 that names no version of macOS sets keys of
 # `com.apple.Safari` with a profile. No system binary of macOS 27.3.1 carries 11

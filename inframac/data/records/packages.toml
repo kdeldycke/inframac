@@ -161,6 +161,18 @@ roles = ["base"]
 # `Contents/Resources/app/policies/com.microsoft.VSCode.mobileconfig`, sets it
 # in a payload of the type `com.microsoft.VSCode`.
 #
+# A setup of 2018 sets the older settings `telemetry.enableTelemetry` and
+# `telemetry.enableCrashReporter` to `false`. VS Code 1.148.0 still reads both:
+# in its code, either one at `false` turns telemetry off, whatever
+# `telemetry.telemetryLevel` holds. Its settings mark
+# `telemetry.enableTelemetry` as deprecated for `telemetry.telemetryLevel`, and
+# say that no telemetry is sent while it is `false`. The same setup sets
+# `workbench.statusBar.feedback.visible` to `false`, and
+# `typescript.surveys.enabled` from 2021: no file of VS Code 1.148.0 names
+# either setting. In that version, `telemetry.feedback.enabled`, `true` by
+# default, turns on the issue reporter, the surveys and the other ways to send
+# feedback, and the policy `EnableFeedback` sets it.
+#
 # ```{todo}
 # Give every account that has VS Code a record that sets
 # `telemetry.telemetryLevel` to `off`, as it protects privacy, once a test shows
@@ -168,6 +180,16 @@ roles = ["base"]
 # as JSON with comments, and a `json` record fails on a file with a comment:
 # the test also reads whether the `settings.json` of a new account holds one.
 # ```
+
+# The workstation also installs pi, a coding agent. The changelog of pi 1.11.0
+# says that from pi 0.67.1, its interactive mode sends the version of pi to
+# `https://pi.dev/install` after each install or update. Each of
+# `PI_TELEMETRY=0`, `PI_OFFLINE=1` and `enableInstallTelemetry` at `false` in
+# its `settings.json` turns that request off. Pi 1.7.0 removes that report, the
+# setting and `PI_TELEMETRY`. The packages of the workstation keep pi 1.6.1 or
+# later, so a workstation can still run a version that sends it. A setup of
+# November 2026 sets `PI_TELEMETRY` to `off`, a value that the changelog does
+# not name.
 
 # The two taps of the workstation packages that no official tap carries.
 # mpm.app, the menu bar app of mpm, ships its cask from its own repository,

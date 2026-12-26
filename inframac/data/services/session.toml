@@ -188,6 +188,8 @@ description = "Indexes the Help viewer."
 [agent."com.apple.pbs"]
 # On macOS 27.3.1, its binary carries the usage text `Usage: pbs [-debug] [-dump] [-dump_cache] [-read_bundle file] [-update] [-flush] language1 language2...`, and the folders `/System/Library/Services/`, `/Library/Services/` and `~/Library/Services/`. A setup kept Automator workflows in `~/Library/Services` from 2021 to 2025, for the Services menu. The `Info.plist` of each one lists it in `NSServices`: `NSMenuItem` holds the title of its menu item, `NSMessage` is `runWorkflowAsService`, `NSSendTypes` or `NSSendFileTypes` names the data that it takes, like `public.utf8-plain-text` or `public.image`, and `NSRequiredContext` can limit it to one app, like Finder. The shared cache of macOS 27.3.1 carries `runWorkflowAsService`.
 #
+# Another setup copies Automator workflows to `~/Library/Services` from 2018, and gives each one a shortcut with `NSUserKeyEquivalents` of the global domain, under the title of its menu item, like `Sort Selection`. A workflow that changes the selected text also lists `public.utf8-plain-text` in `NSReturnTypes`, so that its output replaces the selection. No test checked either.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/pbs"
 starts = ["on an event", "on demand"]

@@ -20,3 +20,12 @@ key = "FirstRunFlag"
 value = true
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
+
+# A setup script of 2014 sets `TSWPAutomaticQuoteSubstitution` to 0 in
+# `com.apple.iWork.Keynote`, to turn off smart quotes in Keynote. It also gave
+# the shortcut `@$e`, Command, Shift and E, to *Edit Master Slides* and *Exit
+# Master Slides* there, with `NSUserKeyEquivalents`. It dropped that shortcut in
+# 2025, in a commit that says that Keynote seems to have it by default. On macOS
+# 27.3.1, the shared cache carries `TSWPAutomaticQuoteSubstitution`. The record
+# of Keynote above writes `com.apple.Keynote`: no test checked which of the two
+# domains Keynote reads.

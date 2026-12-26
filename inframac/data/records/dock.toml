@@ -238,8 +238,10 @@ restart = ["Dock"]
 
 # Setup scripts set `AppleSpacesSwitchOnActivate` of the global domain to
 # `false`, so that a switch to an app does not move to a Space with its open
-# windows. The Desktop & Dock pane, the Dock and Finder of macOS 27.3.1 carry
-# that key: no test checked it.
+# windows. A setup script of 2025 writes `1` with no type flag, which `defaults`
+# stores as a string, in a commit that says that this stops the switch of Spaces
+# at Command-Tab. The Desktop & Dock pane, the Dock and Finder of macOS 27.3.1
+# carry that key: no test checked it.
 
 # Automatically hide and show the Dock
 #
@@ -265,6 +267,12 @@ restart = ["Dock"]
 # position of the Dock on the screen with `orientation`: `bottom`, `left` or
 # `right`. Its `position-immutable` locks that position. The Dock of macOS
 # 27.3.1 carries both keys.
+#
+# A setup script of 2013 also sets `pinning` to `start`, with `orientation` at
+# `right`, to put the Dock in the top right corner of the screen. It stopped
+# writing `pinning` in 2018, in a commit that says that the Dock can no longer
+# move to the top. No test checked it, and a scan cannot tell for a key of 7
+# bytes.
 
 # Hot corners
 # Possible values:

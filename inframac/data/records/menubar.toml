@@ -157,6 +157,11 @@ roles = ["owner"]
 # `com.apple.controlcenter`, with or without the current host. A setup guide of
 # 2016 shows the percentage with *Show Percentage*, in the menu of the battery
 # icon.
+#
+# A setup script of 2019 sets `ShowAllTopProcesses` of
+# `com.apple.menuextra.battery` to `true`, so that the menu of the battery lists
+# all the processes that use energy. No system binary of macOS 27.3.1 carries
+# that key, so a write of it changes nothing.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true
@@ -313,6 +318,10 @@ roles = ["owner"]
 # `/System/Library/CoreServices/Search.bundle/Contents/MacOS/Search`. On macOS
 # 27.3.1, that bundle, `com.apple.Spotlight.MenuItem`, is on the sealed system
 # volume, which `mount` lists as read-only, so `chmod` cannot change it.
+#
+# A setup script of 2018 hides the icon of Spotlight with
+# `NSStatusItem Visible Item-0` set to 0 in `com.apple.Spotlight`: no test
+# checked it.
 [[defaults]]
 domain = "com.apple.Spotlight"
 current-host = true

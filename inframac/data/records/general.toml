@@ -138,6 +138,11 @@ key = "NSWindowResizeTime"
 value = 0.0010000000474974513
 roles = ["owner", "admin", "guest"]
 
+# A setup script of 2013 sets `NSUseLeopardWindowValues` to `NO` in the global
+# domain and to `YES` in `com.apple.Safari`, to choose the style of the shadows
+# of windows. No system binary of macOS 27.3.1 carries that key, so these writes
+# change nothing.
+
 # No Caps Lock bubble at the text cursor of a server, from the next restart. The
 # feature flag `redesigned_text_cursor`, which
 # `/System/Library/FeatureFlags/Domain/UIKit.plist` declares, turns the new text
