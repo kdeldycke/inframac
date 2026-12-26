@@ -348,9 +348,10 @@ roles = ["admin", "guest"]
 #   macOS 27.3.1 carries that key, so the write changes nothing there.
 # - `NSConvolutionOverride1` at 10 makes the corners of the windows smaller,
 #   close to those of macOS 15. Chrome, Brave and some Electron apps ignore it.
-#   The shared cache of macOS 27.3.1 carries it, and `NSConvolutionOverride2`,
-#   beside the strings of the window frame of AppKit, like
-#   `_cornerRadiusForWindowType:window:`. No test checked what they change.
+#   A setup script of 2026 for macOS 27 says that the value 0 gives the
+#   default radius of 20. The shared cache of macOS 27.3.1 carries the key, and
+#   `NSConvolutionOverride2`, beside the strings of the window frame of AppKit,
+#   like `_cornerRadiusForWindowType:window:`. No test checked what they change.
 # - `NSMenuEnableActionImages` at `false` removes the icons that macOS 26 adds
 #   to the items of the menus. Some apps ignore it. No system binary of macOS
 #   27.3.1 carries that key, so the write changes nothing there.
