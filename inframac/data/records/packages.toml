@@ -497,6 +497,12 @@ roles = ["desktop"]
 # password of the account through `sudo`.
 # ```
 #
+# A setup script of 2022 installs the `ssh-copy-id` formula of Homebrew, and so
+# does the workstation. On macOS 27.3.1, `/usr/bin/ssh-copy-id` is the same
+# file, byte for byte, as the script of that formula at 10.6p2, the version of
+# the OpenSSH of macOS. The formula is keg-only, as macOS provides it: Homebrew
+# does not link its command into `/opt/homebrew/bin`.
+#
 # The workstation installs five apps with a Quick Look preview extension:
 # Apparency, LibreOffice, QLMarkdown, Suspicious Package and Syntax Highlight.
 # On a desktop under macOS 27.3.1, `spctl --assess` accepted each of them as

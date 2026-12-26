@@ -998,7 +998,12 @@ roles = ["workstation"]
 #
 # On macOS 27.3.1, `/usr/bin/grep` is BSD grep 2.6.0, which takes default
 # options from `GREP_OPTIONS`, like `--color=auto`: GNU grep 3.12 ignores that
-# variable, with no warning. A setup of 2026 reads the charge of the battery
+# variable, with no warning. BSD grep cuts that value at each space, and puts
+# the words before the other arguments, so a word that is no option becomes
+# the pattern. A `.bashrc` of 2019 sets the value to an em dash, a space and
+# `color=auto`: there, `grep apple` printed
+# `grep: color=auto: No such file or directory`, then the same error for
+# `apple`, and exited with 2. A setup of 2026 reads the charge of the battery
 # with `pmset -g batt | grep -Eo '\d+%'`. On that version, `/usr/bin/grep -E`
 # reads `\d` as a digit, so this prints a value like `85%`. GNU grep 3.12 reads
 # `\d` as the letter `d`, and prints `grep: warning: stray \ before d`.
@@ -1021,8 +1026,8 @@ roles = ["workstation"]
 # finds one. A dotfiles repository of 2022 used the second test to set an alias
 # of `ls` on Linux alone, with `--group-directories-first`, an option of GNU
 # `ls`. The alias also applied on macOS. The `ls` of macOS 27.3.1 rejects that
-# option, like `--time-style` and `--human-readable`: each one fails with
-# `ls: unrecognized option` and the exit code 1. `grep -i` matches both
+# option, like `--time-style`, `--human-readable` and `--sort`: each one fails
+# with `ls: unrecognized option` and the exit code 1. `grep -i` matches both
 # spellings. `$OSTYPE` starts with `darwin` in lowercase: zsh 5.9 gives
 # `darwin26.0`, and `/bin/bash` 3.2.57 and `/bin/sh` give `darwin26`. These
 # values name the version of Darwin that built each shell: `uname -r` gives
@@ -1101,12 +1106,22 @@ roles = ["workstation"]
 # macOS 27.3.1, `/usr/bin/screen` is GNU Screen 4.00.03, of October 2006, and
 # `/usr/bin` holds no `tmux`.
 #
+# A `.screenrc` of 2008 opens windows on `tail -f /var/log/messages`, `htop`,
+# `irssi` and `python`. On macOS 27.3.1, `/var/log` holds no `messages` file:
+# `tail` stops with `tail: /var/log/messages: No such file or directory` and the
+# exit code 1. There, the rules of `/etc/asl.conf` send messages to
+# `/var/log/system.log`. `/usr/bin` holds no `htop`, no `irssi` and no `python`,
+# only a `python3`.
+#
 # A dotfiles repository of 2022 starts each shell of tmux through
 # `reattach-to-user-namespace`, when that program is installed, so that the
 # programs in tmux can use the pasteboard. The `CHANGES` file of tmux says that
 # tmux 2.6, of October 2017, returns to the user namespace on OS X 10.10 and
 # later, for access to the pasteboard. No test checked `pbcopy` or `pbpaste` in
-# tmux on macOS 27.3.1.
+# tmux on macOS 27.3.1. A `.tmux.conf` of 2023 copies a selection of tmux with
+# `xsel -i`, a tool of X11. On macOS 27.3.1, `/usr/bin` holds no `xsel`.
+# There, `pbcopy` puts its standard input in the pasteboard, as its manual page
+# says.
 #
 # On macOS 27.3.1, `netstat` reads `-p` as the option of a protocol, so the
 # `netstat -tlnp` of Linux fails with `-tlnp: option requires an argument -- p`
@@ -1127,6 +1142,13 @@ roles = ["workstation"]
 # `ps auxf`. On Linux, the `f` of `ps` draws the tree of the processes. On
 # macOS 27.3.1, `ps auxf` fails with `illegal option -- f` and the exit code 1,
 # while `ps aux` and `ps -f` work.
+#
+# A `.zshrc` of 2010 sorts the processes that `pgrep -f` finds with
+# `ps --sort -pcpu,-rss`, an option of the `ps` of Linux. On macOS 27.3.1, `ps`
+# rejects that option with `ps: illegal option -- -`, then prints its usage and
+# exits with 1. Its manual page gives `-r` to sort by the current use of CPU,
+# and `-m` to sort by the use of memory. That `ps` also takes the IDs that
+# `xargs` gives it: `ps -o pid,args 1` printed the line of `launchd`.
 #
 # On macOS 27.3.1, `/bin` holds 37 commands, like `cat`, `ls`, `ps` and `rm`,
 # and `/usr/bin` holds none of them. So `/usr/bin/cat` fails in zsh with
@@ -1171,7 +1193,8 @@ roles = ["workstation"]
 # A script of 2019 says that the `dd` of macOS takes `m`, not `M`, as the suffix
 # of a size. On macOS 27.3.1, the manual page of `dd` lists the suffixes in
 # lowercase only, but `dd if=/dev/zero of=/dev/null bs=1M count=1` copied
-# 1048576 bytes. That version ships no `free`, no `lscpu` and no `lsusb`.
+# 1048576 bytes. That version ships no `free`, no `lscpu`, no `lsusb` and no
+# `udevadm`, and has no `/sys` folder, where Linux lists its devices.
 # There, `sysctl -n hw.memsize` prints the size of the memory in bytes,
 # `sysctl -n machdep.cpu.brand_string` prints the name of the chip, and
 # `ioreg -p IOUSB` prints the USB plane of the I/O Kit registry: the USB
@@ -1372,6 +1395,13 @@ roles = ["workstation"]
 #
 # A report on macOS 26.6.2 measured `sort` on a million lines: 0.99 s with
 # `en_US.UTF-8`, 0.69 s with `C.UTF-8`, and 0.26 s with `LC_ALL=C`.
+#
+# A setup script of 2022 names the backup of each file that it replaces with
+# `tr -dc A-Za-z0-9 </dev/urandom | head -c 13`, with no `LC_ALL=C`.
+# On macOS 27.3.1, `tr` under `en_US.UTF-8` reads the bytes that are not UTF-8
+# with no error, and exits with 0: `tr -d x` passes them on as they are, and
+# `tr -dc` deletes them. From the same 2000 random bytes, `tr -dc A-Za-z0-9`
+# wrote the same 472 characters under `en_US.UTF-8` and under `LC_ALL=C`.
 #
 # A setup of 2022 copies the entry of kitty into `~/.terminfo/78/xterm-kitty`,
 # as a fix for SSH. It also links `~/.terminfo/61/alacritty` to the entry in the
