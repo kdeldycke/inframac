@@ -583,6 +583,12 @@ roles = ["owner", "admin", "guest"]
 # `HIDKeyboardModifierMappingDst = 30064771296`, the same value in decimal: no
 # test checked that output.
 #
+# A setup script of August 2026 maps Caps Lock to the left Control key with
+# Karabiner-Elements instead, in the `simple_modifications` of
+# `~/.config/karabiner/karabiner.json`. It says that the app rewrites that file,
+# and that it needs the Accessibility and Input Monitoring accesses, which the
+# person grants in System Settings: no test checked it.
+#
 # A setup of 2026 maps Caps Lock to 0, with a launch agent of the same kind, to
 # turn the key off so that a key remapping app can take it. It later dropped
 # that agent and kept the app: no test checked the mapping.
@@ -737,6 +743,14 @@ roles = ["owner", "admin", "guest"]
 # A setup script of 2026 turns off 164, which it calls the hot corner of Quick
 # Note, with the `parameters` 65535, 65535 and 0. On macOS 27.3.1, an account
 # held 164 turned off, with these `parameters`: no test checked what it sets.
+#
+# A setup script of August 2026 turns off 70, with `enabled` at `false` and no
+# `value`. On macOS 27.3.1, the `DefaultShortcutsTable.xml` of the Keyboard
+# settings lists no 70, and an account held no entry for it. The window server
+# still held 70 turned on, with the character `d`, the key code 2 and the mask
+# 1310720 of Control and Command, as `CGSGetSymbolicHotKeyValue` read it. The
+# *Mac keyboard shortcuts* page of Apple Support gives Control-Command-D to
+# *Show or hide the definition of the selected word*.
 #
 # On macOS 27.3.1, the `DefaultShortcutsTable.xml` of the Keyboard settings
 # gives 52 to *Turn Dock hiding on/off*, with Option-Command-D, 60 to

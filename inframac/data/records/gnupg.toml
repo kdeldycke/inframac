@@ -52,6 +52,15 @@ roles = ["workstation", "owner"]
 # terminal. It exports `GPG_TTY` from `tty` first. The manual page of
 # gpg-agent of GnuPG 2.5.24 asks for this export in the startup file of each
 # shell. No test checked such a pipe with pinentry-mac.
+#
+# A setup script of August 2026 writes `pinentry-program` in
+# `~/.gnupg/gpg-agent.conf` instead, with the path of pinentry-mac:
+# `/opt/homebrew/bin` on Apple silicon, `/usr/local/bin` on Intel. It then stops
+# the agent with `gpgconf --kill gpg-agent`. The manual page of gpg-agent of
+# GnuPG 2.5.24 says that `gpgconf --reload gpg-agent` reads that file again, but
+# applies only some options, like `pinentry-program`, `default-cache-ttl` and
+# `allow-emacs-pinentry`. `allow-loopback-pinentry`, which the script also
+# sets, is not one of them.
 [[link]]
 path = "/opt/homebrew/opt/pinentry/bin/pinentry"
 target = "/opt/homebrew/bin/pinentry-mac"

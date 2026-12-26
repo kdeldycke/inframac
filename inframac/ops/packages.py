@@ -81,6 +81,15 @@ did not trust, and that `brew trust` prints nothing. The source of Homebrew
 a tap that `brew tap` has not added yet, then prints `Trusted tap:` and the
 name of the tap. No test checked the stall.
 
+A setup script of August 2026 trusts only the formula that its Brewfile takes
+from a tap, with `brew trust --formula hashicorp/tap/terraform`, before
+`brew bundle install`. It says that Homebrew needs that trust before Bundle
+reads such a formula. In Homebrew 7.0.22, `brew bundle` finds an installed
+formula of a tap by its folder in the Cellar, with no load. Its check for an
+outdated formula loads it: for a formula that the account does not trust, it
+prints `Cannot check whether {formula} is outdated because its tap is not trusted.`
+and gives the `brew trust --formula` command that trusts it.
+
 For each change, Homebrew locks the file `trust.json.lock`, which it creates in
 the same folder. A setup of 2026 links that folder to its dotfiles repository,
 so the repository holds an empty `trust.json.lock`.
@@ -385,6 +394,16 @@ which a rename maps `docker`, and the `docker` formula installs the `docker`
 command alone. The casks `rancher` and `docker-desktop` each declare a
 conflict with the other. So `brew install` stops on one while the other is
 installed, with an error like `Cask 'rancher' conflicts with 'docker-desktop'.`
+The `docker-desktop` cask 4.103.0 links the `docker` command of the app to
+`/usr/local/bin/docker` at install, with two credential helpers and
+`kubectl.docker`. A setup script of August 2026 says that the command can still
+need a first launch of Docker Desktop: no test checked it.
+
+In Homebrew 7.0.22, the `stolendata-mpv` cask, which installs an `mpv.app`, is
+disabled from 2026-09-01, as it `does not pass the macOS Gatekeeper check`. A
+setup script of August 2026 calls that cask deprecated, and installs the `mpv`
+formula in its place. It says that this formula gives the `mpv` command and
+`libmpv`, and no app.
 
 A report of May 2026 that names no version of macOS says that `brew install`
 failed with
@@ -417,6 +436,17 @@ files of the cache that are older than 120 days, the default of
 `HOMEBREW_CLEANUP_MAX_AGE_DAYS`. Homebrew 7.0.22 reads no
 `HOMEBREW_INSTALL_CLEANUP`, which a shell profile of 2026 still sets: the
 cleanup runs unless `HOMEBREW_NO_INSTALL_CLEANUP` is set.
+
+In Homebrew 7.0.22, `brew cleanup` and `brew uninstall` also run the removal of
+`brew autoremove`, unless `HOMEBREW_NO_AUTOREMOVE` is set: it uninstalls the
+formulae that were installed only as dependencies, once no formula needs them.
+`brew bundle install` marks each formula of its Brewfile as installed on
+request, so that this removal keeps it. It also runs `brew upgrade` on each
+outdated package of the Brewfile, unless `--no-upgrade` or
+`HOMEBREW_BUNDLE_NO_UPGRADE` is set. The help of that option says that
+`brew install` can still upgrade such a package when needed. A setup script of
+August 2026 sets both variables, before its first `brew` command and in its
+shell profile.
 
 Homebrew 7.0.22 installs each artifact of a cask in its folder of
 `Cask::Config::DEFAULT_DIRS`: an app in `/Applications`, but a font in

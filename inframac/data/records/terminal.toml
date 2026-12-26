@@ -1187,6 +1187,14 @@ roles = ["workstation"]
 # only when they exist. `/etc` holds no `bash_completion` either, which a setup
 # of 2018 reads in bash only when it exists.
 #
+# A setup script of August 2026 installs the `inetutils` formula. On macOS
+# 27.3.1, `/bin`, `/sbin`, `/usr/bin` and `/usr/sbin` hold none of `telnet`,
+# `ftp`, `rcp`, `rexec`, `rlogin`, `rsh` and `dnsdomainname`. The caveats of
+# that formula in Homebrew 7.0.22 say that it installs these seven commands
+# under their plain names, and its other commands with a `g` before the name.
+# The formula conflicts with the `telnet` and `tnftp` formulae, which also
+# install `telnet` and `ftp`.
+#
 # A dotfiles repository of 2016 holds settings for GNU Screen and for tmux. On
 # macOS 27.3.1, `/usr/bin/screen` is GNU Screen 4.00.03, of October 2006, and
 # `/usr/bin` holds no `tmux`.

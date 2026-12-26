@@ -196,6 +196,10 @@
 # `git-completion.bash` and `git-prompt.sh` from the same folder in Xcode,
 # `/Applications/Xcode.app/Contents/Developer/usr/share/git-core`. A Mac with
 # the Command Line Tools alone has no such folder.
+#
+# On a laptop under macOS 27.3.1, the `git` formula 2.98.0 of Homebrew linked
+# its own `git-prompt.sh` into `/opt/homebrew/etc/bash_completion.d`. A setup
+# script of August 2026 reads it from there in `~/.zshrc`.
 [[command-line-tools]]
 roles = ["base"]
 
@@ -578,6 +582,15 @@ roles = ["desktop"]
 # Apparency, LibreOffice, QLMarkdown, Suspicious Package and Syntax Highlight.
 # On a desktop under macOS 27.3.1, `spctl --assess` accepted each of them as
 # `Notarized Developer ID`.
+#
+# The workstation also installs QuickLook Video 3.14, from the
+# `quicklook-video` cask, to which Homebrew 7.0.22 maps the old name `qlvideo`.
+# On a laptop under macOS 27.3.1, that app held no Quick Look extension. It held
+# a Spotlight importer and two media extensions, of the extension points
+# `com.apple.mediaextension.formatreader` and
+# `com.apple.mediaextension.videodecoder`, named
+# `Support for non-native media formats` and
+# `Support for non-native video codecs`.
 #
 # ```{todo}
 # On a test Mac with the `workstation` role, run `apply`, then preview a `.pkg`
