@@ -71,3 +71,7 @@ continuousSpellCheckingEnabled = false
 # Messages is `com.apple.MobileSMS`, but its AppKit bridge, its Dock tile plugin
 # and `imagent` still carry `com.apple.iChat`: no test checked which domain
 # Messages reads for that key.
+#
+# A setup script of 2021 sets `KeepMessageForDays` of `com.apple.MobileSMS` to
+# 0, for *Keep messages: Forever* in the settings of Messages. The shared cache
+# of macOS 27.3.1 carries that key: no test checked it.

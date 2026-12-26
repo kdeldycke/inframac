@@ -96,6 +96,22 @@ Send = "@\u21a9"
 # `NSUserKeyEquivalents` replaces the one shortcut of its item, so it cannot add
 # a second one, and that it acts only on the menus of Cocoa apps. No test
 # checked these claims.
+#
+# A setup script of 2023 lists each app that has such shortcuts in
+# `com.apple.custommenu.apps` of `com.apple.universalaccess`, an array of bundle
+# IDs. It says that the shortcuts of an app need its entry there, and that the
+# global domain needs none. On macOS 27.3.1, the Keyboard pane of System
+# Settings carries that key. On a laptop under that version, with this record
+# applied, `com.apple.universalaccess` held no such key. In 2025, the same
+# script drops the shortcut of `Send`: it says that a bug of macOS often stops
+# the shortcuts of Mail until the Message menu opens once.
+#
+# ```{todo}
+# In Mail of macOS 27.3 with this record, press Command-Return in a new message
+# before you open the Message menu. If Mail does not send the message, add
+# `com.apple.mail` to `com.apple.custommenu.apps` and test again, then write the
+# result here.
+# ```
 
 # Display emails in threaded mode, sorted by date
 #
@@ -173,3 +189,16 @@ SortOrder = "received-date"
 # Another setup script of 2026 sets `SendFormat` of `com.apple.mail` to
 # `Plain`, so that Mail writes each new message as plain text. The shared cache
 # of macOS 27.3.1 carries `SendFormat`: no test checked it.
+
+# From 2020 to 2026, a setup script writes eight more keys that Mail of macOS
+# 27.3.1 carries, with the setting of each. `MailDockBadge` at 2 counts the
+# unread messages of all mailboxes in the badge of the Dock: the script says
+# that by default, the badge counts only the Primary category.
+# `MailUserNotificationScope` at 5 posts a notification for the new messages of
+# all mailboxes. `ReplyToSelf` at `false` clears *Automatically Cc myself*.
+# `AlwaysIncludeOriginalMessage` at `true` quotes all of the original message in
+# a reply, and `IncludeOriginalAttachments` at `true` adds its attachments.
+# `CustomHeaders` lists the header fields that a message shows with the custom
+# headers, like `List-ID`. In `com.apple.mail-shared`,
+# `AlertForNonmatchingDomains` at `true` marks each address that ends with no
+# domain of the `DomainForMatching` list. No test checked these keys.

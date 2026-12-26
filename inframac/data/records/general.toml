@@ -44,6 +44,12 @@ roles = ["owner"]
 # `~/Library/Preferences/.GlobalPreferences.plist` with `WatchPaths` instead,
 # and says that macOS writes that file at each change of mode: no test checked
 # it.
+#
+# A setup script of 2026 sets `AppleIconAppearanceTheme` of the global domain to
+# `RegularAutomatic`, for the style of icons that it names *Dark (Auto)*, apart
+# from `AppleInterfaceStyle`. On macOS 27.3.1, the Appearance pane holds *Icon &
+# widget style*, with the styles Default, Dark, Clear and Tinted, and the shared
+# cache carries that key and that value: no test checked them.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleInterfaceStyleSwitchesAutomatically"
@@ -231,6 +237,16 @@ content = '''
 # the shared cache of macOS 27.3.1 carries both, and no test checked what they
 # change. No system binary of that version carries
 # `NSToolbarFullScreenAnimationDuration`, which setup scripts set to 0.
+#
+# A setup script of 2020 stopped writing this key on macOS 10.15. It says that
+# with the key at 0, a document renamed in the menu of its window title kept its
+# old name after Return, and that the key seemed to change nothing else.
+#
+# ```{todo}
+# In a `guest` account of macOS 27.3 with this record, rename a TextEdit
+# document in the menu of its window title, then press Return. If the file keeps
+# its old name, retire this record, with the result in `tested`.
+# ```
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticWindowAnimationsEnabled"
@@ -562,6 +578,22 @@ tested = { "27.2.1" = "works" }
 # `TALAppsToRelaunchAtLogin`. On a desktop under that version, that ByHost file
 # of an account held no key: no test checked the hook.
 #
+# A setup script of 2023 makes these ByHost files belong to root, with the mode
+# 000, so that the account can no longer read or write them: no test checked it.
+#
+# After a kernel panic or a forced restart, `loginwindow` can show a dialog
+# before the session opens: *You shut down your computer because of a problem.*
+# On macOS 27.3.1, the dialog offers Open, to open the apps again, and Cancel,
+# and says that the login goes on after 1 minute without an answer. A setup
+# script of 2022 skips it with `SkipRestartTALWarning` of
+# `com.apple.loginwindow` at `true`, and says that the key then picks Open. It
+# also says that Shift, held just after Return at the login window, stops the
+# reopening for one login. On macOS 27.3.1, `loginwindow` carries the key, and
+# the log line `skipTALWarningPrefIsSet was ON, setting showTALWarning to NO`.
+# It also carries
+# `lastTALLogoutPrefSetting was OFF, setting showTALWarning to YES`: no test
+# checked whether this record makes the dialog show.
+#
 # On macOS 27.3.1, the scripting dictionary of System Events says that its
 # `restart` and `shut down` commands always save the state, unless their
 # `state saving preference` parameter is `true`. With `true`, they follow the
@@ -574,6 +606,13 @@ tested = { "27.2.1" = "works" }
 # the global domain without this record. Open an app, log out, then log in
 # again. If the app does not open again and saves no state of its windows, add
 # a record of that key for the `admin` and `guest` accounts.
+# ```
+#
+# ```{todo}
+# In a `guest` account of macOS 27.3 with this record, force a restart of the
+# Mac, then log in. If the dialog of a restart after a problem shows, test
+# `SkipRestartTALWarning` at `true` for the same roles, and check that no app
+# opens again.
 # ```
 [[defaults]]
 domain = "com.apple.loginwindow"
@@ -627,6 +666,10 @@ roles = ["owner"]
 # 27.3.1 carries that key, so the write changes nothing. Setup scripts also set
 # `NSNavPanelExpandedStateForSaveMode2` to `true`, which no system binary of
 # that version carries either.
+#
+# A setup script of 2021 sets `NavPanelFileListModeForSaveMode` to 2 in the
+# global domain, to show the files of the save panel as a list. The shared cache
+# of macOS 27.3.1 carries that key: no test checked it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSNavPanelExpandedStateForSaveMode"

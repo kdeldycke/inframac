@@ -13,6 +13,12 @@
 # `/Library/Preferences/SystemConfiguration/preferences.plist`. The `System`
 # dictionary of that file holds `ComputerName` and `HostName` in its own
 # `System` dictionary, and `LocalHostName` in `Network`, then `HostNames`.
+#
+# A setup script of 2026 builds the name of a Mac from the `product-name`
+# property that `ioreg -l` prints, like `MacBook Pro (16-inch, 2021)`: it takes
+# the year, or the chip on newer Macs, like `M6`. On a laptop under macOS
+# 27.3.1, that property held the name of the model, the size of its screen and
+# the kind of its display, with no year and no chip.
 [[machine-name]]
 setting = "ComputerName"
 root = true

@@ -70,6 +70,11 @@ roles = ["owner"]
 # of the files. No test checked them, and a scan cannot tell for keys of 11 and
 # 4 bytes. On macOS 27.3.1, `screencaptureui` carries the label
 # *Show Mouse Pointer* and the method `optionsShowMouseCursor:`.
+#
+# A setup script of 2022 also sets `showsClicks` to `true`, to show the clicks
+# in screen recordings. On macOS 27.3.1, `screencaptureui` carries the label
+# *Show Mouse Clicks* and the method `optionsShowMouseClicks:`: no test checked
+# the key, and a scan cannot tell for a key of 11 bytes.
 
 # The names of the screenshots keep their date and time. With `include-date`
 # `false`, macOS 15.3 names them `Screenshot.png`, then `Screenshot 1.png`,

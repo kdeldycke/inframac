@@ -247,6 +247,11 @@ roles = ["owner"]
 # as on a touch screen. Deleting the key removes an older override. A report on
 # macOS 27.0 says that this one key sets the direction of the mouse and of the
 # trackpad, so that no setting of macOS gives them opposite directions.
+#
+# A setup script of 2020 applies a change of this key with no new login, with
+# `activateSettings -u`. On macOS 27.3.1, that program carries the keys of the
+# trackpad, the mouse and the modifier keys, but not this key, which the Mouse
+# and Trackpad panes and Control Center carry: no test checked the claim.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.swipescrolldirection"
@@ -340,6 +345,19 @@ roles = ["owner"]
 # function key or an arrow. On macOS 27.3.1, the Keyboard settings offer
 # *Change Input Source*, *Show Emoji & Symbols* and *Do Nothing* for a press of
 # that key, and dictation for a double press.
+#
+# A setup script of 2020 sets `AppleDictationAutoEnable` of
+# `com.apple.HIToolbox` to 1, so that a double press of the Fn key starts
+# dictation, and turns dictation on with `Dictation Enabled` of
+# `com.apple.assistant.support`. In 2025, it gives dictation the shortcut
+# Control-Option-Shift-Command-D, with `CustomizedDictationHotKey` of
+# `com.apple.speech.recognition.AppleSpeechRecognition.prefs`: a dictionary of
+# `keyChar` at 100, the character `d`, `virtualKey`, the key code, and
+# `modifiers` at 1966080, the mask of the four modifier keys. In 2026, it says
+# that on a new Mac, the shortcut applies only after a pick of it by hand in the
+# Keyboard settings. On macOS 27.3.1, the shared cache carries the three keys,
+# and the Siri pane of System Settings carries `Dictation Enabled`: no test
+# checked them.
 #
 # A setup of 2026 selects a keyboard layout from a program, with
 # `TISSelectInputSource` of the Text Input Sources API. On macOS 26.6.2, it
@@ -476,6 +494,17 @@ roles = ["owner", "admin", "guest"]
 # `0x700000064`, which the HID usage tables name the Grave Accent and Tilde key
 # and the Non-US Backslash key. To undo the swap, it sets `UserKeyMapping` to an
 # empty array: no test checked it.
+#
+# A setup of 2024 sets its mapping again at each wake and unlock, and every 600
+# seconds from a LaunchDaemon. It says that a keyboard connected after
+# `hidutil property --set` gets no mapping, and that an Apple keyboard over
+# Bluetooth counts as another keyboard than over its cable: no test checked it.
+# It picks the keyboards with `--matching`, by the vendor IDs `0x5ac` of Apple
+# and `0x4c` of Apple over Bluetooth. On a laptop under macOS 27.3.1,
+# `hidutil list` showed `0x0` as the vendor ID and the product ID of the
+# internal keyboard, and no match on `VendorID` found it. The match
+# `{"PrimaryUsagePage":1,"PrimaryUsage":6}`, the keyboard usage of the Generic
+# Desktop page of HID, found it, and also a virtual keyboard that an app adds.
 #
 # A setup script of 2014 sets Caps Lock to *No Action* in the *Modifier Keys*
 # sheet of the Keyboard pane. It drives System Preferences with System Events:
@@ -742,6 +771,21 @@ root = true
 roles = ["base"]
 
 # One keyboard layout at the login window: ABC, which belongs to no country.
+#
+# A setup script of 2020 copies its own `com.apple.HIToolbox.plist` to
+# `/Library/Preferences`, with the mode 644, to set the layout of the login
+# window. In 2021, it says that the FileVault screen may take that layout only
+# if the file is in place before FileVault is turned on. On a laptop under macOS
+# 27.3.1, the `Library/Preferences` folder of the Preboot volume held copies of
+# `com.apple.loginwindow.plist` and `com.apple.windowserver.displays.plist`, and
+# no copy of this file. NVRAM held `prev-lang:kbd` at `en:0`: no test checked
+# which of them the FileVault screen reads.
+#
+# ```{todo}
+# On a test Mac with FileVault on under macOS 27.3, apply these records,
+# restart, and read the keyboard layout of the FileVault screen. If it is not
+# ABC, test the `prev-lang:kbd` variable of NVRAM.
+# ```
 [[defaults]]
 domain = "/Library/Preferences/com.apple.HIToolbox"
 key = "AppleEnabledInputSources"

@@ -46,10 +46,12 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.audio.systemsoundserverd"]
+# On macOS 27.3.1, its log names the process behind each sound: `log show --predicate 'process == "systemsoundserverd" AND eventMessage CONTAINS "Incoming Request"'` printed one line for each request, at the default level, with its `actionID` and, in `inClientPID`, the ID and the name of the process that made it. A setup script of 2022 reads these lines to find the apps that make sounds.
 program = "/usr/sbin/systemsoundserverd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Plays the system sounds that apps ask for, like alerts."
 
 [daemon."com.apple.audiomxd"]
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, for the system.

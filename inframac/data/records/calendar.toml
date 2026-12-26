@@ -85,6 +85,12 @@ restart = ["Calendar"]
 # minute of day time range` to 1440, and writes the name of a time zone to
 # `lastViewsTimeZone`. Calendar and the shared cache of macOS 27.3.1 carry these
 # three keys: no test checked what they change.
+#
+# A setup script of 2021 sets `Default duration in minutes for new event` of
+# `com.apple.iCal` to 25, for new events of 25 minutes in place of 60. The
+# shared cache of macOS 27.3.1 carries that key. In 2026, the same script sets
+# `AppleAccentColor` to 4 in that domain, so that the selected calendar of the
+# sidebar shows in blue, not red. No test checked these keys.
 
 # Show events in year view
 [[defaults]]
