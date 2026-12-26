@@ -32,6 +32,11 @@ the old one points to. A `*` or `?` in the last part of its target matches the
 folder that carries the name of an account, like Proton Drive's: the pattern
 must match one path, or the record is blocked.
 
+A report of September 2026 says that `launchctl bootstrap` refuses a property
+list that is a symbolic link, so a setup copies its LaunchAgents into
+`~/Library/LaunchAgents` in place of links. No test checked it on macOS 27.3.1:
+the records that install a property list write a file.
+
 A `line` record appends its line to a file that lacks it, after a final newline
 when the file has none: without it, the line joins the last one.
 

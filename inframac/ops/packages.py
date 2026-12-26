@@ -92,6 +92,11 @@ option takes the keys `formulae`, `casks` and `commands`, or their singular
 forms, and `brew bundle install` stops on any other key with
 `Unsupported trusted keys`.
 
+A report on Homebrew 6.0.21 says that `brew bundle dump` leaves out the
+formulae of third-party taps, like `oven-sh/bun/bun`, which stay installed.
+With Homebrew 7.0.22 on macOS 27.3.1, the dump listed the formula of a
+third-party tap that the Mac had.
+
 On macOS 27.2.1, Software Update downloads the packages of the Command Line
 Tools to `/Library/Updates`, in a folder named after the product key of the
 update, which `index.plist` lists. The folder carries the `restricted` flag of
@@ -204,7 +209,11 @@ set. A setup script of 2026 sets it. The change captures the output of mpm, so
 the stdout of `brew` is no terminal there, and `brew` asks nothing. The same
 script sets `HOMEBREW_NO_INSTALL_CLEANUP`: without it, these three commands
 clean up the formulae that they change, and all the formulae every 30 days, the
-default of `HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS`.
+default of `HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS`. A cleanup also deletes the
+files of the cache that are older than 120 days, the default of
+`HOMEBREW_CLEANUP_MAX_AGE_DAYS`. Homebrew 7.0.22 reads no
+`HOMEBREW_INSTALL_CLEANUP`, which a shell profile of 2026 still sets: the
+cleanup runs unless `HOMEBREW_NO_INSTALL_CLEANUP` is set.
 
 Homebrew 7.0.22 installs each artifact of a cask in its folder of
 `Cask::Config::DEFAULT_DIRS`: an app in `/Applications`, but a font in

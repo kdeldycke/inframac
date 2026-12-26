@@ -324,6 +324,8 @@ description = "Tracks login items and third-party daemons, like tailscaled."
 [daemon."com.apple.backupd"]
 # On macOS 27.3.1, the binary of `backupd` names `Backups.backupdb` and folders whose name ends in `.inProgress`. It also carries the message `Failed to convert old in-progress backup directory into an interrupted backup directory.` A report that names no version of macOS says that a failed backup leaves its `.inProgress` folder in `Backups.backupdb`, on the destination.
 #
+# On macOS 27.3.1, the manual page of `setiopolicy_np` says that the policy `IOPOL_THROTTLE` is for long work in the background, like backups, and that the kernel slows down its input and output so that the input and output of a higher priority keep their speed. The binary of `backupd` of that version carries `setIOPolicyAndPriority(with:)` and `IOPOL_THROTTLE has been disabled`, and `debug.lowpri_throttle_enabled` reads 1. A setup script of 2022 sets it to 0 with `sudo sysctl` while a slow backup runs, then sets it back to 1: no test checked how much faster the backup goes.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 129 MB, for the system.
 program = "/System/Library/CoreServices/TimeMachine/backupd"
 starts = ["on demand"]
@@ -822,6 +824,8 @@ description = "Mounts network shares, like the Time Machine NAS."
 # On macOS 27.3.1, its property list starts it each hour, at minute 30. It rotates the logs that `/etc/newsyslog.conf` and the `.conf` files of `/etc/newsyslog.d` list. On a desktop, `/etc/newsyslog.d/wifi.conf` rotated `/var/log/wifi.log` each day, and kept the archives `wifi.log.0.bz2` to `wifi.log.10.bz2`, compressed with bzip2.
 #
 # A setup guide of 2016 adds a copy of the property list of this daemon to `~/Library/LaunchAgents`, with the same label and schedule, to rotate the logs that it lists in `/etc/newsyslog.d`. On macOS 27.3.1, the daemon already reads that folder at minute 30 of each hour, as root.
+#
+# On macOS 27.3.1, the manual page of `launchd.plist` says that `launchd` sends the standard output of a job to the file that its `StandardOutPath` names, and creates that file when it is missing. It names no rotation of that file. A report of 2026 says that the log of the Syncthing service of Homebrew, `/opt/homebrew/var/log/syncthing.log`, grew to hundreds of GB on each Mac of a setup, and that Time Machine copied it at each backup.
 program = "/usr/sbin/newsyslog"
 starts = ["on a schedule"]
 added = "15.8.2"
@@ -906,7 +910,7 @@ description = "Finishes the install of a macOS update after its restart."
 #
 # A report from a PC that runs macOS 15 says that it often failed to sleep when services had scheduled such wakes. After `sudo pmset schedule cancelall` deleted them, it slept. With the same `pmset` settings, it slept under macOS 13 and 14. The report shows these wakes in the Power section of System Information too.
 #
-# On macOS 27.3.1, `caffeinate -i` takes a `PreventUserIdleSystemSleep` assertion, named `caffeinate command-line tool`. `pmset -g assertions` lists it under the process ID of `caffeinate`. The manual page of `caffeinate` says that the assertion holds until `caffeinate` exits, or, when it runs a command, until that command ends. The display can still sleep: `-d` takes the assertion that keeps it on.
+# On macOS 27.3.1, `caffeinate -i` takes a `PreventUserIdleSystemSleep` assertion, named `caffeinate command-line tool`. `pmset -g assertions` lists it under the process ID of `caffeinate`. The manual page of `caffeinate` says that the assertion holds until `caffeinate` exits, or, when it runs a command, until that command ends. The display can still sleep: `-d` takes the assertion that keeps it on. Its `-u` declares that the user is active, which turns the display on. A report of December 2026 says that a tool that shares the screen cannot capture a display while it sleeps, and wakes it first with `caffeinate -u -t 3`.
 program = "/System/Library/CoreServices/powerd.bundle/powerd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"

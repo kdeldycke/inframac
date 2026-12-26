@@ -92,10 +92,12 @@ added = "15.8.2"
 description = "The link with a companion Apple Watch or iPhone."
 
 [agent."com.apple.coreservices.UASharedPasteboardProgressUI"]
+# On macOS 27.3.1, `UserActivity.framework` holds the strings of its window: `Pasting from “%@”…`, `Pasting from remote device` and `Connecting…`. A report of October 2026 says that a paste can stop at this window, on `Connecting…`, while Universal Clipboard fetches the copy over its own Wi-Fi link between the devices. The report turns Handoff off, which also turns off Universal Clipboard.
 program = "/System/Library/PrivateFrameworks/UserActivity.framework/Agents/UASharedPasteboardProgressUI.app/Contents/MacOS/UASharedPasteboardProgressUI"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
+description = "Shows the progress of a paste from another device, for Universal Clipboard."
 
 [agent."com.apple.coreservices.useractivityd"]
 # On macOS 27.3.1, Universal Clipboard keeps its files in `~/Library/Group Containers/group.com.apple.coreservices.useractivityd/shared-pasteboard`, in the folders `archives`, `items` and `type-clone`. A report that names no version of macOS says that `archives` held 2 files of 73.89 GB in all, each named by a UUID.

@@ -111,6 +111,14 @@ the terminal that started it. The same report says that a grant of App
 Management to the terminal acts only in a terminal process that starts after the
 grant.
 
+Other reports of 2026 say that TCC checks the app that starts a command-line
+program, like a terminal, and not the program: each app that starts it needs
+its own grant, on each Mac. Under `launchd`, TCC checks the program itself, and
+a new build of it, like one from `cargo install`, needs the grants again. One
+report says that an Accessibility grant to such an app applied only after a
+restart of the app. Another says that the next run of the program saw the new
+grant.
+
 A report of 2026 says that, without Input Monitoring, `CGEvent.tapCreate` makes
 an event tap with no error, and the tap gets no event. The same report says that
 `CGPreflightListenEventAccess()` can return false after the grant. On macOS

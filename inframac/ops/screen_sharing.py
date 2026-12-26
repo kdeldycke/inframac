@@ -45,6 +45,13 @@ as empty: the record names the `full-disk-access` gate. The app writes its
 domain back from memory, so a change waits until it quits. On a Mac where the
 app never ran, the domain holds no list yet: the record stays blocked until the
 app opens once.
+
+Screen Sharing 7.1 of macOS 27.3.1 offers *Use Shared Clipboard* in its Edit
+menu and in its session window. A setup of 2026 turns it off on each Mac where
+another tool syncs the clipboards, so that the two do not compete. The setup
+also says that Screen Sharing cannot connect to a VNC server that offers only
+VeNCrypt with TLS or RSA-AES logins, like wayvnc on Linux, as the app speaks
+neither: no test checked it.
 """
 
 from __future__ import annotations

@@ -51,9 +51,17 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.ioupsd"]
+# On macOS 27.3.1, its manual page of 2005 says that the PowerManagement plugin of `configd` starts it when a UPS connects, and that macOS supports most HID-compliant USB UPS units at a basic level. Its property list starts it at the connection of an HID device of the usage page 132 or 133, Power Device or Battery System, or of an SMC accessory.
+#
+# On that version, `pmset -g ps` lists the charge and the power source of a UPS, and `pmset -g ups` the thresholds of the emergency shutdown, which `pmset -u` sets with `haltlevel`, `haltafter` and `haltremain`. The manual page of `pmset` says that a Mac with an internal battery, like a laptop, ignores these thresholds.
+#
+# For that shutdown, macOS runs `/usr/libexec/upsshutdown`, a shell script that logs `Shutting down due to power loss!` with the tag `UPS` at the level `daemon.emerg`, then runs `shutdown -h now`, or `shutdown -hu now` with the argument `WaitForUPS`. Its manual page lets the administrator edit it, but on macOS 27.3.1 it is on the sealed system volume.
+#
+# A report on macOS 26.4.1 says that `pmset -g ps` listed a USB UPS with `100%; AC attached`, and that macOS read neither its load nor its input voltage.
 program = "/usr/libexec/ioupsd"
 starts = ["on an event"]
 added = "15.8.2"
+description = "Tracks the state of a UPS that the Mac connects to."
 
 [daemon."com.apple.ospredictiond"]
 # On macOS 26, `launchd` started it again while its override stayed in place.

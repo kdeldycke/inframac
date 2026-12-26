@@ -21,7 +21,9 @@
 # Claude Code reads that file again each time it is saved.
 
 # Claude Code keeps its state and a few preferences in ~/.claude.json, which it
-# rewrites at every start, so the file cannot be a link into a repository. Set
+# rewrites at every start, so the file cannot be a link into a repository. A
+# report of May 2026 says that Claude Code writes the file through such a link,
+# and leaves temporary files named `.claude.json.tmp.*` beside its target. Set
 # the keys that skip the first-run onboarding, with its theme picker, and the
 # hints and callouts that an earlier Mac already dismissed. Every other key
 # stays as Claude Code wrote it: the account, the machine IDs and the state of

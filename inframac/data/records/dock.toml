@@ -210,6 +210,10 @@ restart = ["Dock"]
 # that key, beside `showMissionControlGestureEnabled` and
 # `showDesktopGestureEnabled`: no test checked them.
 #
+# Setup scripts from 2014 to 2024 set `mcx-expose-disabled` to `true`, to turn
+# off Mission Control. The Dock of macOS 27.3.1 carries that key: no test
+# checked it.
+#
 # To reset Launchpad, setup scripts delete the files `*-*.db` of
 # `~/Library/Application Support/Dock`. On a laptop under macOS 27.3.1, one
 # account held no such folder. Other setup scripts carry a command that sets

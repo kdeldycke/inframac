@@ -36,7 +36,11 @@ roles = ["owner"]
 # Accounts only. ManagedClient of macOS 27.3.1 carries
 # `allowActivityContinuation`, and the shared cache carries both keys.
 
-# Allow Handoff between this Mac and your iCloud devices
+# Allow Handoff between this Mac and your iCloud devices. A report of October
+# 2026 says that a change of the two keys applies at the next login, and that
+# Universal Clipboard stops with Handoff. On macOS 27.3.1, the switch of the
+# setting warns that Handoff is required to move the pointer and the keyboard
+# to a nearby Mac or iPad.
 [[defaults]]
 domain = "com.apple.coreservices.useractivityd"
 current-host = true

@@ -14,6 +14,9 @@ starts = ["on an event"]
 added = "15.8.2"
 
 [daemon."com.apple.DumpPanic"]
+# On macOS 27.3.1, its binary carries `/var/db/PanicReporter/current.panic` and `/Library/Logs/DiagnosticReports/`.
+#
+# A report on macOS 26.4.1 says that a Mac Studio that lost its power left no panic report in `/Library/Logs/DiagnosticReports`. Its kernel log stopped on an ordinary line, with no shutdown sequence. At the next startup, a kernel line that `grep -i "pmu fault"` matches held `por rst uv,vdd_hi_uvlo`, which the report reads as a reset at power-on after an under-voltage. It adds that one startup cannot prove that this flag came from the cut of power.
 program = "/usr/libexec/DumpPanic"
 starts = ["at load", "kept alive"]
 added = "15.8.2"

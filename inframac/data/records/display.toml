@@ -39,6 +39,17 @@ roles = ["desktop", "owner", "admin", "guest"]
 # dropped that trigger, so that a change in System Settings holds: no test
 # checked it.
 
+# A setup of 2026, which names no version of macOS, says that two screens of one
+# model report identical EDIDs, with the serial number 1 in both, so macOS
+# cannot tell them apart. After a display sleep, it gives their two saved UUIDs
+# in the order that they come back, so the two screens can swap places in the
+# arrangement. macOS adds `(1)` and `(2)` to the names of such screens. A
+# screen that reports a real serial number keeps its UUID, and the UUID of a
+# screen behind a KVM switch changes with the source of the switch. The setup
+# also says that after each move in the arrangement, macOS moves a screen that
+# overlaps another, or that touches no other, to the nearest edge, which can
+# push the other screens. No test checked it on macOS 27.3.1.
+
 # A setup script of 2026 sets Night Shift as root, in
 # `/var/root/Library/Preferences/com.apple.CoreBrightness.plist`, then restarts
 # `corebrightnessd`. The settings of each account are in the dictionary

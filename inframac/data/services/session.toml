@@ -153,6 +153,8 @@ description = "Manages windows and the desktop wallpaper."
 #
 # On macOS 27.3.1, `com.apple.controlcenter.statusitems` is not the label of a `launchd` job: it is a Mach service of this agent, in the `MachServices` of its property list.
 #
+# A setup script of 2026 restarts it and `SystemUIServer` with `killall SystemUIServer ControlCenter` when the menu bar item of a third-party app draws wrong, stops its updates or ignores clicks. On macOS 27.3.1, its `KeepAlive` key sets `SuccessfulExit` to `false`, so `launchd` starts it again after a stop by a signal.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 147 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter"
 starts = ["kept alive", "on an event", "on demand"]
