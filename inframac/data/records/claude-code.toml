@@ -90,9 +90,12 @@ transcriptShareDismissed = true
 # `This needs telemetry on. Unset DISABLE_TELEMETRY, DO_NOT_TRACK and
 # CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC in your shell and settings.` Other
 # tools read `DO_NOT_TRACK` too, like gh, so a variable that an account exports
-# for another tool also stops Remote Control. A report of December 2026 says
-# that with `DISABLE_TELEMETRY` set, the server refuses Remote Control on an
-# account that requires trusted devices: HTTP 403, with
+# for another tool also stops Remote Control. A setup of October 2026 removed
+# `DO_NOT_TRACK` from the variables of its `~/.profile` that turn off the
+# telemetry of other tools, as it says that this variable turns off the feature
+# flags of Claude Code. A report of December 2026 says that with
+# `DISABLE_TELEMETRY` set, the server refuses Remote Control on an account that
+# requires trusted devices: HTTP 403, with
 # `elevated session requires a trusted device`. The report moves the variable
 # to the file that `CLAUDE_ENV_FILE` names, which Claude Code loads before each
 # of its Bash commands. These commands then get the variable, and Claude Code
@@ -143,6 +146,11 @@ transcriptShareDismissed = true
 # report adds that `syncClaudeAiSkills` set to `false` stops the copy, and moves
 # the copied skills to `~/.claude/skills/.trash` at the next start.
 #
+# A setup of October 2026 sets a skill to `off` in `skillOverrides` of this
+# file, as a plugin already gives that skill. Claude Code 2.1.352 carries the
+# key, and says that a skill set to `off` there is disabled, until `/skills` or
+# a removal of the entry turns it on again.
+#
 # A setup of December 2026 sets `syncClaudeAiPlugins` to `false` in this file, a
 # key that Claude Code 2.1.352 carries next to `syncClaudeAiSkills`. It sets
 # `disableClaudeAiConnectors` to `true`: Claude Code 2.1.352 says that this key,
@@ -183,7 +191,10 @@ transcriptShareDismissed = true
 # session, as a `Claude-Session` trailer of the commit and in the body of the
 # pull request. `sessionUrl` set to `false` omits that link. `attribution` set
 # to `false` hides all three, but the description says that older versions
-# reject that value. Claude Code also describes `includeCoAuthoredBy` as a
+# reject that value. A setup of October 2026 replaced `false` with `commit` and
+# `pr` empty and `sessionUrl` set to `false`, the form that it says Claude Code
+# saves: with `false`, the setup and Claude Code each wrote their own form back.
+# Claude Code also describes `includeCoAuthoredBy` as a
 # deprecated key that `attribution` replaces. A setup of November 2026 empties
 # `commit` and `pr`. It also sets `CLAUDE_CODE_SUPPRESS_SESSION_ATTRIBUTION` to
 # `1` in `env`, and says that the variable suppresses the attribution of the
