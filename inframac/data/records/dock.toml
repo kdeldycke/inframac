@@ -224,6 +224,17 @@ restart = ["Dock"]
 # A report on macOS 27.0 says that `spans-displays` at `true` in
 # `com.apple.spaces` turns Displays have separate Spaces off, and that a change
 # applies at the next login. The shared cache of macOS 27.3.1 carries that key.
+#
+# The menu of the icon of an app in the Dock, Options > Assign To > All
+# Desktops, keeps the choice in `app-bindings` of `com.apple.spaces`: a
+# dictionary that maps the bundle ID of the app to `AllSpaces`. A setup script
+# of 2026 says that the other entries hold the UUID of a Space of that Mac. It
+# adds an app with
+# `defaults write com.apple.spaces app-bindings -dict-add {bundle ID} AllSpaces`,
+# which keeps these entries, then restarts the Dock, which reads the dictionary
+# when it starts. A report of 2026 found a window of Finder, with this entry, on
+# each of the five Spaces of its display. On macOS 27.3.1, loginwindow and the
+# shared cache carry `app-bindings`.
 
 # Setup scripts set `AppleSpacesSwitchOnActivate` of the global domain to
 # `false`, so that a switch to an app does not move to a Space with its open

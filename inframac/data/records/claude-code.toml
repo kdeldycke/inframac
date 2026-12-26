@@ -10,6 +10,10 @@
 # Claude Code in `~/.local/bin`. Claude Code 2.1.352 warns when a native
 # installation exists and `PATH` lacks that folder. The warning gives a command
 # that adds the folder to `PATH` in a startup file of the shell.
+#
+# Claude Code 2.1.352 says that the desktop app does not read
+# `~/.claude/keybindings.json`, which is for Claude Code in a terminal, and that
+# Claude Code reads that file again each time it is saved.
 
 # Claude Code keeps its state and a few preferences in ~/.claude.json, which it
 # rewrites at every start, so the file cannot be a link into a repository. Set
@@ -57,6 +61,15 @@ transcriptShareDismissed = true
 # file behind a link: the record then only reads it, and another value there
 # is an error.
 #
+# A report of September 2026 says that Claude Code 2.1.274 and 2.1.281 write a
+# change, like `claude plugin disable`, through a link to this file: the link
+# stays, and its target changes. A report of November 2026 says that Claude Code
+# 2.1.321 rewrote this file in the order of the fields of its settings schema,
+# with no change by hand. It also added `theme`, with the value of
+# `~/.claude.json`, and reads the theme from this file first. Claude Code
+# 2.1.352 rejects a `cleanupPeriodDays` of 0, which earlier versions took as an
+# order to write no transcript.
+#
 # A report of October 2026 says that Claude Code rejects this file when it
 # holds `//` comment lines. Claude Code 2.1.352 carries the message
 # `Files with errors are skipped entirely, not just the invalid settings.`, and
@@ -75,6 +88,11 @@ transcriptShareDismissed = true
 # to the file that `CLAUDE_ENV_FILE` names, which Claude Code loads before each
 # of its Bash commands. These commands then get the variable, and Claude Code
 # does not.
+#
+# A report of 2026 says that the Claude app gave the Bash tool of Claude Code no
+# `LANG` and no `LC_*` variable, so its commands ran in US-ASCII:
+# `printf 'é' | wc -m` printed 2. `LANG` in the `env` key of this file reached a
+# running session with no restart.
 #
 # Claude Code 2.1.352 carries `syncClaudeAiSkills`, a key of this file, and the
 # folders `skills/synced` and `skills/.trash`. A report says that from version

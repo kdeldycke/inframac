@@ -561,6 +561,26 @@ roles = ["workstation"]
 # `LC_CTYPE` of both locales links to that of `C.UTF-8`, so zsh and bash count
 # `é` as one character with both.
 #
+# A setup script of 2026 sets `LANG` to `C.UTF-8` in place of `en_US.UTF-8`. On
+# macOS 27.3.1, `sort` with `en_US.UTF-8` ignores case and puts Japanese first,
+# and with `C.UTF-8` it gives the order of the code points. With `en_US.UTF-8`,
+# `printf "%'d" 1234567` prints `1,234,567`, and `date +%x` prints `01/01/1970`:
+# with `C.UTF-8`, they print `1234567` and `01/01/70`. `locale -a` lists no
+# `en_JP` locale, and with `LC_ALL=en_JP.UTF-8`, `locale charmap` prints
+# `US-ASCII`. A report of 2026 says that the `macos-14` runner of GitHub has no
+# `C.UTF-8`, where Neovim stops with `E197: Cannot set language to "C.UTF-8"`.
+#
+# A report on macOS 26.6.2 says that `sort`, under a UTF-8 locale, writes each
+# byte that is not UTF-8 as the UTF-8 of the Latin-1 character and exits 0, and
+# stops with `mbrtowc error: Illegal byte sequence` at a cut-off sequence. On
+# macOS 27.3.1, `sort` 2.3-Apple stops with `sort: Illegal byte sequence` and
+# the exit code 2 for both, under `C.UTF-8` and `en_US.UTF-8`. It drops a
+# cut-off sequence at the end of the input, with no last newline, and exits 0.
+# `LC_ALL=C sort` keeps the bytes as they are.
+#
+# A report on macOS 26.6.2 measured `sort` on a million lines: 0.99 s with
+# `en_US.UTF-8`, 0.69 s with `C.UTF-8`, and 0.26 s with `LC_ALL=C`.
+#
 # A setup of 2022 copies the entry of kitty into `~/.terminfo/78/xterm-kitty`,
 # as a fix for SSH. It also links `~/.terminfo/61/alacritty` to the entry in the
 # bundle of Alacritty. On macOS 27.3.1, the manual page of `terminfo` says that

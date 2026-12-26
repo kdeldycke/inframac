@@ -21,6 +21,16 @@
 # for one shell. A Mac under that version with no Xcode printed
 # `/Library/Developer/CommandLineTools` for `xcode-select -p`.
 #
+# A setup script of 2026 installs Xcode from the App Store, then runs
+# `xcode-select --switch /Applications/Xcode.app`: it says that the active
+# developer directory otherwise stays the one of the Command Line Tools, so that
+# `xcrun simctl` is not found. It then runs `xcodebuild -license accept` and
+# `xcodebuild -runFirstLaunch`, which installs the packages that Xcode needs,
+# like CoreSimulator, and checks them with `xcodebuild -license check` and
+# `xcodebuild -checkFirstLaunchStatus`. It downloads the iOS Simulator runtime,
+# about 8 GB, with `xcodebuild -downloadPlatform iOS`. No test checked these
+# commands.
+#
 # On macOS 27.3.1, the `git` of the Command Line Tools 27.3, version
 # `2.54.0 (Apple Git-157)`, reads
 # `/Library/Developer/CommandLineTools/usr/share/git-core/gitconfig`. That file

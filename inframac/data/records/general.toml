@@ -82,6 +82,9 @@ roles = ["owner"]
 # `AppleAccentColor`. A setup script of 2026 sets `AppleAccentColor` to 5, for a
 # purple accent color. No test checked which of the two keys the Appearance pane
 # writes.
+# A setup script of 2026 says that System Settings writes 1 for Multicolor, and
+# that Multicolor and the automatic highlight color, the defaults of macOS,
+# leave `AppleAccentColor` and `AppleHighlightColor` unset.
 
 # Set sidebar icon size to medium: 1 sets it to small, and 3 to large. The
 # Appearance pane of macOS 27.3.1 carries this key.
@@ -141,6 +144,10 @@ roles = ["owner", "admin", "guest"]
 # cursor off for each account once it reads false: on macOS 27.2.1, after a
 # restart, `CursorUIViewService` never starts and the bubble never shows.
 # `TSMLanguageIndicatorEnabled` set to false in `NSGlobalDomain` left the bubble.
+# A setup script of 2026 sets that key to false to hide another bubble, which
+# shows the new input source after a switch. It says that apps read the key when
+# they start, and that System Settings has no option for it. On macOS 27.3.1,
+# the shared cache carries the key: no test checked it.
 # As root, `defaults write` would make the missing folder with mode 700 and the
 # file with mode 600, which the apps of the accounts cannot read.
 [[file]]

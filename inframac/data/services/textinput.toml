@@ -66,6 +66,8 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.imklaunchagent"]
+# A report of October 2026 says that after the package of a third-party input method was removed and installed again, the Input menu lost that input method. To get it back with no restart, the report loaded its launch agents again, registered its bundle again, removed and added it again in System Settings, and restarted the apps. A start of the input method by hand with `imklaunchagent` failed with `LaunchInputMethod() Error, status=-50`. The report adds that macOS asks before a process turns on a third-party input source, like `Allow “swift-frontend” to enable “Hiragana (Google)”?`, and that the choice was not kept, even after Allow.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/InputMethodKit.framework/Resources/imklaunchagent"
 starts = ["kept alive", "on demand"]

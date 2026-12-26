@@ -696,6 +696,8 @@ description = "Tracks the login sessions."
 # A report on macOS 27 says that `loginwindow` sometimes keeps the secure keyboard entry on after an unlock of the screen, and that only a new lock and unlock turns it off. While a process holds that entry, no event tap sees the keyboard. `ioreg -l -w 0` names the process in `kCGSSessionSecureInputPID`, and shows `CGSSessionScreenIsLocked` while the screen is locked. On macOS 27.3.1, the shared cache carries `kCGSSessionSecureInputPID`, and `loginwindow` carries `CGSSessionScreenIsLocked`.
 #
 # A setup of 2023 binds two hotkeys to `osascript` commands that send the raw events `aevtrrst` and `aevtrsdn` to `loginwindow`, to restart and to shut down the Mac. The `AERegistry.h` header of the SDK of macOS 27.3 lists four events that a process can send to `loginwindow`: `logo` (`kAELogOut`), `rlgo` (`kAEReallyLogOut`), `rrst` (`kAEShowRestartDialog`) and `rsdn` (`kAEShowShutdownDialog`). No test checked whether `loginwindow` of macOS 27.3.1 shows a dialog for `rrst` and `rsdn`, or restarts and shuts down at once.
+#
+# A report on macOS 26.6.2, with FileVault on, says that `launchd` started the LaunchDaemon of a third party only once `loginwindow` ran, and logged `pending spawn, service not yet activated` until then. In one start of that Mac, the daemon started 1.6 s after `loginwindow`, and an app that macOS reopened at login started 3 s later, before the daemon had mounted its encrypted volume.
 program = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"
 starts = ["on demand"]
 added = "15.8.2"

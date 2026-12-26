@@ -137,9 +137,12 @@ For a package that is older, the change runs `mpm sync`, then `mpm upgrade`,
 which installs the newest version that its manager offers. mpm runs `brew` with
 `HOMEBREW_NO_AUTO_UPDATE`: without the sync, a cask upgrades only to the version
 that its cached Homebrew API knows. On Homebrew 7.0.21, a cask that the command
-names upgrades even with `auto_updates`, which a plain `brew upgrade` skips. So a
-new version in a file, past the cooldown, updates an app like Helium, which
-turns its own updater off with its services. When the read-back finds the
+names upgrades even with `auto_updates`. On Homebrew 7.0.22, a plain
+`brew upgrade` upgrades such a cask only when the version of its app bundle is
+older than the one of the tap, and never with
+`HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS` set. So a new version in a file, past
+the cooldown, updates an app like Helium, which turns its own updater off with
+its services. When the read-back finds the
 package still older, it reports the version that the machine reached. A report
 of July 2026 says that an upgrade of a cask marked `auto_updates` fails with
 `It seems there is already an App at`. Homebrew does not uninstall the old

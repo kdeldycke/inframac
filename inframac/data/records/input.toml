@@ -117,6 +117,22 @@ roles = ["owner"]
 # `TrackpadTwoFingerFromRightEdgeSwipeGesture` is 3. The key scan of
 # `lint-records` reads no kernel extension: it finds `DragLock` in the shared
 # cache alone, and `TrackpadHandResting` in no binary.
+#
+# A setup script of 2026 writes to both domains of the trackpad the values of
+# the gestures that one Mac held. It gives 1 to
+# `TrackpadThreeFingerHorizSwipeGesture` and
+# `TrackpadThreeFingerVertSwipeGesture`, 2 to
+# `TrackpadFourFingerHorizSwipeGesture` and
+# `TrackpadFourFingerVertSwipeGesture`, and 0 to
+# `TrackpadTwoFingerFromRightEdgeSwipeGesture`, `TrackpadFourFingerPinchGesture`
+# and `TrackpadFiveFingerPinchGesture`. It says that these values give the swipe
+# between pages to three fingers, and the swipe between full-screen apps and the
+# swipe up to Mission Control to four fingers, and turn off the gestures of
+# Notification Center, Launchpad and Show Desktop. It also says that the
+# built-in trackpad and a Magic Trackpad read these keys at login. On macOS
+# 27.3.1, `DefaultMultitouchPreferences` gives 2 to each of the six keys of
+# three, four and five fingers, and the shared cache carries them: no test
+# checked which gesture each value sets.
 
 # Trackpad: right-click by tapping with two fingers
 [[defaults]]
@@ -246,6 +262,15 @@ roles = ["owner"]
 # function key or an arrow. On macOS 27.3.1, the Keyboard settings offer
 # *Change Input Source*, *Show Emoji & Symbols* and *Do Nothing* for a press of
 # that key, and dictation for a double press.
+#
+# A setup of 2026 selects a keyboard layout from a program, with
+# `TISSelectInputSource` of the Text Input Sources API. On macOS 26.6.2, it
+# measured about 50 ms for the first call of that API in a process, and 3 ms for
+# a later selection to apply. It says that a selection of a third-party input
+# method through that API could change only the icon of the Input menu, unless a
+# keyboard layout was selected just before. The header `TextInputSources.h` lets
+# a program with no user interface call the API from any thread, but from one
+# thread at a time.
 
 # A setup script of 2014 links a file to
 # `~/Library/KeyBindings/DefaultKeyBinding.dict`, which maps keys to the actions
@@ -377,6 +402,12 @@ roles = ["owner", "admin", "guest"]
 # `activateSettings -u`, in
 # `/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources`.
 # On macOS 27.3.1, that program carries `AppleSymbolicHotKeys`.
+# A setup of 2026 measured on macOS 26.6.2 that the window server keeps the
+# shortcuts that it loaded at login: after a write of 61, the old shortcut
+# stayed until `activateSettings -u` ran. Its test reads the shortcuts that the
+# window server holds with `CGSGetSymbolicHotKeyValue`, a private function. On
+# macOS 27.3.1, loginwindow, `TextInputSwitcher` and the shared cache carry that
+# function.
 #
 # A report that names no version of macOS gives the other shortcuts of
 # screenshots. 28 saves a picture of the screen as a file, with Shift-Command-3.
@@ -413,6 +444,17 @@ roles = ["owner", "admin", "guest"]
 # Note, with the `parameters` 65535, 65535 and 0. On macOS 27.3.1, an account
 # held 164 turned off, with these `parameters`: no test checked what it sets.
 #
+# On macOS 27.3.1, the `DefaultShortcutsTable.xml` of the Keyboard settings
+# gives 52 to *Turn Dock hiding on/off*, with Option-Command-D, 60 to
+# *Select the previous input source*, with Control-Space, and 61 to
+# *Select next source in Input menu*, with Control-Option-Space. A setup script
+# of 2026 turns off 52 and 60, and gives 61 the `parameters` 59, 41 and 262144:
+# the character `;`, its key code and the mask of Control. It writes them with
+# `defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add`,
+# which keeps the other entries of the dictionary. A report on macOS 26.5.2 says
+# that the shortcut of 60 switches the input source, then switches back 100 to
+# 500 ms later, when the two keys go up at the same moment.
+#
 # A script of 2021 moves to Desktop 1 to 10 with SIP on: it presses Control and
 # the digit of the Desktop through System Events. It gives the key codes 18, 19,
 # 20, 21, 23, 22, 26, 28 and 25 to the digits 1 to 9, and 29 to 0, the same
@@ -437,6 +479,11 @@ roles = ["owner", "admin", "guest"]
 # `DefaultShortcutsTable.xml` of the Keyboard settings lists no *Switch to
 # Desktop* shortcut, only 79 to 82, which move to the Desktop on the left or the
 # right: no test checked whether *Switch to Desktop 1* is on by default.
+#
+# A report on macOS 26.6 says that the private calls that move a window to
+# another Space, like `SLSAddWindowsToSpaces`, fail from any process but the
+# Dock: from a plain process, a move returned error 1006, and the window stayed
+# on its Space. A restart of the Dock left the windows where they were.
 
 # Set language and text formats
 # Note: if you’re in the US, replace `EUR` with `USD`, `Centimeters` with
