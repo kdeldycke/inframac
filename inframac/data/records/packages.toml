@@ -409,6 +409,14 @@ roles = ["desktop"]
 # `mas help` gives `signout`, but no command to sign in and no `account`
 # command.
 #
+# In `mas` 7.0.0, `get`, `install`, `lucky`, `update` and `uninstall` need root.
+# Without root, `mas` runs `/usr/bin/sudo` itself: `sudo` then uses its cached
+# credentials, or asks for the password of the account. mpm 8.4.0 runs `mas`
+# with no `sudo` of its own. The release notes of `mas` 4.0.0 tie this need to a
+# limit on the access to `installd` and PackageKit that macOS 26.1, 15.7.2 and
+# 14.8.2 brought. A setup playbook of 2026 runs `mas` as root, and says that
+# without root, the password prompt fails with no terminal.
+#
 # A script of 2015 lists the apps of the App Store: each app that Spotlight
 # finds with `kMDItemContentType == 'com.apple.application-bundle'`, and whose
 # bundle holds `Contents/_MASReceipt/receipt`. On a Mac under macOS 27.3.1,
@@ -420,7 +428,8 @@ roles = ["desktop"]
 # `workstation.toml`, then run `apply`. If `mas install` fails with
 # `Redownload Unavailable with This Apple Account`, make mpm run `mas get` for
 # the free apps. Read its exit code too: if it is 0 on that failure, make mpm
-# check the output of `mas install`.
+# check the output of `mas install`. Read also whether `mas` asks for the
+# password of the account through `sudo`.
 # ```
 #
 # The workstation installs five apps with a Quick Look preview extension:

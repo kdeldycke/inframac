@@ -15,6 +15,10 @@ restart = ["Activity Monitor"]
 # - `105`: Active Processes
 # - `106`: Inactive Processes
 # - `107`: Windowed Processes
+#
+# A setup script of 2020 sets this key to 0, and says that 0 shows all the
+# processes. The list above lacks 0: no test checked what Activity Monitor of
+# macOS 27.3.1 shows for it.
 [[defaults]]
 domain = "com.apple.ActivityMonitor"
 key = "ShowCategory"

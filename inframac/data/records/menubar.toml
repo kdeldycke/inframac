@@ -449,6 +449,10 @@ roles = ["owner"]
 # date and a time like `2007:01:09:09:41` that the clock then shows at all
 # times, for screenshots and screen recordings. On macOS 27.3.1, the shared
 # cache carries that key: no test checked it.
+#
+# A setup script of 2020 writes `FlashDateSeparator`, with no `s` at the end. No
+# system binary of macOS 27.3.1 carries that key, where the shared cache carries
+# `FlashDateSeparators`, so the write changes nothing.
 
 # On macOS 15.3.2, each app keeps the positions of its menu bar items in its own
 # `defaults` domain, which a drag with Command held updates. A report of 2024

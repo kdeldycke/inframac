@@ -236,6 +236,11 @@ restart = ["Finder"]
 # `com.apple.NetworkBrowser.allEnabled`, and Finder carries `bonjourEnabled`: no
 # test checked where Finder keeps its setting *Bonjour computers*.
 #
+# A setup script of 2020 also writes `ShowEjectables`, `ShowRemovable`,
+# `ShowServers` and `ShowHardDisks` in the `systemitems` dictionary of
+# `com.apple.sidebarlists`, to show or hide the disks and the servers in the
+# sidebar. A scan cannot tell for these keys of 11 to 14 bytes.
+#
 # A setup script of 2022 sets `SidebarWidth` and `SidebarWidth2` to 175, for a
 # wider sidebar. Finder of macOS 27.3.1 carries both keys, and the shared cache
 # carries `FK_SidebarWidth`. On a desktop under that version, the domain of

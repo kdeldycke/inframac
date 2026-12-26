@@ -97,6 +97,10 @@ Send = "@\u21a9"
 # a second one, and that it acts only on the menus of Cocoa apps. No test
 # checked these claims.
 #
+# A setup script of 2020 says that System Preferences does not list the
+# shortcuts that `defaults write` adds to the global domain, and that a new
+# shortcut set there replaces them: no test checked it.
+#
 # A setup script of 2023 lists each app that has such shortcuts in
 # `com.apple.custommenu.apps` of `com.apple.universalaccess`, an array of bundle
 # IDs. It says that the shortcuts of an app need its entry there, and that the
