@@ -671,6 +671,14 @@ roles = ["owner"]
 # A setup script of 2021 sets `NavPanelFileListModeForSaveMode` to 2 in the
 # global domain, to show the files of the save panel as a list. The shared cache
 # of macOS 27.3.1 carries that key: no test checked it.
+#
+# On a Mac under macOS 27.3.1, the domains of 8 apps held
+# `NSNavPanelExpandedSizeForOpenMode`, the size of their Open panel as a string,
+# like `{880, 448}`, and the domains of 4 apps held
+# `NSNavPanelExpandedSizeForSaveMode`, the size of their save panel. The global
+# domain held neither, and the shared cache carries both keys. A dotfiles
+# repository of 2014 deletes the first key from the domain of a web browser, to
+# fix the Open panel of that browser: no test checked what the delete changes.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSNavPanelExpandedStateForSaveMode"

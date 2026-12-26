@@ -271,6 +271,13 @@ roles = ["workstation"]
 # 27.3.1, the files of zsh and of bash print that text on standard error, and
 # only while it is a terminal.
 #
+# A setup script of 2017 for OS X 10.11 and macOS 10.12 creates
+# `~/.bash_sessions_disable`, as it says that the file fixes an error of `rm`
+# when tmux creates a session. On macOS 27.3.1, `/etc/bashrc_Apple_Terminal`
+# names the session file after `TERM_SESSION_ID`. As bash starts, it reads that
+# file, then deletes it with `rm`. No test checked whether the shells that tmux
+# starts keep the `TERM_PROGRAM` and the `TERM_SESSION_ID` of Terminal.
+#
 # On macOS 27.3.1, the comments of `/etc/bashrc_Apple_Terminal` say that it also
 # keeps the history of each window of bash apart, and merges its commands into
 # the shared history for new windows. It turns this off by default when the

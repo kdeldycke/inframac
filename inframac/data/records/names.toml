@@ -35,6 +35,15 @@ roles = ["base"]
 # back after about a minute, and that a change of the name in System Settings >
 # General > About leaves `HostName` as it was.
 #
+# A report of 2016, which names no version of macOS, says that the prompt of
+# bash showed the host name as a name built from an IP address on some networks,
+# and as the name of the Mac on others. The reply says that the host name
+# changes with the network. On macOS 27.3.1, the manual page of `scutil` says
+# that `HostName` is the name that `hostname` and `gethostname` give, and the
+# log strings of `configd` name the sources of the host name: `prefs`, `DHCP`,
+# `multicast DNS`, `reverse DNS query` and `localhost`. No test checked which
+# source names a Mac that has no `HostName`.
+#
 # A setup script of 2016, which names no version of macOS, sets `HostName` to
 # the name with `.local` at its end. It says that `getaddrinfo` then stops
 # looking up a fully qualified domain name for the Mac: that lookup delayed the
