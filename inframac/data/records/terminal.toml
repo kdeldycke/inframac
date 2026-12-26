@@ -67,6 +67,13 @@ value-file = "terminal-monokai-soda.plist"
 roles = ["desktop", "owner"]
 
 # The profile of new windows, and of the window that Terminal opens at launch.
+#
+# On macOS 27.3.1, the settings of Terminal 2.15 offer *Same Working Directory*
+# and *Default Working Directory* for *New windows open with* and for *New tabs
+# open with*. Terminal carries the keys `NewWindowWorkingDirectoryBehavior` and
+# `NewTabWorkingDirectoryBehavior`. A setup script of 2025 sets the key of the
+# tabs to 1, and says that new tabs then open in the default folder: no test
+# checked which value picks which item.
 [[defaults]]
 domain = "com.apple.Terminal"
 key = "Default Window Settings"
@@ -345,6 +352,20 @@ roles = ["workstation"]
 # that `NROFF` and `TROFF` name only for a page that `mandoc` does not support.
 # So `GROFF_NO_SGR`, which a dotfiles repository of 2016 exports for these
 # colors, changes nothing there.
+#
+# On macOS 27.3.1, `/bin/zsh` 5.9 aliases `run-help` to `man`, so `run-help cd`
+# shows the manual page `builtin(1)`. A setup that removes the alias with
+# `unalias run-help` and loads the function with `autoload -Uz run-help` gets
+# the help files of the folder that `HELPDIR` names. With no `HELPDIR`, the
+# function of `/bin/zsh` looks in a folder under `/AppleInternal`, which does
+# not exist. It then prints
+# `There is no list of special help topics available at this time.` for
+# `run-help` alone, and `cd is a shell builtin` above the whole manual page
+# `zshbuiltins(1)` for `run-help cd`. macOS ships 107 help files in
+# `/usr/share/zsh/5.9/help`: with `HELPDIR` set to that folder, `run-help cd`
+# shows only the help of `cd`. A setup script of 2025 sets `HELPDIR` to the
+# help folder of the zsh of Homebrew. The function of the zsh 5.9.3 of Homebrew
+# already looks in that folder when `HELPDIR` is not set.
 #
 # On macOS 27.3.1, `sshd` runs the command of `ssh {host} {command}` with the
 # `-c` option of the shell of the account, as its manual page says. That zsh is

@@ -113,6 +113,16 @@ roles = ["owner"]
 # of macOS 27.3.1 carries the eight keys, and Notification Center also carries
 # the key of its swipe: no test checked them.
 #
+# A setup script of 2025 spells the domain of the built-in trackpad
+# `com.apple.AppleMultitouchtrackpad`, with a lowercase `t`. In both domains of
+# the trackpad, it also spells five gesture keys with a lowercase `t`, like
+# `trackpadRightClick`. No system binary of macOS 27.3.1 carries that domain,
+# `trackpadRightClick`, `trackpadTwoFingerDoubleTapGesture` or
+# `trackpadThreeFingerTapGesture` whole: a write of these keys changes nothing.
+# A scan cannot tell for `trackpadPinch` and `trackpadRotate`, names of 13 and
+# 14 bytes. No test checked whether a key of the right case, like `Clicking`,
+# reaches the built-in trackpad from the domain of the wrong case.
+#
 # On macOS 27.3.1, the `Info.plist` of `AppleBluetoothMultitouch.kext` gives the
 # defaults of 22 keys of the trackpad, in `DefaultMultitouchPreferences`.
 # `Clicking`, `Dragging`, `DragLock` and `TrackpadCornerSecondaryClick` are 0,

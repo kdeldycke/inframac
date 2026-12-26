@@ -116,6 +116,17 @@ restart = ["Finder"]
 # comments it out as broken on macOS 10.13. A script of 2022 comments both
 # commands out, as broken on Apple silicon. Neither script quotes an error.
 #
+# A setup script of 2024 hid that folder with `chflags hidden`, and with
+# `xattr -wx` of a `com.apple.FinderInfo` attribute of 32 bytes, all 0 but 0x40
+# at byte 8. The SDK of macOS 27.3 puts the Finder flags of a folder at byte 8
+# of that attribute, and names the bit 0x4000 of these flags `kIsInvisible`. To
+# show the folder, the script runs `chflags nohidden`, then
+# `xattr -d com.apple.FinderInfo` with `|| true`. On an APFS volume under macOS
+# 27.3.1, that attribute alone set the `hidden` flag of a folder, and
+# `GetFileInfo -a` printed an uppercase `V`. `chflags nohidden` then cleared the
+# flag, and the attribute, which held no other bit, was gone: `xattr -d` failed
+# with `No such xattr: com.apple.FinderInfo`, and exit code 1.
+#
 # A guide of 2017 shows that folder with the *Show Library Folder* checkbox of
 # the View Options of Finder: Shift-Command-H opens the home folder, Command-2
 # shows it as a list, and Command-J opens the View Options. On macOS 27.3.1, the
