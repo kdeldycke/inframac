@@ -48,6 +48,12 @@ program = "/usr/libexec/mobile_storage_proxy"
 starts = ["on demand"]
 added = "15.8.2"
 
+[daemon."com.apple.rpmuxd"]
+program = "/usr/libexec/rpmuxd"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.2.1"
+
 [daemon."com.apple.usbmuxd"]
 # On macOS 27.3.1, this daemon runs as `_usbmuxd`, which owns `/var/db/lockdown`. A report says that this folder keeps the pairing records of the iPhones and iPads that the Mac trusts. Without them, each device asks again whether to trust the Mac, and its syncs and backups wait for that answer.
 program = "/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/Resources/usbmuxd"

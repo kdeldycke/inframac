@@ -69,6 +69,22 @@ starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
+[daemon."com.apple.bosreporter"]
+# Software Update needs it to install an update, with [`com.apple.bridgeOSUpdateProxy`](com.apple.bridgeOSUpdateProxy.md).
+program = "/System/Library/PrivateFrameworks/BridgeOSInstallReporting.framework/Resources/bosreporter"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.0.1"
+description = "Reports the installs of bridgeOS."
+
+[daemon."com.apple.boswatcher"]
+# Software Update needs it to install an update, with [`com.apple.bridgeOSUpdateProxy`](com.apple.bridgeOSUpdateProxy.md).
+program = "/System/Library/PrivateFrameworks/BridgeOSInstallReporting.framework/Resources/boswatcher"
+starts = ["on an event"]
+added = "15.8.2"
+removed = "27.0.1"
+description = "Watches the installs of bridgeOS, for the updates of macOS."
+
 [daemon."com.apple.bridgeOSUpdateProxy"]
 # Without it, Software Update downloads an update and never installs it, with no error: on macOS 26.6, only `DDMPersistedErrorKey` grows. Apple silicon needs it too, not only the T2 chip. So no record turns it off.
 program = "/System/Library/PrivateFrameworks/BridgeOSSoftwareUpdate.framework/Support/bosUpdateProxy"
@@ -103,6 +119,13 @@ program = "/usr/libexec/mobileassetd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+
+[daemon."com.apple.softwareupdate_firstrun_tasks"]
+program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/softwareupdate_firstrun_tasks"
+starts = ["kept alive"]
+added = "15.8.2"
+removed = "26.7.2"
+description = "Runs the one-time tasks of Software Update at the first startup."
 
 [daemon."com.apple.timezoneupdates.tzd"]
 program = "/usr/libexec/tzd"

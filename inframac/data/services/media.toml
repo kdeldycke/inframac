@@ -85,6 +85,18 @@ starts = ["on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
 
+[daemon."com.apple.cmio.AVCAssistant"]
+program = "/System/Library/Frameworks/CoreMediaIO.framework/Resources/AVC.plugin/Contents/Resources/AVCAssistant"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "26.7.2"
+
+[daemon."com.apple.cmio.IIDCVideoAssistant"]
+program = "/System/Library/Frameworks/CoreMediaIO.framework/Resources/IIDC.plugin/Contents/Resources/IIDCVideoAssistant"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "26.7.2"
+
 [daemon."com.apple.cmio.VDCAssistant"]
 program = "/System/Library/Frameworks/CoreMediaIO.framework/Resources/VDC.plugin/Contents/Resources/VDCAssistant"
 starts = ["on an event", "on demand"]
@@ -137,6 +149,12 @@ first-seen = "27.2.1"
 program = "/usr/libexec/relatived"
 starts = ["on demand"]
 added = "15.8.2"
+
+[daemon."com.apple.timesync.audioclocksyncd"]
+program = "/usr/libexec/audioclocksyncd"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.0.1"
 
 [daemon."com.apple.usbaudiod"]
 program = "/System/Library/Audio/Plug-Ins/usbaudio.bundle/Contents/MacOS/usbaudiod"

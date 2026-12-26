@@ -13,39 +13,6 @@ program = "/usr/libexec/ifcstart"
 starts = ["at load"]
 added = "15.8.2"
 
-[daemon."com.apple.ManagedClient.cloudconfigurationd"]
-program = "/usr/libexec/cloudconfigurationd"
-starts = ["on demand"]
-added = "15.8.2"
-removed = "26.7.2"
-description = "Installs the profiles of Device Enrollment."
-
-[daemon."com.apple.ODSAgent"]
-# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
-program = "/System/Library/CoreServices/ODSAgent.app/Contents/MacOS/ODSAgent"
-starts = ["kept alive"]
-added = "15.8.2"
-removed = "26.7.2"
-description = "The DVD or CD Sharing server."
-
-[daemon."com.apple.afpfs_afpLoad"]
-program = "/System/Library/Filesystems/AppleShare/afpLoad"
-starts = ["on demand"]
-added = "15.8.2"
-removed = "27.0.1"
-
-[daemon."com.apple.afpfs_checkafp"]
-program = "/System/Library/Filesystems/AppleShare/check_afp.app/Contents/MacOS/check_afp"
-starts = ["on demand"]
-added = "15.8.2"
-removed = "27.0.1"
-
-[daemon."com.apple.airport.wps"]
-program = "/usr/libexec/wps"
-starts = ["on demand"]
-added = "15.8.2"
-removed = "26.7.2"
-
 [daemon."com.apple.aonsensed"]
 program = "/usr/libexec/aonsensed"
 starts = ["at load", "kept alive", "on demand"]
@@ -58,38 +25,10 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 removed = "26.7.2"
 
-[daemon."com.apple.bosreporter"]
-# Software Update needs it to install an update, with [`com.apple.bridgeOSUpdateProxy`](com.apple.bridgeOSUpdateProxy.md).
-program = "/System/Library/PrivateFrameworks/BridgeOSInstallReporting.framework/Resources/bosreporter"
-starts = ["on demand"]
-added = "15.8.2"
-removed = "27.0.1"
-description = "Reports the installs of bridgeOS."
-
-[daemon."com.apple.boswatcher"]
-# Software Update needs it to install an update, with [`com.apple.bridgeOSUpdateProxy`](com.apple.bridgeOSUpdateProxy.md).
-program = "/System/Library/PrivateFrameworks/BridgeOSInstallReporting.framework/Resources/boswatcher"
-starts = ["on an event"]
-added = "15.8.2"
-removed = "27.0.1"
-description = "Watches the installs of bridgeOS, for the updates of macOS."
-
 [daemon."com.apple.centaurid"]
 program = "/usr/libexec/centaurid"
 starts = ["kept alive", "on an event", "on demand"]
 added = "26.7.2"
-
-[daemon."com.apple.cmio.AVCAssistant"]
-program = "/System/Library/Frameworks/CoreMediaIO.framework/Resources/AVC.plugin/Contents/Resources/AVCAssistant"
-starts = ["on demand"]
-added = "15.8.2"
-removed = "26.7.2"
-
-[daemon."com.apple.cmio.IIDCVideoAssistant"]
-program = "/System/Library/Frameworks/CoreMediaIO.framework/Resources/IIDC.plugin/Contents/Resources/IIDCVideoAssistant"
-starts = ["on demand"]
-added = "15.8.2"
-removed = "26.7.2"
 
 [daemon."com.apple.datastored"]
 program = "/usr/libexec/datastored"
@@ -121,14 +60,6 @@ starts = ["on a schedule"]
 added = "15.8.2"
 removed = "27.0.1"
 
-[daemon."com.apple.idleassetsd"]
-# A report says that it downloaded the aerials to `/Library/Application Support/com.apple.idleassetsd`. macOS 27.3 has no such folder: see [`com.apple.wallpaper.agent`](com.apple.wallpaper.agent.md).
-program = "/System/Library/PrivateFrameworks/TVIdleServices.framework/idleassetsd"
-starts = ["on an event", "on demand"]
-added = "15.8.2"
-removed = "26.7.2"
-description = "Downloads the Aerial wallpapers and screen savers."
-
 [daemon."com.apple.kcproxy"]
 program = "/usr/libexec/kcproxy"
 starts = ["on demand"]
@@ -153,28 +84,9 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
-[daemon."com.apple.rpmuxd"]
-program = "/usr/libexec/rpmuxd"
-starts = ["on demand"]
-added = "15.8.2"
-removed = "27.2.1"
-
-[daemon."com.apple.softwareupdate_firstrun_tasks"]
-program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/softwareupdate_firstrun_tasks"
-starts = ["kept alive"]
-added = "15.8.2"
-removed = "26.7.2"
-description = "Runs the one-time tasks of Software Update at the first startup."
-
 [daemon."com.apple.thermald"]
 program = "/usr/libexec/thermald"
 starts = ["on an event", "on demand"]
-added = "15.8.2"
-removed = "27.0.1"
-
-[daemon."com.apple.timesync.audioclocksyncd"]
-program = "/usr/libexec/audioclocksyncd"
-starts = ["on demand"]
 added = "15.8.2"
 removed = "27.0.1"
 
@@ -184,30 +96,11 @@ starts = ["at load"]
 added = "15.8.2"
 removed = "27.0.1"
 
-[daemon."com.apple.usbd"]
-program = "/usr/libexec/usbd"
-starts = ["on an event"]
-added = "15.8.2"
-removed = "26.7.2"
-
 [daemon."com.apple.xpc.uscwoap"]
 program = "/bin/bash"
 starts = ["on request"]
 added = "15.8.2"
 removed = "27.2.1"
-
-[agent."com.apple.AirPortBaseStationAgent"]
-program = "/System/Library/CoreServices/AirPort Base Station Agent.app/Contents/MacOS/AirPort Base Station Agent"
-starts = ["on an event"]
-sessions = ["Aqua"]
-added = "15.8.2"
-removed = "27.0.1"
-
-[agent."com.apple.USBAgent"]
-program = "/usr/libexec/USBAgent"
-starts = ["on demand"]
-added = "15.8.2"
-removed = "26.7.2"
 
 [agent."com.apple.arkitd"]
 program = "/usr/libexec/arkitd"
@@ -253,20 +146,6 @@ starts = ["on an event", "on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
 removed = "27.0.1"
-
-[agent."com.apple.previewsd"]
-program = "/System/Library/PrivateFrameworks/PreviewsOSSupport.framework/Support/previewsd"
-starts = ["on demand"]
-sessions = ["Aqua"]
-added = "15.8.2"
-removed = "26.7.2"
-
-[agent."com.apple.previewshellmacapp"]
-program = "/System/Library/PrivateFrameworks/PreviewsOSSupport.framework/Versions/A/XPCServices/PreviewShellMac.xpc/Contents/MacOS/PreviewShellMac"
-starts = ["on demand"]
-sessions = ["LoginWindow", "Aqua"]
-added = "15.8.2"
-removed = "26.7.2"
 
 [agent."com.apple.xpc.otherbsd"]
 program = "/usr/libexec/otherbsd"

@@ -2,6 +2,18 @@ name = "Disks and file systems"
 does = "Disk Utility, user-space file systems (FSKit), SCSI devices, Xsan, automounts, document versions and storage management."
 cost = "Disk Utility, FSKit volumes like exFAT and FAT disks, automounts and document versions stop. The disk images of Time Machine are in the core family."
 
+[daemon."com.apple.afpfs_afpLoad"]
+program = "/System/Library/Filesystems/AppleShare/afpLoad"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.0.1"
+
+[daemon."com.apple.afpfs_checkafp"]
+program = "/System/Library/Filesystems/AppleShare/check_afp.app/Contents/MacOS/check_afp"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.0.1"
+
 [daemon."com.apple.asr"]
 program = "/usr/sbin/asr"
 starts = ["on demand"]

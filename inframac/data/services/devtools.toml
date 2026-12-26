@@ -109,11 +109,25 @@ program = "/usr/libexec/gputoolsserviced"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 
+[agent."com.apple.previewsd"]
+program = "/System/Library/PrivateFrameworks/PreviewsOSSupport.framework/Support/previewsd"
+starts = ["on demand"]
+sessions = ["Aqua"]
+added = "15.8.2"
+removed = "26.7.2"
+
 [agent."com.apple.previewshellapp"]
 program = "/System/Library/CoreServices/PreviewShell.app/Contents/MacOS/PreviewShell"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
+
+[agent."com.apple.previewshellmacapp"]
+program = "/System/Library/PrivateFrameworks/PreviewsOSSupport.framework/Versions/A/XPCServices/PreviewShellMac.xpc/Contents/MacOS/PreviewShellMac"
+starts = ["on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "15.8.2"
+removed = "26.7.2"
 
 [agent."com.apple.testmanagerd"]
 program = "/usr/libexec/testmanagerd"

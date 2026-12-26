@@ -30,6 +30,12 @@ program = "/usr/libexec/tracd"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 
+[daemon."com.apple.usbd"]
+program = "/usr/libexec/usbd"
+starts = ["on an event"]
+added = "15.8.2"
+removed = "26.7.2"
+
 [agent."com.apple.ExpansionSlotNotification"]
 program = "/System/Library/CoreServices/ExpansionSlotNotification"
 starts = ["at load", "on demand"]
@@ -45,6 +51,12 @@ added = "15.8.2"
 program = "/System/Library/CoreServices/MemorySlotNotification"
 starts = ["at load", "on demand"]
 added = "15.8.2"
+
+[agent."com.apple.USBAgent"]
+program = "/usr/libexec/USBAgent"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "26.7.2"
 
 [agent."com.apple.mobilerepaird"]
 program = "/usr/libexec/mobilerepaird"

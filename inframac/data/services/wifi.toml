@@ -8,6 +8,12 @@ starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
+[daemon."com.apple.airport.wps"]
+program = "/usr/libexec/wps"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "26.7.2"
+
 [daemon."com.apple.airportd"]
 # On macOS 27.3.1, the `airport` tool that setup scripts run from `/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/` does not exist. They run it to leave the current network, with `airport -z`, or to set a preference, like `airport prefs DisconnectOnLogout=NO`.
 #
@@ -56,6 +62,13 @@ added = "15.8.2"
 program = "/usr/libexec/wifivelocityd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+
+[agent."com.apple.AirPortBaseStationAgent"]
+program = "/System/Library/CoreServices/AirPort Base Station Agent.app/Contents/MacOS/AirPort Base Station Agent"
+starts = ["on an event"]
+sessions = ["Aqua"]
+added = "15.8.2"
+removed = "27.0.1"
 
 [agent."com.apple.wifi.WiFiAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 52 MB, in the sessions of 2 accounts.

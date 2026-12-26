@@ -35,6 +35,14 @@ starts = ["on demand"]
 added = "15.8.2"
 description = "Sets up Internet Sharing."
 
+[daemon."com.apple.ODSAgent"]
+# On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+program = "/System/Library/CoreServices/ODSAgent.app/Contents/MacOS/ODSAgent"
+starts = ["kept alive"]
+added = "15.8.2"
+removed = "26.7.2"
+description = "The DVD or CD Sharing server."
+
 [daemon."com.apple.bootpd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/usr/libexec/bootpd"
