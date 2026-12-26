@@ -229,6 +229,15 @@ roles = ["workstation"]
 # Intel code and installs in `/usr/local`. It then calls that Homebrew as
 # `arch -x86_64 /usr/local/bin/brew`, which needs Rosetta: no test checked it.
 #
+# On macOS 27.3.1, the template of the data volume,
+# `/System/Library/Templates/Data`, holds an empty `usr/local` folder, and
+# `pkgutil --file-info /usr/local` names its package,
+# `com.apple.files.data-template`. So macOS creates `/usr/local`, but not
+# `/usr/local/bin`, the first folder of `/etc/paths`. A setup script of 2019
+# links the `code` command of Visual Studio Code into `/usr/local/bin` with
+# `sudo ln -s`. On a Mac where no installer created that folder, `ln` fails
+# with `ln: /usr/local/bin/code: No such file or directory`.
+#
 # A setup script of 2020 sets `share/zsh` and `share/zsh/site-functions` of
 # Homebrew in `/usr/local` to mode 755, for the completion system of zsh. On a
 # Mac with macOS 27.3.1 and Homebrew 7.0.22, both folders in `/opt/homebrew`
@@ -314,7 +323,11 @@ roles = ["workstation"]
 # the password of the account, with `Password for {account}:`. On macOS 27.3.1,
 # `chsh` authenticates to the directory with Open Directory, not with PAM: it
 # links the OpenDirectory framework and no PAM library, and `/etc/pam.d` holds
-# no file for it.
+# no file for it. A setup script of 2019 runs `sudo chsh -s` with the path of
+# zsh and no account name. In the source of `chpass` for macOS 26.5, `chsh` with
+# no account name changes the account of the real user ID, which is root under
+# `sudo`: it prints `Changing shell for root.`, and the login shell of the
+# account stays the same.
 #
 # On macOS 27.3.1, `/bin/bash` is GNU bash 3.2.57, and no `/usr/bin/bash`
 # exists: a script whose first line is `#!/usr/bin/bash` fails to run. With
@@ -512,6 +525,13 @@ roles = ["workstation"]
 # that store, `/private/var/log/asl/*.asl`, to speed up the start of a shell. On
 # a desktop under macOS 27.3.1, with 2,060 of these messages in the store, the
 # median of 11 calls of `getlastlogxbyname` took 0.6 ms.
+#
+# On macOS 27.3.1, the manual page of `login` names `/etc/motd` as the file of
+# the message of the day, and `/usr/bin/login` carries that path. On a desktop
+# under that version, no such file exists, and
+# `/System/Library/Templates/Data`, the template of the data volume, holds
+# none. A setup script of 2020 copies a banner of ASCII art into `/etc/motd`
+# with `sudo`.
 #
 # On macOS 27.3.1, `infocmp -V` prints `ncurses 6.0.20150808`, and
 # `/usr/share/terminfo` holds no entry for `xterm-ghostty`, the `TERM` that the
