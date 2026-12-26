@@ -215,6 +215,11 @@ roles = ["workstation"]
 # and `/etc/zprofile` have the modification time of the files that the update
 # to macOS 27.3 installed.
 #
+# A setup script of 2020 appends the line that loads its settings to
+# `~/.zsh_profile`. In a test with zsh 5.9 under macOS 27.3.1, a zsh that was
+# both a login and an interactive shell read `~/.zshenv`, `~/.zprofile`,
+# `~/.zshrc` and `~/.zlogin`, in that order, and not that file.
+#
 # On macOS 27.3.1, `/etc/paths` lists `/usr/local/bin`,
 # `/System/Cryptexes/App/usr/bin`, `/usr/bin`, `/bin`, `/usr/sbin` and `/sbin`.
 # Homebrew 7.0.22 installs in `/usr/local` on an Intel Mac, and in
@@ -251,6 +256,35 @@ roles = ["workstation"]
 # Mac with macOS 27.3.1 and Homebrew 7.0.22, both folders in `/opt/homebrew`
 # have mode 755. With `site-functions` in `fpath`, `compaudit` of zsh 5.9 lists
 # no insecure folder.
+#
+# In a report of July 2020, both folders in `/usr/local` had the mode
+# `drwxrwxr-x` and the group `admin`. Oh My Zsh then printed
+# `[oh-my-zsh] Insecure completion-dependent directories detected:`, and loaded
+# no completion from them. In a test with zsh 5.9 under macOS 27.3.1,
+# `compaudit` listed a folder of `fpath` with that mode after
+# `There are insecure directories:`. With no terminal, `compinit` then stopped
+# with `compinit: initialization aborted`. In a terminal, its source asks
+# `zsh compinit: insecure directories, run compaudit for list.` first. Its `-i`
+# option ignores these folders, and `-u` uses them with no check.
+#
+# Another setup script of 2020 sets the same mode, and gives `share/zsh` with
+# all that it holds to `root:staff`. A report on macOS 11 says that the install
+# went on only once `sudo chown -R $(whoami)` gave both folders back to the
+# account. On a Mac with Homebrew 7.0.22, `site-functions` holds a link to the
+# zsh completion of each formula that ships one, owned by the account that runs
+# `brew`.
+#
+# That script also writes
+# `FPATH=$(brew --prefix)/share/zsh/site-functions:$FPATH` to a startup file,
+# with `echo` in double quotes, so bash expands both parts as it writes. A
+# report on macOS 11 shows the line that it got,
+# `FPATH=/share/zsh/site-functions:`, and the error
+# `compinit: function definition file not found`. On macOS 27.3.1, the `fpath`
+# of `/bin/zsh` 5.9 lists `/usr/local/share/zsh/site-functions`,
+# `/usr/share/zsh/site-functions`, then `/usr/share/zsh/5.9/functions`, which
+# holds `compinit`, `compaudit` and `bashcompinit`. In a test with zsh 5.9 under
+# that version, the `FPATH` of the report gave the same error for `compinit`
+# and for `bashcompinit`.
 #
 # A setup of June 2026 says that the default `fpath` of some zsh bottles of
 # Homebrew named a folder like `share/zsh/5.9.1/functions`, which did not exist
@@ -426,6 +460,13 @@ roles = ["workstation"]
 # bundle of the JDK that it selects into that folder, for all accounts. No test
 # checked it.
 #
+# On macOS 27.3.1, `/usr/libexec/java_home` and 36 Java commands of `/usr/bin`,
+# like `java` and `javac`, are hard links to one binary. The caveats of the
+# `openjdk` formula of Homebrew in 2020 say that the system Java wrappers find a
+# JDK of Homebrew only through a link in that folder, made with `sudo ln -sfn`.
+# The formula is keg-only: Homebrew links none of its commands into
+# `/usr/local`, where they would shadow the `java` wrapper of macOS.
+#
 # A setup script of 2020 added `~/Library/Python/3.7/bin` to `PATH`, for the
 # commands that `pip` installs for the account. On macOS 27.3.1, the `python3`
 # of the Command Line Tools is Python 3.9.6. Its scheme for the account,
@@ -442,6 +483,14 @@ roles = ["workstation"]
 # `/usr/bin` holds `pip3`, and no `pip` or `easy_install`.
 # `python3 -m easy_install` fails with `No module named easy_install`, and no
 # SDK of the Command Line Tools holds the `openssl` headers.
+#
+# In a setup log of 2020 under macOS 10.15, `pip install --user pipenv` failed
+# with `bash: line 115: pip: command not found`, right after
+# `brew install python`. The caveats of that formula said that it installs
+# `pip3`, and puts the unversioned `pip` in `/usr/local/opt/python/libexec/bin`.
+# On a Mac with Homebrew 7.0.22, `/opt/homebrew/bin` holds the `pip3` and
+# `python3` of `python@3.15`, and only the `libexec/bin` folder of that formula
+# holds `pip` and `python`.
 #
 # A setup of 2026 exports `OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES` from
 # `~/.zshenv`. It says that from macOS 10.13, a child of `fork()` in `php-fpm`,

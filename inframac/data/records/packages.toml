@@ -92,6 +92,14 @@ roles = ["base"]
 
 # The installer package of a Homebrew release, pinned past the cooldown. No job
 # bumps it: the maintainer updates the version and its digest by hand.
+#
+# A setup script of 2020 runs the former installer of Homebrew, a Ruby script:
+# `/usr/bin/ruby -e` runs what `curl -fsSL` downloads from the file `install` of
+# the `Homebrew/install` repository. On 2026-12-26, that URL answered HTTP 404,
+# where the URL of `install.sh` in the same branch answered with the current
+# installer, a bash script. The manual page of `curl` of macOS 27.3.1 says that
+# `--fail` writes no response body for such a code. So `/usr/bin/ruby` gets an
+# empty program, and exits 0 with no Homebrew installed.
 [[homebrew]]
 version = "7.0.16"
 sha256 = "577808c0d0102681ff2aa196d4b27ce64d6a07e32b44cfbad2a2a490c85a4e37"

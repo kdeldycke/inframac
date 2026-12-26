@@ -307,6 +307,12 @@ roles = ["owner"]
 # carries the last two. `skip-verify` is in several system binaries, like
 # `storagekitd`, `asr` and the shared cache: no test checked what it changes.
 
+# In a setup log of 2020 under macOS 10.15, `hdiutil attach` printed
+# `hdiutil: attach: WARNING: ignoring IDME options (obsolete)` for the disk
+# image of an app, and the install went on. The manual page of `hdiutil` of
+# macOS 27.3.1 says that macOS 10.15 removed the `hdiutil internet-enable`
+# command and the IDME attach flags.
+
 # A setup of 2026 sets `FKAppearanceMode` of `com.apple.finder` to 1. No system
 # binary of macOS 27.3.1 carries that key, so the write changes nothing.
 
