@@ -240,7 +240,11 @@ description = "XProtect and malware removal checks."
 #
 # On macOS 27.2.1, the firewall matched a program with an ad-hoc signature by its signing identifier alone. The rule of one build allowed another build with the same identifier, at another path. The Homebrew builds of the Go programs `tailscaled`, `gh` and `fzf` all carry the identifier `a.out`, so a rule for one of them would allow each of them. `socketfilterfw --add` of a second path with the same identifier changed the entry of the first, and `--listapps` kept the first path. `--getappblocked` printed `is permitted` for a program with no rule, whose connections waited for an answer.
 #
+# On macOS 27.3.1, `codesign -dv` shows the identifier of an ad-hoc signature. The Homebrew builds of `pv`, `wget`, `xz` and `rg` carry no `linker-signed` flag. Their identifier is the name of the program, then `55554944`, the ASCII codes of `UUID` in hex, then the `LC_UUID` of the binary, which `otool -l` shows. So `xz` 5.8.4 and 5.8.5 carry two identifiers. A rule that matches one build by its identifier then does not match the next build: no test checked it.
+#
 # A setup script of 2020, which names no version of macOS, says that the firewall loses its rule for `node` when a version manager like `nvm` or `n` switches versions. The script then removes the program with `socketfilterfw --remove`, signs it again ad hoc with `codesign --force --sign -`, and adds it again with `socketfilterfw --add`.
+#
+# A setup playbook of 2025 gives `mosh-server` of Homebrew a rule. As root, it turns the firewall off, runs `--add` and then `--unblockapp` on the path that `which mosh-server` prints, and turns the firewall on again. On macOS 27.3.1, the turn-off also turns stealth mode off, and the turn-on leaves it off, as above. That path is a link from `/opt/homebrew/bin` into the `Cellar` folder of Homebrew: no test checked which path `--listapps` then shows.
 program = "/usr/libexec/ApplicationFirewall/socketfilterfw"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"

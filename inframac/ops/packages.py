@@ -312,9 +312,12 @@ With `SUDO_ASKPASS` set, Homebrew adds `-A`, so that `sudo` runs that program
 for the password. Of the casks of the package files, `adguard` and `mullvad-vpn`
 hold such a package, and `blockblock` runs its installer app through `sudo`. A
 setup playbook of 2018 marks the `gpg-suite` cask, which holds such a package,
-as one that asks for the password. On a target that inframac reaches over SSH,
-the restore runs `brew` as the account of the connection, whose `sudo` rule asks
-for no password.
+as one that asks for the password. The casks `xquartz`, `zerotier-one`,
+`basictex` and `virtualbox` hold such a package too. A setup playbook of 2025
+passes the password to them, after a run with no terminal stopped with
+`sudo: a terminal is required to read the password; either use the -S option to read from standard input or configure an askpass helper`.
+On a target that inframac reaches over SSH, the restore runs `brew` as the
+account of the connection, whose `sudo` rule asks for no password.
 
 A report of May 2026 that names no version of macOS says that `brew install`
 failed with

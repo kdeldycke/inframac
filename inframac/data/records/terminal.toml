@@ -876,6 +876,16 @@ roles = ["workstation"]
 # `/bin/bash` or `/usr/bin/env` drops the variable for each program that it
 # starts.
 #
+# A setup playbook of 2024 says that `proxychains-ng` needs SIP off on macOS.
+# The tool sends the connections of a program through a proxy. Its version 4.18
+# loads its library into that program with `DYLD_INSERT_LIBRARIES`. In a test on
+# macOS 27.3.1 with SIP on, this variable named a missing library. It stopped
+# the Homebrew build of `pv` at its start, with exit status 134. `dyld` printed
+# `dyld[{pid}]: terminating because inserted dylib '{path}' could not be loaded`.
+# `/usr/bin/true` ran, with exit status 0. So with SIP on, the library of the
+# tool loads into a program like `pv`, but not into a program that SIP protects,
+# like `/usr/bin/curl`.
+#
 # A dotfiles repository of 2025 adds `$HOMEBREW_PREFIX/include` to `CPATH`, and
 # `$HOMEBREW_PREFIX/lib` to `LIBRARY_PATH`, in `~/.zshrc`. On macOS 27.3.1, the
 # `clang` of the Command Line Tools 27.3, Apple clang 21.0.0, looks for headers
@@ -898,6 +908,10 @@ roles = ["workstation"]
 # page does not name that variable. `--no-xattrs` left the pax headers out. GNU
 # tar 1.35 extracted each `._` entry as a file, and printed
 # `Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'`.
+#
+# On macOS 27.3.1, `/usr/bin/bsdtar` is bsdtar 3.5.3 too, and `/usr/bin` holds
+# no `gnutar`. A setup playbook of 2024 says that Mac OS X 10.6 also shipped GNU
+# tar as `/usr/bin/gnutar`, and that OS X 10.9 no longer did.
 #
 # A report of 2024 says that the `sed` of macOS takes an optional group, like
 # `(x)?`, only with `-E`, and uses `{0,1}` in its place. On macOS 27.3.1,
