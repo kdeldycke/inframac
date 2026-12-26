@@ -89,6 +89,19 @@ transcriptShareDismissed = true
 # of its Bash commands. These commands then get the variable, and Claude Code
 # does not.
 #
+# A setup of September 2026 exports `DISABLE_TELEMETRY` and
+# `DISABLE_ERROR_REPORTING` as `1` from the startup files of bash and fish.
+# Claude Code 2.1.352 carries `DISABLE_ERROR_REPORTING` once, in a list of names
+# of variables: no test checked what it changes. The message of Remote Control
+# above does not name it.
+#
+# ```{todo}
+# In a new account with Claude Code 2.1.352, set `DISABLE_ERROR_REPORTING` to
+# `1` in `env` of this file. Check whether Claude Code then stops its error
+# reports, and whether Remote Control still works. If both hold, add the
+# variable to this record.
+# ```
+#
 # A report of 2026 says that the Claude app gave the Bash tool of Claude Code no
 # `LANG` and no `LC_*` variable, so its commands ran in US-ASCII:
 # `printf 'é' | wc -m` printed 2. `LANG` in the `env` key of this file reached a

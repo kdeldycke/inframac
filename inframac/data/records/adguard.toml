@@ -214,7 +214,21 @@ key = "NetworkFilterEnabled"
 value = true
 roles = ["workstation", "owner"]
 
-# Filter HTTPS protocol
+# Filter HTTPS protocol. On macOS 27.3.1, the root `Adguard Personal CA` of
+# this filter is in `/Library/Keychains/System.keychain`, and
+# `security dump-trust-settings -d` lists it among the roots that an
+# administrator trusts. At each install or upgrade, the `ca-certificates`
+# formula of Homebrew, at version `2026-12-03`, builds
+# `/opt/homebrew/etc/ca-certificates/cert.pem`, which
+# `/opt/homebrew/etc/openssl@4/cert.pem` links to: first the roots of that
+# keychain that macOS trusts for TLS, then those of macOS and of Mozilla. A root
+# that the keychain gets later enters the file at the next upgrade of the
+# formula, or with `brew postinstall ca-certificates`.
+#
+# Node 26.15.1 of Homebrew adds the roots that an administrator trusts, like
+# that of AdGuard, with `--use-system-ca` or `NODE_USE_SYSTEM_CA=1`. A setup of
+# 2022 sets `NODE_EXTRA_CA_CERTS` to the file of Homebrew on macOS, which adds
+# the roots of that file.
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "FilterHttps"

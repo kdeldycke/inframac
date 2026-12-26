@@ -62,10 +62,21 @@ Homebrew 7.0.22 also lists `homebrew/bundle` and `homebrew/services` among
 these taps, and `brew tap` stops on both. Their commands, `brew bundle` and
 `brew services`, are part of Homebrew itself. `brew bundle dump` writes a `tap`
 line for each tap of the Mac, so a Brewfile of 2026 from a Mac that still had
-both taps lists them. In Homebrew 7.0.22, `brew bundle dump` also adds
-`trusted: true` to the line of each formula and cask that the account trusts,
-and `brew bundle install` trusts the packages of these lines before it loads any
-package of the Brewfile.
+both taps lists them.
+
+In Homebrew 7.0.22, `brew bundle dump` also writes the trust of the account,
+and `brew bundle install` trusts what these lines name before it loads any
+package of the Brewfile. A tap that the account trusts whole gets
+`trusted: true` on its `tap` line, and the lines of its packages get none. A
+formula or a cask that the account trusts by name gets `trusted: true` on its
+own line. `brew bundle install` trusts such a line only when it names the
+package in full, like `brew "orchard/tap/cider", trusted: true`, and ignores
+the option on a short name. A formula, cask or command of the tap that the
+account trusts, and that the dump lists on no line of its own, goes on the
+`tap` line, like `tap "orchard/tap", trusted: { casks: ["cider"] }`. That
+option takes the keys `formulae`, `casks` and `commands`, or their singular
+forms, and `brew bundle install` stops on any other key with
+`Unsupported trusted keys`.
 
 On macOS 27.2.1, Software Update downloads the packages of the Command Line
 Tools to `/Library/Updates`, in a folder named after the product key of the
