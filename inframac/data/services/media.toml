@@ -102,9 +102,13 @@ added = "15.8.2"
 removed = "26.7.2"
 
 [daemon."com.apple.cmio.VDCAssistant"]
+# On macOS 27.3.1, the launch events of its property list start it when either of two kinds of USB device appears. The first has the vendor ID 1452 of Apple and the product ID 34049. The second has the device class 239, subclass 2 and protocol 1, which a USB Video Class camera declares.
+#
+# In December 2025, a setup script added a launch agent that runs `sudo killall VDCAssistant` each time it loads. The script names no symptom. It removed the agent in January 2026.
 program = "/System/Library/Frameworks/CoreMediaIO.framework/Resources/VDC.plugin/Contents/Resources/VDCAssistant"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
+description = "Captures video from some FaceTime cameras and USB cameras, for several apps at once."
 
 [daemon."com.apple.cmio.iOSScreenCaptureAssistant"]
 program = "/System/Library/Frameworks/CoreMediaIO.framework/Resources/iOSScreenCapture.plugin/Contents/Resources/iOSScreenCaptureAssistant"
