@@ -75,7 +75,7 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.touchbarserver"]
-# A setup script of 2019 sets `PresentationModeGlobal` of `com.apple.touchbar.agent` to `fullControlStrip`, so that the Touch Bar always shows the full Control Strip and no controls of the app. On macOS 27.3.1, `TouchBarServer` carries that key, beside `PresentationModeFnModes` and `PresentationModePerApp`, and the values `fullControlStrip`, `appWithControlStrip`, `spacesWithControlStrip` and `workflowsWithControlStrip`. The Keyboard settings of that version carry *Touch Bar shows*, with *App Controls*, *Expanded Control Strip*, *Quick Actions* and *Spaces*: no test checked which value each choice writes.
+# A setup script of 2019 sets `PresentationModeGlobal` of `com.apple.touchbar.agent` to `fullControlStrip`, so that the Touch Bar always shows the full Control Strip and no controls of the app. On macOS 27.3.1, `TouchBarServer` carries that key, beside `PresentationModeFnModes` and `PresentationModePerApp`, and the values `fullControlStrip`, `appWithControlStrip`, `spacesWithControlStrip` and `workflowsWithControlStrip`. The Keyboard settings of that version carry *Touch Bar shows*, with *App Controls*, *Expanded Control Strip*, *Quick Actions* and *Spaces*: no test checked which value each choice writes. A setup script of 2022 sets `PresentationModeGlobal` to `appWithControlStrip`, so that the Touch Bar shows the controls of the app beside the Control Strip. The Keyboard settings of macOS 27.3.1 also carry *Show Control Strip*.
 program = "/usr/libexec/TouchBarServer"
 starts = ["on demand"]
 added = "15.8.2"

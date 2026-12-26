@@ -33,3 +33,7 @@ roles = ["desktop", "owner", "admin", "guest"]
 # sets `CBBlueLightReductionCCTTargetRaw` to 2997, for a color temperature of
 # about 2997 K. On macOS 27.3.1, `corebrightnessd` carries `CBUser-%@`, and the
 # shared cache carries the other keys: no test checked them.
+
+# A setup of 2023 raises the brightness of the screen from a script: it sends
+# `key code 144`, the brightness-up key, ten times through System Events. No
+# test checked it on macOS 27.3.1.

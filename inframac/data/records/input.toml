@@ -266,6 +266,12 @@ roles = ["owner"]
 # Globe key changes the input source. The shared cache of macOS 27.3.1 carries
 # both keys: no test checked them.
 #
+# A setup script of 2022 sets `com.apple.keyboard.fnState` to 1, so that the top
+# row of an external keyboard acts as F1, F2 and so on. On macOS 27.3.1, the
+# Keyboard settings carry one switch for the function keys, *Use F1, F2, etc.
+# keys as standard function keys*, and none for an external keyboard alone: no
+# test checked that this switch writes the key.
+#
 # A report on macOS 26 sets `AppleFnUsageType` to 0, so that a press of the Fn
 # or Globe key alone does nothing. The report says that a change applies at the
 # next login, and that the Fn key still works as a modifier, like with a

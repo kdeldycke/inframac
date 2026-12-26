@@ -686,6 +686,12 @@ roles = ["owner"]
 # `TextReplacements.db`. The shared cache carries the key: no test checked which
 # of the two the text system reads.
 
+# A setup script of 2016 sets `WebAutomaticTextReplacementEnabled` of the global
+# domain to `true`, and says that it turns on text replacement almost
+# everywhere. On macOS 27.3.1, the shared cache carries that key, beside the
+# method `_didChangeAutomaticTextReplacementEnabled:` of `WebView`: no test
+# checked which apps read it.
+
 # No sound from the system for any account: no interface sound effects, no
 # feedback when the volume changes, and alerts at a volume of zero for the
 # accounts of other people.

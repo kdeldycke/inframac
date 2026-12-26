@@ -179,6 +179,16 @@ if its bundle versions match those of the cask, or with no check for a cask
 marked `auto_updates`. `--force` replaces the app. mpm 8.4.0 installs a cask
 with neither option.
 
+In Homebrew 7.0.22, `brew install` upgrades a named formula or cask that is
+already installed but outdated, unless `HOMEBREW_NO_INSTALL_UPGRADE` is set. A
+setup script of 2022 sets it, with `HOMEBREW_NO_AUTO_UPDATE`, before it installs
+its formulae. The restore names only the packages that the machine lacks, so
+this upgrade does not apply to it. The manual page of `brew` also says that
+after it installs, upgrades or reinstalls formulae, Homebrew upgrades their
+outdated dependants and reinstalls those with broken library links, unless
+`HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK` is set. No test checked which formulae
+a restore upgrades this way.
+
 Homebrew 7.0.22 installs each artifact of a cask in its folder of
 `Cask::Config::DEFAULT_DIRS`: an app in `/Applications`, but a font in
 `~/Library/Fonts` of the account that runs `brew`. Of the casks of the package
