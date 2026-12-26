@@ -746,6 +746,10 @@ value = false
 roles = ["owner"]
 
 # Disable auto-correct
+#
+# A setup script of 2025 also sets `NSAutomaticTextCorrectionEnabled` of the
+# global domain to `false`. No system binary of macOS 27.3.1 carries that key,
+# so a write of it changes nothing.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticSpellingCorrectionEnabled"
