@@ -160,14 +160,6 @@ Read a `password` reference from Proton Pass through `pass-cli`, beside the keyc
 ```
 
 ```{todo}
-click-extra `10.6.0` sizes the `auto` columns of a table from the terminal ([kdeldycke/click-extra@13876ea](https://github.com/kdeldycke/click-extra/commit/13876ea037d08a67c6e3cc4bfe7cc93cda7da9b7)). Once that release clears the cooldown, raise the `click-extra` floor to `10.6`, then delete `_terminal_width` from `inframac/cli/machines.py`.
-```
-
-```{todo}
-click-extra `10.6.0` exports `mask_secrets()` ([kdeldycke/click-extra@c174bb7](https://github.com/kdeldycke/click-extra/commit/c174bb745107c557354904625ee9d068119d7fe0)). Once that release clears the cooldown, raise the `click-extra` floor to `10.6`, then delete the fallback of `mask_secrets()` in `inframac/transport/base.py`, which calls private functions of click-extra.
-```
-
-```{todo}
 meta-package-manager `8.4.0` keeps the comments of the file that `dump --update-version` edits. The package file `inframac/data/packages/base.toml` pins `8.3.1`, which drops them: the cooldown holds the pin back until `8.4.0` is old enough. Once the file pins `8.4.0` or later, delete the sentence on the comments from the docstring of `inframac/ops/packages.py`.
 ```
 

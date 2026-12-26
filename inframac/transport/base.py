@@ -22,8 +22,7 @@ from dataclasses import dataclass, replace
 from secrets import token_hex
 from typing import Final
 
-import click_extra
-from click_extra import execution
+from click_extra import mask_secrets
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -92,16 +91,6 @@ def check_argv(argv: Sequence[str]) -> None:
             f"{program!r} is not an absolute path under {', '.join(ALLOWED_PREFIXES)}."
         )
         raise UnsafeCommandError(msg)
-
-
-def mask_secrets(text: str, secrets: Iterable[str]) -> str:
-    """`text` with each secret shown as `***`, the way the log of `run_cli` shows it."""
-    upstream = getattr(click_extra, "mask_secrets", None)
-    if upstream is not None:
-        return str(upstream(text, secrets))
-    # click-extra 10.5.0 keeps this masking private.
-    fragments = execution._secret_fragments(secrets)
-    return execution._mask_secrets(text, fragments)
 
 
 def escalate(

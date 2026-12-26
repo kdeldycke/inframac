@@ -6,9 +6,7 @@ import getpass
 import logging
 import re
 import shlex
-import shutil
 import socket
-from contextlib import contextmanager
 from typing import Final
 
 from click_extra import (
@@ -73,7 +71,7 @@ from .main import (
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from collections.abc import Generator, Sequence
+    from collections.abc import Sequence
 
     from click_extra import Context
 
@@ -113,23 +111,6 @@ def _sudo_rule() -> tuple[str, str, str, str]:
             )
     msg = f"No file record holds {SUDO_RULE_PATH}."
     raise LookupError(msg)
-
-
-@contextmanager
-def _terminal_width(ctx: Context) -> Generator[None, None, None]:
-    """Give the table the width of the terminal, then put back the width of help.
-
-    click-extra sizes an `AUTO_WIDTH` column from the help formatter, which Click
-    caps at 80 columns: the other columns then leave a few characters to the
-    values and the notes, whatever the width of the terminal. The wider budget
-    holds for the render only, so help screens keep their width.
-    """
-    previous = ctx.max_content_width
-    ctx.max_content_width = shutil.get_terminal_size().columns
-    try:
-        yield
-    finally:
-        ctx.max_content_width = previous
 
 
 def _exists(account: str) -> bool:
@@ -302,11 +283,10 @@ def _report(ctx: Context, outcomes: list[Outcome], account: str | None = None) -
             left_out["account"] = account
     kept = [index for index, spec in enumerate(HEADERS) if spec.id not in left_out]
     if rows:
-        with _terminal_width(ctx):
-            ctx.print_table(
-                [[row[index] for index in kept] for row in rows],
-                [HEADERS[index] for index in kept],
-            )
+        ctx.print_table(
+            [[row[index] for index in kept] for row in rows],
+            [HEADERS[index] for index in kept],
+        )
     line = summary(outcomes)
     echo(f"{', '.join(left_out.values())}: {line}" if left_out else line, err=True)
 
