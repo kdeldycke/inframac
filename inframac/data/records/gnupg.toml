@@ -32,6 +32,16 @@ roles = ["workstation", "owner"]
 # `Operation cancelled`. The link to pinentry-mac does what `pinentry-touchid
 # -fix` does. A `brew upgrade` of pinentry puts the old link back, and the next
 # run of the record corrects it.
+#
+# A dotfiles repository of 2026 holds a pinentry wrapper, which runs
+# pinentry-tty when `tty` finds a terminal, and pinentry-mac otherwise. The
+# manual of pinentry 1.3.3 says that a pinentry reads its commands on its
+# standard input. It also says that a pinentry gets the terminal from
+# `--ttyname`, or from an option of the Assuan protocol. In a test on macOS
+# 27.3.1 with GnuPG 2.5.24, `gpg` ran on a terminal. It sent the name of that
+# terminal to gpg-agent, from `GPG_TTY`, as `OPTION ttyname`. gpg-agent then
+# started `/usr/bin/tty` as its pinentry, and read `not a tty` from it. So under
+# gpg-agent, such a wrapper always runs pinentry-mac.
 [[link]]
 path = "/opt/homebrew/opt/pinentry/bin/pinentry"
 target = "/opt/homebrew/bin/pinentry-mac"

@@ -750,7 +750,15 @@ roles = ["workstation"]
 # version. On macOS 27.3.1, the manual page of `mktemp` says that with no
 # argument, or with `-d` alone, it acts as with `-t tmp`. In a test,
 # `/usr/bin/mktemp` with no argument picked the name `tmp.` and 10 random
-# characters.
+# characters. A dotfiles repository of 2026 runs `mktemp -t {name}.XXXXXX` in
+# fish, on Linux and macOS. In a test on macOS 27.3.1, `/usr/bin/mktemp -t` kept
+# the six `X` as typed, and added a dot and 10 random characters. The manual
+# page says that `-t` puts the file in the folder that
+# `_CS_DARWIN_USER_TEMP_DIR` names, and uses `TMPDIR` only when that folder is
+# not available. In the test, a `TMPDIR` that named another folder changed
+# nothing: the file went to the folder that `getconf DARWIN_USER_TEMP_DIR`
+# prints. With `-p {folder}`, which the manual page gives only as a fallback,
+# the file went to that folder.
 #
 # A report of 2026 says that macOS has no GNU `timeout`, and limits the time of
 # a command with the `alarm` function of Perl instead. On macOS 27.3.1,
@@ -1029,7 +1037,15 @@ roles = ["workstation"]
 # that fails. In a test, `ping -c 1 -W 2` printed no line for a reply that came
 # after 44 ms. It still counted that reply, with `1 packets out of wait time`,
 # and exited with 0, as with `-W 2000`. To an address that never answers, it
-# exited with 2 after about 1 second.
+# exited with 2 after about 1 second. A dotfiles repository of 2021 shares a
+# script between macOS and Linux, where the `ping` of iputils takes `-W` in
+# seconds. The script waits for the network with `ping -c 1 -W 1 -q 1.1.1.1` in
+# a loop. With no reply, `ping -c 1 -W 3000` exited after 4.02 s, and
+# `ping -c 1 -i 0.2 -W 1` after 0.21 s: `ping` first waits the interval between
+# two packets, 1 s by default, then the time of `-W`. `/bin`, `/sbin`,
+# `/usr/bin` and `/usr/sbin` hold no `ip`, the command of iproute2. A script of
+# 2026 from the same repository runs it to list the addresses of the
+# interfaces, on Linux and macOS. On macOS, `ifconfig` lists them.
 #
 # On macOS 27.3.1, `/usr/bin/nano` is a link to `pico` 5.09, an editor in the
 # style of the composer of the Alpine mail system. Neither its manual page nor

@@ -419,7 +419,10 @@ roles = ["owner"]
 # icon of the same name. On a Mac under macOS 27.3.1, that folder is empty and
 # belongs to root, with the mode 755, and `pkgutil --file-info` names its
 # package, `com.apple.files.data-template`. The shared cache carries its path
-# and `~/Library/Keyboard Layouts/`: no test checked such a layout.
+# and `~/Library/Keyboard Layouts/`: no test checked such a layout. A dotfiles
+# repository of 2021 links its own layout into `~/Library/Keyboard Layouts/`
+# instead, with `ln -sf` and no `sudo`: no test checked that macOS reads a
+# layout through a link.
 #
 # A setup script of 2022 sets `JIMPrefLiveConversionKey` of
 # `com.apple.inputmethod.Kotoeri` to `false`. On macOS 27.3.1, the shared cache

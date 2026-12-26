@@ -50,6 +50,14 @@ roles = ["desktop", "owner", "admin", "guest"]
 # overlaps another, or that touches no other, to the nearest edge, which can
 # push the other screens. No test checked it on macOS 27.3.1.
 
+# A dotfiles repository of 2026, which names no version of macOS, switches the
+# input of two external screens over DDC. The command-line tool that it calls
+# finds each screen by an ID. In January 2026, the repository moved to the
+# display ID of each screen. Two days later, the two screens had swapped their
+# IDs. A month later, a comment says that these IDs change all the time. The
+# repository then used the UUID of each screen for one day, and since then the
+# alphanumeric serial number of its EDID. No test checked it on macOS 27.3.1.
+
 # A setup script of 2026 sets Night Shift as root, in
 # `/var/root/Library/Preferences/com.apple.CoreBrightness.plist`, then restarts
 # `corebrightnessd`. The settings of each account are in the dictionary
