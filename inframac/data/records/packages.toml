@@ -100,6 +100,14 @@ roles = ["base"]
 # installer, a bash script. The manual page of `curl` of macOS 27.3.1 says that
 # `--fail` writes no response body for such a code. So `/usr/bin/ruby` gets an
 # empty program, and exits 0 with no Homebrew installed.
+#
+# A setup script of 2020 pipes `yes` into the bash installer, to answer its
+# prompts. In the source of that installer of 2026-12-25, a standard input that
+# is not a terminal starts the non-interactive mode. That mode asks nothing,
+# and runs `sudo -n`, which asks for no password. On Apple silicon, without
+# cached credentials for `sudo`, the install then stops with
+# `Insufficient permissions to install Homebrew to "/opt/homebrew".`, unless
+# the account can write `/opt`.
 [[homebrew]]
 version = "7.0.16"
 sha256 = "577808c0d0102681ff2aa196d4b27ce64d6a07e32b44cfbad2a2a490c85a4e37"
@@ -223,6 +231,9 @@ roles = ["base"]
 file = "base.toml"
 roles = ["base"]
 
+# A setup script of 2020 installs casks with `brew cask install`. On Homebrew
+# 7.0.22, that command prints `Error: Invalid usage: Unknown command: brew cask`
+# and exits with 1. `brew install --cask` installs a cask.
 [[packages]]
 file = "desktop.toml"
 roles = ["desktop"]

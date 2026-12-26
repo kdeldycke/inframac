@@ -638,7 +638,9 @@ roles = ["owner"]
 #
 # Setup scripts also set `ApplePersistenceIgnoreState` of `com.apple.Preview`
 # to `YES`, so that Preview opens a file without the files of its last session.
-# The shared cache of macOS 27.3.1 carries that key: no test checked it.
+# A setup script of 2020 sets it in `com.apple.dt.Xcode`, so that Xcode does
+# not open its last project again. The shared cache of macOS 27.3.1 carries
+# that key: no test checked it.
 [[defaults]]
 domain = "com.apple.systempreferences"
 key = "NSQuitAlwaysKeepsWindows"
@@ -792,3 +794,11 @@ roles = ["admin", "guest"]
 # the `sound name` of `display notification`, in `osascript`. On macOS 27.3.1,
 # no file of `/System/Library/Sounds` carries that name: no test checked
 # whether the notification then plays a sound.
+#
+# A setup of 2020 mutes the sound output with
+# `osascript -e 'set volume with output muted'`. It sets the volume with
+# `set volume`, at 5 by default. On macOS 27.3.1, the scripting dictionary of
+# Standard Additions says that a number given directly to `set volume` is the
+# output volume, from 0 to 7. It marks that form as deprecated: the command
+# then ignores its other parameters. Its `output volume` parameter takes an
+# integer from 0 to 100.

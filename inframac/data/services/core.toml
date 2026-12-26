@@ -1432,6 +1432,8 @@ description = "Frees purgeable space, like old local snapshots, when the disk fi
 #
 # A setup script of 2023 converts its copy of `com.apple.Terminal.plist` to XML with `plutil -convert xml1`. It says that a restore needs the binary format again, with `plutil -convert binary1`, before it copies the file to `~/Library/Preferences` and quits Terminal. On macOS 27.3.1, `defaults read` of a scratch domain named by its path printed the keys of a file in XML format. No test checked a domain named by its name.
 #
+# A setup script of 2020 quits Xcode, then moves its preferences file out of `~/Library/Preferences`, to reset its settings. It says that Xcode writes a new file at its next start. No test checked whether Xcode then gets the copy of the domain that `cfprefsd` keeps.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 30 MB, in the sessions of 3 accounts.
 program = "/usr/sbin/cfprefsd"
 starts = ["on demand"]
