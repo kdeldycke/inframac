@@ -846,12 +846,28 @@ roles = ["workstation"]
 # bundle of the JDK that it selects into that folder, for all accounts. No test
 # checked it.
 #
+# A setup guide of 2024 shows the output of `java_home --verbose`: it lists a
+# JDK in the `~/Library/Java/JavaVirtualMachines` folder of the account, next to
+# one in `/Library/Java/JavaVirtualMachines`. On macOS 27.3.1, the manual page
+# of `java_home` names neither folder. It says that `--verbose` writes its list
+# to standard error, and that `--xml` prints the matching JVMs and their
+# properties as a property list in XML. No test checked a JDK in the folder of
+# the account.
+#
 # On macOS 27.3.1, `/usr/libexec/java_home` and 36 Java commands of `/usr/bin`,
 # like `java` and `javac`, are hard links to one binary. The caveats of the
 # `openjdk` formula of Homebrew in 2020 say that the system Java wrappers find a
 # JDK of Homebrew only through a link in that folder, made with `sudo ln -sfn`.
 # The formula is keg-only: Homebrew links none of its commands into
 # `/usr/local`, where they would shadow the `java` wrapper of macOS.
+#
+# A setup script of 2023 installs the `maven` formula of Homebrew with
+# `--ignore-dependencies`, so that its dependency, the `openjdk` formula, stays
+# off the Mac. Homebrew 7.0.22 calls that option an unsupported option for the
+# development of Homebrew: a formula installed with it has issues when its
+# dependencies are not already present. The `mvn` command of `maven` 3.10.3
+# sets `JAVA_HOME` to the JDK of `openjdk` only when the variable is not set,
+# so Maven runs on the JDK that `JAVA_HOME` names.
 #
 # A setup script of 2020 added `~/Library/Python/3.7/bin` to `PATH`, for the
 # commands that `pip` installs for the account. On macOS 27.3.1, the `python3`
@@ -1095,6 +1111,11 @@ roles = ["workstation"]
 # the four other columns, and exited with 1. The manual page of `ps` gives
 # `args` and `command` for the command of a process with its arguments.
 #
+# A `.zshrc` of 2024 lists the processes that use the most memory or CPU with
+# `ps auxf`. On Linux, the `f` of `ps` draws the tree of the processes. On
+# macOS 27.3.1, `ps auxf` fails with `illegal option -- f` and the exit code 1,
+# while `ps aux` and `ps -f` work.
+#
 # On macOS 27.3.1, `/bin` holds 37 commands, like `cat`, `ls`, `ps` and `rm`,
 # and `/usr/bin` holds none of them. So `/usr/bin/cat` fails in zsh with
 # `no such file or directory: /usr/bin/cat` and the exit code 127. A dotfiles
@@ -1138,10 +1159,19 @@ roles = ["workstation"]
 # A script of 2019 says that the `dd` of macOS takes `m`, not `M`, as the suffix
 # of a size. On macOS 27.3.1, the manual page of `dd` lists the suffixes in
 # lowercase only, but `dd if=/dev/zero of=/dev/null bs=1M count=1` copied
-# 1048576 bytes. That version ships no `free` and no `lsusb`. There,
-# `sysctl -n hw.memsize` prints the size of the memory in bytes, and
+# 1048576 bytes. That version ships no `free`, no `lscpu` and no `lsusb`.
+# There, `sysctl -n hw.memsize` prints the size of the memory in bytes,
+# `sysctl -n machdep.cpu.brand_string` prints the name of the chip, and
 # `ioreg -p IOUSB` prints the USB plane of the I/O Kit registry: the USB
 # controllers, the hubs and the devices.
+#
+# On a Mac with Apple silicon under macOS 27.3.1, `machdep.cpu.core_count` and
+# `machdep.cpu.thread_count` printed the same number. There, `vm_stat` counts
+# pages of 16384 bytes, as its first line and `pagesize` say. A `.zshrc` of
+# 2023 for macOS 13 on Apple silicon multiplies the count of active pages by
+# 4096: with pages of 16384 bytes, that gives a quarter of their size.
+# On the same Mac, `system_profiler SPDisplaysDataType` printed no `VRAM` line,
+# which a `.zshrc` of 2026 searches for the memory of the GPU.
 #
 # A dotfiles repository of 2019 merges PDF files with the `join.py` script of
 # `/System/Library/Automator/Combine PDF Pages.action`. On macOS 27.3.1, that

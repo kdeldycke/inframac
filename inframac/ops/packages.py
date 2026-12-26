@@ -319,6 +319,14 @@ passes the password to them, after a run with no terminal stopped with
 On a target that inframac reaches over SSH, the restore runs `brew` as the
 account of the connection, whose `sudo` rule asks for no password.
 
+In Homebrew 7.0.22, the `dotnet-sdk` cask 11.0.101 installs its package in
+`/usr/local/share/dotnet`, and links the `dotnet` command of that folder to
+`/opt/homebrew/bin/dotnet`. The `powershell` formula 7.7.1 depends on the
+`dotnet` formula, which is not keg-only, so Homebrew links its `dotnet` command
+to the same path. Neither package declares a conflict with the other. A setup
+script of 2026 installs no `powershell` when another package holds that link.
+No test checked which of the two installs fails.
+
 A report of May 2026 that names no version of macOS says that `brew install`
 failed with
 `Error: Permission denied @ apply2files - /opt/homebrew/lib/python3.14/site-packages/__pycache__/typing_extensions.cpython-314.pyc`.

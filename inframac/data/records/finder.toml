@@ -178,10 +178,13 @@ value = true
 roles = ["owner", "admin", "guest"]
 restart = ["Finder"]
 
-# Setup scripts create a `Developer` folder in the home folder, for code.
-# On macOS 27.3.1, CoreTypes declares the type `com.apple.developer-folder`,
+# Setup scripts create a `Developer` folder in the home folder, for code. A
+# setup guide of 2024 says that Finder shows it with an icon of its own. On
+# macOS 27.3.1, CoreTypes declares the type `com.apple.developer-folder`,
 # *Developer Folder*, whose folder icon, `DeveloperFolderIcon.icns`, shows the
-# symbol `hammer.fill`: no test checked that Finder gives it to `~/Developer`.
+# symbol `hammer.fill`. Its OSType, `devf`, is the `kDeveloperFolderType` of
+# `Folders.h` in the SDK of macOS 27.3, which says that Mac OS X 10.5
+# deprecated it. No test checked that Finder gives the icon to `~/Developer`.
 
 # Show all filename extensions.
 #
