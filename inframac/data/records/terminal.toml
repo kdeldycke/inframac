@@ -98,6 +98,24 @@ roles = ["desktop", "owner"]
 # keypad, then gives the code of the key in hexadecimal, like `F702` for the
 # Left Arrow. `^F702` sends `\E[1;5D`, `~F702` sends `\Eb`, and `#F739` runs
 # `toggleNumLock:`. The file maps no key for Home, End, Page Up or Page Down.
+#
+# In a profile, `useOptionAsMetaKey` holds *Use Option as Meta*, in the
+# Keyboard tab. On macOS 27.3.1, `TTAppPreferences.nib` binds that menu to the
+# tag of its items: 0 for *None*, 1 for *Both Option keys*, 2 for
+# *Left Option only*, and 3 for *Right Option only*. No profile of
+# `Initial Settings` holds the key, and the profile that this record imports
+# holds `true`. With *None*, Option types a character of the input source: with
+# the U.S. and ABC layouts of that version, Option-C types `ç`, and Option-B
+# types `∫`. fzf 0.76.0 binds Alt-C, as `\ec`, to its widget that changes the
+# working folder, in bash and in zsh. A dotfiles repository of 2016 also binds
+# that widget to `ç`, in bash.
+#
+# ```{todo}
+# On a desktop under macOS 27.3.1, apply this record, then check that the
+# settings of Terminal show *Both Option keys* for *Use Option as Meta* in the
+# Monokai Soda profile. If they show *None*, write 1 in place of `true` for
+# `useOptionAsMetaKey` in `terminal-monokai-soda.plist`.
+# ```
 [[defaults]]
 domain = "com.apple.Terminal"
 key = "Window Settings"
@@ -399,6 +417,16 @@ roles = ["workstation"]
 # With `MANPATH` set, the tool puts the folders of `/etc/manpaths` and of the
 # files of `/etc/manpaths.d` first, then the folders that `MANPATH` held.
 #
+# A dotfiles repository of 2016 empties `PATH`, then reads `/etc/profile` again,
+# at the start of `~/.profile`. On macOS 27.3.1, `path_helper -s` with an empty
+# `PATH` prints only the folders of `/etc/paths` and of the files of
+# `/etc/paths.d`. In a test with `/bin/bash`, a login shell whose environment
+# put `/fruit/bin` first in `PATH`, and whose `~/.bash_profile` put that folder
+# first again, held it at the start and at the end of `PATH`. With the second
+# read, it held it at the start only. That read also runs `/etc/bashrc` again:
+# with `TERM_PROGRAM` and `TERM_SESSION_ID` set as Terminal sets them,
+# `PROMPT_COMMAND` then named `update_terminal_cwd` twice.
+#
 # A setup script of 2016 set `MANPATH` to the manual folders of the GNU
 # coreutils and findutils of Homebrew, with no other folder. Three weeks later,
 # it commented these lines out, as they broke the manual pages of macOS. On
@@ -578,6 +606,9 @@ roles = ["workstation"]
 # ignored `skip-completed-text`, with no error. A `.inputrc` of 2021 sets
 # `enable-bracketed-paste`, which `bind -v` does not list either:
 # `bind 'set enable-bracketed-paste on'` exits 0 there, with no error.
+# A `.inputrc` of 2016 sets `show-mode-in-prompt` and `keyseq-timeout`, which
+# `bind -v` does not list either. In a test, bash applied the other lines of
+# that file, like `set editing-mode vi`, and printed no error.
 # `/bin/zsh` carries neither `inputrc` nor `INPUTRC`, so zsh, the default shell,
 # does not read the file.
 # Beside `~/.inputrc`, the binary of bash names `/etc/inputrc`, which
@@ -604,8 +635,11 @@ roles = ["workstation"]
 # it conforms to POSIX.1-2024, and lists options like `-k` and `-s`. A report of
 # November 2026 says that macOS ships `timeout` from version 27, and that
 # macOS 26 has none. A report of 2026 says that macOS has no `flock` either: on
-# macOS 27.3.1, `/usr/bin`, `/bin`, `/usr/sbin` and `/sbin` hold none. On that
-# version, `/usr/bin/ruby` is Ruby 2.6.10, of April 2022, and `/usr/bin/perl` is
+# macOS 27.3.1, `/usr/bin`, `/bin`, `/usr/sbin` and `/sbin` hold none. They hold
+# no `shuf` either, and a dotfiles repository of 2016 runs `gshuf` in its place
+# on macOS. The `sort` of that version puts lines in a random order with `-R`,
+# but keeps equal lines together, as its manual page says. On that version,
+# `/usr/bin/ruby` is Ruby 2.6.10, of April 2022, and `/usr/bin/perl` is
 # Perl 5.34.1, of March 2022.
 #
 # `Gem.default_dir` of that Ruby is `/Library/Ruby/Gems/2.6.0`, a folder of
@@ -801,6 +835,10 @@ roles = ["workstation"]
 # only when they exist. `/etc` holds no `bash_completion` either, which a setup
 # of 2018 reads in bash only when it exists.
 #
+# A dotfiles repository of 2016 holds settings for GNU Screen and for tmux. On
+# macOS 27.3.1, `/usr/bin/screen` is GNU Screen 4.00.03, of October 2006, and
+# `/usr/bin` holds no `tmux`.
+#
 # On macOS 27.3.1, `netstat` reads `-p` as the option of a protocol, so the
 # `netstat -tlnp` of Linux fails with `-tlnp: option requires an argument -- p`
 # and the exit code 64. There, `netstat -anv -p tcp` names the process of each
@@ -861,6 +899,11 @@ roles = ["workstation"]
 # `modelines=0` and `nomodeline` in `~/.vimrc`. `/usr/share/vim/vimrc` also sets
 # `backspace=2`, the same as `indent,eol,start`, which the help of Vim 9.1 gives
 # as the default of Vim. A `.vimrc` of 2015 sets it again, for Vim 7.4 on macOS.
+# The default `backupskip` of `/usr/bin/vim` starts with `/private/tmp/*`, the
+# pattern that its help gives for the Mac, as a backup made by a rename would
+# hide the edited file from `crontab -e`. The binary of `crontab` carries the
+# template `/tmp/crontab.XXXXXXXXXX`, and `/tmp` links to `/private/tmp`. A
+# `.vimrc` of 2016 adds that pattern to `backupskip` again.
 # `/usr/bin/vim --version` lists `+clipboard`, and `has('clipboard_working')`
 # returns 1: the help of Vim 9.1 says that vim can then use the clipboard. A
 # `.vimrc` of 2013 yanks text to the pasteboard with the `*` register.
@@ -1004,3 +1047,16 @@ roles = ["workstation"]
 # `xterm-256color` entry into `~/.terminfo/78`. On macOS 27.3.1, `infocmp -x`
 # shows `Ss` and `Se`, which set and reset the shape of the cursor, in the
 # `xterm-256color` and `tmux-256color` entries of `/usr/share/terminfo`.
+#
+# On macOS 27.3.1, the `xterm-256color`, `screen-256color` and `tmux-256color`
+# entries of `/usr/share/terminfo` give `kbs`, the code of the Backspace key, as
+# `^H`. In a new pseudo-terminal, `stty -a` shows `erase = ^?`, the DEL
+# character. The Advanced tab of a profile of Terminal 2.15 holds
+# *Delete sends Control-H*, the key `deleteSendsBackspace`, which no profile of
+# `Initial Settings` holds. A dotfiles repository of 2016 holds its
+# `xterm-256color` and `screen-256color` entries compiled again with
+# `kbs=\177`, in `~/.terminfo`, as a report said that Neovim read Control-H as
+# Backspace with `kbs=^H`. In a test under macOS 27.3.1, with `TERM` at
+# `xterm-256color` and at `screen-256color`, the Vim 9.1 of `/usr/bin` and the
+# Neovim 0.13.0 of Homebrew ran a mapping of `<C-h>` for the byte 0x08, and a
+# mapping of `<BS>` for 0x7F.

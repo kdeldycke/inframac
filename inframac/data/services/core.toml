@@ -1438,6 +1438,8 @@ description = "Tracks login items and third-party daemons, like tailscaled."
 #
 # A cleanup script of July 2026 reads the use of the disk with `df -h /System/Volumes/Data`, and says that `df /` shows the snapshot of the sealed system volume. On macOS 27.3.1, `df /` showed about 13 GiB used, and `df /System/Volumes/Data` showed the files of the accounts and the apps. Both showed the same free space, which the volumes of an APFS container share.
 #
+# A setup of 2016 shows how full the disk is from *Capacity*, the 5th column of the line of `/` in `df -h`. On a Mac under macOS 27.3.1, that line showed 16%, and the line of `/System/Volumes/Data` showed 97%. There, `df` prints the counts of inodes by default, as its manual page says, so the mount point comes in the 9th column, and `-I` leaves these counts out.
+#
 # A cleanup script of 2017 overwrote the free space of the startup volume with `diskutil secureErase freespace 0`, to make deleted files harder to recover. On macOS 27.3.1, the manual page of `diskutil` says that this kind of erase is no longer safe: the wear leveling, spare blocks and caches of modern drives keep data that it cannot erase. It points to the encryption of FileVault instead, since data without its key cannot be read.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 42 MB, in the sessions of 2 accounts.
