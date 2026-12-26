@@ -226,6 +226,11 @@ roles = ["base"]
 # `analyticsdisabled` is `true`, and `InfluxDB analytics are enabled.` in the
 # other cases.
 #
+# A setup playbook of 2026 writes `analyticsdisabled` at `true` into a
+# `com.github.Homebrew` defaults domain. Homebrew 7.0.22 reads that key from the
+# `.git/config` file alone, and its source holds no `com.github.Homebrew`
+# string, so the write changes nothing.
+#
 # A dotfiles repository of 2023 exports `HOMEBREW_NO_INSECURE_REDIRECT` from
 # `~/.zshrc`. In Homebrew 7.0.22, that variable puts `--proto-redir =https`
 # before the options of each download that follows redirects with

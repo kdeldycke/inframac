@@ -394,6 +394,10 @@ roles = ["owner"]
 # `com.apple.systemuiserver` changes nothing. On a desktop under macOS 27.3.1,
 # that domain named its one item by the bundle ID of its menu extra, in
 # `NSStatusItem VisibleCC com.apple.menuextra.TimeMachine`.
+#
+# A setup playbook of 2026 sets `SiriPrefStashedStatusMenuVisible` to `false` in
+# `com.apple.Siri`, and not this key. The shared cache of macOS 27.3.1 carries
+# that key next to `StatusMenuVisible`: no test checked what it holds.
 [[defaults]]
 domain = "com.apple.Siri"
 key = "StatusMenuVisible"
