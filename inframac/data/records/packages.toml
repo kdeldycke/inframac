@@ -92,6 +92,18 @@
 # `~/.config/git/ignore` as the default of that key, when `XDG_CONFIG_HOME` is
 # not set. So Git reads `~/.gitignore_global` only once `core.excludesFile`
 # names it.
+#
+# On macOS 27.3.1, with the Command Line Tools 27.3,
+# `/Library/Developer/CommandLineTools/usr/share/git-core` also holds
+# `git-completion.bash`, `git-completion.zsh`, `git-completion.tcsh` and
+# `git-prompt.sh`. The startup files of `/etc` read none of them.
+# `git-prompt.sh` defines `__git_ps1`, which shows the state of a repository,
+# like its branch, in a prompt. In a test, a `source` of that file defined it in
+# `/bin/bash` 3.2.57 and in `/bin/zsh` 5.9. zsh 5.9 completes Git with its own
+# `_git`, in `/usr/share/zsh/5.9/functions`. A dotfiles repository of 2017 read
+# `git-completion.bash` and `git-prompt.sh` from the same folder in Xcode,
+# `/Applications/Xcode.app/Contents/Developer/usr/share/git-core`. A Mac with
+# the Command Line Tools alone has no such folder.
 [[command-line-tools]]
 roles = ["base"]
 

@@ -540,6 +540,8 @@ roles = ["workstation"]
 # `skip-completed-text`. In a test, bash applied `completion-ignore-case` and
 # ignored `skip-completed-text`, with no error. `/bin/zsh` carries neither
 # `inputrc` nor `INPUTRC`, so zsh, the default shell, does not read the file.
+# Beside `~/.inputrc`, the binary of bash names `/etc/inputrc`, which
+# macOS 27.3.1 does not ship.
 #
 # A report of 2026 says that macOS has no GNU `timeout`, and limits the time of
 # a command with the `alarm` function of Perl instead. On macOS 27.3.1,
@@ -554,8 +556,13 @@ roles = ["workstation"]
 # `Gem.default_dir` of that Ruby is `/Library/Ruby/Gems/2.6.0`, a folder of
 # root with the mode 755, and `Gem.user_dir` is `~/.gem/ruby/2.6.0`. A setup of
 # 2026 exports `GEM_HOME` as the output of `ruby -e 'puts Gem.user_dir'` from
-# `~/.profile`. On macOS 27.3.1, a login bash and a login `sh` read
-# `~/.profile`, and a login zsh does not. A setup of 2018 adds
+# `~/.profile`. On macOS 27.3.1, a login `sh` reads `~/.profile`, and a login
+# zsh does not. A login bash reads the first of `~/.bash_profile`,
+# `~/.bash_login` and `~/.profile` that exists, as the manual page of bash says.
+# In a test with `~/.bash_profile` and `~/.profile`, it read `~/.bash_profile`
+# alone. A dotfiles repository of 2018 runs `source ~/.profile` on the first
+# line of its `~/.bash_profile`. With that line, a login bash read both files in
+# the test. A setup of 2018 adds
 # `$(ruby -rubygems -e 'puts Gem.user_dir')/bin` to `PATH` at each start of a
 # shell. With the `/usr/bin/ruby` of macOS 27.3.1, `-rubygems` fails with
 # `cannot load such file -- ubygems (LoadError)` and the exit code 1.
