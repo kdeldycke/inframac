@@ -52,6 +52,8 @@ description = "Hosts the widgets, which Notification Center loads on demand."
 #
 # On macOS 27.3.1, `~/Library/DoNotDisturb/DB/` holds the Focus files of each account, like `ModeConfigurations.json`, `Assertions.json` and `Settings.sqlite`. In both JSON files, `data` is a list whose first item holds the values. A script of 2025 that names no version of macOS reads a Focus turned on by hand from `storeAssertionRecords` in `Assertions.json`, then its name from `modeConfigurations.{mode}.mode.name` in `ModeConfigurations.json`. A Focus that a schedule turns on leaves no such record: the same script compares the clock with the `triggers` of each mode.
 #
+# An Alfred workflow of 2020 turns Do Not Disturb on with `defaults -currentHost write` in `~/Library/Preferences/ByHost/com.apple.notificationcenterui`: it sets `doNotDisturb` to true and `doNotDisturbDate` to the time. It then runs `killall NotificationCenter`. The binaries of macOS 27.3.1 lack `doNotDisturbDate`, a name of 16 bytes, `donotdisturbd` included.
+#
 # A script of 2022 reads the state of Do Not Disturb from `dnd_prefs` in `~/Library/Preferences/com.apple.ncprefs.plist`: a property list in a data value, whose `userPref` dictionary holds `enabled`. On macOS 27.3.1, the shared cache still carries `dnd_prefs`, but for an account, `defaults read com.apple.ncprefs` printed `Error: Domain 'com.apple.ncprefs' not found.`
 #
 # A script of 2026 turns Do Not Disturb on and off from a shell: it runs two shortcuts that each hold the *Set Focus* action, with `shortcuts run`. On macOS 27.3.1, the entitlements of `shortcuts` name two services of [`com.apple.siriactionsd`](com.apple.siriactionsd.md): no test checked the command with that agent off.

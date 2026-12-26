@@ -296,6 +296,10 @@ roles = ["workstation"]
 # `/usr/bin:/bin:/usr/sbin:/sbin`. The startup files of the shells do not change
 # the environment of an app. So an app that runs a program by its name does not
 # find the programs of `/opt/homebrew/bin`.
+# A setup script of 2022 puts `/opt/homebrew/bin` first in `/etc/paths` on Apple
+# silicon, for the apps. That `PATH` of an app lacks
+# `/System/Cryptexes/App/usr/bin`, a folder of macOS that `/etc/paths` also
+# lists, so `launchd` does not build it from that file.
 #
 # On macOS 27.3.1, the manual page of `launchctl` says that
 # `launchctl setenv {key} {value}` sets a variable on each process that

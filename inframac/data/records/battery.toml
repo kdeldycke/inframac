@@ -88,6 +88,11 @@ roles = ["base"]
 # on that file with `Operation not permitted`, and that `sudo rm` asks first,
 # with `override rw------T  root/wheel for /private/var/vm/sleepimage?`. On
 # macOS 27.3.1, the file had the mode `rw------T` and no file flag.
+# A setup guide of 2019 runs these commands with SIP off, then turns SIP on
+# again and checks that the file has 0 bytes. On macOS 27.3.1,
+# `/System/Library/Sandbox/rootless.conf` does not name `/private/var/vm`, and
+# that folder has no file flag and no extended attribute: no test ran the
+# commands there.
 # Setup scripts also set `tcpkeepalive` to 0, which `pmset -g cap` lists on
 # Apple silicon with macOS 27.3.1, and which the manual page does not describe.
 # The binary of `pmset` carries a warning for that change:
