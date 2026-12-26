@@ -147,6 +147,20 @@ roles = ["server", "guest"]
 name = "tailscale"
 roles = ["server"]
 
+# The record runs `brew services start tailscale` as root. Homebrew 7.0.22 then
+# makes `root:admin` the owner of some paths of the formula, like the program of
+# the service and the folder that holds it, and sets their sticky bit. Its
+# warning says that an upgrade, a reinstall or an uninstall of the formula then
+# needs a `sudo rm` of these paths. It also says to run a root service only when
+# each account that can write to Homebrew is trusted. A setup guide of 2022
+# shows the same warning for `dnsmasq` 2.80, with Homebrew in `/usr/local`.
+#
+# ```{todo}
+# On a server, run `brew upgrade tailscale` as the account that owns Homebrew
+# after this record started the service, and read whether the upgrade stops on
+# the paths that root owns. If it does, add the steps of the upgrade to this
+# record.
+# ```
 [[tailscale]]
 root = true
 roles = ["server"]

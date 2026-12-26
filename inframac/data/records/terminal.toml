@@ -201,11 +201,12 @@ roles = ["workstation"]
 #
 # On macOS 27.3.1, a login zsh runs `~/.zshenv`, then `/etc/zprofile`, then
 # `~/.zprofile`, as the manual of zsh says: macOS ships no `/etc/zshenv` and no
-# `/etc/zlogin`. `/etc/zprofile` sets `LANG` to `C.UTF-8` when it is empty,
-# then runs `/usr/libexec/path_helper -s`. That tool puts the folders of
-# `/etc/paths` first in `PATH`, from `/usr/local/bin` to `/sbin`, then the
-# folders of the files of `/etc/paths.d`, then the other folders that `PATH`
-# held. So a folder that `~/.zshenv` puts first in `PATH` comes after
+# `/etc/zlogin`. The folders of `/Library/User Template` hold no `.zshenv`,
+# `.zprofile` or `.zshrc` either. `/etc/zprofile` sets `LANG` to `C.UTF-8` when
+# it is empty, then runs `/usr/libexec/path_helper -s`. That tool puts the
+# folders of `/etc/paths` first in `PATH`, from `/usr/local/bin` to `/sbin`,
+# then the folders of the files of `/etc/paths.d`, then the other folders that
+# `PATH` held. So a folder that `~/.zshenv` puts first in `PATH` comes after
 # `/usr/bin` in a login shell, and a folder that `~/.zprofile` puts first stays
 # first. Setup scripts empty `/etc/paths` with `truncate -s 0`, so that
 # `path_helper` puts no folder of that file first. A report says that an update

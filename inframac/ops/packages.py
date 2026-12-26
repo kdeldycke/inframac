@@ -58,6 +58,8 @@ font. Homebrew 7.0.22 lists that tap among its deprecated official taps, and
 `brew tap` stops on it with the error
 `homebrew/cask-fonts was deprecated. This tap is now empty and all its contents were either deleted or migrated.`
 The font casks, like `font-sauce-code-pro-nerd-font`, are in `homebrew/cask`.
+A setup guide runs `brew tap homebrew/cask-drivers` before it installs the
+software of a mouse, and `brew tap` stops on that tap the same way.
 Homebrew 7.0.22 also lists `homebrew/bundle` and `homebrew/services` among
 these taps, and `brew tap` stops on both. Their commands, `brew bundle` and
 `brew services`, are part of Homebrew itself. `brew bundle dump` writes a `tap`
@@ -177,6 +179,11 @@ its 42 font files. The Monokai Soda profile of Terminal names the regular one,
 each cask command, picks another folder, like `/Library/Fonts`.
 On macOS 27.3.1, that folder belongs to root and to the group `admin`, with the
 mode `drwxrwxr-t`, so an administrator writes there without `sudo`.
+The `--appdir` option picks the folder of the apps in the same way. A setup
+guide gives `--appdir=~/Applications` to each cask, for an account that is not
+an administrator. On macOS 27.3.1, `/Applications` belongs to root and to the
+group `admin`, with the mode `drwxrwxr-x`, so such an account cannot write
+there.
 
 The restore runs with a configuration file of its own, so the configuration of
 mpm on the machine does not change what a role installs.
