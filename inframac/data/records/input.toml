@@ -88,6 +88,10 @@ roles = ["owner"]
 # `DeepClickPressureLevel`, and the Trackpad pane offers *Light*, *Medium* and
 # *Firm* for *Click*: no test checked which keys each choice writes.
 #
+# A setup script of 2023 sets `ActuationStrength` of
+# `com.apple.AppleMultitouchTrackpad` to 0, for silent clicking. The shared
+# cache of macOS 27.3.1 carries that key: no test checked it.
+#
 # On macOS 27.3.1, the trackpad options of the Pointer Control settings of
 # Accessibility offer three styles of dragging: *without drag lock*, *with drag
 # lock* and *three finger drag*. A setup guide of 2016 turns on three finger
@@ -417,6 +421,11 @@ roles = ["owner", "admin", "guest"]
 # restarts `corebrightnessd`. The shared cache of macOS 27.3.1 carries that key:
 # no test checked it. The notes of `display.toml` give the keys of Night Shift
 # in the same file.
+#
+# A setup script of 2023 writes `Keyboard Dim Time` at 60 in another file,
+# `/Library/Preferences/com.apple.iokit.AmbientLightSensor`, beside
+# `Automatic Keyboard Enabled`: no test checked which of the two files macOS
+# reads.
 
 # A setup script of 2026 maps Caps Lock to Escape and the right Command key to
 # the right Control key. Its launch agent runs `/usr/bin/hidutil property --set`

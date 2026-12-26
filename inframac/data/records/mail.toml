@@ -136,6 +136,11 @@ SortOrder = "received-date"
 # `false`, so that Mail copies an address without the name before it. No system
 # binary of macOS 27.3.1 carries that key, so the write changes nothing.
 
+# A setup script of 2024 sets `ConversationViewAddressesWithName` of
+# `com.apple.mail` to `true`, to show the To and Cc labels in the list of
+# messages. No system binary of macOS 27.3.1 carries that key, so the write
+# changes nothing.
+
 # Setup scripts of 2014 and 2018 write seven keys of `com.apple.mail` that Mail
 # of macOS 27.3.1 carries. `MailSound` at an empty string and `PlayMailSounds`
 # at `false` turn off the sound of new mail and of the other actions of Mail.

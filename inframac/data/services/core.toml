@@ -222,6 +222,8 @@ description = "XProtect and malware removal checks."
 #
 # On macOS 27.2.1, with the firewall and its stealth mode on, `sshd` and Screen Sharing took new connections over the LAN and over a tailnet. They also did with `--setallowsigned off` and `--setallowsignedapp off`. The firewall added `sshd-auth` and `screensharingd.bundle` to its list of allowed apps. A port with no listener gave no answer.
 #
+# A setup script of 2026 adds `ARDAgent.app` and `RemoteManagement.app` of `/System/Library/CoreServices/RemoteManagement` to the firewall with `--add`, then runs `--unblockapp` on each, so that Screen Sharing passes the firewall. On macOS 27.3.1, that folder holds no `RemoteManagement.app`.
+#
 # On macOS 27.3.1, the Sharing pane of System Settings carries a caption for each sharing service that the firewall blocks, like `Remote Login: Blocked by Firewall` and `Remote Application Scripting: Blocked by Firewall`. A report of 2026 that names no version of macOS says that macOS showed it for Remote Apple Events when the firewall turned on while that service was on. On macOS 27.3.1, with Remote Apple Events on, `sudo socketfilterfw --setglobalstate on` added no caption: the Sharing pane, opened after it, showed Remote Login and Remote Application Scripting on, with no `Blocked by Firewall`. *Automatically allow built-in software to receive incoming connections* was on.
 #
 # On macOS 27.3.1, System Settings shows a help text under *Enable stealth mode*. It says that the Mac then does not answer the test apps that use ICMP, like `ping`.

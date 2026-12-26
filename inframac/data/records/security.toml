@@ -271,6 +271,11 @@ first = ["*Ethernet*", "*LAN*", "Wi-Fi", "iPhone*"]
 root = true
 roles = ["desktop"]
 
+# IPv6 has no record. A setup script of 2023 turns it off on each network
+# service but those of Bluetooth, with `networksetup -setv6off`. On macOS
+# 27.3.1, the usage text of `networksetup` gives `-setv6automatic` to turn it
+# back on, and `-setv6LinkLocal` to keep only its link-local address.
+
 # Keep the default rule for unlocking the screen. The mSCP rule
 # `os_unlock_active_user_session_disable` sets `authenticate-session-owner`, which
 # sends each unlock through `SecurityAgent`: Touch ID no longer unlocks the

@@ -192,7 +192,9 @@ restart = ["Dock"]
 # `true`, to keep widgets on the desktop, and carry commands that set
 # `mcx-disabled` of that domain to `true`, to turn Dashboard off, and
 # `showhidden` to `true`, to dim the icons of the hidden apps: a scan cannot
-# tell for keys of 7 to 12 bytes. A report of 2019 says that Dashboard is off by
+# tell for keys of 7 to 12 bytes. A setup script of 2023 also sets
+# `enabled-state` of that domain to 1, beside `mcx-disabled`: a scan cannot
+# tell for that key either. A report of 2019 says that Dashboard is off by
 # default on macOS 10.14, and that macOS 10.15 removes it. Other setup scripts
 # set `hide-mirror` to `true`, for a more transparent Dock, and carry a command
 # that sets `no-glass` to `true`, for a flat Dock: a scan cannot tell for these

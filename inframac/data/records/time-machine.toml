@@ -33,6 +33,11 @@ enabled = true
 root = true
 roles = ["base"]
 
+# A setup script of 2023 sets `RequiresACPower` of
+# `/Library/Preferences/com.apple.TimeMachine` to `false`, so that a laptop also
+# backs up on battery. The shared cache of macOS 27.3.1 carries that key: no
+# test checked it.
+
 # Keep the big video cache of the Aerial screen saver out of the backups. A
 # fixed-path exclusion also covers the folder before Aerial creates it.
 [[time-machine-exclusion]]
