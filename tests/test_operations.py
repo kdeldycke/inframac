@@ -57,6 +57,16 @@ def test_a_keychain_item_with_another_password_changes(secret):
     assert (outcomes[0].status, outcomes[0].current) == (Status.CHANGE, "differs")
 
 
+def test_a_locked_keychain_is_an_error_and_not_a_missing_item(secret):
+    mac = FakeMac(
+        keychain={("org.example.weather", "alice"): secret}, keychain_locked=True
+    )
+    outcomes = plan(mac, KEYCHAIN)
+    assert outcomes[0].status == Status.ERROR
+    assert outcomes[0].note.startswith("The login keychain of alice is locked")
+    assert not outcomes[0].steps
+
+
 LOGIN_ITEM = """
 [[login-item]]
 app = "/Applications/Weather.app"

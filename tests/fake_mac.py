@@ -262,6 +262,8 @@ class FakeMac(Target):
     file is missing. Each System Service has an entry with no switch set."""
     keychain: dict[tuple[str, str], str] = field(default_factory=dict)
     """Generic passwords, by service and account."""
+    keychain_locked: bool = False
+    """Whether the login keychain is locked, as over SSH before an unlock."""
     login_items: list[str] = field(default_factory=list)
     """The paths of the login items."""
     pathless_login_items: list[str] = field(default_factory=list)
@@ -1308,7 +1310,11 @@ class FakeMac(Target):
                 script == DIGEST_SCRIPT
             ):
                 secret = self.keychain.get((service, account))
-                return ok("absent\n" if secret is None else f"{digest(secret)}  -\n")
+                if secret is None:
+                    return ok("absent\n")
+                if self.keychain_locked:
+                    return ok("error 36\n")
+                return ok(f"{digest(secret)}  -\n")
             case ("/usr/bin/security", "-i"):
                 words = shlex.split(input or "")
                 assert words[:2] == ["add-generic-password", "-U"]

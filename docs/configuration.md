@@ -450,12 +450,8 @@ No record cleans the data that an app keeps outside its caches:
 - The SQLite databases of apps: a row delete depends on the schema of each version of the app.
 - Deleted files and free space: APFS writes each change to a new block, so an overwrite does not reach the old blocks, and FileVault keeps them encrypted.
 
-A `keychain` record hands its command to `security -i`, which reads one command per line on macOS 27.3.1: see the docstring of `inframac/ops/keychain.py`.
+A `keychain` record hands its command to `security -i`, which reads one command per line on macOS 27.3.1: see the docstring of `inframac/ops/keychain.py`. The record reports ❗ error while the login keychain of its account is locked, as it is over SSH until the account unlocks it.
 
 ```{todo}
 On a test Mac with macOS 27.3, apply a `keychain` record whose password holds two lines, then read the item back with `security find-generic-password -w`. If it holds the first line alone, make the record refuse a password that holds a newline, as it refuses a service or an account with one.
-```
-
-```{todo}
-Over SSH, with the login keychain of an account locked, run `check` on a `keychain` record whose item exists. If `security find-generic-password` fails with a code other than 44, make `DIGEST_SCRIPT` print `absent` for 44 alone, and report the other codes as an error: see the docstring of `inframac/ops/keychain.py`.
 ```

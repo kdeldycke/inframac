@@ -27,9 +27,13 @@ in a password cuts the stored password there.
 
 On macOS 27.3.1, `security find-generic-password` exits with 44 for a missing
 item, after `security: SecKeychainSearchCopyNext: The specified item could not
-be found in the keychain.` on standard error. A setup script of 2026 reads 44
-as a missing item, and any other code as an error. `DIGEST_SCRIPT` prints
-`absent` for every failure.
+be found in the keychain.` on standard error. Over SSH, with the login keychain
+of the account locked, it exits with 36 for an item that exists, and prints
+nothing: a search without `-w` still lists the attributes of the item. A write
+to that keychain then fails with `User interaction is not allowed.` and
+`add-generic-password: returned -25308`. A setup script of 2026 reads 44 as a
+missing item, and any other code as an error. So does `DIGEST_SCRIPT`, and
+the record reports an error for any code but 44.
 
 `security -i` exits with the status of its last command: 44 after such a
 search, but 0 when a command that works follows it. A setup script of 2026 says
@@ -59,13 +63,20 @@ if TYPE_CHECKING:
 
 
 DIGEST_SCRIPT: Final = """\
-value=$(/usr/bin/security find-generic-password -s "$1" -a "$2" -w 2>/dev/null) \\
-  || { echo absent; exit 0; }
+value=$(/usr/bin/security find-generic-password -s "$1" -a "$2" -w 2>/dev/null)
+code=$?
+if [ "$code" -eq 44 ]; then echo absent; exit 0; fi
+if [ "$code" -ne 0 ]; then echo "error $code"; exit 0; fi
 printf '%s\\n' "$value" | /usr/bin/shasum -a 256
 """
-"""Print the SHA-256 digest of a password and its newline, or `absent`.
+"""Print the SHA-256 digest of a password and its newline, `absent` for a
+missing item, or `error {code}` for another exit code of `security`.
 
 `printf` is a builtin of the shell, so the password stays out of every argv."""
+
+LOCKED_CODE: Final = "36"
+"""The exit code of `security` for a read that needs the keychain unlocked,
+which it cannot ask for over SSH: `errSecInteractionNotAllowed`."""
 
 
 def quote(text: str) -> str:
@@ -122,7 +133,21 @@ class KeychainRecord(Record):
             ["/bin/sh", "-c", DIGEST_SCRIPT, "inframac", self.service, account],
             account=scope.run_as,
         )
-        found = result.stdout.split()[0] if result.ok and result.stdout else ""
+        if not result.ok:
+            output = " ".join(f"{result.stdout} {result.stderr}".split())[:200]
+            return scope.outcome(
+                self,
+                Status.ERROR,
+                note=f"The read of the item exited with {result.returncode}: {output}",
+            )
+        words = result.stdout.split()
+        if words[:1] == ["error"]:
+            code = words[1] if len(words) > 1 else "?"
+            note = f"`security find-generic-password` exited with {code}."
+            if code == LOCKED_CODE:
+                note = f"The login keychain of {account} is locked: {note}"
+            return scope.outcome(self, Status.ERROR, note=note)
+        found = words[0] if words else ""
         if found == digest(secret):
             return scope.outcome(self, Status.OK, current="set", desired="set")
         scope.facts.planned[key] = True
