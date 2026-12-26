@@ -908,7 +908,10 @@ roles = ["workstation"]
 # such option for `sudoedit`. The manual page of `sudoers` says that
 # `env_reset`, on by default, gives a command a minimal environment: it keeps a
 # variable of the account, like `TERM`, only when `env_check` or `env_keep`
-# allows it.
+# allows it. A setup of 2024 keeps `TERMINFO` for each `sudo` command, with the
+# line `Defaults env_keep += "TERMINFO"` in the configuration of `sudo`. The
+# same manual page says that `env_check` keeps a variable only when its value
+# holds no `%` and no `/`, so it does not keep the path that `TERMINFO` holds.
 #
 # On macOS 27.3.1, the nib of the settings window of Terminal holds the key
 # `SetLanguageEnvironmentVariables` beside the option *Set locale environment

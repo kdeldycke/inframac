@@ -103,6 +103,13 @@ roles = ["owner"]
 # color. The same script says that these restarts freeze the screen for a few
 # seconds: no test checked it.
 
+# A setup of 2024 puts the color lists of a theme, as `.clr` files, in
+# `~/Library/Colors`. On macOS 27.3.1, `/System/Library/Colors` holds
+# `Apple.clr`, `Crayons.clr` and `System.clr`. The shared cache carries that
+# path beside the error `NSColorList could not parse color list file %@`, and
+# `/Library/Colors` beside `Failed to save image palette.` No test checked
+# that the Colors window of apps lists the files of `~/Library/Colors`.
+
 # Set sidebar icon size to medium: 1 sets it to small, and 3 to large. The
 # Appearance pane of macOS 27.3.1 carries this key.
 [[defaults]]

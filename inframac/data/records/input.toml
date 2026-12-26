@@ -261,8 +261,15 @@ roles = ["owner"]
 # carries that key.
 #
 # A setup script of 2026 sets this key to 1, and says that Tab then moves only
-# between text boxes and lists. On macOS 27.3.1, Keyboard settings call the
-# setting *Keyboard navigation*: no test checked the value that it writes.
+# between text boxes and lists. A setup of 2025 sets it to 2. On macOS 27.3.1,
+# Keyboard settings call the setting *Keyboard navigation*: no test checked the
+# value that it writes.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, turn *Keyboard navigation* on, then off, in the
+# Keyboard settings, and read `AppleKeyboardUIMode` of the global domain after
+# each change. Then give this record the value that the switch writes when on.
+# ```
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleKeyboardUIMode"

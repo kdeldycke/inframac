@@ -11,7 +11,8 @@ restart = ["Dock"]
 # The Dock payload of the device management reference of macOS 27.3 takes a
 # `tilesize` from 16 to 128, and locks the size slider with `size-immutable`. A
 # setup script of 2024 sets that lock to `true`. The Dock of macOS 27.3.1
-# carries `size-immutable`.
+# carries `size-immutable`. A setup of 2025 says that the default size is 64:
+# no test checked it.
 #
 # A setup script writes this key with a tool that refuses to change the type of
 # a key. It writes an integer from February 2017, then a float from November

@@ -21,6 +21,13 @@
 # for one shell. A Mac under that version with no Xcode printed
 # `/Library/Developer/CommandLineTools` for `xcode-select -p`.
 #
+# A setup of 2026 installs no `sourcekit-lsp`, the language server of Swift, and
+# says that the Command Line Tools hold it, at `/usr/bin/sourcekit-lsp`. On
+# macOS 27.3.1, that file and 77 other commands of `/usr/bin`, like `g++` and
+# `gcov`, are hard links to one file of 200 KB. With the Command Line Tools
+# 27.3, `xcrun --find sourcekit-lsp` prints
+# `/Library/Developer/CommandLineTools/usr/bin/sourcekit-lsp`, a file of 36 MB.
+#
 # A setup script of 2026 installs Xcode from the App Store, then runs
 # `xcode-select --switch /Applications/Xcode.app`: it says that the active
 # developer directory otherwise stays the one of the Command Line Tools, so that
@@ -236,7 +243,9 @@ roles = ["base"]
 # `update.mode` to `manual` from 2022. In VS Code 1.148.0, the default value of
 # that setting checks for updates now and then, at
 # `https://update.code.visualstudio.com`. `manual` stops these checks, and the
-# policy `UpdateMode` sets the setting.
+# policy `UpdateMode` sets the setting. A setup of 2026 sets it to `none`, which
+# VS Code 1.148.0 describes as `Disable updates.`: with `manual`, the user can
+# still check for updates by hand.
 #
 # A setup of 2023 sets `redhat.telemetry.enabled` to `false` in `settings.json`,
 # to turn off the telemetry of the extensions of Red Hat, like
