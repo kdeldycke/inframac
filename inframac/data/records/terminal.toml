@@ -342,6 +342,13 @@ roles = ["workstation"]
 # `python3`. On macOS 27.3.1, `/usr/bin` holds each of the 11 tools of that
 # list.
 #
+# A setup of 2022 replaces `PATH` from `~/.zshrc` with a list of its own, which
+# lacks `/System/Cryptexes/App/usr/bin` and ends with `/Library/Apple/usr/bin`.
+# On macOS 27.3.1, the first folder holds only `safaridriver`, and
+# `/usr/bin/safaridriver` is a link to it, so the shell still finds that tool.
+# On a Mac with the Command Line Tools and no Xcode, `/Library/Apple/usr` holds
+# only `libexec`.
+#
 # A setup of June 2026 kept the output of `brew shellenv` in a file, as it says
 # that each run took about 1.8 s on Apple silicon, to start Ruby. It dropped the
 # file the same day: it says that the delay came from a slow `direnv` hook in
@@ -399,6 +406,16 @@ roles = ["workstation"]
 # holds `compinit`, `compaudit` and `bashcompinit`. In a test with zsh 5.9 under
 # that version, the `FPATH` of the report gave the same error for `compinit`
 # and for `bashcompinit`.
+#
+# On a Mac with macOS 27.3.1 and Homebrew 7.0.22, `/opt/homebrew/share` itself
+# has the mode `drwxrwxr-x` and the group `admin`. `compaudit` also checks the
+# parent folder of each folder of `fpath`. So in a test with zsh 5.9, it listed
+# `/opt/homebrew/share` for `/opt/homebrew/share/zsh-completions` in `fpath`.
+# The caveats of the formula zsh-completions 0.36.0 say to add that folder to
+# `FPATH`, and give `chmod go-w '/opt/homebrew/share'` against the warning of
+# `compinit`. A setup of 2024 for macOS 15 runs
+# `compaudit | xargs sudo chmod g-w` once, after `compinit` asked about insecure
+# folders.
 #
 # A setup of June 2026 says that the default `fpath` of some zsh bottles of
 # Homebrew named a folder like `share/zsh/5.9.1/functions`, which did not exist
@@ -665,6 +682,14 @@ roles = ["workstation"]
 # keeps only the options that a command accepts. So it drops both with no
 # error, and `gem install` keeps its default, `--document`. It keeps the option
 # of a `gem: --no-document` line.
+#
+# A report on macOS 13.2 shows the same `/usr/bin/ruby`, Ruby 2.6.10, as macOS
+# 27.3.1. On macOS 27.3.1, `Gem.bindir` of that Ruby, where `gem install` puts
+# the commands of a gem, is `/usr/local/bin`. A setup of 2017 names that folder
+# with `sudo gem install -n /usr/local/bin`. A report on macOS 10.12 shows
+# `gem install` with no `sudo`: it stopped with
+# `ERROR:  While executing gem ... (Gem::FilePermissionError)`, then
+# `You don't have write permissions for the /Library/Ruby/Gems/2.0.0 directory.`
 #
 # On macOS 27.3.1, the manual page of `/usr/libexec/java_home` says that `-v`
 # filters the installed JVMs by version, and that with no match the command
