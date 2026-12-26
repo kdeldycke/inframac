@@ -327,6 +327,23 @@ passes the password to them, after a run with no terminal stopped with
 On a target that inframac reaches over SSH, the restore runs `brew` as the
 account of the connection, whose `sudo` rule asks for no password.
 
+In Homebrew 7.0.22, `bin/brew` reads only the lines of a `brew.env` file that
+set a `HOMEBREW_` variable, `SUDO_ASKPASS` or a proxy variable. It then starts
+Homebrew with a fixed list of variables and each `HOMEBREW_` variable, but
+leaves out each variable whose value is empty. So a `SUDO_ASKPASS=` line with
+no value, in the `brew.env` of the account, hides from Homebrew a `SUDO_ASKPASS`
+that the session sets, and `sudo` asks for the password in the terminal. A
+dotfiles repository of 2026 writes that line.
+
+In Homebrew 7.0.22, a cask whose artifact is a manual installer installs no
+app: `brew install --cask` puts the installer in the Caskroom, then prints that
+the cask `only provides a manual installer`, with the `open` command that runs
+it. No cask of the package files has one. The `backblaze` cask 10.0.4.1082 has
+one, and is marked `auto_updates`. A dotfiles repository of 2026 upgrades that
+app from the disk image that `brew fetch --cask backblaze` downloads: it runs
+the `bzinstall_mate` program of the installer app as root, with
+`--silentUpgrade`.
+
 In Homebrew 7.0.22, the `dotnet-sdk` cask 11.0.101 installs its package in
 `/usr/local/share/dotnet`, and links the `dotnet` command of that folder to
 `/opt/homebrew/bin/dotnet`. The `powershell` formula 7.7.1 depends on the

@@ -155,6 +155,16 @@ roles = ["base"]
 # The usage text of `sysadminctl` of macOS 27.3.1 lists no `-guestAccess`, which
 # a report of 2026 for macOS 14 and later runs to turn off the guest access to
 # shared folders.
+#
+# On macOS 27.3.1, `sharing -l` lists the share points of File Sharing, and
+# `sharing -l -f json` prints them as one JSON object, keyed by their name, with
+# `path`, `smb_name`, `smb_shared`, `smb_guest_access`, `smb_read_only` and
+# `smb_sealed`. A dotfiles repository of 2025 reads the `path` of each share
+# point there. On a laptop with `AllowGuestAccess` at `false`, it listed the
+# Public folder of each account, with `smb_guest_access` at `1`: no test checked
+# whether a guest reaches such a share point. The manual page of `sharing` says
+# that guest access is on by default for SMB, and that `-g 000` turns it off for
+# a share point.
 [[defaults]]
 domain = "/Library/Preferences/SystemConfiguration/com.apple.smb.server"
 key = "AllowGuestAccess"

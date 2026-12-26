@@ -197,6 +197,23 @@ transcriptShareDismissed = true
 # `How is Claude doing this session? (optional)`: no test checked whether the
 # variable stops that question.
 #
+# A setup of November 2026 sets `CLAUDE_CODE_AUTO_MODE_SERVER` to `0` in `env`
+# of this file, to fix auto mode. Claude Code 2.1.352 says that this variable
+# turns off the safety check of auto mode on the server. It also says that the
+# built-in check is ending, and that the variable will not keep auto mode. When
+# the API, or a proxy on the way, refuses a request with HTTP 400, most likely
+# for a header or a field of that check, Claude Code says that it sends neither
+# again until it restarts, and that auto mode then stops asking the server to
+# check actions. The variable at `0` stops it from sending them at all.
+#
+# The same setup sets `CLAUDE_CODE_PLUGIN_PREFER_HTTPS` to `1` in `env`. Claude
+# Code 2.1.352 carries that name once, in a list of names of variables: no test
+# checked what it changes. Its messages say that it clones a marketplace from
+# GitHub over HTTPS when SSH is not set up for GitHub. The setup also sets
+# `remoteControlAtStartup` to `true` in this file. Claude Code 2.1.352 ignores
+# that key in the settings of a repository, with
+# `repo-scoped settings cannot enable Remote Control; set it at user scope (/config)`.
+#
 # A report of March 2026 on macOS 26.3.1 says that Claude Code 2.1.72 leaves
 # its MCP servers running when a session ends. `launchd` then becomes their
 # parent, with the process ID 1, and a day of sessions leaves more than 100
