@@ -990,6 +990,8 @@ description = "Mounts the cryptexes of Safari and of security responses."
 [daemon."com.apple.security.syspolicy"]
 # On macOS 27.2.1, `spctl --global-disable`, which `spctl` also takes as `--master-disable`, does not turn the checks off. Its manual page says that the command only shows the option to allow apps from anywhere in Privacy & Security. A person must choose that option in System Settings.
 #
+# A report of 2020 says that, from macOS 10.15, `syspolicyd` checks each binary or script that runs. Each check sends a request over the network. `syspolicyd` keeps the results, but each new executable needs a check of its own. A build that makes many new executables takes longer. The same report says that, on macOS 10.15, `sudo spctl --master-disable` did not make the builds faster. The checks still ran, and macOS seemed only to ignore their results. The only other way that the report knew to stop the checks needs a setup in the GUI.
+#
 # On macOS 27.3.1, the manual page of `spctl` says that, from macOS 15.0, `spctl` no longer changes the rule database or the global state of the checks: configuration profiles do it. It lists `--add` among its deprecated options, and gives the exit code 4 to a deprecated operation. A report on macOS 15.7.3 says that `spctl --add {app}` printed `This operation is no longer supported. Please see the man page for more information.` and exited with 4. On macOS 27.3.1, `spctl` carries that message.
 #
 # On macOS 27.3.1, `spctl --status` prints `assessments enabled` while the checks are on. A report on macOS 10.12 read the same answer, and turned the checks on with `spctl --master-enable`. The manual page of macOS 27.3.1 names that option `--global-enable`, which needs root, and `spctl` still takes the old name.

@@ -220,6 +220,17 @@ roles = ["workstation"]
 # both a login and an interactive shell read `~/.zshenv`, `~/.zprofile`,
 # `~/.zshrc` and `~/.zlogin`, in that order, and not that file.
 #
+# The manual page of `zshoptions` of macOS 27.3.1 says that zsh skips
+# `/etc/zprofile`, `/etc/zshrc`, `/etc/zlogin` and `/etc/zlogout` while
+# `GLOBAL_RCS` is off. A `.zshenv` of 2020 turns the option off with
+# `setopt no_global_rcs`. It then runs `path_helper -s` itself, and puts the
+# folders of that tool last in `PATH`. A test ran a login zsh 5.9 under macOS
+# 27.3.1, with only that `setopt` in its `.zshenv`. The shell kept the `PATH` of
+# its environment and had no `LANG`. Its `HISTSIZE` was 30, its `SAVEHIST` 0 and
+# its `HISTFILE` empty, so it saved no history. With `TERM_PROGRAM` and
+# `TERM_SESSION_ID` set as Terminal sets them, it had no `update_terminal_cwd`
+# and wrote no `.zsh_sessions` folder.
+#
 # On macOS 27.3.1, `/etc/paths` lists `/usr/local/bin`,
 # `/System/Cryptexes/App/usr/bin`, `/usr/bin`, `/bin`, `/usr/sbin` and `/sbin`.
 # Homebrew 7.0.22 installs in `/usr/local` on an Intel Mac, and in
