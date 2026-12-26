@@ -4,6 +4,17 @@
 # the app wrote it: the trusted folders, the folder grants and the browser
 # pairing belong to one Mac. Claude may write the file while it runs, so the
 # record waits until it quits.
+#
+# With `isUsingBuiltInNodeForMcp` at `false`, Claude Desktop 20.3155.1 runs a
+# desktop extension of the `node` type on a Node.js of the Mac. It looks for
+# `node` in the `PATH` that it reads from a login shell of the account, then in
+# a fixed list of folders, like `/usr/local/bin`, `/opt/homebrew/bin`,
+# `~/.nvm/versions/node/*/bin` and `~/.volta/bin`, then in its own `PATH`. The
+# list holds no folder of fnm. When it finds no `node` that fits the extension,
+# it runs the extension on its own Node.js, and logs a line that ends with
+# `system Node.js not available`. A setup script of 2025 links
+# `~/.local/share/fnm/aliases/default/bin/node`, the default Node.js of fnm, to
+# `/usr/local/bin/node` for Claude Desktop.
 [[json]]
 path = "{home}/Library/Application Support/Claude/claude_desktop_config.json"
 closed = ["Claude"]

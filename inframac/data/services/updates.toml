@@ -64,10 +64,14 @@ added = "26.7.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.betaenrollmentd"]
+# On macOS 27.3.1, its manual page calls it a background daemon for `Seeding.framework`. That framework also holds `seedutil`, in `Versions/A/Resources`, which answers `Must be run as root` to any other account.
+#
+# A setup script of 2020 enrolls the Mac in the developer beta with `seedutil enroll DeveloperSeed`, and leaves the beta with `seedutil unenroll`. In 2022, it adds `seedutil enroll PublicSeed`. In 2023, it drops these commands, and says that macOS 13.4 removed `seedutil`. On macOS 27.3.1, the tool still ships, and its strings say `seedutil is no longer supported. Use Software Update to manage beta enrollment.` and `Enrollment is no longer supported through seedutil for this platform.` No test ran it as root.
 program = "/usr/libexec/betaenrollmentd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Sets and reads the enrollment in the beta updates of macOS."
 
 [daemon."com.apple.bosreporter"]
 # Software Update needs it to install an update, with [`com.apple.bridgeOSUpdateProxy`](com.apple.bridgeOSUpdateProxy.md).
@@ -188,6 +192,7 @@ program = "/usr/libexec/betaenrollmentagent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Sets and reads the enrollment in the beta updates of macOS, in the session of an account."
 
 [agent."com.apple.languageassetd"]
 program = "/usr/libexec/languageassetd"

@@ -417,6 +417,11 @@ roles = ["workstation"]
 # Touch ID for `sudo`, in the file that macOS keeps across its updates: the
 # template of macOS with its one line turned on. Without a sensor, `pam_tid.so`
 # fails, and `sudo` asks for the password as before.
+# A setup script of 2024 looks for the sensor in the output of
+# `system_profiler SPHardwareDataType`, with `grep "Touch ID"`. On a laptop with
+# Touch ID under macOS 27.3.1, that output held no line on Touch ID, while
+# `bioutil -r -s` printed `Biometrics functionality: 1`. No test ran `bioutil`
+# on a Mac with no sensor.
 # Reports say that from macOS 14, the password dialog of AppleScript
 # `with administrator privileges` offers no Touch ID, while a `sudo` that
 # `do shell script` runs uses this file. Another report says that in a session

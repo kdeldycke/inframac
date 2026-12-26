@@ -70,6 +70,20 @@ roles = ["desktop", "owner"]
 # `Initial Settings` hold 120 columns and 30 rows, Man Page holds 48 rows, and
 # the other profiles hold neither key.
 #
+# In a profile, the alpha of `BackgroundColor` holds the opacity of the
+# background, and `BackgroundBlur` holds its blur. On macOS 27.3.1,
+# `TTAppPreferences.nib` binds *Blur*, under *Color & Effects*, to
+# `BackgroundBlur`. For *Inactive Windows*, it binds
+# `BackgroundSettingsForInactiveWindows`, `BackgroundAlphaInactive` and
+# `BackgroundBlurInactive`. In `Initial Settings`, Clear Dark holds an alpha of
+# 0.95 and a blur of 0.5, and a blur of 0 for inactive windows. Silver Aerogel
+# holds a blur of 1, and an alpha of 0.5 for inactive windows.
+#
+# The nib binds the color of *Bold Text* to `TextBoldColor`, which 11 of the 12
+# profiles of `Initial Settings` hold. Neither the nib nor the binary of
+# Terminal 2.15 carries `BoldTextColor`, which a profile of 2026 holds in place
+# of `TextBoldColor`: no test checked whether Terminal reads it.
+#
 # In a profile, *Ask before closing* offers *Always*, *Never* and *Only if there
 # are processes other than the login shell and:*, with a list of processes.
 # Terminal 2.15 carries the keys `warnOnShellCloseAction` and `noWarnProcesses`,

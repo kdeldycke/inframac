@@ -41,6 +41,16 @@ roles = ["owner"]
 # Universal Clipboard stops with Handoff. On macOS 27.3.1, the switch of the
 # setting warns that Handoff is required to move the pointer and the keyboard
 # to a nearby Mac or iPad.
+#
+# On macOS 27.3.1, `useractivityd` also carries `ClipboardSharingEnabled`, next
+# to these two keys. ManagedClient carries it too, next to these two keys,
+# `ActivityBTLESharingEnabled` and the name of this domain. A setup script of
+# 2023 deletes `ClipboardSharingEnabled`, then writes it at 1, to repair
+# Universal Clipboard: no test checked it. It writes in the domain of the
+# account, not in the current-host one. On a desktop under macOS 27.3.1, the
+# domain of the account held only `kLocalPasteboardBlobName` and
+# `kRemotePasteboardBlobName`. Both hold the path of a file in the
+# `shared-pasteboard` folder of Universal Clipboard.
 [[defaults]]
 domain = "com.apple.coreservices.useractivityd"
 current-host = true
