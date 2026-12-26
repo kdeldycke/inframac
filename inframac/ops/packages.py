@@ -37,8 +37,11 @@ default the account of the connection. `formula` installs one formula with
 `homebrew-tap` adds a tap outside the official ones with `brew tap`, from `url`
 when its repository is not named `homebrew-{name}`. It then trusts the formulae
 and casks of the tap that it names, with `brew trust`: Homebrew 7.0.22 loads no
-package of a tap that it does not trust. Homebrew keeps that trust for each
-account, in `~/.homebrew/trust.json`, or in
+formula, cask or external command of a tap that it does not trust. The record
+trusts no command: a setup script of 2026 runs
+`brew trust --command domt4/autoupdate/autoupdate` before `brew autoupdate`,
+which that tap adds. Homebrew keeps that trust for each account, in
+`~/.homebrew/trust.json`, or in
 `$XDG_CONFIG_HOME/homebrew/trust.json` when `XDG_CONFIG_HOME` is set, as
 `brew trust --help` says. It files a package under the tap and its name, like
 `orchard/tap/cider`, or, for a tap with a URL of its own, under that URL and
