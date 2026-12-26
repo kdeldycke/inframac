@@ -898,7 +898,13 @@ roles = ["workstation"]
 # `pip3`, and puts the unversioned `pip` in `/usr/local/opt/python/libexec/bin`.
 # On a Mac with Homebrew 7.0.22, `/opt/homebrew/bin` holds the `pip3` and
 # `python3` of `python@3.15`, and only the `libexec/bin` folder of that formula
-# holds `pip` and `python`.
+# holds `pip` and `python`. There, `/opt/homebrew/opt` holds `python`, `python3`
+# and `python@3` beside `python@3.15`: all four are links to one keg.
+# Homebrew 7.0.22 writes the aliases of a formula into the install receipt of
+# its keg, and links each of them into `opt` too. So when these aliases name a
+# newer formula, its install moves the links to its keg. A `.zshrc` of 2024 put
+# `$(brew --prefix)/opt/python@3/libexec/bin` first in `PATH`. In 2025, it put
+# `opt/python@3.11/libexec/bin` there instead, which stays on Python 3.11.
 #
 # A setup script of 2022 installs Ansible into the Python of Homebrew, with
 # `pip3 install --user`. On macOS 27.3.1, the `python@3.15` 3.15.3 of Homebrew

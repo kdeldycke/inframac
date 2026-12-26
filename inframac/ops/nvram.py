@@ -46,7 +46,10 @@ of a key or of the trackpad still starts the Mac. On a laptop under macOS
 27.3.1, `auto-boot` read `true`. A report says not to write `auto-boot` on Apple
 silicon: a Mac that then does not start needs a restore in DFU mode. On an
 Intel MacBook Pro from 2016 on, reports set `AutoBoot` to `%00` to keep the Mac
-off at lid open, and set it back to `%03`.
+off at lid open, and set it back to `%03`. A setup guide of 2023 sets it the
+same way, and names no model of Mac. On a laptop with Apple silicon under
+macOS 27.3.1, neither `AutoBoot` nor `BootPreference` was set: no test checked
+whether such a Mac reads `AutoBoot`.
 """
 
 from __future__ import annotations
