@@ -94,8 +94,9 @@ Send = "@\u21a9"
 # puts an escape character before each title, like `\033Format\033Font\033Bold`
 # in the shell. In 2026, the same script says that a shortcut of
 # `NSUserKeyEquivalents` replaces the one shortcut of its item, so it cannot add
-# a second one, and that it acts only on the menus of Cocoa apps. No test
-# checked these claims.
+# a second one, and that it acts only on the menus of Cocoa apps. A report of
+# 2024 gives `Minimize` the shortcut `\0` in the global domain, to take
+# Command-M off that item in every app. No test checked these claims.
 #
 # A setup script of 2020 says that System Preferences does not list the
 # shortcuts that `defaults write` adds to the global domain, and that a new

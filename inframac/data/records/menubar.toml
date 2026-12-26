@@ -145,6 +145,16 @@ value = 18
 roles = ["owner"]
 
 # Control Center only.
+#
+# A setup script of 2021 for macOS 11 writes 12 to `AccessibilityShortcuts` of
+# the current host, to keep Accessibility Shortcuts out of the menu bar and out
+# of Control Center. It gives 3 to show the item in both, 6 in the menu bar
+# only, and 9 in Control Center only. It says that
+# `NSStatusItem Visible AccessibilityShortcuts` at `false` in this domain, with
+# 6 in the current host, left the item in the menu bar. For an item that shows
+# in the menu bar always or when it is active, like Do Not Disturb, it gives 18
+# to show the item always, 2 when it is active, and 24 or 8 to hide it. No test
+# checked these values on macOS 27.3.1: see the test under `MusicRecognition`.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true
@@ -464,6 +474,18 @@ key = "ShowSeconds"
 value = false
 roles = ["owner"]
 
+# A setup script of 2021 for macOS 11 turns off the announcement of the time
+# with `TimeAnnouncementsEnabled` at `false` in the `TimeAnnouncementPrefs`
+# dictionary of `com.apple.speech.synthesis.general.prefs`. In that dictionary,
+# `TimeAnnouncementsIntervalIdentifier` takes `EveryHourInterval`,
+# `EveryHalfHourInterval` or `EveryQuarterHourInterval`, for an announcement on
+# the hour, the half hour or the quarter hour. On macOS 27.3.1,
+# `ControlCenterSettingsIntents.appex` carries these three values. The shared
+# cache carries the two keys among the strings of Control Center, which also
+# name `com.apple.menuextra.clock`, and again with `TimeAnnouncementPrefs`,
+# among the strings of speech synthesis. An account of that version held no
+# `com.apple.speech.synthesis.general.prefs` domain: no test checked which
+# domain the clock reads.
 [[defaults]]
 domain = "com.apple.menuextra.clock"
 key = "TimeAnnouncementsEnabled"
@@ -489,6 +511,13 @@ roles = ["owner"]
 # A dump of `defaults read` of 2022, from an account under macOS 10.15.7, holds
 # `DateFormat` at `H:mm:ss` in this domain, the pattern of a 24-hour clock with
 # seconds, beside `FlashDateSeparators` and `IsAnalog` at 0, and no other key.
+#
+# A setup script of 2021 for macOS 11 lists the `DateFormat` of a 24-hour clock
+# with seconds for each choice of *Show the day of the week* and *Show date*,
+# which it writes with `ShowDayOfWeek` and `ShowDayOfMonth`: `H:mm:ss` with
+# neither, `EEE H:mm:ss` with the day of the week, `MMM d  H:mm:ss` with the
+# date, and `EEE MMM d  H:mm:ss` with both. The patterns with the date hold two
+# spaces before the time.
 #
 # A setup script of 2021 names `ForceClock` of `com.apple.menuextra.clock`, a
 # date and a time like `2007:01:09:09:41` that the clock then shows at all

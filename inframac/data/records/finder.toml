@@ -59,6 +59,13 @@ restart = ["Finder"]
 # A setup guide of 2016 says that new windows of Finder opened *All My Files*
 # by default.
 #
+# A setup script of 2020 gives `PfID` to iCloud Drive, with
+# `NewWindowTargetPath` at the `com~apple~CloudDocs` folder of
+# `~/Library/Mobile Documents`, and `PfAF` to Recents, with the path of
+# `myDocuments.cannedSearch` in the resources of Finder. On macOS 27.3.1, the
+# `MyLibraries` folder of these resources holds that file: no test checked the
+# two values.
+#
 # A setup script of 2022 says that `NewWindowTargetPath` alone, at `file://`
 # and the home folder with no slash at its end, did not change the folder of a
 # new window, where the setting of Finder did. In 2023, it wrote

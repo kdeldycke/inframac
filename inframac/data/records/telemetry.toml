@@ -85,6 +85,15 @@ mscp = "system_settings_improve_assistive_voice_disable"
 # `isEnabled` at `false` in `com.apple.siri.generativeassistantsettings`, to
 # turn off the ChatGPT extension. The shared cache of macOS 27.3.1 carries
 # `VoiceTrigger Enabled` and the names of both domains: no test checked them.
+#
+# A setup script of 2021 for macOS 11 turns off the keyboard shortcut of Siri
+# with `HotkeyTag` at 0 in `com.apple.Siri`. It gives 2 to Hold Command-Space,
+# 3 to Hold Option-Space and 4 to Press Fn-Space, and also turns off the entry
+# 176 of `AppleSymbolicHotKeys`. It writes `LockscreenEnabled` at `false` in
+# the same domain, under the heading *Voice Feedback: On*, which does not name
+# the lock screen. On macOS 27.3.1, the shared cache carries `HotkeyTag` and
+# `LockscreenEnabled`, and the `DefaultShortcutsTable.xml` of the Keyboard
+# settings lists no 176: no test checked these keys.
 [[defaults]]
 domain = "com.apple.assistant.support"
 key = "Assistant Enabled"

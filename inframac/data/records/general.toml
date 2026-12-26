@@ -21,6 +21,9 @@ roles = ["owner"]
 
 # Enable auto dark mode: macOS then sets `AppleInterfaceStyle` itself.
 #
+# A setup script of 2020 says that this key applies after a new login: no test
+# checked it.
+#
 # In light mode, the global domain holds no `AppleInterfaceStyle`. On macOS
 # 27.3.1, `defaults read -g AppleInterfaceStyle` then exits with status 1, and
 # prints:
@@ -347,6 +350,16 @@ roles = ["admin", "guest"]
 # its Display settings, and its binary imports
 # `_AXSSetPrefersNonBlinkingCursorIndicator` of libAccessibility. The shared
 # cache carries the key: no test checked which value the switch writes.
+
+# A setup script of 2020 sets the system voice to Samantha with three keys of
+# `com.apple.speech.voice.prefs`: `SelectedVoiceCreator` at 1886745202,
+# `SelectedVoiceID` at 184844483 and `SelectedVoiceName`. On macOS 27.3.1, the
+# shared cache carries the first two keys, and no system binary carries
+# `SelectedVoiceName`, so a write of it changes nothing. An account of that
+# version held no `com.apple.speech.voice.prefs` domain: no test checked the
+# other two keys. The same script turns on the keyboard shortcut of Speak
+# selection: see the notes of `com.apple.accessibility.AXVisualSupportAgent` on
+# the services page.
 
 # Setup scripts set three keys of the global domain that change the look of
 # macOS 26. A report on that version says what each one does, and that an app
