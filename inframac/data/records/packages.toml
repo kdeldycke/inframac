@@ -144,6 +144,10 @@ roles = ["base"]
 # then keeps them 5 more minutes by default. In the same source, that mode then
 # runs `sudo -n` with these credentials, and does not clear them at its exit: no
 # test checked the install.
+#
+# In the same source, a run as root stops with `Don't run this as root!`,
+# outside a container. A setup of 2025 ran the installer as root at first, then
+# as the account.
 [[homebrew]]
 version = "7.0.16"
 sha256 = "577808c0d0102681ff2aa196d4b27ce64d6a07e32b44cfbad2a2a490c85a4e37"

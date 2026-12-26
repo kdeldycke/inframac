@@ -323,6 +323,13 @@ roles = ["workstation"]
 # shellenv` from `Library/Homebrew/cmd/shellenv.sh`, and its `brew` script exits
 # before it starts Ruby. `brew shellenv zsh` took 9.9 ms, the median of 11 runs.
 #
+# A dotfiles repository of 2025 adds `/opt/Homebrew/bin`, with a capital H, to
+# `PATH`. On a Mac under macOS 27.3.1 whose data volume ignores case, that path
+# names the folder `/opt/homebrew/bin`. Homebrew 7.0.22, started through it,
+# takes `/opt/Homebrew` as its prefix, as `brew --prefix` prints. Its source
+# compares the name of that prefix with `/opt/homebrew`, case included, so it
+# does not count it as its default prefix.
+#
 # On macOS 27.3.1, the template of the data volume,
 # `/System/Library/Templates/Data`, holds an empty `usr/local` folder, and
 # `pkgutil --file-info /usr/local` names its package,
@@ -527,6 +534,12 @@ roles = ["workstation"]
 # `bad substitution` in a function stopped that function, and the script went on
 # with its next command.
 #
+# On macOS 27.3.1, `/bin/bash` has no `globstar` option, for the `**` pattern. A
+# `.bashrc` of 2021 runs `shopt -s globstar`, which fails there with
+# `shopt: globstar: invalid shell option name` and the exit code 1. In a test,
+# an interactive bash printed that error as it read such a file at its start,
+# then ran the rest of the file.
+#
 # On macOS 27.3.1, `/bin/bash` misreads a quoted heredoc inside `$(...)`. A
 # lone backtick in the heredoc makes it look for a closing backtick up to the
 # end of the file: it then stops with `syntax error: unexpected end of file`
@@ -554,8 +567,11 @@ roles = ["workstation"]
 # supports it. On macOS 27.3.1, `/bin/bash` reads `~/.inputrc`, or the file that
 # `INPUTRC` names. `bind -v` lists the other variables of that file, but not
 # `skip-completed-text`. In a test, bash applied `completion-ignore-case` and
-# ignored `skip-completed-text`, with no error. `/bin/zsh` carries neither
-# `inputrc` nor `INPUTRC`, so zsh, the default shell, does not read the file.
+# ignored `skip-completed-text`, with no error. A `.inputrc` of 2021 sets
+# `enable-bracketed-paste`, which `bind -v` does not list either:
+# `bind 'set enable-bracketed-paste on'` exits 0 there, with no error.
+# `/bin/zsh` carries neither `inputrc` nor `INPUTRC`, so zsh, the default shell,
+# does not read the file.
 # Beside `~/.inputrc`, the binary of bash names `/etc/inputrc`, which
 # macOS 27.3.1 does not ship. A dotfiles repository of 2024 writes the readline
 # lines `set completion-ignore-case on` and `set match-hidden-files off` in
@@ -723,6 +739,18 @@ roles = ["workstation"]
 # `/usr/bin/find` needs a folder before its expression: `find -name {file}`
 # fails with `find: illegal option -- n`.
 #
+# On macOS 27.3.1, `uname` prints `Darwin`, with a capital D. So
+# `uname | grep -q darwin` finds no match there, and `uname | grep -vq darwin`
+# finds one. A dotfiles repository of 2022 used the second test to set an alias
+# of `ls` on Linux alone, with `--group-directories-first`, an option of GNU
+# `ls`. The alias also applied on macOS. The `ls` of macOS 27.3.1 rejects that
+# option, like `--time-style` and `--human-readable`: each one fails with
+# `ls: unrecognized option` and the exit code 1. `grep -i` matches both
+# spellings. `$OSTYPE` starts with `darwin` in lowercase: zsh 5.9 gives
+# `darwin26.0`, and `/bin/bash` 3.2.57 and `/bin/sh` give `darwin26`. These
+# values name the version of Darwin that built each shell: `uname -r` gives
+# `27.3.0`.
+#
 # On macOS 27.3.1, `/sbin` holds `md5sum`, `sha1sum` and `sha256sum` beside
 # `md5`, and `/etc/paths` puts `/sbin` in the `PATH`. The manual page of `md5`
 # says that their options and output match those of the GNU tools of the same
@@ -761,6 +789,13 @@ roles = ["workstation"]
 # `lsof -iTCP -sTCP:LISTEN -n -P` lists the TCP sockets that wait for a
 # connection, with their programs. Without `sudo`, it listed only the sockets of
 # the processes of the account.
+#
+# On macOS 27.3.1, `ps` has no `cmd` keyword. A `.zshrc` of 2022 sets
+# `ps -u $USER -o pid,%cpu,tty,cputime,cmd` as the command that lists the
+# processes for the completion of `kill` in zsh. In a test,
+# `ps -o pid,%cpu,tty,cputime,cmd` printed `ps: cmd: keyword not found`, then
+# the four other columns, and exited with 1. The manual page of `ps` gives
+# `args` and `command` for the command of a process with its arguments.
 #
 # On macOS 27.3.1, the manual page of `nc` says that `-x` names a proxy, and
 # `-X` its protocol: `4` or `5` for SOCKS, and `connect` for an HTTPS proxy.
@@ -804,6 +839,12 @@ roles = ["workstation"]
 # `/usr/bin/vim --version` lists `+clipboard`, and `has('clipboard_working')`
 # returns 1: the help of Vim 9.1 says that vim can then use the clipboard. A
 # `.vimrc` of 2013 yanks text to the pasteboard with the `*` register.
+#
+# On macOS 27.3.1, `has('darwin')` returns 0 in `/usr/bin/vim` and in the Neovim
+# 0.13.0 of Homebrew: neither help lists a feature of that name. Both return 1
+# for `has('mac')`, `has('macunix')`, `has('osx')` and `has('osxdarwin')`. A
+# Neovim configuration of 2022 tested `has('darwin')` to open a file with `open`
+# on macOS, then moved to `has('mac')`.
 #
 # A vimrc of 2021 gives the commands that install it for every account. It goes
 # to `/etc/vimrc` for vim, and to `/usr/share/nvim/sysinit.vim` for Neovim. On
