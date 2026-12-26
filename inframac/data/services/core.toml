@@ -1172,6 +1172,8 @@ description = "Thermal limits of the hardware."
 
 [daemon."com.apple.timed"]
 # On macOS 27.3.1, the manual page of `timed` says that it first appeared in Mac OS X 10.13, and that it reads the NTP server in `/etc/ntp.conf`. A report on macOS 10.12 set the clock with `ntpdate -sv {server}`, from the server that `systemsetup -getnetworktimeserver` printed. On macOS 27.3.1, `ntpdate` does not exist, and the manual page of `sntp` says that `sntp -S` sets the clock when the offset is more than 50 milliseconds.
+#
+# A dotfiles repository of 2024 changes that server by hand, in System Settings > General > Date & Time > Source. On macOS 27.3.1, the strings of that pane hold *Set time and date automatically* and *Source*. They also name the servers `time.apple.com.`, `time.euro.apple.com.` and `time.asia.apple.com.`. On a Mac under that version, `/etc/ntp.conf` held `server time.apple.com`.
 program = "/usr/libexec/timed"
 starts = ["at load", "kept alive", "every 3600 s", "on an event", "on demand"]
 added = "15.8.2"
