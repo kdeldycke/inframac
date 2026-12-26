@@ -265,6 +265,16 @@ roles = ["base"]
 # default, turns on the issue reporter, the surveys and the other ways to send
 # feedback, and the policy `EnableFeedback` sets it.
 #
+# A dotfiles repository of 2018 sets
+# `workbench.settings.enableNaturalLanguageSearch` to `false`. In VS Code
+# 1.148.0, that setting is `true` by default and carries the tag
+# `usesOnlineServices`: its description says that an online service of Microsoft
+# does the natural language search of the settings. In the code of that version,
+# `false` turns off two searches of the Settings editor: one that runs in VS
+# Code, and an AI search. The AI search asks the built-in extension
+# `GitHub.copilot-chat` 0.76.0, which offers it only while VS Code is signed in
+# to GitHub.
+#
 # A setup of 2020 holds `~/.vscode/argv.json`, the file of the command line
 # arguments that VS Code applies at each start. In VS Code 1.148.0, the crash
 # reporter starts when that file sets `enable-crash-reporter` to `true` and the
@@ -299,6 +309,9 @@ roles = ["base"]
 # that VS Code then sends no telemetry. VS Code 1.148.0 treats `settings.json`
 # as JSON with comments, and a `json` record fails on a file with a comment:
 # the test also reads whether the `settings.json` of a new account holds one.
+# Make the same record set `workbench.settings.enableNaturalLanguageSearch` to
+# `false`, once a test with a GitHub account shows that a search in the Settings
+# editor then sends no query out of VS Code.
 # ```
 
 # The workstation also installs pi, a coding agent. The changelog of pi 1.11.0

@@ -88,6 +88,25 @@ In Homebrew 7.0.22, `brew tap homebrew/core` stops with
 dependency that failed to install: it installs the other lines, then reports
 the failure.
 
+A Brewfile of 2018 taps `caskroom/cask`, `caskroom/fonts` and two other taps of
+the user `caskroom`. Homebrew 7.0.22 stops on each one with the tap that
+replaced it, like `caskroom/fonts was moved. Tap homebrew/cask-fonts instead.`
+The same Brewfile taps `homebrew/dupes`, `homebrew/fuse` and `homebrew/science`,
+and in 2019 `homebrew/versions` in place of `caskroom/versions`: Homebrew 7.0.22
+lists these four among its deprecated taps, and `brew tap` stops on each one. In
+2019, the Brewfile also taps `homebrew/eid` and `homebrew/fonts`, which that
+list does not hold, and which name no repository on GitHub: no test ran
+`brew tap` on them.
+
+That Brewfile of 2018 also gives `args: ['with-default-names']` to the formulae
+`grep` and `make`. `brew bundle install` passes each item of `args` to
+`brew install --formula` as an option, with `--` before it. In Homebrew 7.0.22,
+`brew info` lists no option for either formula, and
+`brew install --formula grep --with-default-names` stops with
+`Error: invalid option: --with-default-names`. Each formula puts its tool in
+`PATH` with a `g` before the name, like `gmake`, and its caveats give its
+`libexec/gnubin` folder, which holds the tool under the plain name.
+
 In Homebrew 7.0.22, `brew bundle dump` also writes the trust of the account,
 and `brew bundle install` trusts what these lines name before it loads any
 package of the Brewfile. A tap that the account trusts whole gets

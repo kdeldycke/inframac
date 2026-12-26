@@ -629,7 +629,10 @@ roles = ["workstation"]
 # `.bashrc` of 2021 runs `shopt -s globstar`, which fails there with
 # `shopt: globstar: invalid shell option name` and the exit code 1. In a test,
 # an interactive bash printed that error as it read such a file at its start,
-# then ran the rest of the file.
+# then ran the rest of the file. That bash has no `autocd` option either:
+# `shopt -s autocd` fails the same way. A `.bash_profile` of 2018 turns on both
+# options in a loop that sends the errors to `/dev/null`, so with that bash,
+# both stay off with no message.
 #
 # On macOS 27.3.1, `/bin/bash` misreads a quoted heredoc inside `$(...)`. A
 # lone backtick in the heredoc makes it look for a closing backtick up to the
@@ -843,6 +846,15 @@ roles = ["workstation"]
 # GNU sed 4.10 changes it to `y`. `\{0,1\}` makes a group optional in both, and
 # so does `?` with `-E`.
 #
+# On macOS 27.3.1, `/usr/bin/grep` reads `\?`, `\+` and `\|` in a basic regular
+# expression as GNU grep 3.12 does: `grep 'a\(x\)\?b'` matches both `ab` and
+# `axb`. Both also match a space or a tab with `\s`. A dotfiles repository of
+# 2018 lists the addresses of `ifconfig -a` with such a pattern and `grep -o`:
+# in a test, it printed each IPv4 and IPv6 address of the output. The formula
+# `grep` 3.12 of Homebrew, which a workstation installs, puts GNU grep in `PATH`
+# as `ggrep`. Its caveats say to put its `libexec/gnubin` folder first in
+# `PATH`, to run it as `grep`.
+#
 # On macOS 27.3.1, the `-i` option of `/usr/bin/sed` takes the extension of a
 # backup file, as its manual page says. So `sed -i -e 's/apple/pear/' fruit.txt`
 # keeps the old file as `fruit.txt-e`, then edits `fruit.txt`, and
@@ -888,6 +900,20 @@ roles = ["workstation"]
 # names. Setup scripts alias `sha256sum` to `shasum -a 256 -p` when no such
 # tool exists: `/usr/bin/shasum` 6.02 has no `-p` option, and
 # `shasum -a 256 -p {file}` fails with `Unknown option: p`.
+#
+# On macOS 27.3.1, `/usr/bin` holds `lwp-request` 6.44 of libwww-perl, but no
+# `GET`, `HEAD` or `POST`. Its manual page says that it takes the method from
+# the name of the program, unless `-m` gives one. A dotfiles repository of 2018
+# makes an alias of `lwp-request -m` for each of seven methods, like `HEAD`. The
+# volume of the system ignores case, so `/usr/bin/HEAD` is `/usr/bin/head`: with
+# no alias, `HEAD {url}` fails with `HEAD: {url}: No such file or directory`.
+# `/usr/bin` also lacks `hd` and `pcregrep`. The same repository makes `hd` an
+# alias of `hexdump -C` when no such command exists, and runs `pcregrep` in
+# another alias. Its alias `jsc` names
+# `/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Resources/jsc`,
+# which does not exist on that version: the repository sets the alias only when
+# that file exists. The shell of JavaScriptCore is in `Versions/A/Helpers`, and
+# in a test, `Helpers/jsc` ran a script file.
 #
 # On macOS 27.3.1, `/usr/bin/rsync` is openrsync: `rsync --version` prints
 # `openrsync: protocol version 29`, then `rsync version 2.6.9 compatible`. It

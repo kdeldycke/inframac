@@ -49,6 +49,8 @@ added = "15.8.2"
 #
 # On macOS 27.3.1, with the daemon off and no `/var/db/locate.database`, `/usr/bin/locate` exits with 1 and prints `WARNING: The locate database (/var/db/locate.database) does not exist.` It then gives `sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.locate.plist`, which turns the daemon on. The property list starts `locate.updatedb` each Saturday at 3:15, and keeps it alive while that file does not exist.
 #
+# A `.zshrc` of 2018 exports `LOCATE_PATH=/var/db/locate.database`. On macOS 27.3.1, the manual page of `locate` says that `LOCATE_PATH` names the database when `-d` names none, and its example of `-d` gives that file as the default database: the line changes nothing.
+#
 # Setup scripts make `locate` an alias of `mdfind -name`, which searches the index of Spotlight for file names only, as its manual page says. On a laptop under macOS 27.3.1, it found `/private/etc/zshrc_Apple_Terminal`, but not `/usr/libexec/locate.updatedb`.
 program = "/usr/libexec/locate.updatedb"
 starts = ["kept alive", "on a schedule"]
