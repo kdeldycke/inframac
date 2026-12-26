@@ -332,7 +332,12 @@ roles = ["workstation"]
 # of macOS can write `/etc/paths` again, and drop a line added to it, where a
 # file of `/etc/paths.d` stays. On a desktop under macOS 27.3.1, `/etc/paths`
 # and `/etc/zprofile` have the modification time of the files that the update
-# to macOS 27.3 installed.
+# to macOS 27.3 installed. On a Mac under that version, `/etc/bashrc` and
+# `/etc/zshrc` have it too. A setup of March 2026 that names no version of
+# macOS says that a restart puts these two files and an `/etc/zshenv` back as
+# regular files, in place of the links that it writes there. So it moves each
+# one that is not a link aside, before it writes its links again. No test
+# checked a restart.
 #
 # On macOS 27.3.1, the template of the data volume holds two files of
 # `/etc/paths.d`. `pkgutil --file-info` names their package,

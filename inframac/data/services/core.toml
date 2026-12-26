@@ -734,6 +734,8 @@ description = "The login window, and the session of each account that is logged 
 #
 # A report of 2016 on OS X says that `open location` of AppleScript dropped the part of a `file:` URL after `#` when the file carried the `com.apple.quarantine` attribute. The whole URL reached the browser once `xattr -d com.apple.quarantine` removed the attribute, or when the script named the browser with `tell application`.
 #
+# A setup of September 2024 that names no version of macOS says that `open -a` right after a `killall` of the same app fails sometimes, with `The application /Applications/Hammerspoon.app cannot be opened for an unexpected reason, error=Error Domain=NSOSStatusErrorDomain Code=-600 "procNotFound: no eligible process with specified descriptor" UserInfo={_LSLine=376, _LSFunction=_LSAnnotateAndSendAppleEventWithOptions}`. It waits 1 second between the two commands. No test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 92 MB, for the system and in the sessions of 3 accounts.
 program = "/usr/libexec/lsd"
 starts = ["on demand"]

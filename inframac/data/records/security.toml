@@ -447,7 +447,8 @@ roles = ["workstation"]
 # can add `auth sufficient pam_tid.so` at the top of that file: the playbook
 # keeps that task in a comment. On macOS 27.3.1, that file has the mode 444, and
 # its first line, `auth include sudo_local`, reads this file before its other
-# modules.
+# modules. A setup of 2022 says that each update of macOS writes
+# `/etc/pam.d/sudo` again, and so drops a `pam_tid.so` line added to it.
 [[file]]
 path = "/etc/pam.d/sudo_local"
 content = """

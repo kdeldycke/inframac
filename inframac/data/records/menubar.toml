@@ -223,6 +223,30 @@ key = "KeyboardBrightness"
 value = 8
 roles = ["owner"]
 
+# A setup of October 2024 that names no version of macOS gives 9 to
+# `MusicRecognition`, to show Music Recognition in Control Center only. It
+# gives 9 to `Display` too, and 8 to the other items that it keeps out of the
+# menu bar, as it says that most of them stay in Control Center. Among these,
+# it gives 8 to `AudioVideoModule`, `BentoBox`, `DoNotDisturb`, `Shortcuts` and
+# `StateManager`, which this file does not write. The binary of Control Center
+# of macOS 27.3.1 carries `AudioVideoModule`, `BentoBox` and `Shortcuts`: no
+# test checked what these values change. The setup writes them through
+# `~/Library/Preferences/ByHost/com.apple.controlcenter.plist`, with no host
+# UUID: see the configuration page.
+#
+# The same setup writes `WFShazamMediaActionShowWhenRun` and
+# `WFShazamMediaActionErrorIfNotRecognized` at `true`, and `addToLibrary` at
+# `false`, in the domain `com.apple.musicrecognition.RecognizeMusicIntent`. On
+# macOS 27.3.1, the shared cache carries that domain and both keys that start
+# with `WFShazamMediaAction`, and `toolkitd` carries the domain. No test
+# checked what these keys change.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, set `MusicRecognition` of the current host to
+# 9, start Control Center again, and check where Music Recognition shows. If 9
+# shows it in Control Center only and 8 does not, write 9 for each item under
+# *Control Center only*.
+# ```
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true

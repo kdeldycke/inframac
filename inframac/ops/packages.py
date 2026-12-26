@@ -369,7 +369,13 @@ The `--appdir` option picks the folder of the apps in the same way. A setup
 guide gives `--appdir=~/Applications` to each cask, for an account that is not
 an administrator. On macOS 27.3.1, `/Applications` belongs to root and to the
 group `admin`, with the mode `drwxrwxr-x`, so such an account cannot write
-there.
+there. From 2022 to 2026, a setup gives `--appdir` a folder of the home of the
+account to each cask, and `/Applications` to a few of them. It says that
+1Password warns that it neither fills nor saves logins in browsers from another
+folder, and in 2023, that Docker Desktop must be in `/Applications`. It also
+copies the `op` command of 1Password to `/usr/local/bin`, as root, as it says
+that the integration of the app with its command needs that path. No test
+checked these claims.
 
 In an upgrade, Homebrew 7.0.22 puts the new contents of an app in its existing
 folder, and keeps the folder: a comment of its source says that macOS takes an
