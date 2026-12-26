@@ -632,6 +632,13 @@ roles = ["workstation"]
 # help folder of the zsh of Homebrew. The function of the zsh 5.9.3 of Homebrew
 # already looks in that folder when `HELPDIR` is not set.
 #
+# A `.zshrc` of 2025 aliases `please` to `sudo !!`, to run the last command
+# again with `sudo`. On macOS 27.3.1, the manual page `zshexpn` of zsh 5.9 says
+# that zsh expands the history before the aliases, and only in an interactive
+# shell. In a test with `zsh -f -i`, the line `echo !!` printed the line before
+# it, while an alias `again` of `echo !!`, read from a file with `source`,
+# printed `!!`. So that alias gives `sudo` the word `!!` as its command.
+#
 # On macOS 27.3.1, `sshd` runs the command of `ssh {host} {command}` with the
 # `-c` option of the shell of the account, as its manual page says. That zsh is
 # no login shell and no interactive shell, so it reads `~/.zshenv` alone, and
@@ -758,6 +765,13 @@ roles = ["workstation"]
 # `shopt -s autocd` fails the same way. A `.bash_profile` of 2018 turns on both
 # options in a loop that sends the errors to `/dev/null`, so with that bash,
 # both stay off with no message.
+#
+# On macOS 27.3.1, the `echo` of `/bin/bash` prints `\n` as a backslash and an
+# `n`, and turns it into a new line only after `-e`. In 2025, a setup script
+# whose first line is `#!/bin/bash` ended its messages with `\n`, then printed
+# each blank line with an `echo` alone in its place. `/bin/sh` runs the same
+# bash in POSIX mode, where `echo` reads `\n` as a new line and prints `-e` as
+# text. zsh 5.9 reads `\n` as a new line, with or without `-e`.
 #
 # A setup script of 2019 copies its Git files, `.gitconfig` and `.gitignore`,
 # to the home folder with `sudo cp -r -f ./gitfiles/* ~/`, then with
@@ -1453,6 +1467,13 @@ roles = ["workstation"]
 # second name of the entry `iTerm.app`, with 256 colors. `iTerm.app` carries no
 # `sitm` or `ritm`, and no `Ss` or `Se`, which set and reset the shape of the
 # cursor.
+#
+# A `.zshrc` of 2025 aliases `cls` to `clear && printf '\e[3J'`, to clear the
+# scrollback of the terminal too. On macOS 27.3.1, the manual page of `clear`
+# says that it also clears the scrollback when the terminfo entry defines the
+# extended capability `E3`. The entry `xterm-256color` defines it as `\E[3J`,
+# and with that `TERM`, `clear` printed `\E[3J\E[H\E[2J`. So the `printf` sends
+# that sequence a second time.
 #
 # The documentation of Ghostty gives two features of
 # `shell-integration-features` for `xterm-ghostty` over SSH, since its version

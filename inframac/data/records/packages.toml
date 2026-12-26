@@ -81,6 +81,10 @@
 # about 8 GB, with `xcodebuild -downloadPlatform iOS`. No test checked these
 # commands.
 #
+# A setup script of 2025 installs Xcode with `brew install --cask xcode`.
+# Homebrew 7.0.22 has no cask of that name: `brew info --cask xcode` fails with
+# `Error: Cask 'xcode' is unavailable: No Cask with this name exists.`
+#
 # A setup script of 2021 writes
 # `~/Library/Developer/Xcode/UserData/IDETemplateMacros.plist`, with an empty
 # string for `FILEHEADER`. A help page of Xcode of 2015 says that this text
