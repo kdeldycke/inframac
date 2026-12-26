@@ -81,6 +81,13 @@ roles = ["owner"]
 # `TrackpadThreeFingerTapGesture` and `com.apple.trackpad.forceClick`. No test
 # checked these keys.
 #
+# A setup of 2026 sets `SecondClickThreshold` of
+# `com.apple.AppleMultitouchTrackpad` to 0, beside `FirstClickThreshold` at 0.
+# On a Mac under macOS 27.3.1, that domain held both keys at 1. The shared cache
+# of that version carries them beside `ClickPressureLevel` and
+# `DeepClickPressureLevel`, and the Trackpad pane offers *Light*, *Medium* and
+# *Firm* for *Click*: no test checked which keys each choice writes.
+#
 # On macOS 27.3.1, the trackpad options of the Pointer Control settings of
 # Accessibility offer three styles of dragging: *without drag lock*, *with drag
 # lock* and *three finger drag*. A setup guide of 2016 turns on three finger
@@ -114,7 +121,10 @@ roles = ["owner"]
 # values to both domains of the trackpad, with `false` in place of 0 for the
 # first three. `TrackpadThreeFingerTapGesture` is 2, `TrackpadPinch`,
 # `TrackpadRotate` and `TrackpadTwoFingerDoubleTapGesture` are 1, and
-# `TrackpadTwoFingerFromRightEdgeSwipeGesture` is 3. The key scan of
+# `TrackpadTwoFingerFromRightEdgeSwipeGesture` is 3. `TrackpadMomentumScroll` is
+# `true`, and `TrackpadFourFingerPinchGesture`,
+# `TrackpadFourFingerHorizSwipeGesture` and `TrackpadFourFingerVertSwipeGesture`
+# are 2: another setup of 2026 writes these four values. The key scan of
 # `lint-records` reads no kernel extension: it finds `DragLock` in the shared
 # cache alone, and `TrackpadHandResting` in no binary.
 #
@@ -372,6 +382,10 @@ roles = ["owner", "admin", "guest"]
 # searches the output of `hidutil property --get UserKeyMapping` for
 # `HIDKeyboardModifierMappingDst = 30064771296`, the same value in decimal: no
 # test checked that output.
+#
+# A setup of 2026 maps Caps Lock to 0, with a launch agent of the same kind, to
+# turn the key off so that a key remapping app can take it. It later dropped
+# that agent and kept the app: no test checked the mapping.
 
 # A setup of 2023 writes `~/Library/KeyBindings/DefaultKeyBinding.dict`, which
 # adds to the key bindings of the Cocoa text system. It stops the alert sound of
@@ -479,6 +493,13 @@ roles = ["owner", "admin", "guest"]
 # `DefaultShortcutsTable.xml` of the Keyboard settings lists no *Switch to
 # Desktop* shortcut, only 79 to 82, which move to the Desktop on the left or the
 # right: no test checked whether *Switch to Desktop 1* is on by default.
+#
+# A setup of 2026 turns SIP partly off for such a window manager on Apple
+# silicon, with `csrutil enable --without fs --without debug --without nvram` in
+# recoveryOS. It then runs `sudo nvram boot-args=-arm64e_preview_abi`, which it
+# says lets macOS run arm64e code that Apple did not sign, and restarts. On
+# macOS 27.3.1, the kernels of `/System/Library/Kernels` carry the boot argument
+# `serverperfmode`, and not `arm64e_preview_abi`: no test checked that argument.
 #
 # A report on macOS 26.6 says that the private calls that move a window to
 # another Space, like `SLSAddWindowsToSpaces`, fail from any process but the

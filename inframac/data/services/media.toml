@@ -125,6 +125,8 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.mediaremoted"]
+# A script of 2026 says that from macOS 15.4, MediaRemote answers `MRMediaRemoteGetNowPlayingInfo` with nothing unless the calling process carries the signature of Apple. To read what plays, the script loads its own library into `/usr/bin/perl`, which Apple signs as a platform binary. On macOS 27.3.1, `mediaremoted` carries the log line `Client: %@ is not entitled for NowPlaying access for: %@`, and `codesign` shows a platform identifier for `/usr/bin/perl`: no test checked the claim.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 11 MB, for the system.
 program = "/System/Library/PrivateFrameworks/MediaRemote.framework/Support/mediaremoted"
 starts = ["kept alive", "on an event", "on demand"]

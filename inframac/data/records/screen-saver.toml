@@ -1,5 +1,8 @@
 # Start screen saver after 10 minutes
 # (mSCP: `system_settings_screensaver_timeout_enforce`)
+#
+# A setup of 2026 writes this key without the current host. No test checked
+# whether the screen saver of macOS 27.3 reads it there.
 [[defaults]]
 domain = "com.apple.screensaver"
 current-host = true

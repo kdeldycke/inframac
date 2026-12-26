@@ -80,6 +80,19 @@ tested = { "27.3.1" = "works" }
 # of users instead, `SHOWOTHERUSERS_MANAGED` adds the item Other... to the list,
 # says the login window payload of the device management reference of macOS
 # 27.3. ManagedClient of macOS 27.3.1 carries that key.
+#
+# On macOS 27.3.1, `loginwindow` carries the special user names `>power`,
+# `>restart`, `>restarttoguest`, `>restarttoresetpassword` and `>exit`, and no
+# `>console`. The same payload says that with `DisableConsoleAccess` at `true`,
+# the system ignores the special user name `>console`, which gives a command
+# line. A setup of 2026 sets that key in this domain, and the shared cache of
+# macOS 27.3.1 carries it.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, type `>console` as the name at the login
+# window. If a command line opens, add a record of `DisableConsoleAccess` at
+# `true` for the `base` role, and check that the name then opens nothing.
+# ```
 [[defaults]]
 domain = "/Library/Preferences/com.apple.loginwindow"
 key = "SHOWFULLNAME"
