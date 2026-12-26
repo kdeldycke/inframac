@@ -444,7 +444,10 @@ roles = ["desktop"]
 # A report of 2025 says that `mas install` exited with 0 when the install
 # failed, and that `mas account` does not work from macOS 12. In `mas` 7.0.0,
 # `mas help` gives `signout`, but no command to sign in and no `account`
-# command.
+# command. A setup script of 2018 runs `mas signin` with an Apple Account
+# before `mas install`. On macOS 27.3.1, that command fails in `mas` 7.0.0
+# with `Error: 2 unexpected arguments: 'signin', '{account}'` and the exit
+# code 64.
 #
 # In `mas` 7.0.0, `get`, `install`, `lucky`, `update` and `uninstall` need root.
 # Without root, `mas` runs `/usr/bin/sudo` itself: `sudo` then uses its cached
