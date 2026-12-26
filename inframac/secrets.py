@@ -39,6 +39,26 @@ REFERENCE_RE: Final = re.compile(
 )
 """A reference to a generic password of the login keychain."""
 
+LOOKUP_SCRIPT: Final = """\
+out=$("$0" find-generic-password "$@" -g 2>&1 >/dev/null) || exit
+line=$(printf '%s\\n' "$out" | /usr/bin/sed -n 's/^password: //p')
+case $line in
+0x*) hex=${line%%" "*}; printf '%s' "${hex#0x}" | /usr/bin/xxd -r -p ;;
+*) line=${line#\\"}; printf '%s' "${line%\\"}" ;;
+esac
+echo
+"""
+"""Print the generic password that its arguments find, and a newline: `$0` is
+`security`.
+
+On macOS 27.3.1, `security find-generic-password -w` prints a password as hex
+once it holds a byte outside printable ASCII, like an accented letter, a tab or
+a newline, whatever the locale. It prints `deadbeef` as is, so its output
+alone cannot tell the two forms apart. With `-g`, the `password:` line on
+standard error starts with `0x` and the hex for the first form, and holds the
+quoted text alone for the second. The script decodes the hex with `xxd -r -p`,
+and exits with the code of `security`, like 44 for a missing item."""
+
 
 @dataclass(frozen=True)
 class SecretReference:
@@ -67,32 +87,26 @@ class SecretReference:
         return cls(match["service"], match["account"])
 
     def lookup_argv(self) -> list[str]:
-        """The command that prints the secret."""
-        argv = [SECURITY, "find-generic-password", "-s", self.service]
+        """The command that prints the secret, through {data}`LOOKUP_SCRIPT`."""
+        argv = ["/bin/sh", "-c", LOOKUP_SCRIPT, SECURITY, "-s", self.service]
         if self.account:
             argv.extend(("-a", self.account))
-        argv.append("-w")
         return argv
 
     def reveal(self) -> str:
         """Read the secret from the keychain of the controller.
 
         The value goes to no log: the caller passes it to a command as a
-        secret, which masks it.
+        secret, which masks it. It is read as bytes: the text mode of
+        `subprocess` would turn a carriage return into a newline.
 
         :raises LookupError: when the keychain holds no such item.
         """
-        result = subprocess.run(
-            self.lookup_argv(),
-            capture_output=True,
-            text=True,
-            encoding="UTF-8",
-            check=False,
-        )
+        result = subprocess.run(self.lookup_argv(), capture_output=True, check=False)
         if result.returncode:
             msg = f"The keychain of the controller holds no {self}: add it there."
             raise LookupError(msg)
-        return result.stdout.removesuffix("\n")
+        return result.stdout.decode("UTF-8").removesuffix("\n")
 
     def __str__(self) -> str:
         suffix = f"/{self.account}" if self.account else ""

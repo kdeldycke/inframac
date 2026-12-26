@@ -14,6 +14,7 @@ import pytest
 
 from inframac.engine.plan import Status
 from inframac.ops import favorite_servers
+from inframac.ops.keychain import digest
 from inframac.ops.privacy import QUERY
 from inframac.ops.profiles import installed_profiles
 from inframac.secrets import SecretReference
@@ -65,6 +66,36 @@ def test_a_locked_keychain_is_an_error_and_not_a_missing_item(secret):
     assert outcomes[0].status == Status.ERROR
     assert outcomes[0].note.startswith("The login keychain of alice is locked")
     assert not outcomes[0].steps
+
+
+def test_a_password_with_a_newline_is_an_error_and_writes_nothing(monkeypatch):
+    monkeypatch.setattr(SecretReference, "reveal", lambda self: "sun\nrain")
+    outcomes = plan(FakeMac(), KEYCHAIN)
+    assert outcomes[0].status == Status.ERROR
+    assert outcomes[0].note == (
+        "keychain:weather-api holds a newline, where `security -i` cuts it."
+    )
+    assert not outcomes[0].steps
+
+
+@pytest.mark.parametrize(
+    ("password", "printed_digest"),
+    [
+        (
+            "deadbeef",
+            "f22136124cd3e1d65a48487cecf310771b2fd1e83dc032e3d19724160ac0ff71",
+        ),
+        ("café", "151ad146ed4da3e8b940cf0b2d6c5e3b3b6f4b322f068077fff4271ab73b561e"),
+        (
+            "tab\there",
+            "db037241f8abc5664bbd3ce3f719d9ce8f090a2f96a7c85ba1c193313fcac810",
+        ),
+    ],
+)
+def test_the_digest_of_a_password_is_the_one_of_the_mac(password, printed_digest):
+    """The digests that `DIGEST_SCRIPT` printed on macOS 27.3.1, where
+    `security find-generic-password -w` printed the last two in hex."""
+    assert digest(password) == printed_digest
 
 
 LOGIN_ITEM = """

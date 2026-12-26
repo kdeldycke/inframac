@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import shlex
 import socket
 import stat
+import sys
 
 import pytest
 
@@ -21,7 +23,7 @@ from inframac.ops.filevault import (
     unlock,
     unlock_reachable,
 )
-from inframac.secrets import SecretReference, askpass_program
+from inframac.secrets import LOOKUP_SCRIPT, SecretReference, askpass_program
 
 from .fake_mac import FakeMac
 from .test_engine import apply, plan, records
@@ -63,13 +65,66 @@ def test_the_askpass_program_holds_the_lookup_not_the_secret():
         text = program.read_text(encoding="UTF-8")
         mode = stat.S_IMODE(program.stat().st_mode)
         folder_mode = stat.S_IMODE(program.parent.stat().st_mode)
-    assert text == (
-        "#!/bin/sh\n"
-        "exec /usr/bin/security find-generic-password -s lab-admin -a alice -w\n"
-    )
+    lookup = ["/bin/sh", "-c", LOOKUP_SCRIPT, "/usr/bin/security", "-s", "lab-admin"]
+    assert text == f"#!/bin/sh\nexec {shlex.join([*lookup, '-a', 'alice'])}\n"
     assert mode == 0o700
     assert folder_mode == 0o700
     assert not program.exists()
+
+
+STUB = """\
+#!/bin/sh
+case " $* " in
+*" -w "*) printf '%s\\n' "$PRINTED" ;;
+*) echo 'class: "genp"'; printf '%s\\n' "$LINE" >&2 ;;
+esac
+exit "${CODE:-0}"
+"""
+"""A `security` that prints `$PRINTED` for `-w`, and `$LINE` on standard error
+otherwise, as for `-g`."""
+
+
+@pytest.fixture
+def security(tmp_path, monkeypatch):
+    """Run each lookup of a secret through `STUB`."""
+    stub = tmp_path / "security"
+    stub.write_text(STUB, encoding="UTF-8")
+    stub.chmod(0o755)
+    monkeypatch.setattr("inframac.secrets.SECURITY", str(stub))
+    return monkeypatch
+
+
+macos_only = pytest.mark.skipif(
+    sys.platform != "darwin", reason="Runs the tools of macOS."
+)
+
+
+@macos_only
+@pytest.mark.parametrize(
+    ("line", "printed", "password"),
+    [
+        ('password: "trailing "', "trailing ", "trailing "),
+        ('password: "deadbeef"', "deadbeef", "deadbeef"),
+        ('password: 0x636166C3A9  "caf\\303\\251"', "636166c3a9", "café"),
+        ('password: 0x6122625C63  "a"b\\134c"', 'a"b\\c', 'a"b\\c'),
+        ("password: 0x090D ", "090d", "\t\r"),
+        ("password: ", "", ""),
+    ],
+)
+def test_a_secret_comes_back_as_text_and_not_as_hex(security, line, printed, password):
+    """What `security find-generic-password` printed on macOS 27.3.1, with
+    `-g` and with `-w`."""
+    security.setenv("LINE", line)
+    security.setenv("PRINTED", printed)
+    assert SecretReference("weather-api").reveal() == password
+
+
+@macos_only
+def test_a_missing_secret_is_a_lookup_error(security):
+    security.setenv("LINE", "security: SecKeychainSearchCopyNext: not found.")
+    security.setenv("CODE", "44")
+    with pytest.raises(LookupError, match="holds no keychain:weather-api"):
+        SecretReference("weather-api").reveal()
 
 
 def test_the_inventory_reads_the_unlock_table():

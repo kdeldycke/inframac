@@ -22,8 +22,14 @@ person, `security` included.
 
 On macOS 27.3.1, `security -i` reads one command per line: a quoted value ends
 at a newline, and the rest of the value runs as the next command, which fails
-with `security: unknown command`. A report of August 2026 says that a newline
-in a password cuts the stored password there.
+with `security: unknown command`. The item then holds the text before the
+newline, and `security -i` exits with 1. So the record reports an error for a
+password that holds a newline, and writes nothing. An accented letter, a tab, a
+carriage return or an emoji reaches the item unchanged.
+
+`security find-generic-password -w` prints a password as hex once it holds a
+byte outside printable ASCII: see {data}`inframac.secrets.LOOKUP_SCRIPT`.
+`DIGEST_SCRIPT` hashes what it prints, so {func}`digest` hashes the same form.
 
 On macOS 27.3.1, `security find-generic-password` exits with 44 for a missing
 item, after `security: SecKeychainSearchCopyNext: The specified item could not
@@ -84,9 +90,16 @@ def quote(text: str) -> str:
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def printed(secret: str) -> str:
+    """`secret` as `security find-generic-password -w` prints it: in hex once it
+    holds a byte outside printable ASCII."""
+    data = secret.encode("UTF-8")
+    return secret if all(0x20 <= byte <= 0x7E for byte in data) else data.hex()
+
+
 def digest(secret: str) -> str:
     """The SHA-256 digest that {data}`DIGEST_SCRIPT` prints for `secret`."""
-    return hashlib.sha256((secret + "\n").encode("UTF-8")).hexdigest()
+    return hashlib.sha256((printed(secret) + "\n").encode("UTF-8")).hexdigest()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -129,6 +142,9 @@ class KeychainRecord(Record):
             secret = SecretReference.parse(self.password).reveal()
         except LookupError as ex:
             return scope.outcome(self, Status.ERROR, note=str(ex))
+        if "\n" in secret:
+            note = f"{self.password} holds a newline, where `security -i` cuts it."
+            return scope.outcome(self, Status.ERROR, note=note)
         result = scope.target.run(
             ["/bin/sh", "-c", DIGEST_SCRIPT, "inframac", self.service, account],
             account=scope.run_as,

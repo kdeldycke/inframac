@@ -56,6 +56,7 @@
 - Fix the reports of `sweep` and `no-acl` records, which counted one entry as `1 entries`.
 - Fix `json` records, which replaced a symbolic link with a copy of its file to change a value: that is now an error.
 - Fix `keychain` records, which reported a missing item while the login keychain of the account was locked: that is now an error.
+- Fix the passwords read from the keychain of the controller, which came out in hex when they held a character outside ASCII, like an accent.
 - Fix the page of each service whose daemon and agent share a paragraph of notes, which showed it twice.
 - Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
 - Open each record section of the pages of records with its roles, its lines on GitHub and, once retired, its release, successor and tests.
