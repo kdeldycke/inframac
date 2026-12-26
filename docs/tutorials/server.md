@@ -368,7 +368,7 @@ Memory in use is the anonymous memory that is not purgeable, plus the wired and 
 
 On the same Mac under macOS 27.3.1, one sample 12 minutes after a startup with SIP on counted 271 processes at the login window, and 3.2 GB of memory in use. With `csrutil enable --without fs` and the records of the role, it counted 168 processes and 2.3 GB. 12 minutes after the login of an `admin` account made for the test, which ran no server, the account ran 370 processes with SIP on, 64 with `--without fs`, and 63 with SIP off.
 
-The column `--without fs` comes from `csrutil status` and `bputil -d` under `csrutil enable --without fs`, and from tests as root: a write to `TCC.db` and to `/Library/Apple` worked.
+The column `--without fs` comes from `csrutil status` and `bputil -d` under `csrutil enable --without fs`, and from tests as root: a write to `TCC.db` and to `/Library/Apple` worked. So did a read of the Documents and Desktop folders of an account, by a `launchd` daemon without full disk access.
 
 |                                                                                 |    SIP on     |   `--without fs`    |       SIP off       |
 | :------------------------------------------------------------------------------ | :-----------: | :-----------------: | :-----------------: |
@@ -377,6 +377,7 @@ The column `--without fs` comes from `csrutil status` and `bputil -d` under `csr
 | The Mac starts only a macOS that Apple signed                                   |      ✅       |         ❌          |         ❌          |
 | The Mac loads only the kernel extensions of macOS                               |      ✅       |         ✅          |         ❌          |
 | Root cannot change the protected files of macOS, like the rules of XProtect     |      ✅       |         ❌          |         ❌          |
+| Root without full disk access cannot read the Documents folder of an account    |      ✅       |         ❌          |      untested       |
 | Root cannot attach a debugger to the processes of macOS, like the window server |      ✅       |         ✅          |         ❌          |
 | The system volume stays sealed                                                  |      ✅       |         ✅          |         ✅          |
 | SSH, Screen Sharing and Tailscale work                                          |      ✅       |         ✅          |         ✅          |
@@ -407,7 +408,7 @@ SIP limits what root can do. It does not keep an account from becoming root, and
 - Root can attach to the processes of macOS, like the window server, which draws the screen and receives the keystrokes of every session.
 - Root can change the rules of XProtect, and the Mac loads any kernel extension, so a compromise is harder to find.
 
-With `csrutil enable --without fs`, only the change of the rules of XProtect stays: `csrutil status` lists `Debugging Restrictions` and `Kext Signing` as enabled. Root can also write `TCC.db`, which holds the privacy permissions of every account.
+With `csrutil enable --without fs`, only the change of the rules of XProtect stays: `csrutil status` lists `Debugging Restrictions` and `Kext Signing` as enabled. Root can also write `TCC.db`, which holds the privacy permissions of every account. On macOS 27.3.1, a `launchd` daemon of root without full disk access also read the folders of an account that need a privacy permission, like Documents and Desktop.
 
 So the risk of SIP off depends on who can become root, and on whose sessions root can then watch. On a server, the `sudo` rule gives root, with no password, to each process of the account that the controller connects as.
 

@@ -55,8 +55,10 @@ On a Mac with macOS 27.3 or later, give the app that runs inframac, like Termina
 
 A report on macOS 27.0 says that `defaults write com.apple.universalaccess` fails with `Could not write domain com.apple.universalaccess` in a process without full disk access, and that a read of the domain works. A report on macOS 10.15 shows the line `Could not write domain com.apple.universalaccess; exiting` for each of five keys of that domain, like `closeViewZoomFollowsFocus`. A setup script stopped writing four keys of that domain in April 2020, like `reduceTransparency`, in a commit that says that they do not work. The same script writes `reduceMotion` and `reduceTransparency` again from September 2024. The `defaults` records of that domain, like `reduceMotion`, name no gate.
 
+On a server under macOS 27.3.1 with `csrutil enable --without fs`, a `launchd` daemon without full disk access wrote a key of that domain as an account. The same daemon also read the preferences of Safari in its container, which macOS otherwise hides from a process without that access. So that Mac cannot tell whether the write needs the access.
+
 ```{todo}
-On macOS 27.3, write a key of `com.apple.universalaccess` from a process without full disk access. If the write fails, give the `defaults` records of that domain the `full-disk-access` gate.
+On macOS 27.3 with SIP on, write a key of `com.apple.universalaccess` from a process without full disk access. If the write fails, give the `defaults` records of that domain the `full-disk-access` gate.
 ```
 
 A report on macOS 27.0 says that, without the Automation of System Events, `osascript` waits on a command to System Events, then fails with `-1712`, the timeout of an Apple event. A `login-item` record reports ✋ blocked on the refusal `-1743` alone, and ❗ error on another failure.
