@@ -26,6 +26,24 @@
 # for one shell. A Mac under that version with no Xcode printed
 # `/Library/Developer/CommandLineTools` for `xcode-select -p`.
 #
+# A setup script of 2026 says that `xcode-select -p` succeeds even when the
+# active developer directory is an Xcode that was deleted, and that `git` then
+# fails. It tells the person to run `sudo xcode-select -r`. On macOS 27.3.1,
+# the manual page of `xcode-select` says that `-r` goes back to the default
+# search, and needs root. In a test on that version, with `DEVELOPER_DIR` at a
+# folder that did not exist, `xcode-select -p` printed that folder and exited
+# with 0, and `git --version` failed with
+# `xcrun: error: missing DEVELOPER_DIR path:` and the folder.
+#
+# ```{todo}
+# On a test Mac with Xcode, select it with
+# `sudo xcode-select --switch /Applications/Xcode.app`, move Xcode to the
+# Trash, then run `check` on this record. If the check of the Command Line
+# Tools passes while `git --version` fails, make that check also test that the
+# folder that `xcode-select -p` prints exists, and make this record run
+# `xcode-select -r` when it does not.
+# ```
+#
 # A setup of 2026 installs no `sourcekit-lsp`, the language server of Swift, and
 # says that the Command Line Tools hold it, at `/usr/bin/sourcekit-lsp`. On
 # macOS 27.3.1, that file and 77 other commands of `/usr/bin`, like `g++` and
@@ -448,6 +466,17 @@ roles = ["desktop"]
 # before `mas install`. On macOS 27.3.1, that command fails in `mas` 7.0.0
 # with `Error: 2 unexpected arguments: 'signin', '{account}'` and the exit
 # code 64.
+#
+# A setup script of October 2026 says that `mas install` asks for the sign-in
+# of an Apple Account when the App Store has none. It says that after a new
+# install of macOS, this window opened off the screen, with no way to move it,
+# and tells the person to sign in to the App Store app first. To close such a
+# window, it gives `killall storeagent`, or `kill -9` of what
+# `pgrep storeagent` prints. On macOS 27.3.1, the system volume holds no
+# program named `storeagent`, and `killall -s storeagent` printed
+# `No matching processes belonging to you were found`. `pgrep` matches a part
+# of the name: `pgrep -l storeagent` printed `appstoreagent`, the agent of the
+# App Store, so that `kill -9` stops it.
 #
 # In `mas` 7.0.0, `get`, `install`, `lucky`, `update` and `uninstall` need root.
 # Without root, `mas` runs `/usr/bin/sudo` itself: `sudo` then uses its cached

@@ -42,6 +42,16 @@ roles = ["workstation", "owner"]
 # terminal to gpg-agent, from `GPG_TTY`, as `OPTION ttyname`. gpg-agent then
 # started `/usr/bin/tty` as its pinentry, and read `not a tty` from it. So under
 # gpg-agent, such a wrapper always runs pinentry-mac.
+#
+# A setup script of 2026 installs GnuPG with no pinentry-mac. It encrypts an
+# archive that `tar` writes to a pipe, with `gpg --symmetric`. It says that
+# this failed with
+# `gpg: problem with the agent: Inappropriate ioctl for device`, then
+# `gpg: error creating passphrase: Operation cancelled`, when `GPG_TTY` was
+# not set: the standard input of `gpg` was a pipe, so pinentry had no
+# terminal. It exports `GPG_TTY` from `tty` first. The manual page of
+# gpg-agent of GnuPG 2.5.24 asks for this export in the startup file of each
+# shell. No test checked such a pipe with pinentry-mac.
 [[link]]
 path = "/opt/homebrew/opt/pinentry/bin/pinentry"
 target = "/opt/homebrew/bin/pinentry-mac"

@@ -685,6 +685,13 @@ roles = ["workstation"]
 # `bad substitution` in a function stopped that function, and the script went on
 # with its next command.
 #
+# On macOS 27.3.1, `/bin/bash` counts an empty array as unset under `set -u`.
+# In a test with a script file, `for f in "${fruit[@]}"` stopped the script
+# with `fruit[@]: unbound variable` and the exit code 1. `${#fruit[@]}` gave 0,
+# and `${fruit[@]+"${fruit[@]}"}` gave nothing, with no error. A setup script
+# of 2026 tests `(( ${#fruit[@]} ))` before it expands such an array. zsh 5.9
+# expands an empty array with no error under `set -u`.
+#
 # On macOS 27.3.1, `/bin/bash` has no `globstar` option, for the `**` pattern. A
 # `.bashrc` of 2021 runs `shopt -s globstar`, which fails there with
 # `shopt: globstar: invalid shell option name` and the exit code 1. In a test,
@@ -971,6 +978,17 @@ roles = ["workstation"]
 # On macOS 27.3.1, `/usr/bin/bsdtar` is bsdtar 3.5.3 too, and `/usr/bin` holds
 # no `gnutar`. A setup playbook of 2024 says that Mac OS X 10.6 also shipped GNU
 # tar as `/usr/bin/gnutar`, and that OS X 10.9 no longer did.
+#
+# A setup script of 2026 says that the `tar` of macOS cannot mix `-T` with `-C`
+# as GNU tar does, and reads `-T` as a name once the names start. In a test on
+# macOS 27.3.1, bsdtar 3.5.3 looked for the paths of `-T {list}` in the folder
+# of the last `-C`. With
+# `tar -czf {archive} -C {folder} -T {list} -C {other} {name}`, it printed
+# `Cannot stat: No such file or directory` for each path of the list. With
+# `-T {list}` after a name, it printed `-T: Cannot stat`, and put the file of
+# the list in the archive. Both commands wrote the archive, then exited with 1.
+# GNU tar 1.35 read the list in the folder of the `-C` before `-T`, in both
+# orders, and exited with 0.
 #
 # A report of 2024 says that the `sed` of macOS takes an optional group, like
 # `(x)?`, only with `-E`, and uses `{0,1}` in its place. On macOS 27.3.1,

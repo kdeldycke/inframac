@@ -71,6 +71,16 @@ trust of a tap by its name or its URL when it loads a package, so that trust
 also covers each dependency from the tap, and each package that the tap adds
 later.
 
+A setup script of October 2026 does the same before `brew bundle`, for each
+tap that its Brewfile names in a `tap` line or in the full name of a package.
+It says that `brew bundle` otherwise stalled after
+`Installing {tap}/{formula}`, on the first formula of a tap that the account
+did not trust, and that `brew trust` prints nothing. The source of Homebrew
+7.0.22 shows that `brew bundle` sets `HOMEBREW_NO_ASK`, which acts as
+`--no-ask` on the commands that it runs. It also shows that `brew trust` adds
+a tap that `brew tap` has not added yet, then prints `Trusted tap:` and the
+name of the tap. No test checked the stall.
+
 For each change, Homebrew locks the file `trust.json.lock`, which it creates in
 the same folder. A setup of 2026 links that folder to its dotfiles repository,
 so the repository holds an empty `trust.json.lock`.
