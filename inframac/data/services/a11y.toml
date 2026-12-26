@@ -17,6 +17,8 @@ added = "15.8.2"
 
 [agent."com.apple.DictationIM"]
 # On macOS 27.3.1, the shared cache carries `DictationIMMasterDictationEnabled`, a key of `com.apple.speech.recognition.AppleSpeechRecognition.prefs` that hardening scripts set to `false` to turn dictation off.
+#
+# A setup guide for OS X 10.9 turns on Dictation in the Dictation & Speech pane of System Preferences, with *Use Enhanced Dictation*, and says that this box downloads 780 MB. On macOS 27.3.1, the strings of the Keyboard pane of System Settings hold no *Enhanced Dictation*.
 program = "/System/Library/Input Methods/DictationIM.app/Contents/MacOS/DictationIM"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]

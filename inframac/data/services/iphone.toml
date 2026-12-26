@@ -77,6 +77,8 @@ description = "Finds the devices of Music, not the Bluetooth of AirPods."
 #
 # A setup script of 2014 sets `AutomaticDeviceBackupsDisabled` and `DeviceBackupsDisabled` of `com.apple.iTunes` to `true`, to turn off the backups of devices. On macOS 27.3.1, the binary of this agent carries both keys: the first beside `device-backup-interval`, the second beside the log text `device backups are disabled`. It also carries the domains `com.apple.iTunes` and `com.apple.AMPDevicesAgent`: no test checked which one holds these keys.
 #
+# Another setup script of 2014 sets `disablePingSidebar` and `disablePing` of `com.apple.iTunes` to `true`, to turn off Ping in iTunes. No system binary of macOS 27.3.1 carries `disablePingSidebar`, so that write changes nothing, and a scan cannot tell for `disablePing`, a key of 11 bytes.
+#
 # On a desktop under macOS 27.3.1, `iPhone Carrier Support/version` held 6.4 MB.
 program = "/System/Library/PrivateFrameworks/AMPDevices.framework/Versions/A/Support/AMPDevicesAgent"
 starts = ["on demand"]

@@ -453,7 +453,12 @@ tested = { "27.2.1" = "works" }
 # does not ship. There, that folder holds 13 `.heic` pictures and 63
 # `.madesktop` files, like `Monterey Graphic.madesktop`: a property list of 523
 # bytes that names a `mobileAssetID` and a thumbnail. No test checked whether
-# System Events takes such a file.
+# System Events takes such a file. Another script of 2022 sets
+# `/System/Library/Desktop Pictures/Solid Colors/Stone.png`, which macOS 27.3.1
+# ships among 19 PNG files of solid colors. That script looks for the pictures
+# of macOS 11 in `/Library/Desktop Pictures`, and for those of macOS 12 in
+# `/System/Library/Desktop Pictures`. A Mac under macOS 27.3.1 had no
+# `/Library/Desktop Pictures`.
 #
 # A setup of 2023 gives each Space its own picture. It moves to each Space in
 # turn with a window manager, then sets `desktop picture` of Finder. A report of

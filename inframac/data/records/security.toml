@@ -493,11 +493,11 @@ roles = ["workstation"]
 #
 # A setup guide of 2015 says that OS X ships `sudo` with `tty_tickets` off, so
 # that a password typed for `sudo` in one terminal also holds in the others, and
-# adds `Defaults tty_tickets` with `visudo`. On macOS 27.3.1, the manual page of
-# `sudoers` says that `timestamp_type` replaces that option, with `tty` as its
-# default: one time stamp record for each terminal, or for each parent process
-# when no terminal is present. No test read the `Defaults` lines of
-# `/etc/sudoers`.
+# adds `Defaults tty_tickets` with `visudo`. Another guide of 2015 says the same
+# of OS X 10.10.5. On macOS 27.3.1, the manual page of `sudoers` says that
+# `timestamp_type` replaces that option, with `tty` as its default: one time
+# stamp record for each terminal, or for each parent process when no terminal is
+# present. No test read the `Defaults` lines of `/etc/sudoers`.
 [[file]]
 path = "/etc/sudoers.d/mscp"
 content = """

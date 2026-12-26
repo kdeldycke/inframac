@@ -146,9 +146,9 @@ restart = ["Finder"]
 #
 # A guide of 2017 shows that folder with the *Show Library Folder* checkbox of
 # the View Options of Finder: Shift-Command-H opens the home folder, Command-2
-# shows it as a list, and Command-J opens the View Options. On macOS 27.3.1, the
-# resources of Finder still hold that label, in the nib of the View Options
-# window.
+# shows it as a list, and Command-J opens the View Options. A guide for
+# OS X 10.9 shows the same checkbox. On macOS 27.3.1, the resources of Finder
+# still hold that label, in the nib of the View Options window.
 #
 # A setup script of 2023 runs `sudo chflags nohidden /Volumes`, to show that
 # folder in Finder. On macOS 27.3.1, `ls -lO` showed no flag on `/Volumes`, so

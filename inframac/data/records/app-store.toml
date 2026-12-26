@@ -207,6 +207,14 @@ roles = ["server"]
 retired = "0.4.0"
 tested = { "27.2.1" = "ignored" }
 
+# On macOS 27.3.1, the strings of the App Store app place
+# *Automatically download apps purchased on other devices* in the Updates pane
+# of its settings, beside *Automatic Updates*. They say that this setting needs
+# an account signed in to the App Store. A setup guide for OS X 10.9 turns it
+# on, as *Automatically download apps purchased on other Macs* in the App Store
+# pane of System Preferences. No record sets it, and no test read which key it
+# writes.
+
 # Turn off video autoplay.
 [[defaults]]
 domain = "com.apple.AppStore"

@@ -21,7 +21,9 @@ roles = ["base"]
 # A setup script of 2019 sets `HostName` with `scutil --set HostName`, then
 # checks that `hostname` prints that name. In a run of that script on a runner
 # of GitHub under macOS 26.7.2, the check passed 40 seconds after the change,
-# with no restart.
+# with no restart. A guide of 2022, which names no version of macOS, empties the
+# DNS cache with `dscacheutil -flushcache` after each change with `scutil`, then
+# restarts the Mac.
 #
 # A guide of 2023 for macOS 13 says that a name set with `sudo hostname` goes
 # back after about a minute, and that a change of the name in System Settings >
