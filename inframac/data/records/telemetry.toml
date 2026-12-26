@@ -131,6 +131,33 @@ mscp = "system_settings_personalized_advertising_disable"
 # privacy.
 # ```
 
+# A setup script of 2024 replaces `/etc/hosts` with a block list of ad and
+# analytics hosts. The list names the hosts of the analytics events of Notes,
+# Stocks and Weather. On macOS 27.3.1, Notes loads the NotesAnalytics framework,
+# which carries
+# `https://notes-analytics-events.apple.com/analyticseventsv2/async`. Stocks
+# loads StocksCore, which carries
+# `https://stocks-analytics-events.apple.com/analyticseventsv2/async`. Weather
+# and `weatherd` load WeatherCore, which carries
+# `https://weather-analytics-events.apple.com/analyticseventsv2/async`. For the
+# widgets of Weather, it also carries
+# `https://weather-widget-events.apple.com/analyticseventsv2/async`, on a host
+# that the list does not name.
+#
+# The three apps also load the AppAnalytics framework. It carries the path of
+# the file of the `AutoSubmit` record above,
+# `/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist`,
+# the key `SeedAutoSubmit`, and the log lines
+# `Skipping upload due to missing tracking consent` and
+# `Upload dropbox removing file that was successfully uploaded`.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3 and the records of this file, open Notes, Stocks
+# and Weather, then search the log for the two lines of AppAnalytics above. If
+# the line of a successful upload shows, find the setting that stops these
+# events, and give it to every account, as it protects privacy.
+# ```
+
 # No location in the analytics of the Mac either: the row Mac Analytics of the
 # System Services of Location Services.
 [[location-service]]

@@ -532,6 +532,15 @@ roles = ["workstation"]
 # this reason. zsh 5.9 reads `（` as text, but reads a letter like `é` as a part
 # of the name.
 #
+# Dotfiles repositories put a `.inputrc` in the home folder, with variables of
+# readline, the line editor of bash. A `.inputrc` of 2017 sets
+# `skip-completed-text`, and its comment says that the readline of bash 4
+# supports it. On macOS 27.3.1, `/bin/bash` reads `~/.inputrc`, or the file that
+# `INPUTRC` names. `bind -v` lists the other variables of that file, but not
+# `skip-completed-text`. In a test, bash applied `completion-ignore-case` and
+# ignored `skip-completed-text`, with no error. `/bin/zsh` carries neither
+# `inputrc` nor `INPUTRC`, so zsh, the default shell, does not read the file.
+#
 # A report of 2026 says that macOS has no GNU `timeout`, and limits the time of
 # a command with the `alarm` function of Perl instead. On macOS 27.3.1,
 # `/usr/bin/timeout` runs a command with a time limit: its manual page says that
