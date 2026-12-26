@@ -424,6 +424,13 @@ roles = ["workstation"]
 # `compaudit | xargs sudo chmod g-w` once, after `compinit` asked about insecure
 # folders.
 #
+# A `.zshenv` of 2014 sets `skip_global_compinit=1`, with a comment that says
+# that it makes Oh My Zsh start faster, and a version of 2026 sets it everywhere
+# but on Linux. On macOS 27.3.1, `/etc/zprofile`, `/etc/zshrc` and
+# `/etc/zshrc_Apple_Terminal` run no `compinit`. Neither they, the files of
+# `/usr/share/zsh` nor `/bin/zsh` hold the name of that variable, so it changes
+# nothing there.
+#
 # A setup of June 2026 says that the default `fpath` of some zsh bottles of
 # Homebrew named a folder like `share/zsh/5.9.1/functions`, which did not exist
 # once Homebrew had moved the bottle into its prefix. `is-at-least` and
@@ -659,9 +666,15 @@ roles = ["workstation"]
 # it conforms to POSIX.1-2024, and lists options like `-k` and `-s`. A report of
 # November 2026 says that macOS ships `timeout` from version 27, and that
 # macOS 26 has none. A report of 2026 says that macOS has no `flock` either: on
-# macOS 27.3.1, `/usr/bin`, `/bin`, `/usr/sbin` and `/sbin` hold none. They hold
-# no `shuf` either, and a dotfiles repository of 2016 runs `gshuf` in its place
-# on macOS. The `sort` of that version puts lines in a random order with `-R`,
+# macOS 27.3.1, `/usr/bin`, `/bin`, `/usr/sbin` and `/sbin` hold none. A setup
+# of 2026 runs `/usr/bin/lockf -s -t {seconds} /dev/fd/3` in its place. The
+# manual page of `lockf` says that it runs a command while it holds an exclusive
+# lock on a file, with the locks of `flock(2)`, and that it takes an open file
+# as `/dev/fd/{n}`. In a test on that version, while one `lockf` held the lock,
+# a second one with `-s -t 1` exited with 75, `EX_TEMPFAIL`, after a second, and
+# did not run its command. These folders hold no `shuf` either, and a dotfiles
+# repository of 2016 runs `gshuf` in its place on macOS. The `sort` of that
+# version puts lines in a random order with `-R`,
 # but keeps equal lines together, as its manual page says. On that version,
 # `/usr/bin/ruby` is Ruby 2.6.10, of April 2022, and `/usr/bin/perl` is
 # Perl 5.34.1, of March 2022.

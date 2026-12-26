@@ -550,6 +550,16 @@ tested = { "27.2.1" = "works" }
 # `/Library/Desktop Pictures` does not exist, and
 # `/System/Library/Desktop Pictures/Solid Colors` holds 19 such PNG files, like
 # `Black.png`.
+#
+# A setup script of March 2013 changes the picture of the login screen: it
+# replaces `/System/Library/CoreServices/DefaultDesktop.jpg` with a link to a
+# picture of a solid color. A version of the same day replaces
+# `/Library/Desktop Pictures/Galaxy.jpg` with the link instead, and keeps the
+# file as `Galaxy.jpg.bak`. On macOS 27.3.1, `/System/Library/CoreServices`
+# holds no `DefaultDesktop.jpg`. There, `DefaultDesktop.heic` and
+# `DefaultBackground.jpg` link to `DefaultAerial.heic` and `DefaultAerial.jpg`
+# of `/System/Library/Wallpapers/.default`, on the sealed system volume, which
+# macOS mounts read-only.
 
 # No app opens again at the next login: macOS reopens the apps left open at a
 # logout, like System Settings, which then hold memory in a session nobody uses.
