@@ -102,6 +102,11 @@ mscp = "system_settings_siri_disable"
 # back to `true` about once a day, on a beta of macOS 27.2, so that no `defaults`
 # record keeps the advertising identifier off: see the notes of
 # `com.apple.ap.adprivacyd` on the services page.
+#
+# A setup script of 2024 writes `false` to this key, to
+# `allowIdentifierForAdvertising` and to `personalizedAdsMigrated`. On a Mac
+# under macOS 27.3.1, the domain held `personalizedAdsMigrated` at 1, and the
+# shared cache carries that key: no test checked what a write of `false` does.
 [[defaults]]
 domain = "com.apple.AdLib"
 key = "allowApplePersonalizedAdvertising"

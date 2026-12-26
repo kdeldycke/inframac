@@ -1019,6 +1019,8 @@ description = "Mounts the cryptexes of Safari and of security responses."
 #
 # A setup script of 2022 updated an app with `brew upgrade --cask {cask} --no-quarantine`, an option of Homebrew that leaves the quarantine attribute off the app. Homebrew 5.0.0 deprecated the option, 5.1.0 made it an error, and 6.0.0 removed it: in Homebrew 7.0.22, the help of `brew install` and of `brew upgrade` lists no such option.
 #
+# A setup script of 2023, tested on macOS 13 and 14, deleted the quarantine attribute of VSCodium with `xattr -r -d com.apple.quarantine`, so that the command line tool of the editor could install extensions before the first launch of the app: no test checked it.
+#
 # A report says that, on macOS 15, Gatekeeper called an app damaged when its zip archive left AppleDouble `._` files in its bundle: `spctl --assess --verbose` said `a sealed resource is missing or invalid`. Once those files were deleted, the app opened. `ditto -c -k --sequesterRsrc --keepParent` makes a zip archive of an app without them.
 #
 # A report says that, on macOS 27.2.1, Gatekeeper blocked an app whose Developer ID certificate had been revoked, with the alert `Malware Blocked and Moved to Trash`. `codesign --verify --strict` returned `CSSMERR_TP_CERT_REVOKED` (`0x8001210C`) on each architecture, and the XProtect scan found no malware.

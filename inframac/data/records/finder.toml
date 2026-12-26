@@ -236,6 +236,10 @@ restart = ["Finder"]
 # carries `FK_SidebarWidth`. On a desktop under that version, the domain of
 # Finder held `SidebarWidth2` as a real number, 135, and no `SidebarWidth`: no
 # test checked whether Finder takes a width that a write sets.
+#
+# A setup script of 2025 sets `SidebarShowingiCloudDesktop` to `false`, to hide
+# the Desktop of iCloud Drive. Finder of macOS 27.3.1 carries that key, beside
+# `SidebarShowingSignedIntoiCloud`: no test checked it.
 
 # Display full POSIX path as Finder window title
 [[defaults]]
@@ -484,6 +488,17 @@ restart = ["Finder"]
 # A setup script also writes `manual` to this key in `com.apple.finder`, from
 # 2016, and in `com.apple.TextEdit`, from 2020, so that these two apps open
 # windows and not tabs: no test checked it.
+#
+# A setup script stopped writing `always` to this key in January 2025, to avoid
+# problems with AeroSpace, a tiling window manager that it installs. It names
+# neither the problems nor a version of macOS: no test checked them.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, with this value and Amethyst on, open two
+# documents of TextEdit in tabs of one window. Write here whether Amethyst
+# tiles the hidden tab as a window, for the owner to choose between the two
+# settings.
+# ```
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleWindowTabbingMode"

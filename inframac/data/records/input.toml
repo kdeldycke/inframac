@@ -524,6 +524,11 @@ roles = ["owner", "admin", "guest"]
 # and the Non-US Backslash key. To undo the swap, it sets `UserKeyMapping` to an
 # empty array: no test checked it.
 #
+# A setup script of 2025 ran `hidutil property --set` once, with no launch
+# agent, to map Caps Lock to Escape. A report of January 2025 on it, which
+# names no version of macOS, says that the mapping did not survive a restart:
+# no test checked it.
+#
 # A setup of 2024 sets its mapping again at each wake and unlock, and every 600
 # seconds from a LaunchDaemon. It says that a keyboard connected after
 # `hidutil property --set` gets no mapping, and that an Apple keyboard over

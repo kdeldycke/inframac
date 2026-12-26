@@ -127,10 +127,14 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.nesessionmanager"]
+# A setup script of 2025 sets a DNS-over-HTTPS server with the configuration profile of a DNS provider. The script opens the `.mobileconfig` file, and the person installs the profile in System Settings. In the device management reference of macOS 27.3, the `com.apple.dnsSettings.managed` payload of such a profile sets an encrypted DNS server for the whole Mac, over `HTTPS` or `TLS`, and a person can install it by hand. The reference deprecates that payload from macOS 27.0, the version that adds the declaration `com.apple.configuration.network.dns-settings`.
+#
+# On macOS 27.3.1, `nesessionmanager` carries the class `NESMDNSSettingsSession` and the log lines `%@ installing DNS settings session` and `%@: Setting Encrypted DNS`, and the shared cache carries the payload type: no test checked the profile.
 program = "/usr/libexec/nesessionmanager"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Runs the sessions of Network Extension, like VPNs, content filters and encrypted DNS."
 
 [daemon."com.apple.netbiosd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
