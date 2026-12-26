@@ -58,6 +58,20 @@
 # `/Applications`, with `ln -s`. It says that Spotlight can miss Simulator
 # otherwise: no test checked it.
 #
+# A setup script of 2019 keeps a shell function that resets Xcode. It quits
+# Xcode, runs `xcrun -k` and `xcodebuild -alltargets clean`, then deletes
+# `~/Library/Developer/Xcode/DerivedData`,
+# `~/Library/Caches/com.apple.dt.Xcode` and the module caches of clang:
+# `org.llvm.clang/ModuleCache` and `org.llvm.clang.{account}/ModuleCache`, in
+# the folder that `getconf DARWIN_USER_CACHE_DIR` prints. Other functions of
+# that script delete the unavailable simulators with
+# `xcrun simctl delete unavailable`, and record the screen of the running
+# simulator with `xcrun simctl io booted recordVideo`. On macOS 27.3.1, the
+# manual page of `xcrun` says that `-k` removes its cache. The clang of the
+# Command Line Tools 27.3 keeps its module cache in `clang/ModuleCache` of that
+# folder, as `clang -###` with `-fmodules` prints. A laptop under that version
+# had no `org.llvm.clang` folder there.
+#
 # On macOS 27.3.1, the `git` of the Command Line Tools 27.3, version
 # `2.54.0 (Apple Git-157)`, reads
 # `/Library/Developer/CommandLineTools/usr/share/git-core/gitconfig`. That file

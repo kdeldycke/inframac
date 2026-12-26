@@ -214,6 +214,22 @@ roles = ["owner"]
 # switch writes the key.
 
 # Trackpad: right-click by tapping with two fingers
+#
+# A setup script of 2019 writes the other three keys of these records with the
+# same values, and 0 to `TrackpadCornerSecondaryClick`, the value of
+# `DefaultMultitouchPreferences`, for a secondary click with a tap of two
+# fingers. On macOS 27.3.1, the strings of the Trackpad settings name the
+# choices of *Secondary click*: *Click or Tap with Two Fingers*,
+# *Click with Two Fingers*, *Click in Bottom Right Corner* and
+# *Click in Bottom Left Corner*. No test checked which choice the value 2 of
+# this record gives.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, pick each choice of *Secondary click* in the
+# Trackpad settings. After each change, read `TrackpadCornerSecondaryClick` and
+# `TrackpadRightClick` in both domains of the trackpad. Then give these records
+# the values of *Click or Tap with Two Fingers*.
+# ```
 [[defaults]]
 domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
 key = "TrackpadCornerSecondaryClick"

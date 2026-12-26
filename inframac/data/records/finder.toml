@@ -415,7 +415,9 @@ roles = ["owner"]
 # Some setup scripts list `Flwv` in place of `glyv`. That is the code of Cover
 # Flow, which Gallery View replaced in macOS 10.14.
 #
-# A report on macOS 26 says that a folder with a view of its own keeps it.
+# A report on macOS 26 says that a folder with a view of its own keeps it. A
+# setup script of 2019 says that its write of this key works, but that the
+# value does not stay: it names no cause.
 #
 # A setup script of 2022 writes this key in `com.apple.Finder`, with a capital
 # F. On a Mac under macOS 27.3.1, whose volume ignores case,
