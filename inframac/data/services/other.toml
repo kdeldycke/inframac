@@ -13,12 +13,6 @@ program = "/usr/libexec/ifcstart"
 starts = ["at load"]
 added = "15.8.2"
 
-[daemon."com.apple.aonsensed"]
-program = "/usr/libexec/aonsensed"
-starts = ["at load", "kept alive", "on demand"]
-added = "15.8.2"
-removed = "26.7.2"
-
 [daemon."com.apple.awdd"]
 program = "/System/Library/PrivateFrameworks/WirelessDiagnostics.framework/Support/awdd"
 starts = ["on an event", "on demand"]
@@ -49,16 +43,20 @@ added = "15.8.2"
 removed = "27.0.1"
 
 [daemon."com.apple.firmwaresyncd"]
+# The [manual page of `firmwaresyncd`](https://github.com/phracker/MacOSX-SDKs/blob/master/MacOSX10.9.sdk/usr/share/man/man8/firmwaresyncd.8) of OS X 10.9 says that it does not run at a Safe Boot.
 program = "/usr/libexec/firmwaresyncd"
 starts = ["at load"]
 added = "15.8.2"
 removed = "27.0.1"
+description = "Copies the files of the system firmware to the EFI System Partition at startup."
 
 [daemon."com.apple.gkreport"]
+# In the [source of OS X 10.9](https://github.com/st3fan/Security-55471/blob/master/libsecurity_codesigning/gke/gkreport), it is a shell script that logs what `spctl --status` and `spctl --test-devid-status` print.
 program = "/usr/libexec/gkreport"
 starts = ["on a schedule"]
 added = "15.8.2"
 removed = "27.0.1"
+description = "Reports the state of Gatekeeper to MessageTracer."
 
 [daemon."com.apple.kcproxy"]
 program = "/usr/libexec/kcproxy"

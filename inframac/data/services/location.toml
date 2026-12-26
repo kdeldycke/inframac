@@ -2,6 +2,14 @@ name = "Location and Find My"
 does = "Location Services, significant locations, the country code, map data for apps, and Find My."
 cost = "Location, the time zone by location and Find My stop."
 
+[daemon."com.apple.aonsensed"]
+# On macOS 27.3.1, `/usr/libexec/aonsensed` still ships, with its account `_aonsensed`, named *Always On Sense Daemon*, but no property list of `launchd` starts it. Its build path names the project `AONLoc`, and it links CoreWiFi, CoreBluetooth and RegulatoryDomain.
+program = "/usr/libexec/aonsensed"
+starts = ["at load", "kept alive", "on demand"]
+added = "15.8.2"
+removed = "26.7.2"
+description = "Senses the location from Wi-Fi and Bluetooth, always on."
+
 [daemon."com.apple.countryd"]
 # On macOS 27.2.1, it keeps its estimates in `/private/var/db/com.apple.countryd/countryCodeCache.plist`, which every account reads, in a read-only folder that root owns.
 #

@@ -184,7 +184,7 @@ Setup scripts also name these labels, which no scanned version ships in a proper
 ```
 
 ```{todo}
-Sort into their families the services of `other.toml` that only older versions of macOS ship: `com.apple.awdd` into `analytics.toml`, and the two `com.apple.cvmsCompAgent3425AMD_x86_64` agents, which run a compiler of OpenGL, into `display.toml`. First find what the others do: `com.apple.aonsensed`, `com.apple.dpdkswitchd`, `com.apple.dspluginhelperd`, `com.apple.firmwaresyncd`, `com.apple.gkreport`, `com.apple.thermald`, `com.apple.ucupdate.plist`, `com.apple.xpc.uscwoap`, and the two services of `Noticeboard.framework`.
+Sort into their families the services of `other.toml` that only older versions of macOS ship: `com.apple.awdd` and `com.apple.gkreport` into `analytics.toml`, the two `com.apple.cvmsCompAgent3425AMD_x86_64` agents, which run a compiler of OpenGL, into `display.toml`, and `com.apple.firmwaresyncd` into `core.toml`. First find what the others do: `com.apple.dpdkswitchd`, `com.apple.dspluginhelperd`, `com.apple.thermald`, `com.apple.ucupdate.plist`, `com.apple.xpc.uscwoap`, and the two services of `Noticeboard.framework`.
 ```
 
 ## What starts a service
