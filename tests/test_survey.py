@@ -6,6 +6,7 @@ import os
 import sys
 import tomllib
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 
@@ -20,6 +21,7 @@ from inframac.engine.lint import (
     dump_key_scan,
     key_note,
     key_scan,
+    keys_in_binary,
     lint,
     load_key_history,
     load_key_scan,
@@ -285,6 +287,18 @@ def test_collect_binaries_leaves_out_a_file_it_cannot_read(tmp_path):
     finally:
         locked.chmod(0o700)
     assert binaries == [tmp_path / "open" / "orchard"]
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="Reads the binaries of macOS.")
+def test_the_key_scan_reads_the_panes_of_system_settings():
+    """On macOS 27.3.1, the Keyboard pane alone carries this key."""
+    pane = Path(
+        "/System/Library/ExtensionKit/Extensions/KeyboardSettings.appex/Contents/MacOS"
+        "/KeyboardSettings"
+    )
+    key = "InitialKeyRepeat_Level_Saved"
+    assert pane in collect_binaries()
+    assert keys_in_binary(pane, {key}) == {key}
 
 
 KEY_SCAN_RECORDS = """

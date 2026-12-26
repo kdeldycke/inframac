@@ -87,13 +87,18 @@ APP_GLOBS: Final = (
 
 BINARY_GLOBS: Final = (
     *(f"{folder}/Contents/MacOS/*" for folder in APP_GLOBS),
+    "/System/Library/ExtensionKit/Extensions/*.appex/Contents/MacOS/*",
     "/usr/libexec/*",
     "/usr/sbin/*",
     "/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e*",
 )
-"""The binaries that read preferences: the executables of the apps and of the
+"""The binaries that read preferences: the executables of the apps, of the
+extensions of the system, like the panes of System Settings, and of the
 daemons, and the shared cache, which holds every framework of the system. The
-x86_64 cache repeats the same strings."""
+x86_64 cache repeats the same strings.
+
+On macOS 27.3.1, the Keyboard pane of System Settings carries
+`InitialKeyRepeat_Level_Saved`, which no other of these binaries carries."""
 
 COMPOSED_KEY_RE: Final = re.compile(
     r"^(NSStatusItem (Visible|VisibleCC|Preferred Position) |NSToolbar Configuration"

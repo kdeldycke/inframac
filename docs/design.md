@@ -208,10 +208,6 @@ Evaluate a scan of Apple's restore images (IPSW) for the versions of macOS that 
 ```
 
 ```{todo}
-Add the executables of the extensions in `/System/Library/ExtensionKit/Extensions` to the binaries that `lint-records` scans. On macOS 27.3.1, the Keyboard extension of System Settings carries `InitialKeyRepeat_Level_Saved`, which no scanned binary carries.
-```
-
-```{todo}
 Evaluate a `sysctl` record that writes one line of `/etc/sysctl.conf` in place of its LaunchDaemon. On macOS 27.3.1, the startup sets the names of that file: see the docstring of `inframac/ops/sysctl.py`.
 ```
 
