@@ -181,6 +181,16 @@ roles = ["base"]
 # default, turns on the issue reporter, the surveys and the other ways to send
 # feedback, and the policy `EnableFeedback` sets it.
 #
+# A setup of 2021 sets `workbench.enableExperiments` to `false`. In VS Code
+# 1.148.0, that setting, `true` by default, fetches experiments to run from an
+# online service of Microsoft, at `https://default.exp-tas.com/vscode/ab` in
+# `product.json`. VS Code fetches them only while `telemetry.telemetryLevel` is
+# `all`, its default, so the level `off` stops them too. The same setup sets
+# `update.mode` to `manual` from 2022. In VS Code 1.148.0, the default value of
+# that setting checks for updates now and then, at
+# `https://update.code.visualstudio.com`. `manual` stops these checks, and the
+# policy `UpdateMode` sets the setting.
+#
 # A setup of 2023 sets `redhat.telemetry.enabled` to `false` in `settings.json`,
 # to turn off the telemetry of the extensions of Red Hat, like
 # `redhat.vscode-yaml`. The workstation installs none of these extensions.

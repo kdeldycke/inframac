@@ -189,6 +189,16 @@ outdated dependants and reinstalls those with broken library links, unless
 `HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK` is set. No test checked which formulae
 a restore upgrades this way.
 
+From Homebrew 6.0.0, `brew install`, `brew upgrade` and `brew reinstall` print
+their plan first. In Homebrew 7.0.22, they then ask for a confirmation only when
+the plan holds a package that the command does not name, like a dependency,
+when stdin and stdout are both a terminal, and when `HOMEBREW_NO_ASK` is not
+set. A setup script of 2026 sets it. The change captures the output of mpm, so
+the stdout of `brew` is no terminal there, and `brew` asks nothing. The same
+script sets `HOMEBREW_NO_INSTALL_CLEANUP`: without it, these three commands
+clean up the formulae that they change, and all the formulae every 30 days, the
+default of `HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS`.
+
 Homebrew 7.0.22 installs each artifact of a cask in its folder of
 `Cask::Config::DEFAULT_DIRS`: an app in `/Applications`, but a font in
 `~/Library/Fonts` of the account that runs `brew`. Of the casks of the package

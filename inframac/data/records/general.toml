@@ -165,6 +165,15 @@ roles = ["owner", "admin", "guest"]
 # shows the new input source after a switch. It says that apps read the key when
 # they start, and that System Settings has no option for it. On macOS 27.3.1,
 # the shared cache carries the key: no test checked it.
+#
+# A setup script of 2024 turns off the flag `emoji_enhancements` of this file
+# with `defaults write` as root, to hide the menu of emoji suggestions. On macOS
+# 27.3.1, `/System/Library/FeatureFlags/Domain/UIKit.plist` declares that flag
+# as it declares `redesigned_text_cursor`, so the flag is on by default. The
+# shared cache carries its name once, among the strings of the keyboard of
+# UIKit, which Messages and the other apps built with Mac Catalyst load. No test
+# checked which menu the flag hides.
+#
 # As root, `defaults write` would make the missing folder with mode 700 and the
 # file with mode 600, which the apps of the accounts cannot read.
 [[file]]
