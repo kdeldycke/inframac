@@ -1609,6 +1609,8 @@ description = "Passes notifications between the processes of each account."
 # In the device management reference of macOS 27.3, `dontAllowFDEDisable` of the `com.apple.MCX` payload stops macOS from turning FileVault off, but does not turn it on. The `com.apple.MCX.FileVault2` payload turns FileVault on, with `Enable` set to `On`.
 #
 # On macOS 27.3.1, the manual page of `diskutil` says that `diskutil apfs addVolume` adds an unencrypted volume, unless one of its passphrase options gives it a passphrase. It also says that a Mac with hardware encryption encrypts the data of each local volume on the disk, even without FileVault. It calls this `encrypted at rest`. A setup script of 2026 warns that FileVault on the startup disk does not encrypt such a volume, in the same container.
+#
+# On macOS 27.3.1, the strings of Setup Assistant hold `FDE_AUTO_ENABLED_TITLE`, *Your Mac is Protected by FileVault*. Its subtitle says that the recovery key is in the Passwords app, which each device signed in to iCloud shows. Another string, for FileVault on by default, asks the person to write the key down, and says that System Settings shows it later. The FileVault pane of System Settings still offers *Allow my iCloud account to unlock my disk*. No test checked when each screen shows.
 program = "/usr/libexec/filevaultd"
 starts = ["on an event", "on demand"]
 added = "26.7.2"

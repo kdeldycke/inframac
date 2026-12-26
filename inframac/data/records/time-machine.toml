@@ -40,6 +40,25 @@ roles = ["base"]
 # backs up on battery. The shared cache of macOS 27.3.1 carries that key: no
 # test checked it.
 
+# A setup guide of 2025 adds an SMB share as a destination in System Settings,
+# turns on the encryption of its backups with a password, and sets a custom
+# *Disk Usage Limit* for it. On macOS 27.3.1, the manual page of `tmutil` names
+# no option that encrypts a destination. It says that
+# `tmutil setquota {id} {gigabytes}` sets the quota of a destination from its
+# next backup, and needs root and full disk access. `tmutil destinationinfo`
+# prints the ID of each destination. On a Mac under macOS 27.3.1, the entry of a
+# destination on a local disk in the preferences of Time Machine held
+# `LastKnownEncryptionState` at `Encrypted`. The entry of a destination on an SMB
+# share held `DiskImageKeychainUUID` and no `LastKnownEncryptionState`. Neither
+# entry held a quota.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, add a destination with a
+# `time-machine-destination` record, and run its first backup. Read whether
+# System Settings shows its backups as encrypted. If it does not, say in this
+# file that a destination that a record adds keeps its backups unencrypted.
+# ```
+
 # Keep the big video cache of the Aerial screen saver out of the backups. A
 # fixed-path exclusion also covers the folder before Aerial creates it.
 [[time-machine-exclusion]]

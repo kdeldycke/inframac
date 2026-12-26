@@ -103,6 +103,10 @@ roles = ["server"]
 # `AutomaticDownload`, `CriticalUpdateInstall` and the other keys of this file
 # set to false, until `ConfigDataInstall` was false too. The same report says
 # that on earlier versions, `AutomaticDownload` set to false turned them off.
+#
+# On macOS 27.3.1, the strings of the Software Update pane of System Settings
+# hold the box *Install system data files and security updates*: no test checked
+# which of these two keys it sets.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "CriticalUpdateInstall"

@@ -465,6 +465,11 @@ roles = ["workstation"]
 # `sudo ln -s`. On a Mac where no installer created that folder, `ln` fails
 # with `ln: /usr/local/bin/code: No such file or directory`.
 #
+# A setup guide of 2023 sets `/usr/local/bin` as the folder for the command-line
+# launchers of an app. When the app cannot write there, the guide gives the
+# folder to the account with `sudo chown -R`. On a Mac under macOS 27.3.1, the
+# folder that an installer had created belonged to `root:wheel`, with mode 755.
+#
 # A setup script of 2020 sets `share/zsh` and `share/zsh/site-functions` of
 # Homebrew in `/usr/local` to mode 755, for the completion system of zsh. On a
 # Mac with macOS 27.3.1 and Homebrew 7.0.22, both folders in `/opt/homebrew`

@@ -34,7 +34,9 @@ roles = ["server", "admin"]
 # 27.2.1, `sysadminctl -screenLock` reads and sets it, and it read `immediate`
 # on a desktop and on a server. No `askForPassword` or `askForPasswordDelay` key
 # of `com.apple.screensaver` held it on the desktop, in `/Library/Preferences`,
-# in the domain of the account or in its `-currentHost` domain.
+# in the domain of the account or in its `-currentHost` domain. On macOS 27.3.1,
+# the Lock Screen pane of System Settings names this delay *Require password
+# after screen saver begins or display is turned off*.
 #
 # On macOS 27.3.1, `sysadminctl -screenLock status` prints its answer on the
 # standard error, as a log line that ends with `screenLock delay is immediate`,

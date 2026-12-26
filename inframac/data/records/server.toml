@@ -16,6 +16,13 @@
 # name only, `#KbdInteractiveAuthentication yes`: the `sed` of the alias changes
 # no line, and keyboard-interactive authentication stays on.
 #
+# A setup guide of 2026 says that `ssh` gets `Too many authentication failures`
+# from a server when its agent holds many keys. On macOS 27.3.1, the manual page
+# of `sshd_config` says that `MaxAuthTries` allows 6 authentication attempts per
+# connection by default, and `/usr/libexec/sshd-auth` carries that error. The
+# manual page of `ssh_config` says that with `IdentitiesOnly yes`, `ssh` offers
+# only the keys that its configuration names, even when an agent holds more.
+#
 # On a Mac under macOS 27.3.1 with Remote Login off, `/etc/ssh` held no host
 # key. There, `sshd -t -f {path}` without root stopped with
 # `sshd: no hostkeys available -- exiting.` and exited with 1, where
