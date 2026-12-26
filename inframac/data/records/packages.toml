@@ -242,6 +242,12 @@ roles = ["base"]
 # `curl --location`, so `curl` refuses a redirect to a URL that is not HTTPS.
 # Its description in Homebrew warns that the sources of some formulae, hosted by
 # SourceForge, GNU or GNOME, can then fail to download.
+#
+# A dotfiles repository of 2026 exports `HOMEBREW_FORBIDDEN_FORMULAE` in zsh,
+# with the formulae of the runtimes that another version manager installs. In
+# Homebrew 7.0.22, its description says that Homebrew refuses to install a
+# formula or a cask when it or one of its dependencies is in that list of names,
+# with spaces between them.
 [[file]]
 path = "/etc/homebrew/brew.env"
 content = """

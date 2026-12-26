@@ -1150,6 +1150,15 @@ roles = ["workstation"]
 # and `-m` to sort by the use of memory. That `ps` also takes the IDs that
 # `xargs` gives it: `ps -o pid,args 1` printed the line of `launchd`.
 #
+# On macOS 27.3.1, the `-E` option of `ps` adds the environment of a process
+# after its command and arguments. The manual page says that this environment
+# does not show the changes after the start of the process. In a test on that
+# version, `ps -E` showed the environment of the zsh of Homebrew, and of a
+# Python of Homebrew and of the Command Line Tools, all started by the same
+# account. It showed none for `/bin/zsh`, `/bin/sh` and `/bin/sleep`. A dotfiles
+# repository of 2026 reads a variable of a running program with
+# `ps -E -ww -o command= -p {pid}`.
+#
 # On macOS 27.3.1, `/bin` holds 37 commands, like `cat`, `ls`, `ps` and `rm`,
 # and `/usr/bin` holds none of them. So `/usr/bin/cat` fails in zsh with
 # `no such file or directory: /usr/bin/cat` and the exit code 127. A dotfiles

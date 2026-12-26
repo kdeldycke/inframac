@@ -52,3 +52,12 @@ launchChromeImportPrompt = "dismissed"
 # macOS 27.3.1, that folder held `Claude - ask.workflow`,
 # `Claude - codeHere.workflow` and `Claude - send.workflow`. A setup of 2026
 # lists three such workflows in an account under macOS 27.0.1.
+
+# Claude Desktop 20.3155.1 opens Quick Entry on two quick presses of Option. The
+# `quickEntryShortcut` key of `preferences` sets the shortcut: its default is
+# `double-tap-option`, and it also takes `off`, or an object with an
+# `accelerator` key that names a key combination. The managed setting
+# `quickEntryDefaultShortcut` sets the shortcut of each account that sets none.
+# Its description says that other apps do not receive the shortcut while Claude
+# runs. A dotfiles repository of 2026 says that two quick presses of
+# Option-Space open Quick Entry too: no test checked it.

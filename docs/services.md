@@ -44,7 +44,9 @@ A report on macOS 26.5.2 found four agents of apps that were no longer installed
 
 A setup of 2026 runs the program of each of its agents through `/bin/sh -c '/bin/wait4path {program} && exec {program}'`, to fix their start at login: the programs are on a volume that mounts at startup. On macOS 27.3.1, the manual page of `wait4path` says that it waits until the path exists, and checks again each time the mount table changes, with no time limit. No test checked it.
 
-On macOS 27.3.1, the manual page of `launchd.plist` says that `ProgramArguments` maps to the second argument of `execvp(3)`. So `launchd` starts the program with no shell, and a `$HOME` in these strings stays as it is. A setup of 2018 runs each of its agents through `sh -c`, most with `$HOME` at the start of the path of their script, so that the shell expands it. The same manual page says that `Program` must be an absolute path, and it names no expansion of `~` in `Program`, `StandardOutPath` or `StandardErrorPath`. A report of 2026 that names no version of macOS says that an agent with a `~` in these keys can fail to start, or write its logs elsewhere.
+On macOS 27.3.1, the manual page of `launchd.plist` says that `ProgramArguments` maps to the second argument of `execvp(3)`. So `launchd` starts the program with no shell, and a `$HOME` in these strings stays as it is. A setup of 2018 runs each of its agents through `sh -c`, most with `$HOME` at the start of the path of their script, so that the shell expands it. The same manual page says that `Program` must be an absolute path, and it names no expansion of `~` in `Program`, `StandardOutPath`, `StandardErrorPath` or `WatchPaths`. A report of 2026 that names no version of macOS says that an agent with a `~` in the first three keys can fail to start, or write its logs elsewhere. A dotfiles repository of 2026 writes the home folder in full in `WatchPaths`, and says that `launchd` needs full paths: no test checked it.
+
+On macOS 27.3.1, `launchctl print` shows `PATH => /usr/bin:/bin:/usr/sbin:/sbin` in the default environment of an agent, the `_PATH_STDPATH` of `paths.h`. The manual page of `launchd.plist` says that `launchd` looks for a relative first item of `ProgramArguments` in `_PATH_STDPATH`. So a script that an agent runs finds no program of `/opt/homebrew/bin` by its name, unless `EnvironmentVariables` or the script itself sets `PATH`.
 
 On macOS 27.3.1, a registered service can remain in `launchctl print` with `state = not running` after its process exits, while the command exits 0. The top-level state line distinguishes it from nested `state = active` resource groups. A service record uses that line, so a disabled service that is registered but stopped is off. A change to off still boots out a registered service that does not run: while registered, a client can start it on demand.
 
@@ -222,7 +224,7 @@ The *Starts* fact of a service names the keys of its property list that make `la
 
 (start-on-a-path)=
 [`on a path`](#start-on-a-path)
-: `WatchPaths` or `QueueDirectories`: `launchd` starts the service when one of the paths changes, or while one of the folders holds a file.
+: `WatchPaths` or `QueueDirectories`: `launchd` starts the service when one of the paths changes, or while one of the folders holds a file. On macOS 27.3.1, the manual page warns against `WatchPaths`: `launchd` can miss a change, and the file can be in an inconsistent state when the service starts.
 
 (start-on-an-event)=
 [`on an event`](#start-on-an-event)

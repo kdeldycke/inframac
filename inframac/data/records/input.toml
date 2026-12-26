@@ -445,6 +445,24 @@ roles = ["owner"]
 # instead, with `ln -sf` and no `sudo`: no test checked that macOS reads a
 # layout through a link.
 #
+# A dotfiles repository of 2026, tested on macOS 26, also links its own layout
+# into `~/Library/Keyboard Layouts/`. It says that the Keyboard settings list
+# the layout only after the next login, and that a change to the file applies at
+# the next login. Before that login, a Swift script of it registered the layout
+# with `TISRegisterInputSource`. The script looked for the layout by its ID:
+# `org.unknown.keylayout.`, then the `name` attribute of the layout file without
+# its spaces. It says that macOS can register the same layout twice, with one
+# copy turned off. It dropped the script in November 2026, as it says that each
+# call of `TISEnableInputSource`, `TISSelectInputSource` or
+# `TISDisableInputSource` opened the Keyboard pane of System Settings: no test
+# checked these claims.
+#
+# On macOS 27.3.1, the *ABC – Extended* layout of macOS,
+# `com.apple.keylayout.USExtended`, types the letters of Romanian with dead
+# keys: Option-B then A for ă, Option-6 then A or I for â or î, and Option-P
+# then S or T for ș or ț, with a comma below. `UCKeyTranslate` gave these
+# letters for these keys.
+#
 # A setup script of 2022 sets `JIMPrefLiveConversionKey` of
 # `com.apple.inputmethod.Kotoeri` to `false`. On macOS 27.3.1, the shared cache
 # carries that key and that domain, and the settings of the Japanese input
@@ -596,6 +614,10 @@ roles = ["owner", "admin", "guest"]
 # `InitialKeyRepeat` and `KeyRepeat`. On a Mac under that version, neither the
 # global domain nor that of the current host held a key that starts with that
 # name: no test checked where the sheet writes its mapping.
+#
+# A dotfiles repository of 2026 keeps Caps Lock as *Caps Lock* in that sheet.
+# It says that otherwise, an app cannot make Caps Lock a Hyper key, which
+# presses Control, Option, Shift and Command at once: no test checked it.
 #
 # A setup script of 2016 turns Caps Lock off with `defaults -currentHost`. In
 # the global domain, it adds a dictionary to
