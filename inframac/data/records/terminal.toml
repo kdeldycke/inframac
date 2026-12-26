@@ -1178,6 +1178,17 @@ roles = ["workstation"]
 # values name the version of Darwin that built each shell: `uname -r` gives
 # `27.3.0`.
 #
+# On macOS 27.3.1, the manual page of `/bin/rm` gives `-I`, which asks once
+# before `rm` deletes more than three files or a folder with its contents. It
+# gives no long option, and says that a delete of `/`, `.` or `..` is an error.
+# A setup of 2024 aliases `rm` to `rm -I --preserve-root`, with an en dash in
+# place of the two hyphens of that option of GNU `rm`. `rm` reads its options
+# with `getopt(3)`, whose manual page says that the options end at the first
+# word that is no option. In a test on that version, `/bin/cat /dev/null -n`
+# printed `cat: -n: No such file or directory` and exited with 1, and `/bin/ls`
+# did the same with `-l`. So under that alias, `rm` reads an option like `-r`
+# as the name of a file: no test checked it.
+#
 # On macOS 27.3.1, `/sbin` holds `md5sum`, `sha1sum` and `sha256sum` beside
 # `md5`, and `/etc/paths` puts `/sbin` in the `PATH`. The manual page of `md5`
 # says that their options and output match those of the GNU tools of the same
