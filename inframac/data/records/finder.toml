@@ -270,6 +270,10 @@ restart = ["Finder"]
 # Option-Command-T, `@~t`. On macOS 27.3.1, `MenuBar.nib` of Finder holds both
 # titles, and spells the second one `Tags…`, with the ellipsis character U+2026.
 # No test checked whether a title with three periods matches it.
+#
+# A setup of December 2026 sets `AppleDisableTagBasedIconTinting` of the global
+# domain to `true`, so that the tags of a folder do not tint its icon. Finder and
+# the shared cache of macOS 27.3.1 carry that key: no test checked it.
 
 # Keep folders on top when sorting by name, in the windows of Finder. Setup
 # scripts also set `_FXSortFoldersFirstOnDesktop` to `true`, to do the same on

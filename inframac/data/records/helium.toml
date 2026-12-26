@@ -169,6 +169,13 @@ browserControlPermissionAccepted = true
 # is closed. `Secure Preferences` protects none of these keys, so Helium 0.23.1.1
 # keeps a value written while it is closed. It then deletes the data at quit,
 # with "Continue where you left off" on or off.
+#
+# A setup script of December 2026 copies the settings of this file between two
+# Macs. It says that Chromium signs the extensions, the search engine, the
+# startup page and the home button for each Mac, and resets a copy of them. It
+# also says that Helium keeps its own shortcuts in
+# `helium.browser.custom_accelerators` of this file, by the number of each
+# command, which can change from one release to the next. No test checked it.
 [[json]]
 path = "{home}/Library/Application Support/net.imput.helium/Default/Preferences"
 closed = ["Helium"]

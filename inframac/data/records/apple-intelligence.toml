@@ -42,6 +42,13 @@
 # predictions show gray text ahead of the cursor while the person types, and
 # that the Tab key inserts it.
 #
+# Another payload sets `summarize_previews` to `false` in
+# `group.com.apple.usernoted`, for the summaries of notifications. A setup of
+# December 2026 writes that key at `false` in `com.apple.ncprefs` of an account
+# instead. On macOS 27.3.1, Notification Center and `usernoted` carry the key,
+# and `usernoted` carries the name `com.apple.ncprefs` too: no test checked
+# which domain they read it from.
+#
 # A report says that `LocallyDisabled` of `com.apple.spatialphotosrelive`,
 # written with its notification, also released the models of Spatial Photos, on
 # a beta of macOS 27.2: their subscription went within 5 minutes, and the next

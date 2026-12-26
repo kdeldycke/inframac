@@ -20,6 +20,17 @@ check reads the password through `/usr/bin/security`, which wrote it. A setup
 script of 2026 adds its items with `-T ""`, so that each later read asks the
 person, `security` included.
 
+Another setup script of December 2026 says that an item that a program signed
+with a self-signed certificate creates trusts that build only: the partition
+list of the item names the code hash of the program. So
+`security find-generic-password -w` shows a dialog for the password of such an
+item, where it prints an item that `security` created, and a new build of the
+program gets a refusal too. The script says that the data protection keychain
+needs entitlements that such a program cannot have, so it uses the deprecated
+`SecKeychain` calls of the file-based keychain. Over SSH, it says, an update of
+such an item fails with `errSecAuthFailed`, as the login keychain is locked. No
+test checked these claims.
+
 On macOS 27.3.1, `security -i` reads one command per line: a quoted value ends
 at a newline, and the rest of the value runs as the next command, which fails
 with `security: unknown command`. The item then holds the text before the

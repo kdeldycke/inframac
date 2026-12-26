@@ -86,6 +86,12 @@ first-seen = "27.2.1"
 # A report says that a beta of macOS 27.2 sets `SeedAutoSubmit` in that file, then sends the diagnostics whatever `AutoSubmit` says, with `optIn: IN`. A profile that forces `AutoSubmit` of `com.apple.SubmitDiagInfo` and the restriction `allowDiagnosticSubmission` turned the decision to `optIn: OUT`. The binaries of macOS 27.2.1 carry both keys.
 #
 # A report of 2026 that names no version of macOS reads `AutoSubmit` and `SubmitDiagInfo` in `/Library/Application Support/CrashReporter/DiagnosticReporting`, then `AutoSubmit` in `/Library/Preferences/com.apple.SubmitDiagInfo.plist`. On a desktop under macOS 27.3.1, neither file existed. No system binary of that version carries the path of the first, or `DiagnosticReporting` alone. The records of `telemetry.toml` write `DiagnosticMessagesHistory.plist`, in the same folder.
+#
+# A setup of December 2026 writes `OverrideSubmissionURL` in `DiagnosticMessagesHistory.plist`, with `https://127.0.0.1:9/submit`, a closed port of the Mac, as it says that macOS sends the diagnostics even with the switch off. On macOS 27.3.1, the program of this daemon carries `OverrideSubmissionURL`, beside `SubmitToLocalFolder` and `AutomatedDeviceGroup`, and the log line `Using custom URL for data submission %@`. The scan of `lint-records` does not read this program, and no test checked which file it reads the key from.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, write `OverrideSubmissionURL` in `DiagnosticMessagesHistory.plist` beside the records of `telemetry.toml`, then read the log of this daemon at its next run. If it logs `Using custom URL for data submission` while it reports `optIn: OUT`, give the `base` role a record of that key.
+# ```
 program = "/System/Library/CoreServices/SubmitDiagInfo"
 starts = ["on demand"]
 added = "15.8.2"

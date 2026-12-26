@@ -491,6 +491,16 @@ roles = ["workstation"]
 # The manual page also offers a regular expression between `^` and `$`, from
 # sudo 1.9.10.
 #
+# On macOS 27.3.1, the manual page of `sudoers` says that a rule can carry
+# `NOTBEFORE` and `NOTAFTER`, with a time in the generalized time format of RFC
+# 4517, like `20170214083000Z`. `Z` stands for UTC, an offset like `-0500` for
+# another zone, and a time with neither is local time. A setup script of
+# December 2026 gives an account `sudo` with no password for a set time, through
+# a file of `/etc/sudoers.d` that a process of root deletes at the end. A
+# restart before the end stopped that process, and the rule stayed. So the rule
+# now also carries a `NOTAFTER` time in UTC. The script checked that option with
+# sudo 1.9.17 in a container, not on a Mac.
+#
 # A setup guide of 2015 says that OS X ships `sudo` with `tty_tickets` off, so
 # that a password typed for `sudo` in one terminal also holds in the others, and
 # adds `Defaults tty_tickets` with `visudo`. Another guide of 2015 says the same

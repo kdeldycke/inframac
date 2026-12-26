@@ -844,6 +844,14 @@ roles = ["workstation"]
 # Homebrew, which a workstation installs, runs that command and prints the
 # progress.
 #
+# A setup script of 2026 prefers the rsync of Homebrew on macOS, as it says that
+# openrsync refuses `--chmod=F600`. On macOS 27.3.1, openrsync stopped on
+# `--chmod=F600` with `rsync: --chmod=F600: invalid argument` and the exit code
+# 1, and on `--chmod=600` the same way. It took `--chmod=u=rw,go=` with the exit
+# code 0, with or without `-p`, but a new file of a local copy kept the mode
+# 644. The rsync 3.5.2 of Homebrew gave that copy the mode 600 with
+# `--chmod=F600`.
+#
 # On macOS 27.3.1, `iconv -l` lists the codeset `UTF-8-MAC`, for names in
 # decomposed form, and no `UTF8-MAC`. The rsync 3.5.2 of Homebrew links the
 # `libiconv` of macOS: with `--iconv=UTF-8-MAC,UTF-8`, it copied a file whose

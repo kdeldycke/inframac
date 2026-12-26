@@ -1694,6 +1694,7 @@ added = "15.8.2"
 description = "Part of Screen Sharing in a session."
 
 [agent."com.apple.screensharing.agent"]
+# On macOS 27.3.1, its program carries `RestoreMachineState`, beside the name of the domain `com.apple.RemoteManagement` and the log line `pref set to not restore state`. A setup of December 2026 sets that key to `false` in `/Library/Preferences/com.apple.RemoteManagement.plist`. It says that, on macOS 27.3, a session of Screen Sharing that found the screen locked then leaves it unlocked when it ends, and that System Settings has no switch for it. No test checked it.
 program = "/System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/MacOS/ScreensharingAgent"
 starts = ["on a path", "on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow"]

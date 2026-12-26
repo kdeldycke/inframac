@@ -79,6 +79,12 @@ mscp = "system_settings_improve_assistive_voice_disable"
 # `Use device speaker for TTS` at 3 in `com.apple.assistant.backedup`. The
 # shared cache of macOS 27.3.1 carries that key: no test checked what each
 # value sets.
+#
+# A setup of December 2026 also writes `VoiceTrigger Enabled` at `false` in
+# `com.apple.voicetrigger`, so that the Mac does not listen for *Hey Siri*, and
+# `isEnabled` at `false` in `com.apple.siri.generativeassistantsettings`, to
+# turn off the ChatGPT extension. The shared cache of macOS 27.3.1 carries
+# `VoiceTrigger Enabled` and the names of both domains: no test checked them.
 [[defaults]]
 domain = "com.apple.assistant.support"
 key = "Assistant Enabled"

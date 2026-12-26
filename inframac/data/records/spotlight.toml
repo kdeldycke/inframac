@@ -10,6 +10,13 @@
 #   `Domain.IMAGES`, `Domain.MOVIES`, `Domain.MUSIC`, `Domain.MENU_OTHER` for
 #   Others, `Domain.PDF`, `Domain.PRESENTATIONS` and `Domain.SPREADSHEETS`.
 #
+# A setup of December 2026 also adds the bundle IDs of 16 apps to that key,
+# like `com.apple.mail`, `com.apple.Notes` and `com.apple.Safari`, to turn off
+# the results of each app. It also sets `PasteboardHistoryEnabled` of this
+# domain to `false`, so that Spotlight keeps no history of the clipboard to
+# search. The shared cache of macOS 27.3.1 carries that key: no test checked
+# these values.
+#
 # The pane shows a rule that `defaults write` added when it opens next. The
 # search panel applies the rules when it starts: with this list, a search left
 # out a text file, an image and a CSV file, and kept a PDF and a Python script.

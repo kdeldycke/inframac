@@ -51,6 +51,13 @@ For each change, Homebrew locks the file `trust.json.lock`, which it creates in
 the same folder. A setup of 2026 links that folder to its dotfiles repository,
 so the repository holds an empty `trust.json.lock`.
 
+A setup script of December 2026 says that, on macOS 27.2, the first `brew tap`
+of a tap stopped with `Tapping docker/tap has failed!`, then
+`Error: Invalid cask (Linux on Intel x86_64)`: Homebrew checks each cask of a
+new tap, and one cask lacked the stanzas of Linux. The clone of the tap stayed,
+and a second `brew tap` exited with 0. So the script runs `brew tap` once more
+after a failure. No test checked it.
+
 Homebrew 7.0.22 deprecates `HOMEBREW_REQUIRE_TAP_TRUST`, which made it check
 that trust before the check became the default. It also deprecates
 `HOMEBREW_NO_REQUIRE_TAP_TRUST`, which turns the check off, and says that a

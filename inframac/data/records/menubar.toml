@@ -25,7 +25,10 @@
 # Only*, *In Full Screen Only* and *Never*: no test checked which value each
 # choice writes. The script also sets `AutoHide` of `com.apple.WindowManager` to
 # the value of `_HIHideMenuBar`. A scan cannot tell for a key of 8 bytes, and no
-# test checked what it changes.
+# test checked what it changes. A setup of December 2026 gives
+# `AutoHideMenuBarOption` the value 2 for *In Full Screen Only*, with
+# `_HIHideMenuBar` and `AppleMenuBarVisibleInFullscreen` at `false`, and says
+# that these three values are the defaults of macOS.
 #
 # On macOS 27.3.1, the scripting dictionary of System Events gives its
 # `dock preferences` an `autohide menu bar` property, a boolean. A setup script
@@ -41,6 +44,12 @@
 # `com.apple.ControlCenter-Settings.extension`, is named *Menu Bar*. A script of
 # 2026 finds the menu of the setting there by its accessibility identifier,
 # `autohide-menubar`, which the binary of the pane carries.
+#
+# A setup of December 2026 sets `SLSMenuBarUseBlurredAppearance` of the global
+# domain to `true`, so that the menu bar shows a background. On macOS 27.3.1,
+# the shared cache carries that key, and the string tables of the *Menu Bar*
+# pane hold the label *Show menu bar background*: no test checked that this
+# switch writes the key.
 
 # Enable input menu in menu bar.
 [[defaults]]

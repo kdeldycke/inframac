@@ -101,6 +101,13 @@ roles = ["owner"]
 # `DeepClickPressureLevel`, and the Trackpad pane offers *Light*, *Medium* and
 # *Firm* for *Click*: no test checked which keys each choice writes.
 #
+# A setup of December 2026 sets `FirstClickThreshold` and `SecondClickThreshold`
+# to 2, for a firm click and a firm force click. It turns off the tap of three
+# fingers with `TrackpadThreeFingerTapGesture` at 0 in both domains of the
+# trackpads, and with `com.apple.trackpad.threeFingerTapGesture` at 0 in the
+# global domain of the current host. The shared cache of macOS 27.3.1 carries
+# that last key: no test checked these values.
+#
 # A setup script of 2023 sets `ActuationStrength` of
 # `com.apple.AppleMultitouchTrackpad` to 0, for silent clicking. The shared
 # cache of macOS 27.3.1 carries that key: no test checked it.
@@ -322,6 +329,17 @@ roles = ["owner"]
 # carries that key beside the other keys of the zoom, and the Accessibility
 # settings carry the label *Smooth images* for the zoom: no test checked that
 # this setting writes the key.
+#
+# A setup of December 2026 writes five more keys of the zoom in that domain:
+# `closeViewZoomMode` at 0, for the zoom of the full screen,
+# `closeViewPanningMode` at 1, so that the picture moves when the pointer
+# reaches its edge, `closeViewRestoreZoomFactorOnStartup` at `true`, to keep the
+# level of the zoom after a login, `closeViewZoomScreenShareEnabledKey` at
+# `true`, so that a recording or a shared screen shows the zoom, and
+# `closeViewHotkeysEnabled` at `false`, for no shortcuts of the zoom. It says
+# that 0, 1 and `false` are the defaults of macOS. The shared cache of macOS
+# 27.3.1 carries the five keys, and Preview carries `closeViewZoomMode`: no test
+# checked them.
 
 # Setup scripts set `com.apple.keyboard.fnState` of the global domain to
 # `false`, so that the keys of the top row run the features printed on them.

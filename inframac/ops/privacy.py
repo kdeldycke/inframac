@@ -119,6 +119,23 @@ report says that an Accessibility grant to such an app applied only after a
 restart of the app. Another says that the next run of the program saw the new
 grant.
 
+A report of November 2026 says that TCC charges a tmux server that a terminal
+app starts to that app. When the app is updated or replaced, the running server
+can lose the Local Network access until it starts again. A server that a
+`launchd` job of the account starts is charged to the tmux program, and the
+programs in it use the grants of tmux. The same report says that a running
+server kept its access when its program was replaced, and that a new server from
+a rebuilt tmux, with another signing identifier, was refused with no prompt. To
+bring up each prompt, it runs a command that changes nothing: `ls` of
+`~/Desktop`, `~/Documents`, `~/Downloads` and `/Volumes/*` for the files and
+folders, `ping -c1` of a local address for Local Network,
+`AXIsProcessTrustedWithOptions` with `kAXTrustedCheckOptionPrompt` for
+Accessibility, `CGRequestListenEventAccess()` for Input Monitoring,
+`osascript -e 'tell application "System Events" to get name'` for Automation,
+and `screencapture -x` for Screen Recording. It says that App Management has no
+such command and asks at the first change of an app bundle, and that Full Disk
+Access never asks. No test checked these claims.
+
 A report of 2026 says that, without Input Monitoring, `CGEvent.tapCreate` makes
 an event tap with no error, and the tap gets no event. The same report says that
 `CGPreflightListenEventAccess()` can return false after the grant. On macOS
