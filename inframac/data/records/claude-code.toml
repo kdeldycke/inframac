@@ -114,6 +114,18 @@ transcriptShareDismissed = true
 # `printf 'é' | wc -m` printed 2. `LANG` in the `env` key of this file reached a
 # running session with no restart.
 #
+# Claude Code 2.1.352 says that each command of its Bash tool first runs a
+# snapshot of the setup of the shell of the account: its aliases, functions and
+# options. It keeps the snapshots in `~/.claude/shell-snapshots`, and takes a
+# new one at each start. The command also gets `CLAUDECODE=1` in its
+# environment. On a desktop under macOS 27.3.1, the zsh of the Bash tool had the
+# options that the startup files of zsh turned on, but for `extendedglob`:
+# Claude Code turns that option off, with `bareglobqual` and `equals`. It leaves
+# `nomatch` on, so a pattern that matches no file stops the command line with
+# `no matches found`. A setup of December 2026 turns off `nomatch` and `equals`
+# in the startup files of zsh while `CLAUDECODE` is set, and turns on `clobber`,
+# as it says that the commands of the model follow the habits of bash.
+#
 # Claude Code 2.1.352 carries `syncClaudeAiSkills`, a key of this file, and the
 # folders `skills/synced` and `skills/.trash`. A report says that from version
 # 2.1.273, Claude Code copies the skills that the claude.ai account turns on to
@@ -121,6 +133,17 @@ transcriptShareDismissed = true
 # into a dotfiles checkout, these files land in the checkout, untracked. The
 # report adds that `syncClaudeAiSkills` set to `false` stops the copy, and moves
 # the copied skills to `~/.claude/skills/.trash` at the next start.
+#
+# A setup of December 2026 sets `syncClaudeAiPlugins` to `false` in this file, a
+# key that Claude Code 2.1.352 carries next to `syncClaudeAiSkills`. It sets
+# `disableClaudeAiConnectors` to `true`: Claude Code 2.1.352 says that this key,
+# or the variable `ENABLE_CLAUDEAI_MCP_SERVERS`, stops the automatic load of the
+# connectors of the claude.ai account, which stay available to the scheduled
+# tasks on claude.ai. It sets `feedbackDrafts` to `off`: Claude Code 2.1.352
+# shows the feedback that the model drafts for the vendor in a panel, for the
+# user to review before it sends it. It also sets `disableRemoteControl` to
+# `true`, a key that Claude Code 2.1.352 names as a managed setting of an
+# organization. No test checked what these keys change in this file.
 #
 # A report of March 2026 on macOS 26.3.1 says that Claude Code 2.1.72 leaves
 # its MCP servers running when a session ends. `launchd` then becomes their

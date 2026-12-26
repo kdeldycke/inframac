@@ -230,6 +230,13 @@ roles = ["workstation"]
 # Intel code and installs in `/usr/local`. It then calls that Homebrew as
 # `arch -x86_64 /usr/local/bin/brew`, which needs Rosetta: no test checked it.
 #
+# A setup of June 2026 kept the output of `brew shellenv` in a file, as it says
+# that each run took about 1.8 s on Apple silicon, to start Ruby. It dropped the
+# file the same day: it says that the delay came from a slow `direnv` hook in
+# one folder. On a desktop under macOS 27.3.1, Homebrew 7.0.22 runs `brew
+# shellenv` from `Library/Homebrew/cmd/shellenv.sh`, and its `brew` script exits
+# before it starts Ruby. `brew shellenv zsh` took 9.9 ms, the median of 11 runs.
+#
 # On macOS 27.3.1, the template of the data volume,
 # `/System/Library/Templates/Data`, holds an empty `usr/local` folder, and
 # `pkgutil --file-info /usr/local` names its package,
@@ -244,6 +251,17 @@ roles = ["workstation"]
 # Mac with macOS 27.3.1 and Homebrew 7.0.22, both folders in `/opt/homebrew`
 # have mode 755. With `site-functions` in `fpath`, `compaudit` of zsh 5.9 lists
 # no insecure folder.
+#
+# A setup of June 2026 says that the default `fpath` of some zsh bottles of
+# Homebrew named a folder like `share/zsh/5.9.1/functions`, which did not exist
+# once Homebrew had moved the bottle into its prefix. `is-at-least` and
+# `compinit` then failed to load, so it puts `/opt/homebrew/share/zsh/functions`
+# first in `fpath`. On macOS 27.3.1, the zsh 5.9.3 of Homebrew, started with an
+# empty environment, has three folders in `fpath`, and they all exist:
+# `/usr/local/share/zsh/site-functions`,
+# `/opt/homebrew/share/zsh/site-functions` and
+# `/opt/homebrew/Cellar/zsh/5.9.3/share/zsh/functions`. It loads `is-at-least`
+# from them.
 #
 # On macOS 27.3.1, a login bash reads `/etc/profile`, which runs the same
 # `path_helper -s`, then reads `/etc/bashrc`. The manual page of `path_helper`
@@ -365,6 +383,17 @@ roles = ["workstation"]
 # place of `$(cat <<'EOF' ...)`. That `read` exits with 1 at the end of the
 # heredoc, and keeps the last newline.
 #
+# On macOS 27.3.1, under a UTF-8 locale like `en_US.UTF-8` or `C.UTF-8`,
+# `/bin/bash` and `/bin/sh` read the first byte of a character outside ASCII as
+# a part of the name of a variable right before it. In a test, `printf '%s\n'
+# "[$name（]"` printed `[`, the last two bytes of `（`, which are no valid UTF-8,
+# then `]`, with no value. With `set -u`, the script stopped with an `unbound
+# variable` error that named `name` and that first byte, and the exit code 1.
+# Under `LC_ALL=C`, the value of `name` came out. `${name}` ends the name under
+# each locale, and a setup script of 2026 uses it before such a character for
+# this reason. zsh 5.9 reads `（` as text, but reads a letter like `é` as a part
+# of the name.
+#
 # A report of 2026 says that macOS has no GNU `timeout`, and limits the time of
 # a command with the `alarm` function of Perl instead. On macOS 27.3.1,
 # `/usr/bin/timeout` runs a command with a time limit: its manual page says that
@@ -413,6 +442,16 @@ roles = ["workstation"]
 # `/usr/bin` holds `pip3`, and no `pip` or `easy_install`.
 # `python3 -m easy_install` fails with `No module named easy_install`, and no
 # SDK of the Command Line Tools holds the `openssl` headers.
+#
+# A setup of 2026 exports `OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES` from
+# `~/.zshenv`. It says that from macOS 10.13, a child of `fork()` in `php-fpm`,
+# or in the `pcntl_fork` function of PHP, stops with `SIGABRT`. On macOS 27.3.1,
+# `OBJC_HELP=1` makes the Objective-C runtime list its variables, with this one
+# as `disable safety checks for +initialize after fork`. The shared cache of
+# `dyld` holds the message of the runtime when it stops such a child: `+[{class}
+# initialize] may have been in progress in another thread when fork() was
+# called. We cannot safely call it or ignore it in the fork() child process.
+# Crashing instead.`
 #
 # On macOS 27.3.1, `/usr/bin/tar` is bsdtar 3.5.3. Its manual page says that
 # `--mac-metadata`, the default when it creates an archive, keeps the extended

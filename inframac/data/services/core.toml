@@ -736,6 +736,8 @@ description = "Finds and opens apps and documents (Launch Services)."
 #
 # A setup guide says that macOS resolves each name under `localhost`, like `traefik.localhost`, with no setup. On a laptop under macOS 27.3.1, `getaddrinfo` gave `127.0.0.1` and `::1` for `traefik.localhost` and `a.b.localhost`, and `dscacheutil -q host -a name traefik.localhost` answered with the name `localhost`. The DNS server of the network answered `NXDOMAIN` to `dig traefik.localhost`, `scutil --dns` listed no resolver for `localhost`, and `/etc/hosts` named no name under `localhost`. A name under `test`, a domain that no file of `/etc/resolver` named, failed with `nodename nor servname provided, or not known`: see [`com.apple.configd`](com.apple.configd.md).
 #
+# On macOS 27.3.1, a comment at the top of `/etc/resolv.conf` says that most processes do not read the file to resolve names, and names `scutil --dns`. The manual page of `scutil` says that `--dns` lists the default resolver first, then the supplemental resolvers, which take the lookups of their own domain. The manual page of `dig` 9.10.6 says that it asks the servers of `/etc/resolv.conf`, unless the command names a server. A report of 2026 says that a VPN client added a supplemental resolver for the whole domain of its peers, which answered `NXDOMAIN` with authority for the public names of that domain. A browser then failed on these names, while `dig` resolved them. No test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/usr/sbin/mDNSResponder"
 starts = ["on demand"]
@@ -847,6 +849,8 @@ description = "Checks certificates and their trust."
 
 [daemon."com.apple.opendirectoryd"]
 # A report of 2014 deleted a local account with `dscl`, then ran `killall opendirectoryd` to refresh the directory. Before Mac OS X 10.7, it ran `killall DirectoryService` instead. It also deleted the file of the account in `/private/var/db/shadow/hash`, named by its `GeneratedUID`, when that file existed. On macOS 27.3.1, `/private/var/db/shadow` does not exist.
+#
+# A setup of November 2026 set `core.fsmonitor` to `true` in the global configuration of git, then removed it the same day. It says that the daemons of this setting, one for each repository, put too much load on `opendirectoryd`. The manual page of `git fsmonitor--daemon` says that a command like `git status` starts the daemon of its working folder when `core.fsmonitor` is `true`. No test checked the load on `opendirectoryd`.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 33 MB, for the system.
 program = "/usr/libexec/opendirectoryd"
