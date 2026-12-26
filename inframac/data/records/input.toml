@@ -2,6 +2,9 @@
 #
 # A setup script of 2018 sets this key to `-1`, to turn off the acceleration of
 # the mouse pointer: no test checked it.
+#
+# A setup script of 2020 says that the tracking speed of the Mouse settings goes
+# up to 3, and writes 5: no test checked what a value above 3 changes.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.mouse.scaling"
@@ -252,8 +255,10 @@ roles = ["owner"]
 # *Double-tap with One Finger*, and the swipe between pages the option
 # *Swipe with One or Two Fingers*. On a laptop under that version,
 # `com.apple.AppleMultitouchMouse` held the same keys as this domain, with
-# `MouseButtonMode` at `OneButton` and `MouseOneFingerDoubleTapGesture` at 0. No
-# test checked what a write of these keys changes.
+# `MouseButtonMode` at `OneButton` and `MouseOneFingerDoubleTapGesture` at 0. A
+# setup script of 2020 writes `TwoButton` to that domain, for the secondary
+# click of the Mouse settings. No test checked what a write of these keys
+# changes.
 
 [[defaults]]
 domain = "NSGlobalDomain"
