@@ -287,6 +287,13 @@ roles = ["owner"]
 # keyboard layout was selected just before. The header `TextInputSources.h` lets
 # a program with no user interface call the API from any thread, but from one
 # thread at a time.
+#
+# A setup script of 2015 copies a keyboard layout of its own into
+# `/Library/Keyboard Layouts` with `sudo`: a `.keylayout` file, and an `.icns`
+# icon of the same name. On a Mac under macOS 27.3.1, that folder is empty and
+# belongs to root, with the mode 755, and `pkgutil --file-info` names its
+# package, `com.apple.files.data-template`. The shared cache carries its path
+# and `~/Library/Keyboard Layouts/`: no test checked such a layout.
 
 # A setup script of 2014 links a file to
 # `~/Library/KeyBindings/DefaultKeyBinding.dict`, which maps keys to the actions

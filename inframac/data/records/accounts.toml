@@ -13,6 +13,12 @@ roles = ["owner", "admin"]
 # `.CFUserTextEncoding` and a `Library` folder: `Desktop`, `Documents`,
 # `Downloads` and the other folders of a home are in `Non_localized`.
 #
+# No folder of `/Library/User Template` holds `.ssh` on macOS 27.3.1, so macOS
+# copies none into a new home folder. A setup script of 2026 links
+# `~/.ssh/config` with `ln -s`, and creates no `~/.ssh` first: where that
+# folder is missing, `ln` fails with
+# `ln: {home}/.ssh/config: No such file or directory`.
+#
 # To change the picture of an account, the same setup deletes its `JPEGPhoto`
 # and `Picture` attributes with `dscl`, then sets `Picture` to the path of an
 # image. On macOS 27.3.1, `/Library/User Pictures` holds the pictures of macOS

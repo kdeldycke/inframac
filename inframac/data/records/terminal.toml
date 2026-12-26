@@ -455,6 +455,16 @@ roles = ["workstation"]
 # shell. With the `/usr/bin/ruby` of macOS 27.3.1, `-rubygems` fails with
 # `cannot load such file -- ubygems (LoadError)` and the exit code 1.
 #
+# A setup of 2016 writes `gem: --no-ri --no-rdoc` to `~/.gemrc`, so that
+# `gem install` builds no documentation. On macOS 27.3.1, `/usr/bin/gem` is
+# RubyGems 3.0.3.1, whose `gem help install` lists `--no-document` but neither
+# of these options: `gem install --no-ri` stops with
+# `ERROR:  While executing gem ... (OptionParser::InvalidOption)`, then
+# `invalid option: --no-ri`, and the exit code 1. From `~/.gemrc`, RubyGems
+# keeps only the options that a command accepts. So it drops both with no
+# error, and `gem install` keeps its default, `--document`. It keeps the option
+# of a `gem: --no-document` line.
+#
 # On macOS 27.3.1, the manual page of `/usr/libexec/java_home` says that `-v`
 # filters the installed JVMs by version, and that with no match the command
 # prints the path of the default JVM, unless `-F` is given. A setup of 2026
@@ -512,6 +522,16 @@ roles = ["workstation"]
 # initialize] may have been in progress in another thread when fork() was
 # called. We cannot safely call it or ignore it in the fork() child process.
 # Crashing instead.`
+#
+# A setup of 2017 exports `DYLD_LIBRARY_PATH` from its shell profile, for the
+# libraries of CUDA 8.0. On macOS 27.3.1, the manual page of `dyld` says that
+# with SIP on, `dyld` ignores its variables when it runs a binary that SIP
+# protects. In a test on that version with SIP on, `/bin/sh`, `/bin/bash`,
+# `/bin/zsh` and `/usr/bin/env` got no `DYLD_LIBRARY_PATH`, and neither did the
+# `python3` of Homebrew that one of them started. When zsh started that
+# `python3` itself, it got the variable. So a script whose first line names
+# `/bin/bash` or `/usr/bin/env` drops the variable for each program that it
+# starts.
 #
 # On macOS 27.3.1, `/usr/bin/tar` is bsdtar 3.5.3. Its manual page says that
 # `--mac-metadata`, the default when it creates an archive, keeps the extended
