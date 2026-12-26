@@ -240,12 +240,16 @@ content = '''
 #
 # A setup script of 2020 stopped writing this key on macOS 10.15. It says that
 # with the key at 0, a document renamed in the menu of its window title kept its
-# old name after Return, and that the key seemed to change nothing else.
+# old name after Return, and that the key seemed to change nothing else. A
+# second setup script stopped writing it in 2020. It says that the key at
+# `false` broke the color inputs of Safari, and names no version of macOS.
 #
 # ```{todo}
 # In a `guest` account of macOS 27.3 with this record, rename a TextEdit
-# document in the menu of its window title, then press Return. If the file keeps
-# its old name, retire this record, with the result in `tested`.
+# document in the menu of its window title, then press Return. Then click the
+# color input of a web page in Safari, and pick a color. If the file keeps its
+# old name, or the input keeps its old color, retire this record, with the
+# result in `tested`.
 # ```
 [[defaults]]
 domain = "NSGlobalDomain"
@@ -411,6 +415,10 @@ roles = ["admin", "guest"]
 # bytes. On a laptop under that version, the domain held no such key: no test
 # checked what it changes. The `DefaultShortcutsTable.xml` of the Keyboard
 # settings lists a shortcut 222 for Stage Manager, with no key by default.
+#
+# A setup of 2024 sets `GloballyEnabledEver` to `true` beside it. The shared
+# cache of macOS 27.3.1 carries that key among other keys of WindowManager, like
+# `HideDesktop` and `EnableTilingByEdgeDrag`: no test checked what it changes.
 
 # A black wallpaper, on every space and display and for new ones, instead of a
 # picture or a moving landscape that `WallpaperAgent` renders. The value is what

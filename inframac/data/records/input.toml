@@ -566,6 +566,14 @@ roles = ["owner", "admin", "guest"]
 # `0x0` as the product ID, so the script writes `1452-0-0`. The I/O registry of
 # that laptop held no `VendorID` and no `ProductID` for that keyboard: no test
 # checked which key macOS reads for it.
+#
+# A setup script of 2017 writes the same mapping as a dictionary, not an array,
+# and with `sudo`, so in the domains of root. Its keys end in `1452-632-0` for
+# the internal keyboard, and in `alt_handler_id-50` for a keyboard over
+# Bluetooth. It says that this does not work. On macOS 27.3.1, the shared cache
+# carries the formats `%i-%i-%i` and `alt_handler_id-%i`, beside `VendorID`,
+# `ProductID` and `DualTransport`: no test checked which keyboards take the
+# second form.
 
 # A setup of 2023 writes `~/Library/KeyBindings/DefaultKeyBinding.dict`, which
 # adds to the key bindings of the Cocoa text system. It stops the alert sound of

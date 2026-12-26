@@ -44,6 +44,21 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
+# A setup script of 2017 sets the search engine of the global domain in
+# `NSPreferredWebServices`, a dictionary whose `NSWebServicesProviderWebSearch`
+# holds `NSDefaultDisplayName` and `NSProviderIdentifier`. On a desktop under
+# macOS 27.3.1 with these records, the global domain held that dictionary at
+# Google, `com.google.www`, beside the top-level key of this record. On that
+# version, the `Info.plist` of Safari adds `Search With %WebSearchProvider@` to
+# the Services menu, and the shared cache carries these names: no test checked
+# which key names the search engine of that item.
+#
+# ```{todo}
+# In a new account of a test Mac with macOS 27.3 and these records, select a
+# word in TextEdit, and read the *Search With* item of the Services menu. If it
+# names Google, retire this record, with the result in `tested`, and add a
+# record of `NSPreferredWebServices` as its successor.
+# ```
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSProviderIdentifier"
@@ -628,6 +643,12 @@ value = true
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
+
+# A setup script of 2017 sets `UserStyleSheetEnabled` of Safari to `true`, and
+# `UserStyleSheetLocationURLString` to the path of a CSS file: a style sheet for
+# each web page. On macOS 27.3.1, the strings of Safari still hold
+# `None Selected (style sheet)`, and the shared cache carries both keys: no test
+# checked them.
 
 # Set default encoding
 [[defaults]]
