@@ -114,6 +114,9 @@ restart = ["Dock"]
 # report on macOS 27.0 says that each run of headless Chrome adds one more icon
 # of Chrome to that list, and that an empty `recent-apps` array and a restart of
 # the Dock clear it.
+# A report of 2018 on macOS 10.14 says the same of each run of the `code`
+# command of Visual Studio Code 1.28.0, and Visual Studio Code closed it as
+# fixed in September 2021.
 [[defaults]]
 domain = "com.apple.dock"
 key = "show-recents"

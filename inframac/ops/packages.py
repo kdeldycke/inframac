@@ -158,6 +158,19 @@ Command Line Tools 27.3, `ld` prints
 `ld: warning: -ld_classic is no longer supported and will be ignored`, and
 links the program, while its manual page still describes the option.
 
+On macOS 27.3.1, the manual page of `xcrun` says that it takes the SDK from
+`SDKROOT` when that variable is set, else the newest SDK, and that it sets
+`SDKROOT` to the path of that SDK for a developer tool that it runs, like
+clang. With `SDKROOT` unset, `/usr/bin/clang` built a C program that includes
+`stdio.h`. With `SDKROOT` at an SDK that the tools do not hold, like
+`MacOSX11.1.sdk`, clang stopped with `fatal error: 'stdio.h' file not found`,
+after `clang: error: Failed to open property list` on the `SDKSettings.plist`
+of that SDK. `xcrun --show-sdk-path` printed that path, and exited 0. A
+dotfiles repository of 2020 set `SDKROOT` to an SDK of Xcode, and moved it from
+`MacOSX10.15.sdk` to `MacOSX11.0.sdk`, then to `MacOSX11.1.sdk`. From 2021, it
+sets the link `MacOSX.sdk` of the Command Line Tools, and says that Rust, pyenv
+and other build tools need the variable: no test checked that claim.
+
 `file` names a file of `inframac/data/packages/`, in the format that
 `mpm snapshot` writes. The fact is the output of `mpm installed`, for the
 managers the file names. The change runs `mpm restore` on the packages the

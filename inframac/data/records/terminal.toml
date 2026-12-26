@@ -885,6 +885,17 @@ roles = ["workstation"]
 # repository of 2020, written for Linux, moved its calls of `/usr/bin/cat` and
 # `/usr/bin/ps` to `/bin`, so that they work on macOS.
 #
+# On macOS 27.3.1, `/bin/realpath` resolves the current folder when it gets no
+# path, as its manual page says: it prints that folder and exits 0. Its only
+# option is `-q`, so `realpath --version` fails with `illegal option -- -`. A
+# dotfiles repository of 2026 wraps `realpath` in fish, so that it resolves the
+# current folder with no path on Linux too: it says that GNU `realpath` fails
+# there. With no path, the `uu-realpath` of the uutils-coreutils 0.13.0 of
+# Homebrew stops with the exit code 1, after
+# `error: the following required arguments were not provided:`. The caveats of
+# that formula give its `libexec/uubin` folder, to add to `PATH` for the names
+# without `uu-`.
+#
 # On macOS 27.3.1, the manual page of `nc` says that `-x` names a proxy, and
 # `-X` its protocol: `4` or `5` for SOCKS, and `connect` for an HTTPS proxy.
 # Without `-X`, `nc` uses SOCKS 5. The page gives 1080 as the default port of
@@ -915,6 +926,14 @@ roles = ["workstation"]
 # `sysctl -n hw.memsize` prints the size of the memory in bytes, and
 # `ioreg -p IOUSB` prints the USB plane of the I/O Kit registry: the USB
 # controllers, the hubs and the devices.
+#
+# A dotfiles repository of 2019 merges PDF files with the `join.py` script of
+# `/System/Library/Automator/Combine PDF Pages.action`. On macOS 27.3.1, that
+# action holds no `join.py`. Its `Contents/MacOS/join` binary takes `--output`,
+# `--shuffle` and `--verbose`: in a test,
+# `join --output {merged} {first} {second}` wrote the pages of both files into
+# one PDF, and exited 0. The same repository aliases `stroke` from the Network
+# Utility app, which macOS 27.3.1 does not ship.
 #
 # On macOS 27.3.1, `/usr/bin/vim` is Vim 9.1. It reads its system file
 # `/usr/share/vim/vimrc` before `~/.vimrc`. That file sets `modelines` to 0,

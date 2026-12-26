@@ -658,6 +658,12 @@ roles = ["owner", "admin", "guest"]
 # macOS 27.3.1, the kernels of `/System/Library/Kernels` carry the boot argument
 # `serverperfmode`, and not `arm64e_preview_abi`: no test checked that argument.
 #
+# A dotfiles repository of 2020 adds `--without kext` and `--without strace` to
+# that command. On macOS 27.3.1, `/usr/bin/csrutil` carries the names `kext`,
+# `fs`, `debug`, `dtrace`, `nvram` and `basesystem` for the protections that
+# `--without` takes, and no `strace`: no test in recoveryOS checked that
+# command.
+#
 # A report on macOS 26.6 says that the private calls that move a window to
 # another Space, like `SLSAddWindowsToSpaces`, fail from any process but the
 # Dock: from a plain process, a move returned error 1006, and the window stayed
