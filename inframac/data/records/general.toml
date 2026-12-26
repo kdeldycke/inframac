@@ -568,6 +568,24 @@ tested = { "27.2.1" = "works" }
 # `DefaultBackground.jpg` link to `DefaultAerial.heic` and `DefaultAerial.jpg`
 # of `/System/Library/Wallpapers/.default`, on the sealed system volume, which
 # macOS mounts read-only.
+#
+# A setup script of 2019 copies the picture of the lock screen,
+# `/Library/Caches/Desktop Pictures/{UUID}/lockscreen.png`, over
+# `/Library/Desktop Pictures/Mojave.heic`, as the background of the FileVault
+# screen of macOS 10.14. On macOS 27.3.1, `/Library/Caches/Desktop Pictures`
+# holds one folder per account, named by the UUID of the account. Each folder
+# belongs to its account and to the group `_securityagent`, with the mode 750.
+# The folder of one account held no file.
+#
+# The same setup adds folders of pictures to the Desktop pane of System
+# Preferences: it writes their paths in `UserFolderPaths` of the
+# `DSKDesktopPrefPane` dictionary of `com.apple.systempreferences`, with
+# PlistBuddy. On macOS 27.3.1, `WallpaperAgent` carries
+# `com.apple.systempreferences` and `DSKDesktopPrefPane`, beside log messages
+# of a migration, like `Unable to migrate aerial`, and the provider
+# `com.apple.wallpaper.choice.image-folder`. A scan cannot tell for
+# `UserFolderPaths`, a name of 15 bytes. No test checked what the agent
+# migrates.
 
 # No app opens again at the next login: macOS reopens the apps left open at a
 # logout, like System Settings, which then hold memory in a session nobody uses.
@@ -838,6 +856,11 @@ key = "NSAutomaticSpellingCorrectionEnabled"
 value = false
 roles = ["owner"]
 
+# A setup script of 2019 sets `NSAutomaticTextCompletionEnabled` of the global
+# domain to `true`. On macOS 27.3.1, the shared cache carries that key, beside
+# `NSAutomaticSpellingCorrectionEnabled` and
+# `NSAutomaticInlinePredictionEnabled`: no test checked which setting writes it.
+
 # A setup script of 2026 writes text replacements into
 # `NSUserDictionaryReplacementItems` of the global domain. It deletes the key,
 # then adds each replacement as a dictionary with `on` at 1, `replace` and
@@ -894,6 +917,13 @@ roles = ["admin", "guest"]
 # give each one another name, like *Boop* for `Tink` and *Funky* for `Funk`. The
 # shared cache carries the key, followed by the path of `Tink.aiff`: no test
 # checked whether that sound is the default.
+#
+# A setup script of 2019 sets `com.apple.sound.beep.flash` of the global domain
+# to 0. On macOS 27.3.1, the shared cache carries that key beside
+# `com.apple.sound.beep.volume` and the name of the function
+# `CGDisplayDefaultVisualBell`. The Audio settings of Accessibility offer *Flash
+# the screen when an alert sound occurs*: no test checked whether that switch
+# writes the key.
 #
 # A setup of 2024 passes *Crystal*, the name of `Glass` in Sound settings, as
 # the `sound name` of `display notification`, in `osascript`. On macOS 27.3.1,

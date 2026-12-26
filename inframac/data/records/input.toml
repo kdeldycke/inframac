@@ -112,6 +112,13 @@ roles = ["owner"]
 # `com.apple.AppleMultitouchTrackpad` to 0, for silent clicking. The shared
 # cache of macOS 27.3.1 carries that key: no test checked it.
 #
+# A setup script of 2019 writes `ActuateDetents` at 1 and `ForceSuppressed` at
+# `false` to `com.apple.AppleMultitouchTrackpad`. On a Mac under macOS 27.3.1,
+# that domain held both keys with these values. The Trackpad settings of that
+# version offer *Force Click and haptic feedback*, and their extension carries
+# the methods `setForceSuppressed:`, `setActuateDetents:` and
+# `setActuationStrength:`: no test checked which value each choice writes.
+#
 # On macOS 27.3.1, the trackpad options of the Pointer Control settings of
 # Accessibility offer three styles of dragging: *without drag lock*, *with drag
 # lock* and *three finger drag*. A setup guide of 2016 turns on three finger

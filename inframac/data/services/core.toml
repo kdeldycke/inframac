@@ -1816,6 +1816,8 @@ description = "Registers the login items of apps."
 #
 # Setup scripts copy these fonts into `/Library/Fonts`, or install SF Mono with a Homebrew cask, so that other apps, like another terminal, find it by its name. On macOS 27.3.1, the files are `SF-Mono-Regular.otf` and 11 other `SF-Mono-*.otf` files: the pattern `SFMono-*.otf` of a script of 2019 matches none of them.
 #
+# A setup script of 2019 copies a font collection into `~/Library/FontCollections`. On a Mac under macOS 27.3.1, that folder held one file per collection, like `Fixed Width.collection` and `Web.collection`, with the mode 600.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 56 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/ApplicationServices.framework/Frameworks/ATS.framework/Support/fontd"
 starts = ["on demand"]

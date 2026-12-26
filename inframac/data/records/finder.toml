@@ -210,6 +210,11 @@ restart = ["Finder"]
 # Setup scripts set `ShowSidebar` to `true`, to show the sidebar of the windows
 # of Finder. Finder of macOS 27.3.1 carries that key: no test checked it.
 #
+# A setup script of 2019 sets `ContainerShowSidebar` to `true`, `GroupBy` to
+# `Kind`, and `WindowBounds` to a frame as a string, like
+# `{{0, 0}, {1440, 900}}`. Finder of macOS 27.3.1 carries the three keys: no
+# test checked them.
+#
 # A setup script of 2015 sets `ShowTabView` to `true`, to show the tab bar of
 # the windows of Finder. Finder of macOS 27.3.1 carries that key and
 # `shouldShowTabView`, and its menu bar holds the item *Hide Tab Bar*: no test
@@ -343,6 +348,12 @@ roles = ["owner"]
 #
 # A setup of 2026 sets `DSDontShowBackgroundImage` of this domain to `false`. No
 # system binary of macOS 27.3.1 carries that key, so the write changes nothing.
+#
+# A setup guide of 2019 sets this key, then cleans the AppleDouble files of a
+# mounted SMB share with `dot_clean -m`, to remove its `._` files. On macOS
+# 27.3.1, the manual page of `dot_clean` says that the command merges each `._`
+# file into its native file. With `-m`, it always deletes the `._` files, and
+# with `-n`, it deletes only those that have no native file.
 [[defaults]]
 domain = "com.apple.desktopservices"
 key = "DSDontWriteNetworkStores"
