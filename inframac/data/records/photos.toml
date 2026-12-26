@@ -14,3 +14,11 @@ roles = ["desktop", "owner"]
 # so that iTunes does not open when an iPhone connects. On macOS 27.3.1, the
 # shared cache carries the name of that domain, and the Music app carries
 # `ignore-devices`: no test checked it.
+
+# On macOS 27.3.1, the resources of Photos hold the message
+# `IPXLibraryFailedToOpenInFileProviderSyncRootDetail`: a library in a folder
+# that a file provider syncs, like iCloud Drive, `needs to be moved to a folder
+# on your Mac to open`. A report of December 2026, on macOS 27, got this
+# message for the default library, `~/Pictures/Photos Library.photoslibrary`,
+# after a link of `~/Pictures` into iCloud Drive. Photos opened the library
+# again once it was moved to a local folder.

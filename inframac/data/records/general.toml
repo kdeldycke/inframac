@@ -39,6 +39,11 @@ roles = ["owner"]
 # notification `AppleInterfaceThemeChangedNotification`, then reads
 # `AppleInterfaceStyle` again, to follow a change of mode. On macOS 27.3.1, the
 # shared cache carries that name: no test checked it.
+#
+# A LaunchAgent of 2026 from a dotfiles repository watches
+# `~/Library/Preferences/.GlobalPreferences.plist` with `WatchPaths` instead,
+# and says that macOS writes that file at each change of mode: no test checked
+# it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleInterfaceStyleSwitchesAutomatically"
@@ -85,6 +90,13 @@ roles = ["owner"]
 # A setup script of 2026 says that System Settings writes 1 for Multicolor, and
 # that Multicolor and the automatic highlight color, the defaults of macOS,
 # leave `AppleAccentColor` and `AppleHighlightColor` unset.
+#
+# A setup script of 2026 maps the values of `AppleAccentColor` to colors: -1 to
+# Graphite, then 0 to 6 to Red, Orange, Yellow, Green, Blue, Purple and Pink.
+# After a write of the two keys, it sends `SIGHUP` to `cfprefsd`, then restarts
+# `SystemUIServer`, the Dock and System Settings, so that they show the new
+# color. The same script says that these restarts freeze the screen for a few
+# seconds: no test checked it.
 
 # Set sidebar icon size to medium: 1 sets it to small, and 3 to large. The
 # Appearance pane of macOS 27.3.1 carries this key.
@@ -430,6 +442,39 @@ tested = { "27.2.1" = "works" }
 # the scripting dictionary of Finder says that `desktop picture` is the picture
 # of the main display. That of System Events names the display of each
 # `desktop`, and holds no class for a Space.
+#
+# A setup script of 2026 says that `every desktop` of System Events holds the
+# desktops of the active Space only. So it writes its picture in each `Desktop`
+# and `Linked` entry of the store, for all Spaces and displays, and leaves the
+# `Idle` entries of the screen saver. In the first item of `Choices`,
+# `Provider` takes `com.apple.wallpaper.choice.image`, and `Configuration` a
+# binary property list:
+# `{"type": "imageFile", "url": {"relative": "file:///{path}"}}`. On macOS
+# 27.3.1, `WallpaperAgent` and `WallpaperImageExtension` carry that provider
+# and that type.
+#
+# The same script says that a dynamic HEIC picture written as `imageFile` shows
+# one of its frames, and no longer follows the light and dark mode. So it
+# writes the frame of the mode: 0 for light, and 1 for dark. On macOS 27.3.1,
+# `WallpaperDynamicExtension` carries the provider
+# `com.apple.wallpaper.choice.dynamic`, and `WallpaperAgent` and both extensions
+# carry `apple_desktop:apr`, the metadata of such a picture.
+#
+# The same script then stops `WallpaperAgent` with `killall`. It says that
+# `launchd` starts the agent again within a second, and that the new agent
+# reads the store and paints every Space. Without this restart, the other
+# Spaces show the picture at the next login, and after it, the first switch to
+# each Space can stall for several seconds. The script names no version of
+# macOS, and its claim goes against the black wallpaper of this file, which
+# waits for the end of the session.
+#
+# ```{todo}
+# In an `admin` session of macOS 27.3, write a picture in the store while
+# `WallpaperAgent` runs, then stop the agent with `killall`. Check whether the
+# store and the screen keep the picture, or whether the agent writes its own
+# copy back. If they keep it, restart the agent in the wallpaper records, in
+# place of `closed`.
+# ```
 #
 # A setup script of 2015 sets the picture of a new account in
 # `~/Library/Application Support/Dock/desktoppicture.db`, with `sqlite3` and

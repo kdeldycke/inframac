@@ -21,6 +21,12 @@ roles = ["owner"]
 # `FXICloudDriveDocuments` at `false`, beside `FXICloudDriveEnabled` and
 # `FXICloudLoggedIn` at `true`. No test checked whether a write of the first two
 # changes the sync.
+#
+# A report of August 2026, on macOS 26, says that while iCloud Drive keeps the
+# desktop and the documents, `FXICloudDriveDesktop` and `FXICloudDriveDocuments`
+# read 1, and the `Desktop` and `Documents` items of
+# `~/Library/Mobile Documents/com~apple~CloudDocs` are symbolic links to
+# `~/Desktop` and `~/Documents`.
 
 # No record restricts Handoff or iPhone Mirroring. The restrictions payload of
 # the device management reference of macOS 27.3 turns off Handoff with

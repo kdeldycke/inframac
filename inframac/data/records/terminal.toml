@@ -231,6 +231,13 @@ roles = ["workstation"]
 # `TERM_SESSION_ID` set as Terminal sets them, it had no `update_terminal_cwd`
 # and wrote no `.zsh_sessions` folder.
 #
+# A `.zshenv` of 2026 turns `GLOBAL_RCS` off too, and says that this saves
+# about 3 ms of `path_helper` and 10 ms of `/etc/zshrc` at each start. On a Mac
+# under macOS 27.3.1, as the median of 25 runs, `/usr/libexec/path_helper -s`
+# took 2.1 ms. `zsh -f` of zsh 5.9 took 3.6 ms with no startup file, 1.7 ms
+# more to read `/etc/zprofile`, and 4.4 ms more to read `/etc/zshrc`, with
+# `TERM` at `xterm-256color`.
+#
 # On macOS 27.3.1, `/etc/paths` lists `/usr/local/bin`,
 # `/System/Cryptexes/App/usr/bin`, `/usr/bin`, `/bin`, `/usr/sbin` and `/sbin`.
 # Homebrew 7.0.22 installs in `/usr/local` on an Intel Mac, and in
@@ -447,7 +454,10 @@ roles = ["workstation"]
 # A report of 2026 says that macOS has no GNU `timeout`, and limits the time of
 # a command with the `alarm` function of Perl instead. On macOS 27.3.1,
 # `/usr/bin/timeout` runs a command with a time limit: its manual page says that
-# it conforms to POSIX.1-2024, and lists options like `-k` and `-s`. On that
+# it conforms to POSIX.1-2024, and lists options like `-k` and `-s`. A report of
+# November 2026 says that macOS ships `timeout` from version 27, and that
+# macOS 26 has none. A report of 2026 says that macOS has no `flock` either: on
+# macOS 27.3.1, `/usr/bin`, `/bin`, `/usr/sbin` and `/sbin` hold none. On that
 # version, `/usr/bin/ruby` is Ruby 2.6.10, of April 2022, and `/usr/bin/perl` is
 # Perl 5.34.1, of March 2022.
 #

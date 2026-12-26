@@ -14,6 +14,12 @@ The prompt of `security add-generic-password -w` would keep only the first 128
 characters of it. The check compares SHA-256 digests, so the password never
 comes back from the machine either.
 
+On macOS 27.3.1, the manual page of `security` says that the app that creates
+an item reads it with no warning, and that `-T ""` removes that access. The
+check reads the password through `/usr/bin/security`, which wrote it. A setup
+script of 2026 adds its items with `-T ""`, so that each later read asks the
+person, `security` included.
+
 On macOS 27.3.1, `security -i` reads one command per line: a quoted value ends
 at a newline, and the rest of the value runs as the next command, which fails
 with `security: unknown command`. A report of August 2026 says that a newline
@@ -24,6 +30,12 @@ item, after `security: SecKeychainSearchCopyNext: The specified item could not
 be found in the keychain.` on standard error. A setup script of 2026 reads 44
 as a missing item, and any other code as an error. `DIGEST_SCRIPT` prints
 `absent` for every failure.
+
+`security -i` exits with the status of its last command: 44 after such a
+search, but 0 when a command that works follows it. A setup script of 2026 says
+that `security -i` does not report a failed command reliably, and reads the
+item back after each write. Each step of this record sends one command, so its
+exit status is that of the write.
 
 A report of 2026 says that, over SSH, `security export` of a private key fails
 in `SecKeychainItemExport`, as user interaction is not allowed, even after
