@@ -12,6 +12,13 @@ restart = ["Dock"]
 # `tilesize` from 16 to 128, and locks the size slider with `size-immutable`. A
 # setup script of 2024 sets that lock to `true`. The Dock of macOS 27.3.1
 # carries `size-immutable`.
+#
+# A setup script writes this key with a tool that refuses to change the type of
+# a key. It writes an integer from February 2017, then a float from November
+# 2017, which suggests that the Dock of its Mac then held a float. On a Mac
+# under macOS 27.3.1, the Dock held the integer of this record. `check`
+# compares the types, so it reports a change for a float of the same value: no
+# test checked which type the size slider of Desktop & Dock writes.
 [[defaults]]
 domain = "com.apple.dock"
 key = "tilesize"

@@ -200,6 +200,10 @@ Evaluate a scan of Apple's restore images (IPSW) for the versions of macOS that 
 ```
 
 ```{todo}
+Add the executables of the frameworks and of the plugin bundles of the system to the binaries that `lint-records` scans. On macOS 27.3.1, `mds`, in the `Support` folder of `Metadata.framework`, carries `ExternalVolumesIgnore`, a key of Spotlight that no scanned binary carries. The `loginwindow` plugin of `/System/Library/CoreServices/SecurityAgentPlugins` carries `DisableFDEAutoLogin`, which `keys.toml` lists as missing on each scanned version: `lint-records` and `check` then say that no scanned binary carries the key of that record of the `server` role. After the change, check each note that says that no system binary of a version carries a key.
+```
+
+```{todo}
 Evaluate a `sysctl` record that writes one line of `/etc/sysctl.conf` in place of its LaunchDaemon. On macOS 27.3.1, the startup sets the names of that file: see the docstring of `inframac/ops/sysctl.py`.
 ```
 

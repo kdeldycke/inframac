@@ -11,6 +11,8 @@ roles = ["owner", "admin", "guest"]
 # of `tmutil` says that `enable` and `disable` need root and full disk access.
 #
 # Setup scripts run `tmutil disablelocal` to stop the local backups of a laptop.
+# A setup script of 2017 drops that command as obsolete in September 2017, the
+# month of the release of macOS 10.13.
 # A report on macOS 10.15 shows the error `disablelocal: Unrecognized verb.` for
 # that command. The usage that `tmutil` prints on macOS 27.3.1 lists no such
 # verb: its verbs for local snapshots are `localsnapshot`, `listlocalsnapshots`,

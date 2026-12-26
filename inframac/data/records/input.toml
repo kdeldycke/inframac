@@ -44,6 +44,19 @@ roles = ["owner"]
 # settings hold the switch *Shake mouse pointer to locate*.
 
 # Trackpad: enable tap to click for this user and for the login screen
+#
+# A setup script writes `Clicking` to this domain with a tool that refuses to
+# change the type of a key. In 2017, it writes an integer, or a boolean where
+# the domain holds a boolean. After a new install of macOS in 2020, it writes
+# an integer alone, which suggests that the domain then held an integer. On a
+# Mac under macOS 27.3.1, both domains of the trackpad held the boolean of
+# these records. `check` compares the types, so it reports a change for the
+# integer 1: no test checked which type the Trackpad settings write.
+#
+# From 2019 to 2020, the same script also writes `Clicking` to
+# `com.apple.AppleBluetoothMultitouch.trackpad`, with no `driver` in the
+# domain. No system binary of macOS 27.3.1 carries that domain, so the write
+# changes nothing.
 [[defaults]]
 domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
 key = "Clicking"

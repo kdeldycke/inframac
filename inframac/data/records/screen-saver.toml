@@ -103,3 +103,8 @@ roles = ["server", "admin"]
 # that domain to `true`, with the current host, to show a clock over the screen
 # saver. `loginwindow` and the shared cache of macOS 27.3.1 carry that key: no
 # test checked it.
+#
+# A setup script of 2018 reads that domain with
+# `defaults -currentHost read com.apple.screensaver` before it writes its own
+# `moduleDict`. It says that the read fails while no screen saver is set, as in
+# a new install of macOS.

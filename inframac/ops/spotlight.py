@@ -51,6 +51,17 @@ macOS 27.3.1, the sealed system volume holds no `/.Spotlight-V100`: that folder
 sits on the Data volume, at `/System/Volumes/Data/.Spotlight-V100`. No test
 checked whether Spotlight reads `Exclusions` there.
 
+A setup script of 2017 sets `ExternalVolumesIgnore` to `true` in
+`/Library/Preferences/com.apple.SpotlightServer.plist`, as root, and says that
+this turns off the indexing of network volumes. On macOS 27.3.1, `mds` carries
+that key and `ExternalVolumesDefaultOff`, with the log lines
+`"ExternalVolumesIgnore" is set.  All external volumes (except backup) will be ignored`
+and
+`"ExternalVolumesDefaultOff" is set.  All external volumes (except backup) will default off, override with mdutil -i on`.
+It also carries `Linked default Mac OS X Server com.apple.SpotlightServer.plist`,
+and `mddiagnose` reports whether that file exists. A Mac under that version had
+no such file: no test checked either key.
+
 A setup script of 2026 writes an empty `.metadata_never_index` file into each
 folder that Spotlight must skip, like the build folders of projects. On macOS
 27.3.1, `mds` carries that name, `.metadata_never_index_unless_rootfs` and the
