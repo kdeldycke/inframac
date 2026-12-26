@@ -139,7 +139,10 @@
 # `Network Trash Folder` and `Temporary Items`. Security.framework carries
 # `.LSOverride` in one pattern only, with `.DS_Store`, `Icon` and a carriage
 # return, and `.SoftwareDepot.tracking`. That pattern comes after `^Contents$`,
-# among the strings of its code signing of bundles.
+# among the strings of its code signing of bundles. The template lists
+# `.AppleDB`, `.AppleDesktop` and `.apdisk` with `Network Trash Folder` and
+# `Temporary Items`, under a comment on remote AFP shares. From macOS 27.0.1,
+# macOS has no AFP client.
 #
 # On macOS 27.3.1, with the Command Line Tools 27.3,
 # `/Library/Developer/CommandLineTools/usr/share/git-core` also holds

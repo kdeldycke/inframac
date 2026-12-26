@@ -659,6 +659,17 @@ roles = ["workstation"]
 # options in a loop that sends the errors to `/dev/null`, so with that bash,
 # both stay off with no message.
 #
+# A setup script of 2019 copies its Git files, `.gitconfig` and `.gitignore`,
+# to the home folder with `sudo cp -r -f ./gitfiles/* ~/`, then with
+# `./gitfiles/.*`, and from 2022 with `./gitfiles/.git*`. In a test on macOS
+# 27.3.1, `*` matched neither file in `/bin/bash`, which gave the pattern to
+# `cp` as typed: `cp` failed with `No such file or directory`. `.*` also
+# matched `.` and `..` in `/bin/bash` 3.2.57, `/bin/sh`, `/bin/ksh` and
+# `/bin/dash`, but not in zsh 5.9. With `-r`, `cp` copied the two files, failed
+# on `..` with `cp: {target}/..: File exists`, and exited with 1. Without `-r`,
+# it copied them, printed `{folder}/. is a directory (not copied).` and the
+# same line for `..`, and exited with 1. `.git*` matched the two files alone.
+#
 # On macOS 27.3.1, `/bin/bash` misreads a quoted heredoc inside `$(...)`. A
 # lone backtick in the heredoc makes it look for a closing backtick up to the
 # end of the file: it then stops with `syntax error: unexpected end of file`

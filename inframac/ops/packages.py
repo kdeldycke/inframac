@@ -56,6 +56,21 @@ way on a dependency, with an empty trust store, until the line of each
 formula held `trusted: true`. No test checked whether a `homebrew-tap` record
 must name each formula of its tap that a named formula depends on.
 
+The source of Homebrew 7.0.22 shows that these three commands first add the
+formula, or a cask that they name in full, to the trust of the account. They
+then print `Trusted formula` or `Trusted cask`, and the full name. With a
+terminal on stdin and stdout, they first ask
+`Do you want to proceed with the trust change? [y/n]`, and `n` stops them with
+the exit code 1. With no terminal, or with `--no-ask`, they add the trust with
+no question. `brew install` and `brew upgrade` add none with `--dry-run`.
+
+A setup script of 2026 trusts each of its taps whole, with commands like
+`brew trust orchard/tap`, before it installs their formulae. In Homebrew
+7.0.22, `brew trust` reads a name with one slash as a tap. Homebrew checks the
+trust of a tap by its name or its URL when it loads a package, so that trust
+also covers each dependency from the tap, and each package that the tap adds
+later.
+
 For each change, Homebrew locks the file `trust.json.lock`, which it creates in
 the same folder. A setup of 2026 links that folder to its dotfiles repository,
 so the repository holds an empty `trust.json.lock`.

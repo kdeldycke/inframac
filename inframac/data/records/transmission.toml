@@ -28,6 +28,13 @@ value = "Constant"
 roles = ["desktop", "owner"]
 restart = ["Transmission"]
 
+# A setup script of 2019 first writes `'$HOME/Downloads'`, in single quotes, so
+# the value holds the text `$HOME`, then `~/Downloads`. In the source of
+# Transmission 4.1.5, the defaults of the app set `DownloadFolder` and
+# `IncompleteDownloadFolder` to `~/Downloads`. The app expands a `~` at the
+# start of either value with `stringByExpandingTildeInPath`, which expands no
+# variable. Its settings window writes the full path of the folder that the
+# person picks.
 [[defaults]]
 domain = "org.m0k.transmission"
 key = "DownloadFolder"
