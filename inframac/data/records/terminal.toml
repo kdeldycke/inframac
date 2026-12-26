@@ -1004,6 +1004,15 @@ roles = ["workstation"]
 # `/usr/bin/vim --version` lists `+clipboard`, and `has('clipboard_working')`
 # returns 1: the help of Vim 9.1 says that vim can then use the clipboard. A
 # `.vimrc` of 2013 yanks text to the pasteboard with the `*` register.
+# `/usr/bin/vim --version` also lists `-X11` and `-wayland_clipboard`, and
+# `has('unnamedplus')` returns 0. The help of the `clipboard` option says that
+# its `unnamedplus` value needs one of these two features. The help of the `+`
+# register says that with no X11, the `+` and `*` registers both use the system
+# clipboard. A `.vimrc` of 2025 sets `clipboard=unnamedplus`, which that vim
+# takes with no error: no test checked where a yank then goes. In the Neovim
+# 0.13.0 of Homebrew, `has('unnamedplus')` returns 1. With no `g:clipboard`,
+# that Neovim runs `pbcopy` and `pbpaste` on a Mac for both registers, with
+# `LC_CTYPE=UTF-8` and no `LC_ALL` in their environment.
 #
 # On macOS 27.3.1, `has('darwin')` returns 0 in `/usr/bin/vim` and in the Neovim
 # 0.13.0 of Homebrew: neither help lists a feature of that name. Both return 1
