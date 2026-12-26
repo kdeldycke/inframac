@@ -775,6 +775,17 @@ roles = ["workstation"]
 # returns 1: the help of Vim 9.1 says that vim can then use the clipboard. A
 # `.vimrc` of 2013 yanks text to the pasteboard with the `*` register.
 #
+# A vimrc of 2021 gives the commands that install it for every account. It goes
+# to `/etc/vimrc` for vim, and to `/usr/share/nvim/sysinit.vim` for Neovim. On
+# macOS 27.3.1, `/usr/bin/vim --version` gives `$VIM/vimrc` as the system
+# vimrc, and `/usr/share/vim` as the fall-back of `$VIM`. So vim reads no
+# `/etc/vimrc`. `/usr/share` is on the sealed system volume, which macOS mounts
+# read-only. The help of the Neovim 0.13.0 of Homebrew says that it reads
+# `nvim/sysinit.vim` from a folder of `XDG_CONFIG_DIRS`, and else
+# `$VIM/sysinit.vim`. With no such variable, its `stdpath('config_dirs')` lists
+# `/opt/homebrew/etc/xdg/nvim` and `/etc/xdg/nvim`. Its `$VIM` falls back to the
+# `share/nvim` folder of that version in the Cellar.
+#
 # On macOS 27.3.1, Terminal starts the shell of each window with
 # `login -pfl {account} /bin/bash -c "exec -la zsh /bin/zsh"`, where `/bin/zsh`
 # is the login shell of the account. The manual page of `login` says that it
