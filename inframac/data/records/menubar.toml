@@ -52,6 +52,10 @@
 # switch writes the key.
 
 # Enable input menu in menu bar.
+#
+# A setup script of 2025 sets this key, and `TextInputMenuEnabled` to `true` in
+# `com.apple.TextInputMenu.preferences`. No system binary of macOS 27.3.1
+# carries that domain or that key, so the second write changes nothing.
 [[defaults]]
 domain = "com.apple.TextInputMenu"
 key = "visible"
@@ -365,6 +369,10 @@ roles = ["owner"]
 # A setup script of 2018 hides the icon of Spotlight with
 # `NSStatusItem Visible Item-0` set to 0 in `com.apple.Spotlight`: no test
 # checked it.
+#
+# A setup script of 2025 sets `MenuBarExtrasEnabled` to `false` in
+# `com.apple.Spotlight`, to hide that icon. No system binary of macOS 27.3.1
+# carries that key, so the write changes nothing.
 [[defaults]]
 domain = "com.apple.Spotlight"
 current-host = true

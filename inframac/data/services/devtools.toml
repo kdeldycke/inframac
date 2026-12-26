@@ -48,6 +48,8 @@ added = "15.8.2"
 # On macOS 27.3.1 without Rosetta, `/usr/libexec/rosetta` held `oahd`, `oahd-helper`, `oahd-root-helper`, `runtime`, `translate_tool` and `debugserver`, and `/Library/Apple/usr/libexec/oah` held only `RosettaLinux`, for Linux virtual machines. Reports on macOS 13.2 and 15.4.1 found `/Library/Apple/usr/libexec/oah/libRosettaRuntime` with Rosetta installed.
 #
 # On macOS 27.3.1 without Rosetta, the XPC activity `com.apple.rosetta.report` still starts `oahd`, about once a day. `oahd` connects to [`com.apple.analyticsd`](com.apple.analyticsd.md), logs `Rosetta not installed, exiting`, and quits about 11 seconds later. So `pgrep oahd` does not tell whether Rosetta is installed. Without Rosetta, `/usr/bin/arch -x86_64 /usr/bin/true` fails with `Bad CPU type in executable`.
+#
+# A setup script of 2026 tells an installed Rosetta by its receipt, with `pkgutil --pkg-info com.apple.pkg.RosettaUpdateAuto`. On macOS 27.3.1 without Rosetta, that command printed `No receipt for 'com.apple.pkg.RosettaUpdateAuto' found at '/'.` and exited with 1. The shared cache of that version carries `com.apple.pkg.RosettaUpdateAuto` and `com.apple.pkg.Rosetta`, beside the log line `[SMPaths] Found Rosetta receipt on source, classifying as system/template receipt: %@`. No test checked a Mac with Rosetta.
 program = "/usr/libexec/rosetta/oahd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

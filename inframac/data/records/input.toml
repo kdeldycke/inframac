@@ -129,6 +129,11 @@ roles = ["owner"]
 # Accessibility. It says that older versions of OS X set it in the Trackpad
 # settings.
 #
+# A setup script of 2025 writes `TrackpadThreeFingerDragEnabled` at `true` into
+# a `MouseDriver` dictionary of `com.apple.Accessibility`, to turn on three
+# finger drag. No system binary of macOS 27.3.1 carries that key, so the write
+# changes nothing.
+#
 # A setup script of 2022 sets `com.apple.trackpad.threeFingerSwipeGesture` to 1
 # in the global domain of the current host, to drag with three fingers. On macOS
 # 27.3.1, the shared cache carries that key only in the private framework
@@ -702,6 +707,10 @@ roles = ["owner", "admin", "guest"]
 # which keeps the other entries of the dictionary. A report on macOS 26.5.2 says
 # that the shortcut of 60 switches the input source, then switches back 100 to
 # 500 ms later, when the two keys go up at the same moment.
+#
+# A setup script of 2025 turns 60 on with the `parameters` 65535, 49 and 786432,
+# and calls that shortcut Option-Space. The table gives 61 the key code 49 with
+# the mask 786432, for Control-Option-Space.
 #
 # A setup script of 2015 turns off 32 to 37, 52, 59, 62, 63, 65 and 79 to 82. It
 # gives 61 the `parameters` 32, 49 and 1048576, for Command-Space, and 64 the

@@ -51,6 +51,11 @@
 # Claude Code 2.1.352 carries the two other keys, and a Mac with the cask held
 # neither of them. No test checked the claim.
 #
+# A setup of March 2026 says that Claude Code reads the MCP servers of the user
+# scope from `~/.claude.json`, where `claude mcp add --scope user` writes them,
+# and not from `~/.claude/mcp.json`. Claude Code 2.1.352 carries the name
+# `.mcp.json`, of the file of a project, and no path `~/.claude/mcp.json`.
+#
 # A script of 2026 reads the sign-in of Claude Code from the login keychain:
 # the generic password `Claude Code-credentials` holds a JSON document, with
 # the token at `claudeAiOauth.accessToken`. Claude Code 2.1.352 carries
