@@ -58,6 +58,30 @@ roles = ["desktop", "owner"]
 # `smkx=\E[?1h\E=`, and `kent=\EOM` for the Enter key of the keypad in that
 # mode. The same tab holds *Allow VT100 application keypad mode*, the key
 # `StrictVTKeypad` of a profile: no test checked it.
+#
+# In a profile, `columnCount` and `rowCount` hold the *Columns* and *Rows* of
+# *Window Size*. On macOS 27.3.1, Clear Dark and Clear Light of
+# `Initial Settings` hold 120 columns and 30 rows, Man Page holds 48 rows, and
+# the other profiles hold neither key.
+#
+# In a profile, *Ask before closing* offers *Always*, *Never* and *Only if there
+# are processes other than the login shell and:*, with a list of processes.
+# Terminal 2.15 carries the keys `warnOnShellCloseAction` and `noWarnProcesses`,
+# which no profile of `Initial Settings` holds. A setup script of 2022 sets
+# `noWarnProcesses` of the Pro profile to dictionaries whose `ProcessName` is
+# `screen`, `tmux` and `-bash`: no test checked which key holds which choice.
+#
+# That script edits the keys of a profile in
+# `~/Library/Preferences/com.apple.Terminal.plist` with `plutil`. On macOS
+# 27.3.1, the manual page of `plutil` says that `-replace` overwrites an
+# existing value, but it also adds a missing last key of the path. It fails with
+# `Key path not found` when a key before it is missing, like a profile that the
+# file does not hold. `-insert` fails on a key that exists, with
+# `Value already exists at key path`. With `-append`, it adds an item at the end
+# of an array, and fails on any other value with
+# `Appending to a non-array at key path`. The manual page says that `-append`
+# first appeared in macOS 12. `-replace` with `-dictionary -append` exits with
+# 0, and puts an empty dictionary in place of the array.
 [[defaults]]
 domain = "com.apple.Terminal"
 key = "Window Settings"
@@ -458,6 +482,13 @@ roles = ["workstation"]
 # no account name changes the account of the real user ID, which is root under
 # `sudo`: it prints `Changing shell for root.`, and the login shell of the
 # account stays the same.
+#
+# A setup script of 2020 sets `Shell` of `com.apple.Terminal` to the path of the
+# bash of Homebrew. On macOS 27.3.1, the settings of Terminal 2.15 offer
+# *Default login shell* and *Command (complete path)* for *Shells open with*.
+# Terminal carries `Shell` in a list of the keys of the `.term` files that it
+# imports. A scan cannot tell whether it also reads the key in its domain, and
+# no test checked it.
 #
 # On macOS 27.3.1, `/bin/bash` is GNU bash 3.2.57, and no `/usr/bin/bash`
 # exists: a script whose first line is `#!/usr/bin/bash` fails to run. With

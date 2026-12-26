@@ -4,6 +4,10 @@
 # run wrote outside it. So the records write the keys in the container, whose
 # folder this record creates without opening Safari: Safari takes the folder
 # at its first start, with the keys.
+#
+# A setup script stopped writing the keys of Safari in 2018, for macOS 10.14: it
+# says that the permissions of that version may break these writes. It writes
+# them again from 2022, after it checks that Terminal has full disk access.
 [[container]]
 app = "com.apple.Safari"
 process = "Safari"
@@ -217,6 +221,11 @@ restart = ["Safari"]
 # system binary of macOS 27.3.1 carries that key, or
 # `WebKitPreferences.hyperlinkAuditingEnabled`, so a write of it changes
 # nothing.
+#
+# A setup script of 2017 also sets `WebkitHyperlinkAuditingEnabled` of
+# `com.apple.Safari`, with a lowercase `k`, to `false`. No system binary of
+# macOS 27.3.1 carries that key, or `WebKitHyperlinkAuditingEnabled`, so a write
+# of it changes nothing.
 
 # A report of 2024 that names no version of macOS sets keys of
 # `com.apple.Safari` with a profile. No system binary of macOS 27.3.1 carries 11
@@ -589,6 +598,11 @@ roles = ["desktop", "owner"]
 # Setup scripts also set `WebKit2DeveloperExtrasEnabled`, after the prefix
 # `com.apple.Safari.ContentPageGroupIdentifier.`, to `true`. The shared cache of
 # macOS 27.3.1 carries that key: no test checked what it changes.
+#
+# A setup script of 2023 also sets `WebKitPreferences.developerExtrasEnabled` of
+# `com.apple.Safari` to `true`, in a change for macOS 13. The shared cache of
+# macOS 27.3.1 carries that key, in a list of keys with the prefix
+# `WebKitPreferences.`: no test checked what it changes.
 
 # Enable Safari’s debug menu
 [[defaults]]

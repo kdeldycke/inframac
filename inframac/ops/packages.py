@@ -169,7 +169,11 @@ package still older, it reports the version that the machine reached. A report
 of July 2026 says that an upgrade of a cask marked `auto_updates` fails with
 `It seems there is already an App at`. Homebrew does not uninstall the old
 version of such a cask, then refuses to write over its app, and reverts. The
-report adds that `--force` makes Homebrew replace the app.
+report adds that `--force` makes Homebrew replace the app. In Homebrew 7.0.22,
+`brew upgrade --greedy`, or `HOMEBREW_UPGRADE_GREEDY`, also upgrades the casks
+with `version :latest`, and the casks marked `auto_updates` that a plain upgrade
+skips. A shell alias of 2023 gives `-g`, its short form, to
+`brew upgrade --cask`.
 
 On Homebrew 7.0.22, `brew install --cask` stops when `/Applications` already
 holds the app of the cask, like an app installed by hand. Its error starts with

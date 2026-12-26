@@ -132,6 +132,9 @@ added = "15.8.2"
 description = "NetBIOS: registers the names of the Mac, and browses those of the network for mDNSResponder."
 
 [daemon."com.apple.nfsconf"]
+# On macOS 27.3.1, the manual page of `nfs.conf` says that `nfs.client.mount.options` of `/etc/nfs.conf` holds the default options of each NFS mount, in the format of the `-o` option of `mount_nfs`. Its default is empty, and `mount_nfs` reads it before the options of the command line, which can add to it or override it. The manual page of `mount_nfs` says that a mount tries NFS version 3 first, then version 2, unless an option like `vers=4` names the version.
+#
+# On that version, `/etc/nfs.conf` holds only comments. A setup script of 2022 appends `nfs.client.mount.options = vers=4` to it, so that each mount asks for NFS version 4: no test checked a mount with it.
 program = "/sbin/mount_nfs"
 starts = ["at load", "on a path"]
 added = "15.8.2"

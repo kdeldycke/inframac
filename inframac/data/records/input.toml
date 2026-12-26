@@ -153,6 +153,15 @@ roles = ["owner"]
 # 27.3.1, `DefaultMultitouchPreferences` gives 2 to each of the six keys of
 # three, four and five fingers, and the shared cache carries them: no test
 # checked which gesture each value sets.
+#
+# A setup script of 2018 sets `USBMouseStopsTrackpad` of
+# `com.apple.driver.AppleBluetoothMultitouch.trackpad` to `true`, and a version
+# of 2022 sets it to 1 in `com.apple.AppleMultitouchTrackpad`. It says that the
+# key turns off the trackpad of a laptop with its lid closed. On a laptop under
+# macOS 27.3.1, both domains held the key at 0, and the shared cache carries it.
+# The Accessibility settings of that version offer *Ignore built-in trackpad
+# when mouse or wireless trackpad is present*: no test checked whether that
+# switch writes the key.
 
 # Trackpad: right-click by tapping with two fingers
 [[defaults]]

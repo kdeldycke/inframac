@@ -31,6 +31,11 @@
 # about 8 GB, with `xcodebuild -downloadPlatform iOS`. No test checked these
 # commands.
 #
+# A setup script of 2021 writes
+# `~/Library/Developer/Xcode/UserData/IDETemplateMacros.plist`, with an empty
+# string for `FILEHEADER`. A help page of Xcode of 2015 says that this text
+# macro sets the header of new files. No test checked it.
+#
 # On macOS 27.3.1, the `git` of the Command Line Tools 27.3, version
 # `2.54.0 (Apple Git-157)`, reads
 # `/Library/Developer/CommandLineTools/usr/share/git-core/gitconfig`. That file

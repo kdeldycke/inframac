@@ -211,3 +211,9 @@ roles = ["workstation"]
 # A setup of 2020 tells the charger from the battery with `pmset -g ac`. On a
 # laptop under macOS 27.3.1, on battery, that command printed
 # `No adapter attached.`
+#
+# A setup script of 2022 tells a laptop from a desktop by `MacBook` or `Macmini`
+# in the output of `sysctl hw.model`, and a version of 2023 by the `Model Name`
+# line of `system_profiler SPHardwareDataType`. On a laptop with Apple silicon
+# under macOS 27.3.1, `sysctl hw.model` printed `Mac` and two numbers, with no
+# `MacBook`, and `system_profiler` printed `Model Name: MacBook Pro`.

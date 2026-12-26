@@ -7,6 +7,14 @@
 # `KbdInteractiveAuthentication` is on by default: so this file turns off both.
 # The default of `PermitRootLogin`, `prohibit-password`, still takes a key of
 # root: `no` refuses it too.
+#
+# A setup script of 2022 turns off `PermitRootLogin`, `PasswordAuthentication`
+# and `ChallengeResponseAuthentication` with `sed`, on their lines of
+# `/etc/ssh/sshd_config`, commented or not. On macOS 27.3.1, the manual page of
+# `sshd_config` says that `ChallengeResponseAuthentication` is a deprecated
+# alias of `KbdInteractiveAuthentication`. That file holds a line of the new
+# name only, `#KbdInteractiveAuthentication yes`: the `sed` of the alias changes
+# no line, and keyboard-interactive authentication stays on.
 [[file]]
 path = "/etc/ssh/sshd_config.d/010-key-only.conf"
 content = """
