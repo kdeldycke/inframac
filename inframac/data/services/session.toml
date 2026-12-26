@@ -69,10 +69,15 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.FolderActionsDispatcher"]
+# On macOS 27.3.1, the strings of the Automator framework say that a Folder Action is a workflow attached to a folder in Finder. The items added to that folder start the workflow, as its input. The binary of this agent carries the key `folderActionsEnabled` and the paths `/Scripts/Folder Action Scripts` and `/Workflows/Applications/Folder Actions`. On that version, `/Library/Scripts/Folder Action Scripts` holds 13 sample scripts. Folder Actions Setup, in `/System/Library/CoreServices/Applications`, turns Folder Actions on and attaches scripts and workflows to folders. Its `NSServices` entry adds it to the Services menu, for selected files and folders.
+#
+# A setup of 2016 attaches such a workflow to the folder of its screenshots, to delete the files in it that are older than 21 days. The workflow runs only when an item arrives in the folder: it has no schedule.
+#
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 program = "/System/Library/CoreServices/FolderActionsDispatcher.app/Contents/MacOS/FolderActionsDispatcher"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
+description = "Watches the folders that have Folder Actions, and starts their scripts and Automator workflows when the folders change."
 
 [agent."com.apple.MenuBarAgent"]
 # On macOS 27.0, reports say that this agent draws the status items in one bar, and puts them in order itself. A report on macOS 27.0 (26A428) says that MenuBarAgent ignores the clicks on its own items while an assessment assertion is active.
@@ -197,6 +202,8 @@ description = "Indexes the Help viewer."
 # A setup script of 2015 turns off items of the Services menu with `defaults write pbs NSServicesStatus`. Each key of that dictionary names an item as `{bundle ID} - {menu title} - {message}`, like `com.apple.Terminal - New Terminal at Folder - newTerminalAtFolder`. Its value sets `enabled_context_menu` and `enabled_services_menu` to 0 or 1, and can give the item a shortcut in `key_equivalent`, like `^t`. On macOS 27.3.1, the code of the Services menu in the shared cache carries these keys and `presentation_modes`, and logs that an item is on or off `via the older 'enabled_services_menu' key`, or the older `enabled_context_menu` key. The code of Shortcuts in the shared cache logs that it moves the keys of `NSServicesStatus` that name a shortcut to keys that use its UUID, and logs `NSServicesStatus not found in pbs - skipping migration`. On a Mac under that version, the `pbs` domain held no `NSServicesStatus`: no test checked a write.
 #
 # On macOS 27.3.1, the `NSServices` of Terminal list `Open man Page in Terminal` and `Search man Page Index in Terminal`, which take selected text, with the key equivalents `M` and `A`. A setup of July 2023 that names no version of macOS says that Shift-Command-A started that search together with *Find Action* in the IDEs of JetBrains. It turns both items off in `NSServicesStatus`, with `enabled_context_menu` and `enabled_services_menu` at false, and with `ContextMenu` and `ServicesMenu` at false in `presentation_modes`. No test checked it.
+#
+# A setup of 2016 gives a keyboard shortcut by hand to an Automator workflow that receives no input. Its steps find the workflow in the *General* group of the Services list, in the Keyboard settings. On macOS 27.3.1, AppKit names 8 groups for that list, like *General*, *Text*, *Pictures* and *Files and Folders*.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/pbs"

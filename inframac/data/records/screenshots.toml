@@ -33,6 +33,9 @@ macos = ">=27.2.1"
 
 # Screenshots go to a file, not to the clipboard.
 #
+# On macOS 27.3.1, the manual page of `screencapture` says that during an
+# interactive capture, the Control key sends the capture to the clipboard.
+#
 # A setup of December 2026 writes `target-screenshot` beside `target`, as the
 # newer key of that setting. On macOS 27.3.1, `screencapture` and
 # `screencaptureui` carry `target-screenshot` and `target-screenrecording`,
