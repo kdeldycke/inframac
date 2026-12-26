@@ -402,6 +402,14 @@ roles = ["workstation"]
 # `command not found: python`. A setup guide of 2018 says that macOS shipped
 # Python 2 as `python`.
 #
+# A setup script of 2017 installs `pip`, then Ansible, with `sudo easy_install`.
+# In a report of 2019 on macOS 10.14, `easy_install` builds `cryptography` 2.7
+# for the Python 2.7 of the system, and the build stops with
+# `fatal error: 'openssl/opensslv.h' file not found`. On macOS 27.3.1,
+# `/usr/bin` holds `pip3`, and no `pip` or `easy_install`.
+# `python3 -m easy_install` fails with `No module named easy_install`, and no
+# SDK of the Command Line Tools holds the `openssl` headers.
+#
 # On macOS 27.3.1, `/usr/bin/tar` is bsdtar 3.5.3. Its manual page says that
 # `--mac-metadata`, the default when it creates an archive, keeps the extended
 # attributes in AppleDouble format. In a test on a desktop under macOS 27.3.1,
