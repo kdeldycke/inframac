@@ -217,6 +217,8 @@ roles = ["workstation"]
 # `pmset` names neither, and `pmset` carries both: no test checked them. A setup
 # script of 2025 set `disablesleep` to 1 for the same purpose, then back to 0
 # three weeks later: its commit says that with 1, the Mac never sleeps.
+# A dotfiles repository of 2026 says that the value stays after a restart, until
+# `pmset -a disablesleep 0` sets it back: no test checked it.
 #
 # A setup of 2020 tells the charger from the battery with `pmset -g ac`. On a
 # laptop under macOS 27.3.1, on battery, that command printed

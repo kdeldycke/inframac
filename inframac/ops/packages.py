@@ -337,6 +337,14 @@ passes the password to them, after a run with no terminal stopped with
 On a target that inframac reaches over SSH, the restore runs `brew` as the
 account of the connection, whose `sudo` rule asks for no password.
 
+On macOS 27.3.1, the manual page of `installer` says that `-target` also takes a
+domain that `installer -dominfo` lists for the package, like
+`CurrentUserHomeDirectory`, and that `-applyChoiceChangesXML` changes the
+choices of the package before the install. A dotfiles repository of 2026
+installs the package of the AWS CLI with `-target CurrentUserHomeDirectory`, and
+a choice that sets its location to `~/.local`, with no `sudo`. No test checked a
+package of a cask that way.
+
 In Homebrew 7.0.22, `bin/brew` reads only the lines of a `brew.env` file that
 set a `HOMEBREW_` variable, `SUDO_ASKPASS` or a proxy variable. It then starts
 Homebrew with a fixed list of variables and each `HOMEBREW_` variable, but

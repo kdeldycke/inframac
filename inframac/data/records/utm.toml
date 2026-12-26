@@ -97,3 +97,9 @@ key = "IsRegenerateMACOnClone"
 value = true
 roles = ["workstation", "owner"]
 gates = ["full-disk-access"]
+
+# A dotfiles repository of 2026 says that a Linux VM on the Virtualization
+# framework of macOS never gives the page cache of its guest back to macOS, so
+# the memory of the VM grows to the size that the VM sets. Its commits report a
+# VM of 6 GiB that held 6 GiB on a Mac of 24 GiB, which then used its swap. They
+# name no version of macOS, and no test checked it with a guest of UTM.

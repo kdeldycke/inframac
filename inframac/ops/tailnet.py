@@ -77,7 +77,14 @@ TOKEN: Final = "keychain:inframac-tailscale-api"
 CURL: Final = "/usr/bin/curl"
 
 CONTROLLER_TAILSCALE: Final = "/Applications/Tailscale.app/Contents/MacOS/Tailscale"
-"""The command of the Tailscale app on the controller, a signing node."""
+"""The command of the Tailscale app on the controller, a signing node.
+
+The installer package of the standalone app 1.106.3 installs `Tailscale.app`
+alone, so no `tailscale` command reaches `PATH`. The script
+`InstallTailscaleCLI.scpt`, in the resources of the app, writes
+`/usr/local/bin/tailscale` with the rights of an administrator: a shell script
+that runs this binary.
+"""
 
 LOGIN_RE: Final = re.compile(r"^[^\s@]+@[^\s@]+$")
 """A tailnet login that an invite can go to: an email address."""

@@ -828,6 +828,12 @@ roles = ["workstation"]
 # `/usr/bin/ruby` is Ruby 2.6.10, of April 2022, and `/usr/bin/perl` is
 # Perl 5.34.1, of March 2022.
 #
+# On macOS 27.3.1, `/usr/bin/awk` is `awk version 20200816`. A value of `-v`
+# that holds a newline stops it with the exit code 2, after `newline in string`
+# and the value. A value that writes the newline as `\n` works, and so does a
+# variable of the environment, read as `ENVIRON["x"]`. A dotfiles repository of
+# 2026 gives such a text to `awk` as its first input file instead.
+#
 # `Gem.default_dir` of that Ruby is `/Library/Ruby/Gems/2.6.0`, a folder of
 # root with the mode 755, and `Gem.user_dir` is `~/.gem/ruby/2.6.0`. A setup of
 # 2026 exports `GEM_HOME` as the output of `ruby -e 'puts Gem.user_dir'` from
@@ -895,6 +901,12 @@ roles = ["workstation"]
 # JDK of Homebrew only through a link in that folder, made with `sudo ln -sfn`.
 # The formula is keg-only: Homebrew links none of its commands into
 # `/usr/local`, where they would shadow the `java` wrapper of macOS.
+#
+# On macOS 27.3.1 with no JDK, `command -v java` still prints `/usr/bin/java`,
+# and `java_home -V` exits with 1. A dotfiles repository of 2026 says that the
+# wrapper then only prints `Unable to locate a Java Runtime`, so it checks for
+# Java by the exit code of `java -version`, not by the presence of the command.
+# No test ran `java -version` with no JDK.
 #
 # A setup script of 2023 installs the `maven` formula of Homebrew with
 # `--ignore-dependencies`, so that its dependency, the `openjdk` formula, stays
@@ -1216,6 +1228,13 @@ roles = ["workstation"]
 # that formula give its `libexec/uubin` folder, to add to `PATH` for the names
 # without `uu-`.
 #
+# On macOS 27.3.1, `/usr/bin/id -F` prints the full name of the account, as the
+# manual page of `id` says. A dotfiles repository of 2026 runs `id -F`, found
+# through `PATH`, to suggest the name that Git writes in commits. The `id` of
+# the uutils-coreutils 0.13.0 of Homebrew has no `-F`: with its `libexec/uubin`
+# folder first in `PATH`, `id -F` stops with
+# `error: unexpected argument '-F' found` and the exit code 1.
+#
 # On macOS 27.3.1, the manual page of `nc` says that `-x` names a proxy, and
 # `-X` its protocol: `4` or `5` for SOCKS, and `connect` for an HTTPS proxy.
 # Without `-X`, `nc` uses SOCKS 5. The page gives 1080 as the default port of
@@ -1248,6 +1267,20 @@ roles = ["workstation"]
 # `sysctl -n machdep.cpu.brand_string` prints the name of the chip, and
 # `ioreg -p IOUSB` prints the USB plane of the I/O Kit registry: the USB
 # controllers, the hubs and the devices.
+#
+# On macOS 27.3.1, `/usr/bin`, `/bin`, `/usr/sbin` and `/sbin` hold no
+# `strace`. `/usr/bin/dtruss` traces the system calls of a process through
+# DTrace, and its manual page says that only root can run it. Without `sudo`,
+# it printed
+# `dtrace: system integrity protection is on, some features will not be available`,
+# then stopped with
+# `dtrace: failed to initialize dtrace: DTrace requires additional privileges`
+# and the exit code 1. `sample` profiled a process of the same account without
+# `sudo`, and `spindump` stopped with
+# `spindump must be run as root when sampling the live system` and the exit
+# code 77. A dotfiles repository of 2026 says that `dtruss` also needs SIP off
+# for some processes, and prints nothing for a sandboxed process: no test
+# checked it.
 #
 # On a Mac with Apple silicon under macOS 27.3.1, `machdep.cpu.core_count` and
 # `machdep.cpu.thread_count` printed the same number. There, `vm_stat` counts
