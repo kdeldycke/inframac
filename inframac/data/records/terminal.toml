@@ -879,6 +879,13 @@ roles = ["workstation"]
 # macOS 27.3.1, `/usr/bin/screen` is GNU Screen 4.00.03, of October 2006, and
 # `/usr/bin` holds no `tmux`.
 #
+# A dotfiles repository of 2022 starts each shell of tmux through
+# `reattach-to-user-namespace`, when that program is installed, so that the
+# programs in tmux can use the pasteboard. The `CHANGES` file of tmux says that
+# tmux 2.6, of October 2017, returns to the user namespace on OS X 10.10 and
+# later, for access to the pasteboard. No test checked `pbcopy` or `pbpaste` in
+# tmux on macOS 27.3.1.
+#
 # On macOS 27.3.1, `netstat` reads `-p` as the option of a protocol, so the
 # `netstat -tlnp` of Linux fails with `-tlnp: option requires an argument -- p`
 # and the exit code 64. There, `netstat -anv -p tcp` names the process of each
