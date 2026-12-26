@@ -464,6 +464,11 @@ roles = ["workstation"]
 # links the `code` command of Visual Studio Code into `/usr/local/bin` with
 # `sudo ln -s`. On a Mac where no installer created that folder, `ln` fails
 # with `ln: /usr/local/bin/code: No such file or directory`.
+# `pkgutil` also shows that `/usr/local` belongs to root and to the group
+# `wheel`, with the mode 755. So an account needs `sudo` to create
+# `/usr/local/bin` there, or to write in it. A setup script of 2023 runs
+# `sudo mkdir -p /usr/local/bin`, then links the commands of pip and Ansible
+# there with `sudo ln -sf`.
 #
 # A setup guide of 2023 sets `/usr/local/bin` as the folder for the command-line
 # launchers of an app. When the app cannot write there, the guide gives the
@@ -955,6 +960,11 @@ roles = ["workstation"]
 # and pipx in its place, and `--break-system-packages` as an override. The
 # `python3` of the Command Line Tools holds no such file, and its pip 21.2.4 has
 # no such check.
+# That `python@3.15` is a framework build, like the `python3` of the Command
+# Line Tools. Its scheme for the account is `osx_framework_user` too, which
+# names `~/Library/Python/3.15/bin` for the commands. A setup script of 2023
+# links the commands of Ansible from `~/Library/Python/3.10/bin`, after
+# `pip3.10 install --user` with the `python@3.10` of Homebrew.
 #
 # A setup of 2026 exports `OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES` from
 # `~/.zshenv`. It says that from macOS 10.13, a child of `fork()` in `php-fpm`,

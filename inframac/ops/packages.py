@@ -120,6 +120,14 @@ the GitHub API answered for `Homebrew/homebrew-autoupdate`, the repository of
 that tap, with `DomT4/homebrew-autoupdate`, the repository of
 `domt4/autoupdate`, whose last push was in December 2026.
 
+A setup playbook of 2020 taps `adoptopenjdk/openjdk`, for its casks
+`adoptopenjdk8` and `adoptopenjdk11`. On 2026-12-27, the GitHub API answered
+for `AdoptOpenJDK/homebrew-openjdk`, the repository of that tap, with an
+archived repository. Its readme says that the tap gets no update after
+2021-08-01, and names the `temurin` casks of Homebrew in its place. Homebrew
+7.0.22 holds these casks in `homebrew/cask`, like `temurin@8` and
+`temurin@21`.
+
 In Homebrew 7.0.22, `brew tap homebrew/core` stops with
 `Tapping homebrew/core is no longer typically necessary.`, and
 `brew tap homebrew/cask` with the same line for that tap, unless `--force` or
@@ -369,6 +377,14 @@ In Homebrew 7.0.22, the `dotnet-sdk` cask 11.0.101 installs its package in
 to the same path. Neither package declares a conflict with the other. A setup
 script of 2026 installs no `powershell` when another package holds that link.
 No test checked which of the two installs fails.
+
+A setup playbook of 2024 dropped the `rancher` cask, as it says that Rancher
+Desktop conflicts with Docker Desktop, which it installs with the `docker`
+cask. In Homebrew 7.0.22, the cask of Docker Desktop is `docker-desktop`, to
+which a rename maps `docker`, and the `docker` formula installs the `docker`
+command alone. The casks `rancher` and `docker-desktop` each declare a
+conflict with the other. So `brew install` stops on one while the other is
+installed, with an error like `Cask 'rancher' conflicts with 'docker-desktop'.`
 
 A report of May 2026 that names no version of macOS says that `brew install`
 failed with
