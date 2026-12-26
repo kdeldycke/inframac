@@ -103,6 +103,8 @@ first-seen = "27.2.1"
 [agent."com.apple.usernoted"]
 # On macOS 27.3.1, `usernoted` keeps the notifications of each account in `~/Library/Group Containers/group.com.apple.usernoted/db2/db`, an SQLite database with the tables `app`, `categories`, `dbinfo`, `delivered`, `displayed`, `record` and `requests`. Each row of `record` holds one notification: its `app_id`, its `data`, the dates of its request and of its delivery, and whether it was `presented`. A report on macOS 26.6.2 says that `data` holds a binary property list, with the title in `req.titl`, the subtitle in `req.subt` and the text in `req.body`, and that a read of the database needs Full Disk Access. The same report says that `usernoted` writes the row about 5 to 6 seconds after the banner shows.
 #
+# A dotfiles repository of 2022 read the same tables, `record` and `app`, from `com.apple.notificationcenter/db2/db`, in the folder that `getconf DARWIN_USER_DIR` prints. On macOS 27.3.1, that folder holds no `com.apple.notificationcenter`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 71 MB, in the sessions of 2 accounts.
 program = "/usr/sbin/usernoted"
 starts = ["at load", "kept alive", "on demand"]

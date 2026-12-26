@@ -289,6 +289,9 @@ restart = ["Dock"]
 # `visibleFrame` of the screen still leaves out a strip for the Dock, so the
 # windows that the window manager tiles leave a gap until the Dock restarts: no
 # test checked it.
+# A dotfiles repository of 2022 also binds a key to `killall Dock`. Its readme
+# says that after some time, the animation of a switch between Spaces looks
+# wrong, and that a restart of the Dock fixes it: no test checked it.
 
 # The Dock payload of the device management reference of macOS 27.3 sets the
 # position of the Dock on the screen with `orientation`: `bottom`, `left` or
