@@ -19,6 +19,12 @@ at a newline, and the rest of the value runs as the next command, which fails
 with `security: unknown command`. A report of August 2026 says that a newline
 in a password cuts the stored password there.
 
+On macOS 27.3.1, `security find-generic-password` exits with 44 for a missing
+item, after `security: SecKeychainSearchCopyNext: The specified item could not
+be found in the keychain.` on standard error. A setup script of 2026 reads 44
+as a missing item, and any other code as an error. `DIGEST_SCRIPT` prints
+`absent` for every failure.
+
 A report of 2026 says that, over SSH, `security export` of a private key fails
 in `SecKeychainItemExport`, as user interaction is not allowed, even after
 `security unlock-keychain` and `security set-key-partition-list`. Keychain

@@ -5,3 +5,9 @@
 [[checkout]]
 path = "{home}/code/dotfiles"
 roles = ["owner"]
+
+# A setup script of 2026 links each of its dotfiles with `ln -nsfF`, and says
+# that `-F` fails to remove a folder that holds files, so that `ln` then puts
+# the link inside that folder. On macOS 27.3.1, `/bin/ln -nsfF` replaced an
+# empty folder with the link. For a folder that held a file, it failed with
+# `ln: {folder}: Directory not empty` and the exit code 1, and made no link.

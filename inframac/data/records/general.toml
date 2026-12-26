@@ -636,6 +636,14 @@ gates = ["full-disk-access"]
 
 # Reveal IP address, hostname, OS version, etc. when clicking the clock
 # in the login window
+#
+# A setup script of 2020 dropped this key, as it showed no effect on macOS
+# 10.15. On macOS 27.3.1, the shared cache carries `AdminHostInfo`.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, click the clock of the login window, and check
+# that it shows the host name. Retire this record if it does not.
+# ```
 [[defaults]]
 domain = "/Library/Preferences/com.apple.loginwindow"
 key = "AdminHostInfo"

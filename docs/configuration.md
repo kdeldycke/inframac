@@ -453,3 +453,7 @@ A `keychain` record hands its command to `security -i`, which reads one command 
 ```{todo}
 On a test Mac with macOS 27.3, apply a `keychain` record whose password holds two lines, then read the item back with `security find-generic-password -w`. If it holds the first line alone, make the record refuse a password that holds a newline, as it refuses a service or an account with one.
 ```
+
+```{todo}
+Over SSH, with the login keychain of an account locked, run `check` on a `keychain` record whose item exists. If `security find-generic-password` fails with a code other than 44, make `DIGEST_SCRIPT` print `absent` for 44 alone, and report the other codes as an error: see the docstring of `inframac/ops/keychain.py`.
+```

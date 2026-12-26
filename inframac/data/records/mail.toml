@@ -1,10 +1,16 @@
 # On macOS 27.3.1, the Privacy settings of Mail hold *Protect Mail Activity*,
 # *Hide IP Address* and *Block All Remote Content*.
 #
+# A setup script of 2026 sets `DisableURLLoading` of `com.apple.mail` to
+# `true`, to block the remote content of messages. Until 2020, it wrote that
+# key to `com.apple.mail-shared`. On macOS 27.3.1, Mail carries
+# `DisableURLLoading`, and the shared cache carries both that key and the name
+# `com.apple.mail-shared`: no test checked which domain Mail reads.
+#
 # ```{todo}
 # Find the keys of these settings on macOS 27.3.1 and their values in a new
 # account, then give *Protect Mail Activity* to every account, as it protects
-# privacy.
+# privacy. Start with `DisableURLLoading`, for *Block All Remote Content*.
 # ```
 
 # The `com.apple.domains` payload of a profile lists the domains of an
@@ -144,3 +150,7 @@ SortOrder = "received-date"
 # with `NSFont`, `NSFontSize`, `NSFixedPitchFont` and `NSFixedPitchFontSize`.
 # The shared cache of macOS 27.3.1 carries these five keys: no test checked them
 # in Mail.
+
+# Another setup script of 2026 sets `SendFormat` of `com.apple.mail` to
+# `Plain`, so that Mail writes each new message as plain text. The shared cache
+# of macOS 27.3.1 carries `SendFormat`: no test checked it.

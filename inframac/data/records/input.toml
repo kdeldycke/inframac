@@ -482,6 +482,13 @@ roles = ["owner", "admin", "guest"]
 # that the shortcut of 60 switches the input source, then switches back 100 to
 # 500 ms later, when the two keys go up at the same moment.
 #
+# A setup script of 2026 says that macOS gives Command-Escape to the Game
+# Overlay, and asks the person to turn that shortcut off in Keyboard Shortcuts >
+# Mission Control, so that another app can take the key. On macOS 27.3.1, the
+# `DefaultShortcutsTable.xml` of the Keyboard settings gives 260 to
+# *Game Overlay*, in the Mission Control group, with the key code 53 of Escape
+# and the mask 1048576 of Command. An account held no entry for 260.
+#
 # A script of 2021 moves to Desktop 1 to 10 with SIP on: it presses Control and
 # the digit of the Desktop through System Events. It gives the key codes 18, 19,
 # 20, 21, 23, 22, 26, 28 and 25 to the digits 1 to 9, and 29 to 0, the same

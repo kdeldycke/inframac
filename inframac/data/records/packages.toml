@@ -136,10 +136,10 @@ roles = ["base"]
 # `gh config get telemetry` printed `enabled` in an account of a laptop under
 # macOS 27.3.1. `gh config set telemetry disabled` turns it off for an account:
 # with no `~/.config/gh/config.yml` yet, it writes that file whole, with the
-# default of each other key. In the environment, `GH_TELEMETRY=false` or
-# `DO_NOT_TRACK=true` turns it off, and `GH_TELEMETRY=log` prints the data on
-# standard error in place of sending it. `GH_TELEMETRY` wins over
-# `DO_NOT_TRACK` when both are set.
+# default of each other key. In the environment, `GH_TELEMETRY` at `false` or
+# `0`, or `DO_NOT_TRACK` at `true` or `1`, turns it off, and `GH_TELEMETRY=log`
+# prints the data on standard error in place of sending it. `GH_TELEMETRY` wins
+# over `DO_NOT_TRACK` when both are set.
 #
 # `gh help environment` of gh 2.108.0 also says that gh checks for a new
 # version once every 24 hours, at any command, and that `GH_NO_UPDATE_NOTIFIER`,

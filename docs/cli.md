@@ -26,6 +26,12 @@ Without HOST and without an inventory, `capture` and `learn` read this Mac, for 
 $ inframac capture --domain com.apple.dock
 ```
 
+A setup script of 2022 says that `defaults read` with no domain, which reads every domain, can make macOS ask the terminal for access to Calendar or Contacts. `learn` with no `--domain` exports each domain that `defaults domains` lists: no test checked whether macOS asks then.
+
+```{todo}
+In an account that opened Calendar and Contacts, on a test Mac with macOS 27.3, run `inframac learn` with no `--domain` in Terminal, and note each access that macOS asks for. If macOS asks, leave the domain that makes it ask out of the domains that `learn` reads by default.
+```
+
 ### Scheduled drift runs
 
 A `launchd` agent can run `check --table-format json` once a day. For the privacy controls of macOS, it is a new process: at its first run, macOS asks again for each permission that its records need. macOS gives each permission to the program that `launchd` starts, and each other job that starts the same program gets it too.

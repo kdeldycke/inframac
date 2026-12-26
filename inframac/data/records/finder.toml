@@ -264,6 +264,17 @@ value = true
 roles = ["owner"]
 
 # Remove the spring loading delay for directories
+#
+# A setup script set this key to 0 in 2020 and to 0.5 in 2021, then dropped it
+# in 2022. It says that a drag sometimes springs back to an earlier folder in
+# place of the folder under the pointer, and names no version of macOS. On
+# macOS 27.3.1, the shared cache carries `com.apple.springing.delay`.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3 and this key at 0, drag a file over a folder in
+# Finder, then over a folder inside it, and check that the second folder opens.
+# Retire this record if the drag springs back to an earlier folder.
+# ```
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.springing.delay"
@@ -439,6 +450,15 @@ roles = ["owner"]
 # zero. In a new account with the columns alone, the list showed smaller text,
 # and dates like "24 December 2026 at 10:57" in place of "Today at 10:57". The
 # seed holds the other keys that Finder writes in this table.
+#
+# A setup script of 2026 sets `sortColumn` to `name` with `PlistBuddy`, in
+# `ListViewSettings` of `StandardViewSettings`, and in
+# `ExtendedListViewSettingsV2` when that table exists. It says that older
+# versions of macOS named the second table `ExtendedListViewSettings`. Finder of
+# macOS 27.3.1 carries the three names. On a Mac of that version,
+# `ListViewSettings` held its `columns` as a dictionary of 9 columns by
+# identifier, beside the array of 11 columns of `ExtendedListViewSettingsV2`:
+# no test checked whether Finder reads `ListViewSettings`.
 [[defaults]]
 domain = "com.apple.finder"
 key = "StandardViewSettings"
