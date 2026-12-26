@@ -303,6 +303,15 @@ roles = ["workstation"]
 # and `/etc/zprofile` have the modification time of the files that the update
 # to macOS 27.3 installed.
 #
+# A dotfiles repository of 2026 evaluates the output of `locale` in `~/.zshenv`
+# when `LANG` is empty. On macOS 27.3.1, `locale` in an empty environment prints
+# `LANG=""`, `"C"` for each of the six `LC_*` categories, and `LC_ALL=`. In a
+# test, a login zsh 5.9 with that `~/.zshenv` and an empty environment held
+# `LC_CTYPE` at `C`, with no export. `/etc/zprofile` then exported `LANG` as
+# `C.UTF-8`, as `LANG` was still empty. So the commands of the shell got UTF-8,
+# but zsh itself counted the two bytes of `é` as two characters. Without the
+# evaluation, it counted one.
+#
 # A setup script of 2020 appends the line that loads its settings to
 # `~/.zsh_profile`. In a test with zsh 5.9 under macOS 27.3.1, a zsh that was
 # both a login and an interactive shell read `~/.zshenv`, `~/.zprofile`,
@@ -1075,6 +1084,17 @@ roles = ["workstation"]
 # line `Defaults env_keep += "TERMINFO"` in the configuration of `sudo`. The
 # same manual page says that `env_check` keeps a variable only when its value
 # holds no `%` and no `/`, so it does not keep the path that `TERMINFO` holds.
+#
+# A dotfiles repository of 2026 aliases `sudo` to `sudo -H`. On macOS 27.3.1,
+# the manual page of `sudo` says that `-H` sets `HOME` to the home folder of the
+# target user, and that the policy may already do so by default. The manual
+# page of `sudoers` says that `env_reset` sets `HOME` from the target user, and
+# calls a `HOME` in `env_keep` strongly discouraged. The `sudoers` file in the
+# sources of `sudo` that Apple publishes, from `sudo-113` to `sudo-114.100.11`,
+# holds `Defaults env_keep += "HOME MAIL"`, so a command under `sudo` keeps the
+# `HOME` of the account. On macOS 27.3.1, the template of `/etc/sudoers` in
+# `/System/Library/Templates/Data/private/etc` has the size of that file, 1709
+# bytes. Only root and the group `wheel` can read it: no test read its lines.
 #
 # On macOS 27.3.1, the nib of the settings window of Terminal holds the key
 # `SetLanguageEnvironmentVariables` beside the option *Set locale environment

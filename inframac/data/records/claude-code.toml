@@ -165,6 +165,12 @@ transcriptShareDismissed = true
 # `true`, a key that Claude Code 2.1.352 names as a managed setting of an
 # organization. No test checked what these keys change in this file.
 #
+# A setup of April 2026 sets `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY` to `1` in
+# `env` of this file. Claude Code 2.1.352 carries that name once, in a list of
+# names of variables, and the question
+# `How is Claude doing this session? (optional)`: no test checked whether the
+# variable stops that question.
+#
 # A report of March 2026 on macOS 26.3.1 says that Claude Code 2.1.72 leaves
 # its MCP servers running when a session ends. `launchd` then becomes their
 # parent, with the process ID 1, and a day of sessions leaves more than 100

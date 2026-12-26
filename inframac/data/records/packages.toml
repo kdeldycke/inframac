@@ -50,6 +50,10 @@
 # string for `FILEHEADER`. A help page of Xcode of 2015 says that this text
 # macro sets the header of new files. No test checked it.
 #
+# A dotfiles repository of 2026 sets `ScreenShotSaveLocation` of
+# `com.apple.iphonesimulator` to a folder of the Desktop, for the screenshots
+# that Simulator takes. Simulator ships with Xcode: no test checked the key.
+#
 # On macOS 27.3.1, the `git` of the Command Line Tools 27.3, version
 # `2.54.0 (Apple Git-157)`, reads
 # `/Library/Developer/CommandLineTools/usr/share/git-core/gitconfig`. That file
