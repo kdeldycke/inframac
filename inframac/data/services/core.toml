@@ -1037,8 +1037,12 @@ description = "Mounts the cryptexes of Safari and of security responses."
 #
 # On a desktop under macOS 27.3.1, listings of `~/Library/Safari`, a read of a file there and a read of the database of quarantine events with `sqlite3 -readonly`, from a shell with full disk access, logged no line that names a rule or a behavior. `/private/var/protected/xprotect/db/XPdb`, a database that only root can read, and its `-wal` file did not change.
 #
+# On a server under macOS 27.3.1 with SIP on, the `file` record of `server.toml` created `~/Library/Safari/Bookmarks.plist` in a new account, over SSH. The table `events` of `XPdb` then held a row of the behavior `macOS.Browser.Generic`. The row named `/bin/mkdir`, which made the folder, as the process, and `sshd-session` as the responsible process. No row named the other commands of the write. In the same run, a row of `macOS.Persistence.Launchplists` named `/bin/bash`, which wrote a file of `~/Library/LaunchAgents`. Each row had 0 in its `reported` column.
+#
+# With `csrutil enable --without fs`, a `mkdir` of the folder and a `cat` to the file, as the account over SSH, added no row. A later write of the file by a `safari-bookmark` record added none either. Rows of other behaviors still came in, like `macOS.Execution.TempDir` for `sudo` and `macOS.ScreenCapture.Exec` for `zsh`.
+#
 # ```{todo}
-# On a Mac that inframac manages, under macOS 27.3.1, read `XPdb` as root before and after an `apply` whose `safari-bookmark` record writes `~/Library/Safari/Bookmarks.plist`, a file that rule 1 covers. Then write here whether XProtect records the write, and with which behavior.
+# On a server with SIP on, apply a `safari-bookmark` record to an account whose `~/Library/Safari/Bookmarks.plist` exists, and read the table `events` of `XPdb` as root before and after. Then write here whether XProtect records that write too.
 # ```
 #
 # On a server under macOS 27.2.1, with SIP on, it held 61 MB, for the system.
