@@ -76,6 +76,17 @@
 # 2026 writes such a section for each of these two hosts, with the helper
 # `!/opt/homebrew/bin/gh auth git-credential`.
 #
+# A dotfiles repository of 2026 sets `credential.helper` to `store` in
+# `~/.gitconfig`, with no empty `helper =` line before it. With the same `git`,
+# `git config --get-all credential.helper` then lists `osxkeychain`, then
+# `store`. A test put a helper that logs its operation in the place of
+# `osxkeychain`, with `HOME` at an empty folder. There, `git credential approve`
+# passed the credential to both helpers, with the operation `store`. The helper
+# `store` wrote it to `~/.git-credentials` as
+# `https://{user}:{password}@{host}`, in plain text, with the mode 600. So with
+# such a line, Git keeps each password that works in the keychain and in that
+# file. No test checked the write to the keychain.
+#
 # On macOS 27.3.1, no `/etc/gitconfig` exists: with the `git` of the Command
 # Line Tools, `git config --system --list` fails with
 # `fatal: unable to read config file '/etc/gitconfig': No such file or directory`,

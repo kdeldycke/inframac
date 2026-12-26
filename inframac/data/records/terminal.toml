@@ -1079,7 +1079,11 @@ roles = ["workstation"]
 # `xterm-256color` carry `sitm` and `ritm`, which start and end italics. A
 # dotfiles repository of 2023 exports `TERM=screen-256color` from `~/.zshrc`.
 # That entry is in `/usr/share/terminfo` too, with 256 colors, but it carries no
-# `sitm` or `ritm`.
+# `sitm` or `ritm`. A dotfiles repository of 2026 gives `iterm` to the
+# `default-terminal` option of tmux. In `/usr/share/terminfo`, `iterm` is a
+# second name of the entry `iTerm.app`, with 256 colors. `iTerm.app` carries no
+# `sitm` or `ritm`, and no `Ss` or `Se`, which set and reset the shape of the
+# cursor.
 #
 # The documentation of Ghostty gives two features of
 # `shell-integration-features` for `xterm-ghostty` over SSH, since its version
