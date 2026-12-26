@@ -115,8 +115,10 @@ first-seen = "27.2.1"
 #
 # On macOS 27.3.1, its binary carries the entitlements `com.apple.rootless.storage.timezone` and `com.apple.rootless.volume.Preboot`, and the message `Error while updating preboot localtime link`. The Preboot volume holds another `localtime` link, `/System/Volumes/Preboot/{uuid}/etc/localtime`, where `sysctl -n kern.apfsprebootuuid` prints the `{uuid}`. On a desktop under macOS 27.3.1, that link named the zone `US/Pacific`, and `/etc/localtime` another zone.
 #
+# On a server under macOS 27.3.1, with `csrutil enable --without fs`, `systemsetup -settimezone Asia/Tokyo` moved `/etc/localtime` within 5 seconds, but not the link of the Preboot volume. `launchd` started `tzlinkd` on demand, for `writeconfig`. Its sandbox denied `file-write-unlink` of a file under `/usr/share/zoneinfo.default`, and `tzlinkd` logged `Error while updating zoneinfo file`, then `Could not update preboot volume`. It did the same when the zone went back. The Preboot link kept the zone that it had named for 25 days, which differed from the zone of `/etc/localtime`.
+#
 # ```{todo}
-# On a Mac that inframac manages, under macOS 27.3.1, change the time zone, then read both links. Restart the Mac, and read the clock of the FileVault screen after 13:00. Then write here whether `tzlinkd` updates the link of the Preboot volume, and which zone the clock of that screen follows.
+# On a Mac whose 2 links name different zones, restart, and read the clock of the FileVault screen at an hour when both zones are past 13:00. Then write here which zone that clock follows. Also change the time zone on a Mac with SIP fully on, and write here whether `tzlinkd` updates the Preboot link there.
 # ```
 program = "/usr/libexec/tzlinkd"
 starts = ["on demand"]
