@@ -106,7 +106,9 @@ restart = ["Finder"]
 # it again at its next dialog.
 #
 # A report on macOS 26 says that Cmd+Shift+Period shows or hides the hidden
-# files at any time, in Finder and in the Open and Save dialogs.
+# files at any time, in Finder and in the Open and Save dialogs. A report of
+# 2018 for macOS 10.12 and later says that Finder still hides the `.DS_Store`
+# files while `AppleShowAllFiles` of `com.apple.finder` is on.
 #
 # A script of 2020 shows the `Library` folder of the home folder in Finder with
 # `chflags nohidden ~/Library`. On macOS 27.3.1, the manual page of `chflags`

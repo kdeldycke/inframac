@@ -74,7 +74,9 @@ roles = ["base"]
 # Hardening scripts set `standbydelayhigh`, `standbydelaylow`,
 # `highstandbythreshold` and `destroyfvkeyonstandby`, which the manual page of
 # `pmset` still describes on macOS 27.3.1. On Apple silicon with that version,
-# neither `pmset -g custom` nor `pmset -g cap` lists them. They also set
+# neither `pmset -g custom` nor `pmset -g cap` lists them. The manual page gives
+# their delays in seconds, where a report of 2018 gives `standbydelay` in
+# milliseconds, with 43200000 for 12 hours. Hardening scripts also set
 # `hibernatemode` to 25, which `pmset -g cap` still lists there:
 # `pmset -g custom` read 3 on a MacBook.
 # The manual page of `pmset` of macOS 27.3.1 says that `hibernatemode` takes 0,

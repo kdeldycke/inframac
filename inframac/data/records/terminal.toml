@@ -337,6 +337,19 @@ roles = ["workstation"]
 # first. With a colon at its end, it searches the standard path last. Two colons
 # in a row put the standard path between them.
 #
+# On macOS 27.3.1, `manpath` builds the standard search path of `man` from
+# `PATH` first. For each folder of `PATH`, it adds the `man` subfolder of that
+# folder, or else its `MAN` subfolder. When the folder has neither and ends in
+# `/bin`, it adds the `share/man` and `man` folders beside that `bin`, those
+# that exist. It then adds the folders that `xcode-select --show-manpaths`
+# prints, and those of `/etc/man.conf`. With `PATH` at
+# `/usr/bin:/bin:/opt/homebrew/bin`, `manpath` printed `/usr/share/man`, then
+# `/opt/homebrew/share/man`, the two manual folders of the Command Line Tools
+# and `/usr/local/share/man`. So `man` finds the manual pages of Homebrew with
+# no `MANPATH`. A report of 2018 says that `man` found no manual page of a tool
+# that a version manager installed, while `PATH` held the folder of its shims
+# and not the `bin` folder of the tool.
+#
 # A setup script of 2022 opens a manual page in Preview with
 # `man -t {page} | open -f -a Preview`. On macOS 27.3.1, `man -t` writes
 # PostScript with `mandoc`, and the `Info.plist` of Preview 11.0 declares no
@@ -739,6 +752,13 @@ roles = ["workstation"]
 # `env_reset`, on by default, gives a command a minimal environment: it keeps a
 # variable of the account, like `TERM`, only when `env_check` or `env_keep`
 # allows it.
+#
+# On macOS 27.3.1, the nib of the settings window of Terminal holds the key
+# `SetLanguageEnvironmentVariables` beside the option *Set locale environment
+# variables on startup* of a profile. The profiles that Terminal ships do not
+# set that key. A report of 2018 says that Terminal and iTerm2 set the locale
+# variables of a session from `AppleLocale`, the language and region of macOS.
+# `/etc/zprofile` then keeps that `LANG`.
 #
 # On macOS 27.3.1, `/etc/ssh/ssh_config.d/100-macos.conf` sends `LANG` and
 # `LC_*` to each host with `SendEnv`. So a session that `ssh` opens on another

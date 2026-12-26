@@ -11,3 +11,10 @@ roles = ["owner"]
 # the link inside that folder. On macOS 27.3.1, `/bin/ln -nsfF` replaced an
 # empty folder with the link. For a folder that held a file, it failed with
 # `ln: {folder}: Directory not empty` and the exit code 1, and made no link.
+#
+# On macOS 27.3.1, the data volume ignores the case of names. In a folder with a
+# link `Linux` to `linux`, the path `linux/README.md` goes through that link,
+# which names itself: `cat` fails with `Too many levels of symbolic links`.
+# Where a folder `linux` exists, `ln -s linux Linux` puts a link `linux` inside
+# it, which names itself too. A setup of 2021 got that error on macOS with a
+# link `Linux` to a folder `linux` beside it.

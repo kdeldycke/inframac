@@ -63,6 +63,13 @@ record wants a standard account, or the reverse, is blocked, for a change in
 System Settings. No record deletes an account: `inframac account remove` does,
 or `sudo sysadminctl -deleteUser {name}` by hand.
 
+A report of 2021 says that, after an upgrade from macOS 10.13 to 10.14, macOS
+refused to delete the only account that held a secure token. A new administrator
+from Setup Assistant got a token, gave tokens to the other accounts with
+`sysadminctl`, and macOS then deleted the old account. The report runs Setup
+Assistant again with a delete of `/var/db/.AppleSetupDone` in single-user mode,
+which a Mac with Apple silicon does not have.
+
 An account with `locked = true` in its machine file has its password disabled,
 with `pwpolicy -disableuser`. On macOS 27.2.1, it then logs in neither at the
 login window nor over Screen Sharing, and `sshd` closes the connection of its
