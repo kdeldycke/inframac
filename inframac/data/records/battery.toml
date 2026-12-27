@@ -205,6 +205,14 @@ roles = ["workstation"]
 # that `sleep` puts the computer to sleep. It lists `sleep` in its
 # *Legacy suite*, beside `restart` and `shut down`, among the operations that
 # Finder hands to other apps.
+#
+# A setup guide of 2022 turns on *Prevent your Mac from automatically sleeping
+# when the display is off*, in the *Power Adapter* tab of the Battery settings.
+# On macOS 27.3.1, `PowerPreferences.appex`, the extension of System Settings
+# for power, still carries that label. It also carries *Prevent automatic
+# sleeping on power adapter when the display is off* and *Prevent automatic
+# sleeping when the display is off*: no test checked which switch sets `sleep`
+# to 0 on the charger.
 [[power]]
 supply = "ac"
 setting = "sleep"

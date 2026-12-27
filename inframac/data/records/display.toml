@@ -50,6 +50,14 @@ roles = ["desktop", "owner", "admin", "guest"]
 # overlaps another, or that touches no other, to the nearest edge, which can
 # push the other screens. No test checked it on macOS 27.3.1.
 
+# A setup guide of 2022, which names no version of macOS, says that an external
+# screen can fail to come back after a display sleep. It used a laptop with an
+# M1 Pro chip, and the HDMI port of a Thunderbolt 3 dock. Sometimes the screen
+# stayed dark. Sometimes it came back with the wrong profile, and with no mode
+# above 1920 by 1080. The guide says that a screen turned off while the Mac is
+# not in use, and not left to sleep, usually comes back normally. No test
+# checked it on macOS 27.3.1.
+
 # A dotfiles repository of November 2026, which names no version of macOS, says
 # that macOS gives a new UUID to an external screen whose EDID holds no serial
 # number, at some of its connections: no test checked it.

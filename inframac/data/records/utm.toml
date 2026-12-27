@@ -103,3 +103,11 @@ gates = ["full-disk-access"]
 # the memory of the VM grows to the size that the VM sets. Its commits report a
 # VM of 6 GiB that held 6 GiB on a Mac of 24 GiB, which then used its swap. They
 # name no version of macOS, and no test checked it with a guest of UTM.
+
+# A setup guide of 2022 says that a guest of UTM 3.1.5, in bridged mode on a
+# VLAN interface, sends correct packets but receives broken ones. The report
+# that it links is on macOS 12.3.1, with Apple silicon. It captured the DHCP
+# replies to the guest on `bridge100`, the bridge that macOS creates between the
+# VLAN interface and the guest. Each reply held 4 more bytes before its IP
+# header: `00 82 08 00`. The captures on the VLAN interface and on its physical
+# interface were correct. No test checked it on a later version of macOS.

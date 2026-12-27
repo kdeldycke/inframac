@@ -323,6 +323,14 @@ roles = ["workstation"]
 # no `HISTDUP`. The option `HIST_IGNORE_ALL_DUPS` removes the older copy of a
 # command line from the history list, as the manual page of `zshoptions` says.
 #
+# A setup guide of 2022 exports `HISTCONTROL`, `HISTIGNORE` and `HISTTIMEFORMAT`
+# in its `.zshrc`. On macOS 27.3.1, the manual page of `bash` gives these three
+# parameters, and that of `zshparam` names none of them. Zsh skips the lines
+# that match the pattern of `HISTORY_IGNORE` when it writes the history file.
+# The options `HIST_IGNORE_SPACE` and `HIST_IGNORE_DUPS` keep a line that starts
+# with a space, or that repeats the line before it, out of the history.
+# `EXTENDED_HISTORY` saves the start time of each command in the file.
+#
 # On macOS 27.3.1, `/etc/zshrc` runs `/etc/zshrc_$TERM_PROGRAM`, and
 # `/etc/bashrc` runs `/etc/bashrc_$TERM_PROGRAM`, when that file exists.
 # Terminal 2.15 sets `TERM_PROGRAM` to `Apple_Terminal`, which scripts test to
