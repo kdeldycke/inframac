@@ -717,6 +717,16 @@ roles = ["desktop"]
 # `/opt/homebrew/bin`. On macOS 27.3.1, the command `curl` then runs
 # `/usr/bin/curl`, unless `PATH` lists `/opt/homebrew/opt/curl/bin` first.
 #
+# The workstation also installs the `ffmpeg` and `imagemagick` formulae. A setup
+# script of 2026 installs `ffmpeg-full` and `imagemagick-full`, then runs
+# `brew link ffmpeg-full imagemagick-full -f --overwrite`. In Homebrew 7.0.22,
+# `ffmpeg-full` 9.1 and `imagemagick-full` 7.1.2-38 are keg-only: `brew info`
+# says that each is an alternate version of another formula. So Homebrew links
+# none of their commands into `/opt/homebrew/bin`. Their caveats say that they
+# hold tools and libraries that the regular formulae lack. The help of
+# `brew link` says that `--force` links a keg-only formula, and that
+# `--overwrite` deletes the files that already exist in the prefix.
+#
 # The workstation installs five apps with a Quick Look preview extension:
 # Apparency, LibreOffice, QLMarkdown, Suspicious Package and Syntax Highlight.
 # On a desktop under macOS 27.3.1, `spctl --assess` accepted each of them as

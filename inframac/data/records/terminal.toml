@@ -1827,6 +1827,28 @@ roles = ["workstation"]
 # holds neither key. In 3.3.6 and 3.4.0, iTerm2 loads none of these keys from
 # the folder, so the two keys work only in the domain. No test checked iTerm2.
 #
+# A dotfiles repository of 2026 keeps the settings of iTerm2 as the archive that
+# iTerm2 exports, with the extension `.itermexport`, to import it on a new Mac.
+# In the sources of iTerm2 3.7.9, that archive is a tar file compressed with
+# gzip. It holds the defaults of iTerm2, its secure settings, its scripts,
+# `~/.iterm2` and `~/Library/Application Support/iTerm2`, with a few items of
+# that folder left out, like its servers. So it also holds the database of the
+# AI chats, `chatdb.sqlite`, and the saved state of the windows, in
+# `SavedState`: an archive of August 2026 held both. The saved passwords go in
+# only when the person asks, encrypted with a passphrase.
+#
+# iTerm2 3.7.9 keeps each secure setting in a file of its own,
+# `~/Library/Application Support/iTerm2/{key}.secureSetting`. For a home folder
+# on a network volume, it uses `/usr/local/iTerm2-secure-settings` instead.
+# Root must own the file, or iTerm2 ignores it. iTerm2 does not read these
+# settings from the domain `com.googlecode.iterm2`. A change asks for the
+# password of an administrator, and a delete of the file brings back the
+# default. With no file, `EnableAI` and `AICompletions` are false, so the AI
+# features of iTerm2 stay off. The archive of August 2026 held six secure
+# settings: `EnableAI`, `AICompletions`, `AllowPaste`, `BrowserBundleID`,
+# `EnableSecureKeyboardEntryAutomatically` and
+# `RequireAuthenticationToOpenPasswordManager`.
+#
 # A setup of 2026 says that `sudo` drops `TERMINFO`, which Ghostty sets to a
 # folder in its bundle. In a session of Ghostty, it adds
 # `--preserve-env=TERMINFO` to each `sudo` command, except `sudoedit`, which
