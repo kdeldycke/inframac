@@ -488,6 +488,15 @@ roles = ["workstation"]
 # shellenv` from `Library/Homebrew/cmd/shellenv.sh`, and its `brew` script exits
 # before it starts Ruby. `brew shellenv zsh` took 9.9 ms, the median of 11 runs.
 #
+# A setup script of 2026 runs `brew shellenv` in bash, and appends what it
+# prints to `~/.zprofile`. With no shell name after `shellenv`, Homebrew 7.0.22
+# reads the name of its parent process with `ps`. When `ps` fails, it takes the
+# shell that `SHELL` names. It prints the lines that add
+# `share/zsh/site-functions` to `fpath` for zsh only. In a test on macOS 27.3.1,
+# `$(brew shellenv)` in a bash script gave none of these lines. With
+# `/opt/homebrew/bin:/opt/homebrew/sbin` at the start of `PATH`, `brew shellenv`
+# printed nothing.
+#
 # A dotfiles repository of 2025 adds `/opt/Homebrew/bin`, with a capital H, to
 # `PATH`. On a Mac under macOS 27.3.1 whose data volume ignores case, that path
 # names the folder `/opt/homebrew/bin`. Homebrew 7.0.22, started through it,
