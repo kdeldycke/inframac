@@ -59,12 +59,19 @@ macos = ">=27.2.1"
 # `location` and no `type`. No test checked what `style` changes, and a scan
 # cannot tell for a key of 5 bytes.
 #
+# A setup of March 2026, which names no version of macOS, says that each
+# account keeps the *Clipboard* choice of the Options menu of Cmd+Shift+5, and
+# that `defaults` cannot set it.
+#
 # ```{todo}
 # On a test Mac with macOS 27.3, pick *Clipboard* in the Options menu of
 # Cmd+Shift+5, then read `target` and `target-screenshot` of
 # `com.apple.screencapture`. If the menu writes `target-screenshot`, add records
 # of `target-screenshot` and `target-screenrecording` at `file`, like those of
-# the location.
+# the location. If the menu writes neither key, pick *Desktop* in that menu
+# again, delete `target-screenshot`, set `target` to `clipboard` with
+# `defaults write`, and press Shift-Command-3. If a file appears, retire this
+# record, with that result in `tested`.
 # ```
 [[defaults]]
 domain = "com.apple.screencapture"

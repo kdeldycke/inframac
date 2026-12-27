@@ -561,6 +561,12 @@ roles = ["workstation"]
 # The caveats of the cask also say that the app was built for Intel Macs, and
 # needs Rosetta 2.
 #
+# A setup of March 2026 stopped installing the `openinterminal` cask, a toolbar
+# app of Finder for the same task, which Homebrew 7.0.22 offers at 2.3.9. In the
+# same change, it gave `New Terminal at Folder` the shortcut Control-Shift-T in
+# Finder, with `^$t` in `NSUserKeyEquivalents` of `com.apple.finder`. No test
+# checked whether a shortcut of that key reaches an item of the Services menu.
+#
 # For Resume, `/etc/bashrc_Apple_Terminal` saves the sessions of bash in
 # `~/.bash_sessions`, unless a `~/.bash_sessions_disable` file exists. A report
 # of 2018 says that the text `Saving session...`, which bash printed at exit,
