@@ -139,6 +139,14 @@ loads any package. In the source of 7.0.22, `brew bundle install` skips no line
 for the trust of its tap. It exits with 1 when a line fails, after it prints
 `` `brew bundle` failed! `` and the number of these lines.
 
+A Brewfile of 2020 writes each of its 148 formulae with no quotes, like
+`brew ninja`. Homebrew 7.0.22 reads a Brewfile as Ruby code. On macOS 27.3.1,
+`brew bundle list --all` stopped at such a line with
+`Error: Invalid Brewfile: undefined local variable or method 'ninja' for an instance of Homebrew::Bundle::Dsl`,
+and exited with 1. With `brew "ninja"`, it listed the formula. In the source of
+that release, `brew bundle install` reads the whole file before it installs a
+package, so such a line stops it before any install: no test ran it.
+
 A setup script of December 2026 says that, on macOS 27.2, the first `brew tap`
 of a tap stopped with `Tapping docker/tap has failed!`, then
 `Error: Invalid cask (Linux on Intel x86_64)`: Homebrew checks each cask of a
@@ -913,6 +921,10 @@ each of them depends. A setup script of March 2026 names `wine-stable` with
 eight other formulae and casks in one `brew install`, under `set -e`. In the
 source of that release, `brew install` still installs the other packages that
 it names, then exits with 1, so such a script stops after that command.
+
+A Brewfile of 2020 lists the casks `disk-inventory-x`, `makemkv`, `mark-text`,
+`torrent-file-editor` and `unetbootin`. Homebrew 7.0.22 disables the five from
+2026-09-01 too, for the same reason.
 
 A setup script of 2022 to 2025 installs the `flipper` cask, a debugger of
 mobile apps. Homebrew deprecated that cask from 2024-12-01 and disabled it from

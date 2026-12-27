@@ -866,6 +866,17 @@ roles = ["base"]
 # then `brew install` exits with 1. Homebrew 7.0.22 also deprecates `hyper`
 # from 2026-11-08, as discontinued upstream, and gives 2027-11-08 as the
 # estimated date of its disable. It still installs that cask, with a warning.
+#
+# A Brewfile of 2020 lists 148 formulae and 76 casks. On 2026-12-26, the API of
+# Homebrew held no formula for 15 of the formulae, like `exa`, and no cask for
+# 12 of the casks, like `iterm` and `postgres`: the casks of iTerm2 and
+# Postgres.app are `iterm2` and `postgres-app`. Homebrew deprecated `exa` from
+# 2023-09-05, as unmaintained: on that day, the repository of `exa` named `eza`
+# as its active fork. Homebrew disabled `exa` from 2024-01-24, and removed it on
+# 2025-01-25. The workstation installs `eza`. The cask renames of Homebrew
+# 7.0.22 map `eloston-chromium` to `ungoogled-chromium`, `balenaetcher` to
+# `etcher` and `flux` to `flux-app`. Homebrew 7.0.22 disables `pycharm-ce` from
+# 2026-12-09, as discontinued, and names `pycharm` as its replacement.
 [[packages]]
 file = "desktop.toml"
 roles = ["desktop"]
@@ -1029,6 +1040,12 @@ roles = ["desktop"]
 # its commands into `/opt/homebrew/bin`. On macOS 27.3.1, the command `unzip`
 # then runs `/usr/bin/unzip`, UnZip 6.00 with changes by Apple, unless `PATH`
 # lists `/opt/homebrew/opt/unzip/bin` first.
+#
+# A Brewfile of 2020 lists the `file-formula` formula, 5.48 in Homebrew 7.0.22.
+# It is keg-only too, as macOS provides `file`: Homebrew links none of its
+# commands into `/opt/homebrew/bin`. On macOS 27.3.1, the command `file` then
+# runs `/usr/bin/file`, `file-5.41`, unless `PATH` lists
+# `/opt/homebrew/opt/file-formula/bin` first.
 #
 # The workstation also installs the `ffmpeg` and `imagemagick` formulae. A setup
 # script of 2026 installs `ffmpeg-full` and `imagemagick-full`, then runs
