@@ -65,7 +65,7 @@
 - Add descriptions and notes to the services of the notification, Other, Photos, printing, Safari, Screen Time, session apps, Siri, software update, Spotlight, System Settings, text input, Touch ID, UNIX, VPN, Wallet and Wi-Fi families.
 - Add notes to the records of the accounts, Activity Monitor, AdGuard, Amethyst, the App Store, Apple Intelligence, the battery, Calendar, ClamAV, Claude Code, Claude Desktop, Contacts, the displays, the Dock, the dotfiles, Finder, the general settings, GnuPG, Helium and iCloud.
 - Add notes to the records of IINA, input, iWork, Mail, the menu bar, Messages, the machine names, onboarding, the packages, Photos and Proton VPN.
-- Add notes to the records of Safari, the screen saver, the screenshots, security, the servers, Spotlight, telemetry, Terminal, TextEdit, Time Machine, Transmission and UTM.
+- Add notes to the records of Safari, the screen saver, the screenshots, security, the servers, Spotlight, Stats, telemetry, Terminal, TextEdit, Time Machine, Transmission and UTM.
 - Add notes and open tests to the benchmark, CLI, configuration, design and services pages, and to the bootstrap and server tutorials.
 - List 42 more projects as read in the benchmark.
 

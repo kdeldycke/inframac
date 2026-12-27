@@ -1,3 +1,35 @@
+# In its source of version 3.1.5, Stats reads its domain once, as it starts,
+# into a cache, and each later read of a setting reads that cache. So a key
+# written while Stats runs applies at its next start. A setup script of February
+# 2026 quits Stats with AppleScript before it writes its keys, and opens it again
+# after.
+#
+# ```{todo}
+# While Stats 3.1.5 runs, write another value of `CPU_widget` with
+# `defaults write`, and check that the menu bar item of the CPU keeps its
+# widgets until Stats starts again. If it does, add `restart = ["Stats"]` to
+# each record of this file, like the two records of the network module.
+# ```
+#
+# In the same source, Stats shows a setup window at its first start, unless its
+# domain holds `setupProcess` or `runAtLoginInitialized`, with any value. Stats
+# writes `setupProcess` itself as it shows the window. The window offers four
+# presets of modules, a choice to open Stats at login, and the update interval,
+# with `Silent`, its default, selected. A click on a preset writes the `_state`
+# key of each module, and the `_widget` key of each module that the preset
+# shows. These values replace the values of these records until the next
+# `apply`. A click on a choice of login adds or removes Stats as a login item
+# with `SMAppService`, on macOS 13 and later. The setup script of February 2026
+# writes both keys before the first start, then adds the login item with System
+# Events.
+#
+# ```{todo}
+# In a new `owner` account of a workstation, write `setupProcess` before the
+# first start of Stats, then open Stats, and check that no setup window shows.
+# If none shows, add a record for the key, like the `notFirstTime` record of
+# KnockKnock.
+# ```
+
 # Install updates without asking.
 [[defaults]]
 domain = "eu.exelban.Stats"
@@ -17,6 +49,18 @@ roles = ["workstation", "owner", "admin", "guest"]
 # widgets takes the names of the widgets, like `line_chart`. Their position takes
 # the Swift case name, like `lineChart`: it sets the order of the widgets in the
 # Settings row, and the order they stack in the merged item.
+
+# On macOS 27.3.1, Stats 3.1.5 and its widget extension hold the group
+# `RP2S87B72W.eu.exelban.Stats.widgets` in their
+# `com.apple.security.application-groups` entitlement. The prefix of the group
+# is the value of the `TeamId` key in the `Info.plist` of Stats. In the source of
+# Stats, the *macOS widgets* switch of its settings is
+# `systemWidgetsUpdates_state` in that group, off by default. When it is on, the
+# modules of the CPU, the GPU, the memory, the disks and the network send their
+# values to the widgets of the extension. A setup script of February 2026 writes
+# that key as false with `defaults write` and the name of the group alone, which
+# writes in `~/Library/Preferences`: see the configuration page. No test checked
+# which of the two files Stats reads.
 
 # CPU: the line chart above the mini widget, in one item. The line chart shows no
 # value, and takes the color of the utilization.
