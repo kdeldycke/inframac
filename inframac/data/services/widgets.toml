@@ -80,6 +80,8 @@ first-seen = "27.2.1"
 #
 # A setup script of 2018 sets `bannerTime` to 3 in the domain `com.apple.notificationcenterui`, to show each banner for 3 seconds. On macOS 27.3.1, `NotificationCenter` links Swift, and a scan of its strings and of the shared cache cannot tell for `bannerTime`, a name of 10 bytes: no test checked the key.
 #
+# A setup script turned Notification Center off in August 2016 with `launchctl unload -w /System/Library/LaunchAgents/com.apple.notificationcenterui.plist`, then `killall NotificationCenter`. In April 2017, when macOS 10.12 was current, it put both commands in comments, with the note that Apple removed that setting.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 120 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/NotificationCenter.app/Contents/MacOS/NotificationCenter"
 starts = ["kept alive", "on demand"]
@@ -108,6 +110,8 @@ first-seen = "27.2.1"
 # A dotfiles repository of 2022 read the same tables, `record` and `app`, from `com.apple.notificationcenter/db2/db`, in the folder that `getconf DARWIN_USER_DIR` prints. On macOS 27.3.1, that folder holds no `com.apple.notificationcenter`.
 #
 # A setup script of 2020 sets the order of the notifications with `sort_order` of `com.apple.ncprefs`: 0 for *Recents*, 1 for *Recents by App* and 2 for *Manually by App*. On macOS 27.3.1, `usernoted` carries the name of that domain, but `defaults read com.apple.ncprefs` printed `Error: Domain 'com.apple.ncprefs' not found.` in an account. That account held `sort_order` at 0 in `~/Library/Group Containers/group.com.apple.usernoted/Library/Preferences/group.com.apple.usernoted.plist`, beside `dnd_prefs`, `content_visibility` and `summarize_previews`. `defaults read` finds that file by its path only, without `.plist`. No test checked whether a write there changes the order.
+#
+# A setup script of 2016 sets the hours of Do Not Disturb with `dndStart` at 1320 and `dndEnd` at 420 in `com.apple.notificationcenterui`: 22:00 and 7:00, in minutes after midnight. On macOS 27.3.1, `strings -a -arch all` finds both names in `usernoted`, next to `dnd_prefs`, and the log line `Migrated legacy schedule to new dnd schedule.`: no test checked where `usernoted` reads them.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 71 MB, in the sessions of 2 accounts.
 program = "/usr/sbin/usernoted"

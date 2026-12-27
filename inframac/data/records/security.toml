@@ -81,6 +81,12 @@ tested = { "27.3.1" = "works" }
 # says the login window payload of the device management reference of macOS
 # 27.3. ManagedClient of macOS 27.3.1 carries that key.
 #
+# A setup script of 2016 writes `SHOWFULLNAME` at 1 and `GuestEnabled` at
+# `false` with `defaults write com.apple.loginwindow` and no `sudo`. So it
+# writes them to `~/Library/Preferences` of the account that runs it, not to
+# the file of these records: no test checked whether the login window reads
+# that file.
+#
 # On macOS 27.3.1, `loginwindow` carries the special user names `>power`,
 # `>restart`, `>restarttoguest`, `>restarttoresetpassword` and `>exit`, and no
 # `>console`. The same payload says that with `DisableConsoleAccess` at `true`,

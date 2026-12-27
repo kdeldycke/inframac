@@ -637,6 +637,12 @@ roles = ["owner", "admin", "guest"]
 # keyboards of the MacBook Pro of mid-2012 and of mid-2015. It dropped the
 # mapping in 2025.
 #
+# Another setup script of 2016 maps Caps Lock to Control in the same domain,
+# with `HIDKeyboardModifierMappingSrc` at 0 and `HIDKeyboardModifierMappingDst`
+# at 2, in `com.apple.keyboard.modifiermapping.1452-585-0`. It writes the array
+# in the old text format of property lists, which stores each number as a
+# string: see the configuration page.
+#
 # A setup script of 2026 maps Caps Lock to Escape with `defaults -currentHost`.
 # In the global domain, it writes an array of one dictionary to
 # `com.apple.keyboard.modifiermapping.1452-{product}-0`, with
@@ -766,6 +772,12 @@ roles = ["owner", "admin", "guest"]
 # A setup script of 2025 turns 60 on with the `parameters` 65535, 49 and 786432,
 # and calls that shortcut Option-Space. The table gives 61 the key code 49 with
 # the mask 786432, for Control-Option-Space.
+#
+# A setup script of 2016 turns 60 on with the `parameters` 32, 49 and 262144,
+# and calls that shortcut Command-Option-Space. The table gives 60 these
+# values, for Control-Space: 262144 is the mask of Control alone. The script
+# writes the entry in the old text format of property lists, which stores each
+# number as a string: see the configuration page.
 #
 # A setup script of 2015 turns off 32 to 37, 52, 59, 62, 63, 65 and 79 to 82. It
 # gives 61 the `parameters` 32, 49 and 1048576, for Command-Space, and 64 the

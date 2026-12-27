@@ -69,6 +69,12 @@ roles = ["owner"]
 # On macOS 15, a report says that macOS wrote the file of this domain again
 # before the next restart, which undid a hand edit of
 # `~/Library/Preferences/com.apple.HIToolbox.plist`.
+#
+# A setup script of 2016 adds the U.S. layout with `-array-add`, with
+# `KeyboardLayout ID` at 0 and `KeyboardLayout Name` at `U.S`, with no period.
+# On macOS 27.3.1, the data file of `AppleKeyboardLayouts.bundle` names it
+# `U.S.`, with the period, and `defaults write` stores that ID as the string
+# `0`: no test checked which of the two values macOS reads to find the layout.
 [[defaults]]
 domain = "com.apple.HIToolbox"
 key = "AppleEnabledInputSources"

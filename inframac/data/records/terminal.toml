@@ -457,6 +457,9 @@ roles = ["workstation"]
 # A setup script of 2026 picks the prefix of Homebrew with `uname -m`, and says
 # that a shell under Rosetta gets `x86_64` there, so that the script takes the
 # paths of an Intel Mac: no test checked it.
+# A setup script of 2021 compares the output of `arch` with `arm64` instead. On
+# a Mac with Apple silicon under macOS 27.3.1, `arch` printed `arm64`: no test
+# checked what it prints on an Intel Mac or under Rosetta.
 #
 # A dotfiles repository of 2024 put `/opt/homebrew/bin` first in `PATH` from
 # `~/.zshenv` on Apple silicon, and `path_helper` then moved it after
@@ -1415,6 +1418,13 @@ roles = ["workstation"]
 # code 77. A dotfiles repository of 2026 says that `dtruss` also needs SIP off
 # for some processes, and prints nothing for a sandboxed process: no test
 # checked it.
+#
+# A setup script of 2016 keeps `sudo opensnoop -n cfprefsd-int-int` in a
+# comment, to see which files the change of a setting opens. On macOS 27.3.1,
+# `/usr/bin/opensnoop` is a shell script that runs `dtrace` too. For `-n`, it
+# keeps a process when one of the two names starts with the other, so that
+# name also takes `cfprefsd`, the daemon of the preferences: no test checked
+# what it shows with SIP on.
 #
 # On a Mac with Apple silicon under macOS 27.3.1, `machdep.cpu.core_count` and
 # `machdep.cpu.thread_count` printed the same number. There, `vm_stat` counts

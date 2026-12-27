@@ -78,13 +78,14 @@ roles = ["owner"]
 # subpixel font rendering on screens that Apple did not make. A script of 2026
 # says that macOS 10.14 removed subpixel rendering, and that the key now sets
 # the weight of the strokes. A script of 2023 sets the key to 0 in the global
-# domain of the current host, to turn font smoothing off. Setup scripts also
-# carry a command that sets `AppleHighlightColor` to three numbers, the red,
-# green and blue of the color of selected text. A script of 2025 adds the word
-# `Other` after them, for a color of its own. A script of 2026 writes the name
-# `Purple` there, after `0.968627 0.831373 1.000000`. The shared cache of macOS
-# 27.3.1 carries both keys, and `screencapture` the second: no test checked what
-# they change.
+# domain of the current host, to turn font smoothing off. A script of 2015 sets
+# it to 0 in `com.apple.Terminal`, the domain of Terminal alone, against blurred
+# text. Setup scripts also carry a command that sets `AppleHighlightColor` to
+# three numbers, the red, green and blue of the color of selected text. A script
+# of 2025 adds the word `Other` after them, for a color of its own. A script of
+# 2026 writes the name `Purple` there, after `0.968627 0.831373 1.000000`. The
+# shared cache of macOS 27.3.1 carries both keys, and `screencapture` the
+# second: no test checked what they change.
 
 # A preferences file of iTerm2 of 2017 holds these keys, in the domain of that
 # app: `AppleAntiAliasingThreshold` and `AppleSmoothFixedFontsSizeThreshold` at

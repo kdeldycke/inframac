@@ -90,6 +90,10 @@
 # string for `FILEHEADER`. A help page of Xcode of 2015 says that this text
 # macro sets the header of new files. No test checked it.
 #
+# A setup script of 2016 sets `DVTTextIndentUsingTabs` of `com.apple.dt.Xcode`
+# to `false`, so that Xcode indents with spaces, and `AlwaysShowTabBar` to
+# `true`, so that it always shows its tab bar. No test checked these keys.
+#
 # A dotfiles repository of 2026 sets `ScreenShotSaveLocation` of
 # `com.apple.iphonesimulator` to a folder of the Desktop, for the screenshots
 # that Simulator takes. Simulator ships with Xcode: no test checked the key.
@@ -166,6 +170,12 @@
 # of the new repository, and that file wins over `~/.gitconfig`. The manual
 # page of `git-config` says that `git clone` sets `core.ignoreCase` in the same
 # way, and that a change of it may result in unexpected behavior.
+#
+# A setup script of 2016 lists `.DS_store`, with a lowercase `s`, in the file
+# that `core.excludesFile` names. In a test with the same `git`, in a new
+# repository where `git init` set `core.ignorecase` to `true`, that line kept
+# `.DS_Store` out of `git status`. With `core.ignorecase` at `false`,
+# `git status` listed the file.
 #
 # With no `GIT_EDITOR`, `core.editor`, `VISUAL` or `EDITOR`, the same `git`
 # opens `vi` for the message of a commit, and `/usr/bin/vi` of macOS 27.3.1 is
