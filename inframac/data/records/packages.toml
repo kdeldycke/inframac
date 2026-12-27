@@ -736,6 +736,14 @@ roles = ["base"]
 # `Error: Cask '{name}' is unavailable: No Cask with this name exists.`
 # The cask of Zoom is `zoom`, and `fastlane` is a formula of `homebrew/core`.
 #
+# A setup of 2017 installs 25 casks with `brew cask install`. `brew info --cask`
+# of Homebrew 7.0.22 fails the same way on seven of them: `atom`,
+# `docker-toolbox`, `gpgtools`, `java`, `kindle`, `overdrive-media-console` and
+# `spectacle`. The cask of GPG Suite is `gpg-suite`, and `java` is an alias of
+# the `openjdk` formula. Homebrew 7.0.22 also disables two of them: `skype` from
+# 2026-05-09, as discontinued upstream, and `gisto` from 2026-09-01, as it does
+# not pass the Gatekeeper check of macOS.
+#
 # A setup of 2022 gives 23 formulae to one `brew install`, among them
 # `go@1.19`. On 2026-12-26, the API of Homebrew held no formula of that name:
 # its oldest Go formula was `go@1.22`. So that command installs none of the 23.

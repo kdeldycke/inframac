@@ -98,6 +98,18 @@ the license of Terraform changed to BUSL. It deprecated the formula from
 macOS 27.3.1, `brew info terraform` of Homebrew 7.0.22 printed
 `Error: No available formula with the name "terraform". Did you mean terraformer, terraform-ls or terrahour?`
 
+A setup of 2017 also installs `consul`, `nomad`, `packer` and `vault` from
+`homebrew/core`, and a setup script of 2023 installs `packer`. `homebrew/core`
+kept each one at a release under the MPL-2.0 license, like `packer` 1.9.4, and
+took no release under BUSL. It disabled `nomad`, `packer` and `vault` from
+2024-09-27, and removed them on 2025-09-28. It disabled `consul` from
+2025-02-19, then moved it to `homebrew/cask` on 2025-03-04, as a cask that
+downloads the binary of HashiCorp. On macOS 27.3.1, with Homebrew 7.0.22,
+`brew info --formula packer` printed an error that starts with
+`Error: No available formula with the name "packer".`, and
+`brew install --dry-run consul` printed `Would install 1 cask:`, then
+`consul`. `hashicorp/tap` holds a formula of each of the four.
+
 A dotfiles repository of 2026 holds a Brewfile whose `tap` lines carry
 `trusted: true`. In Homebrew 7.0.22, `brew bundle` adds the trust of each such
 option before it loads any package. `brew bundle dump` writes that option on
@@ -743,6 +755,15 @@ Intel Mac. It skips a link to a file that does not exist. A setup of 2022
 links the command of the formula into `~/.docker/cli-plugins` through
 `/usr/local/opt`: on a Mac with Apple silicon, where the prefix of Homebrew is
 `/opt/homebrew`, that link names a missing file.
+
+A setup script of 2023 installs the `docker-completion` and
+`docker-compose-completion` formulae beside the `docker` cask. Homebrew
+removed the second one on 2023-10-20. Homebrew 7.0.22 deprecates the first one
+from 2026-05-31, as deprecated upstream, gives 2027-05-31 as the date of its
+disable, and names the `docker` formula as its replacement. The source of that
+formula 29.10.2 writes the completions of bash, zsh, fish and PowerShell with
+`docker completion`. The `docker-desktop` cask 4.103.0 links the completions
+of `docker` and `docker-compose` for bash, zsh and fish from the app.
 
 In Homebrew 7.0.22, the `stolendata-mpv` cask, which installs an `mpv.app`, is
 disabled from 2026-09-01, as it `does not pass the macOS Gatekeeper check`. A
