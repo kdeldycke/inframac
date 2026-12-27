@@ -730,7 +730,9 @@ roles = ["owner", "admin", "guest"]
 # Karabiner-Elements instead, in the `simple_modifications` of
 # `~/.config/karabiner/karabiner.json`. It says that the app rewrites that file,
 # and that it needs the Accessibility and Input Monitoring accesses, which the
-# person grants in System Settings: no test checked it.
+# person grants in System Settings: no test checked it. A dotfiles repository
+# of 2026 says that macOS also asks the person to approve the driver extension
+# of the app, at its first start: no test checked it.
 #
 # A dotfiles repository of November 2026 says that the app replaces a link at
 # `~/.config/karabiner/karabiner.json` with a regular file. It also says that

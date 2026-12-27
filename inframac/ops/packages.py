@@ -216,6 +216,21 @@ installs skhd from `koekeishiya/formulae`, and yabai, a window manager, from
 `asmvik/formulae`. It says that the formulae of yabai in the two taps collide,
 so it installs yabai from the second one alone: no test checked it.
 
+On 2026-12-27, that formula was for skhd 0.3.9, and it signs the build ad hoc,
+with `codesign -fs -`. A dotfiles repository of 2026 says that skhd needs the
+Accessibility access, and a start of its service with `skhd --start-service`,
+and that `brew` does neither. It says that without that access, skhd runs and
+acts on none of its hotkeys. The source of skhd 0.3.9 shows that at each
+start, it calls `AXIsProcessTrustedWithOptions` with
+`kAXTrustedCheckOptionPrompt`. Without the access, it then prints
+`skhd: must be run with accessibility access! abort..` and exits with 0. The
+launch agent that `skhd --start-service` writes, `com.koekeishiya.skhd`, sets
+`SuccessfulExit` to `false` and `Crashed` to `true` in `KeepAlive`. The manual
+page of `launchd.plist` of macOS 27.3.1 says that `launchd` then starts the
+job again only after an exit with a status other than 0, or after a crash. So
+the agent stays stopped, and the line is in `/tmp/skhd_{account}.err.log`, its
+standard error. No test checked it.
+
 A setup playbook of 2020 taps `adoptopenjdk/openjdk`, for its casks
 `adoptopenjdk8` and `adoptopenjdk11`. On 2026-12-27, the GitHub API answered
 for `AdoptOpenJDK/homebrew-openjdk`, the repository of that tap, with an
@@ -910,6 +925,20 @@ replacement, and removed it on 2026-10-25. On macOS 27.3.1,
 The `tlrc` formula 1.13.1, the official client of the tldr pages, written in
 Rust, installs the `tldr` command. The `tealdeer` formula 1.9.1 installs one
 too, and each of the two declares a conflict with the other.
+
+A dotfiles repository of 2026 lists the formulae `openssl@1.1`,
+`postgresql@14` and `wordnet` in its Brewfile. Homebrew disabled `openssl@1.1`
+from 2024-10-24, as unsupported upstream, and removed it on 2025-10-25. On
+macOS 27.3.1, `brew info --formula openssl@1.1` of Homebrew 7.0.22 printed
+`Error: No available formula with the name "openssl@1.1". Did you mean openssl@3.6, openssl@3.0, openssl@4 or openssl@3?`
+Homebrew 7.0.22 disables `postgresql@14` from 2026-11-30, as unsupported
+upstream. In the source of that release, a disabled formula fails alone, like
+a disabled cask. `brew install` prints
+`Error: postgresql@14 has been disabled because it is not supported upstream. It was disabled on 2026-11-30.`,
+installs the other formulae that it names, then exits with 1. Homebrew 7.0.22
+also deprecates `wordnet` from 2026-06-22, as unmaintained, and gives
+2027-06-22 as the date of its disable. It still installs that formula, with a
+warning.
 
 A setup of 2026 lists the cask `aerospace` in its Brewfile, and no tap for
 it. On 2026-12-26, the API of Homebrew held no cask of that name, and
