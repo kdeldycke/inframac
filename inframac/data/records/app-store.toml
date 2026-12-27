@@ -148,8 +148,10 @@ roles = ["server"]
 # On macOS 10.13, `AutoUpdateRestartRequired` of
 # `/Library/Preferences/com.apple.commerce` held this setting. A report on
 # macOS 10.10 and 10.11 writes that key too, to install the updates of the
-# system. On macOS 10.14.6, the Install macOS updates box follows this key
-# instead. The shared cache of macOS 27.3.1 still carries
+# system. A dotfiles repository of 2019 says that from macOS 10.14, the
+# Software Update pane of System Preferences installs these updates, in place
+# of the App Store. On macOS 10.14.6, the Install macOS updates box follows
+# this key instead. The shared cache of macOS 27.3.1 still carries
 # `AutoUpdateRestartRequired`.
 #
 # A setup script of 2026 says that on macOS 26, with this key at `true`, macOS
