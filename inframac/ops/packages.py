@@ -244,6 +244,12 @@ restarts the service after it installs, upgrades or reinstalls the formula. With
 `restart_service: :always`, it restarts the service at each run. So `true` acts
 as `:changed`.
 
+A dotfiles repository of 2018 to 2023 installs its `~/.Brewfile` with
+`brew bundle --global`. In the source of Homebrew 7.0.22, that option reads
+the file that `HOMEBREW_BUNDLE_FILE_GLOBAL` names. Without that variable, it
+reads the `Brewfile` of `~/.homebrew`, or of `$XDG_CONFIG_HOME/homebrew` when
+`XDG_CONFIG_HOME` is set, and `~/.Brewfile` when that folder holds none.
+
 A setup of 2021 to 2025 ignores `Brewfile*.lock.json` in its Git repository.
 Until 2024-11-26, after a run that installed each item, `brew bundle` wrote a
 lock file beside the Brewfile, named after it with `.lock.json` added, like
@@ -569,6 +575,12 @@ folder, and in 2023, that Docker Desktop must be in `/Applications`. It also
 copies the `op` command of 1Password to `/usr/local/bin`, as root, as it says
 that the integration of the app with its command needs that path. No test
 checked these claims.
+
+A Brewfile passes such an option to each cask with a `cask_args` line, like
+`cask_args appdir: '/Applications'` in a dotfiles repository of 2017 to 2023:
+`/Applications` is the default folder. In the source of Homebrew 7.0.22, that
+line applies to each `cask` line after it, and the `args` of a `cask` line win
+over it.
 
 `--require-sha` in `HOMEBREW_CASK_OPTS` makes Homebrew refuse each cask whose
 `sha256` is `:no_check`. On macOS 27.3.1, with that variable,

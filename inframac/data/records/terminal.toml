@@ -1652,6 +1652,13 @@ roles = ["workstation"]
 # `mkdir` creates `config` as a folder, and `cp` then puts the file in it, as
 # `config/config`, a path that Ghostty does not read.
 #
+# A dotfiles repository of 2017 to 2023 keeps the settings of iTerm2 in a folder
+# of the repository. Its installer of 2017 sets `LoadPrefsFromCustomFolder` to
+# `true` and `PrefsCustomFolder` to that folder, in the domain
+# `com.googlecode.iterm2`, and says that iTerm2 then loads its settings from
+# there. The settings files that iTerm2 3.1 to 3.3.6 wrote in that folder hold
+# both keys. No test checked iTerm2.
+#
 # A setup of 2026 says that `sudo` drops `TERMINFO`, which Ghostty sets to a
 # folder in its bundle. In a session of Ghostty, it adds
 # `--preserve-env=TERMINFO` to each `sudo` command, except `sudoedit`, which

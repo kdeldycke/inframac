@@ -234,7 +234,11 @@ roles = ["workstation"]
 #
 # A setup of 2020 tells the charger from the battery with `pmset -g ac`. On a
 # laptop under macOS 27.3.1, on battery, that command printed
-# `No adapter attached.`
+# `No adapter attached.` On a charger, it printed the lines of the adapter, like
+# `Wattage` and `Adapter Name`. A dotfiles repository of 2023 also reads the
+# time left from `pmset -g batt`, and takes `0:00` for a full battery. On a
+# charger with a full battery, the line of the battery ended in
+# `100%; charged; 0:00 remaining present: true`.
 #
 # A setup script of 2022 tells a laptop from a desktop by `MacBook` or `Macmini`
 # in the output of `sysctl hw.model`, and a version of 2023 by the `Model Name`

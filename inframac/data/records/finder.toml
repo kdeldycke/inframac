@@ -412,7 +412,9 @@ roles = ["owner"]
 # `hdiutil: attach: WARNING: ignoring IDME options (obsolete)` for the disk
 # image of an app, and the install went on. The manual page of `hdiutil` of
 # macOS 27.3.1 says that macOS 10.15 removed the `hdiutil internet-enable`
-# command and the IDME attach flags.
+# command and the IDME attach flags. A dotfiles repository of 2023 opens disk
+# images with `hdiutil mount`, which the same manual page gives as a synonym
+# for `attach`.
 
 # A setup of 2026 sets `FKAppearanceMode` of `com.apple.finder` to 1. No system
 # binary of macOS 27.3.1 carries that key, so the write changes nothing.

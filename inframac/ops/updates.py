@@ -32,6 +32,13 @@ forces a restart, if one is needed, when that user is not. It gives `--force` as
 an option of `--restart` alone, which then always forces the restart. A setup
 script of 2022 runs `softwareupdate --all --force --install`, with no
 `--restart`: no test checked what `--force` does there.
+
+The same manual page says that each command but `--list` needs the
+authentication of an administrator, and that an administrator gets a prompt for
+the password when needed. A dotfiles repository of 2023 runs
+`sudo softwareupdate -i -a`, and says, like its version of 2017, that it
+installs the updates of the Mac App Store. The manual page calls
+`softwareupdate` the system software update tool, and names no App Store.
 """
 
 from __future__ import annotations
