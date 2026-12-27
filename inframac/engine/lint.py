@@ -85,20 +85,55 @@ APP_GLOBS: Final = (
 )
 """The folders of the apps whose bundle IDs name their domains."""
 
+FRAMEWORK_GLOBS: Final = (
+    "/System/Library/Frameworks/*.framework",
+    "/System/Library/Frameworks/*.framework/Frameworks/*.framework",
+    "/System/Library/PrivateFrameworks/*.framework",
+    "/System/Library/PrivateFrameworks/*.framework/Frameworks/*.framework",
+)
+"""The frameworks of the system, and those that an umbrella framework holds. A
+folder at the top of a framework, like `Support`, links to the folder of its
+current version."""
+
+PLUGIN_GLOBS: Final = (
+    "/System/Library/*/*.bundle",
+    "/System/Library/*/*.plugin",
+    "/System/Library/CoreServices/*/*.bundle",
+)
+"""The plugin bundles of the system, like those of `SecurityAgentPlugins`."""
+
 BINARY_GLOBS: Final = (
-    *(f"{folder}/Contents/MacOS/*" for folder in APP_GLOBS),
+    *(f"{folder}/Contents/MacOS/*" for folder in (*APP_GLOBS, *PLUGIN_GLOBS)),
     "/System/Library/ExtensionKit/Extensions/*.appex/Contents/MacOS/*",
+    *(f"{folder}/Support/*" for folder in FRAMEWORK_GLOBS),
+    *(f"{folder}/XPCServices/*.xpc/Contents/MacOS/*" for folder in FRAMEWORK_GLOBS),
+    *(f"{folder}/Resources/*.app/Contents/MacOS/*" for folder in FRAMEWORK_GLOBS),
     "/usr/libexec/*",
     "/usr/sbin/*",
     "/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e*",
 )
 """The binaries that read preferences: the executables of the apps, of the
-extensions of the system, like the panes of System Settings, and of the
-daemons, and the shared cache, which holds every framework of the system. The
-x86_64 cache repeats the same strings.
+extensions of the system, like the panes of System Settings, of the plugin
+bundles, of the frameworks and of the daemons, and the shared cache, which
+holds the libraries of the frameworks. The x86_64 cache repeats the same
+strings.
 
-On macOS 27.3.1, the Keyboard pane of System Settings carries
-`InitialKeyRepeat_Level_Saved`, which no other of these binaries carries."""
+On macOS 27.3.1, no other of these binaries carries these keys: the Keyboard
+pane of System Settings carries `InitialKeyRepeat_Level_Saved`, `mds`, in the
+`Support` folder of `Metadata.framework`, carries `ExternalVolumesIgnore`, and
+the `loginwindow` plugin of `SecurityAgentPlugins` carries
+`DisableFDEAutoLogin`."""
+
+RESOURCE_GLOBS: Final = tuple(f"{folder}/Resources/*" for folder in FRAMEWORK_GLOBS)
+"""The resources of the frameworks, of which the scan reads the Mach-O files
+alone. On macOS 27.3.1, `SkyLight.framework` keeps `WindowServer` there."""
+
+MACHO_MAGICS: Final = frozenset((
+    b"\xcf\xfa\xed\xfe",
+    b"\xce\xfa\xed\xfe",
+    b"\xca\xfe\xba\xbe",
+))
+"""The first 4 bytes of a Mach-O file: 64-bit, 32-bit or universal."""
 
 COMPOSED_KEY_RE: Final = re.compile(
     r"^(NSStatusItem (Visible|VisibleCC|Preferred Position) |NSToolbar Configuration"
@@ -117,8 +152,9 @@ under 4 bytes. A short key that no binary shows can still be read.
 APP_DOMAIN_RE: Final = re.compile(r"^com\.apple\.[A-Z][A-Za-z]*$")
 """A domain in camel case, which names an app rather than a framework."""
 
-EXCLUDED_SUFFIXES: Final = (".map", ".atlas")
-"""Layout files of the shared cache, which hold no string of a key."""
+EXCLUDED_SUFFIXES: Final = (".map", ".atlas", ".metallib")
+"""Files that hold no string of a key: the layout files of the shared cache, and
+the Metal libraries of the frameworks, Mach-O files of code for the GPU."""
 
 KEYS_FILE: Final = "keys.toml"
 """The file of the package data that lists the versions of macOS whose binaries
@@ -237,25 +273,40 @@ def app_containers() -> set[str]:
     return {entry.name for entry in folder.iterdir()} if folder.is_dir() else set()
 
 
-def collect_binaries(globs: Sequence[str] = BINARY_GLOBS) -> list[Path]:
-    """The binaries to scan, without empty files and cache layout files.
+def collect_binaries(
+    globs: Sequence[str] = BINARY_GLOBS, resources: Sequence[str] = RESOURCE_GLOBS
+) -> list[Path]:
+    """The binaries to scan.
 
-    A binary that macOS keeps from being read, like `/usr/sbin/weakpass_edit`,
-    is left out: before Python 3.14, `Path.is_file()` raises `PermissionError`
+    The scan leaves out empty files and the files of {data}`EXCLUDED_SUFFIXES`.
+    A file that `resources` matches counts only when it is a Mach-O file. A
+    binary that macOS keeps from being read, like `/usr/sbin/weakpass_edit`, is
+    left out too: before Python 3.14, `Path.is_file()` raises `PermissionError`
     on it.
     """
     found = set()
-    for pattern in globs:
-        for hit in glob.glob(pattern):
-            path = Path(hit)
-            if path.suffix in EXCLUDED_SUFFIXES:
-                continue
-            try:
-                if path.is_file() and path.stat().st_size:
-                    found.add(path)
-            except OSError:
-                continue
+    for patterns, macho_only in ((globs, False), (resources, True)):
+        for pattern in patterns:
+            for hit in glob.glob(pattern):
+                path = Path(hit)
+                if path.suffix in EXCLUDED_SUFFIXES:
+                    continue
+                try:
+                    if (
+                        path.is_file()
+                        and path.stat().st_size
+                        and (not macho_only or is_macho(path))
+                    ):
+                        found.add(path)
+                except OSError:
+                    continue
     return sorted(found)
+
+
+def is_macho(path: Path) -> bool:
+    """Whether `path` starts like a Mach-O file."""
+    with path.open("rb") as handle:
+        return handle.read(4) in MACHO_MAGICS
 
 
 def keys_in_binary(path: Path, keys: set[str]) -> set[str]:

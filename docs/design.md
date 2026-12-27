@@ -220,10 +220,6 @@ Evaluate a scan of Apple's restore images (IPSW) for the versions of macOS that 
 ```
 
 ```{todo}
-Add the executables of the frameworks and of the plugin bundles of the system to the binaries that `lint-records` scans. On macOS 27.3.1, `mds`, in the `Support` folder of `Metadata.framework`, carries `ExternalVolumesIgnore`, a key of Spotlight that no scanned binary carries. The `loginwindow` plugin of `/System/Library/CoreServices/SecurityAgentPlugins` carries `DisableFDEAutoLogin`, which `keys.toml` lists as missing on each scanned version: `lint-records` and `check` then say that no scanned binary carries the key of that record of the `server` role. After the change, check each note that says that no system binary of a version carries a key.
-```
-
-```{todo}
 On a test Mac where `mdutil -s /System/Volumes/Data` prints `Index is read-only.`, run `check` with a `spotlight` record that sets `indexing = true`, then look for a new file with `mdfind`. A report says that Spotlight indexes no new file in that state: see the docstring of `inframac/ops/spotlight.py`. If `check` finds no change to make while `mdfind` finds no new file, make the record read the Data volume too, and count that answer as off.
 ```
 

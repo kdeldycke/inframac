@@ -283,7 +283,7 @@ def test_collect_binaries_leaves_out_a_file_it_cannot_read(tmp_path):
     locked = tmp_path / "locked"
     locked.chmod(0o600)
     try:
-        binaries = collect_binaries([str(tmp_path / "*" / "*")])
+        binaries = collect_binaries([str(tmp_path / "*" / "*")], ())
     finally:
         locked.chmod(0o700)
     assert binaries == [tmp_path / "open" / "orchard"]
@@ -299,6 +299,30 @@ def test_the_key_scan_reads_the_panes_of_system_settings():
     key = "InitialKeyRepeat_Level_Saved"
     assert pane in collect_binaries()
     assert keys_in_binary(pane, {key}) == {key}
+
+
+def test_collect_binaries_reads_only_the_mach_o_files_of_resources(tmp_path):
+    """A resource counts when it is a Mach-O file, and not a Metal library."""
+    resources = tmp_path / "Orchard.framework" / "Resources"
+    resources.mkdir(parents=True)
+    (resources / "pickerd").write_bytes(b"\xcf\xfa\xed\xfe" + bytes(12))
+    (resources / "apples.plist").write_bytes(b"<plist/>")
+    (resources / "harvest.metallib").write_bytes(b"\xcf\xfa\xed\xfe" + bytes(12))
+    pattern = str(tmp_path / "*.framework" / "Resources" / "*")
+    assert collect_binaries((), [pattern]) == [resources / "pickerd"]
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="Reads the binaries of macOS.")
+def test_the_key_scan_reads_the_executables_of_frameworks_and_plugins():
+    """A daemon of a framework, in `Support` or `Resources`, and a plugin bundle."""
+    binaries = collect_binaries()
+    library = Path("/System/Library")
+    services = library / "Frameworks/CoreServices.framework/Frameworks"
+    skylight = library / "PrivateFrameworks/SkyLight.framework"
+    plugin = library / "CoreServices/SecurityAgentPlugins/loginwindow.bundle"
+    assert services / "Metadata.framework" / "Support" / "mds" in binaries
+    assert skylight / "Resources" / "WindowServer" in binaries
+    assert plugin / "Contents" / "MacOS" / "loginwindow" in binaries
 
 
 KEY_SCAN_RECORDS = """

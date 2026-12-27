@@ -19,6 +19,7 @@
 "ActivityReceivingAllowed" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "AdminHostInfo" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "AirDrop" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"AirPlayReceiverEnabled" = { carried = ["27.3.1"] }
 "AirplayReceiverEnabled" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "AirplayRecieverEnabled" = { missing = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "allowApplePersonalizedAdvertising" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -99,7 +100,7 @@
 "DialogType" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "DisableAirDrop" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "DisableAllAnimations" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
-"DisableFDEAutoLogin" = { missing = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"DisableFDEAutoLogin" = { carried = ["27.3.1"], missing = ["15.8.3", "26.7.3", "27.0.1"] }
 "DisableInlineAttachmentViewing" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "DiskGraphType" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "Display" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
