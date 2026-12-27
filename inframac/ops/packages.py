@@ -199,6 +199,16 @@ load, with ``Calling `depends_on :macos` with `depends_on macos:` is disabled!``
 Homebrew 7.0.22 takes a version of macOS beside `depends_on :macos` only inside
 an `on_macos` block.
 
+A setup of 2021 to 2025 ignores `Brewfile*.lock.json` in its Git repository.
+Until 2024-11-26, after a run that installed each item, `brew bundle` wrote a
+lock file beside the Brewfile, named after it with `.lock.json` added, like
+`Brewfile.work.lock.json`. `--no-lock` or `HOMEBREW_BUNDLE_NO_LOCK` stopped
+that write. On that date, a change of Homebrew Bundle removed the lock file,
+and kept `--no-lock` as a hidden option that did nothing. In Homebrew 7.0.22,
+no code reads `HOMEBREW_BUNDLE_NO_LOCK`, and `brew bundle check --no-lock`
+printed the usage of `brew bundle`, then `Error: invalid option: --no-lock`,
+and exited with 1.
+
 On macOS 27.2.1, Software Update downloads the packages of the Command Line
 Tools to `/Library/Updates`, in a folder named after the product key of the
 update, which `index.plist` lists. The folder carries the `restricted` flag of

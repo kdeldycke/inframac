@@ -1553,6 +1553,16 @@ roles = ["workstation"]
 # checked it. In 2026, the same setup dropped that line and turned on
 # `ssh-terminfo` in Ghostty.
 #
+# A setup of 2025 copies its configuration of Ghostty to
+# `~/Library/Application Support/com.mitchellh.ghostty/config`. The
+# documentation of Ghostty names the file `config.ghostty`, or `config` before
+# Ghostty 1.2.3, and Ghostty loads a file of each name. It reads them in
+# `$XDG_CONFIG_HOME/ghostty`, by default `~/.config/ghostty`, then on macOS in
+# the folder above, and a value of a later file wins. The setup first runs
+# `mkdir -p` on the path of the file itself. Where no file of that name exists,
+# `mkdir` creates `config` as a folder, and `cp` then puts the file in it, as
+# `config/config`, a path that Ghostty does not read.
+#
 # A setup of 2026 says that `sudo` drops `TERMINFO`, which Ghostty sets to a
 # folder in its bundle. In a session of Ghostty, it adds
 # `--preserve-env=TERMINFO` to each `sudo` command, except `sudoedit`, which
