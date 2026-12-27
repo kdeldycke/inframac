@@ -240,6 +240,10 @@ Update a test Mac with the Command Line Tools to a new major version of macOS, t
 ```
 
 ```{todo}
+On a test Mac under a macOS below 27, select Xcode with no Command Line Tools, run `check` on the `command-line-tools` record, then build a formula from source with `brew install --build-from-source`. `xcode-select -p`, which the check reads, then prints the folder of Xcode. Homebrew 7.0.22 stops such a build with `Xcode alone is not sufficient on` and the name of the macOS: see the docstring of `inframac/ops/packages.py`. If the check passes while the build stops, make the check test for `/Library/Developer/CommandLineTools/usr/bin/clang`, as Homebrew does. Run the test again on macOS 27 once Homebrew knows the SDK of macOS 28.
+```
+
+```{todo}
 On a test Mac of macOS 27, paste in Terminal a command copied in Safari, with and without the Command Line Tools in `/Library/Developer`, after you delete the key `LastTerminalStartTime` of `com.apple.Terminal`. A report says that, on macOS 26.4, Terminal shows no *Paste Blocked* alert while `/Library/Developer` exists: see the note of [`com.apple.security.xprotectd`](services/com.apple.security.xprotectd.md). If so, the `command-line-tools` record of the `base` role keeps the alert off on each Mac: say so in its note. Also read what `UserAcknowledgedPasteWarning`, another key of `com.apple.Terminal` that the binary of Terminal carries, changes.
 ```
 

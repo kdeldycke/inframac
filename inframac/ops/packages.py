@@ -478,6 +478,16 @@ the tools 14.3.1 after updates of macOS to 26.7.1, and that Homebrew 7 found
 them too old to install a formula: the setup installed the tools for
 Xcode 27.0.
 
+Homebrew 7.0.22 also stops a build from source when Xcode is installed and the
+tools are not. It does so on a macOS below 27, the major version of the newest
+SDK that it knows. Its error names the macOS, like
+`Xcode alone is not sufficient on Sequoia.` on macOS 15. A setup of 2026 says
+that Homebrew needs the tools beside Xcode on an Intel Mac under macOS 15. On
+an Intel Mac, the install of each formula, from a bottle too, stops with
+`No developer tools installed.` when neither Xcode nor the tools are
+installed. The source says that `codesign` needs them there: Homebrew signs
+again each program whose signature the relocation of a bottle breaks.
+
 On macOS 27.3.1, the Command Line Tools hold no `xcodebuild`. With them and no
 Xcode, `/usr/bin/xcodebuild` exits 1 with an error that starts with
 `xcode-select: error: tool 'xcodebuild' requires Xcode`. So a setup step that

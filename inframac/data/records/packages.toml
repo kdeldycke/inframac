@@ -143,6 +143,17 @@
 # Homebrew 7.0.22 has no cask of that name: `brew info --cask xcode` fails with
 # `Error: Cask 'xcode' is unavailable: No Cask with this name exists.`
 #
+# The list of releases of xcodereleases.com gives two archives for each release
+# of Xcode 26 on the developer site of Apple. One holds `arm64` code alone, like
+# `Xcode_26.3_Apple_silicon.xip`, and the other also holds `x86_64` code, like
+# `Xcode_26.3_Universal.xip`. Each release of Xcode 27 has one archive, with
+# `arm64` code alone, and needs macOS 26.6 or later. Xcode 26.0 to 26.3 need
+# macOS 15.6 or later, and Xcode 26.4 to 26.6 need macOS 26.2 or later. So the
+# newest Xcode for an Intel Mac is 26.3 under macOS 15, and 26.6 from macOS
+# 26.2. A setup of 2026 installs Xcode 26.3 on an Intel Mac under macOS 15.8,
+# from the `Universal` archive. It then checks with `lipo -archs` that the
+# `Contents/Developer/usr/bin/xcodebuild` of that Xcode holds `x86_64` code.
+#
 # A setup script of 2021 writes
 # `~/Library/Developer/Xcode/UserData/IDETemplateMacros.plist`, with an empty
 # string for `FILEHEADER`. A help page of Xcode of 2015 says that this text
@@ -449,6 +460,16 @@ roles = ["base"]
 # `/opt/homebrew/bin`. On a Mac under macOS 27.3.1 with that file, a login zsh
 # with an empty environment had that folder last in `PATH`, after `/usr/bin`.
 # The installer does not change the `PATH` of the shell that runs it.
+#
+# From September 2026, the support tiers of Homebrew 7.0.22 put an Intel Mac
+# under macOS 11 to 26 in Tier 3. Homebrew builds no new bottles for Intel
+# Macs, so a formula can build from source there. The same page plans the end
+# of Homebrew on Intel Macs in or after September 2027. A setup of 2026 still
+# installs Homebrew on an Intel Mac under macOS 15, with the `install.sh` of
+# revision `7a133dc`, of 2026-09-04, the base of the change of 2026-09-11. In
+# its source, that script installs the newest release of Homebrew in
+# `/usr/local`, with its repository in `/usr/local/Homebrew`. No test checked
+# it on an Intel Mac.
 #
 # When the network cannot reach GitHub, a setup guide of 2022 clones the
 # installer from a mirror in China. It runs the `install.sh` of that clone.
