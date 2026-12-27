@@ -475,6 +475,11 @@ roles = ["owner"]
 # *Change Input Source*, *Show Emoji & Symbols* and *Do Nothing* for a press of
 # that key, and dictation for a double press.
 #
+# In December 2026, a dotfiles repository changed `AppleFnUsageType` from 2 to
+# 3, and `AppleDictationAutoEnable` from 0 to 1, in one change on the Fn key
+# and dictation. No test checked which choice of the Keyboard settings writes
+# the value 2 or 3.
+#
 # A setup script of 2020 sets `AppleDictationAutoEnable` of
 # `com.apple.HIToolbox` to 1, so that a double press of the Fn key starts
 # dictation, and turns dictation on with `Dictation Enabled` of
@@ -777,9 +782,18 @@ roles = ["owner", "admin", "guest"]
 # `\UF702` and `\UF703` for these three arrows. No test checked the file. On
 # macOS 27.3.1, the shared cache carries `DefaultKeyBinding`, and AppKit keeps
 # its own bindings in `StandardKeyBinding.dict`, in
-# `/System/Library/Frameworks/AppKit.framework/Resources`. That file binds 128
-# of its 233 keys to `noop:` and Control-/ to `insertRightToLeftSlash:`, and
-# holds no binding for the three other combinations.
+# `/System/Library/Frameworks/AppKit.framework/Resources`, a binary property
+# list. That file binds 128 of its 233 keys to `noop:` and Control-/ to
+# `insertRightToLeftSlash:`. It binds Control-Command with the Down, Left and
+# Right Arrow keys to `makeBaseWritingDirectionNatural:`,
+# `makeBaseWritingDirectionRightToLeft:` and
+# `makeBaseWritingDirectionLeftToRight:`, which set the base writing direction
+# of the paragraph. With Option added, these keys set the writing direction of
+# the selected text, with `makeTextWritingDirectionNatural:`,
+# `makeTextWritingDirectionRightToLeft:` and
+# `makeTextWritingDirectionLeftToRight:`. A dotfiles repository of September
+# 2026 binds the same three combinations, and Option-Control-Command-Down
+# Arrow, to `noop:`.
 #
 # A setup of 2021 binds Home and End, `\UF729` and `\UF72B` in that file, to the
 # actions that move the insertion point to the start and the end of the

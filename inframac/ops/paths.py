@@ -71,7 +71,11 @@ writing to it: UTM then refuses a guest with `The boot loader is invalid`. The
 check reads the folder itself, and the change clears the whole tree. A home
 folder holds deny ACLs of macOS too: on a desktop under macOS 27.2.1,
 `~/Library` and `~/.Trash` carried `group:everyone deny delete`, which a record
-on the whole home folder would clear.
+on the whole home folder would clear. On a laptop under macOS 27.3.1,
+`Desktop`, `Documents`, `Downloads`, `Music`, `Pictures` and `Public` carried
+that entry too, and `Movies` did not. A dotfiles repository of 2026 runs
+`chmod -N` on `Downloads`, `Movies`, `Music` and `Pictures` before it deletes
+each with `rmdir`, to put a link to a folder of iCloud Drive in its place.
 
 A restore guide of May 2026 found the entry
 `group:everyone deny add_file,delete,add_subdirectory,delete_child,writeattr,writeextattr,chown`

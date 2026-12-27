@@ -138,6 +138,11 @@ transcriptShareDismissed = true
 # transcript of its session, and keeps the transcripts of Claude Desktop at any
 # age.
 #
+# A dotfiles repository of December 2026 says that a failed delete of a session
+# can leave its folder in `~/.claude/jobs` with no `state.json`. It deletes such
+# a folder after 7 days with no change, unless a process holds one of its files
+# open: no test checked the claim.
+#
 # A report of October 2026 says that Claude Code rejects this file when it
 # holds `//` comment lines. Claude Code 2.1.352 carries the message
 # `Files with errors are skipped entirely, not just the invalid settings.`, and
@@ -235,6 +240,17 @@ transcriptShareDismissed = true
 # switches in the settings of claude.ai, and that a file deleted by hand comes
 # back at the next sync.
 #
+# A dotfiles repository of November 2026 says that from version 2.1.277, Claude
+# Code reads `AGENTS.md` and `.claude/AGENTS.md` only where no `CLAUDE.md`,
+# `.claude/CLAUDE.md` or `CLAUDE.local.md` is in the folder or above it, and
+# reads no `AGENTS.md` at the level of the account. It says that Claude Code
+# reads the skills of a project only from its `.claude/skills` folder, and that
+# a file named in the `claudeMdExcludes` setting no longer loads through an `@`
+# import either. It also says that the first 200 lines or 25 KB of each
+# `MEMORY.md` of the automatic memory load at each session. Claude Code 2.1.352
+# carries `claudeMdExcludes`, `autoMemoryEnabled` and the debug line
+# `no CLAUDE.md found; AGENTS.md loaded`: no test checked these claims.
+#
 # A setup of October 2026 sets a skill to `off` in `skillOverrides` of this
 # file, as a plugin already gives that skill. Claude Code 2.1.352 carries the
 # key, and says that a skill set to `off` there is disabled, until `/skills` or
@@ -292,6 +308,16 @@ transcriptShareDismissed = true
 # `remoteControlAtStartup` to `true` in this file. Claude Code 2.1.352 ignores
 # that key in the settings of a repository, with
 # `repo-scoped settings cannot enable Remote Control; set it at user scope (/config)`.
+#
+# A dotfiles repository of December 2026 runs `claude remote-control` from a
+# LaunchAgent with `KeepAlive`. It says that the command started a session in
+# the background at each start, and adds `--no-create-session-in-dir`, which
+# starts the server alone. Claude Code 2.1.352 carries that option. In
+# September 2026, the same repository said that each upgrade of the cask gave
+# the binary of Claude Code the quarantine attribute again, so that the agent
+# raised a prompt at login. It moved to the install script of the vendor. On a
+# Mac under macOS 27.3.1 with the cask `claude-code` 2.1.352, the binary in the
+# Caskroom carried `com.apple.quarantine`.
 #
 # A report of March 2026 on macOS 26.3.1 says that Claude Code 2.1.72 leaves
 # its MCP servers running when a session ends. `launchd` then becomes their

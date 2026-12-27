@@ -418,6 +418,12 @@ A setup script of 2019 quits System Preferences with `osascript` before its `def
 In a new account on a test Mac with macOS 27.3, open System Settings > Desktop & Dock, apply `defaults:com.apple.dock:mru-spaces` with `--only`, then quit System Settings and read the key back. If the key lost the value of the record, make `apply` quit System Settings before it writes a `defaults` record.
 ```
 
+A dotfiles repository of November 2026, which names no version of macOS, says that some keys keep the last state that the person used, like the view style of Finder, the tab of Activity Monitor and the mode of the screenshot tool. Its daily dump of the domains showed these keys change with no change of a setting, so it stopped tracking 13 of them: `FXPreferredViewStyle`, `FXPreferredSearchViewStyle`, `FXArrangeGroupViewBy`, `FXPreferredGroupBy`, `ShowSidebar` and `ShowPreviewPane` of `com.apple.finder`, `ShowCategory` and `SelectedTab` of `com.apple.ActivityMonitor`, `ShowSidebarInNewWindows` of `com.apple.Safari`, `style` of `com.apple.screencapture`, `GloballyEnabled` and `AutoHide` of `com.apple.WindowManager`, and `VoiceTriggerUserEnabled` of `com.apple.Siri`. A record of such a key drifts in `check` each time the person changes that state, and `apply` sets it back. A `defaults` record with `once = true` sets its value only where the domain holds none, then leaves the key to the app. The `owner` records of `FXPreferredViewStyle`, `ShowCategory` and `ShowSidebarInNewWindows` have no `once`.
+
+```{todo}
+On a test Mac with macOS 27.3, apply `defaults:com.apple.finder:FXPreferredViewStyle`, `defaults:com.apple.ActivityMonitor:ShowCategory` and `defaults:com.apple.Safari/com.apple.Safari:ShowSidebarInNewWindows` with `--only`. Change the view of a Finder window, the processes that Activity Monitor shows and the sidebar of a Safari window, then run `check` with the same `--only`. If a record drifts, give it `once = true`.
+```
+
 A `sweep` record deletes what an app leaves behind, by age: the entries that changed more than 30 days ago, or more than its `age`, and every match with `age = 0`. `closed` names the processes that write in its folder, and `keep` the entries that it leaves whole. With `folders = true`, it deletes whole folders, each with what it holds, and never walks into one. The records of the package delete the old entries of the caches of Helium and Safari, and the old crash reports. A machine file changes the age of one of them with `skip` and a record of its own. A scan of the whole home folder deletes from the projects of the account, so no record of the package does it: a machine file adds it where it belongs, like on a Mac where guests come and go. There, `keep` leaves `Library`, which holds the data of the apps, and the hidden folders, where tools keep packages of their own, like the extensions of an editor:
 
 ```toml
@@ -459,6 +465,7 @@ No record cleans the data that an app keeps outside its caches:
 
 - The cookie jar of Safari: a report says that on macOS 26.6.2, Safari drops the whole jar at its next start when a rewrite loses the trailer of `Cookies.binarycookies`.
 - The history file of Safari: a report says that the history comes back from another device while iCloud syncs Safari.
+- The folders of `~/Library/Mobile Documents`: a dotfiles repository of August 2026 says that the delete of the folder of an app that is gone also deletes its data in iCloud, on every device.
 - The SQLite databases of apps: a row delete depends on the schema of each version of the app.
 - Deleted files and free space: APFS writes each change to a new block, so an overwrite does not reach the old blocks, and FileVault keeps them encrypted.
 

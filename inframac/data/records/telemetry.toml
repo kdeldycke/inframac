@@ -102,6 +102,12 @@ mscp = "system_settings_improve_assistive_voice_disable"
 # the lock screen. On macOS 27.3.1, the shared cache carries `HotkeyTag` and
 # `LockscreenEnabled`, and the `DefaultShortcutsTable.xml` of the Keyboard
 # settings lists no 176: no test checked these keys.
+#
+# A dotfiles repository of 2026 sets `TypeToSiriEnabled` and
+# `ConfirmSiriInvokedViaEitherCmdTwice` of `com.apple.Siri` to `false`. On macOS
+# 27.3.1, Control Center, Siri, the Accessibility settings and the shared cache
+# carry the first key, and Siri, the Siri settings and the shared cache carry
+# the second: no test checked these keys.
 [[defaults]]
 domain = "com.apple.assistant.support"
 key = "Assistant Enabled"

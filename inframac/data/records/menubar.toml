@@ -172,8 +172,10 @@ roles = ["owner"]
 # `NSStatusItem Visible AccessibilityShortcuts` at `false` in this domain, with
 # 6 in the current host, left the item in the menu bar. For an item that shows
 # in the menu bar always or when it is active, like Do Not Disturb, it gives 18
-# to show the item always, 2 when it is active, and 24 or 8 to hide it. No test
-# checked these values on macOS 27.3.1: see the test under `MusicRecognition`.
+# to show the item always, 2 when it is active, and 24 or 8 to hide it. A
+# dotfiles repository of December 2026 changes `NowPlaying` from 2 to 8, to hide
+# Now Playing from the menu bar. No test checked these values on macOS 27.3.1:
+# see the test under `MusicRecognition`.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true
@@ -417,6 +419,11 @@ domain = "com.apple.controlcenter"
 key = "RemoteLiveActivitiesEnabled"
 value = true
 roles = ["owner"]
+
+# A dotfiles repository of 2026 sets `ShowSuggestions` of
+# `com.apple.controlcenter` to `true`, in the domain of the current host. Of the
+# system binaries of macOS 27.3.1, only Finder and the shared cache carry that
+# key: no test checked what it changes.
 
 # Spotlight and Siri each keep their menu bar icon in their own domain.
 #

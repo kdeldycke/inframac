@@ -237,6 +237,11 @@ restart = ["Finder"]
 # writes `ShowSideBar` instead, with a capital B. The domain held no key of that
 # spelling, and a scan cannot tell for a key of 11 bytes.
 #
+# A dotfiles repository of 2026 sets `ShowPreviewPane` to `false`. Finder and
+# the shared cache of macOS 27.3.1 carry that key, and Finder has the menu items
+# *Show Preview* and *Hide Preview*, for the Preview pane of its windows: no
+# test checked that these items write the key.
+#
 # A setup script of 2019 sets `ContainerShowSidebar` to `true`, `GroupBy` to
 # `Kind`, and `WindowBounds` to a frame as a string, like
 # `{{0, 0}, {1440, 900}}`. Finder of macOS 27.3.1 carries the three keys: no

@@ -399,6 +399,11 @@ tools: it deletes `/Library/Developer/CommandLineTools`, then runs
 gives the same fix after
 `Warning: No Cask quarantine support available: Swift compilation failed.`,
 a warning that it relates to a broken or incompatible install of the tools.
+From 2022 to 2026, a dotfiles repository deleted the folder that
+`xcode-select -print-path` prints, in place of that path. The manual page of
+`xcode-select` of macOS 27.3.1 says that the developer directory of an Xcode is
+its `Contents/Developer` folder: while an Xcode is selected, that command
+deletes this folder of Xcode, and not the tools.
 
 Homebrew 7.0.22 stops a build from source with
 `Your Command Line Tools are too outdated.` when the version of that receipt

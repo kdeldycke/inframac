@@ -183,6 +183,15 @@ SortOrder = "received-date"
 # new messages automatically, in place of every 5 minutes. No test checked these
 # keys. A setup script of 2026 says that `PollTime` at `-1` makes Mail check for
 # new messages only on request: no test checked which claim holds.
+#
+# The settings of Mail of macOS 27.3.1 list Trash, Junk and Encrypted Messages
+# under *When searching all mailboxes, include results from*, each with a
+# checkbox. Their pane binds the third checkbox to `IndexDecryptedMessages` of
+# `com.apple.mail`, and the first two to `shouldIndexTrash` and
+# `shouldIndexJunk`, two properties of its controller. Mail of that version also
+# carries `IndexJunk`. A dotfiles repository of 2026 sets `IndexJunk` and
+# `IndexDecryptedMessages` to `false`: no test checked whether the Junk checkbox
+# writes `IndexJunk`.
 
 # A setup script of 2026 writes 12 more keys of `com.apple.mail` that Mail of
 # macOS 27.3.1 carries. `AddLinkPreviews` at `false` shows a link in a message

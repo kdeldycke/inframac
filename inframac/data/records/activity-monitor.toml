@@ -99,3 +99,9 @@ key = "IconType"
 value = 5
 roles = ["desktop", "owner"]
 restart = ["Activity Monitor"]
+
+# A dotfiles repository of 2026 sets `DisplayType` of this domain to 0 and
+# `SelectedTab` to 1. Activity Monitor of macOS 27.3.1 carries `SelectedTab`
+# beside `ShowCategory` and the names of its tabs, and `DisplayType` among the
+# strings of its sample of a process, like `SHOW_FRAME` and `SPINDUMP`: no test
+# checked what these keys change.
