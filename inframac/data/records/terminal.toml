@@ -370,6 +370,16 @@ roles = ["workstation"]
 # history file, and also appends each command to it, like `INC_APPEND_HISTORY`,
 # which should then be off.
 #
+# In December 2026, the `lib/history.zsh` file of Oh My Zsh sets `HISTFILE` to
+# `~/.zsh_history` only when it is empty. It raises `HISTSIZE` to 50000 and
+# `SAVEHIST` to 10000 only when they are lower. It also turns on
+# `HIST_EXPIRE_DUPS_FIRST` and `SHARE_HISTORY`. On macOS 27.3.1, `/etc/zshrc`
+# sets `HISTFILE`, `HISTSIZE` and `SAVEHIST` before `~/.zshrc` loads Oh My Zsh.
+# Oh My Zsh then keeps the file that `/etc/zshrc` names, and raises both sizes.
+# A dotfiles repository of 2026 set both sizes to 5000 after Oh My Zsh loaded,
+# until November 2026. So `HISTSIZE` was equal to `SAVEHIST`, with no room for
+# the duplicates that `HIST_EXPIRE_DUPS_FIRST` drops first.
+#
 # A setup of 2024 sets `HISTDUP=erase` in its `.zshrc`. On macOS 27.3.1, the
 # manual page of `zshparam` lists the parameters that the shell uses, and names
 # no `HISTDUP`. The option `HIST_IGNORE_ALL_DUPS` removes the older copy of a
@@ -380,8 +390,10 @@ roles = ["workstation"]
 # parameters, and that of `zshparam` names none of them. Zsh skips the lines
 # that match the pattern of `HISTORY_IGNORE` when it writes the history file.
 # The options `HIST_IGNORE_SPACE` and `HIST_IGNORE_DUPS` keep a line that starts
-# with a space, or that repeats the line before it, out of the history.
-# `EXTENDED_HISTORY` saves the start time of each command in the file.
+# with a space, or that repeats the line before it, out of the history. The
+# manual page of `zshoptions` adds that a line that starts with a space stays in
+# the internal history until the next command. `EXTENDED_HISTORY` saves the
+# start time of each command in the file.
 #
 # The manual page of `zshparam` of macOS 27.3.1 says that `HISTORY_IGNORE` holds
 # one pattern of the shell, with the form `(first|second)` for alternatives. In
@@ -393,6 +405,17 @@ roles = ["workstation"]
 # of `zshexpn` says that the flags of a pattern, like `(#i)`, need that option.
 # A dotfiles repository of 2026 first wrote its pattern like a regular
 # expression, then made it ignore case with `(#i)`.
+#
+# A dotfiles repository of 2026 says that a new shell prints
+# `zsh: corrupt history file {path}` when the history file holds NUL bytes. In a
+# test with zsh 5.9 under macOS 27.3.1, `fc -R` printed
+# `corrupt history file {path}` for such a file. It kept only the commands
+# before the line of the first NUL byte. The repository repairs the file with
+# `tr -d '\000'`, which deletes only the NUL bytes, or with `strings`. In the
+# same test, `tr` kept each command whole. `strings` cut the command at the NUL
+# byte, and dropped the 3 characters after it. Its manual page says that it
+# keeps only the runs of 4 printable characters or more. On macOS 27.3.1,
+# `strings` comes with the Command Line Tools.
 #
 # On macOS 27.3.1, `/etc/zshrc` runs `/etc/zshrc_$TERM_PROGRAM`, and
 # `/etc/bashrc` runs `/etc/bashrc_$TERM_PROGRAM`, when that file exists.
@@ -1435,6 +1458,14 @@ roles = ["workstation"]
 # `Please visit http://www.java.com for information on installing Java.`, on
 # standard error, and exited with 1. A `JAVA_HOME` set from `java_home -v 17`
 # in zsh was then empty. No test checked whether a window opens.
+#
+# A dotfiles repository of 2026 sets `JAVA_HOME` from `java_home` only when it
+# exits with 0. Otherwise, it sets the variable to the `Contents/Home` folder of
+# the `openjdk.jdk` bundle in the keg of the `openjdk` formula. On macOS 27.3.1
+# with no JDK, `java_home` with no option also exited with 1, and printed
+# nothing on standard output. On standard error, it printed
+# `The operation couldn’t be completed. Unable to locate a Java Runtime.` as its
+# first line.
 #
 # A setup script of 2023 installs the `maven` formula of Homebrew with
 # `--ignore-dependencies`, so that its dependency, the `openjdk` formula, stays

@@ -111,6 +111,11 @@
 # 27.3, `xcrun --find sourcekit-lsp` prints
 # `/Library/Developer/CommandLineTools/usr/bin/sourcekit-lsp`, a file of 36 MB.
 #
+# A dotfiles repository of 2026, which names no version of macOS, says that
+# `git --version` on a new Mac offers to install the Command Line Tools. On
+# macOS 27.3.1, `/usr/bin/git` is one of these 78 hard links. No test checked it
+# on a Mac with no Command Line Tools.
+#
 # A setup of 2020 gives Git a `difftool` named `sourcetree`, which runs
 # `opendiff`. On macOS 27.3.1, `/usr/bin/opendiff`, `xcodebuild` and 14 other
 # commands of `/usr/bin`, like `ibtool` and `xed`, are hard links to another
@@ -690,12 +695,14 @@ roles = ["base"]
 #
 # A dotfiles repository of 2025 lists 43 names for one `brew install`, among
 # them `neofetch` and `cura`. On 2026-12-26, the API of Homebrew held neither
-# name. The cask of Cura there is `ultimaker-cura`. The source of Homebrew
-# 7.0.22 shows that `brew install` loads all the packages that it names before
-# it installs one. At a name that matches no formula or cask, it stops before
-# any install: it prints a warning that starts with
-# `No available formula or cask with the name`, and exits with 1. mpm 8.3.1
-# and 8.4.0 run one `brew install` for each package, so such a name fails that
+# name. The cask of Cura there is `ultimaker-cura`. Homebrew deprecated the
+# `neofetch` formula on 2024-05-04, as its upstream repository is archived. It
+# disabled the formula on 2025-05-05, and removed it on 2026-05-06. The source
+# of Homebrew 7.0.22 shows that `brew install` loads all the packages that it
+# names before it installs one. At a name that matches no formula or cask, it
+# stops before any install: it prints a warning that starts with
+# `No available formula or cask with the name`, and exits with 1. mpm 8.3.1 and
+# 8.4.0 run one `brew install` for each package, so such a name fails that
 # package alone.
 #
 # A setup script of 2020 gives `brew cask install` 14 casks. Homebrew 7.0.22
