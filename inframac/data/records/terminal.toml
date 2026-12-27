@@ -203,14 +203,15 @@ roles = ["desktop", "owner"]
 # holds `true`. With *None*, Option types a character of the input source: with
 # the U.S. and ABC layouts of that version, Option-C types `ç`, and Option-B
 # types `∫`. fzf 0.76.0 binds Alt-C, as `\ec`, to its widget that changes the
-# working folder, in bash and in zsh. A dotfiles repository of 2016 also binds
-# that widget to `ç`, in bash. With the Czech and Czech-QWERTY layouts of that
-# version, the digit keys type `+ěščřžýáíé`, and Shift with them types the
-# digits. Option with them types `@`, `#`, `$`, `~`, `^`, `&`, `*`, `{`, `}` and
-# a grave accent. A dotfiles repository of 2026 leaves Option as Option in
-# Terminal for these layouts. With the British layout of that version, Shift-3
-# types `£`, and Option-3 types `#`. Another dotfiles repository of 2026 leaves
-# Option as Option in Terminal, so that Option still types `#`.
+# working folder, in bash, in zsh and in fish. A dotfiles repository of 2016
+# also binds that widget to `ç`, in bash, and one of 2025 in the vi insert mode
+# of fish. With the Czech and Czech-QWERTY layouts of that version, the digit
+# keys type `+ěščřžýáíé`, and Shift with them types the digits. Option with them
+# types `@`, `#`, `$`, `~`, `^`, `&`, `*`, `{`, `}` and a grave accent. A
+# dotfiles repository of 2026 leaves Option as Option in Terminal for these
+# layouts. With the British layout of that version, Shift-3 types `£`, and
+# Option-3 types `#`. Another dotfiles repository of 2026 leaves Option as
+# Option in Terminal, so that Option still types `#`.
 #
 # ```{todo}
 # On a desktop under macOS 27.3.1, apply this record, then check that the
@@ -2345,13 +2346,18 @@ roles = ["workstation"]
 # folder in its bundle. In a session of Ghostty, it adds
 # `--preserve-env=TERMINFO` to each `sudo` command, except `sudoedit`, which
 # takes no `--preserve-env`. On macOS 27.3.1, the manual page of `sudo` lists no
-# such option for `sudoedit`. The manual page of `sudoers` says that
-# `env_reset`, on by default, gives a command a minimal environment: it keeps a
-# variable of the account, like `TERM`, only when `env_check` or `env_keep`
-# allows it. A setup of 2024 keeps `TERMINFO` for each `sudo` command, with the
-# line `Defaults env_keep += "TERMINFO"` in the configuration of `sudo`. The
-# same manual page says that `env_check` keeps a variable only when its value
-# holds no `%` and no `/`, so it does not keep the path that `TERMINFO` holds.
+# such option for `sudoedit`. Ghostty 1.4.0 has the same wrapper in its shell
+# integration for bash, zsh and fish: the feature `sudo` of
+# `shell-integration-features`. It adds no `--preserve-env` when the options of
+# `sudo` hold `-e` or `--edit`, which edit files as `sudoedit` does. That
+# feature is off by default, and a dotfiles repository of 2025 turns it on. The
+# manual page of `sudoers` says that `env_reset`, on by default, gives a command
+# a minimal environment: it keeps a variable of the account, like `TERM`, only
+# when `env_check` or `env_keep` allows it. A setup of 2024 keeps `TERMINFO` for
+# each `sudo` command, with the line `Defaults env_keep += "TERMINFO"` in the
+# configuration of `sudo`. The same manual page says that `env_check` keeps a
+# variable only when its value holds no `%` and no `/`, so it does not keep the
+# path that `TERMINFO` holds.
 #
 # A dotfiles repository of 2026 aliases `sudo` to `sudo -H`. On macOS 27.3.1,
 # the manual page of `sudo` says that `-H` sets `HOME` to the home folder of the
