@@ -186,9 +186,10 @@ roles = ["owner"]
 # `BatteryShowPercentage` beside `BatteryShowEnergyMode`, among the strings of
 # Control Center. A laptop under that version held no
 # `com.apple.menuextra.battery` domain, and no `BatteryShowPercentage` in
-# `com.apple.controlcenter`, with or without the current host. A setup guide of
-# 2016 shows the percentage with *Show Percentage*, in the menu of the battery
-# icon.
+# `com.apple.controlcenter`, with or without the current host. A dump of the
+# settings of a laptop under macOS 26.3.1 held `BatteryShowPercentage` at `true`
+# in the domain of the current host. A setup guide of 2016 shows the percentage
+# with *Show Percentage*, in the menu of the battery icon.
 #
 # A setup script of 2019 sets `ShowAllTopProcesses` of
 # `com.apple.menuextra.battery` to `true`, so that the menu of the battery lists
@@ -346,6 +347,17 @@ roles = ["owner"]
 # leaves the menu bar. If it does, write that key in place of
 # `NSStatusItem Visible BentoBox`.
 # ```
+#
+# On macOS 27.3.1, Control Center keeps its layout in the key `boxes` of
+# `com.apple.controlcenter.bentoboxes`, in the domain of the current host. The
+# key holds JSON as data: the icon of Control Center in the menu bar,
+# `circle.grid.2x2`, a grid of 4 columns and at most 8 rows, and the place and
+# the size of each control in it, like `square1x1` or `rect4x1`. The key
+# `displayablesInfo` of `com.apple.controlcenter.displayablemenuextras`, also in
+# the domain of the current host, held JSON with an empty list of
+# `displayableInfos`. A dump of the settings of a laptop under macOS 26.3.1 held
+# both keys in the same form. Another setup script of 2026 copies both keys to
+# another Mac: no test checked that Control Center reads the copy.
 #
 # A report of 2024 that names no version of macOS sets `FaceTime`, `TimeMachine`
 # and 7 module codes of this domain to 18 with a profile, with no current host.

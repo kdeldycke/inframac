@@ -542,6 +542,15 @@ roles = ["owner"]
 # instead, so that only that app repeats a held key. A setup script of 2023
 # turns press-and-hold on, and says that its menu of accented characters does
 # not open in terminal apps.
+#
+# A dump of the settings of a laptop under macOS 26.3.1 held no
+# `ApplePressAndHoldEnabled` key, so press-and-hold was on. Its
+# `AppleEnabledInputSources` and `AppleSelectedInputSources` of
+# `com.apple.HIToolbox` listed `com.apple.PressAndHold`, the input method of the
+# menu of accented characters. On macOS 27.3.1,
+# `/System/Library/Input Methods/PressAndHold.app` holds that input method as
+# the app extension `PAH_Extension.appex`, and a laptop with press-and-hold off
+# did not list it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "ApplePressAndHoldEnabled"
@@ -731,6 +740,11 @@ roles = ["owner", "admin", "guest"]
 # of the current host, with `HIDKeyboardModifierMappingSrc` at 30064771129 and
 # `HIDKeyboardModifierMappingDst` at 30064771300. It says that the mapping
 # takes effect at the next login: no test checked it.
+#
+# A third setup script of 2026 copies `AppleModifierMapping` of
+# `com.apple.HIToolbox` to another Mac, as the mapping of the modifier keys. No
+# system binary of macOS 27.3.1 carries that key, so a write of it changes
+# nothing.
 
 # A setup of 2023 writes `~/Library/KeyBindings/DefaultKeyBinding.dict`, which
 # adds to the key bindings of the Cocoa text system. It stops the alert sound of

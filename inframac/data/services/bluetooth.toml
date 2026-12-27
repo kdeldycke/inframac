@@ -170,6 +170,8 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.intelligentroutingd"]
+# On macOS 27.3.1, Control Center keeps `IRServiceToken`, as data, in its domain `com.apple.controlcenter` of the current host. `IRServiceToken` is also a class of the IntelligentRouting framework, which this agent links.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 20 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/intelligentroutingd"
 starts = ["on demand"]

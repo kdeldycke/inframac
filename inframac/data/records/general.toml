@@ -369,6 +369,14 @@ roles = ["admin", "guest"]
 # `_AXSSetPrefersNonBlinkingCursorIndicator` of libAccessibility. The shared
 # cache carries the key: no test checked which value the switch writes.
 
+# A setup script of 2026 copies `reduceLuminance` of
+# `com.apple.universalaccess`, which it calls *Dim flashing lights*. On macOS
+# 27.3.1, the strings of the Accessibility pane give that title to
+# `photosensitiveMitigation`, and its binary imports
+# `_AXSPhotosensitiveMitigationSetEnabled` of libAccessibility. The shared cache
+# carries `PhotosensitiveMitigation`: no test checked which key the switch
+# writes, and a scan cannot tell for `reduceLuminance`, a key of 15 bytes.
+
 # A setup script of 2020 sets the system voice to Samantha with three keys of
 # `com.apple.speech.voice.prefs`: `SelectedVoiceCreator` at 1886745202,
 # `SelectedVoiceID` at 184844483 and `SelectedVoiceName`. On macOS 27.3.1, the
