@@ -637,6 +637,14 @@ In Homebrew 7.0.22, the `flameshot` cask 15.0.0, a screenshot tool, is
 disabled from 2026-09-01 too, for the same reason. A Brewfile of January 2026
 lists it.
 
+In Homebrew 7.0.22, the three casks of Wine, `wine-stable` 11.0_1,
+`wine@devel` 11.16 and `wine@staging` 11.16, are disabled from 2026-09-01
+too, for the same reason, and so is the `gstreamer-runtime` cask, on which
+each of them depends. A setup script of March 2026 names `wine-stable` with
+eight other formulae and casks in one `brew install`, under `set -e`. In the
+source of that release, `brew install` still installs the other packages that
+it names, then exits with 1, so such a script stops after that command.
+
 A setup script of 2022 to 2025 installs the `flipper` cask, a debugger of
 mobile apps. Homebrew deprecated that cask from 2024-12-01 and disabled it from
 2025-12-01, as its app is discontinued. It removed the cask on 2026-12-02, and
