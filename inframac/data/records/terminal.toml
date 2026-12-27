@@ -1923,6 +1923,18 @@ roles = ["workstation"]
 # `Dynamic profile with Guid %@ conflicts with non-dynamic profile with same Guid`.
 # No test checked iTerm2.
 #
+# A guide of 2025 keeps one profile of iTerm2 as a JSON file, which the person
+# imports with *Import JSON Profiles*, in the menu *Other Actions* of the
+# profiles in the settings of iTerm2. In the sources of iTerm2 3.7.11, that
+# import adds each profile of the file to the profiles of the settings, and
+# gives a new `Guid` to a profile whose `Guid` another profile holds: a second
+# import adds a copy. The import makes a profile the default only when no
+# profile is the default, or when the profile holds
+# `"Default Bookmark": "Yes"`, a key that iTerm2 calls deprecated, as it keeps
+# the default in `Default Bookmark Guid`. The file of the guide holds
+# `"Default Bookmark": "No"`, so its profile does not become the default. No
+# test checked iTerm2.
+#
 # A setup of 2026 says that `sudo` drops `TERMINFO`, which Ghostty sets to a
 # folder in its bundle. In a session of Ghostty, it adds
 # `--preserve-env=TERMINFO` to each `sudo` command, except `sudoedit`, which

@@ -47,8 +47,24 @@ roles = ["base"]
 # and that `scutil --set HostName` keeps it between restarts. On that version,
 # `scutil` imports `AuthorizationCreate` and
 # `SCPreferencesCreateWithAuthorization`, and carries
-# `AuthorizationCreate() failed: status = %d`: no test checked whether
-# `scutil --set` without root asks for the password of an administrator.
+# `AuthorizationCreate() failed: status = %d`. `SCHelper`, the helper tool of
+# `SystemConfiguration.framework`, carries the name of the right
+# `system.services.systemconfiguration.network`. The authorization database
+# gives that right, *For making change to network configuration via System
+# Configuration.*, to root, to an entitled process, to the group `_mbsetupuser`
+# of the account *Setup User*, or to an administrator who types a name and a
+# password. No test checked whether `scutil --set` without root asks for the
+# password of an administrator.
+#
+# A guide of 2025 sets `HostName` with `scutil --set` and no `sudo`. Its
+# screenshot shows the new name in the title of a terminal window, after the
+# terminal starts again. In December 2026, Oh My Zsh writes that title before
+# each prompt, from `%n@%m:%~`. In the sources of zsh 5.9, the version of
+# `/bin/zsh` on macOS 27.3.1, the shell sets `HOST` from `gethostname` once, as
+# it starts, and the prompt escapes `%m` and `%M` read `HOST`. On macOS 27.3.1,
+# after `HOST=orchard.example.net`, `print -P '%m|%M'` printed
+# `orchard|orchard.example.net`. So a zsh that runs keeps the old name in its
+# prompt and its title until a new zsh starts.
 #
 # A setup guide of 2013 for OS X 10.8 says that the computer name of the Sharing
 # pane shows in the prompt of bash, with a hyphen for each space, like
