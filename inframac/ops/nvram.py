@@ -18,7 +18,9 @@ with `(iokit/common) privilege violation`.
 
 On macOS 27.2.1 on Apple silicon, the switch *Play sound on startup* of
 System Settings > Sound reads `StartupMute`: the switch showed off with the
-variable at `%01`, and on once `nvram -d StartupMute` deleted it.
+variable at `%01`, and on once `nvram -d StartupMute` deleted it. A setup
+script of 2024 gives `%00` as the value that turns the chime on: no test
+checked it.
 
 Setup scripts for OS X 10.10 and 10.11 set `SystemAudioVolume` to a space, to
 turn off the startup chime. A script of 2016 sets it to `%80`, and to `%00`
@@ -41,7 +43,10 @@ for the same command.
 Other setup scripts set `boot-args` to `-v`, for a verbose startup. A report of
 2017 says that the Mac then shows lines of text after the login and before the
 progress bar, and that `sudo nvram boot-args=` undoes it. On a laptop with
-Apple silicon under macOS 27.3.1, `boot-args` was not set.
+Apple silicon under macOS 27.3.1, `boot-args` was not set. A setup script of
+2026 says that on Apple silicon, the variable takes effect only with
+*Reduced Security* set in Startup Security Utility, in recoveryOS, and that the
+Mac ignores it under *Full Security*: no test checked it.
 
 Apple documents `BootPreference` for the laptops with Apple silicon, from macOS
 15: `%00` keeps the Mac off when its lid opens or when it gets power, `%01` only

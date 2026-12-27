@@ -87,6 +87,13 @@ tested = { "27.3.1" = "works" }
 # the file of these records: no test checked whether the login window reads
 # that file.
 #
+# A setup script of 2023 sets `HideUserAvatarAndName` to `false` in the file of
+# these records, to show the name and the photo of the user at the login
+# window, and says that macOS shows them by default. On macOS 27.3.1,
+# `loginwindow`, the Lock Screen pane of System Settings and the shared cache
+# carry that key, and the pane holds the label *Show user name and photo*. A
+# Mac under that version held no such key: no test checked it.
+#
 # On macOS 27.3.1, `loginwindow` carries the special user names `>power`,
 # `>restart`, `>restarttoguest`, `>restarttoresetpassword` and `>exit`, and no
 # `>console`. The same payload says that with `DisableConsoleAccess` at `true`,

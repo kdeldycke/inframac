@@ -229,7 +229,12 @@ roles = ["owner", "admin"]
 restart = ["Finder"]
 
 # Setup scripts set `ShowSidebar` to `true`, to show the sidebar of the windows
-# of Finder. Finder of macOS 27.3.1 carries that key: no test checked it.
+# of Finder. Finder of macOS 27.3.1 carries that key: no test checked it. On a
+# Mac under that version, the domain held that key at `true`, and also in the
+# `WindowState` dictionary of the settings of each view, like
+# `ComputerViewSettings`, beside `ContainerShowSidebar`. A setup script of 2018
+# writes `ShowSideBar` instead, with a capital B. The domain held no key of that
+# spelling, and a scan cannot tell for a key of 11 bytes.
 #
 # A setup script of 2019 sets `ContainerShowSidebar` to `true`, `GroupBy` to
 # `Kind`, and `WindowBounds` to a frame as a string, like
@@ -445,6 +450,14 @@ roles = ["owner"]
 # `clmv`, and says that the second key gives the view of the results of a
 # search. Finder and the shared cache of macOS 27.3.1 carry that key: no test
 # checked it.
+#
+# A setup script of 2026 copies the settings of a Mac under macOS 14.8. It sets
+# `FXPreferredSearchViewStyle` to `clmv`, for the view of the results of a
+# search, and `FXPreferredGroupBy` to `Finder Tags`. In 2023, it set
+# `FXPreferredGroupBy` to `Kind`, and said that by default, Finder groups no
+# items. Finder of macOS 27.3.1 carries both keys and the string
+# `Finder Tags`: no test checked them. On a Mac under that version, the domain
+# held neither key, and held `FXArrangeGroupViewBy` at `Name`.
 [[defaults]]
 domain = "com.apple.finder"
 key = "FXPreferredViewStyle"

@@ -29,6 +29,10 @@ root = true
 roles = ["base"]
 mscp = "system_settings_diagnostics_reports_disable"
 
+# A setup script of 2023 writes this key, and sets `ThirdPartyDataSubmitVersion`
+# to 4. No system binary of macOS 27.3.1 carries that second key, so its write
+# changes nothing. On a Mac under that version, the file held
+# `ThirdPartyDataSubmit` at `false`, with no version key beside it.
 [[defaults]]
 domain = "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory"
 key = "ThirdPartyDataSubmit"

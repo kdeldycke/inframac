@@ -1517,6 +1517,8 @@ description = "Frees purgeable space, like old local snapshots, when the disk fi
 #
 # A setup of 2017 for macOS 10.12 copies whole preferences files into `~/Library/Preferences`. It says that some preferences are hard to set with `defaults write`, and that one of its files takes effect only while the account is logged out. So it starts a job in the background with `nohup`, which waits 20 seconds and then copies the files. The person logs out at once, and logs back in after the copy. No test checked whether such a job outlives the logout, nor whether `cfprefsd` keeps the domains of the account after it.
 #
+# A setup script of 2026 changes the settings of iTerm2 while iTerm2 is closed, as it says that iTerm2 writes its settings when it quits, over a change. It exports the domain to a file with `defaults export`, changes the file with `PlistBuddy`, then imports it with `defaults import`. On macOS 27.3.1, the `Merge` command of `PlistBuddy` added the keys of another file that the entry lacked, and skipped each key that the entry held, with `Duplicate Entry Was Skipped: {key}` and the exit code 0. It skipped a dictionary of the same name whole, with the keys inside it that the entry lacked. So the script deletes each key before its `Merge`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 30 MB, in the sessions of 3 accounts.
 program = "/usr/sbin/cfprefsd"
 starts = ["on demand"]

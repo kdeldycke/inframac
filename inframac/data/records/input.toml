@@ -680,6 +680,13 @@ roles = ["owner", "admin", "guest"]
 # carries the formats `%i-%i-%i` and `alt_handler_id-%i`, beside `VendorID`,
 # `ProductID` and `DualTransport`: no test checked which keyboards take the
 # second form.
+#
+# Another setup script of 2026 copies the settings of a laptop with Apple
+# silicon under macOS 14.8. It maps Caps Lock to Control for the internal
+# keyboard in `com.apple.keyboard.modifiermapping.0-0-0`, in the global domain
+# of the current host, with `HIDKeyboardModifierMappingSrc` at 30064771129 and
+# `HIDKeyboardModifierMappingDst` at 30064771300. It says that the mapping
+# takes effect at the next login: no test checked it.
 
 # A setup of 2023 writes `~/Library/KeyBindings/DefaultKeyBinding.dict`, which
 # adds to the key bindings of the Cocoa text system. It stops the alert sound of
