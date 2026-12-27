@@ -158,6 +158,12 @@ an event tap with no error, and the tap gets no event. The same report says that
 report of 2026 grants it in the Screen & System Audio Recording list, beside
 `ScreenCapture`.
 
+A setup script of July 2026 says that DisplayLink Manager, the driver of the
+docks, adapters and monitors of DisplayLink, needs the Screen & System Audio
+Recording access. The person grants it after a restart, which the caveats of
+the `displaylink` cask 18 of Homebrew 7.0.22 also ask for. No test checked the
+access.
+
 A setup script of 2019 writes `/private/var/db/.AccessibilityAPIEnabled` as
 root, then makes it read-only, to turn on the access for assistive devices. On
 macOS 27.3.1, that file did not exist. The shared cache carries its name once,

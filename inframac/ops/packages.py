@@ -342,7 +342,11 @@ Without `--force`, it lists these changes. When its input and its output are
 both a terminal, it then asks
 `Do you want to proceed with the cleanup? [y/n]`. There, `y` makes the
 changes, the reset of the trust included, and `n` exits with 1. Otherwise, it
-exits with 1 when it would remove a package.
+exits with 1 when it would remove a package. A setup script of July 2026
+previews these changes with `brew bundle cleanup --dry-run`. In the source of
+Homebrew 7.0.22, no subcommand of `brew bundle` has that option, and the
+command stops at an unknown option after it prints its usage, as with
+`--no-lock` below. No test ran it.
 
 A setup script of October 2026 says that the untap of a tap that still had
 installed formulae then failed, as the account no longer trusted the tap. So
@@ -585,7 +589,9 @@ skips. A shell alias of 2023 gives `-g`, its short form, to
 does not work on casks, and upgrades the formulae and the casks apart.
 `brew pin` takes casks from Homebrew 5.1.12. The help of `brew pin` in Homebrew
 7.0.22 says that a pinned cask marked `auto_updates` can still update itself
-outside Homebrew.
+outside Homebrew. A setup script of August 2026 says that
+`brew upgrade --greedy` once put Discord, whose cask is marked `auto_updates`,
+into a loop of updates that needed a reset. No test checked it.
 
 On Homebrew 7.0.22, `brew install --cask` stops when `/Applications` already
 holds the app of the cask, like an app installed by hand. Its error starts with
@@ -882,6 +888,10 @@ In Homebrew 7.0.22, the `flameshot` cask 15.0.0, a screenshot tool, is
 disabled from 2026-09-01 too, for the same reason. A Brewfile of January 2026
 lists it.
 
+In Homebrew 7.0.22, the `qbittorrent` cask 5.2.3, a BitTorrent client, is
+disabled from 2026-09-01 too, for the same reason. A setup script of July 2026
+tries it, and says that Homebrew deprecated it.
+
 In Homebrew 7.0.22, the `openemu` cask 2.4.1, an emulator of game consoles, is
 disabled from 2026-09-01 too, for the same reason. Its caveats say that it was
 built for Intel Macs and needs Rosetta 2. A setup script of 2026 installed it in
@@ -954,6 +964,12 @@ installs the other formulae that it names, then exits with 1. Homebrew 7.0.22
 also deprecates `wordnet` from 2026-06-22, as unmaintained, and gives
 2027-06-22 as the date of its disable. It still installs that formula, with a
 warning.
+
+A Brewfile of August 2026 lists the `valgrind` formula. In Homebrew 7.0.22,
+`valgrind` 3.28.1 requires Linux. On macOS 27.3.1,
+`brew install --dry-run --formula valgrind` printed
+`valgrind: Linux is required for this software.`, then
+`Error: An unsatisfied requirement failed this build.`, and exited with 1.
 
 A setup of 2026 lists the cask `aerospace` in its Brewfile, and no tap for
 it. On 2026-12-26, the API of Homebrew held no cask of that name, and
