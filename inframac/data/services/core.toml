@@ -509,6 +509,8 @@ description = "Frees purgeable space, like old local snapshots, when the disk fi
 # On macOS 27.3.1, `diskutil info` takes a device or the mount point of a volume. For another folder, like `/private/tmp`, it prints `Could not find disk: /private/tmp` and exits with 1, also with `-plist`. `df -P` names the device of the volume that holds a folder.
 #
 # The manual page of `diskutil` of macOS 27.3.1 says that the APFS volumes of a container share its free space: a volume has no fixed size. `diskutil apfs addVolume` takes `-reserve` for a minimum size and `-quota` for a maximum size. Without them, a volume added to the container of the startup disk can take all of its free space, which the startup volumes need too.
+#
+# A setup script of 2026 sets `DADisableEjectNotification` to `true` as root, in `/Library/Preferences/SystemConfiguration/com.apple.DiskArbitration.diskarbitrationd.plist`, to stop the notice that a disk was not ejected properly. It then stops `diskarbitrationd` with `pkill`, and `launchd` starts it again. On macOS 27.3.1, the binary of `diskarbitrationd` carries that key, `DADisableUnreadableNotification` and `DADisableUnrepairableNotification`, the path of that file, and the path of `autodiskmount.plist` in the same folder. The agent [`com.apple.DiskArbitrationAgent`](com.apple.DiskArbitrationAgent.md) carries the title *Disk Not Ejected Properly*. A laptop under that version had neither file: no test checked the keys.
 program = "/usr/libexec/diskarbitrationd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -1743,6 +1745,10 @@ description = "Finds and starts app extensions."
 
 [agent."com.apple.replayd"]
 # It serves ReplayKit and ScreenCaptureKit, for screenshots and screen recordings: a loop that killed it again and again broke them.
+#
+# A setup script of 2026 says that macOS asks each month whether an app may still record the screen. To stop that prompt for one app, it writes a date of the year 3024 under the path of the program of the app, in `~/Library/Group Containers/group.com.apple.replayd/ScreenCaptureApprovals.plist`. On macOS 27.3.1, `replayd` carries the name of that group, the name of that file, and the keys `kScreenCaptureApprovalLastUsed`, `kScreenCaptureApprovalLastAlerted`, `kScreenCapturePrivacyHintDate` and `kScreenCaptureAlertableUsageCount`. It also carries the log line `screenCaptureAlertEnabled feature flag not enabled, skip all alerts`: no test checked the file.
+#
+# The `com.apple.applicationaccess` payload of the device management reference of macOS 27.3 holds `forceBypassScreenCaptureAlert`, from macOS 15.1: at `true`, the system does not show the alert of screen capture. The reference says that only device management can install a profile with that key, and that a user enrollment cannot use it. On macOS 27.3.1, ManagedClient and `replayd` carry that key.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 36 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/replayd"

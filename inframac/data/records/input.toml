@@ -54,6 +54,12 @@ roles = ["owner"]
 # pointer larger, a feature of OS X 10.11. The shared cache of macOS 27.3.1
 # carries that key: no test checked it. On that version, the Accessibility
 # settings hold the switch *Shake mouse pointer to locate*.
+#
+# A setup script of 2026 sets `mouseDriverCursorSize` of
+# `com.apple.universalaccess` to 1.48, for a larger pointer. On macOS 27.3.1,
+# the shared cache carries that key, and the Accessibility settings hold the
+# slider *Pointer size*. A laptop under that version held no such key: no test
+# checked which values the slider writes.
 
 # Trackpad: enable tap to click for this user and for the login screen
 #
@@ -105,6 +111,12 @@ roles = ["owner"]
 # `FirstClickThreshold`, `TrackpadThreeFingerDrag`,
 # `TrackpadThreeFingerTapGesture` and `com.apple.trackpad.forceClick`. No test
 # checked these keys.
+#
+# A setup script of 2026 sets `ContextMenuGesture` of the global domain to 1,
+# beside `com.apple.trackpad.forceClick` at `false`, to turn off Look Up and
+# data detectors. On macOS 27.3.1, the shared cache carries that key in a list
+# of keys of the trackpad, beside `TrackpadCornerSecondaryClick`. A laptop under
+# that version held no such key: no test checked what it changes.
 #
 # A setup of 2026 sets `SecondClickThreshold` of
 # `com.apple.AppleMultitouchTrackpad` to 0, beside `FirstClickThreshold` at 0.
@@ -171,6 +183,19 @@ roles = ["owner"]
 # 14 bytes. No test checked whether a key of the right case, like `Clicking`,
 # reaches the built-in trackpad from the domain of the wrong case.
 #
+# A setup script of 2026 turns off the gestures of Launchpad and Show Desktop.
+# It sets `TrackpadFiveFingerPinchGesture` of
+# `com.apple.AppleMultitouchTrackpad` to 0. It also sets
+# `com.apple.trackpad.fourFingerPinchSwipeGesture` and
+# `com.apple.trackpad.fiveFingerPinchSwipeGesture` to 0, in the global domain of
+# the current host. On macOS 27.3.1, the shared cache carries these two keys,
+# and a laptop under that version held both at 2. The script also writes
+# `TrackPadFourFingerPinchGesture`, with a capital `P`, to
+# `com.apple.AppleMultitouchTrackpad`. It writes three keys of the trackpad,
+# like `Clicking`, to `com.apple.AppleBluetoothMultitouchTrackpad`. No system
+# binary of that version carries that spelling or that domain, so these writes
+# change nothing.
+#
 # On macOS 27.3.1, the `Info.plist` of `AppleBluetoothMultitouch.kext` gives the
 # defaults of 22 keys of the trackpad, in `DefaultMultitouchPreferences`.
 # `Clicking`, `Dragging`, `DragLock` and `TrackpadCornerSecondaryClick` are 0,
@@ -232,6 +257,12 @@ roles = ["owner"]
 # *Click with Two Fingers*, *Click in Bottom Right Corner* and
 # *Click in Bottom Left Corner*. No test checked which choice the value 2 of
 # this record gives.
+#
+# A setup script of 2026 writes 2 to `TrackpadCornerSecondaryClick` and `false`
+# to `TrackpadRightClick` in `com.apple.AppleMultitouchTrackpad`, with
+# `com.apple.trackpad.enableSecondaryClick` at `true` in the global domain of
+# the current host. It says that these values give *Click in Bottom Right
+# Corner*.
 #
 # ```{todo}
 # On a test Mac with macOS 27.3, pick each choice of *Secondary click* in the

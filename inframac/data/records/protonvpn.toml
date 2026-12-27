@@ -17,6 +17,10 @@
 # Secure Core, split tunneling and custom DNS servers stay off, as the app
 # ships them. Custom DNS servers would turn NetShield off.
 
+# A setup script of 2026 sets `Welcomed` of `ch.protonvpn.mac` to `true`, to
+# skip the welcome screen of the app. Proton VPN 6.5.2 carries that key, and on
+# a laptop where the app had run, its container held the key at 1.
+
 # Kill switch off: Allow LAN connections needs it off. Version 6.5 reads
 # `Firewall`. The next version reads `KillSwitchMode` instead (0 off,
 # 1 standard, 2 advanced), and copies `Firewall` into it only while that key

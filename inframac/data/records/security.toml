@@ -87,6 +87,14 @@ tested = { "27.3.1" = "works" }
 # the file of these records: no test checked whether the login window reads
 # that file.
 #
+# A setup script of 2026 holds a write of `LoginwindowText`, the message of the
+# login window, to `/Library/Preferences/com.apple.loginwindow` with no `sudo`,
+# and marks it as not working. On macOS 27.3.1, root owns `/Library/Preferences`
+# and the file of that domain, with the modes 755 and 644, so no other account
+# can write there. `loginwindow` of that version carries that key. On a laptop
+# under that version, a record of a machine file wrote it as root, and the
+# domain held it.
+#
 # A setup script of 2023 sets `HideUserAvatarAndName` to `false` in the file of
 # these records, to show the name and the photo of the user at the login
 # window, and says that macOS shows them by default. On macOS 27.3.1,
@@ -186,6 +194,13 @@ roles = ["base"]
 # the name of each such share point ended in `’s Public Folder`, with the
 # apostrophe U+2019. The part before it matched neither the full name nor the
 # short name of its account.
+#
+# A setup script of 2026 deletes `~/Public/Drop Box` with `sudo rm -rf`. On
+# macOS 27.3.1, `/System/Library/User Template/Non_localized/Public` holds a
+# `Drop Box` folder. The `__permissions.plist` of that template gives it the
+# mode 733, and 755 to `Public`. With that mode, the other accounts can put
+# files in the Drop Box, but cannot list it. On a laptop under that version, the
+# `~/Public` of an account held no Drop Box.
 [[defaults]]
 domain = "/Library/Preferences/SystemConfiguration/com.apple.smb.server"
 key = "AllowGuestAccess"

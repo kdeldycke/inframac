@@ -141,6 +141,10 @@
 # to `false`, so that Xcode indents with spaces, and `AlwaysShowTabBar` to
 # `true`, so that it always shows its tab bar. No test checked these keys.
 #
+# A setup script of 2026 writes `XCShowWelcomeWindow` of `com.apple.dt.Xcode`
+# with no type flag, so as the string `0`, to hide the welcome window of Xcode.
+# The script marks that write as untested: no test checked it.
+#
 # A dotfiles repository of 2026 sets `ScreenShotSaveLocation` of
 # `com.apple.iphonesimulator` to a folder of the Desktop, for the screenshots
 # that Simulator takes. Simulator ships with Xcode: no test checked the key.

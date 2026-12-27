@@ -75,3 +75,11 @@ continuousSpellCheckingEnabled = false
 # A setup script of 2021 sets `KeepMessageForDays` of `com.apple.MobileSMS` to
 # 0, for *Keep messages: Forever* in the settings of Messages. The shared cache
 # of macOS 27.3.1 carries that key: no test checked it.
+#
+# A setup script of 2026 sets `Setting.EnableReadReceipts` of
+# `com.apple.imagent` to `false`, to turn off read receipts. On macOS 27.3.1,
+# the shared cache carries `EnableReadReceipts` beside
+# `GlobalReadReceiptsVersionID`, `imagent` carries the prefix `Setting.`, and
+# Messages holds the title *Send Read Receipts*. On a laptop under that version,
+# `com.apple.imagent` held four keys, none with that prefix: no test checked
+# which key the setting of Messages writes.

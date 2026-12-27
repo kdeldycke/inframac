@@ -437,6 +437,11 @@ roles = ["admin", "guest"]
 # of `com.apple.widgets`: no test checked what its values do. A setup of 2026
 # sets `AppleWidgetStyle` to `automatic` in the global domain. No system binary
 # of macOS 27.3.1 carries that key, so the write changes nothing there.
+#
+# A setup script of 2026 sets `ShowAddSheetOnboardingBanner` of
+# `com.apple.widgets` to `false`, to turn off a banner of the widgets. On macOS
+# 27.3.1, Notification Center carries that key, and a laptop under that version
+# held it at 0: no test checked when the banner shows.
 
 # No record sets `EnableStandardClickToShowDesktop` of
 # `com.apple.WindowManager`. A report says that from macOS 14, at `false`, a
@@ -457,6 +462,13 @@ roles = ["admin", "guest"]
 # A setup of 2024 sets `GloballyEnabledEver` to `true` beside it. The shared
 # cache of macOS 27.3.1 carries that key among other keys of WindowManager, like
 # `HideDesktop` and `EnableTilingByEdgeDrag`: no test checked what it changes.
+#
+# A setup script of 2026 sets `AppWindowGroupingBehavior` of
+# `com.apple.WindowManager` to 1 and `AutoHide` to `false`. The shared cache of
+# macOS 27.3.1 carries the first key. On that version, Desktop & Dock offers
+# *Show recent apps in Stage Manager* and *Show windows from an application*,
+# with *All at Once* and *One at a Time*. On a laptop under that version, the
+# domain held both keys at 1: no test checked which setting writes each key.
 
 # A black wallpaper, on every space and display and for new ones, instead of a
 # picture or a moving landscape that `WallpaperAgent` renders. The value is what
@@ -1012,6 +1024,12 @@ roles = ["admin", "guest"]
 # A setup script of 2025 sets `com.apple.sound.beep.volume` to 0.6065307, and
 # says that this value puts the *Alert volume* slider of Sound settings at about
 # half: no test checked which values the slider writes.
+#
+# A setup script of 2026 sets `com.apple.sound.beep.volume` to 0, to turn off
+# the chime at startup. On macOS 27.3.1, the binary of the Sound settings
+# carries `StartupMute`, the variable of the firmware behind *Play sound on
+# startup*, and not this key. No test checked whether this key changes the
+# chime.
 #
 # A setup of 2024 passes *Crystal*, the name of `Glass` in Sound settings, as
 # the `sound name` of `display notification`, in `osascript`. On macOS 27.3.1,

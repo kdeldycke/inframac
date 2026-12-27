@@ -10,10 +10,33 @@ key = "disableHotPlug"
 value = true
 roles = ["desktop", "owner"]
 
+# A setup script of 2026 sets `notificationDisabled` of
+# `com.apple.photoanalysisd` to `true`, to turn off the notifications of
+# memories. It also sets `ExcludeLocationWhenSharing` of
+# `com.apple.photos.shareddefaults` to `true`, to share photos with no location.
+# On macOS 27.3.1, Photos carries both keys, and Photos and `photoanalysisd`
+# carry the names of both domains. On a laptop under that version, both domains
+# held other keys of Photos and neither of these: no test checked them.
+
 # A setup script of 2019 sets `ignore-devices` of `com.apple.iTunesHelper` to 1,
 # so that iTunes does not open when an iPhone connects. On macOS 27.3.1, the
 # shared cache carries the name of that domain, and the Music app carries
 # `ignore-devices`: no test checked it.
+
+# A setup script of 2026 sets 12 keys of `com.apple.Music`. Eight of them are
+# settings of Music, like `crossfadeEnabled`, `optimizeSongVolume`,
+# `soundEnhancerEnabled`, `losslessEnabled` and `showStoreInSidebar`, and four
+# skip its questions, like `dontAskForPlaylistRemoval`. The script writes 30 to
+# `preferredDolbyAtmosPlaySetting` to turn off Dolby Atmos, and says that it is
+# not sure of that value. On macOS 27.3.1, Music and TV carry the 12 keys, and
+# the settings of Music hold *When song changes*, *iTunes Store*, *Crossfade
+# Songs*, *Sound Enhancer*, *Sound Check*, *Dolby Atmos* and *Lossless Audio*.
+# On a laptop under that version, `com.apple.Music` held none of the 12 keys: no
+# test checked which values these settings write.
+#
+# The same script sets `cloudLibraryIsOn` of `com.apple.airplay` to `true`, for
+# the cloud library of Music. The shared cache of macOS 27.3.1 carries that key,
+# and a laptop under that version held it at 1 in that domain.
 
 # On macOS 27.3.1, the resources of Photos hold the message
 # `IPXLibraryFailedToOpenInFileProviderSyncRootDetail`: a library in a folder

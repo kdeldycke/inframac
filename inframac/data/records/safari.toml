@@ -35,6 +35,10 @@ gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Configure DuckDuckGo as main search engine
+#
+# A setup script of 2026 also sets `SearchProviderShortName` of
+# `com.apple.Safari` to `DuckDuckGo`. The shared cache of macOS 27.3.1 carries
+# that key: no test checked whether Safari reads it.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"

@@ -94,3 +94,26 @@ roles = ["desktop", "owner"]
 # A setup script of 2022 sets `FBResolveByMovingToTrashKey` of
 # `com.apple.FontBook` to `true`. No system binary of macOS 27.3.1 carries that
 # key, so a write of it changes nothing.
+
+# A setup script of 2026 sets three keys of `com.apple.archiveutility`:
+# `dearchive-into` to `.`, `dearchive-move-after` to `~/.Trash` and
+# `dearchive-recursively` to `true`. It says that Archive Utility then expands
+# an archive in its folder and moves the archive to the Trash. On macOS 27.3.1,
+# Archive Utility runs in a sandbox, and carries these keys and the string
+# `~/.Trash`. It also carries keys that end in `-location`, like
+# `dearchive-move-after-location`, and the values `UseSameFolder`,
+# `MoveToTrash`, `Delete` and `CustomURLBookmark`. On a laptop under that
+# version, its domain, in its container, held five of these keys, each a
+# dictionary whose `Selection` was `UseSameFolder` or `Delete`, and none of the
+# keys of the script. Its settings offer *leave archive alone*, *move archive to
+# Trash* and *delete archive* for *After expanding:*: no test checked which keys
+# these choices write.
+
+# A setup script of 2026 sets `hasShownWelcomeScreen` and
+# `AutoSortChecklistAlertShown` of `com.apple.Notes` to `true`, to skip the
+# welcome screen of Notes and its alert on the automatic sort of checklists. On
+# macOS 27.3.1, Notes carries the first key, and the shared cache carries the
+# second. On a laptop under that version, `defaults read com.apple.Notes` read
+# both keys at 1 from the container of Notes, in
+# `~/Library/Containers/com.apple.Notes/Data/Library/Preferences`.
+# `~/Library/Preferences` held no file of that domain.
