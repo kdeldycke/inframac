@@ -612,6 +612,11 @@ roles = ["desktop"]
 # the OpenSSH of macOS. The formula is keg-only, as macOS provides it: Homebrew
 # does not link its command into `/opt/homebrew/bin`.
 #
+# The workstation also installs the `curl` formula. In Homebrew 7.0.22, it is
+# keg-only, as macOS provides `curl`: Homebrew links none of its commands into
+# `/opt/homebrew/bin`. On macOS 27.3.1, the command `curl` then runs
+# `/usr/bin/curl`, unless `PATH` lists `/opt/homebrew/opt/curl/bin` first.
+#
 # The workstation installs five apps with a Quick Look preview extension:
 # Apparency, LibreOffice, QLMarkdown, Suspicious Package and Syntax Highlight.
 # On a desktop under macOS 27.3.1, `spctl --assess` accepted each of them as

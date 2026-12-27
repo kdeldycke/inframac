@@ -462,6 +462,9 @@ The `docker-desktop` cask 4.103.0 links the `docker` command of the app to
 `kubectl.docker`. A setup script of August 2026 says that the command can still
 need a first launch of Docker Desktop: no test checked it.
 
+On 2026-12-26, the API of Homebrew also mapped `cursor` to `grok-build-app`,
+which installs `Grok Build.app`, and `amazon-q` to `kiro-cli`.
+
 In Homebrew 7.0.22, the caveats of the `docker-compose` formula 5.8.1 say that
 `docker` finds Compose, which the formula installs as a plugin of `docker`, only
 once `~/.docker/config.json` lists `/opt/homebrew/lib/docker/cli-plugins` in
@@ -491,6 +494,14 @@ after it installs, upgrades or reinstalls formulae, Homebrew upgrades their
 outdated dependants and reinstalls those with broken library links, unless
 `HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK` is set. No test checked which formulae
 a restore upgrades this way.
+
+In Homebrew 7.0.22, `brew upgrade` fails on a formula that Homebrew did not
+install. On macOS 27.3.1, `brew upgrade --dry-run --formula zip` printed
+`Error: zip not installed` and exited with 1, as the `zip` of the Mac is
+`/usr/bin/zip`. For a cask, the error is `Cask '{cask}' is not installed.` A
+setup script of December 2026 says that `brew upgrade curl` stopped it under
+`set -e`: it upgraded each package whose command `command -v` found, and macOS
+provides `curl`. The change upgrades only the packages that the machine has.
 
 From Homebrew 6.0.0, `brew install`, `brew upgrade` and `brew reinstall` print
 their plan first. In Homebrew 7.0.22, they then ask for a confirmation only when
@@ -549,6 +560,16 @@ folder, and in 2023, that Docker Desktop must be in `/Applications`. It also
 copies the `op` command of 1Password to `/usr/local/bin`, as root, as it says
 that the integration of the app with its command needs that path. No test
 checked these claims.
+
+A setup script of 2024 installs Homebrew in `~/Applications/homebrew`, for an
+account that is not an administrator. In Homebrew 7.0.22, a bottle whose cellar
+is `:any` or `:any_skip_relocation` installs in any prefix. Homebrew patches the
+paths of the other bottles in place, so it installs one only in a prefix and a
+cellar that are no longer in bytes than those of the bottle, like
+`/opt/homebrew` and `/opt/homebrew/Cellar`. Otherwise it builds the formula
+from source, with a warning that starts with
+`Building {formula} from source as the bottle needs:`. In a longer prefix,
+`brew doctor` also reports `Your Homebrew's prefix is not /opt/homebrew.`
 
 In an upgrade, Homebrew 7.0.22 puts the new contents of an app in its existing
 folder, and keeps the folder: a comment of its source says that macOS takes an
