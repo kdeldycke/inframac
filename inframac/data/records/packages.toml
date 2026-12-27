@@ -208,6 +208,19 @@
 # brackets, or with `Icon?`, which also matches other names of five characters
 # that start with `Icon`.
 #
+# A dotfiles repository of 2025 writes the two carriage returns as text, in the
+# line `Icon\r\r`. The manual page of `gitignore` says that a backslash makes
+# the next character literal, so `\r` matches the letter `r`. In a test, both
+# `git` ignored a file named `Iconrr` with that line, and not the file of the
+# icon. That repository also puts a comment after a name, on the line
+# `.gitconfig.local # File included by main .gitconfig`. The same manual page
+# says that a line is a comment only when it starts with `#`. In a test, that
+# line ignored a file whose name was the whole line, and not
+# `.gitconfig.local`. In a configuration file of Git, `#` and `;` start a
+# comment that runs to the end of the line, as the manual page of `git-config`
+# says: both `git` read the value `~/.gitconfig.local` from a `path` line with
+# such a comment after it.
+#
 # A `.gitignore` template for macOS, which dotfiles repositories copy into that
 # file, lists more names. On macOS 27.3.1, Finder carries `.VolumeIcon.icns`,
 # `dirhelper` carries `.TemporaryItems`, and `diskimagesiod` carries

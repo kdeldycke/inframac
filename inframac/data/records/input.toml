@@ -518,8 +518,9 @@ roles = ["owner", "admin", "guest"]
 # macOS 10.12 also set `KeyRepeat` to 1, in place of 0.
 #
 # A setup script of 2024 counts 15 ms for each unit, and calls 2 the default
-# of `KeyRepeat` and 12 the default of `InitialKeyRepeat`: no test checked
-# these defaults.
+# of `KeyRepeat` and 12 the default of `InitialKeyRepeat`. A dotfiles
+# repository of 2026 gives 6 and 25 as these defaults: no test checked either
+# pair.
 #
 # ```{todo}
 # In a new `guest` account on a test Mac with macOS 27.3, type a few hundred

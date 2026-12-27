@@ -113,6 +113,15 @@ transcriptShareDismissed = true
 # `Files with errors are skipped entirely, not just the invalid settings.`, and
 # this record fails on such a file, as it holds no valid JSON.
 #
+# A dotfiles repository of April 2026 moves each rule of `permissions.allow`
+# that names the folder of a project out of this file, into
+# `~/.claude/settings.local.json`, and says that Claude Code merges that file
+# with this one. The messages of Claude Code 2.1.352 name this file as the
+# settings of the account, and `.claude/settings.local.json` in the folder of a
+# project as the local settings of that project. So
+# `~/.claude/settings.local.json` holds the local settings of a session in the
+# home folder: no test checked whether a session in another folder reads it.
+#
 # Claude Code 2.1.352 reads `DISABLE_TELEMETRY`, `DO_NOT_TRACK` and
 # `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, from the environment and from the
 # `env` key of this file. Each of them stops Remote Control, which then prints
@@ -228,7 +237,12 @@ transcriptShareDismissed = true
 # that month turns plugins on there, and names their marketplaces in
 # `extraKnownMarketplaces`, a key that Claude Code 2.1.352 carries. That setup
 # says that Claude Code then adds the marketplaces and downloads the plugins in
-# the background, after it starts.
+# the background, after it starts. Claude Code 2.1.352 keeps the list of the
+# installed plugins in `~/.claude/plugins/installed_plugins.json`. Its messages
+# say that it creates that file from the settings files, and syncs it with
+# `enabledPlugins` of all of them. A dotfiles repository of May 2026 stops
+# tracking that file, and keeps `enabledPlugins` alone: it says that the file
+# holds the paths, times and commit SHAs of one Mac.
 #
 # ```{todo}
 # In a new account with Claude Code 2.1.352, set
