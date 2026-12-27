@@ -1030,7 +1030,12 @@ roles = ["desktop"]
 # in the folders of its `PATH`. Visual Studio Code 1.148.0 keeps the command in
 # `Contents/Resources/app/bin` of its bundle. On macOS 27.3.1, the
 # `visual-studio-code` cask of Homebrew 7.0.22 links `code` and `code-tunnel`
-# from that folder into `/opt/homebrew/bin`. mpm finds the command there.
+# from that folder into `/opt/homebrew/bin`. mpm finds the command there. A
+# setup script of 2023 runs `brew install code`. On macOS 27.3.1, Homebrew
+# 7.0.22 held no formula and no cask of that name:
+# `brew install --dry-run code` printed
+# `Warning: No available formula with the name "code". Did you mean coder, jcode or ode?`,
+# and exited with 1.
 #
 # A setup script of 2026 installs Visual Studio Code and its extensions with
 # one `brew bundle`, and names no version of macOS. It says that on a first

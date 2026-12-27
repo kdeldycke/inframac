@@ -267,7 +267,11 @@ roles = ["desktop", "owner"]
 # script of 2026 gives each color as three integers from 0 to 65535: each 8-bit
 # value times 257. It adds its profile with `make new settings set`. The
 # dictionary lists the settings sets of the application with `access="r"`, as
-# read-only elements: no test checked whether `make` adds one.
+# read-only elements: no test checked whether `make` adds one. A tab also has
+# the four colors of a settings set, each with the note
+# `Deprecated; use current settings instead.`, and a window has none of them. A
+# setup script of 2023 sets `normal text color` and `background color` of
+# `window 1`, each as three such integers: no test checked these commands.
 #
 # A setup script of 2021 opens a second window of Terminal to run a script, with
 # `osascript` and the `do script` command, which the scripting dictionary of
@@ -620,6 +624,22 @@ roles = ["workstation"]
 # `SHELL_SESSION_HISTORY=1` turns it on again. A setup of 2014 sets
 # `HISTTIMEFORMAT` and moves `HISTFILE` to `~/.bash_eternal_history`, as it says
 # that some sessions of bash cut `~/.bash_history` at exit: no test checked it.
+#
+# On macOS 27.3.1, an interactive `/bin/bash` sets `HISTSIZE` and
+# `HISTFILESIZE` to 500 by default: it keeps 500 commands in memory and 500
+# lines in its history file. The comments of `/etc/bashrc_Apple_Terminal`
+# recommend larger values for both, as the script keeps a history for each
+# window. In a test with a scratch home folder, `~/.bash_history` held 600
+# lines, and so did the history file of a restored window, in
+# `~/.bash_sessions`. A login bash ran with `TERM_PROGRAM` and
+# `TERM_SESSION_ID` set as Terminal sets them. It cut `~/.bash_history` to 500
+# lines: in a new window as it started, and in the restored window as it
+# exited. The restored window kept only the newest 500 commands of its own file
+# in memory. It did not cut that file, which grew to 604 lines: at exit, the
+# script gives `HISTFILESIZE` the value of `size` for that file, and it never
+# sets `size`. A setup of 2025 exports both variables at 10000 in
+# `~/.bash_profile`. With these values, neither file lost a line, and the
+# restored window kept all 600 commands.
 #
 # On macOS 27.3.1, a login zsh runs `~/.zshenv`, then `/etc/zprofile`, then
 # `~/.zprofile`, as the manual of zsh says: macOS ships no `/etc/zshenv` and no
@@ -1953,7 +1973,11 @@ roles = ["workstation"]
 # 3, and give `bash-completion@2` for the bash of Homebrew. Each of the two
 # formulae declares a conflict with the other. The caveats of each ask for a
 # line in `~/.bash_profile` that sources
-# `$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh`.
+# `$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh`. In the source of
+# bash-completion 2.19.0, that file loads the completions only in bash 4.2 or
+# later, so in `/bin/bash` it loads nothing and prints no error. A setup of 2023
+# installs `bash-completion@2` and the bash of Homebrew, and has Terminal open
+# `/bin/bash`.
 #
 # A setup script of August 2026 installs the `inetutils` formula. On macOS
 # 27.3.1, `/bin`, `/sbin`, `/usr/bin` and `/usr/sbin` hold none of `telnet`,
