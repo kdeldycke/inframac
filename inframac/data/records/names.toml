@@ -64,8 +64,10 @@ roles = ["base"]
 # profile of a Mac from the `HOSTNAME` of bash, cut at its last dot. From June
 # 2023, it reads `scutil --get ComputerName`, in a commit that fixes the
 # detection. On macOS 27.3.1, `/bin/bash` sets `HOSTNAME` to the name that
-# `hostname` prints. A dotfiles repository of August 2026, which names no
-# version of macOS, shows a laptop where `scutil --get HostName` printed
+# `hostname` prints. A setup of 2017 for macOS 10.12 picks the files of each
+# Mac with `hostname -s` in the same way, after it sets the host name in the
+# Sharing pane. A dotfiles repository of August 2026, which names no version of
+# macOS, shows a laptop where `scutil --get HostName` printed
 # `HostName: not set`, and `hostname -s` printed a name that neither
 # `ComputerName` nor `LocalHostName` held. It says that `hostname` then takes
 # the name that the network gives, or `LocalHostName` when the network gives

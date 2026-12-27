@@ -1328,6 +1328,8 @@ description = "SSH logins."
 # On macOS 27.3.1, the manual page `crontab(5)` says that `cron` sets `SHELL`, `LOGNAME` and `HOME` for the jobs of a crontab, and names no `PATH`. The binary of `cron` carries `/usr/bin:/bin` beside `PATH`. Setup scripts set `PATH` on the first line of a crontab, with `/opt/homebrew/bin` first, so that its jobs find the programs of Homebrew.
 #
 # The same manual page says that `cron` sends the output of a job by mail to the owner of its crontab, or to the address of `MAILTO`. With `MAILTO` empty, `cron` sends no mail. A setup script of 2016 sets `MAILTO` to an email address in each new crontab, for the output and the errors of the jobs. No test checked whether a Mac delivers such a mail outside the Mac.
+#
+# A setup of 2016 runs `open -a {app} -g` every 5 minutes from the crontab of an account, so that the app starts again after the person quits it. On macOS 27.3.1, the manual page of `open` says that `-g` does not bring the app to the foreground. No test checked whether a job of `cron` opens an app in the session of its account.
 program = "/usr/sbin/cron"
 starts = ["kept alive", "on a path"]
 added = "15.8.2"
@@ -1512,6 +1514,8 @@ description = "Frees purgeable space, like old local snapshots, when the disk fi
 # A setup script of 2023 converts its copy of `com.apple.Terminal.plist` to XML with `plutil -convert xml1`. It says that a restore needs the binary format again, with `plutil -convert binary1`, before it copies the file to `~/Library/Preferences` and quits Terminal. On macOS 27.3.1, `defaults read` of a scratch domain named by its path printed the keys of a file in XML format. No test checked a domain named by its name.
 #
 # A setup script of 2020 quits Xcode, then moves its preferences file out of `~/Library/Preferences`, to reset its settings. It says that Xcode writes a new file at its next start. No test checked whether Xcode then gets the copy of the domain that `cfprefsd` keeps.
+#
+# A setup of 2017 for macOS 10.12 copies whole preferences files into `~/Library/Preferences`. It says that some preferences are hard to set with `defaults write`, and that one of its files takes effect only while the account is logged out. So it starts a job in the background with `nohup`, which waits 20 seconds and then copies the files. The person logs out at once, and logs back in after the copy. No test checked whether such a job outlives the logout, nor whether `cfprefsd` keeps the domains of the account after it.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 30 MB, in the sessions of 3 accounts.
 program = "/usr/sbin/cfprefsd"
