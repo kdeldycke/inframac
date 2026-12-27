@@ -1279,6 +1279,14 @@ roles = ["workstation"]
 # the zsh script with `basket[0]: parameter not set`. A dotfiles repository of
 # November 2026 warns its coding agents of these three cases.
 #
+# On macOS 27.3.1, `status` is a read-only parameter of zsh 5.9 that holds the
+# exit code of the last command, like `$?`. A dotfiles repository of 2026
+# declares `local status` in a zsh function, then assigns it the HTTP code that
+# `curl` prints. In a test, `local status` exited with 0, and the assignment
+# failed with `{function}: read-only variable: status`: the function stopped
+# there, and so did the rest of the `zsh -c` command, with the exit code 1.
+# `/bin/bash` 3.2.57 ran the same function with no error.
+#
 # Dotfiles repositories put a `.inputrc` in the home folder, with variables of
 # readline, the line editor of bash. A `.inputrc` of 2017 sets
 # `skip-completed-text`, and its comment says that the readline of bash 4
@@ -1317,7 +1325,13 @@ roles = ["workstation"]
 # Command Line Tools, says that a call of `el_source` with no file tries
 # `$PWD/.editrc`, then `$HOME/.editrc`. The manual page of `editrc` says that a
 # line can start with the name of a program and a colon, so that only that
-# program runs it. No test checked which of these programs read the file.
+# program runs it. The `readline` module of the `python3` of the Command Line
+# Tools 27.3, version 3.9.6, links that library too, and its doc string says
+# `Importing this module enables command line editing using libedit readline.` A
+# dotfiles repository of 2026 says that its `~/.inputrc` applies to the REPL of
+# Python, while the documentation of Python says that libedit reads `.editrc` in
+# the home folder. No test checked which of these programs, or the REPL of
+# Python, read the file.
 #
 # On macOS 27.3.1, `/usr/bin/read` is a `/bin/sh` script that runs the builtin
 # of its own name, as do 14 more links to that file, like `/usr/bin/cd` and

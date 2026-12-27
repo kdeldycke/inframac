@@ -269,6 +269,31 @@
 # `error: cannot run gpg: No such file or directory`, then
 # `fatal: failed to write commit object`, and exited with 128.
 #
+# A dotfiles repository of 2026 has Git sign its commits with SSH: it sets
+# `gpg.format` to `ssh`, `user.signingKey` to the path of a public key, and
+# `commit.gpgsign` to `true`. It says that `git log --show-signature` then shows
+# a good signature. In a test on macOS 27.3.1, with `HOME` at an empty folder
+# and no SSH agent, the same `git` and the `git` of Homebrew, version 2.98.0,
+# signed a commit with a key that has no passphrase: with the path of the `.pub`
+# file, `ssh-keygen` read the private key at the same path without `.pub`. With
+# no `gpg.ssh.allowedSignersFile`, `git log --show-signature` printed
+# `No signature` for that commit, with
+# `error: gpg.ssh.allowedSignersFile needs to be configured and exist for ssh signature verification`,
+# and exited with 0: the `%G?` placeholder of `--format` gave `N`, while the
+# commit held a `gpgsig` header. `git verify-commit` printed the same error and
+# exited with 1. Once that key named a file that lists the email address and the
+# public key, both commands printed
+# `Good "git" signature for {email} with ED25519 key SHA256:{hash}`.
+#
+# Its `~/.gitconfig` also sets `gpg.ssh.defaultKeyCommand` to `ssh-add -L`,
+# which Git runs to find a key when `user.signingKey` is not set. In a test with
+# neither key and no agent, each `git` failed to commit with
+# `fatal: either user.signingkey or gpg.ssh.defaultKeyCommand needs to be configured`
+# and the exit code 128. With `ssh-add -L` and no agent, each one printed
+# `warning: gpg.ssh.defaultKeyCommand failed: Could not open a connection to your authentication agent.`,
+# then `error: user.signingKey needs to be set for ssh signing` and
+# `fatal: failed to write commit object`, and exited with 128.
+#
 # A dotfiles repository of 2021 to 2024 sets `textconv` of `[diff "bin"]` to
 # `hexdump --canonical --no-squeezing`, to show the bytes of each binary file
 # that `.gitattributes` marks with `diff=bin`. On macOS 27.3.1,
