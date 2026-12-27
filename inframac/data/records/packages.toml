@@ -112,9 +112,11 @@
 # `/Library/Developer/CommandLineTools/usr/bin/sourcekit-lsp`, a file of 36 MB.
 #
 # A dotfiles repository of 2026, which names no version of macOS, says that
-# `git --version` on a new Mac offers to install the Command Line Tools. On
-# macOS 27.3.1, `/usr/bin/git` is one of these 78 hard links. No test checked it
-# on a Mac with no Command Line Tools.
+# `git --version` on a new Mac offers to install the Command Line Tools. A setup
+# playbook of 2022 says the same of `pip3` and `pip3 --version` on macOS 12, and
+# has the person run one of them first, to install the tools. On macOS 27.3.1,
+# `/usr/bin/git` and `/usr/bin/pip3` are two of these 78 hard links. No test
+# checked either claim on a Mac with no Command Line Tools.
 #
 # A setup of 2020 gives Git a `difftool` named `sourcetree`, which runs
 # `opendiff`. On macOS 27.3.1, `/usr/bin/opendiff`, `xcodebuild` and 14 other

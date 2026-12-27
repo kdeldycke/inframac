@@ -774,6 +774,15 @@ roles = ["workstation"]
 # `path`. It says that a shell inherits these variables from its parent, and
 # that mise then does not put its folders first again: no test checked mise.
 #
+# A setup playbook of 2022 puts `typeset -U path` first in `~/.zshrc`, so that
+# zsh keeps one copy of each folder of `PATH`. In a test with zsh 5.9 under
+# macOS 27.3.1, that command at once dropped the later copies of a folder that
+# `PATH` held twice. After it, `path=({folder} $path)` put the folder first, and
+# dropped its other copy. An assignment to `PATH` itself, like the
+# `export PATH=` line that `brew shellenv` prints, kept each copy. With
+# `typeset -U PATH`, it kept only the first copy of each folder. The source of
+# zsh 5.9 checks the flag of the parameter that the assignment names.
+#
 # A dotfiles repository of 2025 adds `/opt/Homebrew/bin`, with a capital H, to
 # `PATH`. On a Mac under macOS 27.3.1 whose data volume ignores case, that path
 # names the folder `/opt/homebrew/bin`. Homebrew 7.0.22, started through it,
@@ -1580,6 +1589,14 @@ roles = ["workstation"]
 # links the commands of Ansible from `~/Library/Python/3.10/bin`, after
 # `pip3.10 install --user` with the `python@3.10` of Homebrew.
 #
+# A setup playbook of 2022 installs Python 3.10.1 with pyenv, then Ansible with
+# `python -m pip install --user`, and puts `~/.local/bin` first in `PATH`. In
+# the source of pyenv 2.9.1, `python-build` builds a framework only when
+# `PYTHON_CONFIGURE_OPTS` or `CONFIGURE_OPTS` holds `--enable-framework`. On
+# macOS 27.3.1, a Python that is not a framework build, like the Python 3.11.18
+# that uv installs, has the scheme `posix_user` for the account. That scheme
+# puts the commands in `~/.local/bin`.
+#
 # A `.bash_profile` for macOS 11 exports `ARCHFLAGS` as `-arch x86_64`. On
 # macOS 27.3.1, the `python3` 3.9.6 of the Command Line Tools 27.3 builds C
 # extensions for Apple silicon and Intel: `sysconfig` gives
@@ -2318,6 +2335,21 @@ roles = ["workstation"]
 # It copies no other key of the domain, as it says that the domain also holds
 # values of one Mac, like `NoSyncInstallationId` and the settings of the AI
 # features, such as `AiModel` and `AitermURL`. No test checked iTerm2.
+#
+# A setup playbook of 2022 copies a dynamic profile of iTerm2 with 61 key
+# mappings. 36 of them are among the 55 mappings of
+# `DeprecatedProfileKeyMappings.plist`, in the sources of iTerm2 3.7.11, like
+# Control or Shift with an arrow key. The message of iTerm2 says that its
+# default profile held these mappings for many years, and that they
+# `may interfere with window tiling shortcuts added in macOS Sequoia`. On macOS
+# 15 and later, when a profile holds one of them, iTerm2 asks whether to remove
+# them, and keeps the answer in `NoSyncRemoveDeprecatedKeyMappings` of
+# `com.googlecode.iterm2`. When the answer is yes, it removes them from each
+# dynamic profile that it loads, but does not change the file. In the same
+# sources, `Non Ascii Font` holds a second font for the characters outside
+# ASCII, which iTerm2 uses while `Use Non-ASCII Font` is true, its default. That
+# profile names a font of Powerline there, for the symbols of the agnoster theme
+# of Oh My Zsh. No test checked iTerm2.
 #
 # A guide of 2025 keeps one profile of iTerm2 as a JSON file, which the person
 # imports with *Import JSON Profiles*, in the menu *Other Actions* of the
