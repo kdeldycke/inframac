@@ -46,6 +46,8 @@ description = "Updates the firmware of accessories, like keyboards, mice, displa
 #
 # A report on macOS 10.12 sent the HUP signal to `blued`, the process of Bluetooth on that version. It read `Connectable: Yes` in the output of `system_profiler SPBluetoothDataType` as the sign of a paired device. On a Mac under macOS 27.3.1, that output held no `Connectable` line, and listed the devices under `Connected` and `Not Connected`.
 #
+# A setup script of August 2018 wrote `ControllerPowerState` at 0, then ran `launchctl unload` and `load` on `/System/Library/LaunchDaemons/com.apple.blued.plist`. It dropped these steps after its first run, with a comment that the paths of the property lists of Bluetooth were wrong. On macOS 27.3.1, that folder holds `com.apple.bluetoothd.plist` and no `com.apple.blued.plist`.
+#
 # On macOS 27.3.1, `bluetoothd` carries the name of the NVRAM variable `bluetoothHostControllerSwitchBehavior`, which hardening scripts set to `never`. On a MacBook with that version, the variable was not set: `nvram` printed `(iokit/common) data was not found`.
 #
 # A report says that from macOS 12, the Bluetooth menu has no debug items, and that `sudo pkill bluetoothd` takes their place to reset the module. A user on macOS 26.5.2 says that this was not enough.

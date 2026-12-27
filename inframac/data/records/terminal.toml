@@ -1248,6 +1248,12 @@ roles = ["workstation"]
 # after the space. On macOS 27.3.1, that command prints `UserShell:`, a space
 # and the path of the shell, on one line. For an account that does not exist, it
 # prints `<dscl_cmd> DS Error: -14136 (eDSRecordNotFound)` and exits with 56.
+# A setup script of August 2018 changes the login shell with
+# `sudo dscl . -change /Users/{account} UserShell {old} {new}`, to
+# `/usr/local/bin/zsh`, with no check that this file exists. On macOS 27.3.1,
+# `chsh` imports `getusershell`, which reads `/etc/shells`, while `dscl` imports
+# no such function and carries no path of that file. No test checked whether
+# `dscl` sets a shell that `/etc/shells` does not list.
 #
 # A setup script of 2020 sets `Shell` of `com.apple.Terminal` to the path of the
 # bash of Homebrew. On macOS 27.3.1, the settings of Terminal 2.15 offer

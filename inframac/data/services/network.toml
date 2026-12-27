@@ -5,7 +5,7 @@ cost = "Built-in VPNs, captive portal checks, Internet Sharing, file sharing and
 [daemon."com.apple.AEServer"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
-# On macOS 27.3.1, the usage text of `systemsetup` says that `-setremoteappleevents` requires Full Disk Access, and the binary carries the error `setremoteappleevents: Turning Remote AppleEvents on or off requires Full Disk Access privileges.` A report on macOS 10.15 got this error from a script of a management agent, although a profile gave the agent Full Disk Access: the script worked once it called `/usr/sbin/systemsetup` by its full path.
+# On macOS 27.3.1, the usage text of `systemsetup` says that `-setremoteappleevents` requires Full Disk Access, and the binary carries the error `setremoteappleevents: Turning Remote AppleEvents on or off requires Full Disk Access privileges.` A report on macOS 10.15 got this error from a script of a management agent, although a profile gave the agent Full Disk Access: the script worked once it called `/usr/sbin/systemsetup` by its full path. A setup script of August 2018 dropped `systemsetup -setremoteappleevents off` and `-setremotelogin off` after its first run, with a comment that they need more input. On macOS 27.3.1, the binary of `systemsetup` carries a question only for `-setremotelogin`: see [`com.openssh.sshd`](com.openssh.sshd.md).
 #
 # On macOS 27.3.1, its property list is `/System/Library/LaunchDaemons/com.apple.eppc.plist`. Its `Sockets` key makes `launchd` listen on TCP for the `eppc` service, which `/etc/services` names as port 3031, and register the service with Bonjour. The server runs as `_eppc`.
 program = "/System/Library/Frameworks/CoreServices.framework/Frameworks/AE.framework/Versions/A/Support/AEServer"
@@ -194,6 +194,8 @@ added = "15.8.2"
 
 [daemon."com.apple.smbd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# A setup script of August 2018 dropped its `launchctl unload -w` of `com.apple.smbd.plist` and `com.apple.AppleFileServer.plist`, the AFP server, after its first run, with a comment that it found neither service. On macOS 27.3.1, the property list of this daemon sets `Disabled`, so `launchd` does not load it until an override turns it on.
 program = "/usr/sbin/smbd"
 starts = ["on demand"]
 disabled = true

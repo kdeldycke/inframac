@@ -1138,7 +1138,7 @@ first-seen = "27.2.1"
 description = "XProtect and malware removal checks."
 
 [daemon."com.apple.securityd"]
-# On macOS 27.3.1, `security set-keychain-settings` sets the lock settings of a keychain in one call: `-l` locks it when the Mac sleeps, and `-u` locks it after the time-out that `-t` gives in seconds. Its manual page says that a call without `-t` sets no time-out. A report on macOS 10.12 says that a call for each setting undoes the setting of the other call, so it gives all of them in one call. `security show-keychain-info` prints the settings: `lock-on-sleep`, then `timeout={seconds}s` or `no-timeout`. The login keychain is the file `~/Library/Keychains/login.keychain-db`, and `security` also takes its older name, `login.keychain`.
+# On macOS 27.3.1, `security set-keychain-settings` sets the lock settings of a keychain in one call: `-l` locks it when the Mac sleeps, and `-u` locks it after the time-out that `-t` gives in seconds. Its manual page says that a call without `-t` sets no time-out. In the source of `security` for macOS 26.5, `-t` turns the time-out on by itself. A call without `-t` turns it off, with or without `-u`. A report on macOS 10.12 says that a call for each setting undoes the setting of the other call, so it gives all of them in one call. `security show-keychain-info` prints the settings: `lock-on-sleep`, then `timeout={seconds}s` or `no-timeout`. The login keychain is the file `~/Library/Keychains/login.keychain-db`, and `security` also takes its older name, `login.keychain`.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 15 MB, for the system.
 program = "/usr/sbin/securityd"

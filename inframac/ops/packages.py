@@ -283,6 +283,11 @@ That Brewfile of 2018 also gives `args: ['with-default-names']` to the formulae
 `PATH` with a `g` before the name, like `gmake`, and its caveats give its
 `libexec/gnubin` folder, which holds the tool under the plain name.
 
+The Brewfile of a setup script of August 2018 taps `caskroom/cask` and
+`phinze/homebrew-cask`, the first repository of Homebrew Cask. In the source of
+Homebrew 7.0.22, `brew tap` stops on the second one with
+`phinze/cask was moved. Tap homebrew/cask instead.`
+
 On macOS 27.3.1, the `make` of the Command Line Tools 27.3 is GNU Make 3.81. A
 setup script of November 2026 installs the `make` formula 4.4.1 of Homebrew
 7.0.22, and changes no `PATH`. So with that setup, `make` still runs GNU Make
