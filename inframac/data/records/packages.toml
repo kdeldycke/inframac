@@ -567,6 +567,12 @@ roles = ["base"]
 # `No available formula or cask with the name`, and exits with 1. mpm 8.3.1
 # and 8.4.0 run one `brew install` for each package, so such a name fails that
 # package alone.
+#
+# A setup script of 2020 gives `brew cask install` 14 casks. Homebrew 7.0.22
+# has no cask for four of them: `brew info --cask` fails on `cheatsheet`,
+# `fastlane`, `graphiql` and `zoomus` with
+# `Error: Cask '{name}' is unavailable: No Cask with this name exists.`
+# The cask of Zoom is `zoom`, and `fastlane` is a formula of `homebrew/core`.
 [[packages]]
 file = "desktop.toml"
 roles = ["desktop"]
