@@ -46,6 +46,15 @@ roles = ["base"]
 # macOS 27.3.1, `ManagedClient` and the shared cache carry the first, and only
 # the shared cache carries the second: no test checked them.
 
+# A setup playbook of 2026 adds a disk as a destination with
+# `tmutil setdestination -a` and the mount point of its volume. On macOS 27.3.1,
+# the manual page of `tmutil` gives this form for an HFS+ or APFS volume. The
+# playbook finds the disk again in `tmutil destinationinfo -X` by its `Name`,
+# the label of the volume, in an entry whose `Kind` is `Local`. The manual page
+# says that only a network destination has a `URL`. On a laptop under macOS
+# 27.3.1, the entry of a disk held no `URL`. So a `time-machine-destination`
+# record, which finds a destination by its URL, matches no disk.
+#
 # A setup guide of 2025 adds an SMB share as a destination in System Settings,
 # turns on the encryption of its backups with a password, and sets a custom
 # *Disk Usage Limit* for it. On macOS 27.3.1, the manual page of `tmutil` names

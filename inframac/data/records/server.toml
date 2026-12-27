@@ -186,6 +186,13 @@ roles = ["server"]
 # 2019, tested on macOS 10.13, says that a database that `brew services` started
 # with no `sudo` started again at login after a restart.
 #
+# The same help says that `brew services run` starts a service but does not
+# register it to start at login or at boot, and that `restart` registers it. A
+# setup playbook of 2026 says that after `restart`, a service that `run` started
+# stays unregistered. In the source of Homebrew 7.0.22, `restart` starts a
+# service again with `run` when `launchd` has it loaded and neither
+# `~/Library/LaunchAgents` nor `/Library/LaunchDaemons` holds its property list.
+#
 # The record runs `brew services start tailscale` as root. Homebrew 7.0.22 then
 # makes `root:admin` the owner of some paths of the formula, like the program of
 # the service and the folder that holds it, and sets their sticky bit. Its

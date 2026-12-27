@@ -1016,6 +1016,11 @@ roles = ["workstation"]
 # bundle of the JDK that it selects into that folder, for all accounts. No test
 # checked it.
 #
+# On macOS 27.3.1, the manual page of `java_home` says that `JAVA_VERSION` in
+# the environment filters the JVMs by version, as `-v` does. A dotfiles
+# repository of 2025 exports `JAVA_VERSION=17` from `~/.zshenv`, to make Java 17
+# the default version. No test checked the variable with a JDK.
+#
 # A setup guide of 2024 shows the output of `java_home --verbose`: it lists a
 # JDK in the `~/Library/Java/JavaVirtualMachines` folder of the account, next to
 # one in `/Library/Java/JavaVirtualMachines`. On macOS 27.3.1, the manual page
@@ -1131,6 +1136,20 @@ roles = ["workstation"]
 # `/usr/bin/true` ran, with exit status 0. So with SIP on, the library of the
 # tool loads into a program like `pv`, but not into a program that SIP protects,
 # like `/usr/bin/curl`.
+#
+# On macOS 27.3.1, the function `getproxies` of the module `urllib.request`
+# returns the proxies of System Settings, which `scutil --proxy` prints. This
+# holds for the Python 3.9.6 of the Command Line Tools and the Python 3.15.3 of
+# Homebrew. The function reads these settings only when no variable of the
+# environment whose name ends in `_proxy`, in upper or lower case, has a value.
+# Only the function `proxy_bypass` reads the hosts that these settings leave out
+# of the proxy. The Python library `httpx` 0.29.0 calls `getproxies` alone. A
+# dotfiles repository of 2026 says that `httpx` thus sent the requests for a
+# server on the Mac through the proxy, which answered 502. It adds `localhost`,
+# `127.0.0.1` and `::1` to `NO_PROXY` and `no_proxy` in `~/.zshenv`. In a test
+# with the Python of the Command Line Tools under macOS 27.3.1, with `NO_PROXY`
+# as the only such variable, `getproxies` returned that list alone. So `httpx`
+# then takes no proxy from System Settings, for any host.
 #
 # A dotfiles repository of 2025 adds `$HOMEBREW_PREFIX/include` to `CPATH`, and
 # `$HOMEBREW_PREFIX/lib` to `LIBRARY_PATH`, in `~/.zshrc`. On macOS 27.3.1, the
