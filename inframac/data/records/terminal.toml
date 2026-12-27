@@ -530,6 +530,17 @@ roles = ["workstation"]
 # A setup script of 2021 compares the output of `arch` with `arm64` instead. On
 # a Mac with Apple silicon under macOS 27.3.1, `arch` printed `arm64`: no test
 # checked what it prints on an Intel Mac or under Rosetta.
+# Another setup script of 2026 stops when `sysctl -in sysctl.proc_translated`
+# prints 1, as it says that Homebrew then installs the packages of an Intel
+# Mac. The source of Homebrew 7.0.22 reads the same key: under Rosetta, with
+# `/opt/homebrew` as its prefix, `brew install`, `brew upgrade` and
+# `brew reinstall` stop with
+# `Cannot install under Rosetta 2 in ARM default prefix (/opt/homebrew)!`. On
+# a Mac with Apple silicon under macOS 27.3.1, that key read 0 in a native
+# shell. For a key that the kernel lacks, `sysctl -n` printed
+# `sysctl: unknown oid '{key}'` and exited with 1. With `-i`, which the manual
+# page says ignores unknown keys, it printed nothing and exited with 0. No test
+# checked the key under Rosetta.
 #
 # A dotfiles repository of 2024 put `/opt/homebrew/bin` first in `PATH` from
 # `~/.zshenv` on Apple silicon, and `path_helper` then moved it after

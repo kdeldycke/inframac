@@ -737,6 +737,20 @@ roles = ["desktop"]
 # preview of its contents, add a record that opens each app with a Quick Look
 # extension once.
 # ```
+#
+# A setup script of 2026 installs Visual Studio Code and its extensions with
+# one `brew bundle`, and names no version of macOS. It says that on a first
+# run, the extensions often fail, as VS Code has not yet created the metadata
+# of its extensions. It then asks to start VS Code once and to run
+# `brew bundle install` again. No test checked it.
+#
+# ```{todo}
+# On a test Mac with the `workstation` role, where no account has started
+# Visual Studio Code, run `apply` twice. If the second run fails to install the
+# extensions of the `vscode` section of `workstation.toml`, start VS Code once
+# and run `apply` again. If the extensions then install, add a record that
+# starts VS Code once.
+# ```
 [[packages]]
 file = "workstation.toml"
 roles = ["workstation"]
