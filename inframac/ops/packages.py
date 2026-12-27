@@ -437,6 +437,13 @@ files of the cache that are older than 120 days, the default of
 `HOMEBREW_INSTALL_CLEANUP`, which a shell profile of 2026 still sets: the
 cleanup runs unless `HOMEBREW_NO_INSTALL_CLEANUP` is set.
 
+A setup script of 2020 has a last step that deletes `~/Library/Caches/Homebrew`,
+after `brew cleanup`. The manual page of Homebrew 7.0.22 gives that folder as
+the default of `HOMEBREW_CACHE`, the download cache, on macOS. The help of
+`brew cleanup` says that `--scrub` keeps the downloads of the installed formulae
+and casks. It says that `--prune=all` removes them too, and the files of
+formulae and casks from the API, whatever their age.
+
 In Homebrew 7.0.22, `brew cleanup` and `brew uninstall` also run the removal of
 `brew autoremove`, unless `HOMEBREW_NO_AUTOREMOVE` is set: it uninstalls the
 formulae that were installed only as dependencies, once no formula needs them.

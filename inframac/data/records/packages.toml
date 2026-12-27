@@ -173,6 +173,13 @@
 # with `error: There was a problem with the editor 'vi'`, and sets
 # `core.editor` to `/usr/bin/vim`: no test checked the error.
 #
+# A setup script of 2020 has a step that sets `commit.gpgsign` to `true` with
+# `git config --global`, and no step that installs GnuPG. macOS 27.3.1 ships no
+# `gpg` program. In a test with no `gpg` in `PATH`, the same `git` and the `git`
+# of Homebrew, version 2.98.0, then failed to commit. Each one printed
+# `error: cannot run gpg: No such file or directory`, then
+# `fatal: failed to write commit object`, and exited with 128.
+#
 # A setup guide of 2016 puts the ignore rules of Git for every repository in
 # `~/.gitignore_global`. On macOS 27.3.1, the `gitconfig` of the Command Line
 # Tools sets no `core.excludesFile`, and the manual page of `gitignore` gives
