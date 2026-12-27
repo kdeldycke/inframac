@@ -420,6 +420,16 @@ roles = ["workstation"]
 # result in the `viins` keymap. With `EDITOR=nvim` in the environment, `main` is
 # already `viins` when `/etc/zshrc` runs, so `bindkey -v` keeps these bindings.
 #
+# A setup playbook of 2026 exports `EDITOR` and `VISUAL` as `nvim` from
+# `~/.zshrc`, and runs no `bindkey`. In a test with zsh 5.9 under macOS 27.3.1,
+# with the `TERM` `xterm-256color`, the shell that read that file kept `emacs`
+# as `main`. A `zsh` started from that shell got `viins`. With the `TERM`
+# `dumb`, whose terminfo entry gives none of the keys that `/etc/zshrc` binds,
+# the first shell got `viins` too. A `zsh -f` that exported `EDITOR=nvim` before
+# its first `bindkey` also got `viins`. So zsh links `main` when its line editor
+# first loads, and the `bindkey` lines of `/etc/zshrc` load that editor before
+# `~/.zshrc` runs.
+#
 # For Up and Down, the terminfo entry `xterm-256color` gives `\EOA` and `\EOB`,
 # in `kcuu1` and `kcud1`: the sequences of the application mode of the cursor
 # keys, which `smkx` turns on. In the normal mode, these keys send `\E[A` and
@@ -453,7 +463,10 @@ roles = ["workstation"]
 # in a program of the terminal. In the sources of Ghostty 1.4.0, Option with
 # Left and Right sends `\Eb` and `\Ef` on macOS by default. There,
 # `macos-option-as-alt` with no value makes Option act as Alt only with the
-# U.S. Standard and U.S. International layouts.
+# U.S. Standard and U.S. International layouts. Its documentation says that
+# with `true`, Option acts as Alt with any layout, so that Option no longer
+# types the characters that the layout gives it. A setup playbook of 2026 sets
+# `true`.
 #
 # In the `emacs` keymap of zsh 5.9 under macOS 27.3.1, `^U` runs
 # `kill-whole-line`, which deletes the whole line, and `/etc/zshrc` leaves that
@@ -1373,6 +1386,15 @@ roles = ["workstation"]
 # `command not found: python`. A setup guide of 2018 says that macOS shipped
 # Python 2 as `python`, and a report of 2026 says that macOS 12.3 removed it.
 #
+# A setup playbook of 2026 installs Python with `uv python install --default`,
+# and puts `~/.local/bin` first in `PATH` from `~/.zshrc`. The help of the uv
+# 0.14.0 of Homebrew says that `--default` also installs the commands `python3`
+# and `python`, beside the command of the minor version, like `python3.13`. It
+# puts them in the folder that `uv python dir --bin` prints, which was
+# `~/.local/bin` on a Mac under macOS 27.3.1. `/etc/paths` does not list that
+# folder. With that `PATH`, the shell finds the `python3` of uv before the stub
+# of `/usr/bin`, and also finds a `python`. No test installed a Python with uv.
+#
 # A setup script of 2024 installs pyenv. It says that tools of macOS rely on
 # Python, and that a developer must not change the Python of the system. In a
 # scan of the system volume of macOS 27.3.1 without root, 8 files name Python
@@ -2082,6 +2104,14 @@ roles = ["workstation"]
 # Ghostty 1.2.3 still read only `config`: the name `config.ghostty` came with
 # Ghostty 1.3.0.
 #
+# The documentation of Ghostty 1.3.1 gives `true` as the default of
+# `copy-on-select` on macOS, which copies a selection to the selection clipboard
+# when the app supports one. On macOS, Ghostty 1.3.1 keeps that clipboard in a
+# pasteboard of its own, `com.mitchellh.ghostty.selection`, which a middle click
+# pastes. Ghostty 1.4.0 copies no selection by default on macOS, and its value
+# `clipboard` copies a selection to the clipboard of macOS alone. A setup
+# playbook of 2026 sets `clipboard`.
+#
 # A dotfiles repository of 2017 to 2023 keeps the settings of iTerm2 in a folder
 # of the repository. Its installer of 2017 sets `LoadPrefsFromCustomFolder` to
 # `true` and `PrefsCustomFolder` to that folder, in the domain
@@ -2309,6 +2339,13 @@ roles = ["workstation"]
 # `listchars` also made them work, with no locale variable or with `LC_ALL=C`. A
 # dotfiles repository of 2026 first replaced these characters with ASCII ones,
 # then put that line at the top of its `.vimrc`.
+#
+# A setup playbook of 2026 sets the characters `▸·`, `·` and `␣` in `listchars`
+# from the `init.lua` of Neovim. In a test on macOS 27.3.1, with no locale
+# variable or with `LC_ALL=C`, the Neovim 0.13.0 of Homebrew kept `utf-8` as its
+# `encoding`. It took these values with no error, from an `init.lua` that set
+# them and from an `init.vim` that held `set listchars=tab:▸·,trail:·,nbsp:␣`.
+# Under `LC_ALL=C`, `/usr/bin/vim` failed on that `init.vim` with `E1512`.
 #
 # A setup of 2022 copies the entry of kitty into `~/.terminfo/78/xterm-kitty`,
 # as a fix for SSH. It also links `~/.terminfo/61/alacritty` to the entry in the

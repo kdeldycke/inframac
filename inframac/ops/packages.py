@@ -597,6 +597,15 @@ its `ruby` does not run in place of `/usr/bin/ruby`. In Homebrew 7.0.22, the
 its line has no `link` option. The `.zshrc` beside that Brewfile puts the
 `opt/ruby/bin` folder of the prefix first in `PATH`.
 
+In Homebrew 7.0.22, the `postgresql@17` formula 17.12 is keg-only, as an
+alternate version of another formula: Homebrew does not link its commands into
+`/opt/homebrew/bin` under their own names. Its caveats say that it creates a
+database cluster in `/opt/homebrew/var/postgresql@17`. After the install, the
+source of the formula links each of its commands into `/opt/homebrew/bin` with
+the suffix `-17`, like `psql-17`. A setup playbook of 2026 installs that formula
+and changes no `PATH`. macOS 27.3.1 ships no `psql`, so with that setup, the
+shell finds `psql-17`, and no `psql`. No test installed the formula.
+
 A setup playbook of 2024 dropped the `rancher` cask, as it says that Rancher
 Desktop conflicts with Docker Desktop, which it installs with the `docker`
 cask. In Homebrew 7.0.22, the cask of Docker Desktop is `docker-desktop`, to

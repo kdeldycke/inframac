@@ -841,6 +841,15 @@ roles = ["owner"]
 # 27.3.1, `com.apple.systempreferences` is the bundle ID of System Settings. No
 # test checked whether other apps read the key in this domain.
 #
+# In the sources of Ghostty 1.4.0, its option `window-save-state` writes this
+# key in the domain of the app, `com.mitchellh.ghostty`: `true` for `always`,
+# and `false` for `never`. With `default`, the default value, Ghostty deletes
+# the key from that domain. A comment there says that the key is the only way to
+# control whether macOS restores the windows of the app. The documentation of
+# the option says that with `default`, Ghostty saves its windows only when it is
+# forced to quit, or when that save is on for the whole system in System
+# Settings. A setup playbook of 2026 sets `always`.
+#
 # ```{todo}
 # On a test Mac, in an account where this record applied, open a document in
 # TextEdit, quit TextEdit, then open it again. Delete the key, and do the same.
