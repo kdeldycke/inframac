@@ -198,6 +198,11 @@ restart = ["Finder"]
 # A report on macOS 26 says that with this key, Finder also shows `.app` after
 # the name of each app, like `Safari.app`, and that no setting of macOS hides
 # that extension alone.
+#
+# A setup script of 2018 writes this key to `com.apple.finder`, the domain of
+# Finder, in place of the global domain. Finder of macOS 27.3.1 carries the key:
+# no test checked whether a key there takes the place of the global one, as it
+# does for `AppleShowAllFiles`.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleShowAllExtensions"

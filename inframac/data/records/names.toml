@@ -14,6 +14,13 @@
 # dictionary of that file holds `ComputerName` and `HostName` in its own
 # `System` dictionary, and `LocalHostName` in `Network`, then `HostNames`.
 #
+# On macOS 27.3.1, the manual page of `scutil` calls `ComputerName` the
+# user-friendly name of the system, and `LocalHostName` its local Bonjour host
+# name. It says that `--set` needs root. The strings of the Sharing pane of
+# System Settings hold the label *Local hostname*, and the text *Computers on
+# your local network can access your computer at:*, then a name with `.local`
+# at its end.
+#
 # A setup script of 2026 builds the name of a Mac from the `product-name`
 # property that `ioreg -l` prints, like `MacBook Pro (16-inch, 2021)`: it takes
 # the year, or the chip on newer Macs, like `M6`. On a laptop under macOS
