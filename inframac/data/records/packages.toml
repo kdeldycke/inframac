@@ -39,6 +39,21 @@
 # the error `Unable to get active developer directory`: no test checked when
 # `-p` prints it, or with which exit code.
 #
+# A dotfiles repository of August 2026, which names no version of macOS, says
+# that on a Mac fresh from the factory, `xcode-select -p` prints the path of a
+# folder that holds only stubs. So it counts the tools as installed only when
+# `usr/bin/clang` and `usr/bin/git` of that folder are programs, or when
+# `pkgutil` finds the receipt `com.apple.pkg.CLTools_Executables` and
+# `/Library/Developer/CommandLineTools/usr/bin/clang` exists. No test on such a
+# Mac checked it.
+#
+# ```{todo}
+# On a test Mac with no Command Line Tools and no Xcode, like one just erased,
+# run `xcode-select -p`, and read its output and its exit code. If it prints a
+# folder and exits with 0, make the `command-line-tools` check also test that
+# `usr/bin/clang` of that folder exists.
+# ```
+#
 # A setup script of 2016, still kept in 2026, runs
 # `sudo xcode-select -switch /usr/bin` when the folder that
 # `xcode-select -print-path` prints does not exist, and calls this step the

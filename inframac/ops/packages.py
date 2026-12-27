@@ -168,6 +168,20 @@ In Homebrew 7.0.22, `brew tap homebrew/core` stops with
 dependency that failed to install: it installs the other lines, then reports
 the failure.
 
+A dotfiles repository of August 2026 says that one line of its Brewfile that
+named no package stopped `brew bundle` before any install. Bundle first ran one
+`brew fetch` on each package to install. Its failure printed
+`` `brew bundle` failed! Failed to fetch `` with the names of all these
+packages, then `Error: No available formula with the name` and the bad name. A
+cask that `homebrew/cask` no longer held stopped each run the same way. The log
+of Homebrew shows that this fetch came with 5.0.8, and left with 6.0.20. In the
+source of Homebrew 7.0.22, `brew bundle install` puts each formula and cask
+that it can load, with no option of its own, in one `brew install`, then
+installs each other line alone: a line that names no package fails alone, and
+the other lines install. It then prints
+`` `brew bundle` failed! {n} Brewfile dependencies failed to install ``, and
+exits with 1.
+
 A Brewfile of 2018 taps `caskroom/cask`, `caskroom/fonts` and two other taps of
 the user `caskroom`. Homebrew 7.0.22 stops on each one with the tap that
 replaced it, like `caskroom/fonts was moved. Tap homebrew/cask-fonts instead.`
@@ -424,6 +438,25 @@ if its bundle versions match those of the cask, or with no check for a cask
 marked `auto_updates`. `--force` replaces the app. mpm 8.4.0 installs a cask
 with neither option.
 
+A font cask meets the same check in `~/Library/Fonts`. A dotfiles repository of
+August 2026 says that a cask of a font failed at each run, as that folder held
+older files of the same font, put there by hand in 2024, which Homebrew did not
+adopt. It also says that an older copy of a font can register the same family
+as the cask, and that macOS then picks one of the two by itself. No test
+checked these claims. The source of Homebrew 7.0.22 shows the errors of the
+check. Without `--adopt`, it stops with `It seems there is already a Font at`
+and the path of the file. With `--adopt`, it compares the two files with
+`diff`, as a font holds no `Info.plist`, and stops with
+`It seems the existing Font is different from the one being installed.` when
+they differ. `brew bundle install` gives `--adopt` to each cask that it
+installs, unless `--force` is set.
+
+The same repository says that on macOS 14.4.1, a cask that needs macOS 15
+failed at each run with
+`Error: {cask}: {cask}: This cask does not run on macOS versions older than Sequoia.`
+`brew info --json=v2 --cask {cask}` gives that need in `depends_on.macos`: on
+macOS 27.3.1, Homebrew 7.0.22 printed `{">=": ["15"]}` there for such a cask.
+
 In Homebrew 7.0.22, a cask whose artifact is an installer package runs
 `/usr/sbin/installer` as root, through `sudo`. `sudo` then asks for the password
 of the account, unless it has cached credentials or a rule with no password.
@@ -589,7 +622,12 @@ files, only `font-sauce-code-pro-nerd-font` 3.5.1 puts files in a home folder:
 its 42 font files. The Monokai Soda profile of Terminal names the regular one,
 `SauceCodeProNF`. A setup script of 2026 for macOS 26.0.1 says that `NSFont`
 may not find a font that a cask has just installed, until the account logs out
-and in, or opens Font Book once: no test checked it. The `--fontdir` option,
+and in, or opens Font Book once: no test checked it. A dotfiles repository of
+2026 says that `system_profiler SPFontsDataType` listed the fonts of a cask 14
+seconds after Homebrew put their files in `~/Library/Fonts`, and that macOS
+also reads the fonts of a subfolder, like `~/Library/Fonts/Licensed`: no test
+checked these claims. On a laptop under macOS 27.3.1, that command took 8.8
+seconds, and listed 274 font files. The `--fontdir` option,
 which `HOMEBREW_CASK_OPTS` gives to each cask command, picks another folder,
 like `/Library/Fonts`.
 On macOS 27.3.1, that folder belongs to root and to the group `admin`, with the
