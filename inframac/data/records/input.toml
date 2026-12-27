@@ -855,7 +855,8 @@ roles = ["owner", "admin", "guest"]
 # `defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add`,
 # which keeps the other entries of the dictionary. A report on macOS 26.5.2 says
 # that the shortcut of 60 switches the input source, then switches back 100 to
-# 500 ms later, when the two keys go up at the same moment.
+# 500 ms later, when the two keys go up at the same moment. On macOS 27.3.1, the
+# table puts 60 and 61 in the Input Sources group.
 #
 # A setup script of 2025 turns 60 on with the `parameters` 65535, 49 and 786432,
 # and calls that shortcut Option-Space. The table gives 61 the key code 49 with

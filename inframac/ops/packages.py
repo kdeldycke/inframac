@@ -623,6 +623,10 @@ The dry run of `brew install` lists the casks before that check, then stops:
 `brew install --dry-run --cask alacritty` printed `Would install 1 cask:` and
 the name, and exited with 0.
 
+In Homebrew 7.0.22, the `rar` cask 7.23, which installs the `rar` and `unrar`
+commands of RARLAB, is disabled from 2026-09-01 too, for the same reason. A
+setup guide of November 2026 adds it to its casks.
+
 A setup script of 2022 to 2025 installs the `flipper` cask, a debugger of
 mobile apps. Homebrew deprecated that cask from 2024-12-01 and disabled it from
 2025-12-01, as its app is discontinued. It removed the cask on 2026-12-02, and
