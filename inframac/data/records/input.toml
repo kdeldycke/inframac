@@ -967,6 +967,11 @@ roles = ["owner", "admin", "guest"]
 # domain of that app, which the app reads only when it starts. The same report
 # says that the list offers only the apps that declare their languages in
 # `CFBundleLocalizations` of their `Info.plist`.
+#
+# A setup guide of 2019 restarts the Mac after a change of the language in
+# Language & Region. On macOS 27.3.1, these settings carry the question *Your
+# primary language has changed. Do you want to restart your computer now?* and
+# the text *Some applications may not use the new language until you restart.*
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleLanguages"

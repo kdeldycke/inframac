@@ -26,6 +26,12 @@
 # the year, or the chip on newer Macs, like `M6`. On a laptop under macOS
 # 27.3.1, that property held the name of the model, the size of its screen and
 # the kind of its display, with no year and no chip.
+#
+# A setup guide of 2019 changes the Bluetooth name of a Mac in the Sharing
+# pane, where the computer name is. On macOS 27.3.1, `bluetoothd` imports
+# `SCDynamicStoreCopyComputerName`, which reads `ComputerName`, and carries
+# `Hostname has been set to "%s"`. No test read the name that a nearby device
+# shows.
 [[machine-name]]
 setting = "ComputerName"
 root = true

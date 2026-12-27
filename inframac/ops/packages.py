@@ -846,6 +846,10 @@ tools are in place.
 lists no `-v`. Reports on macOS 10.12.6 and 10.14 say that `-v` fails with
 `softwareupdate: invalid option -- v`.
 
+A setup guide of 2021 runs `xcode-select install`, with no dashes. On macOS
+27.3.1, that command fails with `xcode-select: error: invalid argument 'install'`,
+prints the usage of `xcode-select`, and exits with 1.
+
 A setup script of 2026 says that over SSH, `xcode-select --install` fails with
 `no install could be requested (perhaps no UI is present)`, as it asks the
 window server for its dialog. It also says that the download often fails with
