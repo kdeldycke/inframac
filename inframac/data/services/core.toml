@@ -510,6 +510,8 @@ description = "Frees purgeable space, like old local snapshots, when the disk fi
 #
 # The manual page of `diskutil` of macOS 27.3.1 says that the APFS volumes of a container share its free space: a volume has no fixed size. `diskutil apfs addVolume` takes `-reserve` for a minimum size and `-quota` for a maximum size. Without them, a volume added to the container of the startup disk can take all of its free space, which the startup volumes need too.
 #
+# On macOS 27.3.1, the root of the startup volume is read-only, and the manual page of `synthetic.conf`, of 2019, says how to get an empty folder or a link there, like a mount point. `/etc/synthetic.conf`, or a file of `/etc/synthetic.d`, names one of them per line. `apfs.util` reads `/etc/synthetic.conf` early in the startup, and the kernel creates its entries. An entry goes away only after its line leaves the file and the Mac restarts. A dotfiles repository of 2026 lists the steps to remove a volume that a package manager mounts at the root: delete the line of its folder from `/etc/synthetic.conf` and from `/etc/fstab`, delete the volume with `diskutil apfs deleteVolume`, then restart. A Mac under macOS 27.3.1 had no `/etc/synthetic.conf` and no `/etc/synthetic.d`.
+#
 # A setup script of 2026 sets `DADisableEjectNotification` to `true` as root, in `/Library/Preferences/SystemConfiguration/com.apple.DiskArbitration.diskarbitrationd.plist`, to stop the notice that a disk was not ejected properly. It then stops `diskarbitrationd` with `pkill`, and `launchd` starts it again. On macOS 27.3.1, the binary of `diskarbitrationd` carries that key, `DADisableUnreadableNotification` and `DADisableUnrepairableNotification`, the path of that file, and the path of `autodiskmount.plist` in the same folder. The agent [`com.apple.DiskArbitrationAgent`](com.apple.DiskArbitrationAgent.md) carries the title *Disk Not Ejected Properly*. A laptop under that version had neither file: no test checked the keys.
 program = "/usr/libexec/diskarbitrationd"
 starts = ["kept alive", "on demand"]
@@ -552,7 +554,9 @@ description = "Passes notifications between the processes of each account."
 [daemon."com.apple.dynamic_pager"]
 # Its manual page names `/private/var/vm/swapfile*` for the swap files, and its property list passes no `-F` to change that name. On a desktop under macOS 27.3.1, the swap file `swapfile0` sat on an APFS volume of its own, mounted at `/System/Volumes/VM`, and `/private/var/vm` held only `sleepimage`, the `hibernatefile` that `pmset -g` names.
 #
-# On a desktop under macOS 27.3.1, `swapfile0` held 1 GB.
+# On macOS 27.3.1, `sysctl vm.swapusage` prints the total, the used and the free space of the swap files on one line, then `(encrypted)`.
+#
+# On a desktop under macOS 27.3.1, `swapfile0` held 1 GB. On a laptop with 128 GB of memory under the same version, `sysctl vm.swapusage` printed `total = 1024.00M  used = 156.19M  free = 867.81M  (encrypted)`.
 program = "/sbin/dynamic_pager"
 starts = ["kept alive"]
 added = "15.8.2"
@@ -1241,6 +1245,10 @@ added = "15.8.2"
 description = "Creates and cleans the temporary folders."
 
 [daemon."com.apple.trustd"]
+# On macOS 27.3.1, `/usr/bin/openssl` is LibreSSL 3.3.6, which trusts the roots of a file, not those of the keychains. `openssl version -a` prints `OPENSSLDIR: "/private/etc/ssl"`, and its default store is the file `cert.pem` of that folder. That file held 123 roots, and the System Roots keychain, `/System/Library/Keychains/SystemRootCertificates.keychain`, held 148: 84 were in both. `openssl verify` refused a root that only the keychain held, with `error 18 at 0 depth lookup:self signed certificate`, and accepted a root that both held. With `SSL_CERT_FILE` set to a file that held the first root, it gave the same two results.
+#
+# A dotfiles repository of October 2026 deletes from `/private/etc/ssl/cert.pem`, as root, each root whose public key has one of the three SHA-256 hashes of an advisory of that month on eMudhra. It says that an update of macOS puts the file back. On macOS 27.3.1, that file had the date and time of `/System/Library/CoreServices/SystemVersion.plist`, and no `restricted` flag of SIP. It held none of these keys, and no root of eMudhra or of its emSign brand. The trust store of macOS, at version `2026111800` in `/System/Library/Security/Certificates.bundle`, lists `AAA Certificate Services` among its trusted roots, and the System Roots keychain holds that root. Its public key has one of the three hashes: `bd153ed7b0434f6886b17bce8bbe84ed340c7132d702a8f4fa318f756ecbd6f3`. Neither the trust store nor that keychain held a root of eMudhra.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/libexec/trustd"
 starts = ["on demand"]

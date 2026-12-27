@@ -229,6 +229,24 @@ roles = ["workstation", "owner"]
 # that of AdGuard, with `--use-system-ca` or `NODE_USE_SYSTEM_CA=1`. A setup of
 # 2022 sets `NODE_EXTRA_CA_CERTS` to the file of Homebrew on macOS, which adds
 # the roots of that file.
+#
+# On macOS 27.3.1, `/usr/bin/openssl verify` refused the root of AdGuard, with
+# `error 18 at 0 depth lookup:self signed certificate`, and accepted it with
+# `-CAfile` and the file of that root: the LibreSSL of macOS trusts the roots of
+# `/private/etc/ssl/cert.pem` alone. See the notes of `com.apple.trustd` on the
+# services page.
+#
+# pip 26.3, of the `python@3.15` formula of Homebrew, checks the certificate of
+# a server with `SecTrustEvaluateWithError` of the Security framework, through
+# its `truststore` package, and adds the roots of its `certifi` package. In that
+# formula, the `cacert.pem` of `certifi` is a link to
+# `/opt/homebrew/etc/ca-certificates/cert.pem`. `--use-deprecated=legacy-certs`,
+# or `PIP_USE_DEPRECATED=legacy-certs`, turns `truststore` off: pip then checks
+# the server against that file alone, or against the file that `--cert` or
+# `REQUESTS_CA_BUNDLE` names. A dotfiles repository of 2026 sets
+# `PIP_USE_DEPRECATED` and `REQUESTS_CA_BUNDLE`, so that pip trusts the roots of
+# one file and not those of the keychains. No test checked pip with the HTTPS
+# filter on.
 [[defaults]]
 domain = "com.adguard.mac.adguard"
 key = "FilterHttps"

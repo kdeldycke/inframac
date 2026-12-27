@@ -915,6 +915,18 @@ roles = ["owner", "admin", "guest"]
 # display, and 28 and 29 after the moves to the Space at the left and at the
 # right.
 #
+# A dotfiles repository of 2026 prints the shortcuts that are on for an account,
+# with a name for each number from a table of its own. Many of these names
+# belong to other numbers. On macOS 27.3.1, the `DefaultShortcutsTable.xml` of
+# the Keyboard settings gives the names and the keys of its 7, 51, 52, 53 and 57
+# to 13, 9, 10, 11 and 8. It gives the names of its 59, 162, 163 and 175 to 52,
+# 163, 175 and 162, and those of its 215, 216 and 222 to 53, 54 and 190. The
+# table gives 160 to *Show Apps*, in the Spotlight group, and 163 to *Show
+# Notification Center*, in the Mission Control group, both with no key. The
+# entries of 53 and 54 also name 55 and 56, in a second key that starts with
+# `prefs_`. The table lists no 51, and no 176, the number that the repository
+# gives to Siri.
+#
 # A script of 2021 moves to Desktop 1 to 10 with SIP on: it presses Control and
 # the digit of the Desktop through System Events. It gives the key codes 18, 19,
 # 20, 21, 23, 22, 26, 28 and 25 to the digits 1 to 9, and 29 to 0, the same
