@@ -420,6 +420,23 @@ roles = ["workstation"]
 # page of `zshzle` says that this widget deletes from the start of the line to
 # the cursor.
 #
+# In the sources of iTerm2 3.7.11, a profile can load the preset
+# *Natural Text Editing* into its key mappings. That preset sends `^[b` and
+# `^[f` for Option with Left and Right, and `^A` and `^E` for Command with them.
+# It sends `^[^?` for Option with Delete, `^U` for Command with Delete, `^[d`
+# for Option with Forward Delete, and `^D` for Forward Delete. Without the
+# preset, iTerm2 sends `\E[3~` for Forward Delete, which `/etc/zshrc` binds to
+# `delete-char`. On macOS 27.3.1, the `StandardKeyBinding.dict` of AppKit binds
+# Command with Delete to `deleteToBeginningOfLine:` in a text field. In a test
+# with zsh 5.9 under macOS 27.3.1 and the bindings of `/etc/zshrc`, `^U` deleted
+# the whole line, also the text after the cursor. `^D` deleted the character
+# under the cursor, but on an empty line it ended the shell: `stty -a` showed
+# `eof = ^D`, and `IGNORE_EOF` was off. On an empty line, `\E[3~` left the shell
+# running. When a profile holds a mapping that the preset lacks, iTerm2 first
+# asks whether to remove all its mappings, and *Keep* merges the preset into
+# them. A guide of 2026 loads the preset, to move and delete by word with
+# Option. No test checked iTerm2.
+#
 # On macOS 27.3.1, `stty -a` in a pseudo-terminal that `script` opens shows
 # `ixon` and `ixany`, with `stop = ^S`. So Ctrl+S stops the output of the
 # terminal, and any key starts it again. A dotfiles repository of 2013 runs
@@ -1946,6 +1963,20 @@ roles = ["workstation"]
 # the default in `Default Bookmark Guid`. The file of the guide holds
 # `"Default Bookmark": "No"`, so its profile does not become the default. No
 # test checked iTerm2.
+#
+# In the sources of iTerm2 3.7.11, the color preset *Solarized Dark* gives color
+# 8, bright black, `#002b36`, the color of the background. The dark mode of the
+# preset *Solarized* does the same. Its light mode gives color 7, white,
+# `#eee8d5`, on a background of `#fdf6e3`. The minimum contrast of a profile is
+# 0 by default, so iTerm2 shows these colors as they are. zsh-autosuggestions
+# 0.7.1 shows its suggestions in color 8 by default, with `fg=8` in
+# `ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE`. A guide of 2026 picks the preset
+# *Solarized* and sets that variable to `fg=white`. So the suggestions show in
+# dark mode, but hardly in light mode. No test checked iTerm2.
+#
+# In the sources of iTerm2 3.7.11, a profile keeps 1000 lines of scrollback by
+# default, in `Scrollback Lines`. Its option *Unlimited scrollback* sets
+# `Unlimited Scrollback` to true. No test checked iTerm2.
 #
 # A setup of 2026 says that `sudo` drops `TERMINFO`, which Ghostty sets to a
 # folder in its bundle. In a session of Ghostty, it adds
