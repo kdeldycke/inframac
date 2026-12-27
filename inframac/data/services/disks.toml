@@ -130,6 +130,8 @@ starts = ["on demand"]
 added = "26.7.2"
 
 [daemon."com.apple.storagekitd"]
+# On macOS 27.3.1, Disk Utility links the private framework `StorageKit`, and `storagekitd` carries the methods of the erase, like `SK_DM_securelyEraseDisk:level:count:force:reply:`. Before it erases an external disk, Disk Utility warns that its data `may still be accessible with recovery tools`. A restore guide of May 2026 says that its *Security Options* offered no level but *Fastest* for an external SSD, and fills the new volume with `dd if=/dev/urandom` until the disk is full. The manual page of `diskutil` calls such passes unsafe on modern drives, as the notes of [`com.apple.cache_delete`](com.apple.cache_delete.md) say.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, for the system.
 program = "/usr/libexec/storagekitd"
 starts = ["on an event", "on demand"]

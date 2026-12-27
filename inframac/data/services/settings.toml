@@ -4,6 +4,8 @@ cost = "System Settings and the settings actions of Shortcuts and Spotlight stop
 
 [daemon."com.apple.erasecontentsettingshelperd"]
 # On macOS 27.3.1, `TransferResetExtension`, the extension of System Settings named *Transfer or Reset*, carries the string `Erase All Content`. A report says that Erase All Content and Settings needs a Mac with Apple silicon or the T2 chip, and macOS 12 or later, and that from macOS 13 it is in System Settings > General > Transfer or Reset.
+#
+# On macOS 27.3.1, `Erase Assistant.app` lists `Apple Account`, with `%@ will be signed out`, and `Find My & Activation Lock` among what the erase does. It asks for the password of the Apple Account to turn off Find My, and says that the Mac then also signs out of Apple Music, Apple Podcasts, Apple TV, Apple News, the App Store and other Apple services. A restore guide of May 2026 turns off Find My and signs out of the Apple Account, Messages, FaceTime and the App Store by hand before the erase: no test checked which of these steps the erase does itself.
 program = "/System/Library/PrivateFrameworks/DeauthorizationKit.framework/Versions/A/Resources/erasecontentsettingshelperd"
 starts = ["on demand"]
 added = "15.8.2"

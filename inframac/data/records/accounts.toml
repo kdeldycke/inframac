@@ -39,6 +39,15 @@ roles = ["owner", "admin"]
 # creates the folder, with no message, before it adds a host key to
 # `~/.ssh/known_hosts`. No test checked it on an account with no `~/.ssh`.
 #
+# A restore guide of May 2026 says that on a new Mac, the first
+# `ssh -T git@github.com` fails with `Host key verification failed`, and writes
+# the host keys of `github.com` with `ssh-keyscan` first. On macOS 27.3.1, the
+# manual page of `ssh_config` says that by default, `ssh` adds a new host key to
+# `~/.ssh/known_hosts` only after the user confirms it. `/usr/bin/ssh` carries
+# that error beside its question
+# `Are you sure you want to continue connecting (yes/no/[fingerprint])?`: no
+# test checked when the error comes in place of the question.
+#
 # To change the picture of an account, the same setup deletes its `JPEGPhoto`
 # and `Picture` attributes with `dscl`, then sets `Picture` to the path of an
 # image. On macOS 27.3.1, `/Library/User Pictures` holds the pictures of macOS

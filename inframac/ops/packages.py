@@ -303,6 +303,17 @@ uv. Its help gives an option that leaves out each kind of line, like
 `--no-vscode`, `--no-uv`, `--no-go`, `--no-cargo` and `--no-npm`, and a variable
 for each, like `HOMEBREW_BUNDLE_DUMP_NO_VSCODE`.
 
+In the source of Homebrew 7.0.22, `brew bundle install` looks for `npm` in the
+`PATH` of the shell, but runs it with the `PATH` of Homebrew, to which it adds
+the `opt/node/bin` folder of the prefix alone. Inside a command of Homebrew
+7.0.22 on macOS 27.3.1, that `PATH` held the shims of Homebrew, `/usr/bin`,
+`/bin`, `/usr/sbin` and `/sbin`. The `npm` script of the `node` formula 26.15.1
+starts with `#!/usr/bin/env node`, and the `node@24` formula 24.24.0 is
+keg-only. A restore script of May 2026 says that each `npm` line of its Brewfile
+failed with `env: node: No such file or directory`, until it put the
+`opt/node@24/bin` folder first in `PATH`. In that source, the `PATH` of the
+shell does not reach `npm`: no test checked it.
+
 In the source of Homebrew 7.0.22, `brew bundle dump` adds
 `restart_service: :changed` to the line of each formula whose service runs,
 unless `--no-restart` is set. `brew bundle install` starts the service of a
@@ -597,6 +608,16 @@ The `docker-desktop` cask 4.103.0 links the `docker` command of the app to
 `/usr/local/bin/docker` at install, with two credential helpers and
 `kubectl.docker`. A setup script of August 2026 says that the command can still
 need a first launch of Docker Desktop: no test checked it.
+
+The `docker-desktop` cask 4.103.0 also links the `docker-compose` plugin of the
+app to `/usr/local/cli-plugins/docker-compose`. On a Mac under macOS 27.3.1,
+`/usr/local` belonged to `root`, with the mode `drwxr-xr-x`, and held no
+`cli-plugins`. In the source of Homebrew 7.0.22, a cask creates the missing
+folder of a link with `mkdir -p`, and runs that command and `ln` again through
+`sudo` when they fail. A restore script of May 2026 says that
+`brew bundle install` failed on this cask until it created that folder with
+`sudo` and gave it to the account with `chown`. It says that Homebrew cannot ask
+for the password of `sudo` there: no test checked it.
 
 On 2026-12-26, the API of Homebrew also mapped `cursor` to `grok-build-app`,
 which installs `Grok Build.app`, and `amazon-q` to `kiro-cli`.

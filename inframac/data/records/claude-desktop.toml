@@ -46,6 +46,27 @@ launchChromeImportPrompt = "dismissed"
 # On a desktop under macOS 27.3.1, with Claude Desktop 20.3155.1, that bundle
 # held `rootfs.img`, a sparse disk image of 10 GiB with 5.5 GiB allocated, and
 # `rootfs.img.zst`, of 1.6 GiB.
+#
+# A restore guide of May 2026 also leaves `vm_bundles` out of its backups. On a
+# desktop under macOS 27.3.1, `tmutil isexcluded` printed `[Included]` for
+# `vm_bundles/claudevm.bundle`, and `[Excluded]` for `~/Library/Caches`: Time
+# Machine backs the bundle up.
+#
+# ```{todo}
+# On a test Mac, delete `vm_bundles/claudevm.bundle` while Claude Desktop is
+# closed, then start a Cowork session. If the app builds the bundle again, leave
+# `vm_bundles` out of the backups of each account. A `time-machine-exclusion`
+# record takes a fixed path, with no `{home}`.
+# ```
+
+# A restore guide of May 2026 says that Claude Desktop keeps the sessions of
+# Cowork on the Mac alone, in `local-agent-mode-sessions`, in folders named
+# after the account. It copies them to a new Mac while the app is closed, and
+# leaves out `config.json`, as it says that this file holds the OAuth tokens of
+# the old Mac. It says that a rename of `remoteToolsDeviceName` of `preferences`
+# to the name of the old Mac brought back no session. On a desktop under macOS
+# 27.3.1, with Claude Desktop 20.3155.1, that key held the name of the Mac, and
+# `localAgentModeTrustedFolders` the list of the trusted folders.
 
 # Claude Desktop 20.3155.1 writes its Quick Actions to `~/Library/Services`, as
 # `Claude - {id}.workflow`, from templates that the app carries. On a Mac under

@@ -73,6 +73,19 @@ folder holds deny ACLs of macOS too: on a desktop under macOS 27.2.1,
 `~/Library` and `~/.Trash` carried `group:everyone deny delete`, which a record
 on the whole home folder would clear.
 
+A restore guide of May 2026 found the entry
+`group:everyone deny add_file,delete,add_subdirectory,delete_child,writeattr,writeextattr,chown`
+on the folders that a first copy out of a Time Machine backup made. A later copy
+into them with `ditto` failed, even for their owner, until `chmod -RN` cleared
+the lists. On macOS 27.3.1, the manual page of `ditto` says that it copies the
+access control lists unless `--noacl` is given. It also says that `ditto` does
+not change the mode, owner, group, extended attributes or access control lists
+of the folders that already exist in the destination. The guide says that
+`rsync` leaves files named `.BC.T_{random}` when a copy stops. On macOS 27.3.1,
+the shared cache holds that pattern in the copier of the private framework
+`Bom`, which `/usr/bin/ditto` links. `/usr/bin/rsync`, which is openrsync, does
+not link `Bom`.
+
 A `checkout` record reports the files of a git checkout that a run changed, like
 the lines that the zinit installer appended to `.zshrc` through its link into
 the dotfiles. The files that were already changed before the run do not count.

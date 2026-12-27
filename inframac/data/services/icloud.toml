@@ -44,6 +44,8 @@ first-seen = "27.2.1"
 #
 # A script of December 2026 frees the local copies of the files of Google Drive, once they are uploaded. It reads the state of each file with `fileproviderctl evaluate {path}`, whose output holds `isUploaded = 1;` once the file is uploaded, and `isUploading = 1;` while it uploads. It then evicts the file with `evictUbiquitousItem(at:)` of `FileManager`. On macOS 27.3.1, the help of `fileproviderctl` gives `evaluate {item}`, which evaluates the actions and decorations of Finder on an item, and its binary carries `isUploaded` and `isUploading`: no test checked the eviction.
 #
+# A restore guide of May 2026 restarts `fileproviderd` and Finder with `killall` when Finder hangs, and turns off the sync of the desktop and the documents to iCloud Drive: no test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
 #
 # On macOS 27.2.1, with this agent off in an `admin` or `guest` session, Finder retried its lookup of `com.apple.FileProvider` 185,732 times in 14 minutes and used about 65% of a core, for as long as the session ran. With the agent loaded in the same session, Finder went down to 0%. So a record turns it on in these sessions, which clears the `disabled` override of an earlier run.
@@ -71,6 +73,8 @@ first-seen = "27.2.1"
 # ```
 #
 # A setup of 2024, which names no version of macOS, finds the files of iCloud Drive that are not on the Mac by their placeholders, named `.{name}.icloud`, and downloads each one with `brctl download {name}`. It restarts the sync with `killall bird` and `killall cloudd`. In April 2025, it added a function that downloads a file by reading its first byte, with `head -c 1`. On macOS 27.3.1, the manual page of `brctl` gives `download` and `evict`, which download and evict the local copy of the document at a path: no test checked the placeholders or these commands.
+#
+# A restore guide of May 2026 says that with *Optimize Mac Storage*, a file of the desktop or the documents that only iCloud holds stays on the Mac as a placeholder with no content, and that Time Machine backs up the placeholder alone. It says that when the sync of these folders stops, macOS keeps the files that the Mac held in `~/iCloud Drive (Archive)`. On macOS 27.3.1, `iCloudDriveCore.framework` names that folder `iCloud Drive (Archive)` in English: no test checked the backups.
 #
 # A troubleshooting script of 2026 checks the sync of iCloud Drive with `brctl status`, `brctl accounts -w` and `brctl quota`. On macOS 27.3.1, the manual page of `brctl` lists none of these commands, but the help text of the binary does. `status` prints the items that are not fully synced up or written to the disk, `accounts` the accounts that can use iCloud Drive, and `quota` the free quota of the account. `-w` makes `accounts` wait for the accounts to load. The help text also gives `-g` to `monitor`, to print the activity of the whole iCloud Drive. `brctl` stops with `Trying to invoke brctl from a sandboxed process` when a sandboxed process starts it.
 #

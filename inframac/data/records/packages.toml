@@ -736,7 +736,11 @@ roles = ["desktop"]
 # with `Error: 2 unexpected arguments: 'signin', '{account}'` and the exit
 # code 64. A setup script of 2026 says that `mas signin` has not worked since
 # macOS 10.13, and that the `mas` lines of a Brewfile fail until the person
-# signs in to the App Store app.
+# signs in to the App Store app. A restore guide of May 2026 says that
+# `brew bundle install` passes over these lines with no error before that
+# sign-in. It reads any app that `mas list` prints as the sign of a sign-in:
+# `mas help list` of `mas` 7.0.0 describes that command as
+# `List apps installed from the App Store`.
 #
 # A setup script of October 2026 says that `mas install` asks for the sign-in
 # of an Apple Account when the App Store has none. It says that after a new

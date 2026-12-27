@@ -62,6 +62,12 @@ roles = ["base"]
 # 27.3.1, the entry of a disk held no `URL`. So a `time-machine-destination`
 # record, which finds a destination by its URL, matches no disk.
 #
+# A restore guide of May 2026 removes the destination of a disk with
+# `sudo tmutil removedestination {id}` before it erases that disk, and says that
+# Time Machine otherwise keeps trying to back up to the missing disk. On macOS
+# 27.3.1, the manual page of `tmutil` says that this verb takes the ID that
+# `tmutil destinationinfo` prints, and needs root and full disk access.
+#
 # A setup guide of 2025 adds an SMB share as a destination in System Settings,
 # turns on the encryption of its backups with a password, and sets a custom
 # *Disk Usage Limit* for it. On macOS 27.3.1, the manual page of `tmutil` names
