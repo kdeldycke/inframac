@@ -633,6 +633,10 @@ In Homebrew 7.0.22, the `rar` cask 7.23, which installs the `rar` and `unrar`
 commands of RARLAB, is disabled from 2026-09-01 too, for the same reason. A
 setup guide of November 2026 adds it to its casks.
 
+In Homebrew 7.0.22, the `flameshot` cask 15.0.0, a screenshot tool, is
+disabled from 2026-09-01 too, for the same reason. A Brewfile of January 2026
+lists it.
+
 A setup script of 2022 to 2025 installs the `flipper` cask, a debugger of
 mobile apps. Homebrew deprecated that cask from 2024-12-01 and disabled it from
 2025-12-01, as its app is discontinued. It removed the cask on 2026-12-02, and
@@ -644,6 +648,17 @@ The same script installs `mitmproxy` with `brew install`, with neither
 `homebrew/cask` on 2023-11-03. On macOS 27.3.1, with Homebrew 7.0.22,
 `brew install --dry-run mitmproxy` printed `Would install 1 cask:`, then
 `mitmproxy`. The cask 12.3.2 depends on the arm64 architecture.
+
+A Brewfile of January 2026 installs the Azure CLI with the line
+`brew "azure-cli"`. Homebrew moved that package from `homebrew/core` to
+`homebrew/cask` in October 2026. In Homebrew 7.0.22,
+`brew install --dry-run --formula azure-cli` printed
+`No available formula with the name "azure-cli"`, then
+`It was migrated from homebrew/core to homebrew/cask.`, and exited with 1.
+With no `--formula`, `brew install --dry-run azure-cli` printed
+`Would install 1 cask:`, then `azure-cli`. In the source of that release,
+`brew bundle install` installs the formula of a `brew` line with
+`brew install --formula`, so that line fails: no test ran it.
 
 A setup of 2026 lists the cask `aerospace` in its Brewfile, and no tap for
 it. On 2026-12-26, the API of Homebrew held no cask of that name, and

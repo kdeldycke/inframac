@@ -67,6 +67,17 @@ roles = ["workstation", "owner"]
 # applies only some options, like `pinentry-program`, `default-cache-ttl` and
 # `allow-emacs-pinentry`. `allow-loopback-pinentry`, which the script also
 # sets, is not one of them.
+#
+# A setup script of 2023 appends `pinentry-program $(which pinentry-mac)` to
+# `~/.gnupg/gpg-agent.conf`, as the third line of that file. Its Brewfile
+# installs GnuPG with no pinentry-mac. With no pinentry-mac in `PATH`,
+# `/usr/bin/which` prints nothing, so that line names no program. In a test on
+# macOS 27.3.1 with GnuPG 2.5.24, gpg-agent then stopped as it read the file,
+# with `gpg-agent.conf:3: missing argument` and the exit code 2.
+# `gpg-connect-agent`, which starts the agent when none runs, waited 8 seconds
+# for it, then failed with
+# `can't connect to the gpg-agent: IPC connect call failed`. Without that line,
+# the agent started.
 [[link]]
 path = "/opt/homebrew/opt/pinentry/bin/pinentry"
 target = "/opt/homebrew/bin/pinentry-mac"

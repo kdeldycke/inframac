@@ -2,6 +2,12 @@
 # a file through its link, like zinit appending its lines to `.zshrc`, changes
 # the repository instead. The files that were already changed before the run
 # do not count.
+#
+# A setup script of 2023 links `~/.gitconfig` to the `gitconfig` file of its
+# checkout, then sets `gpg.program` and `core.excludesFile` with
+# `git config --global`. On macOS 27.3.1, the `git` of the Command Line Tools
+# 27.3 and the `git` of Homebrew, version 2.98.0, wrote such a key into the
+# target of the link, and kept the link.
 [[checkout]]
 path = "{home}/code/dotfiles"
 roles = ["owner"]

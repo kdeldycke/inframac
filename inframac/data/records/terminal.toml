@@ -1037,6 +1037,16 @@ roles = ["workstation"]
 # `-e` before them. zsh 5.9 then printed `{file}:{line}: command not found: -e`
 # as it read the file, and ran the next lines.
 #
+# A setup script of 2023, which its readme runs with `sh`, tests for `brew` and
+# `code` with `which -s`. On macOS 27.3.1, `which` is `/usr/bin/which` in
+# `/bin/sh` and `/bin/bash`. Its `-s` prints nothing and only sets the exit
+# code, as its manual page says. With no `-s`, it also prints nothing for a
+# program that `PATH` lacks. In zsh 5.9, `which` is a builtin, the same as
+# `whence -c`, whose `-s` also prints the path with its links resolved:
+# `which -s brew` printed `/opt/homebrew/bin/brew -> /opt/homebrew/bin/brew`.
+# For a program that `PATH` lacks, that builtin prints `{name} not found` on its
+# standard output. Each `which` then exits with 1.
+#
 # A setup script of 2019 copies its Git files, `.gitconfig` and `.gitignore`,
 # to the home folder with `sudo cp -r -f ./gitfiles/* ~/`, then with
 # `./gitfiles/.*`, and from 2022 with `./gitfiles/.git*`. In a test on macOS
@@ -1643,6 +1653,14 @@ roles = ["workstation"]
 # `lsof -iTCP -sTCP:LISTEN -n -P` lists the TCP sockets that wait for a
 # connection, with their programs. Without `sudo`, it listed only the sockets of
 # the processes of the account.
+#
+# A `.zshrc` of 2026 frees a port with `lsof -ti:{port}`, then `kill -9` on
+# each process ID that it prints. The manual page of `lsof` 4.91 of macOS
+# 27.3.1 says that `-i` selects a socket when any of its Internet addresses
+# matches. In a test on that version, `lsof -ti:{port}` printed the ID of a
+# process that had connected to a local server on that port, and
+# `lsof -nP -t -iTCP:{port} -sTCP:LISTEN` did not. So such a function also
+# stops each client of the port.
 #
 # On macOS 27.3.1, `ps` has no `cmd` keyword. A `.zshrc` of 2022 sets
 # `ps -u $USER -o pid,%cpu,tty,cputime,cmd` as the command that lists the
