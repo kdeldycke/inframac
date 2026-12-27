@@ -589,6 +589,13 @@ restart = ["Finder"]
 # problems with AeroSpace, a tiling window manager that it installs. It names
 # neither the problems nor a version of macOS: no test checked them.
 #
+# A setup playbook of March 2026 writes `always` to this key. It says that
+# yabai, a tiling window manager, then tiles no new tab of Terminal as a window.
+# In the same change, it balanced the windows of a space again after each window
+# closed. Its comment says that the tabs of Terminal split the screen in half.
+# In June 2026, it dropped that rule, and turned off the tiling of the windows
+# of Terminal instead. It names no version of macOS: no test checked it.
+#
 # ```{todo}
 # On a test Mac with macOS 27.3, with this value and Amethyst on, open two
 # documents of TextEdit in tabs of one window. Write here whether Amethyst

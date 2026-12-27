@@ -73,7 +73,9 @@
 # keeps a sign-in of its own. A report of December 2026 says that Claude Code
 # printed `Not logged in` over SSH once a job of the session at the screen had
 # refreshed that sign-in, while the `launchd` jobs and the tmux panes of that
-# session still read it. No test checked these claims.
+# session still read it. No test checked these claims. A setup playbook of July
+# 2026 leaves `~/.claude.json` out of the files that it copies, as it says that
+# this file holds the OAuth tokens: no test checked it.
 [[json]]
 path = "{home}/.claude.json"
 closed = ["claude"]

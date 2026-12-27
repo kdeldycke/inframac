@@ -172,7 +172,10 @@ A dotfiles repository of 2024 installs skhd, a hotkey daemon, with
 answered for `koekeishiya/homebrew-formulae`, the repository of that tap, with
 `asmvik/homebrew-formulae`, which still holds that formula. The readme of skhd
 gives `brew install asmvik/formulae/skhd`. No test tapped
-`koekeishiya/formulae`.
+`koekeishiya/formulae`. A setup playbook of August 2026 taps both names: it
+installs skhd from `koekeishiya/formulae`, and yabai, a window manager, from
+`asmvik/formulae`. It says that the formulae of yabai in the two taps collide,
+so it installs yabai from the second one alone: no test checked it.
 
 A setup playbook of 2020 taps `adoptopenjdk/openjdk`, for its casks
 `adoptopenjdk8` and `adoptopenjdk11`. On 2026-12-27, the GitHub API answered
@@ -545,6 +548,9 @@ as one that asks for the password. The casks `xquartz`, `zerotier-one`,
 `basictex` and `virtualbox` hold such a package too. A setup playbook of 2025
 passes the password to them, after a run with no terminal stopped with
 `sudo: a terminal is required to read the password; either use the -S option to read from standard input or configure an askpass helper`.
+A setup playbook of June 2026 turns on Touch ID for `sudo` before its first
+`brew bundle`, so that the `sudo` of these casks asks for a fingerprint and
+needs no terminal: no test checked it.
 A setup guide of 2023 warns that its casks can ask for the password. Of these,
 `google-drive`, `zoom` and `git-credential-manager` hold such a package.
 On a target that inframac reaches over SSH, the restore runs `brew` as the
@@ -644,10 +650,21 @@ folder of a link with `mkdir -p`, and runs that command and `ln` again through
 `sudo` when they fail. A restore script of May 2026 says that
 `brew bundle install` failed on this cask until it created that folder with
 `sudo` and gave it to the account with `chown`. It says that Homebrew cannot ask
-for the password of `sudo` there: no test checked it.
+for the password of `sudo` there: no test checked it. A setup playbook of July
+2026 says that the first install needs `sudo`, for the helper daemons of the
+app. It also says that with the old name, `docker`, Homebrew deleted the app
+when its version differed from that of the cask, and did not adopt it: no test
+checked these claims.
 
 On 2026-12-26, the API of Homebrew also mapped `cursor` to `grok-build-app`,
 which installs `Grok Build.app`, and `amazon-q` to `kiro-cli`.
+
+In Homebrew 7.0.22, the `tailscale-app` cask 1.106.7 lists `tailscale` as an
+old name, and `brew info --cask tailscale` shows that cask. A setup playbook of
+June 2026 moved to the new name. The cask installs the app of Tailscale with
+the bundle ID `io.tailscale.ipn.macsys`, from an installer package, on macOS 13
+or later. The `tailscale` formula holds the `tailscale` command and the
+`tailscaled` daemon, which the `tailscale` record runs on a server.
 
 In Homebrew 7.0.22, the `gcloud-cli` cask 596.0.2 lists `google-cloud-sdk` as
 an old name, and `brew info --cask google-cloud-sdk` shows that cask. It keeps

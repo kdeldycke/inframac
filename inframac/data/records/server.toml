@@ -207,6 +207,23 @@ roles = ["server"]
 # the paths that root owns. If it does, add the steps of the upgrade to this
 # record.
 # ```
+#
+# In Homebrew 7.0.22, `brew services` gives a new service the label
+# `sh.brew.{formula}`, which also names its property list. Homebrew 6.0.21 and
+# earlier gave `homebrew.mxcl.{formula}`: a setup playbook of June 2026 names
+# `homebrew.mxcl.yabai` as the label of the service of yabai, a window manager.
+# The source of Homebrew 7.0.22 shows that `brew services start` changes nothing
+# for a service that `launchd` still holds under the old label. It prints
+# `a service label migration is pending`, and gives `brew services restart` to
+# move the service to the new label. This record checks the service with
+# `launchctl print system/sh.brew.tailscale` alone.
+#
+# ```{todo}
+# On a server whose `tailscaled` runs under `homebrew.mxcl.tailscale`, run
+# `check` and `apply` with `--only tailscale`. If the record still reports
+# `stopped`, make it also read the old label, or restart the service so that it
+# moves to the new label.
+# ```
 [[tailscale]]
 root = true
 roles = ["server"]
