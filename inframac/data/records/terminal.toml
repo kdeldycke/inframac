@@ -1338,6 +1338,14 @@ roles = ["workstation"]
 # `command not found: python`. A setup guide of 2018 says that macOS shipped
 # Python 2 as `python`, and a report of 2026 says that macOS 12.3 removed it.
 #
+# A setup script of 2024 installs pyenv. It says that tools of macOS rely on
+# Python, and that a developer must not change the Python of the system. In a
+# scan of the system volume of macOS 27.3.1 without root, 8 files name Python
+# in their first line, like `/usr/libexec/feedback/filevault.py`. Seven of them
+# name `python`, which `/usr/bin` lacks. The eighth, the `snseq` tool of the
+# Xsan file system, names `/usr/bin/python3`: a stub that runs the `python3` of
+# the Command Line Tools. No test ran these scripts.
+#
 # A setup script of 2017 installs `pip`, then Ansible, with `sudo easy_install`.
 # In a report of 2019 on macOS 10.14, `easy_install` builds `cryptography` 2.7
 # for the Python 2.7 of the system, and the build stops with
