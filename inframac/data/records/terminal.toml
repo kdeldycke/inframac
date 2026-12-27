@@ -189,7 +189,9 @@ roles = ["desktop", "owner"]
 # version, the digit keys type `+ěščřžýáíé`, and Shift with them types the
 # digits. Option with them types `@`, `#`, `$`, `~`, `^`, `&`, `*`, `{`, `}` and
 # a grave accent. A dotfiles repository of 2026 leaves Option as Option in
-# Terminal for these layouts.
+# Terminal for these layouts. With the British layout of that version, Shift-3
+# types `£`, and Option-3 types `#`. Another dotfiles repository of 2026 leaves
+# Option as Option in Terminal, so that Option still types `#`.
 #
 # ```{todo}
 # On a desktop under macOS 27.3.1, apply this record, then check that the
@@ -910,6 +912,18 @@ roles = ["workstation"]
 # `man ls` printed the same bytes with and without it, with backspaces on 73
 # lines. `col -bx` removed each of these backspaces, and so the bold and the
 # underline that they mark.
+#
+# On macOS 27.3.1, `/usr/bin/more` and `/usr/bin/less` are the same binary,
+# `less` 668. Its manual page says that it keeps the history of its searches and
+# shell commands in the file that `LESSHISTFILE` names, and in no file when that
+# variable is `-`. By default, the file is `$XDG_STATE_HOME/lesshst`,
+# `~/.local/state/lesshst`, `$XDG_DATA_HOME/lesshst` or `~/.lesshst`. In a test
+# with a new home folder and none of these variables, a search in `more` or in
+# `less` wrote `~/.local/state/lesshst` when that folder existed, and
+# `~/.lesshst` otherwise. When `~/.lesshst` already existed, `more` wrote to it,
+# even with `~/.local/state`. A dotfiles repository of 2026 says that `more`
+# still writes `~/.lesshst` beside the `less` of Homebrew, and sets
+# `LESSHISTFILE` to `~/.local/state/lesshst`.
 #
 # On macOS 27.3.1, `/bin/zsh` 5.9 aliases `run-help` to `man`, so `run-help cd`
 # shows the manual page `builtin(1)`. A setup that removes the alias with

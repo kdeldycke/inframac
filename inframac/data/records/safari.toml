@@ -482,6 +482,12 @@ restart = ["Safari"]
 # the record below and three more: `ShowFavorites`,
 # `ShowReadingListInFavorites` and `ShowCloudTabsInFavorites`. The shared cache
 # of macOS 27.3.1 carries these three: no test checked them either.
+#
+# A dotfiles repository of 2026 sets `ShowSiriSuggestionsPreference` to
+# `false`. The shared cache of macOS 27.3.1 carries that key beside
+# `ShowFavoritesBar-v2` and the keys of the start page, and the strings of
+# Safari name a *Siri Suggestions* section of the start page. No test checked
+# whether Safari reads the key beside the archive.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -788,6 +794,13 @@ restart = ["Safari"]
 # record can set the privacy settings of Safari in every account, without the
 # `full-disk-access` gate.
 # ```
+#
+# A dotfiles repository of 2026 sets `AutoFillPasswordsInSafari` of
+# `com.apple.Safari` to `false`. On macOS 27.3.1, the shared cache carries that
+# key beside `AutoFillPasswords`, among the keys of Safari. The binary of
+# `ManagedClient` carries it beside the four keys of that profile and the
+# restrictions `safariAllowAutoFill` and `allowPasswordAutoFill`. No test
+# checked what the key changes.
 
 # Warn about fraudulent websites
 [[defaults]]
@@ -1004,6 +1017,22 @@ restart = ["Safari"]
 # ```{todo}
 # Find the key of Hide IP address on macOS 27.3.1 and its value in a new
 # account, then give the setting to every account, as it protects privacy.
+# ```
+
+# A dotfiles repository of 2026 sets `PrivateBrowsingRequiresAuthentication` of
+# `com.apple.Safari` to `true`. On macOS 27.3.1, the shared cache carries that
+# key beside `DelayUntilPrivateBrowsingIsLocked` and
+# `BiometricAuthenticationIsAvailable`. The strings of Safari hold
+# *Require Touch ID to view locked tabs* and
+# *Require password to view locked tabs*. No test checked which setting the key
+# holds, or its value in a new account.
+#
+# ```{todo}
+# In a new account of a test Mac with macOS 27.3, read whether Safari asks for
+# Touch ID or the password to show a locked private window. If it does not, set
+# `PrivateBrowsingRequiresAuthentication` to `true` and test again. If Safari
+# then asks, add a record of that key for every account, as it protects
+# privacy.
 # ```
 
 # Allow websites to ask for permission to send push notifications

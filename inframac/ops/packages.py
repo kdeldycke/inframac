@@ -90,6 +90,13 @@ outdated formula loads it: for a formula that the account does not trust, it
 prints `Cannot check whether {formula} is outdated because its tap is not trusted.`
 and gives the `brew trust --formula` command that trusts it.
 
+A dotfiles repository of 2026 holds a Brewfile whose `tap` lines carry
+`trusted: true`. In Homebrew 7.0.22, `brew bundle` adds the trust of each such
+option before it loads any package. `brew bundle dump` writes that option on
+the line of each tap that the account trusts whole. For a tap of which the
+account trusts some packages alone, it writes their names under `trusted:`, in
+a hash with the keys `formulae`, `casks` and `commands`.
+
 For each change, Homebrew locks the file `trust.json.lock`, which it creates in
 the same folder. A setup of 2026 links that folder to its dotfiles repository,
 so the repository holds an empty `trust.json.lock`.
