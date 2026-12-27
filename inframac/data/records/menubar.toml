@@ -179,9 +179,12 @@ roles = ["owner"]
 # set to `NO` in `com.apple.menuextra.battery`, and show or hide the time left
 # with `ShowTime` in that domain. A script of 2026 shows the percentage with
 # `BatteryShowPercentage` set to `true` in `com.apple.controlcenter`, with the
-# current host, in place of `ShowPercent` set to `YES`. On macOS 27.3.1, the
-# shared cache carries `BatteryShowPercentage` beside `BatteryShowEnergyMode`,
-# among the strings of Control Center. A laptop under that version held no
+# current host, in place of `ShowPercent` set to `YES`. Another script of 2026
+# writes that key with no current host. It says that macOS dropped the
+# `com.apple.menuextra.battery` domain when the items of the menu bar moved into
+# Control Center. On macOS 27.3.1, the shared cache carries
+# `BatteryShowPercentage` beside `BatteryShowEnergyMode`, among the strings of
+# Control Center. A laptop under that version held no
 # `com.apple.menuextra.battery` domain, and no `BatteryShowPercentage` in
 # `com.apple.controlcenter`, with or without the current host. A setup guide of
 # 2016 shows the percentage with *Show Percentage*, in the menu of the battery

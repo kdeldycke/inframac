@@ -913,6 +913,8 @@ description = "Peak power limits of the battery."
 # On macOS 27.3.1, `pfctl -n -f` refuses the `max-pkt-rate` option. As a rule option, it fails with `syntax error`. Among the state options, it fails with `illegal timeout name max-pkt-rate`. The same rule parses with `max-src-conn-rate` in its place. A report on macOS 26.4 replaced the first option with the second, so that its rules load.
 #
 # A report on macOS 26.4 names `/var/log/pf.log` as the log of the packets that the rules with `log` match. On a laptop under macOS 27.3.1, that file did not exist, and macOS has no `pflogd` to write it. The manual page of `pflog` says that these packets show on a `pflog` interface. As root, `ifconfig pflog1 create` creates one, and `tcpdump -n -e -ttt -i pflog1` reads it.
+#
+# From 2015 to 2026, the dotfiles of a setup script listed the rules of the firewall, with the blocked addresses, through `sudo ipfw list`. On macOS 27.3.1, neither `/sbin` nor `/usr/sbin` holds `ipfw`, and `man -w ipfw` finds no manual page. The manual page of `pfctl` gives `pfctl -s rules` to show the filter rules that are loaded.
 program = "/sbin/pfctl"
 starts = ["at load"]
 added = "15.8.2"
@@ -1500,6 +1502,12 @@ description = "Frees purgeable space, like old local snapshots, when the disk fi
 # A report on OS X 10.9 says that `cfprefsd` caches the preferences from that version, so a change that `PlistBuddy` writes in a preferences file takes effect only after `killall cfprefsd`.
 #
 # Setup scripts run `defaults read` on a domain after a change that `PlistBuddy` writes in its file. On a laptop under macOS 27.3.1, after a `defaults write` of a key in a scratch domain named by its path, `PlistBuddy` changed the value in the file, and `defaults read` printed the new value at once. No test checked a domain named by its name, or what an app that runs reads.
+#
+# A setup script of 2026 says that `cfprefsd` keeps the preferences of an account in memory, and can write over a file that changed behind it. So it says that `defaults write com.apple.dock autohide` is reliable, where `defaults write ~/Library/Preferences/com.apple.dock.plist autohide` is not. It also says that `cfprefsd` causes no such loss for the files of `/Library/Preferences`. The script makes these claims after a review of macOS 26.5.2 that ran no command.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, while the Dock runs, set `autohide` with `defaults write ~/Library/Preferences/com.apple.dock.plist autohide -bool true`. Then change the size of the Dock in System Settings, and read the key with `defaults read com.apple.dock autohide`. When the change is lost, run the same test on a `defaults` record that names a domain by its path, like a record with a `container`, and write here the result.
+# ```
 #
 # A setup script of 2023 converts its copy of `com.apple.Terminal.plist` to XML with `plutil -convert xml1`. It says that a restore needs the binary format again, with `plutil -convert binary1`, before it copies the file to `~/Library/Preferences` and quits Terminal. On macOS 27.3.1, `defaults read` of a scratch domain named by its path printed the keys of a file in XML format. No test checked a domain named by its name.
 #

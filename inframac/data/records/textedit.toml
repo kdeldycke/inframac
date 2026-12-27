@@ -1,4 +1,14 @@
 # Use plain text mode for new TextEdit documents
+#
+# On macOS 27.3.1, TextEdit holds the `com.apple.security.app-sandbox`
+# entitlement. On a laptop under that version,
+# `defaults export com.apple.TextEdit -` read the `com.apple.TextEdit.plist`
+# file in the container of TextEdit, in
+# `~/Library/Containers/com.apple.TextEdit/Data/Library/Preferences`. It did not
+# read the file of the same name in `~/Library/Preferences`, which also existed,
+# so a write through the path of that file does not reach the domain. A setup
+# script wrote these keys through that path from 2018 to 2026, and found no file
+# there on macOS 26.5.2.
 [[defaults]]
 domain = "com.apple.TextEdit"
 key = "RichText"
