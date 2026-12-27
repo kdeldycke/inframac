@@ -550,6 +550,16 @@ roles = ["base"]
 # version 0.9.1, and no cask has that name. `brew info` describes the formula as
 # `Emacs dependency management`, and lists `coreutils` and `emacs` as its
 # dependencies. So that command installs Emacs.
+#
+# A dotfiles repository of 2025 lists 43 names for one `brew install`, among
+# them `neofetch` and `cura`. On 2026-12-26, the API of Homebrew held neither
+# name. The cask of Cura there is `ultimaker-cura`. The source of Homebrew
+# 7.0.22 shows that `brew install` loads all the packages that it names before
+# it installs one. At a name that matches no formula or cask, it stops before
+# any install: it prints a warning that starts with
+# `No available formula or cask with the name`, and exits with 1. mpm 8.3.1
+# and 8.4.0 run one `brew install` for each package, so such a name fails that
+# package alone.
 [[packages]]
 file = "desktop.toml"
 roles = ["desktop"]
