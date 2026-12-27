@@ -54,6 +54,11 @@ roles = ["desktop", "owner"]
 # binary carries `Apple/Terminal`, and the binary of Terminal 2.15 carries no
 # `Application Support`: no test checked whether Terminal reads that folder.
 #
+# A dotfiles repository of 2019 to 2021 synced the settings of Terminal between
+# its Macs through a cloud drive. It stopped in April 2021, and says that these
+# settings conflicted between versions of macOS. It names neither the versions
+# nor the conflict.
+#
 # In a profile, `shellExitAction` holds the choice of *When the shell exits* in
 # the Shell tab of the settings of Terminal: 0 closes the window, 1 closes it if
 # the shell exited cleanly, and 2 keeps it open. On macOS 27.3.1, of the 12
@@ -679,6 +684,15 @@ roles = ["workstation"]
 # `/usr/bin/safaridriver` is a link to it, so the shell still finds that tool.
 # On a Mac with the Command Line Tools and no Xcode, `/Library/Apple/usr` holds
 # only `libexec`.
+#
+# A dotfiles repository of 2019 to 2023 adds `$HOME/.dotnet/tools` to `PATH`
+# with `$HOME`, and says that zsh, unlike bash, does not accept `~` there. On
+# macOS 27.3.1, after `PATH="~/bin:/usr/bin:/bin"`, where the quotes keep the
+# tilde in the value, `/bin/bash` 3.2.57 ran a command of `~/bin`, and
+# `/bin/zsh` 5.9 failed with `zsh:1: command not found: {command}`. With no
+# quotes, zsh put the home folder in place of the tilde. `env`, started from
+# bash with the quoted value, failed with
+# `env: {command}: No such file or directory`.
 #
 # A setup of June 2026 kept the output of `brew shellenv` in a file, as it says
 # that each run took about 1.8 s on Apple silicon, to start Ruby. It dropped the

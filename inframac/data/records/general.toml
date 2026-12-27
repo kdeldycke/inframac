@@ -816,6 +816,17 @@ roles = ["owner"]
 #
 # A report of 2026 for macOS 14 and later also writes this key in the domain
 # `com.apple.DownloadAssist`, which no system binary of macOS 27.3.1 carries.
+#
+# A setup script of February 2019, which names no version of macOS, stopped
+# writing this key. It says that the key breaks the install of VMware Fusion,
+# and maybe of other apps. It gives no error, and no test checked it.
+#
+# ```{todo}
+# On a test Mac, in an account where this record applied, download the disk
+# image of VMware Fusion with Safari, and install the app from it. Remove the
+# app, delete the key, and do the same again. When only the first install
+# fails, retire this record, with that failure in `tested`.
+# ```
 [[defaults]]
 domain = "com.apple.LaunchServices"
 key = "LSQuarantine"

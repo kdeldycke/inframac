@@ -885,7 +885,9 @@ roles = ["desktop"]
 # The workstation installs five apps with a Quick Look preview extension:
 # Apparency, LibreOffice, QLMarkdown, Suspicious Package and Syntax Highlight.
 # On a desktop under macOS 27.3.1, `spctl --assess` accepted each of them as
-# `Notarized Developer ID`.
+# `Notarized Developer ID`. A setup script of May 2021 deleted the quarantine
+# attribute of Syntax Highlight with `xattr -r -d com.apple.quarantine`, right
+# after Homebrew installed it.
 #
 # The workstation also installs QuickLook Video 3.14, from the
 # `quicklook-video` cask, to which Homebrew 7.0.22 maps the old name `qlvideo`.
