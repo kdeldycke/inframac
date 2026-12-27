@@ -759,7 +759,11 @@ roles = ["workstation"]
 # before `chsh`. On that version, `dscacheutil -q user -a name {account}` prints
 # the home folder and the login shell of the account, each on a line of its own.
 # `id -P {account}` prints the entry of the account in 10 fields, with the home
-# folder ninth and the login shell last.
+# folder ninth and the login shell last. A setup script of 2017 reads the login
+# shell with `dscl . -read /Users/{account} UserShell`, then keeps the text
+# after the space. On macOS 27.3.1, that command prints `UserShell:`, a space
+# and the path of the shell, on one line. For an account that does not exist, it
+# prints `<dscl_cmd> DS Error: -14136 (eDSRecordNotFound)` and exits with 56.
 #
 # A setup script of 2020 sets `Shell` of `com.apple.Terminal` to the path of the
 # bash of Homebrew. On macOS 27.3.1, the settings of Terminal 2.15 offer

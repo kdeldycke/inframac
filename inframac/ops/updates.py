@@ -98,7 +98,12 @@ LABEL_RE: Final = re.compile(r"^\* Label: (?P<label>.+)$", re.MULTILINE)
 
 A setup script of 2016 reads `No new software` in the output of
 `softwareupdate -l` as the sign that no update waits. The binary of
-`softwareupdate` of macOS 27.3.1 carries `No new software available.`"""
+`softwareupdate` of macOS 27.3.1 carries `No new software available.` On a
+laptop under that version with no update to install, `softwareupdate --list`
+printed that line on standard error, after `Software Update Tool` and
+`Finding available software` on standard output, and exited with 0. A setup
+script of 2021 joins the two streams to find that line, as the batch of
+{func}`pending` does."""
 
 DETAILS_RE: Final = re.compile(r"^\tTitle: (?P<details>.+)$", re.MULTILINE)
 """The line under the label of an update, with its title, version and action."""

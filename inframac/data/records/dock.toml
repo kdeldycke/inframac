@@ -141,6 +141,10 @@ restart = ["Dock"]
 # Remove the auto-hiding Dock delay. A report on macOS 26 says that by default,
 # the Dock waits half a second before it slides in.
 #
+# A setup script of 2021 sets the delay to 0, then to 0.0001 from April 2023, in
+# a commit that gives no reason. No test checked whether the Dock reads the two
+# values the same way.
+#
 # A setup script of 2026 sets the delay to 9999 seconds, so that the Dock does
 # not slide in at the edge of the screen, and deletes the key to get the default
 # back: no test checked it. On macOS 27.3.1, the `DefaultShortcutsTable.xml` of

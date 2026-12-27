@@ -512,6 +512,20 @@ name = "jorgelbg/tap"
 formulae = ["pinentry-touchid"]
 roles = ["workstation"]
 
+# On a laptop under macOS 27.3.1, with Homebrew 7.0.22, `brew list --formula -1`
+# printed the short name of a formula of another tap, like `cider` for
+# `orchard/tap/cider`. With `--full-name`, it printed that full name, and still
+# the short name of each formula of `homebrew/core` and each cask of
+# `homebrew/cask`. A setup script of 2022 compares its list with
+# `brew list --full-name -1`, and from 2025 drops the `homebrew/cask/` of a cask
+# first.
+#
+# ```{todo}
+# `formula` records look for their name in `brew list --formula -1`. On a test
+# Mac, apply one that names a formula of a tap by its full name, like
+# `orchard/tap/cider`, then run `check`. If it reads the formula as absent, make
+# `formula` records look for their name in `brew list --full-name --formula -1`.
+# ```
 [[formula]]
 name = "meta-package-manager"
 roles = ["base"]
