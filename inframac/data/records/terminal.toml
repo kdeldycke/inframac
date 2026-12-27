@@ -363,6 +363,17 @@ roles = ["workstation"]
 # result in the `viins` keymap. With `EDITOR=nvim` in the environment, `main` is
 # already `viins` when `/etc/zshrc` runs, so `bindkey -v` keeps these bindings.
 #
+# For Up and Down, the terminfo entry `xterm-256color` gives `\EOA` and `\EOB`,
+# in `kcuu1` and `kcud1`: the sequences of the application mode of the cursor
+# keys, which `smkx` turns on. In the normal mode, these keys send `\E[A` and
+# `\E[B`, as the control sequences of xterm document. In a test with zsh 5.9
+# under macOS 27.3.1, the prompt sent no `smkx`. The `emacs` keymap bound
+# `^[OA` to `up-line-or-search` and `^[[A` to `up-line-or-history`. So in a
+# terminal that stays in the normal mode, Up goes back one event of the history
+# at a time, with no search for the first word of the line, and Down the same
+# way. A `.zshrc` of 2026 binds `^[[A` and `^[[B` to `history-search-backward`
+# and `history-search-forward`, which search for that word.
+#
 # On macOS 27.3.1, `/etc/zshrc` binds nothing to Shift+Tab, whose sequence the
 # terminfo entry `xterm-256color` gives as `\E[Z`, in `kcbt`. In a test with
 # zsh 5.9, `bindkey '^[[Z'` gave `undefined-key` in the `emacs` and `viins`
@@ -459,6 +470,13 @@ roles = ["workstation"]
 # `100-rvictl` among the files of Apple in that folder, on a Mac under
 # macOS 27.0.1. The same setup found `go`, which lists `/usr/local/go/bin`, a
 # folder that no longer existed, and `MacGPG2`, from GPG Suite.
+# The `mactex` cask 2026.0324 of Homebrew 7.0.22 deletes `/etc/paths.d/TeX` and
+# `/etc/manpaths.d/TeX` when it uninstalls MacTeX. Its caveats say that the
+# commands of MacTeX need a new window of the terminal, or
+# `eval "$(/usr/libexec/path_helper)"` in the open one. A dotfiles repository of
+# 2026 puts `/Library/TeX/texbin` first in `PATH` from its `.zshrc`. The
+# download page of MacTeX says that this path is a link to the folder of the
+# commands of TeX Live.
 #
 # A dotfiles repository of 2026 evaluates the output of `locale` in `~/.zshenv`
 # when `LANG` is empty. On macOS 27.3.1, `locale` in an empty environment prints

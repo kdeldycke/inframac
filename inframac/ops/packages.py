@@ -514,6 +514,18 @@ to the same path. Neither package declares a conflict with the other. A setup
 script of 2026 installs no `powershell` when another package holds that link.
 No test checked which of the two installs fails.
 
+In Homebrew 7.0.22, the `corepack` formula 0.37.0 declares conflicts with
+`pnpm`, `yarn` and `hadoop`, which install commands of the same names, like
+`pnpm`, `pnpx` and `yarn`. In the source of that release, `brew install` stops
+with `Cannot install {formula} because conflicting formulae are installed.`
+while a formula that conflicts with it is linked, unless `--force` or
+`--skip-link` is given. Before `brew bundle install` installs or upgrades the
+formula of a line, it unlinks each installed formula that conflicts with it.
+It installs the formula of a line that sets `link: false` with `--skip-link`,
+and unlinks it when it is linked. With no `link` option, it links each formula
+that is not keg-only. A Brewfile of 2026 listed `pnpm` beside `corepack`,
+whose line set `link: false`.
+
 A setup playbook of 2024 dropped the `rancher` cask, as it says that Rancher
 Desktop conflicts with Docker Desktop, which it installs with the `docker`
 cask. In Homebrew 7.0.22, the cask of Docker Desktop is `docker-desktop`, to
@@ -539,7 +551,11 @@ In Homebrew 7.0.22, the `stolendata-mpv` cask, which installs an `mpv.app`, is
 disabled from 2026-09-01, as it `does not pass the macOS Gatekeeper check`. A
 setup script of August 2026 calls that cask deprecated, and installs the `mpv`
 formula in its place. It says that this formula gives the `mpv` command and
-`libmpv`, and no app.
+`libmpv`, and no app. The `qutebrowser` cask 3.7.0 is disabled from the same
+date, for the same reason. Its `command_wrapper` stanza gives
+`/opt/homebrew/bin/qutebrowser`, a script that runs the binary of the app. A
+dotfiles repository of 2026 dropped that cask in October 2026, and starts the
+app with `open -a qutebrowser` instead.
 
 A setup script of 2022 to 2025 installs the `flipper` cask, a debugger of
 mobile apps. Homebrew deprecated that cask from 2024-12-01 and disabled it from
