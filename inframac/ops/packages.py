@@ -413,6 +413,12 @@ tools on a beta of macOS, another report of 2023 creates the file
 27.3.1, neither the shared cache nor the installer of the Command Line Tools
 carries that path.
 
+A dotfiles repository of December 2026 says that after an upgrade of macOS
+deleted the tools, `xcode-select -p` still printed their folder and exited
+with 0. So it counts the tools as installed only when the `usr/bin/git` of
+that folder is a program. It also runs `git`, which it says exits with 69
+while the license of Xcode waits for approval. No test checked these claims.
+
 Homebrew 7.0.22 counts the tools as installed when
 `/Library/Developer/CommandLineTools/usr/bin/clang` exists. Like
 `inframac/ops/versions.py`, it reads their version in the receipt

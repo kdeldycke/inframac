@@ -156,6 +156,16 @@ roles = ["server"]
 # installed a downloaded update and restarted while the script ran. It says that
 # a download with `softwareupdate` while the key was `true` also led to such an
 # install. No test checked it.
+#
+# A dotfiles repository of December 2026 says that with this key at `true`,
+# macOS also installs a new major version by itself, and that only an erase of
+# the disk then brings back the earlier version. No test checked it.
+#
+# ```{todo}
+# When macOS 28 ships, read the version of a desktop with this key at `true`
+# two weeks later. If it moved to macOS 28 with no action, write it here, and
+# decide whether the `desktop` role keeps this key at `true`.
+# ```
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "AutomaticallyInstallMacOSUpdates"

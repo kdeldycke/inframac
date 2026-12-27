@@ -697,6 +697,10 @@ roles = ["workstation"]
 # A setup script of 2026 picks the prefix of Homebrew with `uname -m`, and says
 # that a shell under Rosetta gets `x86_64` there, so that the script takes the
 # paths of an Intel Mac: no test checked it.
+# A dotfiles repository of December 2026 says that in a terminal under Rosetta,
+# `uname -m` printed `x86_64`, and `sysctl hw.optional.arm64` printed 1. On a
+# Mac with Apple silicon under macOS 27.3.1, `sysctl -n hw.optional.arm64`
+# printed 1 in a native shell.
 # A setup script of 2021 compares the output of `arch` with `arm64` instead. On
 # a Mac with Apple silicon under macOS 27.3.1, `arch` printed `arm64`: no test
 # checked what it prints on an Intel Mac or under Rosetta.

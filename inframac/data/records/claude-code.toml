@@ -44,6 +44,11 @@
 # Claude Code 2.1.352 says that the desktop app does not read
 # `~/.claude/keybindings.json`, which is for Claude Code in a terminal, and that
 # Claude Code reads that file again each time it is saved.
+#
+# On a laptop under macOS 27.3.1, Claude Code 2.1.352 ran
+# `caffeinate -i -t 300` as a child process while it worked. This assertion
+# stops the idle sleep of the system, not that of the display, so the screen
+# can still lock.
 
 # Claude Code keeps its state and a few preferences in ~/.claude.json, which it
 # rewrites at every start, so the file cannot be a link into a repository. A

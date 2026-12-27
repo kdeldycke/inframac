@@ -616,6 +616,31 @@ roles = ["owner", "admin", "guest"]
 # characters at a normal pace, and count the letters that appear twice. If some
 # do, give the `guest` role slower values.
 # ```
+#
+# A dotfiles repository of December 2026 says that on macOS 27, the keyboard
+# and the sliders of the Keyboard settings read `KeyRepeatInterval` and
+# `KeyRepeatDelay` of `com.apple.Accessibility`, in seconds. It says that they
+# ignore `KeyRepeat` and `InitialKeyRepeat`: at 2 and 15, its keyboard still
+# repeated every 83 ms, after 500 ms. So it writes both pairs of keys, with
+# 0.03333333 and 0.25 in `com.apple.Accessibility`.
+#
+# On a laptop under macOS 27.3.1, `com.apple.Accessibility` held
+# `KeyRepeatInterval` at `0.083333333` and `KeyRepeatDelay` at `0.5`, with
+# `KeyRepeat` at 1 and `InitialKeyRepeat` at 10. There, `hidutil property --get`
+# gave the internal keyboard the values of `KeyRepeat` and `InitialKeyRepeat`.
+# One other service, of `com.apple.EXBrightKext`, had those of
+# `com.apple.Accessibility`: 83333333 and 500000000 nanoseconds. The shared
+# cache of that version carries the two keys, beside `KeyRepeatEnabled`, which
+# that Mac held at 1.
+#
+# ```{todo}
+# In a new `guest` account on a test Mac with macOS 27.3, set
+# `KeyRepeatInterval` to 0.5 and `KeyRepeatDelay` to 1 in
+# `com.apple.Accessibility`, then log out and in. Hold a key, and read
+# `hidutil property --get HIDKeyRepeat` and the sliders of the Keyboard
+# settings. If the keyboard follows these keys, add records for them beside
+# `KeyRepeat` and `InitialKeyRepeat`.
+# ```
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "KeyRepeat"
@@ -1106,6 +1131,8 @@ roles = ["owner"]
 # Setup scripts also set `AppleTemperatureUnit` of the global domain to
 # `Celsius`. On macOS 27.3.1, the shared cache carries that key beside
 # `AppleMetricUnits` and `AppleMeasurementUnits`: no test checked it.
+# A dotfiles repository of December 2026 says that Setup Assistant writes
+# these three keys from the region that the person picks: no test checked it.
 
 # Show language menu in the top right corner of the boot screen
 [[defaults]]
