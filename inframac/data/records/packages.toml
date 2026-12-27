@@ -694,6 +694,10 @@ roles = ["desktop"]
 # bundle holds `Contents/_MASReceipt/receipt`. On a Mac under macOS 27.3.1,
 # iMovie held that file, owned by root, and Safari held none.
 #
+# A dotfiles repository of December 2026 says that each iPhone or iPad app of
+# the App Store on its Mac held a `Wrapper` folder and a `WrappedBundle` item,
+# and no `Contents/Info.plist`. No test checked it.
+#
 # A setup of 2026 reads the ID of an App Store app with
 # `mdls -raw -name kMDItemAppStoreAdamID`, so that its list of the apps needs
 # no `mas`: in Homebrew 7.0.22, `brew bundle dump` writes a `mas` line only
@@ -759,6 +763,23 @@ roles = ["desktop"]
 # `brew link` says that `--force` links a keg-only formula, and that
 # `--overwrite` deletes the files that already exist in the prefix.
 #
+# A dotfiles repository of August 2026 also installs `imagemagick-full`, to
+# convert the SVG files that hold text. In Homebrew 7.0.22, `imagemagick-full`
+# 7.1.2-38 depends on librsvg and Ghostscript, and `imagemagick` 7.1.2-38 on
+# neither. On a laptop under macOS 27.3.1, `magick` of `imagemagick` ran the
+# `inkscape` command for an SVG file, through a delegate of its
+# `delegates.xml`. The `inkscape` cask of the workstation puts that command in
+# `/opt/homebrew/bin`. With no `inkscape` in `PATH`, `magick` used its own
+# renderer, which failed on each text, with or without a `font-family`. It
+# printed this error and exited with 1:
+#
+# ```text
+# magick: unable to read font `' @ error/annotate.c/RenderFreetype/1869.
+# ```
+#
+# It converted an SVG file with no text. With `rsvg-convert` in `PATH` and no
+# `inkscape`, it failed the same way.
+#
 # The workstation installs five apps with a Quick Look preview extension:
 # Apparency, LibreOffice, QLMarkdown, Suspicious Package and Syntax Highlight.
 # On a desktop under macOS 27.3.1, `spctl --assess` accepted each of them as
@@ -792,6 +813,27 @@ roles = ["desktop"]
 # extensions of the `vscode` section of `workstation.toml`, start VS Code once
 # and run `apply` again. If the extensions then install, add a record that
 # starts VS Code once.
+# ```
+#
+# The workstation installs `visual-studio-code`, a cask marked `auto_updates`. A
+# dotfiles repository of November 2026 says that one `brew upgrade` of five
+# such casks, like `google-chrome`, `slack` and `visual-studio-code`, finished
+# none of them. For four, the app stayed in `{version}.upgrading` in the
+# Caskroom, and `/Applications` held an empty folder or nothing in its place.
+# Homebrew did not put the old versions back, and still listed the casks. The
+# repository gives `brew reinstall --cask {cask}` as the repair, as
+# `brew bundle install` installs no cask that Homebrew lists. Homebrew 7.0.22
+# takes each folder of its Caskroom as an installed cask. So a delete of the
+# folder of a cask there, which the same repository runs, makes Homebrew forget
+# the cask and keeps its app. The repository also says that after an upgrade of
+# Google Chrome while it ran, Chrome opened no new tab until it started again.
+# No test checked these claims.
+#
+# ```{todo}
+# On a test Mac with the `workstation` role, delete the contents of
+# `/Applications/Visual Studio Code.app` and keep the folder, then run `check`.
+# If the `packages` record still finds `visual-studio-code` installed, make it
+# also test that each app of a cask holds `Contents/Info.plist`.
 # ```
 [[packages]]
 file = "workstation.toml"

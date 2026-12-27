@@ -251,6 +251,17 @@ transcriptShareDismissed = true
 # tracking that file, and keeps `enabledPlugins` alone: it says that the file
 # holds the paths, times and commit SHAs of one Mac.
 #
+# A dotfiles repository of September 2026 says that a plugin that this file
+# alone names stays registered, and that Claude Code never installs it. So it
+# runs `claude plugin marketplace add`, then `claude plugin install`. Both do
+# nothing once done, so it then runs `claude plugin update`, which moves the
+# plugin to its newest version. It adds that `marketplace add` records the
+# source of the marketplace in this file. In December 2026, an add of the same
+# marketplace from another repository then failed with
+# `Cannot add marketplace "{name}": its source doesn't match its extraKnownMarketplaces entry in user or managed settings`.
+# Claude Code 2.1.352 carries the text of this message. No test checked these
+# claims.
+#
 # ```{todo}
 # In a new account with Claude Code 2.1.352, set
 # `"cc-plugin-telemetry@builtin": false` in `enabledPlugins` of this file.

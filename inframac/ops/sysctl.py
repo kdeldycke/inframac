@@ -100,6 +100,21 @@ connection leaves `TIME_WAIT` sooner: it stays there for twice that time. On
 macOS 27.3.1, it is 15000 by default, in milliseconds, and `sysctl -d`
 describes it as `Maximum segment lifetime`.
 
+A dotfiles repository of 2026 sets `net.local.stream.sendspace` and
+`net.local.stream.recvspace` to 65536, with a LaunchDaemon. They are the
+sizes, in bytes, of the send and receive buffers of a stream socket of the
+UNIX domain. The repository reports a hang of WezTerm
+`20260117-154428-05343b38`. A new window attached to its mux server, which
+held 17 panes, and showed each pane empty. The window sent about 10.7 KB of
+requests while the server sent the contents of the panes. Each side finished a
+write before it read again, so with both buffers full, each one waited on the
+other. `netstat -f unix -n` showed 8145 bytes not read on the socket of the
+window, and 7560 on the one of the server. The repository adds that a new
+value applies only to the sockets that open after it. On a laptop under macOS
+27.3.1, the two names read 8192, `net.local.dgram.recvspace` read 4096 and
+`net.local.dgram.maxdgram` 2048. `sysctl -d` describes none of the four. No
+test checked the hang.
+
 Setup scripts also write `network_enable-l4s` to the global domain, to turn L4S
 on. No system binary of macOS 27.3.1 carries that key: the shared cache carries
 `network_enable_l4s`. On that version, `net.inet.tcp.l4s` reads 0, which

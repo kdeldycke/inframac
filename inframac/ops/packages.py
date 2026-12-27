@@ -249,8 +249,11 @@ its help says. So a Brewfile with no such option leaves no trust, and a trust
 that a `homebrew-tap` record added is gone when the Brewfile lacks it. The
 cleanup then uninstalls the casks and formulae that the Brewfile does not keep,
 untaps the other taps, and uninstalls the items of the other package managers.
-Without `--force`, it lists these changes, and exits with 1 when it would
-remove a package.
+Without `--force`, it lists these changes. When its input and its output are
+both a terminal, it then asks
+`Do you want to proceed with the cleanup? [y/n]`. There, `y` makes the
+changes, the reset of the trust included, and `n` exits with 1. Otherwise, it
+exits with 1 when it would remove a package.
 
 A setup script of October 2026 says that the untap of a tap that still had
 installed formulae then failed, as the account no longer trusted the tap. So
@@ -456,6 +459,14 @@ before it looks for the app there. With `--adopt`, Homebrew takes over that app
 if its bundle versions match those of the cask, or with no check for a cask
 marked `auto_updates`. `--force` replaces the app. mpm 8.4.0 installs a cask
 with neither option.
+
+A dotfiles repository of 2026 says that an adoption failed with `chmod` and
+`Operation not permitted`, on an app whose files Homebrew could not change. In
+Homebrew 7.0.22, after a move or an adoption, Homebrew runs `chmod -- u+rw` on
+the app when the cask gives it another name than the one in the download. It
+then adds the name in the download to the attribute
+`com.apple.metadata:kMDItemAlternateNames` of the app. No test checked the
+failure.
 
 A font cask meets the same check in `~/Library/Fonts`. A dotfiles repository of
 August 2026 says that a cask of a font failed at each run, as that folder held
@@ -747,6 +758,18 @@ does not own stops instead, with
 `Cannot upgrade '{app}' because your terminal does not have App Management permissions.`
 A setup script of 2026 asks the person to give App Management to the terminal,
 to update the apps and to delete their quarantine attribute.
+
+In an upgrade of a cask, Homebrew 7.0.22 first quits the running apps that the
+`uninstall quit:` stanza of the cask names. It asks each app to quit with
+JavaScript for Automation, and waits 10 seconds at most. Past that, it prints
+`Application '{bundle ID}' did not quit.` and goes on. Without a graphical
+session, it skips the quit with a warning. `--no-quit`, or
+`HOMEBREW_NO_UPGRADE_QUIT_CASKS`, keeps the apps open. After the upgrade,
+Homebrew opens again each app that it quit, with `open -b`, once
+`lsregister -f` has registered the new app. The upgrade moves the old app back
+into the folder of its version in the Caskroom, then renames that folder to
+`{version}.upgrading`. When the upgrade fails, Homebrew puts the old version
+back from that folder, and installs its app again.
 
 The restore runs with a configuration file of its own, so the configuration of
 mpm on the machine does not change what a role installs.
