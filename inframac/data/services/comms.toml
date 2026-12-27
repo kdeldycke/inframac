@@ -188,6 +188,7 @@ starts = ["on demand"]
 added = "26.7.2"
 
 [agent."com.apple.sidecar-display-agent"]
+# A setup script of 2020 lists five keys of `com.apple.sidecar.display`, for the Sidecar pane of System Preferences. `sidebarShown` shows the sidebar, and `sidebarRight` puts it on the right. `showTouchbar` shows the Touch Bar, and `touchBarTop` puts it at the top. `doubleTapEnabled` turns on the double tap of the Apple Pencil. On macOS 27.3.1, `SidecarDisplayAgent` carries the five keys. `DisplaysExt`, the extension of the Displays pane of System Settings, carries all of them but `touchBarTop`. In one account under that version, the domain did not exist. No test checked the keys.
 program = "/usr/libexec/SidecarDisplayAgent"
 starts = ["on demand"]
 added = "15.8.2"

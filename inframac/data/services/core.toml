@@ -819,6 +819,7 @@ added = "15.8.2"
 description = "Answers questions about the hardware for other services."
 
 [daemon."com.apple.netauth.sys.auth"]
+# A setup script of 2020 sets `AllowUnknownServers` to `true` in `/Library/Preferences/com.apple.NetworkAuthorization`, as root. It says that this turns off the dialog *You are attempting to connect to the server*. On macOS 27.3.1, `NetAuthSysAgent` carries that key and that domain. The `Localizable.loctable` of `NetAuthAgent.app` holds that dialog, with *Click Connect to continue.* No test checked the key.
 program = "/System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthSysAgent"
 starts = ["on demand"]
 added = "15.8.2"
@@ -1188,6 +1189,8 @@ description = "Thermal limits of the hardware."
 # On macOS 27.3.1, the manual page of `timed` says that it first appeared in Mac OS X 10.13, and that it reads the NTP server in `/etc/ntp.conf`. A report on macOS 10.12 set the clock with `ntpdate -sv {server}`, from the server that `systemsetup -getnetworktimeserver` printed. On macOS 27.3.1, `ntpdate` does not exist, and the manual page of `sntp` says that `sntp -S` sets the clock when the offset is more than 50 milliseconds.
 #
 # A dotfiles repository of 2024 changes that server by hand, in System Settings > General > Date & Time > Source. On macOS 27.3.1, the strings of that pane hold *Set time and date automatically* and *Source*. They also name the servers `time.apple.com.`, `time.euro.apple.com.` and `time.asia.apple.com.`. On a Mac under that version, `/etc/ntp.conf` held `server time.apple.com`.
+#
+# A setup script of 2020 sets the NTP server with `systemsetup -setnetworktimeserver {server}`, then turns on network time with `systemsetup -setusingnetworktime on`. On macOS 27.3.1, the manual page of `systemsetup` lists both verbs, with `time.apple.com` as its example of a server. The usage text of `sysadminctl` of that version lists `-automaticTime`, with `on`, `off` and `status`. No test checked whether `-setnetworktimeserver` writes `/etc/ntp.conf`.
 program = "/usr/libexec/timed"
 starts = ["at load", "kept alive", "every 3600 s", "on an event", "on demand"]
 added = "15.8.2"

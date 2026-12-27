@@ -165,6 +165,14 @@ roles = ["base"]
 # whether a guest reaches such a share point. The manual page of `sharing` says
 # that guest access is on by default for SMB, and that `-g 000` turns it off for
 # a share point.
+#
+# A setup script of 2020 deletes the share point of the Public folder of its
+# account with `sharing -r "{full name}’s Public Folder"`, then deletes
+# `~/Public`. The manual page of `sharing` of macOS 27.3.1 says that `-r`
+# deletes the share point record of that name. On a laptop under that version,
+# the name of each such share point ended in `’s Public Folder`, with the
+# apostrophe U+2019. The part before it matched neither the full name nor the
+# short name of its account.
 [[defaults]]
 domain = "/Library/Preferences/SystemConfiguration/com.apple.smb.server"
 key = "AllowGuestAccess"

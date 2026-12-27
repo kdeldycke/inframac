@@ -50,6 +50,12 @@ off at lid open, and set it back to `%03`. A setup guide of 2023 sets it the
 same way, and names no model of Mac. On a laptop with Apple silicon under
 macOS 27.3.1, neither `AutoBoot` nor `BootPreference` was set: no test checked
 whether such a Mac reads `AutoBoot`.
+
+The readme of a setup script of 2020 starts macOS Recovery from Terminal with
+`sudo nvram "recovery-boot-mode=unused"`, then `sudo reboot recovery`. On macOS
+27.3.1, the usage text of `reboot` reads `usage: reboot [-lNnq]`, and its binary
+carries no `recovery`. On a laptop with Apple silicon under that version,
+`recovery-boot-mode` was not set: no test checked the command.
 """
 
 from __future__ import annotations

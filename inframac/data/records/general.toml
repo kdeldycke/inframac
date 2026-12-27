@@ -616,6 +616,16 @@ tested = { "27.2.1" = "works" }
 # `com.apple.wallpaper.choice.image-folder`. A scan cannot tell for
 # `UserFolderPaths`, a name of 15 bytes. No test checked what the agent
 # migrates.
+#
+# The to-do list of a setup script of 2021 sets the picture of the FileVault
+# screen another way. It reads the name of the version of macOS from the title
+# of `OSXSoftwareLicense.rtf`, in the resources of Setup Assistant. It copies
+# its picture over `/Library/Desktop Pictures/{name}.heic` for macOS 10.14, or
+# over `/System/Library/Desktop Pictures/{name}.heic` from macOS 10.15. It then
+# runs `diskutil apfs updatePreboot /`. On macOS 27.3.1, that title reads
+# *SOFTWARE LICENSE AGREEMENT FOR macOS*, with no name after it.
+# `/System/Library/Desktop Pictures` holds `Sonoma.heic`, named after macOS 14,
+# on the sealed system volume.
 
 # No app opens again at the next login: macOS reopens the apps left open at a
 # logout, like System Settings, which then hold memory in a session nobody uses.

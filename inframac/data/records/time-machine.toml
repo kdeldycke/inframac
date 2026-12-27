@@ -39,6 +39,12 @@ roles = ["base"]
 # `/Library/Preferences/com.apple.TimeMachine` to `false`, so that a laptop also
 # backs up on battery. The shared cache of macOS 27.3.1 carries that key: no
 # test checked it.
+#
+# A setup script of 2020 sets two more keys of this domain: `SkipSystemFiles`,
+# to leave the system files out of the backups, and
+# `AlwaysShowDeletedBackupsWarning`, to notify the deletion of old backups. On
+# macOS 27.3.1, `ManagedClient` and the shared cache carry the first, and only
+# the shared cache carries the second: no test checked them.
 
 # A setup guide of 2025 adds an SMB share as a destination in System Settings,
 # turns on the encryption of its backups with a password, and sets a custom
@@ -72,3 +78,9 @@ roles = ["workstation"]
 # held an exclusion attribute, and `SkipPaths` listed none of them. A setup
 # script of 2026 says that macOS leaves `~/Library/Caches` out of the backups,
 # so that the caches of the tools that write there need no exclusion.
+#
+# A setup script of 2020 names
+# `/System/Library/CoreServices/backupd.bundle/Contents/Resources/StdExclusions.plist`
+# as the list of the paths that Time Machine leaves out by default. On macOS
+# 27.3.1, `/System/Library` holds no `StdExclusions.plist`, and `backupd` is
+# `/System/Library/CoreServices/TimeMachine/backupd`.

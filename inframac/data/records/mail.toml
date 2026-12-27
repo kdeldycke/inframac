@@ -42,6 +42,10 @@ restart = ["Mail"]
 # A setup script of 2026 sets this key to `InlineSpellCheckingEnabled`, to check
 # the spelling during typing, with `WebContinuousSpellCheckingEnabled` at
 # `true`. Mail of macOS 27.3.1 carries both names: no test checked them.
+#
+# A setup script of 2020 gives the third value, `SpellCheckingOnSendEnabled`,
+# which checks the spelling when the message is sent. Mail of macOS 27.3.1
+# carries that value too.
 [[defaults]]
 domain = "com.apple.mail"
 key = "SpellCheckingBehavior"
@@ -200,7 +204,8 @@ SortOrder = "received-date"
 
 # Another setup script of 2026 sets `SendFormat` of `com.apple.mail` to
 # `Plain`, so that Mail writes each new message as plain text. The shared cache
-# of macOS 27.3.1 carries `SendFormat`: no test checked it.
+# of macOS 27.3.1 carries `SendFormat`: no test checked it. A setup script of
+# 2020 gives `MIME` as the value for rich text.
 
 # From 2020 to 2026, a setup script writes eight more keys that Mail of macOS
 # 27.3.1 carries, with the setting of each. `MailDockBadge` at 2 counts the
@@ -214,3 +219,30 @@ SortOrder = "received-date"
 # headers, like `List-ID`. In `com.apple.mail-shared`,
 # `AlertForNonmatchingDomains` at `true` marks each address that ends with no
 # domain of the `DomainForMatching` list. No test checked these keys.
+
+# A setup script of 2020 writes 11 more keys of `com.apple.mail` that Mail of
+# macOS 27.3.1 carries. `NewMessagesSoundName` at an empty string plays no
+# sound for new messages. `DeleteAttachmentsEnabled` at `true`, with
+# `DeleteAttachmentsAfterHours` at 0, removes the unedited downloads when Mail
+# quits. `SuppressDeliveryFailure` at `true` tries to send a message again later
+# when the outgoing server is not available. `FullScreenPreferSplit` at `true`
+# opens messages in split view in full screen. `NumberOfSnippetLines` sets the
+# lines of the preview in the list, from 0 to 5.
+# `ShouldShowUnreadMessagesInBold` at `true` shows the unread messages in bold.
+# `ConversationViewSpansMailboxes` at `true` includes the related messages in a
+# conversation. `BccSelf` at `false` clears *Automatically Bcc myself*.
+# `AutoReplyFormat` at `false` does not use the format of the original message
+# in a reply, and `ReplyQuotesOriginal` at `true` quotes its text. No test
+# checked these keys.
+#
+# The same script sets `AutoSelectFont` at `true`, for a fixed-width font in
+# plain text messages, `ColorQuoterColorIncoming` at `true`, to color the quoted
+# text, and `ViewMessagesWithDarkBackgrounds` at `true`, for dark backgrounds.
+# Of the system binaries of macOS 27.3.1, only the shared cache carries these
+# three keys: no test checked them in Mail.
+#
+# The same script gives the other values of `MailDockBadge` and
+# `MailUserNotificationScope`. `MailDockBadge` at 1 counts the inbox only, and
+# at 4 the messages of today. `MailUserNotificationScope` at 1 posts for the
+# inbox only, at 2 for the VIPs, at 3 for the contacts and at 4 for the
+# messages of today.

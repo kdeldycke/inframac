@@ -54,7 +54,7 @@ description = "Hosts the widgets, which Notification Center loads on demand."
 #
 # An Alfred workflow of 2020 turns Do Not Disturb on with `defaults -currentHost write` in `~/Library/Preferences/ByHost/com.apple.notificationcenterui`: it sets `doNotDisturb` to true and `doNotDisturbDate` to the time. It then runs `killall NotificationCenter`. The binaries of macOS 27.3.1 lack `doNotDisturbDate`, a name of 16 bytes, `donotdisturbd` included.
 #
-# A script of 2022 reads the state of Do Not Disturb from `dnd_prefs` in `~/Library/Preferences/com.apple.ncprefs.plist`: a property list in a data value, whose `userPref` dictionary holds `enabled`. On macOS 27.3.1, the shared cache still carries `dnd_prefs`, but for an account, `defaults read com.apple.ncprefs` printed `Error: Domain 'com.apple.ncprefs' not found.`
+# A script of 2022 reads the state of Do Not Disturb from `dnd_prefs` in `~/Library/Preferences/com.apple.ncprefs.plist`: a property list in a data value, whose `userPref` dictionary holds `enabled`. On macOS 27.3.1, the shared cache still carries `dnd_prefs`, but for an account, `defaults read com.apple.ncprefs` printed `Error: Domain 'com.apple.ncprefs' not found.` In an account under that version, `dnd_prefs` was in the property list of the group container of `usernoted`, with keys like `dndDisplayLock` and `dndMirrored`, and no `userPref`: see [`com.apple.usernoted`](com.apple.usernoted.md).
 #
 # A script of 2026 turns Do Not Disturb on and off from a shell: it runs two shortcuts that each hold the *Set Focus* action, with `shortcuts run`. On macOS 27.3.1, the entitlements of `shortcuts` name two services of [`com.apple.siriactionsd`](com.apple.siriactionsd.md): no test checked the command with that agent off.
 #
@@ -104,6 +104,8 @@ first-seen = "27.2.1"
 # On macOS 27.3.1, `usernoted` keeps the notifications of each account in `~/Library/Group Containers/group.com.apple.usernoted/db2/db`, an SQLite database with the tables `app`, `categories`, `dbinfo`, `delivered`, `displayed`, `record` and `requests`. Each row of `record` holds one notification: its `app_id`, its `data`, the dates of its request and of its delivery, and whether it was `presented`. A report on macOS 26.6.2 says that `data` holds a binary property list, with the title in `req.titl`, the subtitle in `req.subt` and the text in `req.body`, and that a read of the database needs Full Disk Access. The same report says that `usernoted` writes the row about 5 to 6 seconds after the banner shows.
 #
 # A dotfiles repository of 2022 read the same tables, `record` and `app`, from `com.apple.notificationcenter/db2/db`, in the folder that `getconf DARWIN_USER_DIR` prints. On macOS 27.3.1, that folder holds no `com.apple.notificationcenter`.
+#
+# A setup script of 2020 sets the order of the notifications with `sort_order` of `com.apple.ncprefs`: 0 for *Recents*, 1 for *Recents by App* and 2 for *Manually by App*. On macOS 27.3.1, `usernoted` carries the name of that domain, but `defaults read com.apple.ncprefs` printed `Error: Domain 'com.apple.ncprefs' not found.` in an account. That account held `sort_order` at 0 in `~/Library/Group Containers/group.com.apple.usernoted/Library/Preferences/group.com.apple.usernoted.plist`, beside `dnd_prefs`, `content_visibility` and `summarize_previews`. `defaults read` finds that file by its path only, without `.plist`. No test checked whether a write there changes the order.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 71 MB, in the sessions of 2 accounts.
 program = "/usr/sbin/usernoted"

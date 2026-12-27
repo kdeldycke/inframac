@@ -418,6 +418,9 @@ roles = ["owner"]
 # `com.apple.menuextra.clock`, `com.apple.menuextra.airport` and
 # `com.apple.menuextra.volume`. On macOS 27.3.1, `com.apple.menuextra.airport`
 # is the bundle ID of `AirPort.menu`.
+#
+# A setup script of 2020 also lists `Displays.menu` in `menuExtras`. On macOS
+# 27.3.1, `/System/Library/CoreServices/Menu Extras` holds no `Displays.menu`.
 
 # Three keys macOS still stores here and no menu bar process reads any more,
 # left behind by earlier releases. `Spotlight` and `VPN` were module codes

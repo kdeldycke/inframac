@@ -158,6 +158,18 @@ roles = ["workstation"]
 # `pmset` has no `panicrestart` since macOS 12, and that the command failed on a
 # new install of macOS 27.0.1.
 #
+# A setup script of 2020 writes the power settings with PlistBuddy, in the
+# `Battery Power` and `AC Power` dictionaries of
+# `/Library/Preferences/com.apple.PowerManagement.plist`. It writes
+# `Display Sleep Timer`, `System Sleep Timer`, `Disk Sleep Timer`,
+# `ReduceBrightness`, `DarkWakeBackgroundTasks` and `Wake On LAN`. On a laptop
+# with Apple silicon under macOS 27.3.1, that file held these keys as
+# integers, with the values that `pmset -g custom` printed for `displaysleep`,
+# `sleep`, `disksleep`, `lessbright`, `powernap` and `womp`. A second file,
+# `com.apple.PowerManagement.{UUID}.plist`, held the other settings, like
+# `Hibernate Mode` at 3 and `RestartAfterKernelPanic` at 15. No test checked
+# whether a change of these files takes effect before the next restart.
+#
 # ```{todo}
 # On a laptop under macOS 27.3.1, read what `pmset` prints when `apply` sets
 # these records, then time the idle sleep on battery. If the Mac sleeps later

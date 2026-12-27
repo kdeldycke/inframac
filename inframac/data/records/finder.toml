@@ -482,6 +482,12 @@ restart = ["Finder"]
 # no test checked whether macOS applies them. Its `ShowPathBar` has a capital B,
 # where Finder of macOS 27.3.1 carries `ShowPathbar`. No system binary of that
 # version carries its `QLEnableTextSelection`, so that write changes nothing.
+#
+# The to-do list of a setup script of 2021 names four keys of this domain for
+# `defaults write`: `ProhibitGoToFolder`, `ProhibitConnectTo`,
+# `ProhibitFinderPreferences` at `true`, and `InterfaceLevel` at `simple`.
+# Finder of macOS 27.3.1 carries `ProhibitFinderPreferences`, and only the
+# shared cache carries `InterfaceLevel`: no test checked either key.
 
 # Enable AirDrop over Ethernet and on unsupported Macs running Lion
 [[defaults]]
