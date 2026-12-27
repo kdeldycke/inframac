@@ -547,6 +547,14 @@ once `~/.docker/config.json` lists `/opt/homebrew/lib/docker/cli-plugins` in
 `cliPluginsExtraDirs`. A setup guide of 2026 follows these caveats, for
 `docker compose` with the `docker` formula and Colima.
 
+In the source of the Docker CLI 29.10.2, `docker` also looks for plugins in
+`~/.docker/cli-plugins`, then in four folders of the system, among them
+`/usr/local/lib/docker/cli-plugins`, where the formula puts the plugin on an
+Intel Mac. It skips a link to a file that does not exist. A setup of 2022
+links the command of the formula into `~/.docker/cli-plugins` through
+`/usr/local/opt`: on a Mac with Apple silicon, where the prefix of Homebrew is
+`/opt/homebrew`, that link names a missing file.
+
 In Homebrew 7.0.22, the `stolendata-mpv` cask, which installs an `mpv.app`, is
 disabled from 2026-09-01, as it `does not pass the macOS Gatekeeper check`. A
 setup script of August 2026 calls that cask deprecated, and installs the `mpv`
