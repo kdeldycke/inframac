@@ -385,7 +385,10 @@ restart = ["Dock"]
 # with no `version`, and added the apps of
 # `Dock.app/Contents/Resources/com.apple.dockfixup.plist` to a Dock with one. On
 # macOS 27.3.1, the `add-app` list of that file gives each app the version of
-# macOS that added it, like 10.9 for Maps and 10.15 for TV.
+# macOS that added it, like 10.9 for Maps and 10.15 for TV. A setup guide of
+# 2020 resets the Dock to its defaults with `defaults delete com.apple.dock`,
+# then `killall Dock`. The delete also removes `version`: no test checked that
+# the Dock then writes the default apps again.
 #
 # The tile of Safari names the folder of the app in its cryptex. A setup script
 # of May 2026 does the same, and says that the Dock cannot follow the link

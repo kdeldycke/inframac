@@ -477,8 +477,12 @@ restart = ["Finder"]
 #
 # Setup scripts move files to the Trash with `mv`, to `~/.Trash`. On macOS
 # 27.3.1, `/usr/bin/trash` moves files and folders to the trash of the account:
-# its manual page says that it first appeared in macOS 15.0. A script of 2025
-# asks Finder to do it, with
+# its manual page says that it first appeared in macOS 15.0. A setup guide of
+# 2021 installs the `trash` formula of Homebrew for that. In Homebrew 7.0.22,
+# that formula is keg-only, as macOS provides similar software: Homebrew links
+# no `trash` into `/opt/homebrew/bin`. On macOS 27.3.1, the command `trash` then
+# runs `/usr/bin/trash`, unless `PATH` lists `/opt/homebrew/opt/trash/bin`
+# first. A script of 2025 asks Finder to do it, with
 # `osascript -e 'tell application "Finder" to delete POSIX file "{path}"'`. The
 # scripting dictionary of Finder of macOS 27.3.1 describes `delete` as
 # `Move an item from its container to the trash`.

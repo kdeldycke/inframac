@@ -165,7 +165,10 @@ for `AdoptOpenJDK/homebrew-openjdk`, the repository of that tap, with an
 archived repository. Its readme says that the tap gets no update after
 2021-08-01, and names the `temurin` casks of Homebrew in its place. Homebrew
 7.0.22 holds these casks in `homebrew/cask`, like `temurin@8` and
-`temurin@21`.
+`temurin@21`. A setup guide of 2021 taps `homebrew/cask-versions` for the cask
+`temurin8`, which Homebrew 7.0.22 does not know. The cask of Temurin 8 is
+`temurin@8`, which installs its Intel build, 8u514. On a Mac with Apple silicon
+and no Rosetta 2, the caveats of that cask say that it needs Rosetta 2.
 
 In Homebrew 7.0.22, `brew tap homebrew/core` stops with
 `Tapping homebrew/core is no longer typically necessary.`, and
