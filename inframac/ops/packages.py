@@ -201,6 +201,15 @@ That Brewfile of 2018 also gives `args: ['with-default-names']` to the formulae
 `PATH` with a `g` before the name, like `gmake`, and its caveats give its
 `libexec/gnubin` folder, which holds the tool under the plain name.
 
+A setup script of 2018 gives `brew install` the options `--without-node` for
+`yarn` and `--with-override-system-vi` for `vim`. Homebrew 7.0.22 stops on each
+the same way, with `Error: invalid option:` and the option, before it installs
+anything. Both options asked for what these formulae now do by default. The
+`yarn` formula 1.22.22 needs `node` only for its test, and its caveats ask for
+`brew install node`. The `vim` formula 9.2.1590 links `vi` to its `vim`, so `vi`
+runs the vim of Homebrew when `/opt/homebrew/bin` comes before `/usr/bin` in
+`PATH`.
+
 A Brewfile of 2021 skips some formulae and casks on Apple silicon, with a test
 of `arm64e` in `RUBY_PLATFORM`. On a Mac with Apple silicon under macOS 27.3.1,
 `brew bundle list` of Homebrew 7.0.22 read a Brewfile with `RUBY_PLATFORM` at

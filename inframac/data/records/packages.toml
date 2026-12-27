@@ -16,6 +16,19 @@
 # in its error for an install that it cannot request:
 # `xcode-select: error: no developer tools were found, and no install could be requested (perhaps no UI is present), please install manually from 'developer.apple.com'.`
 #
+# A setup script of 2018 ran `xcode-select --install`, and immediately after it,
+# `sudo xcode-select --switch /Library/Developer/CommandLineTools`. A day later,
+# it removed both steps, and let the installer of Homebrew install the tools.
+# The bash installer of Homebrew, in its source of 2026-12-25, installs them
+# when `/Library/Developer/CommandLineTools/usr/bin/git` does not exist, even
+# with Xcode in place, and the account can use `sudo`. It creates
+# `/tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress`, the marker
+# file that the `command-line-tools` record also creates, and installs the
+# newest Command Line Tools that `softwareupdate -l` lists. Then it runs that
+# same `xcode-select --switch`. When the tools are still missing and its
+# standard input is a terminal, it runs `xcode-select --install`, then waits for
+# a key.
+#
 # A setup script of 2016 runs `sudo xcodebuild -license` only when the output
 # of `xcrun clang` holds the word `license`. On a laptop under macOS 27.3.1,
 # with the Command Line Tools 27.3 and no Xcode, `xcrun clang` printed only
