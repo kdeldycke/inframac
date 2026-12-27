@@ -108,6 +108,13 @@ transcriptShareDismissed = true
 # 2.1.352 rejects a `cleanupPeriodDays` of 0, which earlier versions took as an
 # order to write no transcript.
 #
+# A report of December 2026 says that `cleanupPeriodDays` also ages out the file
+# history, the plans, the debug logs, the paste cache and the backups of
+# `~/.claude.json`. It says that Claude Code deletes the files older than that
+# value at the start of a session, deletes the transcript of a subagent with the
+# transcript of its session, and keeps the transcripts of Claude Desktop at any
+# age.
+#
 # A report of October 2026 says that Claude Code rejects this file when it
 # holds `//` comment lines. Claude Code 2.1.352 carries the message
 # `Files with errors are skipped entirely, not just the invalid settings.`, and

@@ -245,6 +245,8 @@ description = "XProtect and malware removal checks."
 # A setup script of 2020, which names no version of macOS, says that the firewall loses its rule for `node` when a version manager like `nvm` or `n` switches versions. The script then removes the program with `socketfilterfw --remove`, signs it again ad hoc with `codesign --force --sign -`, and adds it again with `socketfilterfw --add`.
 #
 # A setup playbook of 2025 gives `mosh-server` of Homebrew a rule. As root, it turns the firewall off, runs `--add` and then `--unblockapp` on the path that `which mosh-server` prints, and turns the firewall on again. On macOS 27.3.1, the turn-off also turns stealth mode off, and the turn-on leaves it off, as above. That path is a link from `/opt/homebrew/bin` into the `Cellar` folder of Homebrew: no test checked which path `--listapps` then shows.
+#
+# A dotfiles repository of 2026 blocks `/usr/bin/ssh` with `--add` and `--blockapp`, as Colima forwards the ports of its containers through the `ssh` client on all interfaces. It says that other devices then reach no port that the `ssh` client forwards, and that outgoing SSH and the connections from the Mac itself still work. No test checked it.
 program = "/usr/libexec/ApplicationFirewall/socketfilterfw"
 starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
@@ -365,7 +367,17 @@ description = "Part of Software Update installs."
 [daemon."com.apple.bsd.dirhelper"]
 # On macOS 27.2.1, each account keeps its temporary files and caches in a folder of `/private/var/folders`, under two letters that depend on the account: the system accounts share `zz`. For the current account, `getconf DARWIN_USER_DIR`, `getconf DARWIN_USER_CACHE_DIR` and `getconf DARWIN_USER_TEMP_DIR` name the `0`, `C` and `T` folders inside it. A path with fixed letters, like `/private/var/folders/bh/*`, misses the accounts whose folder sits under other letters.
 #
+# On macOS 27.3.1, the folder of an account also holds an `X` folder, which no `getconf` variable names. Helium 0.23.4.1, a browser built on Chromium, keeps a copy of its app there, as `net.imput.helium.code_sign_clone/code_sign_clone.{6 characters}/Helium.app.bundle`. The program of the app in that copy is a hard link to the one in `/Applications/Helium.app`.
+#
+# The source of Chromium 159.0.8154.112 makes that copy at each start of the browser, with `clonefile`. It gets the path of `X` from `_dirhelper`, a private function of macOS that gives no path to a sandboxed process. A helper process deletes the copy when the browser quits, so a browser that stops with no clean quit leaves its copy. The comments of that source say that macOS empties `X` at each startup and at no other time, and name no version of macOS for it.
+#
 # On macOS 27.2.1, its property list starts it each day at 03:35, with `CLEAN_FILES_OLDER_THAN_DAYS` set to 3.
+#
+# On macOS 27.3.1, `launchd` carries a boot task that runs `/usr/libexec/dirhelper -machineBoot` at each startup, and again after a userspace reboot. The binary of `dirhelper` carries the strings `Cleanup At Startup`, `sandboxed process asked for translocation directory` and `Skipping %s%s: multiple hard links (%u)`.
+#
+# ```{todo}
+# On a desktop under macOS 27.3, stop Helium with `kill -9`, restart the Mac, and write here whether its copy in `X` remains, with the hard link of its program. Then correct the docstring of `inframac/ops/chromium.py`, which says that this hard link stays until someone deletes it.
+# ```
 program = "/usr/libexec/dirhelper"
 starts = ["on a schedule", "on demand"]
 added = "15.8.2"

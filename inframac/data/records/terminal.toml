@@ -1651,6 +1651,14 @@ roles = ["workstation"]
 # `ssh-keygen -H` hashes them, and moves the old content to a file with the
 # suffix `.old`.
 #
+# A dotfiles repository of 2026 includes the SSH configuration of another tool
+# with `Include` in `~/.ssh/config`, and says that `ssh` ignores an `Include`
+# that matches no file. On macOS 27.3.1, the manual page of `ssh_config` says
+# that the path of an `Include` can hold the wildcards of `glob`. With a
+# configuration whose `Include` named a missing file, `ssh -G` of OpenSSH 10.6p1
+# printed no error, exited with 0 and applied the lines after it. With `-v`, it
+# printed `include {path} matched no files`.
+#
 # A setup script of 2026 sets `LANG` to `en_US.UTF-8` in place of `en_US`. On
 # macOS 27.3.1, `locale charmap` prints `UTF-8` for `en_US.UTF-8`, and an empty
 # line for `en_US`. With `LANG=en_US`, the Python 3.9.6 of the Command Line

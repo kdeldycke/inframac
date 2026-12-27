@@ -584,6 +584,14 @@ roles = ["owner", "admin", "guest"]
 # `HIDKeyboardModifierMappingDst = 30064771296`, the same value in decimal: no
 # test checked that output.
 #
+# A dotfiles repository of July 2026 converted that output with
+# `plutil -convert json`, to keep the other mappings when it set its own. On
+# macOS 27.3.1, `plutil -convert json` gives
+# `HIDKeyboardModifierMappingSrc = 30064771129;` as `"30064771129"`, a string,
+# as the old text format of property lists stores each number as a string. The
+# repository says that its script compared these strings with numbers, and so
+# added the same mapping again at each login.
+#
 # A setup script of August 2026 maps Caps Lock to the left Control key with
 # Karabiner-Elements instead, in the `simple_modifications` of
 # `~/.config/karabiner/karabiner.json`. It says that the app rewrites that file,
