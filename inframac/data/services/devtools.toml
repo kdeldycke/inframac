@@ -18,6 +18,14 @@ starts = ["on demand"]
 added = "27.0.1"
 first-seen = "27.2.1"
 
+[daemon."com.apple.dpdkswitchd"]
+# The [diffs of the firmware of macOS 15.6](https://github.com/ipsw-diffs/macos-15/tree/ceab9f88f766ef0f1620753c206d5944dfc7f4d8/diffs/15_5_24F74_vs_15_6_24G5054d) show that this version added it, with its property list. Its build path names the project `DPDK_switch`, and its entitlements let it open the user clients `AppleDPDKPCIUserClient`, `AppleUIOPCIUserClient` and `IOUserEthernetResourceUserClient`. In the same version, the XPC service `com.apple.Virtualization.VirtualMachine` of Virtualization.framework names `com.apple.dpdkswitchd.vhost.user.xpc`.
+program = "/usr/libexec/dpdkswitchd"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "26.7.2"
+description = "Switches the Ethernet frames of virtual machines, in user space."
+
 [daemon."com.apple.dt.automationmode-writer"]
 program = "/System/Library/PrivateFrameworks/AutomationMode.framework/automationmode-writer"
 starts = ["on demand"]

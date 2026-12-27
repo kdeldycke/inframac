@@ -13,12 +13,6 @@ program = "/usr/libexec/ifcstart"
 starts = ["at load"]
 added = "15.8.2"
 
-[daemon."com.apple.awdd"]
-program = "/System/Library/PrivateFrameworks/WirelessDiagnostics.framework/Support/awdd"
-starts = ["on an event", "on demand"]
-added = "15.8.2"
-removed = "26.7.2"
-
 [daemon."com.apple.centaurid"]
 program = "/usr/libexec/centaurid"
 starts = ["kept alive", "on an event", "on demand"]
@@ -29,34 +23,6 @@ program = "/usr/libexec/datastored"
 starts = ["on demand"]
 disabled = true
 added = "15.8.2"
-
-[daemon."com.apple.dpdkswitchd"]
-program = "/usr/libexec/dpdkswitchd"
-starts = ["on demand"]
-added = "15.8.2"
-removed = "26.7.2"
-
-[daemon."com.apple.dspluginhelperd"]
-program = "/usr/libexec/dspluginhelperd"
-starts = ["on demand"]
-added = "15.8.2"
-removed = "27.0.1"
-
-[daemon."com.apple.firmwaresyncd"]
-# The [manual page of `firmwaresyncd`](https://github.com/phracker/MacOSX-SDKs/blob/master/MacOSX10.9.sdk/usr/share/man/man8/firmwaresyncd.8) of OS X 10.9 says that it does not run at a Safe Boot.
-program = "/usr/libexec/firmwaresyncd"
-starts = ["at load"]
-added = "15.8.2"
-removed = "27.0.1"
-description = "Copies the files of the system firmware to the EFI System Partition at startup."
-
-[daemon."com.apple.gkreport"]
-# In the [source of OS X 10.9](https://github.com/st3fan/Security-55471/blob/master/libsecurity_codesigning/gke/gkreport), it is a shell script that logs what `spctl --status` and `spctl --test-devid-status` print.
-program = "/usr/libexec/gkreport"
-starts = ["on a schedule"]
-added = "15.8.2"
-removed = "27.0.1"
-description = "Reports the state of Gatekeeper to MessageTracer."
 
 [daemon."com.apple.kcproxy"]
 program = "/usr/libexec/kcproxy"
@@ -70,35 +36,11 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
-[daemon."com.apple.noticeboard.state"]
-program = "/System/Library/PrivateFrameworks/Noticeboard.framework/Versions/A/Resources/nbstated"
-starts = ["on demand"]
-added = "15.8.2"
-removed = "27.0.1"
-
 [daemon."com.apple.online-auth-agent.xpc"]
 program = "/usr/libexec/online-auth-agent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
-
-[daemon."com.apple.thermald"]
-program = "/usr/libexec/thermald"
-starts = ["on an event", "on demand"]
-added = "15.8.2"
-removed = "27.0.1"
-
-[daemon."com.apple.ucupdate.plist"]
-program = "/usr/libexec/ucupdate"
-starts = ["at load"]
-added = "15.8.2"
-removed = "27.0.1"
-
-[daemon."com.apple.xpc.uscwoap"]
-program = "/bin/bash"
-starts = ["on request"]
-added = "15.8.2"
-removed = "27.2.1"
 
 [agent."com.apple.arkitd"]
 program = "/usr/libexec/arkitd"
@@ -110,20 +52,6 @@ program = "/System/Library/CoreServices/CSUserAgent"
 starts = ["on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
-
-[agent."com.apple.cvmsCompAgent3425AMD_x86_64"]
-program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3425AMD/CVMCompiler"
-starts = ["on demand"]
-sessions = ["Background"]
-added = "15.8.2"
-removed = "27.0.1"
-
-[agent."com.apple.cvmsCompAgent3425AMD_x86_64_1"]
-program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3425AMD/CVMCompiler"
-starts = ["on demand"]
-sessions = ["Background"]
-added = "15.8.2"
-removed = "27.0.1"
 
 [agent."com.apple.frauddefensed"]
 # On a server under macOS 27.2.1, with SIP on, it held 21 MB, in the sessions of 2 accounts.
@@ -137,13 +65,6 @@ first-seen = "27.2.1"
 program = "/usr/libexec/nexusd"
 starts = ["on demand"]
 added = "15.8.2"
-
-[agent."com.apple.noticeboard.agent"]
-program = "/System/Library/PrivateFrameworks/Noticeboard.framework/Versions/A/Resources/nbagent.app/Contents/MacOS/nbagent"
-starts = ["on an event", "on demand"]
-sessions = ["LoginWindow", "Aqua"]
-added = "15.8.2"
-removed = "27.0.1"
 
 [agent."com.apple.xpc.otherbsd"]
 program = "/usr/libexec/otherbsd"

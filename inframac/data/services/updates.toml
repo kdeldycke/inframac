@@ -124,6 +124,14 @@ starts = ["kept alive", "on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
+[daemon."com.apple.noticeboard.state"]
+# [Apple Internals](https://github.com/mroi/apple-internals/blob/248e68524b56aada903e6534f141481f97a53f9a/internals.tsv#L237) names Noticeboard.framework the user notifications of Software Update and the App Store. The framework holds this daemon, `nbstated`, and the agent [`com.apple.noticeboard.agent`](com.apple.noticeboard.agent.md), `nbagent`.
+program = "/System/Library/PrivateFrameworks/Noticeboard.framework/Versions/A/Resources/nbstated"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.0.1"
+description = "The daemon of the notices of Software Update and the App Store."
+
 [daemon."com.apple.softwareupdate_firstrun_tasks"]
 program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/softwareupdate_firstrun_tasks"
 starts = ["kept alive"]
@@ -201,6 +209,14 @@ program = "/usr/libexec/languageassetd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 description = "Downloads the language assets of Siri, dictation and translation."
+
+[agent."com.apple.noticeboard.agent"]
+program = "/System/Library/PrivateFrameworks/Noticeboard.framework/Versions/A/Resources/nbagent.app/Contents/MacOS/nbagent"
+starts = ["on an event", "on demand"]
+sessions = ["LoginWindow", "Aqua"]
+added = "15.8.2"
+removed = "27.0.1"
+description = "Shows the notices of Software Update and the App Store."
 
 [agent."com.apple.timezoneupdates.tznotify"]
 program = "/usr/libexec/tznotify"

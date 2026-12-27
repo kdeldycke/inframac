@@ -209,10 +209,6 @@ Setup scripts also name these labels, which no scanned version ships in a proper
 
 Setup scripts also turn agents off in the `system` domain, where `launchd` does not run them. A setup of October 2025 does so, as root, for [`com.apple.chronod`](services/com.apple.chronod.md), [`com.apple.duetexpertd`](services/com.apple.duetexpertd.md) and [`com.apple.suggestd`](services/com.apple.suggestd.md), and its report found the last two still running. On macOS 27.3.1, `launchd` runs these three in the `gui` domain of each session, and `launchctl print system/com.apple.chronod` answers `Could not find service "com.apple.chronod" in domain for system`. A dotfiles repository of 2024 runs `sudo launchctl disable system/studentd`. On macOS 27.3.1, `launchctl print system/studentd` answers `Could not find service "studentd" in domain for system`, and the same error for `system/com.apple.studentd`: [`com.apple.studentd`](services/com.apple.studentd.md) is an agent, which `launchd` runs in the `gui` domain.
 
-```{todo}
-Sort into their families the services of `other.toml` that only older versions of macOS ship: `com.apple.awdd` and `com.apple.gkreport` into `analytics.toml`, the two `com.apple.cvmsCompAgent3425AMD_x86_64` agents, which run a compiler of OpenGL, into `display.toml`, and `com.apple.firmwaresyncd` into `core.toml`. First find what the others do: `com.apple.dpdkswitchd`, `com.apple.dspluginhelperd`, `com.apple.thermald`, `com.apple.ucupdate.plist`, `com.apple.xpc.uscwoap`, and the two services of `Noticeboard.framework`.
-```
-
 ## What starts a service
 
 The *Starts* fact of a service names the keys of its property list that make `launchd` start it. The [manual page of `launchd.plist`](https://keith.github.io/xcode-man-pages/launchd.plist.5.html) documents each key.

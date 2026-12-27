@@ -559,6 +559,14 @@ added = "15.8.2"
 first-seen = "27.2.1"
 description = "Passes notifications between the processes of each account."
 
+[daemon."com.apple.dspluginhelperd"]
+# Its [manual page](https://github.com/phracker/MacOSX-SDKs/blob/041600eda65c6a668f66cb7d56b7d1da3e8bcc93/MacOSX11.3.sdk/usr/share/man/man8/dspluginhelperd.8) of macOS 11.3 names it the support daemon for legacy DirectoryService plugins, of third parties, and says that `opendirectoryd` replaced DirectoryService.
+program = "/usr/libexec/dspluginhelperd"
+starts = ["on demand"]
+added = "15.8.2"
+removed = "27.0.1"
+description = "Runs the DirectoryService plugins of third parties."
+
 [daemon."com.apple.dynamic_pager"]
 # Its manual page names `/private/var/vm/swapfile*` for the swap files, and its property list passes no `-F` to change that name. On a desktop under macOS 27.3.1, the swap file `swapfile0` sat on an APFS volume of its own, mounted at `/System/Volumes/VM`, and `/private/var/vm` held only `sleepimage`, the `hibernatefile` that `pmset -g` names.
 #
@@ -587,6 +595,14 @@ starts = ["kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 description = "Endpoint Security events for security tools."
+
+[daemon."com.apple.firmwaresyncd"]
+# The [manual page of `firmwaresyncd`](https://github.com/phracker/MacOSX-SDKs/blob/master/MacOSX10.9.sdk/usr/share/man/man8/firmwaresyncd.8) of OS X 10.9 says that it does not run at a Safe Boot.
+program = "/usr/libexec/firmwaresyncd"
+starts = ["at load"]
+added = "15.8.2"
+removed = "27.0.1"
+description = "Copies the files of the system firmware to the EFI System Partition at startup."
 
 [daemon."com.apple.fseventsd"]
 # On macOS 27.3.1, the binary of `fseventsd` carries the paths `.fseventsd/no_log` and `.fseventsd/ignore`, at the root of a volume. Its log lines say that with `no_log`, it keeps no log of the events of the volume: `Logging disabled (no_log) completely for device`. With `ignore`, the volume `will be completely ignored`.
@@ -1229,6 +1245,14 @@ added = "15.8.2"
 first-seen = "27.2.1"
 description = "Privacy permissions (TCC), like the screen recording right of Screen Sharing."
 
+[daemon."com.apple.thermald"]
+# Its [manual page](https://github.com/phracker/MacOSX-SDKs/blob/041600eda65c6a668f66cb7d56b7d1da3e8bcc93/MacOSX11.3.sdk/usr/share/man/man8/thermald.8) of macOS 11.3 names it the thermal management daemon. A report of 2021 says that it posts the thermal pressure notifications of `notify(3)`.
+program = "/usr/libexec/thermald"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+removed = "27.0.1"
+description = "Manages the temperature of the hardware."
+
 [daemon."com.apple.thermalmonitord"]
 # A report that names no version of macOS says that, on a Mac with Apple silicon, `thermalmonitord` sets the targets of the fans in the SMC. The SMC can refuse a write to the mode key of a fan, like `F0md`, until a write of 1 to the key `Ftst` makes `thermalmonitord` let go of the fans, after about 3 seconds. A write of 0 to `Ftst` gives them back. The same report says that macOS can stop the fans in automatic mode, so a speed of 0 RPM is a real reading.
 #
@@ -1286,6 +1310,14 @@ starts = ["on demand"]
 added = "15.8.2"
 description = "Checks certificates and their trust."
 
+[daemon."com.apple.ucupdate.plist"]
+# Reports about Intel Macs say that it loads an update of the microcode of the processor from `/usr/share/ucupdate/microcode.dat` at each startup, and that the update lasts until the next startup. In the [source of XNU](https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/osfmk/i386/ucode.c), the kernel takes such an update through the sysctl `machdep.cpu.ucupdate`, in the code for Intel processors.
+program = "/usr/libexec/ucupdate"
+starts = ["at load"]
+added = "15.8.2"
+removed = "27.0.1"
+description = "Loads the microcode updates of an Intel processor at startup."
+
 [daemon."com.apple.usbsmartcardreaderd"]
 # On macOS 27.3.1, the launch event of its property list starts it when a USB interface of class 11, the class of smart card readers, appears in the I/O Registry. A report of 2026 says that SIP refuses `launchctl kickstart` of this daemon and of [`com.apple.ctkd`](com.apple.ctkd.md). To make the Mac read a card again, the report connects the reader again in software: a program that runs as root calls `USBDeviceReEnumerate` of IOKit on the reader. `security list-smartcards` then lists the card. On macOS 27.3.1, with no card, that command prints `No smartcards found.` and exits with 44.
 program = "/System/Library/CryptoTokenKit/usbsmartcardreaderd.slotd/Contents/MacOS/usbsmartcardreaderd"
@@ -1325,6 +1357,14 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 description = "Registers privileged helpers and login items."
+
+[daemon."com.apple.xpc.uscwoap"]
+# A [write-up of CVE-2026-112445](https://therealcoiffeur.com/a2.html) shows its property list: `launchd` ran `/bin/bash -sh` as root, with `/dev/console` as its input and output. The [security content of macOS 27.2](https://support.apple.com/en-us/149521) says that an app could gain root through this flaw, and that this version fixed it. The diffs of the firmware show that macOS [26.7.4](https://github.com/ipsw-diffs/macos-26/tree/e0cf3f08458bc20a7c84630e86cba3f7d3001ea6/diffs/26_7_3_25G342_vs_26_7_4_25G422#files) and [15.8.4](https://github.com/ipsw-diffs/macos-15/tree/ceab9f88f766ef0f1620753c206d5944dfc7f4d8/diffs/15_8_3_24H241_vs_15_8_4_24H319#files) deleted its property list.
+program = "/bin/bash"
+starts = ["on request"]
+added = "15.8.2"
+removed = "27.2.1"
+description = "Runs a shell of root on the console."
 
 [daemon."com.openssh.sshd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -1628,6 +1668,22 @@ sessions = ["Aqua", "LoginWindow", "Background"]
 added = "15.8.2"
 first-seen = "27.2.1"
 description = "Smart cards and tokens of the keychain and of logins (CryptoTokenKit)."
+
+[agent."com.apple.cvmsCompAgent3425AMD_x86_64"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3425AMD/CVMCompiler"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "15.8.2"
+removed = "27.0.1"
+description = "Compiles the OpenGL shaders of apps."
+
+[agent."com.apple.cvmsCompAgent3425AMD_x86_64_1"]
+program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3425AMD/CVMCompiler"
+starts = ["on demand"]
+sessions = ["Background"]
+added = "15.8.2"
+removed = "27.0.1"
+description = "Compiles the OpenGL shaders of apps."
 
 [agent."com.apple.cvmsCompAgent3600_arm64"]
 program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/3600/CVMCompiler"

@@ -128,6 +128,14 @@ added = "15.8.2"
 first-seen = "27.2.1"
 description = "Collects the audio usage data, for the accounts that share analytics."
 
+[daemon."com.apple.awdd"]
+# [Apple Internals](https://github.com/mroi/apple-internals/blob/248e68524b56aada903e6534f141481f97a53f9a/internals.tsv#L54) says that Apple Wireless Diagnostics, of WirelessDiagnostics.framework, sends system telemetry to Apple.
+program = "/System/Library/PrivateFrameworks/WirelessDiagnostics.framework/Support/awdd"
+starts = ["on an event", "on demand"]
+added = "15.8.2"
+removed = "26.7.2"
+description = "Sends system telemetry to Apple."
+
 [daemon."com.apple.cloudtelemetryd"]
 # On macOS 27.3.1 with `csrutil enable --without fs`, `launchctl bootout` failed for this daemon with `Boot-out failed: 1: Operation not permitted`, and `launchd` logged `caller (PID {pid}) is not allowed to signal target process`. Its override kept it off from the next startup. `syspolicyd` then logged a failed look-up of its name, with `error = 3: No such process`.
 program = "/System/Library/PrivateFrameworks/CloudTelemetry.framework/Support/cloudtelemetryd"
@@ -193,6 +201,14 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 description = "Reports to Apple which frameworks and APIs the apps of other developers use."
+
+[daemon."com.apple.gkreport"]
+# In the [source of OS X 10.9](https://github.com/st3fan/Security-55471/blob/master/libsecurity_codesigning/gke/gkreport), it is a shell script that logs what `spctl --status` and `spctl --test-devid-status` print.
+program = "/usr/libexec/gkreport"
+starts = ["on a schedule"]
+added = "15.8.2"
+removed = "27.0.1"
+description = "Reports the state of Gatekeeper to MessageTracer."
 
 [daemon."com.apple.ionodecache"]
 program = "/System/Library/CoreServices/ionodecache"
