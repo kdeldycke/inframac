@@ -553,6 +553,12 @@ The same script installs `mitmproxy` with `brew install`, with neither
 `brew install --dry-run mitmproxy` printed `Would install 1 cask:`, then
 `mitmproxy`. The cask 12.3.2 depends on the arm64 architecture.
 
+A setup of 2026 lists the cask `aerospace` in its Brewfile, and no tap for
+it. On 2026-12-26, the API of Homebrew held no cask of that name, and
+Homebrew 7.0.22 fails on it with
+`Error: Cask 'aerospace' is unavailable: No Cask with this name exists.`
+The tap `nikitabobko/tap` holds the cask of AeroSpace.
+
 A report of May 2026 that names no version of macOS says that `brew install`
 failed with
 `Error: Permission denied @ apply2files - /opt/homebrew/lib/python3.14/site-packages/__pycache__/typing_extensions.cpython-314.pyc`.

@@ -13,6 +13,12 @@ roles = ["owner", "admin"]
 # `.CFUserTextEncoding` and a `Library` folder: `Desktop`, `Documents`,
 # `Downloads` and the other folders of a home are in `Non_localized`.
 #
+# The plan of a setup of 2026 tests it on a new account, which
+# `sudo dscl . -create /Users/test` alone creates. On macOS 27.3.1, the manual
+# page of `dscl` says that `create` with a record path alone creates the
+# record, and that a key after the path creates a property of it: no test
+# checked whether such an account can log in.
+#
 # No folder of `/Library/User Template` holds `.ssh` on macOS 27.3.1, so macOS
 # copies none into a new home folder. A setup script of 2026 links
 # `~/.ssh/config` with `ln -s`, and creates no `~/.ssh` first: where that
