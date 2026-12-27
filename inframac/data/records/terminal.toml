@@ -1569,12 +1569,17 @@ roles = ["workstation"]
 # A script of 2019 says that the `dd` of macOS takes `m`, not `M`, as the suffix
 # of a size. On macOS 27.3.1, the manual page of `dd` lists the suffixes in
 # lowercase only, but `dd if=/dev/zero of=/dev/null bs=1M count=1` copied
-# 1048576 bytes. That version ships no `free`, no `lscpu`, no `lsusb` and no
-# `udevadm`, and has no `/sys` folder, where Linux lists its devices.
-# There, `sysctl -n hw.memsize` prints the size of the memory in bytes,
+# 1048576 bytes. That version ships no `free`, no `lscpu`, no `lsusb`, no
+# `nproc` and no `udevadm`, and has no `/sys` folder, where Linux lists its
+# devices. There, `sysctl -n hw.memsize` prints the size of the memory in bytes,
 # `sysctl -n machdep.cpu.brand_string` prints the name of the chip, and
 # `ioreg -p IOUSB` prints the USB plane of the I/O Kit registry: the USB
-# controllers, the hubs and the devices.
+# controllers, the hubs and the devices. A dotfiles repository of 2026 gives
+# `make` as many jobs as `nproc` prints on Linux, and as `sysctl -n hw.ncpu`
+# prints on macOS. On a Mac under macOS 27.3.1, `hw.ncpu`, `hw.logicalcpu`,
+# `hw.physicalcpu` and `getconf _NPROCESSORS_ONLN` each printed 18, which counts
+# the cores of both levels: 6 in the level that `hw.perflevel0.name` calls
+# `Super`, and 12 in the level that `hw.perflevel1.name` calls `Performance`.
 #
 # On macOS 27.3.1, `/usr/bin`, `/bin`, `/usr/sbin` and `/sbin` hold no
 # `strace`. `/usr/bin/dtruss` traces the system calls of a process through

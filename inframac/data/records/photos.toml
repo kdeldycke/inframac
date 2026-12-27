@@ -29,3 +29,10 @@ roles = ["desktop", "owner"]
 # thumbnails of the library stay on the Mac, in `resources/derivatives`, and
 # that Photos itself manages the local copies in `originals`: no test checked
 # it.
+#
+# A dotfiles repository of September 2026, which names no version of macOS,
+# says that the library keeps the edited version of each photo in
+# `resources/renders`, and not in `originals`, so that a copy of `originals`
+# gets the photos with no edits. It also says that only the database links the
+# picture and the video of a Live Photo, which a copy of the folders can
+# separate: no test checked it.

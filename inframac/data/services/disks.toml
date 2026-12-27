@@ -20,16 +20,22 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.autofsd"]
+# On macOS 27.3.1, `/etc/auto_master` mounts the map `auto_home` on `/home`, the map `-fstab` on `/Network/Servers` and the direct map `-static`. Its manual page says that `-fstab` takes the entries of `/etc/fstab` that have the option `net`, and `-static` the other entries. A comment holds the line of `/net`, which mounts the map `-hosts`: the NFS exports of each server. On a Mac under that version with no `/etc/fstab`, `mount` listed the map `auto_home` alone, on `/System/Volumes/Data/home`, and neither `/net` nor `/Network/Servers` existed.
+#
+# On macOS 27.3.1, `/etc/autofs.conf` sets `AUTOMOUNT_TIMEOUT` to 3600, the default. Its manual page says that macOS unmounts an automounted file system that nothing refers to for that number of seconds.
 program = "/usr/libexec/autofsd"
 starts = ["kept alive"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Runs `automount`, then runs it again after each change of the network setup, to update the mounts of the automounter maps."
 
 [daemon."com.apple.automountd"]
+# A dotfiles repository of 2026 says that a `stat` of a path under the mount point of an autofs map mounts that path, and starts the timer of its unmount again. A shell plugin that runs `stat` on each path of the command line, at each key, then keeps the file system mounted. The repository also says that a `stat` into a dead NFS mount with the option `hard` blocks the shell: no test checked these claims. The page of [`com.apple.autofsd`](com.apple.autofsd.md) gives the maps of macOS 27.3.1 and their timer.
 program = "/usr/libexec/automountd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Mounts and unmounts the network file systems of the automounter maps when autofs asks."
 
 [daemon."com.apple.corestorage.corestoraged"]
 program = "/usr/libexec/corestoraged"

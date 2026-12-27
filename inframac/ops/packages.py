@@ -577,7 +577,10 @@ outdated package of the Brewfile, unless `--no-upgrade` or
 `HOMEBREW_BUNDLE_NO_UPGRADE` is set. The help of that option says that
 `brew install` can still upgrade such a package when needed. A setup script of
 August 2026 sets both variables, before its first `brew` command and in its
-shell profile.
+shell profile. Homebrew 7.0.22 reads `HOMEBREW_AUTOREMOVE`, which a shell
+profile of 2024 to 2026 sets, only to print a warning from `brew uninstall` and
+from each cleanup of all the formulae:
+`Homebrew removes unused dependencies by default.`
 
 Homebrew 7.0.22 installs each artifact of a cask in its folder of
 `Cask::Config::DEFAULT_DIRS`: an app in `/Applications`, but a font in

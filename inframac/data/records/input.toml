@@ -775,6 +775,14 @@ roles = ["owner", "admin", "guest"]
 # *Mac keyboard shortcuts* page of Apple Support gives Control-Command-D to
 # *Show or hide the definition of the selected word*.
 #
+# A dotfiles repository of September 2026 gives Option-Grave Accent to the
+# global shortcut of its terminal, as it says that macOS keeps
+# Command-Grave Accent for the move between the windows of the frontmost app.
+# On macOS 27.3.1, the `DefaultShortcutsTable.xml` of the Keyboard settings
+# gives 27 to *Move focus to next window*, with the key code 50, the character
+# 96 of the grave accent and the mask 1048576 of Command. An account held no
+# entry for 27.
+#
 # On macOS 27.3.1, the `DefaultShortcutsTable.xml` of the Keyboard settings
 # gives 52 to *Turn Dock hiding on/off*, with Option-Command-D, 60 to
 # *Select the previous input source*, with Control-Space, and 61 to
