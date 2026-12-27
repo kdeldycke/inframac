@@ -90,6 +90,42 @@ roles = ["desktop", "owner"]
 # Terminal 2.15 carries `BoldTextColor`, which a profile of 2026 holds in place
 # of `TextBoldColor`: no test checked whether Terminal reads it.
 #
+# In a profile, `CursorType` holds the *Cursor* of the Text tab. On macOS
+# 27.3.1, `TTAppPreferences.nib` binds the index of the selected item to that
+# key: 0 for *Block*, 1 for *Underline*, and 2 for *Vertical Bar*. A profile of
+# 2022 holds 2. In `Initial Settings`, Red Sands holds 1, Grass and Homebrew
+# hold 0, and the other profiles hold no such key. The same tab binds
+# *Blink cursor* to `CursorBlink`, *Antialias text* to `FontAntialias`,
+# *Use bold fonts* to `UseBoldFonts`, and *Use bright colors for bold text* to
+# `UseBrightBold`. It binds *Display ANSI colors* to `DisableANSIColor` through
+# `NSNegateBoolean`, so `true` turns these colors off.
+#
+# In a profile, `FontWidthSpacing` and `FontHeightSpacing` hold
+# *Character Spacing* and *Line Spacing*. On macOS 27.3.1, the nib holds their
+# sliders in the view of its `_fontAccessoryView` outlet, for the Fonts window
+# that the *Change…* button of the Text tab opens. Each slider goes from 0.5 to
+# 1.5, with a mark at 0.5, 1 and 1.5. A profile can hold a value between two
+# marks: in `Initial Settings`, Basic and four other profiles hold a
+# `FontWidthSpacing` of 1.004032258064516, and Ocean and Pro hold
+# 0.9959677419354839.
+#
+# In a profile, the keys that start with `Show` and end with `InTitle` hold the
+# items of the title of a window, in the Window tab. On macOS 27.3.1, the nib
+# binds *Active process name* to `ShowActiveProcessInTitle`, *Arguments* to
+# `ShowActiveProcessArgumentsInTitle`, *Working directory or document* to
+# `ShowRepresentedURLInTitle`, and *Path* to `ShowRepresentedURLPathInTitle`.
+# It enables *Arguments* only while *Active process name* is on, and *Path*
+# only while *Working directory or document* is on. It binds
+# *Shell command name*, *TTY name*, *Dimensions*, *Profile name* and
+# *Command key* to `ShowShellCommandInTitle`, `ShowTTYNameInTitle`,
+# `ShowDimensionsInTitle`, `ShowWindowSettingsNameInTitle` and
+# `ShowCommandKeyInTitle`, in that order. `WindowTitle` holds the text of the
+# title. In the Tab tab, the keys that end with `InTabTitle` hold the first four
+# of these items and *TTY name*, for the title of a tab. That tab also binds
+# *Show activity indicator* to `ShowActivityIndicatorInTab`, and
+# *Show other items when there is a custom title* to
+# `ShowComponentsWhenTabHasCustomTitle`.
+#
 # In a profile, *Ask before closing* offers *Always*, *Never* and *Only if there
 # are processes other than the login shell and:*, with a list of processes.
 # Terminal 2.15 carries the keys `warnOnShellCloseAction` and `noWarnProcesses`,
@@ -146,6 +182,10 @@ value-file = "terminal-monokai-soda.plist"
 roles = ["desktop", "owner"]
 
 # The profile of new windows, and of the window that Terminal opens at launch.
+#
+# On macOS 27.3.1, `Default Settings` in the `settings.plist` file of
+# `Initial Settings` names Clear Dark. The binary of Terminal 2.15 carries that
+# key. No test checked that a new account opens its windows with that profile.
 #
 # A setup script of 2018 changes the default profile while Terminal runs. It
 # opens the `.terminal` file of the profile, which it says opens two more
@@ -855,6 +895,10 @@ roles = ["workstation"]
 # each blank line with an `echo` alone in its place. `/bin/sh` runs the same
 # bash in POSIX mode, where `echo` reads `\n` as a new line and prints `-e` as
 # text. zsh 5.9 reads `\n` as a new line, with or without `-e`.
+# A setup script of 2025, which its readme runs with `sh`, appends lines to
+# `~/.zshrc` with `echo -e`. In a test on macOS 27.3.1, `/bin/sh` wrote a line
+# `-e` before them. zsh 5.9 then printed `{file}:{line}: command not found: -e`
+# as it read the file, and ran the next lines.
 #
 # A setup script of 2019 copies its Git files, `.gitconfig` and `.gitignore`,
 # to the home folder with `sudo cp -r -f ./gitfiles/* ~/`, then with

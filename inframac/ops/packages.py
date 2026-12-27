@@ -128,12 +128,29 @@ A setup guide of 2023 taps `homebrew/cask-versions` for the casks
 neither name: `brew info --cask` fails on each one with
 `Error: Cask '{name}' is unavailable: No Cask with this name exists.`
 The two apps are the casks `firefox@developer-edition` and `google-chrome@dev`.
+A setup script of 2022 taps `homebrew/cask-versions` for the cask `zulu11`,
+which Homebrew 7.0.22 does not know either. The cask of Azul Zulu 11 is
+`zulu@11`.
 
 A Brewfile of 2021 taps `homebrew/autoupdate`, for `brew autoupdate`. Homebrew
 7.0.22 does not list that tap among its deprecated official taps. On 2026-12-26,
 the GitHub API answered for `Homebrew/homebrew-autoupdate`, the repository of
 that tap, with `DomT4/homebrew-autoupdate`, the repository of
 `domt4/autoupdate`, whose last push was in December 2026.
+
+A setup script of 2022 to 2025 runs `brew tap facebook/fb`, then
+`brew install idb-companion`. On 2026-12-27, the GitHub API answered for
+`facebook/homebrew-fb`, the repository of that tap, with `meta/homebrew-fb`,
+which still holds that formula. Its readme gives the commands
+`brew tap meta/fb` and `brew trust meta/fb`. The source of Homebrew 7.0.22
+shows what happens when `git` prints `redirecting to` and a URL during
+`brew tap` or `brew update`. Homebrew moves the tap to the name of that URL,
+unless a tap of that name exists. It then removes the trust of the old name
+and of each of its packages, and prints `Redirected tap {old} to tap {new}`.
+It refuses some of these moves, like a new name for an official tap or for a
+tap whose remote is not on GitHub, with
+`Refusing automatic redirect from {old} to {url}.` No test tapped
+`facebook/fb`.
 
 A setup playbook of 2020 taps `adoptopenjdk/openjdk`, for its casks
 `adoptopenjdk8` and `adoptopenjdk11`. On 2026-12-27, the GitHub API answered
@@ -490,6 +507,18 @@ disabled from 2026-09-01, as it `does not pass the macOS Gatekeeper check`. A
 setup script of August 2026 calls that cask deprecated, and installs the `mpv`
 formula in its place. It says that this formula gives the `mpv` command and
 `libmpv`, and no app.
+
+A setup script of 2022 to 2025 installs the `flipper` cask, a debugger of
+mobile apps. Homebrew deprecated that cask from 2024-12-01 and disabled it from
+2025-12-01, as its app is discontinued. It removed the cask on 2026-12-02, and
+Homebrew 7.0.22 fails on the name with
+`Error: Cask 'flipper' is unavailable: No Cask with this name exists.`
+
+The same script installs `mitmproxy` with `brew install`, with neither
+`--formula` nor `--cask`. Homebrew moved that package from `homebrew/core` to
+`homebrew/cask` on 2023-11-03. On macOS 27.3.1, with Homebrew 7.0.22,
+`brew install --dry-run mitmproxy` printed `Would install 1 cask:`, then
+`mitmproxy`. The cask 12.3.2 depends on the arm64 architecture.
 
 A report of May 2026 that names no version of macOS says that `brew install`
 failed with
