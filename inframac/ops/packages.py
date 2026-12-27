@@ -423,7 +423,11 @@ that write. On that date, a change of Homebrew Bundle removed the lock file,
 and kept `--no-lock` as a hidden option that did nothing. In Homebrew 7.0.22,
 no code reads `HOMEBREW_BUNDLE_NO_LOCK`, and `brew bundle check --no-lock`
 printed the usage of `brew bundle`, then `Error: invalid option: --no-lock`,
-and exited with 1.
+and exited with 1. A setup script of 2022 to 2026 still gives `--no-lock` to
+each `brew bundle` that installs its packages, which reads a heredoc through
+`--file=/dev/stdin`. With Homebrew 7.0.22 on macOS 27.3.1,
+`brew bundle --no-lock`, with no subcommand, stopped the same way. So that
+script installs none of these packages.
 
 On macOS 27.2.1, Software Update downloads the packages of the Command Line
 Tools to `/Library/Updates`, in a folder named after the product key of the

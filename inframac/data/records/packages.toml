@@ -229,6 +229,14 @@
 # such a line, Git keeps each password that works in the keychain and in that
 # file. No test checked the write to the keychain.
 #
+# A dotfiles repository of 2022 to 2026 sets `credential.helper` to `cache` in
+# the same way. The manual page of `git-credential-cache` says that this helper
+# keeps each credential in the memory of a daemon, for 900 seconds by default,
+# and never in a file. With the same `git`,
+# `git config --get-all credential.helper` then lists `osxkeychain`, then
+# `cache`. So Git still keeps each password that works in the keychain, and
+# reads it from there first.
+#
 # On macOS 27.3.1, no `/etc/gitconfig` exists: with the `git` of the Command
 # Line Tools, `git config --system --list` fails with
 # `fatal: unable to read config file '/etc/gitconfig': No such file or directory`,

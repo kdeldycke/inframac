@@ -31,6 +31,9 @@ restart = ["Finder"]
 # `NSFileViewer` and the log line `Finder replacement %@ not found; "defaults
 # delete -g NSFileViewer" to remove log`, which names the global domain. Music,
 # TV and the Dock also carry the key: no test checked it.
+# A setup script of 2022 to 2024 writes the key in the global domain alone,
+# and adds an `LSHandlers` entry that gives `public.folder` to the app for all
+# roles.
 
 # Finder: disable window animations and Get Info animations. Setup scripts also
 # set the key `OpenWindowAnimation` to `false`: no system binary of macOS 27.3.1

@@ -545,6 +545,12 @@ roles = ["workstation"]
 # types the characters that the layout gives it. A setup playbook of 2026 sets
 # `true`.
 #
+# With zsh 5.9 under macOS 27.3.1, after `/etc/zshrc`, the `emacs` and `viins`
+# keymaps also gave `undefined-key` for `^[^[[D` and `^[^[[C`, Escape then the
+# sequences of Left and Right. A dotfiles repository of 2022 to 2026 binds these
+# two to `backward-word` and `forward-word`, to move by word with Alt and the
+# arrows. No test checked which terminal sends them.
+#
 # In the `emacs` keymap of zsh 5.9 under macOS 27.3.1, `^U` runs
 # `kill-whole-line`, which deletes the whole line, and `/etc/zshrc` leaves that
 # key as it is. In the `viins` keymap, `^U` runs `vi-kill-line`, which deletes
@@ -1425,6 +1431,14 @@ roles = ["workstation"]
 # `PROMPT_SUBST` option on, it also ran the `$(...)` of the prompt, and still
 # kept `\[`, `\]` and `\w` as typed.
 #
+# On macOS 27.3.1, the manual page of `zshoptions` of zsh 5.9 says that the
+# `PROMPT_SP` option, on by default, keeps a last line of output that ends with
+# no newline, which the prompt would cover otherwise. It marks the end of that
+# line with `%` in bold and reverse video, or `#` for root. The manual page of
+# `zshparam` says that `PROMPT_EOL_MARK` sets that mark, with the default
+# `%B%S%#%s%b`. A dotfiles repository of 2022 to 2026 sets it to an empty
+# string, so that zsh keeps the line with no mark.
+#
 # A dotfiles repository of 2014 sets the keys of vi in `~/.editrc` with
 # `bind -v`, beside `set editing-mode vi` in `~/.inputrc`, for the shells of
 # databases. On macOS 27.3.1, 19 programs link `/usr/lib/libedit.3.dylib`, the
@@ -2258,7 +2272,11 @@ roles = ["workstation"]
 # so that it read no system file, the same vim gave the file all three: it
 # loaded `defaults.vim`, which runs `syntax on` and
 # `filetype plugin indent on`. A `.vimrc` of 2018 runs these two commands
-# itself. Setup scripts also set
+# itself. `defaults.vim` also sets `mouse` to `a` when `TERM` names an xterm. A
+# `.vimrc` of 2022 runs `set mouse-=a`, which removes `a` from the option. In a
+# test with the `TERM` `xterm-256color`, the same vim left `mouse` empty, with
+# that `~/.vimrc` and with none. With no system file and no `~/.vimrc`, it set
+# `mouse` to `a`. So that line changes nothing. Setup scripts also set
 # `modelines=0` and `nomodeline` in `~/.vimrc`. `/usr/share/vim/vimrc` also sets
 # `backspace=2`, the same as `indent,eol,start`, which the help of Vim 9.1 gives
 # as the default of Vim. A `.vimrc` of 2015 sets it again, for Vim 7.4 on macOS.
