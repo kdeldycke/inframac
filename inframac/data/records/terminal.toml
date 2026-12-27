@@ -1860,6 +1860,20 @@ roles = ["workstation"]
 # `sitm` or `ritm`, and no `Ss` or `Se`, which set and reset the shape of the
 # cursor.
 #
+# On macOS 27.3.1, none of the entries of `/usr/share/terminfo` carries `RGB` or
+# `Tc`. The ncurses 6.6 of Homebrew holds entries that carry `RGB`, like
+# `xterm-direct` and `iterm2-direct`. Its manual page of `user_caps` says that
+# `RGB` marks the colors of `setaf` and `setab` as direct colors, in red, green
+# and blue. The manual page of tmux 3.8a says that `Tc` marks a terminal that
+# takes direct colors, like `\e[38;2;255;255;255m`, the same as `RGB`. A
+# dotfiles repository of 2020 for macOS 10.15 adds `Tc` to `xterm-256color`
+# with the `terminal-overrides` option of tmux. Its tmux gives `screen-256color`
+# as `TERM` to the programs that it runs. Its `.vimrc` sets `t_8f` and `t_8b`,
+# the sequences that Vim sends for direct colors when `termguicolors` is on. In
+# a test under macOS 27.3.1 with no vimrc, the Vim 9.1 of `/usr/bin` gave both
+# options the same values. It did so with `TERM` at `xterm-256color`,
+# `screen-256color` and `tmux-256color`.
+#
 # On macOS 27.3.1, `infocmp -x xterm-256color` shows the extended capability
 # `Ms`, as `\E]52;%p1%s;%p2%s\007`: the sequence OSC 52, which sets the
 # clipboard. `tmux-256color` and `screen-256color` carry no `Ms`. A dotfiles

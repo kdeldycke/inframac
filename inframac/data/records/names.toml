@@ -95,6 +95,13 @@ roles = ["base"]
 # the name that the network gives, or `LocalHostName` when the network gives
 # none: the laptop showed under two names on two days.
 #
+# A dotfiles repository of 2020 keeps the shell integration of iTerm2 for zsh,
+# which runs `hostname -f` as each interactive zsh starts. Its comment says to
+# set `iterm2_hostname` first when that command is slow. On macOS 27.3.1, the
+# manual page of `hostname` gives `-f`, which includes the domain in the name,
+# as the default. `/bin/hostname` imports `gethostname` and `sethostname`, but
+# no function that looks up names in DNS, like `getaddrinfo`.
+#
 # A setup script of 2016, which names no version of macOS, sets `HostName` to
 # the name with `.local` at its end. It says that `getaddrinfo` then stops
 # looking up a fully qualified domain name for the Mac: that lookup delayed the
