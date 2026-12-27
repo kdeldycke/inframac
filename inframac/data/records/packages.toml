@@ -206,7 +206,12 @@
 # and `git config --list --show-scope` gives the scope `unknown` to its own
 # file. The `git` of Homebrew, version 2.98.0, reads
 # `/opt/homebrew/etc/gitconfig` as its system file, which also sets
-# `credential.helper` to `osxkeychain`.
+# `credential.helper` to `osxkeychain`, but no `init.defaultBranch`. In a test
+# with an empty global configuration, `git init` of that `git` named the first
+# branch `master`, and printed a hint that Git 3.0 changes this default to
+# `main`. The `git` of the Command Line Tools named it `main`. A setup script of
+# July 2026 installs the `git` formula, and sets `init.defaultBranch` to `main`
+# in `~/.gitconfig`.
 #
 # On macOS 27.3.1, the `git` of the Command Line Tools and the `git` of
 # Homebrew both read `~/.config/git/config`, then `~/.gitconfig`: a key of
@@ -290,7 +295,11 @@
 # among the strings of its code signing of bundles. The template lists
 # `.AppleDB`, `.AppleDesktop` and `.apdisk` with `Network Trash Folder` and
 # `Temporary Items`, under a comment on remote AFP shares. From macOS 27.0.1,
-# macOS has no AFP client.
+# macOS has no AFP client. The template also lists `.AppleDouble` between
+# `.DS_Store` and `.LSOverride`, and so does a setup script of July 2026. On
+# macOS 27.3.1, outside the kernel, the only binary of the system that carries
+# that name is `build_hd_index`, a tool in the bundle of `ARDAgent`, the agent
+# of Remote Desktop.
 #
 # A setup of 2022 lists `.Spotlight-V100` and `.Trashes` in the file that
 # `core.excludesFile` names, as names that can appear on external disks, and

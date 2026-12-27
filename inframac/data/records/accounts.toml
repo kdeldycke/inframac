@@ -29,6 +29,16 @@ roles = ["owner", "admin"]
 # `ssh-keyscan` failed with
 # `{home}/.ssh/known_hosts: No such file or directory`.
 #
+# A setup script of July 2026 creates `~/.ssh` before it runs
+# `ssh-keygen -f ~/.ssh/id_ed25519`, and says that `ssh-keygen` otherwise fails
+# with `No such file or directory`. On macOS 27.3.1, `ssh -V` prints
+# `OpenSSH_10.6p1`. In the source of that version, `ssh-keygen` creates
+# `~/.ssh` with the mode 700 when the key file is directly in that folder. It
+# takes the home folder from the user database, not from `HOME`, then prints
+# `Created directory '%s'.`, which `/usr/bin/ssh-keygen` carries. `ssh` also
+# creates the folder, with no message, before it adds a host key to
+# `~/.ssh/known_hosts`. No test checked it on an account with no `~/.ssh`.
+#
 # To change the picture of an account, the same setup deletes its `JPEGPhoto`
 # and `Picture` attributes with `dscl`, then sets `Picture` to the path of an
 # image. On macOS 27.3.1, `/Library/User Pictures` holds the pictures of macOS
