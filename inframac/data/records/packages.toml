@@ -259,7 +259,11 @@ roles = ["base"]
 # where the URL of `install.sh` in the same branch answered with the current
 # installer, a bash script. The manual page of `curl` of macOS 27.3.1 says that
 # `--fail` writes no response body for such a code. So `/usr/bin/ruby` gets an
-# empty program, and exits 0 with no Homebrew installed.
+# empty program, and exits 0 with no Homebrew installed. A setup script of 2021
+# gives the URL of `install.sh` to `/usr/bin/ruby -e` instead. Ruby 2.6.10 of
+# macOS 27.3.1 reads the installer of 2026-12-25 as a Ruby program, and exits
+# with 1 before it runs a line, after
+# `-e:11: syntax error, unexpected tSTRING_BEG, expecting do or '{' or '('`.
 #
 # A setup script of 2020 pipes `yes` into the bash installer, to answer its
 # prompts. In the source of that installer of 2026-12-25, a standard input that

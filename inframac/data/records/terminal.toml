@@ -1140,6 +1140,14 @@ roles = ["workstation"]
 # `sed -i '' {script} {file}` keeps no backup. GNU sed 4.10 reads `-e` there as
 # the option before the script, and keeps no backup. A dotfiles repository of
 # 2022 committed such a file, `.zshrc-e`, beside its `.zshrc`.
+# With no `-e`, `sed -i 's/apple/pear/' fruit.txt` takes the script as the
+# extension of the backup file, and the name of the file as the script. In a
+# test on that version, it exited with 1 after an error that ends in
+# `invalid command code f`, and left the file as it was, where GNU sed 4.10
+# edited it. With `~/.zshrc`, the error depends on the name of the account: in
+# `/Users/alice/.zshrc`, sed reads `/Users/` as an address and `a` as the
+# command, and stops with `command a expects \ followed by text`. A setup
+# script of 2021 edits the plugins line of `~/.zshrc` with such a command.
 #
 # On macOS 27.3.1, `/usr/bin/grep` is BSD grep 2.6.0, which takes default
 # options from `GREP_OPTIONS`, like `--color=auto`: GNU grep 3.12 ignores that
