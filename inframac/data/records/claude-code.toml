@@ -21,7 +21,11 @@
 # The `homebrew/cask` tap holds two casks of Claude Code, which conflict with
 # each other: `claude-code` follows the `stable` channel of the vendor, and
 # `claude-code@latest` its `latest` channel. On 2026-12-26, the first one gave
-# 2.1.352, and the second one 2.1.358.
+# 2.1.352, and the second one 2.1.358. A setup script of September 2026
+# installs Claude Code with the install script of the vendor, as it says that
+# the first cask is about a week behind the `stable` channel. On 2026-12-27, the
+# `stable` channel gave 2.1.352 and the `latest` channel 2.1.358, like the two
+# casks.
 #
 # A setup of 2026 says that each session of Claude Code from the
 # `claude-code@latest` cask showed

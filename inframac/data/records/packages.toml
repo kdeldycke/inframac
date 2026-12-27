@@ -771,6 +771,12 @@ roles = ["desktop"]
 # `macappstores`, `itms-apps` and `itms-appss`. `mas open` of 7.0.0 also opens
 # the page of an app in it.
 #
+# In the source of Homebrew 7.0.22, `brew bundle install` runs one `mas install`
+# with the IDs of the apps of its `mas` lines that the Mac lacks. When that
+# command fails, it runs `mas get` with the same IDs. A setup script of
+# September 2026 says that `brew bundle` gets the free apps this way, and that
+# each paid app must be bought once in the App Store app: no test checked it.
+#
 # A report on macOS 13.1 says that `mas install` of an app that the account
 # never got printed `No downloads`, and that `mas purchase` printed
 # `Error: This command is not supported on this macOS version due to changes in macOS.`

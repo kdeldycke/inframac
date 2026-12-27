@@ -109,6 +109,17 @@ For each change, Homebrew locks the file `trust.json.lock`, which it creates in
 the same folder. A setup of 2026 links that folder to its dotfiles repository,
 so the repository holds an empty `trust.json.lock`.
 
+A setup script of September 2026 says that on 2026-08-22, `trusted: true` on a
+`tap` line had no effect. It says that `brew bundle install` then skipped each
+formula of a tap that the account did not trust, with no error, and exited
+with 0. So the script trusts each tap of its Brewfile with `brew trust --tap`
+before `brew bundle install`, and runs `brew bundle check` after it. No test
+checked these claims. In the source of Homebrew 6.0.18, the newest release on
+that day, `brew bundle install` already adds the trust of that option before it
+loads any package. In the source of 7.0.22, `brew bundle install` skips no line
+for the trust of its tap. It exits with 1 when a line fails, after it prints
+`` `brew bundle` failed! `` and the number of these lines.
+
 A setup script of December 2026 says that, on macOS 27.2, the first `brew tap`
 of a tap stopped with `Tapping docker/tap has failed!`, then
 `Error: Invalid cask (Linux on Intel x86_64)`: Homebrew checks each cask of a
@@ -119,7 +130,9 @@ after a failure. No test checked it.
 Homebrew 7.0.22 deprecates `HOMEBREW_REQUIRE_TAP_TRUST`, which made it check
 that trust before the check became the default. It also deprecates
 `HOMEBREW_NO_REQUIRE_TAP_TRUST`, which turns the check off, and says that a
-later release removes that variable.
+later release removes that variable. The check became the default in Homebrew
+6.0.0, of June 2026: Homebrew 5.1.15, the first release with this trust,
+checked it only with `HOMEBREW_REQUIRE_TAP_TRUST` set.
 
 A setup script of 2026 runs `brew tap homebrew/cask-fonts` before it installs a
 font. Homebrew 7.0.22 lists that tap among its deprecated official taps, and
@@ -633,6 +646,19 @@ its `ruby` does not run in place of `/usr/bin/ruby`. In Homebrew 7.0.22, the
 its line has no `link` option. The `.zshrc` beside that Brewfile puts the
 `opt/ruby/bin` folder of the prefix first in `PATH`.
 
+In the source of Homebrew 7.0.22, `brew bundle install` sets the link of each
+formula of its Brewfile at each run, even one that it does not install or
+upgrade. Unless the line sets `link`, it unlinks a keg-only formula that is
+linked, like after a `brew link --force` by hand. For `link: true`, it links a
+keg-only formula with `brew link --force`, and it adds `--overwrite` for
+`link: :overwrite`. Its one `brew install` leaves out each `brew` or `cask`
+line that sets an option other than `trusted`: it installs these lines alone,
+after that command. A setup script of September 2026 sets `link: :overwrite` on
+the line of the keg-only `php@8.2`, so that its `php` command replaces the one
+of the `php` formula. In Homebrew 7.0.22, the `composer` formula 2.11.4 depends
+on `php`, so the one `brew install` installs and links `php` first. The script
+says that `link: true` fails there, on the links of `php`: no test checked it.
+
 In Homebrew 7.0.22, the `postgresql@17` formula 17.12 is keg-only, as an
 alternate version of another formula: Homebrew does not link its commands into
 `/opt/homebrew/bin` under their own names. Its caveats say that it creates a
@@ -846,6 +872,11 @@ shell profile. Homebrew 7.0.22 reads `HOMEBREW_AUTOREMOVE`, which a shell
 profile of 2024 to 2026 sets, only to print a warning from `brew uninstall` and
 from each cleanup of all the formulae:
 `Homebrew removes unused dependencies by default.`
+
+In Homebrew 7.0.22, `brew bundle check` takes `--no-upgrade` too, and reads
+`HOMEBREW_BUNDLE_NO_UPGRADE`. Without them, it reports each outdated package of
+the Brewfile, like `Formula {name} needs to be installed or updated.`, and exits
+with 1.
 
 Homebrew 7.0.22 installs each artifact of a cask in its folder of
 `Cask::Config::DEFAULT_DIRS`: an app in `/Applications`, but a font in
