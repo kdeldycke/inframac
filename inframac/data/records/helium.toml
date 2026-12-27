@@ -187,6 +187,19 @@ browserControlPermissionAccepted = true
 # also says that Helium keeps its own shortcuts in
 # `helium.browser.custom_accelerators` of this file, by the number of each
 # command, which can change from one release to the next. No test checked it.
+#
+# Helium 0.23.4.1 declares a scripting dictionary, whose `execute` command runs
+# JavaScript in a tab. On macOS 27.3.1, its framework carries the profile
+# setting `browser.allow_javascript_apple_events`, and its English strings hold
+# this message:
+# `Executing JavaScript through AppleScript is turned off. To turn it on, from the menu bar, go to View > Developer > Allow JavaScript from Apple Events.`
+# A dotfiles repository of December 2026 runs JavaScript in Google Chrome this
+# way. It says that the JavaScript runs apart from the scripts of the page, and
+# that Chrome gives an empty result for an exception, and `{}` for a promise. It
+# also says that while a second instance of Chrome runs, like the one of
+# Playwright with its own `--user-data-dir`, `tell application` can reach that
+# instance, so it sends its Apple Events to a process ID. No test checked these
+# claims in Helium.
 [[json]]
 path = "{home}/Library/Application Support/net.imput.helium/Default/Preferences"
 closed = ["Helium"]

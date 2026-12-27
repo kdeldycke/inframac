@@ -566,6 +566,12 @@ and unlinks it when it is linked. With no `link` option, it links each formula
 that is not keg-only. A Brewfile of 2026 listed `pnpm` beside `corepack`,
 whose line set `link: false`.
 
+A Brewfile of September 2026 sets `link: false` on the `ruby` formula, so that
+its `ruby` does not run in place of `/usr/bin/ruby`. In Homebrew 7.0.22, the
+`ruby` formula 4.0.10 is not keg-only, so `brew bundle install` links it when
+its line has no `link` option. The `.zshrc` beside that Brewfile puts the
+`opt/ruby/bin` folder of the prefix first in `PATH`.
+
 A setup playbook of 2024 dropped the `rancher` cask, as it says that Rancher
 Desktop conflicts with Docker Desktop, which it installs with the `docker`
 cask. In Homebrew 7.0.22, the cask of Docker Desktop is `docker-desktop`, to

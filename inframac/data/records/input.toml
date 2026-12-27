@@ -366,16 +366,20 @@ roles = ["owner"]
 # carries that key.
 #
 # A setup script of 2026 sets this key to 1, and says that Tab then moves only
-# between text boxes and lists. A setup of 2025 sets it to 2. A report of 2014
-# picks *All controls* at the bottom of the Shortcuts tab of the Keyboard pane,
-# and says that Space then presses the button that has the focus in a dialog. On
-# macOS 27.3.1, Keyboard settings call the setting *Keyboard navigation*: no
-# test checked the value that it writes.
+# between text boxes and lists. A setup of 2025 sets it to 2. A dotfiles
+# repository of September 2026 also sets it to 2, and says that macOS 14 and
+# later ignore the value 3. A report of 2014 picks *All controls* at the bottom
+# of the Shortcuts tab of the Keyboard pane, and says that Space then presses
+# the button that has the focus in a dialog. On macOS 27.3.1, Keyboard settings
+# call the setting *Keyboard navigation*: no test checked the value that it
+# writes.
 #
 # ```{todo}
 # On a test Mac with macOS 27.3, turn *Keyboard navigation* on, then off, in the
 # Keyboard settings, and read `AppleKeyboardUIMode` of the global domain after
 # each change. Then give this record the value that the switch writes when on.
+# Also write the value 3 with `defaults write`, log out and in again, and check
+# whether Tab then moves the focus to the buttons of a dialog.
 # ```
 [[defaults]]
 domain = "NSGlobalDomain"

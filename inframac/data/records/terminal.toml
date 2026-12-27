@@ -1069,6 +1069,18 @@ roles = ["workstation"]
 # this reason. zsh 5.9 reads `（` as text, but reads a letter like `é` as a part
 # of the name.
 #
+# On macOS 27.3.1, zsh 5.9 differs from `/bin/bash` in three cases. It does not
+# split the value of a parameter without quotes into words: with
+# `fruit="apple pear"`, `for f in $fruit` ran once, on `apple pear`, where bash
+# ran twice. It counts the items of an array from 1: with `basket=(plum pear)`,
+# `${basket[1]}` gave `plum`, and `${basket[0]}` gave nothing, where bash gave
+# `plum`. It reads a `:` right after the name of a parameter without braces as a
+# modifier: with `dir=/tmp/fruit`, `$dir:tmp` gave `fruitmp`, through the `:t`
+# modifier, where bash gave `/tmp/fruit:tmp`. `${dir}:tmp` gave `/tmp/fruit:tmp`
+# in zsh too. No case gave an error, but under `set -u`, `${basket[0]}` stopped
+# the zsh script with `basket[0]: parameter not set`. A dotfiles repository of
+# November 2026 warns its coding agents of these three cases.
+#
 # Dotfiles repositories put a `.inputrc` in the home folder, with variables of
 # readline, the line editor of bash. A `.inputrc` of 2017 sets
 # `skip-completed-text`, and its comment says that the readline of bash 4
@@ -1440,6 +1452,14 @@ roles = ["workstation"]
 # command, and stops with `command a expects \ followed by text`. A setup
 # script of 2021 edits the plugins line of `~/.zshrc` with such a command.
 #
+# On macOS 27.3.1, `/usr/bin/seq` prints each number with the `%g` format of
+# `printf` by default, as its manual page says, which keeps 6 significant
+# digits. So `seq 7270000 7270000` printed `7.27e+06`, on two lines. In a test,
+# `seq 1 1000000` printed 1000001 lines, as the last two lines were both
+# `1e+06`, and `seq 1 999999` printed 999999 lines. With `-f %.0f`, it printed
+# whole numbers, and one line for each number. A dotfiles repository of November
+# 2026 tells its coding agents to give `seq` that option.
+#
 # On macOS 27.3.1, `/usr/bin/grep` is BSD grep 2.6.0, which takes default
 # options from `GREP_OPTIONS`, like `--color=auto`: GNU grep 3.12 ignores that
 # variable, with no warning. The NEWS file of GNU grep 3.12 says that versions
@@ -1648,6 +1668,20 @@ roles = ["workstation"]
 # `pgrep -c launchd` printed the usage of `pgrep`, which lists no `-c`, and
 # exited with 2. The report counts the lines of `pgrep -f {pattern}` with
 # `wc -l` instead.
+#
+# On macOS 27.3.1, `/usr/bin/pgrep` and `/usr/bin/pkill` are hard links to one
+# file. Their manual page puts the options before one or more patterns, which
+# are extended regular expressions. So an option after a pattern is one more
+# pattern: `pgrep -l loginwindow -x` printed `loginwindow`, and three processes
+# whose names hold `-x`, like `mscamerad-xpc`. A dotfiles repository of December
+# 2026 warns its coding agents of this for `pkill`. It also says that
+# `pkill -f cat` matches each process under `/Applications`, as `cat` is a part
+# of that word. In a test, `pgrep -lf cat` also listed the processes under
+# `/System/Applications`, `/usr/libexec/locationd` and the `socketfilterfw` of
+# the firewall. The manual page also says that both commands leave out their own
+# process and its ancestors, unless `-a` is given. So `pgrep -x launchd` printed
+# nothing and exited with 1, as `launchd` is an ancestor of each process, and
+# `pgrep -a -x launchd` printed 1.
 #
 # On macOS 27.3.1, the `-E` option of `ps` adds the environment of a process
 # after its command and arguments. The manual page says that this environment

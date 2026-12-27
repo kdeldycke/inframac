@@ -806,6 +806,13 @@ roles = ["desktop"]
 # `brew link` says that `--force` links a keg-only formula, and that
 # `--overwrite` deletes the files that already exist in the prefix.
 #
+# On macOS 27.3.1, the `ffmpeg` formula 9.1 has no `libvorbis` encoder, only its
+# own `vorbis` encoder, which it marks as experimental. The help of its `ogg`
+# muxer gives `flac` as the default audio codec. In a test,
+# `ffmpeg -i {name}.wav {name}.ogg` exited with 0, and `ffprobe` showed the
+# codec `flac` in the new file. A dotfiles repository of December 2026 says that
+# this formula writes FLAC in a `.ogg` file with no warning.
+#
 # A dotfiles repository of August 2026 also installs `imagemagick-full`, to
 # convert the SVG files that hold text. In Homebrew 7.0.22, `imagemagick-full`
 # 7.1.2-38 depends on librsvg and Ghostscript, and `imagemagick` 7.1.2-38 on

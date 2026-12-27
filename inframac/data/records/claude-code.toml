@@ -108,6 +108,20 @@ transcriptShareDismissed = true
 # 2.1.352 rejects a `cleanupPeriodDays` of 0, which earlier versions took as an
 # order to write no transcript.
 #
+# A dotfiles repository of September 2026 says that `/model` writes the model
+# that it picks in this file. The same repository says that in July 2026, the
+# install of an editor for coding agents replaced its link to this file with a
+# regular file, which held the hooks of that editor. In August 2026, it says, a
+# newer version of that editor wrote its hooks through the link.
+#
+# The same repository says that in September 2026, at the start of a Remote
+# Control session, Claude Code wrote `agentPushNotifEnabled` in this file, from
+# the notification settings of the account. It says that this key decides the
+# push notifications to a phone, that its absence means `false`, and that Claude
+# Code writes it again after a deletion. So it says to change the key with the
+# switch *Push when Claude decides* of `/config`. Claude Code 2.1.352 carries
+# the key and the label of that switch. No test checked these claims.
+#
 # A report of December 2026 says that `cleanupPeriodDays` also ages out the file
 # history, the plans, the debug logs, the paste cache and the backups of
 # `~/.claude.json`. It says that Claude Code deletes the files older than that
@@ -127,7 +141,14 @@ transcriptShareDismissed = true
 # settings of the account, and `.claude/settings.local.json` in the folder of a
 # project as the local settings of that project. So
 # `~/.claude/settings.local.json` holds the local settings of a session in the
-# home folder: no test checked whether a session in another folder reads it.
+# home folder: no test checked whether a session in another folder reads it. A
+# dotfiles repository of July 2026 says that Claude Code reads no
+# `~/.claude/settings.local.json` as settings of the account, so it puts the
+# hooks of the account in this file. In September 2026, it says that for a
+# session in the home folder, this file is also the settings file of the
+# project. So `claude plugin uninstall --scope project` there removes the entry
+# of the plugin from `enabledPlugins`, which also turns off the plugin in the
+# scope of the user.
 #
 # Claude Code 2.1.352 reads `DISABLE_TELEMETRY`, `DO_NOT_TRACK` and
 # `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, from the environment and from the
@@ -138,19 +159,23 @@ transcriptShareDismissed = true
 # for another tool also stops Remote Control. A setup of October 2026 removed
 # `DO_NOT_TRACK` from the variables of its `~/.profile` that turn off the
 # telemetry of other tools, as it says that this variable turns off the feature
-# flags of Claude Code. A report of December 2026 says that with
-# `DISABLE_TELEMETRY` set, the server refuses Remote Control on an account that
-# requires trusted devices: HTTP 403, with
-# `elevated session requires a trusted device`. The report moves the variable
-# to the file that `CLAUDE_ENV_FILE` names, which Claude Code loads before each
-# of its Bash commands. These commands then get the variable, and Claude Code
-# does not.
+# flags of Claude Code. Claude Code 2.1.352 says that it evaluates no feature
+# flag while `DISABLE_TELEMETRY` or `DO_NOT_TRACK` is set. A dotfiles repository
+# of October 2026 leaves `DISABLE_TELEMETRY` unset, as it says that the sync of
+# the skills of claude.ai, the comments on artifacts and other features behind a
+# flag then stop. A report of December 2026 says that with `DISABLE_TELEMETRY`
+# set, the server refuses Remote Control on an account that requires trusted
+# devices: HTTP 403, with `elevated session requires a trusted device`. The
+# report moves the variable to the file that `CLAUDE_ENV_FILE` names, which
+# Claude Code loads before each of its Bash commands. These commands then get
+# the variable, and Claude Code does not.
 #
 # A setup of September 2026 exports `DISABLE_TELEMETRY` and
 # `DISABLE_ERROR_REPORTING` as `1` from the startup files of bash and fish.
 # Claude Code 2.1.352 carries `DISABLE_ERROR_REPORTING` once, in a list of names
 # of variables: no test checked what it changes. The message of Remote Control
-# above does not name it.
+# above does not name it. A dotfiles repository of October 2026 sets it to `1`
+# in `env` of this file, and says that it changes no other feature.
 #
 # ```{todo}
 # In a new account with Claude Code 2.1.352, set `DISABLE_ERROR_REPORTING` to
@@ -174,7 +199,10 @@ transcriptShareDismissed = true
 # `nomatch` on, so a pattern that matches no file stops the command line with
 # `no matches found`. A setup of December 2026 turns off `nomatch` and `equals`
 # in the startup files of zsh while `CLAUDECODE` is set, and turns on `clobber`,
-# as it says that the commands of the model follow the habits of bash.
+# as it says that the commands of the model follow the habits of bash. A
+# dotfiles repository of the same month turns `nomatch` off in `~/.zshrc` in
+# each zsh that is not interactive, for the same reason. No test checked whether
+# the snapshots of Claude Code keep that option.
 #
 # On a desktop under macOS 27.3.1, the zsh of the Bash tool of Claude Code
 # 2.1.352 was a login shell, and not an interactive one. So each command reads
@@ -189,12 +217,23 @@ transcriptShareDismissed = true
 # `~/.claude/skills/synced`, about 200 files. When `~/.claude/skills` is a link
 # into a dotfiles checkout, these files land in the checkout, untracked. The
 # report adds that `syncClaudeAiSkills` set to `false` stops the copy, and moves
-# the copied skills to `~/.claude/skills/.trash` at the next start.
+# the copied skills to `~/.claude/skills/.trash` at the next start. A dotfiles
+# repository of September 2026 says that from version 2.1.277, for an account of
+# claude.ai, Claude Code copies the skills to
+# `~/.claude/skills/synced/{organization}_{account}` about every 10 minutes, and
+# moves the skills removed on claude.ai to `.trash`. It says that the skills
+# `docx`, `pdf`, `pptx` and `xlsx` always come, that the others follow their
+# switches in the settings of claude.ai, and that a file deleted by hand comes
+# back at the next sync.
 #
 # A setup of October 2026 sets a skill to `off` in `skillOverrides` of this
 # file, as a plugin already gives that skill. Claude Code 2.1.352 carries the
 # key, and says that a skill set to `off` there is disabled, until `/skills` or
-# a removal of the entry turns it on again.
+# a removal of the entry turns it on again. The description of the key in that
+# version also gives `name-only`, which lists the skill without its description,
+# and `user-invocable-only`, which hides the skill from the model but keeps its
+# `/` command. A dotfiles repository of December 2026 sets six built-in skills
+# to `user-invocable-only`, to shorten the context at the start of a session.
 #
 # A setup of December 2026 sets `syncClaudeAiPlugins` to `false` in this file, a
 # key that Claude Code 2.1.352 carries next to `syncClaudeAiSkills`. It sets
@@ -211,7 +250,22 @@ transcriptShareDismissed = true
 # `env` of this file. Claude Code 2.1.352 carries that name once, in a list of
 # names of variables, and the question
 # `How is Claude doing this session? (optional)`: no test checked whether the
-# variable stops that question.
+# variable stops that question. A dotfiles repository of October 2026 sets
+# `feedbackSurveyRate` to `0` in this file to stop that question, and keeps
+# `feedbackDrafts` on. Claude Code 2.1.352 carries that key: no test checked it
+# either.
+#
+# A dotfiles repository of October 2026 says that from version 2.1.286, Claude
+# Code compacts a session of more than 200,000 tokens after about 55 minutes
+# with no input, before its prompt cache expires, and shows no message. It sets
+# `idleCompaction` to `false` in this file, and keeps the automatic compaction
+# at the limit of the window. Claude Code 2.1.352 carries the message
+# `turn off with "idleCompaction": false in settings.json`. It reads the size of
+# that window from `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, or from
+# `autoCompactWindow` of this file. The status line of the same repository, of
+# December 2026, also reads `autoCompactWindow` for each model, under
+# `modelSettings`, and says that `auto` gives 400,000 tokens on a model with a
+# window of 1,000,000.
 #
 # A setup of November 2026 sets `CLAUDE_CODE_AUTO_MODE_SERVER` to `0` in `env`
 # of this file, to fix auto mode. Claude Code 2.1.352 says that this variable
@@ -269,6 +323,14 @@ transcriptShareDismissed = true
 # Control still works. If both hold, add the key to this record.
 # ```
 #
+# A dotfiles repository of December 2026 sets `enableArtifact` to `false` in
+# this file, and names the MCP server `claude-artifacts` in `deniedMcpServers`.
+# Claude Code 2.1.352 says that the `enableArtifact` setting,
+# `CLAUDE_CODE_DISABLE_ARTIFACT` or a deny rule on `Artifact` turns Artifacts
+# off, and that it then does not connect a server that connects to Artifacts.
+# Another of its messages sets `"enableArtifact": false` in the managed settings
+# to turn Artifacts off. No test checked the key in this file.
+#
 # A dotfiles repository of 2026 sets `enableWeakerNetworkIsolation` and
 # `network.allowLocalBinding` to `true` under `sandbox` in this file. It says
 # that a Go program on macOS takes its TLS roots from the keychain through
@@ -294,7 +356,10 @@ transcriptShareDismissed = true
 # `commit` and `pr`. It also sets `CLAUDE_CODE_SUPPRESS_SESSION_ATTRIBUTION` to
 # `1` in `env`, and says that the variable suppresses the attribution of the
 # session. Claude Code 2.1.352 carries that name once, in a list of names of
-# variables: no test checked what it changes.
+# variables: no test checked what it changes. A dotfiles repository of August
+# 2026 says that with an empty `commit`, Claude Code still added the
+# `Claude-Session:` trailer, and that `sessionUrl` set to `false` stopped it. It
+# says that the variable has the same effect as `sessionUrl` set to `false`.
 #
 # ```{todo}
 # In a new account with Claude Code 2.1.352, set `commit` and `pr` to empty
