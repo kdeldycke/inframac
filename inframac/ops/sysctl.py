@@ -73,6 +73,15 @@ from `unlimited` to 65536, and a later `ulimit -n 70000` in that shell failed
 with `ulimit: open files: cannot modify limit: Operation not permitted`. zsh 5.9
 set the soft limit alone, and so did `ulimit -S -n 65536` in bash.
 
+A dotfiles repository of 2026 runs `ulimit -n unlimited` from the startup files
+of zsh. On macOS 27.3.1, from a soft limit of 256, that command exited with 0 in
+zsh 5.9 and in `/bin/bash` 3.2.57. `ulimit -n` then printed `unlimited`, but
+the kernel still capped the descriptors of the process at
+`kern.maxfilesperproc`. With that name at 245760, `getdtablesize` returned
+245760, `dup2` to the descriptor 245759 worked, and `dup2` to 245760 failed
+with `Bad file descriptor`. `sysconf(_SC_OPEN_MAX)` returned
+9223372036854775807.
+
 A report on macOS 10.10 runs `launchctl limit core 0` to turn the core dumps
 off. On macOS 27.3.1, `launchctl limit core` printed 0 and `unlimited`, and
 `kern.coredump` read 1, with `kern.corefile` at `/cores/core.%P`. So the kernel

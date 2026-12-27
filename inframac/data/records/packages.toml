@@ -291,6 +291,14 @@
 # not set. So Git reads `~/.gitignore_global` only once `core.excludesFile`
 # names it.
 #
+# A dotfiles repository of 2026 first set `core.excludesFile` to
+# `$HOME/.gitignore_global`, then to `~/.gitignore_global`. The manual page of
+# `git-config` says that Git expands `~/` at the start of a path to the value of
+# `HOME`. In a test on macOS 27.3.1, with `$HOME`, neither the `git` of the
+# Command Line Tools 27.3 nor the `git` of Homebrew, version 2.98.0, ignored a
+# `.DS_Store` that the file listed, and neither printed an error. With `~/`,
+# both ignored it.
+#
 # A dotfiles repository of 2023 lists `Icon` in that file, for the file that
 # holds the custom icon of a folder. On a desktop under macOS 27.3.1, that file
 # was empty and named `Icon` and a carriage return, and its

@@ -610,6 +610,12 @@ the suffix `-17`, like `psql-17`. A setup playbook of 2026 installs that formula
 and changes no `PATH`. macOS 27.3.1 ships no `psql`, so with that setup, the
 shell finds `psql-17`, and no `psql`. No test installed the formula.
 
+A dotfiles repository of 2026 installs the `mysql-client` formula, and changes
+no `PATH`. In Homebrew 7.0.22, `mysql-client` 26.10.0.1 is keg-only, as it
+conflicts with the `mysql` formula, which also holds the client libraries.
+macOS 27.3.1 ships no `mysql`, so with that setup, the shell finds no `mysql`
+command. No test installed the formula.
+
 A setup playbook of 2024 dropped the `rancher` cask, as it says that Rancher
 Desktop conflicts with Docker Desktop, which it installs with the `docker`
 cask. In Homebrew 7.0.22, the cask of Docker Desktop is `docker-desktop`, to

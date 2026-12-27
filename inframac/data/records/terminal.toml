@@ -869,6 +869,20 @@ roles = ["workstation"]
 # `compinit`, 18.5 ms with `compinit -u`, which uses the folders of `fpath`
 # with no security check, and 12.8 ms with `compinit -C`.
 #
+# A dotfiles repository of 2026 keeps the lines that Docker Desktop adds to
+# `.zshrc` for the completion of `docker`, as their comment says. In their
+# version of November 2026, they put `~/.docker/completions` first in `fpath`,
+# then run `compinit` only when no completion of `docker` is loaded, with
+# `(( ${+_comps[docker]} )) || compinit`. No test ran Docker Desktop. The
+# `.zshrc` of that repository runs `compinit` before these lines. In a test
+# with zsh 5.9 under macOS 27.3.1, with `_docker` in that folder and in no
+# other folder of `fpath`, each start of the shell then ran `compinit` twice,
+# and each call wrote the dump file again. With `-w`, the first call printed
+# `Loading dump file skipped, regenerating because: number of files in dump 968 differ from files found in $fpath 967`,
+# and the second printed the same line with the two numbers swapped. As the
+# median of 25 runs, the shell took 316.5 ms, and 26.1 ms when it set `fpath`
+# before one `compinit`.
+#
 # A setup of June 2026 says that the default `fpath` of some zsh bottles of
 # Homebrew named a folder like `share/zsh/5.9.1/functions`, which did not exist
 # once Homebrew had moved the bottle into its prefix. `is-at-least` and
@@ -1647,6 +1661,13 @@ roles = ["workstation"]
 # match. On macOS 27.3.1, the manual page of `find` gives `-quit`, and
 # `find /private/tmp -maxdepth 1 -print -quit` printed one path and exited
 # with 0.
+# A dotfiles repository of 2026 links `~/.dotfiles` to its clone, then looks
+# for its Brewfiles with `find "$DOTFILES/"`, with a slash at the end. On macOS
+# 27.3.1, `find {link} -name Brewfile` printed nothing and exited with 0, for a
+# link to a folder that held such a file. The manual page of `find` says that
+# by default, as with `-P`, `find` takes the file type of each link from the
+# link itself. With a slash at the end of `{link}`, or with `-H`, `find` found
+# the file.
 #
 # On macOS 27.3.1, `uname` prints `Darwin`, with a capital D. So
 # `uname | grep -q darwin` finds no match there, and `uname | grep -vq darwin`
