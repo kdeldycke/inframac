@@ -823,6 +823,13 @@ roles = ["desktop"]
 # extension once.
 # ```
 #
+# mpm 8.4.0 installs the extensions of the `vscode` section of
+# `workstation.toml` with the `code` command. It looks for that command only
+# in the folders of its `PATH`. Visual Studio Code 1.148.0 keeps the command in
+# `Contents/Resources/app/bin` of its bundle. On macOS 27.3.1, the
+# `visual-studio-code` cask of Homebrew 7.0.22 links `code` and `code-tunnel`
+# from that folder into `/opt/homebrew/bin`. mpm finds the command there.
+#
 # A setup script of 2026 installs Visual Studio Code and its extensions with
 # one `brew bundle`, and names no version of macOS. It says that on a first
 # run, the extensions often fail, as VS Code has not yet created the metadata
