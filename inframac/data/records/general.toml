@@ -43,6 +43,13 @@ roles = ["owner"]
 # `use dark menu bar and dock`. A script of 2019 switches between light and
 # dark mode with `set dark mode to not dark mode`: no test checked it.
 #
+# A setup script of 2022 for macOS 12.5 turns auto mode off with a delete of
+# this key, then writes `Dark` to `AppleInterfaceStyle`. It says that the
+# session then switches at the next restart. To switch at once, it sets
+# `darkMode` of `appearancePreferences` of System Events with JavaScript for
+# Automation, and warns that macOS can then ask to let the terminal control
+# System Events. No test checked it.
+#
 # A LaunchAgent of 2022 from a dotfiles repository waits for the distributed
 # notification `AppleInterfaceThemeChangedNotification`, then reads
 # `AppleInterfaceStyle` again, to follow a change of mode. On macOS 27.3.1, the

@@ -815,17 +815,38 @@ roles = ["desktop"]
 # The sounds filled four folders: `/Library/Application Support/GarageBand`,
 # `/Library/Application Support/Logic`, `/Library/Audio/Apple Loops/Apple` and
 # `/Library/Audio/Impulse Responses/Apple`. No Logic Pro was installed. The
-# account kept the containers `com.apple.garageband10` and
-# `com.apple.STMExtension.GarageBand`, and the folder of that extension in
-# `~/Library/Application Scripts`.
+# account kept the containers `com.apple.garageband10`,
+# `com.apple.STMExtension.GarageBand`,
+# `com.apple.garageband10.GarageBandQuickLookExtension` and
+# `com.apple.garageband10.GarageBandThumbnailExtension`, and a folder of each
+# name in `~/Library/Application Scripts`.
 #
-# On that Mac, these four folders held 2.4 GB.
+# On that Mac, the four folders of sounds held 2.4 GB.
 #
 # A setup script of November 2026 for macOS 27 deletes
 # `/Applications/GarageBand.app`, `/Applications/iMovie.app` and
 # `/Library/Application Support/GarageBand` with `sudo rm -rf`. It says that
 # macOS refuses to delete the apps when the terminal lacks App Management, and
 # that a drag of the apps to the Trash then works: no test checked it.
+#
+# A setup script of 2022 for macOS 12.5 deletes these two apps and that folder
+# the same way, and says that the delete of each app needs root. It also
+# deletes the data of iMovie: `iMovie Library.imovielibrary` and
+# `iMovie Theater.theater` in `~/Movies`, the folder `iMovie` of
+# `~/Library/Application Support` and of `~/Library/Containers`, and the folder
+# `com.apple.iMovieApp` of `~/Library/Containers` and of
+# `~/Library/Application Scripts`. Of the other files of GarageBand, it deletes
+# the folder `com.apple.STMExtension.GarageBand` of
+# `~/Library/Application Scripts`, and `Apple Loops for GarageBand` in
+# `/Library/Audio/Apple Loops/Apple`. On a laptop under macOS 27.3.1, that
+# folder held `Apple Loops for GarageBand` and 10 numbered folders of loops,
+# like `01 Hip Hop`. On that laptop, each file and folder in the bundle of
+# iMovie 10.4.4 belonged to `root`.
+#
+# On that laptop, `du` gave 3.9 GB for iMovie 10.4.4, and 23 MB for
+# `Apple Loops for GarageBand`, of the 0.5 GB of
+# `/Library/Audio/Apple Loops/Apple`. The readme of that script gives 2.64 GB
+# for iMovie and 1.26 GB for GarageBand on macOS 12.5.
 #
 # ```{todo}
 # On a test Mac with the `workstation` role, sign in to the App Store with an

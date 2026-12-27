@@ -15,7 +15,8 @@ value = 3
 roles = ["owner"]
 
 # A setup script of 2018 says that the tracking speed of a trackpad goes from 0
-# to 3.
+# to 3. A setup script of 2022 for macOS 12.5 gives the ten stops of its slider:
+# 0, 0.125, 0.5, 0.6875, 0.875, 1, 1.5, 2, 2.5 and 3.
 #
 # A dotfiles repository of 2025 wrote `scaling` in the domain
 # `com.apple.trackpad`. In 2026, it moved to this key, and says that the first
@@ -79,6 +80,12 @@ roles = ["owner"]
 # `com.apple.AppleBluetoothMultitouch.trackpad`, with no `driver` in the
 # domain. No system binary of macOS 27.3.1 carries that domain, so the write
 # changes nothing.
+#
+# A setup script of 2022 for macOS 12.5 writes `Clicking` to both domains of
+# the trackpad, and no `com.apple.mouse.tapBehavior`. It says that the keys of
+# the trackpad that it writes apply only after a new login or a restart. It
+# also says that tap to click then works while the checkbox *Tap to click*
+# stays off: no test checked it.
 [[defaults]]
 domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
 key = "Clicking"

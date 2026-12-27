@@ -10,6 +10,12 @@
 # the four keys of these records at `~/Downloads`, new screenshots went to the
 # Downloads folder of the account, and none to its Desktop. On that version,
 # `screencapture` and `screencaptureui` carry `stringByExpandingTildeInPath`.
+#
+# A setup script of 2022 for macOS 12.5 writes the folder of its screenshots to
+# `location`, and to `NSNavLastRootDirectory` of `com.apple.screencaptureui`, so
+# that *Other Location…* of the Options menu opens at that folder. On
+# macOS 27.3.1, `screencaptureui` holds that label, and the shared cache, not
+# `screencaptureui`, carries that key: no test checked it.
 
 [[defaults]]
 domain = "com.apple.screencapture"

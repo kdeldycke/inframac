@@ -134,7 +134,8 @@ restart = ["Finder"]
 # A report on macOS 26 says that Cmd+Shift+Period shows or hides the hidden
 # files at any time, in Finder and in the Open and Save dialogs. A report of
 # 2018 for macOS 10.12 and later says that Finder still hides the `.DS_Store`
-# files while `AppleShowAllFiles` of `com.apple.finder` is on.
+# files while `AppleShowAllFiles` of `com.apple.finder` is on. A setup guide of
+# 2022 dates this from macOS 12.
 #
 # A script of 2020 shows the `Library` folder of the home folder in Finder with
 # `chflags nohidden ~/Library`. On macOS 27.3.1, the manual page of `chflags`
@@ -378,6 +379,10 @@ roles = ["owner"]
 # says that a change of the key applies at the next login. A dotfiles repository
 # of August 2026 says that Finder writes a `.DS_Store` file in each folder whose
 # content it showed, and that no supported setting stops this on a local volume.
+#
+# A setup guide of 2022 for macOS 12.5 says that with this key, Finder forgets
+# the view of a folder, like the place of its icons, at the next restart: no
+# test checked it.
 #
 # A setup of 2026 sets `DSDontShowBackgroundImage` of this domain to `false`. No
 # system binary of macOS 27.3.1 carries that key, so the write changes nothing.

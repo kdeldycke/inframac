@@ -620,6 +620,12 @@ roles = ["workstation"]
 # both a login and an interactive shell read `~/.zshenv`, `~/.zprofile`,
 # `~/.zshrc` and `~/.zlogin`, in that order, and not that file.
 #
+# A setup guide of 2022 for macOS 12.5 says that a new account has no
+# `~/.zshrc`, and creates that file with `touch` before it runs an installer
+# that adds its lines to that file only when it exists. On macOS 27.3.1, the
+# template of new home folders, `/Library/User Template`, holds no file whose
+# name starts with `.z`.
+#
 # The manual page of `zshoptions` of macOS 27.3.1 says that zsh skips
 # `/etc/zprofile`, `/etc/zshrc`, `/etc/zlogin` and `/etc/zlogout` while
 # `GLOBAL_RCS` is off. A `.zshenv` of 2020 turns the option off with
@@ -1734,6 +1740,15 @@ roles = ["workstation"]
 # gives `--progress` to report the progress of a transfer. The rsync 3.5.2 of
 # Homebrew, which a workstation installs, runs that command and prints the
 # progress.
+#
+# A setup guide of 2022 says that on macOS 12, `/usr/bin/rsync` was rsync 2.6.9
+# with the protocol 29, which Apple had changed to copy extended attributes. It
+# says that rsync 3 copies them in another way, so that the two versions cause
+# problems in copies to other systems, and installs the rsync of Homebrew. On
+# macOS 27.3.1, the manual page of openrsync gives `-E`, or
+# `--extended-attributes`, as an option of Apple that copies the extended
+# attributes, the resource forks and the ACLs. In the rsync 3.5.2 of Homebrew,
+# `-E` is `--executability`, and `-X` copies the extended attributes.
 #
 # A setup script of 2026 prefers the rsync of Homebrew on macOS, as it says that
 # openrsync refuses `--chmod=F600`. On macOS 27.3.1, openrsync stopped on

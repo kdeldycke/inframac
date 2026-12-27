@@ -253,6 +253,17 @@ restart = ["Dock"]
 # `ResetLaunchPad` to `true`, then restarts the Dock: a scan cannot tell for a
 # key of 14 bytes.
 #
+# A setup script of 2022 for macOS 12.5 moves apps into a folder of Launchpad
+# with `sqlite3`, in the database `com.apple.dock.launchpad/db/db` of the
+# folder that `getconf DARWIN_USER_DIR` prints. It sets
+# `ignore_items_update_triggers` of the `dbinfo` table to 1 while it writes,
+# and back to 0 after, then restarts the Dock. It says that an update of macOS
+# moved these apps back to the top level of Launchpad. Its comments give 7
+# columns and 5 rows as the grid of Launchpad on a 13-inch MacBook Air with M2.
+# On a laptop under macOS 27.3.1, the folder of `getconf DARWIN_USER_DIR` held
+# no `com.apple.dock.launchpad`, and the Dock of that version carries no such
+# name.
+#
 # A setup of 2025 sets `reduce-motion` of this domain to `true`. No system
 # binary of macOS 27.3.1 carries that key, but a scan cannot tell for a key of
 # 13 bytes. The Dock carries `reduceMotion`, the key of
