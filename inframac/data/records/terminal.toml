@@ -736,6 +736,15 @@ roles = ["workstation"]
 # that version, the `FPATH` of the report gave the same error for `compinit`
 # and for `bashcompinit`.
 #
+# A `.zshrc` of 2024 completes the names of the hosts of `~/.ssh/config` with
+# `complete -o default -o nospace -W {hosts} scp sftp ssh`, a builtin command
+# of bash, before it loads `bashcompinit`. In a test with zsh 5.9 under macOS
+# 27.3.1, `zsh -f` had no `complete` command, and that line failed with
+# `command not found: complete` and the exit code 127. After `bashcompinit`
+# alone, `complete` was a function, which failed with
+# `complete:13: command not found: compdef`. After `compinit`, then
+# `bashcompinit`, the line worked.
+#
 # In a test with zsh 5.9 under macOS 27.3.1, `zsh -f` took an `FPATH` from the
 # environment as its whole `fpath`, with no folder of `/usr/share/zsh`. With an
 # `FPATH` that named a missing folder, a call of `is-at-least` after

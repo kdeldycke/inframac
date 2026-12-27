@@ -250,6 +250,17 @@
 # `error: cannot run gpg: No such file or directory`, then
 # `fatal: failed to write commit object`, and exited with 128.
 #
+# A dotfiles repository of 2021 to 2024 sets `textconv` of `[diff "bin"]` to
+# `hexdump --canonical --no-squeezing`, to show the bytes of each binary file
+# that `.gitattributes` marks with `diff=bin`. On macOS 27.3.1,
+# `/usr/bin/hexdump` takes no long option: that command fails with
+# `hexdump: illegal option -- -` and the exit code 1. Its manual page gives
+# `-C` for the canonical display, and `-v` to show all the data, with no `*` in
+# place of repeated lines. In a test with that setting, the `git` of the Command
+# Line Tools 27.3 and the `git` of Homebrew, version 2.98.0, stopped `git diff`
+# with `fatal: unable to read files to diff` and the exit code 128. With
+# `hexdump -v -C`, both showed the dump.
+#
 # A setup guide of 2020 sets `push.default` and `pull.default` to `current`
 # with `git config --global`. On macOS 27.3.1, the `git` of the Command Line
 # Tools 27.3 wrote both keys with no error. Its `git help --config` lists
@@ -417,6 +428,13 @@ roles = ["base"]
 # Homebrew 7.0.22, its description says that Homebrew refuses to install a
 # formula or a cask when it or one of its dependencies is in that list of names,
 # with spaces between them.
+#
+# A dotfiles repository of 2022 to 2024 exports `HOMEBREW_AUTO_UPDATE_SECS`
+# from `~/.zshrc`. In Homebrew 7.0.22, its description says that Homebrew runs
+# `brew update` before some commands, like `brew install`, `brew upgrade` or
+# `brew tap`, at most once in that number of seconds. The default is 86400, or
+# 3600 once a developer command ran, or 300 when `HOMEBREW_NO_INSTALL_FROM_API`
+# is set.
 [[file]]
 path = "/etc/homebrew/brew.env"
 content = """

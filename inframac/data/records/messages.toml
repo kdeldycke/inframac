@@ -82,6 +82,13 @@ continuousSpellCheckingEnabled = false
 # 0, for *Keep messages: Forever* in the settings of Messages. The shared cache
 # of macOS 27.3.1 carries that key: no test checked it.
 #
+# A script of 2022 copies the newest verification code from
+# `~/Library/Messages/chat.db`, the SQLite database of the messages, with
+# `sqlite3`. It reads the `text` of the rows of the `message` table, and their
+# `date` as nanoseconds since 2001-01-01, with `date / 1000000000 + 978307200`.
+# It says that the app that runs it needs full disk access. On macOS 27.3.1,
+# the shared cache carries the name `chat.db`: no test read the database.
+#
 # A setup script of 2026 sets `Setting.EnableReadReceipts` of
 # `com.apple.imagent` to `false`, to turn off read receipts. On macOS 27.3.1,
 # the shared cache carries `EnableReadReceipts` beside
