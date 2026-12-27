@@ -220,6 +220,13 @@ anything. Both options asked for what these formulae now do by default. The
 runs the vim of Homebrew when `/opt/homebrew/bin` comes before `/usr/bin` in
 `PATH`.
 
+In Homebrew 7.0.22, the caveats of the `nvm` formula 0.42.0 say that the nvm
+project does not support nvm installed with Homebrew. They also say that while
+`NVM_DIR` names the folder of the formula in the Cellar, an upgrade or a
+reinstall of the formula deletes each version of Node.js that nvm installed.
+So they set `NVM_DIR` to `~/.nvm`, a folder to create first. A setup guide of
+2026 follows these caveats.
+
 A Brewfile of 2021 skips some formulae and casks on Apple silicon, with a test
 of `arm64e` in `RUBY_PLATFORM`. On a Mac with Apple silicon under macOS 27.3.1,
 `brew bundle list` of Homebrew 7.0.22 read a Brewfile with `RUBY_PLATFORM` at

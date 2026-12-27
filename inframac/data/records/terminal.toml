@@ -662,6 +662,11 @@ roles = ["workstation"]
 # in bash, with no Ruby. As the median of 25 runs, `brew --prefix` took 8.5 ms
 # and `brew --prefix zsh` 12.0 ms, where `/usr/bin/true` took 1.8 ms.
 #
+# In Homebrew 7.0.22, the caveats of the formulae zsh-autosuggestions 0.7.1 and
+# zsh-syntax-highlighting 0.8.0 say that a `source` line at the end of `.zshrc`
+# turns each plugin on, and give that line with the full path. A setup guide of
+# 2026 installs both formulae with no such line, so zsh loads neither plugin.
+#
 # A setup script of 2026 runs `brew shellenv` in bash, and appends what it
 # prints to `~/.zprofile`. With no shell name after `shellenv`, Homebrew 7.0.22
 # reads the name of its parent process with `ps`. When `ps` fails, it takes the
@@ -1315,7 +1320,12 @@ roles = ["workstation"]
 # `openjdk` formula of Homebrew in 2020 say that the system Java wrappers find a
 # JDK of Homebrew only through a link in that folder, made with `sudo ln -sfn`.
 # The formula is keg-only: Homebrew links none of its commands into
-# `/usr/local`, where they would shadow the `java` wrapper of macOS.
+# `/usr/local`, where they would shadow the `java` wrapper of macOS. In Homebrew
+# 7.0.22, the caveats of the `openjdk@17` formula give the same command, for a
+# link named `openjdk-17.jdk`, and that formula is keg-only as an alternate
+# version of `openjdk`. A setup guide of 2026 installs it with no link, then
+# sets `JAVA_HOME` from `java_home -v 17` in `.zshrc`. No test installed the
+# formula.
 #
 # On macOS 27.3.1 with no JDK, `command -v java` still prints `/usr/bin/java`,
 # and `java_home -V` exits with 1. A dotfiles repository of 2026 says that the
@@ -1326,7 +1336,11 @@ roles = ["workstation"]
 # `http://www.java.com` for the install of Java. A setup guide of 2013 for OS X
 # 10.8 says that `java -version` with no Java opens a window that offers to
 # install it. Its version of 2019, tested on macOS 10.13, closes that window
-# with *OK*. No test ran `java -version` with no JDK.
+# with *OK*. In a test on macOS 27.3.1 with no JDK, `java -version` and
+# `java_home -v 17` each printed `Unable to locate a Java Runtime.`, then
+# `Please visit http://www.java.com for information on installing Java.`, on
+# standard error, and exited with 1. A `JAVA_HOME` set from `java_home -v 17`
+# in zsh was then empty. No test checked whether a window opens.
 #
 # A setup script of 2023 installs the `maven` formula of Homebrew with
 # `--ignore-dependencies`, so that its dependency, the `openjdk` formula, stays
