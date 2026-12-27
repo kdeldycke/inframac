@@ -746,6 +746,8 @@ description = "Tracks the login sessions."
 # A setup of 2023 binds two hotkeys to `osascript` commands that send the raw events `aevtrrst` and `aevtrsdn` to `loginwindow`, to restart and to shut down the Mac. The `AERegistry.h` header of the SDK of macOS 27.3 lists four events that a process can send to `loginwindow`: `logo` (`kAELogOut`), `rlgo` (`kAEReallyLogOut`), `rrst` (`kAEShowRestartDialog`) and `rsdn` (`kAEShowShutdownDialog`). No test checked whether `loginwindow` of macOS 27.3.1 shows a dialog for `rrst` and `rsdn`, or restarts and shuts down at once.
 #
 # A report on macOS 26.6.2, with FileVault on, says that `launchd` started the LaunchDaemon of a third party only once `loginwindow` ran, and logged `pending spawn, service not yet activated` until then. In one start of that Mac, the daemon started 1.6 s after `loginwindow`, and an app that macOS reopened at login started 3 s later, before the daemon had mounted its encrypted volume.
+#
+# A setup script of August 2026 for shared Macs under macOS 15.7.4 says that these Macs set `MaximumUsers` to 1, and that the home folder of an account is deleted once another account logs in. On macOS 27.3.1, only `loginwindow` and `LWAnalytics`, the program of [`com.apple.loginwindow.LWWeeklyMessageTracer`](com.apple.loginwindow.LWWeeklyMessageTracer.md), carry `MaximumUsers`. They carry it beside `OnConsole`, `FirstLogins` and the method `numberOfLocalLoggedInUsers`: no test checked what the key does.
 program = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"
 starts = ["on demand"]
 added = "15.8.2"

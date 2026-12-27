@@ -2249,7 +2249,13 @@ roles = ["workstation"]
 # `Two dynamic profiles have the same Guid: %@`, and a profile whose `Guid` a
 # profile of the settings holds, with
 # `Dynamic profile with Guid %@ conflicts with non-dynamic profile with same Guid`.
-# No test checked iTerm2.
+# A setup script of August 2026 copies two profiles of iTerm2 3.6.11 there, then
+# writes `Default Bookmark Guid`. It says that its profile of a hotkey window
+# holds its own hotkey, Control-Grave Accent, in `HotKey Key Code` and
+# `HotKey Modifier Flags`, so that window opens whatever profile is the default.
+# It copies no other key of the domain, as it says that the domain also holds
+# values of one Mac, like `NoSyncInstallationId` and the settings of the AI
+# features, such as `AiModel` and `AitermURL`. No test checked iTerm2.
 #
 # A guide of 2025 keeps one profile of iTerm2 as a JSON file, which the person
 # imports with *Import JSON Profiles*, in the menu *Other Actions* of the

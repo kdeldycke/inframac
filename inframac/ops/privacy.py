@@ -35,6 +35,14 @@ A setup script of 2022 for macOS 13.1 opens System Settings, and
 the Accessibility list, so that they hold the access before they start: no
 test checked it.
 
+A setup script of August 2026 says that, on macOS 15.7.4, a standard account
+cannot turn on an app in the Accessibility list, as the pane asks for the
+password of an administrator. So a window manager that needs this access does
+not work there. On macOS 27.3.1, `/System/Library/Security/authorization.plist`
+gives the rule `authenticate-admin-nonshared` to the right
+`com.apple.tcc.util.admin`, *For modification of TCC settings*. That rule asks
+for the name and the password of a member of the `admin` group.
+
 A report of 2026 says that TCC follows a symbolic link to its target, and keys
 the grant of a program with no stable signature on the path of the target. A
 program that each update puts at a new path, like the `Cellar` folder of

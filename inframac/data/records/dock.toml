@@ -497,6 +497,14 @@ roles = ["workstation", "owner"]
 # `_CFURLStringType` at 0, where the records give a `file://` URL with 15: no
 # test checked a path on macOS 27.3.1.
 #
+# A setup script of August 2026 for shared Macs under macOS 15.7.4 also names
+# each app that it adds to `persistent-apps` by its path, like
+# `/Applications/Google Chrome.app/`, with `_CFURLStringType` at 0 and no
+# `tile-type`. It says that the Dock then stores such a tile as a `file://` URL,
+# with `%20` for each space, like `file:///Applications/Google%20Chrome.app/`,
+# so a script that compares the paths as it wrote them adds the tile again at
+# each run: no test checked it on macOS 27.3.1.
+#
 # On macOS 27.3.1, the default Dock of
 # `Dock.app/Contents/Resources/default.plist` also names each app of
 # `persistent-apps` by its path, with `_CFURLStringType` at 0, and gives none of

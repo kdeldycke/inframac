@@ -112,6 +112,13 @@ roles = ["owner"]
 # empty strings. On macOS 27.3.1, the shared cache carries each of them but
 # `AppleScrollAnimationEnabled`, which no system binary carries. No test checked
 # what the others change.
+#
+# An export of the domain of iTerm2 3.6.11, of July 2026, from a Mac under
+# macOS 26.6, holds the same values of these keys. It also holds
+# `NSOverlayScrollersFallBackForAccessoryViews` and
+# `NSAutoFillHeuristicControllerEnabled` at `false`. On macOS 27.3.1, the shared
+# cache carries the first of these two keys, and no system binary carries the
+# second.
 
 # Setup scripts set `AppleAquaColorVariant` of the global domain to 6, for the
 # Graphite accent color. A setup script of 2015 resets the appearance to Blue,

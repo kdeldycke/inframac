@@ -359,6 +359,11 @@ roles = ["owner"]
 # with `activateSettings -u`. On macOS 27.3.1, that program carries the keys of
 # the trackpad, the mouse and the modifier keys, but not this key, which the
 # Mouse and Trackpad panes and Control Center carry: no test checked the claim.
+#
+# A setup script of August 2026 for shared Macs under macOS 15.7.4 writes this
+# key to `false` with `defaults write -g`. It says that an app that was open
+# during the write keeps the old direction until it starts again: no test
+# checked it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.swipescrolldirection"
@@ -518,6 +523,17 @@ roles = ["owner"]
 # call of `TISEnableInputSource`, `TISSelectInputSource` or
 # `TISDisableInputSource` opened the Keyboard pane of System Settings: no test
 # checked these claims.
+#
+# A setup script of August 2026 for shared Macs under macOS 15.7.4 copied an
+# input method out of its installer package with `pkgutil --expand-full`, which
+# needs no root, into `~/Library/Input Methods`. It then added the input mode
+# of that method to `AppleEnabledInputSources` of `com.apple.HIToolbox`, with
+# `defaults write -array-add` and `InputSourceKind` at `Input Mode`. It dropped
+# both steps the same month, as it says that the install and the registration
+# did not work on these Macs. It also says that, in a network account of a
+# FreeIPA directory there, the 2-Set Korean input source of macOS was in the
+# list of input sources, but did not type properly: no test checked these
+# claims.
 #
 # On macOS 27.3.1, the *ABC – Extended* layout of macOS,
 # `com.apple.keylayout.USExtended`, types the letters of Romanian with dead
@@ -851,6 +867,19 @@ roles = ["owner", "admin", "guest"]
 # Note, with the `parameters` 65535, 65535 and 0. On macOS 27.3.1, an account
 # held 164 turned off, with these `parameters`: no test checked what it sets.
 #
+# A setup script of August 2026 for shared Macs under macOS 15.7.4 holds
+# exports of this dictionary from another Mac, under macOS 26.6. In July, 164
+# was turned on, with the type `modifier` in place of `standard`, and the
+# `parameters` 262144 and 4294705151: the mask of Control, then the same mask
+# with each bit inverted. In August, 164 was turned off, with the type
+# `standard` and the `parameters` 65535, 65535 and 0. 176 was turned off too,
+# with the type `SAE1.0` and no `parameters`. On macOS 27.3.1, the shared cache
+# carries `SAE1.0` only in the code of SiriFoundation, beside `standard`,
+# `modifier`, `AppleSymbolicHotKeys` and the class
+# `SiriSymbolicHotKeysDefaultsController`. Its code of Dictation carries
+# `modifier` and `AppleSymbolicHotKeys` beside `CustomizedDictationHotKey`: no
+# test checked which shortcut 164 or 176 sets.
+#
 # A setup script of August 2026 turns off 70, with `enabled` at `false` and no
 # `value`. On macOS 27.3.1, the `DefaultShortcutsTable.xml` of the Keyboard
 # settings lists no 70, and an account held no entry for it. The window server
@@ -928,6 +957,21 @@ roles = ["owner", "admin", "guest"]
 # for 237 to 239, and with the arrow keys for 240 to 243. 248 to 251 add Shift,
 # with the mask 8781824 and the arrow keys. 235, 244 to 247, 256, 257 and 258
 # have no key.
+#
+# A setup script of August 2026 for shared Macs under macOS 15.7.4 holds an
+# export of this dictionary from another Mac, under macOS 26.6, after a person
+# set the shortcuts of tiling in the Windows group of Keyboard Shortcuts. 240 to
+# 243 take Option and the Left, Right, Up and Down Arrow keys, with the mask
+# 8912896: Option and the bit of the Fn key. 244 to 247 take Control-Option and
+# U, I, J and K, with the mask 786432 and no bit of the Fn key. The script says
+# that the same numbers tile the windows of each app on macOS 15.7.4, in a
+# standard account. It first gave these shortcuts to the items of the Move &
+# Resize submenu, by their titles, like `Left` and `Top Left`, with
+# `NSUserKeyEquivalents` of the global domain and the codes `0xF700` to `0xF703`
+# of the arrow keys. It says that these did nothing in Google Chrome, whose
+# Window menu lacks these items. On macOS 27.3.1, the shared cache carries the
+# titles `Move & Resize`, `Halves`, `Top Left`, `Top Right`, `Bottom Left` and
+# `Bottom Right`.
 #
 # The table gives 215 to 219 to Live Captions, 225 to 229 to Live Speech, 222 to
 # Stage Manager, and 223 and 224 to Presenter Overlay, with no key. It gives 162
