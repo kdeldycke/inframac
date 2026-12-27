@@ -24,6 +24,11 @@ roles = ["owner"]
 # A setup script of 2020 says that this key applies after a new login: no test
 # checked it.
 #
+# On a Mac under macOS 27.3.1 in dark mode, with auto mode on,
+# `defaults read -g AppleInterfaceStyle` printed `Dark`. A setup playbook of
+# 2019 writes that string to turn dark mode on: no test checked whether the
+# session switches before its next login.
+#
 # In light mode, the global domain holds no `AppleInterfaceStyle`. On macOS
 # 27.3.1, `defaults read -g AppleInterfaceStyle` then exits with status 1, and
 # prints:
@@ -913,6 +918,11 @@ value = false
 roles = ["owner"]
 
 # Disable smart dashes as they’re annoying when typing code
+#
+# On macOS 27.3.1, the Keyboard settings carry one setting for the smart quotes
+# and the smart dashes, *Use smart quotes and dashes*. A setup playbook of 2019
+# says that this setting writes this key and
+# `NSAutomaticQuoteSubstitutionEnabled`: no test checked it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticDashSubstitutionEnabled"

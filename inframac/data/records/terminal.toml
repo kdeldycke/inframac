@@ -978,6 +978,13 @@ roles = ["workstation"]
 # `launchd` never read `$HOME/.launchd.conf` before the session of an account,
 # though the documentation said so.
 #
+# On macOS 27.3.1, the manual page of `open` says that an app that `open`
+# starts inherits the environment variables of the caller, as if the caller
+# ran it by its full path, and that `--env {name}={value}` adds a variable. An
+# Automator app that a setup playbook of 2018 keeps starts Slack with
+# `SLACK_DEVELOPER_MENU=true open '/Applications/Slack.app'`, to show the
+# developer menu of Slack: no test checked it.
+#
 # On macOS 27.3.1, `chsh` lets an account other than root pick only a shell
 # that `/etc/shells` lists, as the manual of `chpass` says. For another shell,
 # it fails with `{shell}: non-standard shell`. `/etc/shells` lists the shells
