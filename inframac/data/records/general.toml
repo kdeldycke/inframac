@@ -351,6 +351,12 @@ roles = ["admin", "guest"]
 # Setup scripts carry a command that sets `showWindowTitlebarIcons` of
 # `com.apple.universalaccess` to `false`, to hide the icon in the title bar of a
 # window. The shared cache of macOS 27.3.1 carries that key: no test checked it.
+#
+# A setup script of 2025 sets `showToolbarButtonShapes` of the same domain to
+# `true`, to draw the shape of each button of a toolbar. On macOS 27.3.1, the
+# search terms of the Accessibility pane list *Show toolbar button shapes* and
+# *Show window title icons*, and the shared cache carries both keys: no test
+# checked which value each switch writes.
 
 # A setup of 2026 sets `PrefersNonBlinkingCursorIndicator` of
 # `com.apple.Accessibility` to `true`, so that the text cursor does not blink.
@@ -914,6 +920,12 @@ roles = ["owner"]
 # `NSAutomaticSpellingCorrectionEnabled` and
 # `NSAutomaticInlinePredictionEnabled`: no test checked which setting writes it.
 
+# A setup script of 2025 sets `NSSpellCheckerAutomaticallyIdentifiesLanguages`
+# of the global domain to `true`, so that the spelling check identifies the
+# language of the text. On macOS 27.3.1, the shared cache carries that key, and
+# the Keyboard settings offer *Automatic by Language* for the spelling: no test
+# checked whether that choice writes the key.
+
 # A setup script of 2026 writes text replacements into
 # `NSUserDictionaryReplacementItems` of the global domain. It deletes the key,
 # then adds each replacement as a dictionary with `on` at 1, `replace` and
@@ -977,6 +989,10 @@ roles = ["admin", "guest"]
 # `CGDisplayDefaultVisualBell`. The Audio settings of Accessibility offer *Flash
 # the screen when an alert sound occurs*: no test checked whether that switch
 # writes the key.
+#
+# A setup script of 2025 sets `com.apple.sound.beep.volume` to 0.6065307, and
+# says that this value puts the *Alert volume* slider of Sound settings at about
+# half: no test checked which values the slider writes.
 #
 # A setup of 2024 passes *Crystal*, the name of `Glass` in Sound settings, as
 # the `sound name` of `display notification`, in `osascript`. On macOS 27.3.1,

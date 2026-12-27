@@ -100,6 +100,10 @@ value = false
 roles = ["owner"]
 restart = ["Finder"]
 
+# A setup script of 2025 sets `ShowSidebarHardDrivesOnDesktop` of
+# `com.apple.finder` to `false`, to hide the internal disks on the desktop. No
+# system binary of macOS 27.3.1 carries that key, so the write changes nothing:
+# Finder carries the key of this record.
 [[defaults]]
 domain = "com.apple.finder"
 key = "ShowHardDrivesOnDesktop"
@@ -427,6 +431,11 @@ roles = ["owner"]
 # `defaults read com.apple.Finder` printed the keys of `com.apple.finder`, from
 # the one file `com.apple.finder.plist`: no test checked a write under that
 # name.
+#
+# A setup script of 2025 sets this key and `SearchRecentsSavedViewStyle` to
+# `clmv`, and says that the second key gives the view of the results of a
+# search. Finder and the shared cache of macOS 27.3.1 carry that key: no test
+# checked it.
 [[defaults]]
 domain = "com.apple.finder"
 key = "FXPreferredViewStyle"

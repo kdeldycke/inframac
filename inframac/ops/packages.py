@@ -184,6 +184,28 @@ option takes the keys `formulae`, `casks` and `commands`, or their singular
 forms, and `brew bundle install` stops on any other key with
 `Unsupported trusted keys`.
 
+In Homebrew 7.0.22, `brew bundle cleanup --force` first replaces the trust of
+the account with the trust that the `trusted` options of the Brewfile give, as
+its help says. So a Brewfile with no such option leaves no trust, and a trust
+that a `homebrew-tap` record added is gone when the Brewfile lacks it. The
+cleanup then uninstalls the casks and formulae that the Brewfile does not keep,
+untaps the other taps, and uninstalls the items of the other package managers.
+Without `--force`, it lists these changes, and exits with 1 when it would
+remove a package.
+
+A setup script of October 2026 says that the untap of a tap that still had
+installed formulae then failed, as the account no longer trusted the tap. So
+it trusts and untaps each such tap first, with `brew untap --force`, which
+uninstalls each formula and cask of the tap before the untap. In November
+2026, it also trusts each tap of its Brewfile before the cleanup. The source
+of Homebrew 7.0.22 shows that the cleanup loads each formula that it keeps, to
+find the taps to keep, and does not catch the `Refusing to load formula` error
+of a tap that the account does not trust. No test checked the two failures.
+
+With `mas` installed and at least one `mas` line in the Brewfile, the cleanup
+also uninstalls each App Store app that the Brewfile lacks, with
+`mas uninstall`. `--no-mas`, or `HOMEBREW_BUNDLE_CLEANUP_NO_MAS`, keeps them.
+
 A report on Homebrew 6.0.21 says that `brew bundle dump` leaves out the
 formulae of third-party taps, like `oven-sh/bun/bun`, which stay installed.
 With Homebrew 7.0.22 on macOS 27.3.1, the dump listed the formula of a
@@ -363,6 +385,14 @@ passes the password to them, after a run with no terminal stopped with
 `sudo: a terminal is required to read the password; either use the -S option to read from standard input or configure an askpass helper`.
 On a target that inframac reaches over SSH, the restore runs `brew` as the
 account of the connection, whose `sudo` rule asks for no password.
+
+The source of Homebrew 7.0.22 shows that a run of `brew` checks `sudo` before
+its first command through it: it runs `sudo --reset-timestamp`, which drops
+the cached credentials, then `sudo -n -k -l`. So a `sudo -v` in the same
+terminal before `brew` does not spare the password. `HOMEBREW_SUDO_CHECKED`
+at 1, a variable that the manual page of `brew` does not list, skips that
+check. A setup script of November 2026 sets it after its own `sudo`, so that
+its cached credentials still count: no test checked it.
 
 On macOS 27.3.1, the manual page of `installer` says that `-target` also takes a
 domain that `installer -dominfo` lists for the package, like

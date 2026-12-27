@@ -307,10 +307,10 @@ roles = ["owner"]
 # macOS 27.0 says that this one key sets the direction of the mouse and of the
 # trackpad, so that no setting of macOS gives them opposite directions.
 #
-# A setup script of 2020 applies a change of this key with no new login, with
-# `activateSettings -u`. On macOS 27.3.1, that program carries the keys of the
-# trackpad, the mouse and the modifier keys, but not this key, which the Mouse
-# and Trackpad panes and Control Center carry: no test checked the claim.
+# Setup scripts of 2020 and 2026 apply a change of this key with no new login,
+# with `activateSettings -u`. On macOS 27.3.1, that program carries the keys of
+# the trackpad, the mouse and the modifier keys, but not this key, which the
+# Mouse and Trackpad panes and Control Center carry: no test checked the claim.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.swipescrolldirection"
@@ -928,6 +928,11 @@ roles = ["base"]
 # gives the hour from 0 to 23 with no leading zero, and `HH` adds the zero. The
 # shared cache of macOS 27.3.1 carries that key and
 # `AppleICUDateFormatStrings`: no test checked them.
+#
+# A setup script of 2025 also sets `AppleICUForce12HourTime` of the global
+# domain to `false`, beside `AppleICUForce24HourTime` at `true`. The shared
+# cache of macOS 27.3.1 carries both keys: no test checked which one wins when
+# both are `true`.
 #
 # A report of 2024 names a switch *Show 24-hour time on Lock Screen* in the
 # Date & Time pane. On macOS 27.3.1, the Lock Screen pane holds *Show 24-hour
