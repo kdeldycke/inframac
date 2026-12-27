@@ -151,6 +151,11 @@ roles = ["server"]
 # system. On macOS 10.14.6, the Install macOS updates box follows this key
 # instead. The shared cache of macOS 27.3.1 still carries
 # `AutoUpdateRestartRequired`.
+#
+# A setup script of 2026 says that on macOS 26, with this key at `true`, macOS
+# installed a downloaded update and restarted while the script ran. It says that
+# a download with `softwareupdate` while the key was `true` also led to such an
+# install. No test checked it.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "AutomaticallyInstallMacOSUpdates"

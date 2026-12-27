@@ -335,6 +335,21 @@ restart = ["Safari"]
 # A server reaches its network through Ethernet only. With the Wi-Fi service
 # off, a standard account cannot join a nearby network, and with the radio off,
 # AirDrop's link stops too. The Thunderbolt Bridge links two Macs by a cable.
+#
+# On macOS 27.3.1, `networksetup` carries these messages:
+# `You cannot set Wi-Fi power because all AirPort network services are disabled.`
+# and `All Wi-Fi network services are disabled.` It also carries
+# `Wi-Fi Power (%s): Off (forced)` next to `Wi-Fi Power (%s): %s`, the answer of
+# `-getairportpower`. A setup script of 2026 says that on macOS 26,
+# `-setairportpower` sometimes failed with the first message.
+#
+# ```{todo}
+# On a server whose Wi-Fi service is on, apply this record, which turns the
+# service off before the radio. Read whether `-setairportpower` fails, and what
+# `-getairportpower` prints at the next `check`: `WIFI_POWER_RE` of
+# `inframac/ops/network.py` matches no `Off (forced)`. If one of them fails,
+# power the radio off first, and write the result here.
+# ```
 [[network-service]]
 service = "Wi-Fi"
 enabled = false

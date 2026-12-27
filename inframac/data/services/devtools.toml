@@ -89,6 +89,8 @@ added = "15.8.2"
 
 [agent."com.apple.dt.CommandLineTools.installondemand"]
 # On macOS 27.3.1, its app holds the alert `The “%@” command requires the command line developer tools. Would you like to install the tools now?`, where `%@` takes the name of the command. A setup guide of 2023 runs `git` on a new Mac to get this alert, and so installs the tools without Xcode.
+#
+# A setup script of 2026 reads the architectures of an app with `/usr/bin/file`, as it says that `lipo` brings up this alert on a Mac without the tools. On macOS 27.3.1, `otool -L` lists `/usr/lib/libxcselect.dylib` for `/usr/bin/lipo` and `/usr/bin/git`, and not for `/usr/bin/file`.
 program = "/System/Library/CoreServices/Install Command Line Developer Tools.app/Contents/MacOS/Install Command Line Developer Tools"
 starts = ["on demand"]
 sessions = ["Aqua"]

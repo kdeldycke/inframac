@@ -15,6 +15,10 @@ gives it no secure token: the account cannot unlock FileVault at startup, nor
 install macOS updates. `full-name` in the machine file sets the name that the
 login window shows.
 
+The password goes on stdin, not in the arguments: on macOS 27.3.1, the manual
+page of `sudoers` says that `sudo` logs each command that it runs, with its
+arguments, after `COMMAND=`.
+
 On macOS 27.3.1, `sysadminctl -secureTokenStatus {name}` tells whether an
 account holds a secure token, without root. It prints its answer on the standard
 error, as a log line that ends with `Secure token is ENABLED for user {name}`,

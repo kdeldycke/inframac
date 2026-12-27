@@ -200,9 +200,13 @@ description = "XProtect and malware removal checks."
 #
 # On macOS 27.3.1, in block-all mode, `socketfilterfw --getblockall` prints `Firewall is blocking all non-essential incoming connections.` Lockdown Mode turns that mode on: see the notes of [`com.apple.lockdownmoded`](com.apple.lockdownmoded.md).
 #
+# A setup script of 2026 says that block-all mode breaks FUSE-T, which mounts its volumes through a local NFS or SMB server on 127.0.0.1. VeraCrypt then shows its wait message and never finishes. No test checked it.
+#
 # On macOS 27.3.1, `socketfilterfw --getstealthmode` prints `Firewall stealth mode is on` while stealth mode is on, and the first line of `socketfilterfw --listapps` is `Total number of apps = {count}`. A report on macOS 10.12 read `enabled` as the third word of the first answer, and the count on the line of the second answer that held `ALF`.
 #
 # On a desktop under macOS 27.3.1, an account without root ran `--getglobalstate`, `--getblockall` and `--getstealthmode`. Each one printed the answers above and exited with 0.
+#
+# A setup script of 2026 says that on macOS 15 and 26, `socketfilterfw` can print `managed only by MDM`, or nothing, in place of a state. It says that on macOS 15, a change then did nothing, and that on macOS 26, `--getstealthmode` printed `Stealth Mode = On`. The binary of macOS 27.3.1 carries neither text.
 #
 # A report of 2026 that names no version of macOS says that stealth mode stays set after the firewall is turned off: a check that read stealth mode alone then passed. On macOS 27.3.1, `sudo socketfilterfw --setglobalstate off` turned stealth mode off too, and `--setglobalstate on` did not turn it back on: `--getstealthmode` printed `Firewall stealth mode is off` after each one.
 #
@@ -770,6 +774,8 @@ description = "The login window, and the session of each account that is logged 
 #
 # A setup of September 2024 that names no version of macOS says that `open -a` right after a `killall` of the same app fails sometimes, with `The application /Applications/Hammerspoon.app cannot be opened for an unexpected reason, error=Error Domain=NSOSStatusErrorDomain Code=-600 "procNotFound: no eligible process with specified descriptor" UserInfo={_LSLine=376, _LSFunction=_LSAnnotateAndSendAppleEventWithOptions}`. It waits 1 second between the two commands. No test checked it.
 #
+# A setup script of 2026 opens an app by its path just after it copies the app to `/Applications`, and registers it with `lsregister -f` first. It says that `open -a {name}` failed with -10814 at the first run after the copy, as Launch Services did not know the app yet. The `LSConstants.h` header of the SDK of macOS 27.3 names -10814 `kLSApplicationNotFoundErr`. No test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 92 MB, for the system and in the sessions of 3 accounts.
 program = "/usr/libexec/lsd"
 starts = ["on demand"]
@@ -964,6 +970,8 @@ description = "Finishes the install of a macOS update after its restart."
 # On macOS 27.3.1, `caffeinate -i` takes a `PreventUserIdleSystemSleep` assertion, named `caffeinate command-line tool`. `pmset -g assertions` lists it under the process ID of `caffeinate`. The manual page of `caffeinate` says that the assertion holds until `caffeinate` exits, or, when it runs a command, until that command ends. The display can still sleep: `-d` takes the assertion that keeps it on. Its `-u` declares that the user is active, which turns the display on. A report of December 2026 says that a tool that shares the screen cannot capture a display while it sleeps, and wakes it first with `caffeinate -u -t 3`.
 #
 # The setup scripts of a dotfiles repository of 2021 to 2025 run `caffeinate -s -w $$ &` as they start, to keep the Mac awake until they end. On macOS 27.3.1, on AC power, `caffeinate -s` took a `PreventSystemSleep` assertion, also named `caffeinate command-line tool`. The manual page of `caffeinate` says that this assertion holds only on AC power, and that `-w` releases it when the process of that ID exits. It names no such limit for the assertion of `-i`, which `caffeinate` also takes when it gets no flag. No test checked whether the Mac sleeps on battery while such a script runs.
+#
+# A setup script of 2026, tested on macOS 26, runs `caffeinate -dimsu` while it works. It says that the automatic logout still ended the session after 30 minutes without input, and stopped the script. It also says that the screen saver still started on its own timer. So, while it runs, it deletes `com.apple.autologout.AutoLogOutDelay` of `/Library/Preferences/.GlobalPreferences`, the delay of the automatic logout, and sets the `idleTime` of the screen saver to 0. At its end, it writes the delay back, in seconds. On macOS 27.3.1, `loginwindow` carries that key. No test checked these claims.
 program = "/System/Library/CoreServices/powerd.bundle/powerd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -1010,6 +1018,12 @@ description = "Part of the app sandbox."
 # A report on macOS 10.11 read the `Disabled` key of its property list as the state of Screen Sharing. On macOS 27.3.1, that file sets the key to true, and the override that `launchctl print-disabled system` lists holds the state.
 #
 # On a desktop under macOS 27.3.1, with Screen Sharing off, `launchctl list` in the session of an account listed four of its agents with no PID: `com.apple.screensharing.agent`, `com.apple.screensharing.menuextra`, `com.apple.screensharing.liveactivityextra` and `com.apple.screensharing.MessagesAgent`. A search there for `screensharing` then does not tell whether Screen Sharing is on.
+#
+# A setup script of 2026 says that on macOS 26, `launchctl bootout` of this daemon ended the GUI session at the screen, like a restart: the screen went black, and the apps quit and started again. That version turned Screen Sharing off with `launchctl disable` and `pkill -x screensharingd` only, and only while no Screen Sharing session ran. A later version of the same script runs `launchctl bootout` again. A `remote-access` record turns Screen Sharing off with `launchctl bootout`, then `launchctl disable`.
+#
+# ```{todo}
+# On a test Mac under macOS 27, with Screen Sharing on and an account logged in at the screen, apply a `remote-access` record that turns Screen Sharing off. Read whether the session of that account ends. If it does, make the record stop the daemon without `launchctl bootout`, and write the result here.
+# ```
 program = "/System/Library/CoreServices/RemoteManagement/screensharingd.bundle/Contents/MacOS/screensharingd"
 starts = ["on demand"]
 disabled = true
@@ -1317,7 +1331,7 @@ description = "Registers privileged helpers and login items."
 #
 # On macOS 27.3.1, its property list is `/System/Library/LaunchDaemons/ssh.plist`, and that folder holds no `com.openssh.sshd.plist`.
 #
-# On macOS 27.3.1, the usage text of `systemsetup` says that `-setremotelogin` requires Full Disk Access, and that `systemsetup -f -setremotelogin off` turns Remote Login off without a question. The binary carries the error `setremotelogin: Turning Remote Login on or off requires Full Disk Access privileges.` A report on macOS 10.15 says the same of `-setremotelogin off`. The question that `-f` skips is `Do you really want to turn remote login off? If you do, you will lose this connection and can only turn it back on locally at the server (yes/no)?`, which the binary carries. A report on macOS 10.12 says that a script waits at that question without `-f`. A report that names no version of macOS says that, without Full Disk Access, `systemsetup -setremotelogin off` leaves Remote Login on and still exits with 0.
+# On macOS 27.3.1, the usage text of `systemsetup` says that `-setremotelogin` requires Full Disk Access, and that `systemsetup -f -setremotelogin off` turns Remote Login off without a question. The binary carries the error `setremotelogin: Turning Remote Login on or off requires Full Disk Access privileges.` A report on macOS 10.15 says the same of `-setremotelogin off`. The question that `-f` skips is `Do you really want to turn remote login off? If you do, you will lose this connection and can only turn it back on locally at the server (yes/no)?`, which the binary carries. A report on macOS 10.12 says that a script waits at that question without `-f`. A setup script of 2026 says that without `-f` and with no input, `systemsetup` prints the question again and again. A report that names no version of macOS says that, without Full Disk Access, `systemsetup -setremotelogin off` leaves Remote Login on and still exits with 0.
 #
 # On macOS 27.3.1, `systemsetup -getremotelogin` without root prints `You need administrator access to run this tool... exiting!` and exits with 0, like `-getremoteappleevents` and `-getusingnetworktime`. The binary carries an error about Full Disk Access only for `-setremotelogin` and `-setremoteappleevents`. A report of 2026 that names no version of macOS says that `-getremotelogin` also needs Full Disk Access as root.
 #
@@ -1428,6 +1442,8 @@ description = "XProtect and malware removal checks."
 # On macOS 27.3.1, `ARDAgent`, `AppleVNCServer` and `screensharingd`, the program of [`com.apple.screensharing`](com.apple.screensharing.md), carry `AdminConsoleAllowsRemoteControl`, a key of the `com.apple.RemoteManagement` domain. A report on macOS 10.11 sets it to true in a profile, to allow the remote control of a Mac while Apple Remote Desktop is open on it.
 #
 # A report of 2025 gives `kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw {password} -restart -agent -privs -all` to reach a Mac over VNC. On macOS 27.3.1, the help of `kickstart` says that `-setvnclegacy` allows the VNC Legacy password mode, and that `-setvncpw` sets that password. The first option writes `VNCLegacyConnectionsEnabled` to `/Library/Preferences/com.apple.RemoteManagement.plist`. The second keeps the first 8 characters of the password. It writes them in hexadecimal, after an XOR with a fixed key, to the first 32 characters of `/Library/Preferences/com.apple.VNCSettings.txt`, which only root can read. `screensharingd` and `AppleVNCServer` carry `VNCLegacyConnectionsEnabled` and `VerifyLegacyVNCPassword`.
+#
+# A setup script of 2026 turns Remote Management off with `launchctl bootout system` of `com.apple.RemoteManagement.plist` and `com.apple.ARDAgent.plist` in `/System/Library/LaunchDaemons`, then with `launchctl disable` of both labels. On macOS 27.3.1, no property list in the `LaunchDaemons` and `LaunchAgents` folders of `/System/Library` and `/Library` holds either label: `ARDAgent` runs as this agent, from `/System/Library/LaunchAgents/com.apple.RemoteDesktop.plist`.
 program = "/System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/MacOS/ARDAgent"
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
@@ -1568,6 +1584,8 @@ description = "Color profiles of the displays."
 # On macOS 27.3.1, each folder of `~/Library/Containers` and `~/Library/Group Containers` holds a hidden `.com.apple.containermanagerd.metadata.plist`, whose `MCMMetadataIdentifier` names the app or the group of the container. A report says that a container can carry a UUID as its name, and that this file then names its app.
 #
 # On a desktop under macOS 27.3.1, each of the 746 folders of `~/Library/Containers` and of the 132 of `~/Library/Group Containers` held this file, with an `MCMMetadataIdentifier` equal to the name of its folder: none carried a UUID.
+#
+# A setup script of 2026, tested on macOS 26, replaced `~/Library/Containers/com.apple.Safari` with a symbolic link to a folder on another volume. Its author says that Safari then did not start. An App Store app whose container was a link of the same kind still started, and so did Safari with only `~/Library/Safari` as such a link. The script then put the container of Safari back in its place. No test checked these claims.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 31 MB, in the sessions of 3 accounts.
 program = "/usr/libexec/containermanagerd"

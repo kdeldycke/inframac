@@ -60,6 +60,8 @@ description = "Updates the firmware of accessories, like keyboards, mice, displa
 #
 # A setup script of 2020 writes `BluetoothAutoSeekKeyboard` and `BluetoothAutoSeekPointingDevice` of `com.apple.systempreferences`, in the account. It says that they open the Bluetooth Setup Assistant at startup when no keyboard, or no mouse or trackpad, is found: see [`com.apple.btsa`](com.apple.btsa.md). On macOS 27.3.1, `bluetoothd` and the shared cache carry both keys. `bluetoothd` names `/Library/Preferences/com.apple.Bluetooth.plist`, but not `com.apple.systempreferences`. On a laptop under that version, that file held both keys at 1: no test checked whether a write in the account changes anything.
 #
+# A setup script of 2026, tested on macOS 26, says that a write of `ControllerPowerState` at 0 and a restart of `bluetoothd` left the radio on, while `system_profiler` showed it off. It also says that macOS turns Bluetooth on again at the next restart while a wireless keyboard, mouse or trackpad is connected. It adds that `BluetoothAutoSeekKeyboard` and `BluetoothAutoSeekPointingDevice` also turn the radio on, and writes both at 0 in `/Library/Preferences/com.apple.Bluetooth`. No test checked these claims.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 27 MB, for the system.
 program = "/usr/sbin/bluetoothd"
 starts = ["at load", "kept alive", "on an event", "on demand"]

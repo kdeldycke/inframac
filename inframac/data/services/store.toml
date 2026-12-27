@@ -147,6 +147,8 @@ description = "Scans the storage of the device for the App Store."
 [agent."com.apple.ap.adprivacyd"]
 # A report says that its XPC activity `com.apple.ap.adprivacyd.reconcile` runs about once a day and at each change of profile, on a beta of macOS 27.2. It sets `allowIdentifierForAdvertising` of `com.apple.AdLib` back to `true` from the Apple Account, while Personalized Ads stays off, and `LimitAdTracking` logs `Cross App Tracking is not currently persisted on this platform`. In that report, only the restriction `allowIdentifierForAdvertising` of a profile kept the advertising identifier off. The binaries of macOS 27.2.1 carry the name of that activity.
 #
+# A setup script of 2026 says that this agent keeps the values of `com.apple.AdLib` in memory, and can write the old values back to the file. So it writes `allowApplePersonalizedAdvertising` and `allowIdentifierForAdvertising` as `false`, stops the agent with `killall adprivacyd`, and reads both keys 2 seconds later. It writes them again until both read `false`, 3 times at most. No test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 24 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/adprivacyd"
 starts = ["every 259200 s", "on an event", "on demand"]

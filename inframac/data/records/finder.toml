@@ -438,6 +438,11 @@ roles = ["owner"]
 # command and the IDME attach flags. A dotfiles repository of 2023 opens disk
 # images with `hdiutil mount`, which the same manual page gives as a synonym
 # for `attach`.
+#
+# A setup script of 2026 pipes `yes` into `hdiutil attach`. It says that without
+# an answer, the attach of a disk image with a license agreement fails with no
+# message when the input is not a terminal. On macOS 27.3.1, `hdiutil` carries
+# the question `Agree Y/N?`.
 
 # A setup of 2026 sets `FKAppearanceMode` of `com.apple.finder` to 1. No system
 # binary of macOS 27.3.1 carries that key, so the write changes nothing.

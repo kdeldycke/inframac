@@ -64,6 +64,12 @@ roles = ["server", "admin"]
 # delay with `sysadminctl -screenLock immediate -password -`, which asks for the
 # password of the account.
 #
+# A setup script of 2026 runs `sysadminctl -screenLock immediate -password -` as
+# the account, without `sudo`. It says that the setting lives in the keychain of
+# the account, and that as root, the change fails or goes to another place. It
+# also says that the answer of `status` for a lock with no delay holds
+# `immediate` or `delay is 0`. No test checked it.
+#
 # No system binary of macOS 27.3.1 carries `DisableScreenLock`, a key of
 # `com.apple.loginwindow` that setup scripts write to turn the screen lock off.
 # `loginwindow` carries `DisableScreenLockImmediate`: its log lines say that

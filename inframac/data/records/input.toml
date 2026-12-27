@@ -922,6 +922,14 @@ roles = ["owner", "admin", "guest"]
 # writes the entry in the old text format of property lists, which stores each
 # number as a string: see the configuration page.
 #
+# A setup script of 2026, in versions of August and September 2026, turns 60
+# and 61 off and writes `TISRomanSwitchState` at 1 in the global domain, so that
+# Caps Lock switches the input source. The version of September then runs
+# `activateSettings -u`. On macOS 27.3.1, the shared cache carries that key, and
+# the strings of the Keyboard settings hold the option
+# `Use the Caps Lock key to switch to and from %@`. No test checked whether the
+# key turns that option on.
+#
 # A setup script of 2015 turns off 32 to 37, 52, 59, 62, 63, 65 and 79 to 82. It
 # gives 61 the `parameters` 32, 49 and 1048576, for Command-Space, and 64 the
 # `parameters` 115, 1 and 917504, for Control-Option-Shift-S. On macOS 27.3.1,

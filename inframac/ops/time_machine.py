@@ -47,6 +47,9 @@ report on macOS 13.2 says that the exclusion that `tmutil` stores on an item
 needs no root: `addexclusion` without `-p` sets the extended attribute
 `com.apple.metadata:com_apple_backup_excludeItem` on it. The same report says
 that `addexclusion` and `removeexclusion` exit with 0 when they change nothing.
+A setup script of August 2026 for macOS 26 says that a second `addexclusion -p`
+of the same volume fails, and prints `POSIXError Code=22` on the standard
+output: no test checked it.
 
 A report of 2026 says that `tmutil isexcluded` prints the same result for an
 exclusion on the item and for a fixed path. On macOS 27.3.1, it printed

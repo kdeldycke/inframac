@@ -75,6 +75,14 @@ roles = ["owner"]
 # On macOS 27.3.1, the data file of `AppleKeyboardLayouts.bundle` names it
 # `U.S.`, with the period, and `defaults write` stores that ID as the string
 # `0`: no test checked which of the two values macOS reads to find the layout.
+#
+# A setup script of 2026 writes ABC alone to `AppleEnabledInputSources`,
+# `AppleSelectedInputSources` and `AppleInputSourceHistory`, with
+# `defaults import`. It says that on one Mac of five, the input menu then showed
+# no layout until it stopped `cfprefsd`, `TextInputMenuAgent` and
+# `SystemUIServer`. On a laptop under macOS 27.3.1, the domain held
+# `AppleInputSourceHistory` too, and the shared cache carries that key. No test
+# checked it.
 [[defaults]]
 domain = "com.apple.HIToolbox"
 key = "AppleEnabledInputSources"
@@ -132,6 +140,11 @@ roles = ["owner"]
 # list it. A laptop under macOS 27.3.1 held no `userMenuExtraStyle` in
 # `/Library/Preferences/.GlobalPreferences`, and no `UserSwitcher` outside the
 # current host.
+#
+# A setup script of 2026 writes `FastUserSwitching` at 0 in the current host of
+# `com.apple.controlcenter`. On a laptop under macOS 27.3.1, that domain held
+# `UserSwitcher` and no `FastUserSwitching`. `ControlCenterSettingsIntents.appex`
+# and the shared cache carry that name: no test checked what the write changes.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true
