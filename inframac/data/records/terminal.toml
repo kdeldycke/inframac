@@ -381,6 +381,23 @@ roles = ["workstation"]
 # sequence to `reverse-menu-complete`, which moves to the previous completion
 # while a menu completion runs, as the manual page of `zshzle` says.
 #
+# In a test with zsh 5.9 under macOS 27.3.1, after `/etc/zshrc`, the `emacs`
+# keymap bound `^[b` to `backward-word`, `^[f` to `forward-word`, `^[d` to
+# `kill-word` and `^[^?` to `backward-kill-word`. It gave `undefined-key` for
+# `^[[1;3D`, `^[[1;3C` and `^[[3;3~`, which xterm sends for Left, Right and
+# Forward Delete with Alt. In the sources of iTerm2 3.7.11, a profile sets the
+# Option keys with `Option Key Sends` and `Right Option Key Sends`: 0 for
+# *Normal*, 1 for *Meta* and 2 for *Esc+*. It also holds `Treat Option as Alt`.
+# A dotfiles repository of 2026 says that on macOS 27.2, with 2 for both keys
+# and `Treat Option as Alt` on, iTerm2 sent these three sequences for Option
+# with Left, Right and Forward Delete. It binds them to `backward-word`,
+# `forward-word` and `kill-word` in `~/.zshrc`. It adds that with
+# `Treat Option as Alt` off, Option with an arrow typed `D`, `C`, `A` or `B`
+# in a program of the terminal. In the sources of Ghostty 1.4.0, Option with
+# Left and Right sends `\Eb` and `\Ef` on macOS by default. There,
+# `macos-option-as-alt` with no value makes Option act as Alt only with the
+# U.S. Standard and U.S. International layouts.
+#
 # In the `emacs` keymap of zsh 5.9 under macOS 27.3.1, `^U` runs
 # `kill-whole-line`, which deletes the whole line, and `/etc/zshrc` leaves that
 # key as it is. In the `viins` keymap, `^U` runs `vi-kill-line`, which deletes
@@ -639,6 +656,17 @@ roles = ["workstation"]
 # holds `compinit`, `compaudit` and `bashcompinit`. In a test with zsh 5.9 under
 # that version, the `FPATH` of the report gave the same error for `compinit`
 # and for `bashcompinit`.
+#
+# In a test with zsh 5.9 under macOS 27.3.1, `zsh -f` took an `FPATH` from the
+# environment as its whole `fpath`, with no folder of `/usr/share/zsh`. With an
+# `FPATH` that named a missing folder, a call of `is-at-least` after
+# `autoload -U is-at-least` failed with
+# `is-at-least: function definition file not found`. Without an `FPATH` in its
+# environment, zsh did not export it. A dotfiles repository of 2026 says that a
+# process that runs long, like the server of tmux, keeps the `FPATH` that a
+# shell exported when it started the process. After an update of the zsh of
+# Homebrew deleted the folder of the old version, each new shell of that
+# process got this error.
 #
 # On a Mac with macOS 27.3.1 and Homebrew 7.0.22, `/opt/homebrew/share` itself
 # has the mode `drwxrwxr-x` and the group `admin`. `compaudit` also checks the
@@ -1781,6 +1809,12 @@ roles = ["workstation"]
 # `sitm` or `ritm`, and no `Ss` or `Se`, which set and reset the shape of the
 # cursor.
 #
+# On macOS 27.3.1, `infocmp -x xterm-256color` shows the extended capability
+# `Ms`, as `\E]52;%p1%s;%p2%s\007`: the sequence OSC 52, which sets the
+# clipboard. `tmux-256color` and `screen-256color` carry no `Ms`. A dotfiles
+# repository of 2026 says that the `xterm-256color` of macOS lacks `Ms`, and
+# adds it for each terminal with the `terminal-overrides` option of tmux.
+#
 # A `.zshrc` of 2025 aliases `cls` to `clear && printf '\e[3J'`, to clear the
 # scrollback of the terminal too. On macOS 27.3.1, the manual page of `clear`
 # says that it also clears the scrollback when the terminfo entry defines the
@@ -1853,6 +1887,20 @@ roles = ["workstation"]
 # `EnableSecureKeyboardEntryAutomatically` and
 # `RequireAuthenticationToOpenPasswordManager`.
 #
+# A dotfiles repository of 2026 links the profiles of iTerm2, as JSON files,
+# into `~/Library/Application Support/iTerm2/DynamicProfiles`. Then it writes
+# the `Guid` of one of them to `Default Bookmark Guid` of the domain
+# `com.googlecode.iterm2`, while iTerm2 does not run: it says that iTerm2
+# writes its domain again when it quits. In the sources of iTerm2 3.7.11, that
+# key holds the GUID of the default profile. iTerm2 watches that folder, or the
+# folder that a link of that name points to, and loads its files again at each
+# change. It skips a profile with no `Guid` or no `Name`. It also skips a
+# profile whose `Guid` another dynamic profile holds, with
+# `Two dynamic profiles have the same Guid: %@`, and a profile whose `Guid` a
+# profile of the settings holds, with
+# `Dynamic profile with Guid %@ conflicts with non-dynamic profile with same Guid`.
+# No test checked iTerm2.
+#
 # A setup of 2026 says that `sudo` drops `TERMINFO`, which Ghostty sets to a
 # folder in its bundle. In a session of Ghostty, it adds
 # `--preserve-env=TERMINFO` to each `sudo` command, except `sudoedit`, which
@@ -1875,6 +1923,17 @@ roles = ["workstation"]
 # `HOME` of the account. On macOS 27.3.1, the template of `/etc/sudoers` in
 # `/System/Library/Templates/Data/private/etc` has the size of that file, 1709
 # bytes. Only root and the group `wheel` can read it: no test read its lines.
+#
+# On macOS 27.3.1, the manual page of `sudo` names `Sudo 1.9.17p2`. The manual
+# page of `sudoers` says that `use_pty`, on by default from `sudo` 1.9.14, runs
+# the command in a new pseudo-terminal when `sudo` runs in a terminal, and has
+# no effect when `sudo` has no terminal. While a command that reads no input
+# runs, `sudo` then reads the keys typed, which the shell would get after the
+# command without it. A dotfiles repository of 2026 says that `sudo` keeps the
+# terminal even when the input and output of the command go to files. It adds
+# that two `sudo` commands at the same time can leave the terminal without
+# `opost`, so that each new line starts below the end of the line before it.
+# No test checked two `sudo` commands at the same time.
 #
 # On macOS 27.3.1, the nib of the settings window of Terminal holds the key
 # `SetLanguageEnvironmentVariables` beside the option *Set locale environment

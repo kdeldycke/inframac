@@ -310,6 +310,8 @@ description = "Renames, compresses and deletes the files that `syslogd` rotates,
 #
 # A report on macOS 15 shows that System Settings > General > Login Items & Extensions also lists a LaunchDaemon under the name of its program. A LaunchDaemon that runs a shell script shows there under the name of the script, as an `Item from unidentified developer.`
 #
+# A dotfiles repository of 2026 says that System Settings > General > Login Items listed a LaunchAgent that ran `/usr/bin/open` under the name `open`. The item was off, so the agent did not open its app at login.
+#
 # A report of 2026 for macOS 15 and later says that macOS shows no notice of a new background item for an agent that `launchctl bootstrap` loads from a property list outside `~/Library/LaunchAgents`, like one in a temporary folder.
 #
 # A report on macOS 26 says that Background Task Management keeps a new LaunchDaemon from running until the user allows it in System Settings > General > Login Items.
@@ -724,6 +726,10 @@ description = "Tracks the login sessions."
 # On macOS 27.3.1, `lastUserName` of `/Library/Preferences/com.apple.loginwindow` held the short name of the account that was logged in, and `loginwindow` carries the log line `launchWorkspace - setting lastUserName: %@`. The file has mode 644, so any account can read it. A script of 2020 reads it to find the last account that logged in.
 #
 # A report on macOS 27 says that `loginwindow` sometimes keeps the secure keyboard entry on after an unlock of the screen, and that only a new lock and unlock turns it off. While a process holds that entry, no event tap sees the keyboard. `ioreg -l -w 0` names the process in `kCGSSessionSecureInputPID`, and shows `CGSSessionScreenIsLocked` while the screen is locked. On macOS 27.3.1, the shared cache carries `kCGSSessionSecureInputPID`, and `loginwindow` carries `CGSSessionScreenIsLocked`.
+#
+# The header `CarbonEventsCore.h` of the SDK of macOS 27.3 calls that entry secure event input. While it is on, the keyboard input goes only to the app that has the keyboard focus. The password controls of Carbon turn it on while they have the focus. `IsSecureEventInputEnabled()` returns true when any process turned it on. When the app that turned it on crashes, macOS turns it off, unless another app also turned it on.
+#
+# A dotfiles repository of 2026 says that, while a password field of a browser had the focus, a hotkey registered with `RegisterEventHotKey` of Carbon still worked, and an event tap got no key. It adds that `kCGSSessionSecureInputPID` names the app that was in front when the entry started, which is not always the app that holds it. In the sources of Ghostty 1.4.0, `macos-auto-secure-input`, on by default, turns secure input on while the terminal shows a password prompt.
 #
 # A setup of 2023 binds two hotkeys to `osascript` commands that send the raw events `aevtrrst` and `aevtrsdn` to `loginwindow`, to restart and to shut down the Mac. The `AERegistry.h` header of the SDK of macOS 27.3 lists four events that a process can send to `loginwindow`: `logo` (`kAELogOut`), `rlgo` (`kAEReallyLogOut`), `rrst` (`kAEShowRestartDialog`) and `rsdn` (`kAEShowShutdownDialog`). No test checked whether `loginwindow` of macOS 27.3.1 shows a dialog for `rrst` and `rsdn`, or restarts and shuts down at once.
 #
@@ -1558,6 +1564,8 @@ description = "Manages the data containers of sandboxed apps."
 #
 # On macOS 27.3.1, its string tables also hold the dialog that asks to confirm a change of the default web browser, `Do you want to change your default web browser to “%@” or keep using “%@”?`, with the buttons `Use “%@”` and `Keep “%@”`. They hold a dialog of the same kind for the handler of a URL scheme, and for the app of a file type, with the detail `The application “%@” requested this change.` A setup script of 2016 makes Google Chrome the default browser with `open -a "Google Chrome" --args --make-default-browser`. The framework of Helium 0.23.4.1 carries the same switch: no test checked whether the dialog then shows. A setup script of 2020 for macOS 11 changes the default browser with a command-line tool, then presses a button of that dialog through System Events: the first button whose name starts with `use`, in window 1 of the process `CoreServicesUIAgent`. No test checked it on macOS 27.3.1.
 #
+# A dotfiles repository of 2026 says that, on macOS 27.2, `CoreServicesUIAgent` and [`com.apple.notificationcenterui.agent`](com.apple.notificationcenterui.agent.md) take the key focus for a few milliseconds, with no change of the active app. A window that hides when it loses the key focus then hides too, like the quick terminal of Ghostty 1.4.0. In a capture of three hours on one Mac, each of the 7 times that another process took the key focus hid it within 400 ms.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 46 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/CoreServicesUIAgent.app/Contents/MacOS/CoreServicesUIAgent"
 starts = ["on demand"]
@@ -1889,6 +1897,8 @@ description = "Serves fonts to every app that draws text (fontd)."
 
 [agent."com.openssh.ssh-agent"]
 # Setup scripts add a key to the agent with `ssh-add -K`, which also stores its passphrase in the keychain of the account. On macOS 27.3.1, the manual page of `/usr/bin/ssh-add` renames `-K` to `--apple-use-keychain`, and `-A`, which adds the keys whose passphrases the keychain holds, to `--apple-load-keychain`. The old options still work. They print `WARNING: The -K and -A flags are deprecated and have been replaced` on standard error, unless `APPLE_SSH_ADD_BEHAVIOR` is `macos`. With that variable at `openssh`, or with a security provider, `-K` loads the resident keys of a FIDO authenticator, as in OpenSSH. The manual page says that a later release of macOS drops `-A` and `-K` without the variable.
+#
+# A dotfiles repository of 2026 aliases `ssh-keychain-add` to `ssh-add -k`. On macOS 27.3.1, the manual page of `ssh-add` says that `-k` loads or deletes plain private keys only, and skips certificates. The option that stores a passphrase in the keychain is `--apple-use-keychain`, above.
 #
 # These scripts also set `UseKeychain yes` and `AddKeysToAgent yes` in `~/.ssh/config`. On macOS 27.3.1, the manual page of `ssh_config` says that `UseKeychain`, an option of macOS alone, makes `ssh` look for the passphrase of a key in the keychain. It also stores a passphrase that the user types, once the passphrase proves correct. Its default is `no`. `UseKeychain` does not work with `PKCS11Provider`. With `AddKeysToAgent yes`, `ssh` also gives each key that it loads from a file to this agent. A report says that from macOS 10.12.2, `ssh` needs these two lines to load the keys into the agent and keep their passphrases in the keychain.
 #
