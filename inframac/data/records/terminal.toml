@@ -659,7 +659,8 @@ roles = ["workstation"]
 # `eval "$(/usr/libexec/path_helper)"` in the open one. A dotfiles repository of
 # 2026 puts `/Library/TeX/texbin` first in `PATH` from its `.zshrc`. The
 # download page of MacTeX says that this path is a link to the folder of the
-# commands of TeX Live.
+# commands of TeX Live. The `basictex` cask 2026.0301 deletes the same two files
+# when it uninstalls BasicTeX, and gives the same caveats as `mactex`.
 #
 # A setup of November 2026 for macOS 27 says that the `biber` of TeX Live 2026,
 # a universal binary, calls `lipo` on its first run. It calls it again once
@@ -1934,6 +1935,15 @@ roles = ["workstation"]
 # scripts run only when they exist. `/etc` holds no `bash_completion` either,
 # which a setup of 2018 reads in bash only when it exists.
 #
+# In Homebrew 7.0.22, the description of the `bash-completion@2` formula 2.19.0
+# reads `Programmable completion for Bash 4.2+`. That of the `bash-completion`
+# formula 1.3 reads `Programmable completion for Bash 3.2`, which matches
+# `/bin/bash`. The caveats of `bash-completion` say that it is mainly for bash
+# 3, and give `bash-completion@2` for the bash of Homebrew. Each of the two
+# formulae declares a conflict with the other. The caveats of each ask for a
+# line in `~/.bash_profile` that sources
+# `$HOMEBREW_PREFIX/etc/profile.d/bash_completion.sh`.
+#
 # A setup script of August 2026 installs the `inetutils` formula. On macOS
 # 27.3.1, `/bin`, `/sbin`, `/usr/bin` and `/usr/sbin` hold none of `telnet`,
 # `ftp`, `rcp`, `rexec`, `rlogin`, `rsh` and `dnsdomainname`. The caveats of
@@ -1953,6 +1963,14 @@ roles = ["workstation"]
 # formula, which Homebrew 7.0.22 describes as a wrapper of the network tools
 # of macOS for the `ip` command. It installs `ip`, `bridge` and `ss`, which
 # macOS 27.3.1 lacks too.
+#
+# A Brewfile of November 2026 installs the `usbutils` and `subversion` formulae.
+# In Homebrew 7.0.22, the `usbutils` formula 020 lists the USB devices, and
+# declares a conflict with the `lsusb` and `lsusb-laniksj` formulae. Its caveats
+# say that its `usbhid-dump` needs root, or a signature with the
+# `com.apple.vm.device-access` entitlement. On macOS 27.3.1, `/bin`, `/sbin`,
+# `/usr/bin` and `/usr/sbin` hold no `svn`, and neither do the Command Line
+# Tools 27.3. `svn` is an alias of the `subversion` formula.
 #
 # A dotfiles repository of 2016 holds settings for GNU Screen and for tmux. On
 # macOS 27.3.1, `/usr/bin/screen` is GNU Screen 4.00.03, of October 2006, and

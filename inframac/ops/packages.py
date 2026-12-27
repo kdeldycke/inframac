@@ -268,6 +268,11 @@ That Brewfile of 2018 also gives `args: ['with-default-names']` to the formulae
 `PATH` with a `g` before the name, like `gmake`, and its caveats give its
 `libexec/gnubin` folder, which holds the tool under the plain name.
 
+On macOS 27.3.1, the `make` of the Command Line Tools 27.3 is GNU Make 3.81. A
+setup script of November 2026 installs the `make` formula 4.4.1 of Homebrew
+7.0.22, and changes no `PATH`. So with that setup, `make` still runs GNU Make
+3.81, and `gmake` runs 4.4.1.
+
 A setup script of 2018 gives `brew install` the options `--without-node` for
 `yarn` and `--with-override-system-vi` for `vim`. Homebrew 7.0.22 stops on each
 the same way, with `Error: invalid option:` and the option, before it installs
@@ -760,6 +765,13 @@ installs later. A setup script of May 2026 sources the `path.zsh.inc` and
 `completion.zsh.inc` of the SDK from `~/.zshrc`, and also looks for them in
 `share/gcloud-cli`, a folder that the cask does not create.
 
+In Homebrew 7.0.22, the `realvnc-connect-viewer` cask 8.7.0 lists `vnc-viewer`
+as an old name, so `brew info --cask vnc-viewer` shows that cask. A Brewfile of
+November 2026 calls `vnc-viewer` deprecated. The same Brewfile says that the
+`git-credential-manager` cask replaces `git-credential-manager-core`. In
+Homebrew 7.0.22, `brew info --cask git-credential-manager-core` fails with
+`Error: Cask 'git-credential-manager-core' is unavailable: No Cask with this name exists.`
+
 In Homebrew 7.0.22, the `codex-app` cask, which installs `Codex.app`, is
 deprecated from 2026-07-12, as it is discontinued. `brew info --cask codex-app`
 prints `Deprecated because it is discontinued upstream.`, gives 2027-07-12 as
@@ -834,6 +846,15 @@ disabled from 2026-09-01 too, for the same reason. Its caveats say that it was
 built for Intel Macs and needs Rosetta 2. A setup script of 2026 installed it in
 August 2026, and dropped it in October 2026.
 
+In Homebrew 7.0.22, the `macdown` cask 0.7.2, a Markdown editor, and the
+`diffmerge` cask 4.2.1.1013, which compares and merges files, are disabled from
+2026-09-01 too, for the same reason. The caveats of each say that it was built
+for Intel Macs and needs Rosetta 2. A Brewfile of November 2026 keeps
+`diffmerge` in a comment. It installs the `macdown-3000` cask 3000.0.9, which
+has no such caveat, in place of `macdown`. Each of these two casks declares a
+conflict with the other, and each links a `macdown` command into
+`/opt/homebrew/bin`.
+
 In Homebrew 7.0.22, the three casks of Wine, `wine-stable` 11.0_1,
 `wine@devel` 11.16 and `wine@staging` 11.16, are disabled from 2026-09-01
 too, for the same reason, and so is the `gstreamer-runtime` cask, on which
@@ -863,7 +884,11 @@ A Brewfile of January 2026 installs the Azure CLI with the line
 With no `--formula`, `brew install --dry-run azure-cli` printed
 `Would install 1 cask:`, then `azure-cli`. In the source of that release,
 `brew bundle install` installs the formula of a `brew` line with
-`brew install --formula`, so that line fails: no test ran it.
+`brew install --formula`, so that line fails: no test ran it. A Brewfile of
+November 2026 lists `brew "mitmproxy"`, which fails the same way: on macOS
+27.3.1, `brew install --dry-run --formula mitmproxy` printed
+`No available formula with the name "mitmproxy"`, then
+`It was migrated from homebrew/core to homebrew/cask.`, and exited with 1.
 
 A Brewfile of December 2025 lists `brew "tldr"`. Homebrew deprecated the
 `tldr` formula 1.6.1, a client written in C, from 2024-10-24, as

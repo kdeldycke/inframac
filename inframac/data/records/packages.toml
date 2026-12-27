@@ -945,6 +945,12 @@ roles = ["desktop"]
 # `/opt/homebrew/bin`. On macOS 27.3.1, the command `curl` then runs
 # `/usr/bin/curl`, unless `PATH` lists `/opt/homebrew/opt/curl/bin` first.
 #
+# A setup script of November 2026 installs the `unzip` formula 6.0. In Homebrew
+# 7.0.22, it is keg-only too, as macOS provides `unzip`: Homebrew links none of
+# its commands into `/opt/homebrew/bin`. On macOS 27.3.1, the command `unzip`
+# then runs `/usr/bin/unzip`, UnZip 6.00 with changes by Apple, unless `PATH`
+# lists `/opt/homebrew/opt/unzip/bin` first.
+#
 # The workstation also installs the `ffmpeg` and `imagemagick` formulae. A setup
 # script of 2026 installs `ffmpeg-full` and `imagemagick-full`, then runs
 # `brew link ffmpeg-full imagemagick-full -f --overwrite`. In Homebrew 7.0.22,
