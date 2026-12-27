@@ -434,6 +434,15 @@ roles = ["base"]
 # outside a container. A setup of 2025 ran the installer as root at first, then
 # as the account.
 #
+# In the same source, the installer stops with
+# `Homebrew on macOS is only supported on Apple Silicon processors!` when
+# `/usr/bin/uname -m` prints anything but `arm64`. A change merged on
+# 2026-09-11 removed its support of Intel Macs. On Apple silicon, when the
+# account can use `sudo`, it writes `/etc/paths.d/homebrew`, which holds
+# `/opt/homebrew/bin`. On a Mac under macOS 27.3.1 with that file, a login zsh
+# with an empty environment had that folder last in `PATH`, after `/usr/bin`.
+# The installer does not change the `PATH` of the shell that runs it.
+#
 # When the network cannot reach GitHub, a setup guide of 2022 clones the
 # installer from a mirror in China. It runs the `install.sh` of that clone.
 # Then it points Homebrew to that mirror, after the help page of the mirror. It
@@ -489,6 +498,11 @@ roles = ["base"]
 # `brew tap`, at most once in that number of seconds. The default is 86400, or
 # 3600 once a developer command ran, or 300 when `HOMEBREW_NO_INSTALL_FROM_API`
 # is set.
+#
+# A setup script of 2020 exports `HOMEBREW_NO_AUTO_UPDATE` from `~/.zshrc`,
+# and says that it turns off the updates of the formulae. In Homebrew 7.0.22,
+# its description says that Homebrew then runs no `brew update` before these
+# commands. It warns that a new tap can then leave a broken configuration.
 [[file]]
 path = "/etc/homebrew/brew.env"
 content = """
@@ -759,6 +773,20 @@ roles = ["base"]
 # `requires a signed download URL, which is not supported by Homebrew`. In the
 # source of that release, a disabled cask fails alone. The other casks of the
 # command install, then `brew install` exits with 1.
+#
+# A setup script of 2020 gives one `brew install` the formulae `maven`,
+# `ffmpeg`, `python@3.9`, `youtube-dl` and `composer`. On 2026-12-26, the API
+# of Homebrew held no `youtube-dl`, so that command installs none of the five.
+# Homebrew disabled that formula from 2024-11-23, as unmaintained, with
+# `yt-dlp` as its replacement, and removed it on 2025-11-24. Homebrew 7.0.22
+# also disables `python@3.9` from 2026-10-15, as deprecated upstream. The
+# script installs `php@7.3`, `mysql@5.7` and `node@12` with one command each.
+# Homebrew removed them on 2022-12-07, 2025-08-02 and 2023-05-01. In Homebrew
+# 7.0.22, its `java11` is an alias of `openjdk@11`, deprecated from 2023-09-30
+# as unmaintained. One `brew install --cask` of the script names five casks,
+# among them `atom` and `robo-3t`, so it installs none of them. Homebrew
+# disabled `robo-3t` from 2024-12-16, as discontinued, and removed it on
+# 2025-12-17.
 [[packages]]
 file = "desktop.toml"
 roles = ["desktop"]

@@ -64,6 +64,13 @@ terminal on stdin and stdout, they first ask
 the exit code 1. With no terminal, or with `--no-ask`, they add the trust with
 no question. `brew install` and `brew upgrade` add none with `--dry-run`.
 
+A setup script of 2020 runs `brew tap mongodb/brew`, then
+`brew install mongodb-community`, with the short name of the formula. In the
+same source, `brew tap` adds no trust, and these commands add none for a short
+name. So that install stops with
+`Refusing to load formula mongodb/brew/mongodb-community from untrusted tap mongodb/brew.`
+No test checked it.
+
 A setup script of 2026 trusts each of its taps whole, with commands like
 `brew trust orchard/tap`, before it installs their formulae. In Homebrew
 7.0.22, `brew trust` reads a name with one slash as a tap. Homebrew checks the
@@ -171,6 +178,13 @@ The two apps are the casks `firefox@developer-edition` and `google-chrome@dev`.
 A setup script of 2022 taps `homebrew/cask-versions` for the cask `zulu11`,
 which Homebrew 7.0.22 does not know either. The cask of Azul Zulu 11 is
 `zulu@11`.
+
+A setup script of 2020 names the cask of Firefox Developer Edition in full, as
+`homebrew/cask-versions/firefox-developer-edition`, in one
+`brew install --cask` with `google-chrome`. The source of Homebrew 7.0.22
+shows that `brew install` with no `--dry-run` first taps the tap of each
+package that it names in full. So that command stops with the error of
+`brew tap` on that tap, and installs neither cask. No test checked it.
 
 A Brewfile of 2021 taps `homebrew/autoupdate`, for `brew autoupdate`. Homebrew
 7.0.22 does not list that tap among its deprecated official taps. On 2026-12-26,
@@ -625,6 +639,10 @@ app from the disk image that `brew fetch --cask backblaze` downloads: it runs
 the `bzinstall_mate` program of the installer app as root, with
 `--silentUpgrade`.
 
+A setup script of 2020 installs the `battle-net` cask, 2.0.0.4232 in Homebrew
+7.0.22, whose artifact is a manual installer too. On Apple silicon with no
+Rosetta 2, its caveats say that it is built for Intel macOS.
+
 In Homebrew 7.0.22, the `dotnet-sdk` cask 11.0.101 installs its package in
 `/usr/local/share/dotnet`, and links the `dotnet` command of that folder to
 `/opt/homebrew/bin/dotnet`. The `powershell` formula 7.7.1 depends on the
@@ -1060,7 +1078,9 @@ lists no `-v`. Reports on macOS 10.12.6 and 10.14 say that `-v` fails with
 
 A setup guide of 2021 runs `xcode-select install`, with no dashes. On macOS
 27.3.1, that command fails with `xcode-select: error: invalid argument 'install'`,
-prints the usage of `xcode-select`, and exits with 1.
+prints the usage of `xcode-select`, and exits with 1. A setup script of 2020
+types an em dash in place of the first dash of `--install`. That command fails
+the same way, and the error quotes the argument as typed.
 
 A setup script of 2026 says that over SSH, `xcode-select --install` fails with
 `no install could be requested (perhaps no UI is present)`, as it asks the

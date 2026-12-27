@@ -694,6 +694,8 @@ roles = ["workstation"]
 # Apple silicon: it runs the installer under `arch -x86_64`, so that it runs as
 # Intel code and installs in `/usr/local`. It then calls that Homebrew as
 # `arch -x86_64 /usr/local/bin/brew`, which needs Rosetta: no test checked it.
+# The bash installer of Homebrew of 2026-12-25 stops when `/usr/bin/uname -m`
+# prints anything but `arm64`.
 # A setup script of 2026 picks the prefix of Homebrew with `uname -m`, and says
 # that a shell under Rosetta gets `x86_64` there, so that the script takes the
 # paths of an Intel Mac: no test checked it.
