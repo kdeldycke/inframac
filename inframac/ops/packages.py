@@ -152,6 +152,13 @@ tap whose remote is not on GitHub, with
 `Refusing automatic redirect from {old} to {url}.` No test tapped
 `facebook/fb`.
 
+A dotfiles repository of 2024 installs skhd, a hotkey daemon, with
+`brew install koekeishiya/formulae/skhd`. On 2026-12-27, the GitHub API
+answered for `koekeishiya/homebrew-formulae`, the repository of that tap, with
+`asmvik/homebrew-formulae`, which still holds that formula. The readme of skhd
+gives `brew install asmvik/formulae/skhd`. No test tapped
+`koekeishiya/formulae`.
+
 A setup playbook of 2020 taps `adoptopenjdk/openjdk`, for its casks
 `adoptopenjdk8` and `adoptopenjdk11`. On 2026-12-27, the GitHub API answered
 for `AdoptOpenJDK/homebrew-openjdk`, the repository of that tap, with an
@@ -573,6 +580,18 @@ date, for the same reason. Its `command_wrapper` stanza gives
 `/opt/homebrew/bin/qutebrowser`, a script that runs the binary of the app. A
 dotfiles repository of 2026 dropped that cask in October 2026, and starts the
 app with `open -a qutebrowser` instead.
+
+A dotfiles repository of 2024 installs the `alacritty` cask, and a Brewfile of
+2023 in the same repository lists the `cool-retro-term` cask. Homebrew 7.0.22
+disables both from the same date, for the same reason. On macOS 27.3.1,
+`brew info --cask alacritty` printed
+`Disabled because it does not pass the macOS Gatekeeper check. It was disabled on 2026-09-01.`
+The source of that release shows that `brew install --cask alacritty` then
+fails with
+`Cask 'alacritty' has been disabled because it does not pass the macOS Gatekeeper check. It was disabled on 2026-09-01.`
+The dry run of `brew install` lists the casks before that check, then stops:
+`brew install --dry-run --cask alacritty` printed `Would install 1 cask:` and
+the name, and exited with 0.
 
 A setup script of 2022 to 2025 installs the `flipper` cask, a debugger of
 mobile apps. Homebrew deprecated that cask from 2024-12-01 and disabled it from
