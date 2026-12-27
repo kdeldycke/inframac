@@ -4,6 +4,12 @@
 # type, with a `~` path. A report on macOS 27.0 says that `screencapture` does
 # not create a missing folder: with a `location` that names one, new screenshots
 # go to the Desktop, with no message.
+#
+# A setup of December 2025 writes the full path of the Desktop to `location`,
+# and says that a `~` there does not expand. On a Mac under macOS 27.3.1, with
+# the four keys of these records at `~/Downloads`, new screenshots went to the
+# Downloads folder of the account, and none to its Desktop. On that version,
+# `screencapture` and `screencaptureui` carry `stringByExpandingTildeInPath`.
 
 [[defaults]]
 domain = "com.apple.screencapture"

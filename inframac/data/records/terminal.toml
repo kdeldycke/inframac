@@ -201,6 +201,11 @@ roles = ["desktop", "owner"]
 # `Deprecated; use current settings instead.`, and a window has neither. No
 # test checked these commands.
 #
+# A setup playbook of 2021 opens the `.terminal` file of its profile, then
+# writes `Default Window Settings` and `Startup Window Settings` with
+# `defaults write`, to the domain `com.apple.terminal`, spelled in lower case.
+# Its comment says that these writes do not work on OS X 10.10.
+#
 # In the same dictionary, a settings set has four colors: `background color`,
 # `normal text color`, `bold text color` and `cursor color`. The Monokai Soda
 # profile, which the `Window Settings` record imports, also holds
