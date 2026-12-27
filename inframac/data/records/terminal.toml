@@ -363,6 +363,13 @@ roles = ["workstation"]
 # result in the `viins` keymap. With `EDITOR=nvim` in the environment, `main` is
 # already `viins` when `/etc/zshrc` runs, so `bindkey -v` keeps these bindings.
 #
+# On macOS 27.3.1, `/etc/zshrc` binds nothing to Shift+Tab, whose sequence the
+# terminfo entry `xterm-256color` gives as `\E[Z`, in `kcbt`. In a test with
+# zsh 5.9, `bindkey '^[[Z'` gave `undefined-key` in the `emacs` and `viins`
+# keymaps, before and after `/etc/zshrc` ran. A `.zshrc` of 2026 binds that
+# sequence to `reverse-menu-complete`, which moves to the previous completion
+# while a menu completion runs, as the manual page of `zshzle` says.
+#
 # In the `emacs` keymap of zsh 5.9 under macOS 27.3.1, `^U` runs
 # `kill-whole-line`, which deletes the whole line, and `/etc/zshrc` leaves that
 # key as it is. In the `viins` keymap, `^U` runs `vi-kill-line`, which deletes
@@ -528,6 +535,12 @@ roles = ["workstation"]
 # shellenv` from `Library/Homebrew/cmd/shellenv.sh`, and its `brew` script exits
 # before it starts Ruby. `brew shellenv zsh` took 9.9 ms, the median of 11 runs.
 #
+# A `.zshrc` of 2026 sources two plugins of zsh from `/opt/homebrew/share` by
+# their full path, and says that this saves about 30 ms of `brew --prefix` at
+# each start. On a Mac under macOS 27.3.1, Homebrew 7.0.22 answers `--prefix`
+# in bash, with no Ruby. As the median of 25 runs, `brew --prefix` took 8.5 ms
+# and `brew --prefix zsh` 12.0 ms, where `/usr/bin/true` took 1.8 ms.
+#
 # A setup script of 2026 runs `brew shellenv` in bash, and appends what it
 # prints to `~/.zprofile`. With no shell name after `shellenv`, Homebrew 7.0.22
 # reads the name of its parent process with `ps`. When `ps` fails, it takes the
@@ -632,6 +645,16 @@ roles = ["workstation"]
 # empty `ZDOTDIR`, `/bin/zsh -i -c` showed no menu, created no file and ran its
 # command, with and without the variable.
 #
+# A `.zshrc` of 2026 loads no framework, like Oh My Zsh, and sets
+# `DISABLE_MAGIC_FUNCTIONS=true`. It says that the magic functions of zsh,
+# which quote a pasted URL, slow down the paste of a long text. In December
+# 2026, the `lib/misc.zsh` file of Oh My Zsh loads `bracketed-paste-magic` and
+# `url-quote-magic` unless that variable is `true`. On macOS 27.3.1,
+# `/usr/share/zsh/5.9/functions` holds both functions, and no startup file of
+# `/etc` loads them. Neither `/bin/zsh`, its modules, the files of
+# `/usr/share/zsh` nor the startup files of `/etc` hold the name of that
+# variable, so it changes nothing there.
+#
 # The manual page of `zshcompsys` of macOS 27.3.1 says that `compinit -C` reads
 # the dump file, `~/.zcompdump`, with no check for new completion functions. It
 # also skips the security check of `compaudit` while that file exists. A
@@ -646,6 +669,24 @@ roles = ["workstation"]
 # It prints `cannot read file system information for '%Sm'` and exits with 1.
 # With its `libexec/uubin` folder first in `PATH`, the test fails with
 # `too many arguments`, and the shell never runs the full `compinit`.
+#
+# A `.zshrc` of 2026 runs the full `compinit` only when
+# `[[ -n ~/.zcompdump(#qN.mh+24) ]]` holds, for a dump older than 24 hours, and
+# `compinit -C` otherwise. The manual page of `zshexpn` of macOS 27.3.1 says
+# that the `(#q)` form of glob qualifiers needs the `EXTENDED_GLOB` option. In
+# a `[[` condition, that form makes zsh generate file names. No startup file of
+# `/etc` turns the option on. In a test with zsh 5.9 under macOS 27.3.1, the
+# condition then held with a new dump, an old dump and no dump, so such a
+# `.zshrc` runs the full `compinit` at each start. With `setopt EXTENDED_GLOB`,
+# the condition held for the old dump alone.
+#
+# The same `.zshrc` says that the security check of the full `compinit` takes
+# 100 ms or more. On a Mac under macOS 27.3.1, as the median of 25 runs,
+# `zsh -f` of zsh 5.9 took 3.2 ms with no `compinit`. With
+# `/opt/homebrew/share/zsh/site-functions` added to its `fpath`, which then held
+# 1096 completion functions, and a current dump file, it took 22.6 ms with
+# `compinit`, 18.5 ms with `compinit -u`, which uses the folders of `fpath`
+# with no security check, and 12.8 ms with `compinit -C`.
 #
 # A setup of June 2026 says that the default `fpath` of some zsh bottles of
 # Homebrew named a folder like `share/zsh/5.9.1/functions`, which did not exist
