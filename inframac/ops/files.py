@@ -19,6 +19,10 @@ the `validate` command on it, then renames it over the file. A failed check
 leaves the file as it was, and no reader ever sees half a file. A folder that
 the machine lacks is created first, by the account that writes the file.
 
+On macOS 27.3.1, no group is named `root`: the group of ID 0 is `wheel`. On a
+Mac under that version, each account had `staff`, ID 20, as its primary group,
+and no group of its own name.
+
 `path` can name `{home}`, the home folder of the account, and `content` can name
 `{home}` and `{account}`, the account itself. In `validate`, `{path}` stands for
 the temporary file. A record without `content` sets only the mode and the owner

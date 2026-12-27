@@ -1246,6 +1246,18 @@ roles = ["workstation"]
 # `python3 -m easy_install` fails with `No module named easy_install`, and no
 # SDK of the Command Line Tools holds the `openssl` headers.
 #
+# A setup playbook of 2024 installs Ansible with `sudo pip3 install`. On macOS
+# 27.3.1, the `python3` 3.9.6 of the Command Line Tools installs for the whole
+# Mac with its scheme `osx_framework_library`. That scheme puts the packages in
+# `/Library/Python/3.9/site-packages`, and the commands in `/usr/local/bin`, the
+# first folder of `/etc/paths`. The pip 21.2.4 of that `python3` uses the scheme
+# only when it can write the folder of the packages, or the nearest folder above
+# it that exists. On a Mac under macOS 27.3.1, `/Library` held no `Python`
+# folder, and belonged to `root:wheel`, with mode 755. So without `sudo`, pip
+# installs for the account, with the message
+# `Defaulting to user installation because normal site-packages is not writeable`,
+# and puts the commands in `~/Library/Python/3.9/bin`.
+#
 # In a setup log of 2020 under macOS 10.15, `pip install --user pipenv` failed
 # with `bash: line 115: pip: command not found`, right after
 # `brew install python`. The caveats of that formula said that it installs
