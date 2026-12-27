@@ -1739,6 +1739,13 @@ roles = ["workstation"]
 # `mkdir` creates `config` as a folder, and `cp` then puts the file in it, as
 # `config/config`, a path that Ghostty does not read.
 #
+# A setup of 2026 keeps as its configuration of Ghostty a file of comments
+# alone, which Ghostty wrote. From Ghostty 1.0.1, when it loads its
+# configuration and neither folder holds a file, Ghostty writes such a template
+# in `~/Library/Application Support/com.mitchellh.ghostty`. The sources of
+# Ghostty 1.2.3 still read only `config`: the name `config.ghostty` came with
+# Ghostty 1.3.0.
+#
 # A dotfiles repository of 2017 to 2023 keeps the settings of iTerm2 in a folder
 # of the repository. Its installer of 2017 sets `LoadPrefsFromCustomFolder` to
 # `true` and `PrefsCustomFolder` to that folder, in the domain

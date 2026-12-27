@@ -245,6 +245,12 @@ restart = ["Dock"]
 # account held no such folder. Other setup scripts carry a command that sets
 # `ResetLaunchPad` to `true`, then restarts the Dock: a scan cannot tell for a
 # key of 14 bytes.
+#
+# A setup of 2025 sets `reduce-motion` of this domain to `true`. No system
+# binary of macOS 27.3.1 carries that key, but a scan cannot tell for a key of
+# 13 bytes. The Dock carries `reduceMotion`, the key of
+# `com.apple.universalaccess` that the switch Reduce motion of Accessibility
+# writes.
 
 # Do not rearrange the Spaces by recent use: by default, a switch to an app in
 # another Space, like with Command-Tab, puts the two Spaces side by side, so

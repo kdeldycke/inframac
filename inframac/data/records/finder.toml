@@ -202,7 +202,9 @@ restart = ["Finder"]
 # A setup script of 2018 writes this key to `com.apple.finder`, the domain of
 # Finder, in place of the global domain. Finder of macOS 27.3.1 carries the key:
 # no test checked whether a key there takes the place of the global one, as it
-# does for `AppleShowAllFiles`.
+# does for `AppleShowAllFiles`. A setup of 2026 says that on macOS 27.0.1,
+# macOS reads the key in the global domain only: on its Mac, where only the copy
+# in `com.apple.finder` existed, the setting did not take effect.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleShowAllExtensions"
