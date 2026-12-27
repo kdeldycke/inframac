@@ -790,6 +790,17 @@ roles = ["base"]
 # 2026-05-09, as discontinued upstream, and `gisto` from 2026-09-01, as it does
 # not pass the Gatekeeper check of macOS.
 #
+# A setup playbook of 2017 installs 7 formulae and 24 casks. Homebrew 7.0.22
+# knows no `fasd` formula, and no `gogland` or `youtrack-workflow` cask.
+# Homebrew renamed `gogland` to `goland` on 2017-11-03, and the cask renames of
+# Homebrew 7.0.22 hold no `gogland`. Homebrew deprecated `fasd` from 2022-06-16,
+# as its upstream repository is archived, disabled it from 2023-06-19, and
+# removed it on 2024-06-20. It disabled `youtrack-workflow` from 2024-12-16, as
+# discontinued, and removed it on 2025-12-17. The same playbook installs the
+# `python` formula, which installed Python 2.7 until 2018-02-27. On that day,
+# Homebrew moved that formula to Python 3.6.4, and added `python@2` for Python
+# 2.7. In Homebrew 7.0.22, `python` is an alias of `python@3.15`.
+#
 # A setup of 2022 gives 23 formulae to one `brew install`, among them
 # `go@1.19`. On 2026-12-26, the API of Homebrew held no formula of that name:
 # its oldest Go formula was `go@1.22`. So that command installs none of the 23.
