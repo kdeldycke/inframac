@@ -325,9 +325,11 @@ roles = ["owner"]
 # carries that key.
 #
 # A setup script of 2026 sets this key to 1, and says that Tab then moves only
-# between text boxes and lists. A setup of 2025 sets it to 2. On macOS 27.3.1,
-# Keyboard settings call the setting *Keyboard navigation*: no test checked the
-# value that it writes.
+# between text boxes and lists. A setup of 2025 sets it to 2. A report of 2014
+# picks *All controls* at the bottom of the Shortcuts tab of the Keyboard pane,
+# and says that Space then presses the button that has the focus in a dialog. On
+# macOS 27.3.1, Keyboard settings call the setting *Keyboard navigation*: no
+# test checked the value that it writes.
 #
 # ```{todo}
 # On a test Mac with macOS 27.3, turn *Keyboard navigation* on, then off, in the

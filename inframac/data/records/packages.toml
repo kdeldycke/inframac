@@ -9,6 +9,13 @@
 # the tools already asks to accept their license. A setup guide of 2014 says
 # that `xcode-select --install` must run at the Mac, not over SSH.
 #
+# A setup guide of 2012 for OS X 10.8 downloads the Command Line Tools as a disk
+# image from the developer site of Apple, after a login with an Apple ID. In
+# 2014, it adds that on OS X 10.9, `xcode-select --install` installs them with
+# no visit to that site. On macOS 27.3.1, `xcode-select` still names that site
+# in its error for an install that it cannot request:
+# `xcode-select: error: no developer tools were found, and no install could be requested (perhaps no UI is present), please install manually from 'developer.apple.com'.`
+#
 # A setup script of 2016 runs `sudo xcodebuild -license` only when the output
 # of `xcrun clang` holds the word `license`. On a laptop under macOS 27.3.1,
 # with the Command Line Tools 27.3 and no Xcode, `xcrun clang` printed only

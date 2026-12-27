@@ -180,6 +180,12 @@ roles = ["server", "guest"]
 name = "tailscale"
 roles = ["server"]
 
+# The help of `brew services` in Homebrew 7.0.22 says that with `sudo`, it works
+# on `/Library/LaunchDaemons`, whose services start at boot, and otherwise on
+# `~/Library/LaunchAgents`, whose services start at login. A setup guide of
+# 2019, tested on macOS 10.13, says that a database that `brew services` started
+# with no `sudo` started again at login after a restart.
+#
 # The record runs `brew services start tailscale` as root. Homebrew 7.0.22 then
 # makes `root:admin` the owner of some paths of the formula, like the program of
 # the service and the folder that holds it, and sets their sticky bit. Its

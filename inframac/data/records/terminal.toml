@@ -881,6 +881,14 @@ roles = ["workstation"]
 # made the two words the positional parameters: the options of zsh did not
 # change, and no error showed.
 #
+# A report on macOS 11.0.1 puts the lines of a `~/.bash_profile` into
+# `~/.zshrc`: the prompt of zsh then shows the `PS1` that they set as text, with
+# the escapes of bash, like `\[`, `\]` and `\w`, and its command substitutions.
+# In a test on macOS 27.3.1, the prompt expansion of zsh 5.9 replaced only the
+# escapes that start with `%`, like `%~` for the current folder. With the
+# `PROMPT_SUBST` option on, it also ran the `$(...)` of the prompt, and still
+# kept `\[`, `\]` and `\w` as typed.
+#
 # A dotfiles repository of 2014 sets the keys of vi in `~/.editrc` with
 # `bind -v`, beside `set editing-mode vi` in `~/.inputrc`, for the shells of
 # databases. On macOS 27.3.1, 19 programs link `/usr/lib/libedit.3.dylib`, the
@@ -1011,7 +1019,12 @@ roles = ["workstation"]
 # and `java_home -V` exits with 1. A dotfiles repository of 2026 says that the
 # wrapper then only prints `Unable to locate a Java Runtime`, so it checks for
 # Java by the exit code of `java -version`, not by the presence of the command.
-# No test ran `java -version` with no JDK.
+# On macOS 27.3.1, the private framework `JavaLaunching`, which the wrapper
+# links, holds that message, and another one that points to
+# `http://www.java.com` for the install of Java. A setup guide of 2013 for OS X
+# 10.8 says that `java -version` with no Java opens a window that offers to
+# install it. Its version of 2019, tested on macOS 10.13, closes that window
+# with *OK*. No test ran `java -version` with no JDK.
 #
 # A setup script of 2023 installs the `maven` formula of Homebrew with
 # `--ignore-dependencies`, so that its dependency, the `openjdk` formula, stays
