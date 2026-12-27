@@ -826,6 +826,16 @@ With no `--formula`, `brew install --dry-run azure-cli` printed
 `brew bundle install` installs the formula of a `brew` line with
 `brew install --formula`, so that line fails: no test ran it.
 
+A Brewfile of December 2025 lists `brew "tldr"`. Homebrew deprecated the
+`tldr` formula 1.6.1, a client written in C, from 2024-10-24, as
+unmaintained. It disabled the formula from 2025-10-24, with `tlrc` as the
+replacement, and removed it on 2026-10-25. On macOS 27.3.1,
+`brew info --formula tldr` of Homebrew 7.0.22 printed
+`Error: No available formula with the name "tldr". Did you mean tldx?`
+The `tlrc` formula 1.13.1, the official client of the tldr pages, written in
+Rust, installs the `tldr` command. The `tealdeer` formula 1.9.1 installs one
+too, and each of the two declares a conflict with the other.
+
 A setup of 2026 lists the cask `aerospace` in its Brewfile, and no tap for
 it. On 2026-12-26, the API of Homebrew held no cask of that name, and
 Homebrew 7.0.22 fails on it with

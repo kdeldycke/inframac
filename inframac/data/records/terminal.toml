@@ -2331,9 +2331,24 @@ roles = ["workstation"]
 # *Solarized* and sets that variable to `fg=white`. So the suggestions show in
 # dark mode, but hardly in light mode. No test checked iTerm2.
 #
+# A setup of December 2025 says that iTerm2 includes the color preset *Dracula*.
+# In the sources of iTerm2 3.7.11, the presets that iTerm2 ships come from
+# `ColorPresets.plist`. That file holds 11 presets, like *Solarized Dark* and
+# *Tango Dark*, and none named *Dracula*. It has not changed since June 2021. An
+# imported preset goes to `Custom Color Presets` of `com.googlecode.iterm2`. No
+# test checked iTerm2.
+#
 # In the sources of iTerm2 3.7.11, a profile keeps 1000 lines of scrollback by
 # default, in `Scrollback Lines`. Its option *Unlimited scrollback* sets
 # `Unlimited Scrollback` to true. No test checked iTerm2.
+#
+# A setup of December 2025 asks to turn on *Reuse previous session's directory*,
+# an option of a profile. It also asks to turn off
+# *Confirm closing multiple sessions*, a General setting. In the sources of
+# iTerm2 3.7.11, the first option sets the `Custom Directory` of the profile to
+# `Recycle`. Its default is `No`, the home folder. The second setting is the key
+# `OnlyWhenMoreTabs` of `com.googlecode.iterm2`, true by default. No test
+# checked iTerm2.
 #
 # In the sources of iTerm2 3.7.11, the advanced setting
 # *Use P3 as default color space? If No, sRGB will be used.*, the key `P3` of
