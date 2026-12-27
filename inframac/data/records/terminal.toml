@@ -648,7 +648,11 @@ roles = ["workstation"]
 # `wheel`, with the mode 755. So an account needs `sudo` to create
 # `/usr/local/bin` there, or to write in it. A setup script of 2023 runs
 # `sudo mkdir -p /usr/local/bin`, then links the commands of pip and Ansible
-# there with `sudo ln -sf`.
+# there with `sudo ln -sf`. A dotfiles repository of December 2025 downloads a
+# binary to `/tmp`, then moves it with `sudo mv /tmp/{tool} /usr/local/bin/`.
+# In a test on macOS 27.3.1, `mv` to a missing folder, named with a slash at its
+# end, failed with `mv: rename {file} to {folder}/: No such file or directory`,
+# and left the file in place.
 #
 # A setup guide of 2023 sets `/usr/local/bin` as the folder for the command-line
 # launchers of an app. When the app cannot write there, the guide gives the
@@ -1045,7 +1049,11 @@ roles = ["workstation"]
 # `whence -c`, whose `-s` also prints the path with its links resolved:
 # `which -s brew` printed `/opt/homebrew/bin/brew -> /opt/homebrew/bin/brew`.
 # For a program that `PATH` lacks, that builtin prints `{name} not found` on its
-# standard output. Each `which` then exits with 1.
+# standard output. Each `which` then exits with 1. So in zsh, the test
+# `[ -n "$(which {name})" ]` passes for a program that `PATH` lacks. A `.zshrc`
+# of 2024 sets the variables of the fcitx input method, and starts fcitx, when
+# `[ -n "$(which wslpath)" ]` passes, to detect WSL. In a test with zsh 5.9 on
+# macOS 27.3.1, that test passed.
 #
 # A setup script of 2019 copies its Git files, `.gitconfig` and `.gitignore`,
 # to the home folder with `sudo cp -r -f ./gitfiles/* ~/`, then with
