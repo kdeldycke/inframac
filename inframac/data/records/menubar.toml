@@ -321,7 +321,9 @@ roles = ["owner"]
 # name AppKit files them under.
 #
 # On macOS 15.3.2, macOS hides an item that extends into the notch, and a move
-# of the item to the left does not show it again.
+# of the item to the left does not show it again. A setup guide of 2024 says
+# that the items that the notch hides on the screen of a laptop show in the menu
+# bar of an external screen.
 #
 # On macOS 27.2.1, AppKit reads `NSStatusItem VisibleCC {name}` of the domain
 # of the app first. It reads `NSStatusItem Visible {name}` only when the first
