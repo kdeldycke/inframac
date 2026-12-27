@@ -38,6 +38,8 @@ description = "Tracks the activity for proactive features."
 #
 # A cleanup script of July 2026, which names no version of macOS, finds big files with `mdfind` on `kMDItemFSSize`, and says that Spotlight skips `~/Library` and the folders whose names start with a dot. It takes `kMDItemLastUsedDate` as the date that an app last opened a file, and says that the access time of a file can be too old or too new. On a desktop under macOS 27.3.1, `mdfind -onlyin {folder} -count 'kMDItemFSSize > 0'` found no file in five folders whose names start with a dot, like `~/.cache` and the `.git` folder of a repository. Under `~/Library`, it found none in `Caches`, `Containers` and `Preferences`, and found files in `Application Support` and `Logs`.
 #
+# A dotfiles repository of 2013 to 2026 moves to the Trash the items of `~/Downloads` that came into that folder more than 30 days ago. It finds them with `mdfind -onlyin ~/Downloads 'kMDItemDateAdded <= $time.today(-30)'`. On a laptop under macOS 27.3.1, that query found 183 items, at every level below the folder, and the same query with `>` found 13. Of the 68 entries at the top of the folder, 5 had changed in the last 30 days, but had come into it before, and 2 had a modification time more than a day older than their date added. A `sweep` record reads the modification time.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 132 MB, for the system.
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds"
 starts = ["at load", "kept alive", "on an event", "on demand"]

@@ -708,6 +708,18 @@ roles = ["owner", "admin", "guest"]
 # insertion point in place. Shift-Home and Shift-End select to the start and the
 # end of the document, Control-Home and Control-End have no binding, and
 # Command-Left Arrow and Command-Right Arrow move to the ends of the line.
+#
+# A dotfiles repository of 2013 to 2026 binds Option-F and Option-B, `~f` and
+# `~b` in that file, to `moveWordForward:` and `moveWordBackward:`, Control-W to
+# `deleteWordBackward:` and Control-U to `deleteToBeginningOfLine:`, as the
+# shells do. In the `StandardKeyBinding.dict` of macOS 27.3.1, these four keys
+# have no binding, and Option-Delete deletes the word before the insertion
+# point, with `deleteWordBackward:`. A binding there can also be a list of
+# actions: Control-O gives `insertNewlineIgnoringFieldEditor:`, then
+# `moveBackward:`. The sandbox profile of the apps of that version,
+# `/System/Library/Sandbox/Profiles/application.sb`, lets an app read
+# `~/Library/KeyBindings`: no test checked whether a sandboxed app reads the
+# file there when it is a link to a file in another folder.
 
 # macOS keeps the shortcuts of Keyboard Shortcuts, in the Keyboard pane, in the
 # `AppleSymbolicHotKeys` dictionary of `com.apple.symbolichotkeys`, by number. A

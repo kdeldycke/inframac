@@ -444,7 +444,8 @@ roles = ["admin", "guest"]
 # On macOS 27.3.1, the shared cache carries the key, and System Settings >
 # Desktop & Dock offers *Always* and *Only in Stage Manager* for *Click
 # wallpaper to show desktop*. On macOS 14.0, that pane names it *Click
-# wallpaper to reveal desktop*.
+# wallpaper to reveal desktop*. A dotfiles repository of 2026 says that `false`
+# stands for *Only in Stage Manager*.
 
 # A setup script of 2026 sets `GloballyEnabled` of `com.apple.WindowManager` to
 # `false`, to turn Stage Manager off. On macOS 27.3.1, WindowManager carries
@@ -804,7 +805,11 @@ roles = ["owner"]
 #
 # Setup scripts carry a command that sets the same key to `true` in the global
 # domain, so that each app keeps its windows when it quits. The Desktop & Dock
-# pane of macOS 27.3.1 carries that key.
+# pane of macOS 27.3.1 carries that key. Its string table holds the checkbox
+# *Close windows when quitting an application*, with a help text that says
+# that, when it is on, an app does not restore its documents and windows when
+# it opens again. A dotfiles repository of 2026 writes `true` in the global
+# domain to turn that checkbox off: no test checked it.
 #
 # A setup script of 2016, still kept in 2026, sets the key to `false` in this
 # domain, and says that this turns Resume off for the whole system. On macOS
@@ -937,6 +942,16 @@ roles = ["owner"]
 # keys, and `~/Library/KeyboardServices` held the database
 # `TextReplacements.db`. The shared cache carries the key: no test checked which
 # of the two the text system reads.
+#
+# A dotfiles repository of 2013 saved and restored `NSUserReplacementItems` of
+# the global domain with `PlistBuddy`, in
+# `~/Library/Preferences/.GlobalPreferences.plist`. Each item held `on`,
+# `replace` and `with` too. It dropped that script in October 2013, and says
+# that iCloud syncs the text replacements. The shared cache of macOS 27.3.1
+# carries `NSUserReplacementItems` and `NSUserReplacementItemsEnabled`, beside
+# `NSUserDictionaryReplacementItems` and
+# `NSUserDictionaryReplacementItemsEnabled`: no test checked which key the text
+# system reads.
 
 # A setup script of 2016 sets `WebAutomaticTextReplacementEnabled` of the global
 # domain to `true`, and says that it turns on text replacement almost

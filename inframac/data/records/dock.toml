@@ -284,7 +284,10 @@ restart = ["Dock"]
 # windows. A setup script of 2025 writes `1` with no type flag, which `defaults`
 # stores as a string, in a commit that says that this stops the switch of Spaces
 # at Command-Tab. The Desktop & Dock pane, the Dock and Finder of macOS 27.3.1
-# carry that key: no test checked it.
+# carry that key. The string table of that pane holds the checkbox *When
+# switching to an application, switch to a Space with open windows for the
+# application*. A dotfiles repository of 2026 writes `false` to turn that
+# checkbox off: no test checked it.
 
 # Automatically hide and show the Dock
 #

@@ -450,6 +450,8 @@ first-seen = "27.2.1"
 description = "Passes Apple Events between apps and scripts."
 
 [daemon."com.apple.coreservices.launchservicesd"]
+# On macOS 27.3.1, the manual page of `lsappinfo` says that it controls and queries CoreApplicationServices about the state of the apps, and its binary carries `FAIL asking launchservicesd for status`. There, `lsappinfo info -only bundleid Finder` printed five lines, then an empty one: a line with the ASN of the app, `bundleID="com.apple.finder"`, and three lines of other fields, most at `[ NULL ]`. A dotfiles repository of 2022 to 2026 keeps the text after `=` with `cut -d '=' -f 2`, which printed `"com.apple.finder"`, with its quotes, among four other lines and an empty one.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/System/Library/CoreServices/launchservicesd"
 starts = ["at load", "on demand"]

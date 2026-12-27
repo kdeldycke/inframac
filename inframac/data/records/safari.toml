@@ -645,6 +645,19 @@ roles = ["desktop", "owner"]
 # as the name of the symbol `_IncludeDevelopMenuPreferenceKey`, and carries the
 # string `IncludeDevelopMenu` beside `IncludeInternalDebugMenu`. So that write
 # changes nothing.
+#
+# On macOS 27.3.1, the Advanced settings of Safari hold the checkbox *Show
+# features for web developers*, and no *Show Develop menu in menu bar*. A
+# dotfiles repository of 2026 writes `IncludeDevelopMenu`,
+# `WebKitDeveloperExtrasEnabledPreferenceKey` and
+# `WebKitPreferences.developerExtrasEnabled` of `com.apple.Safari`, and
+# `ShowDevelopMenu` of `com.apple.Safari.SandboxBroker`, for that checkbox. It
+# also turns off *Prefer Page Rendering Updates near 60fps* by hand, in the
+# Feature Flags pane of the settings. The shared cache of that version carries
+# that label, the key `PreferPageRenderingUpdatesNear60FPSEnabled` and the
+# description
+# `Prefer page rendering updates near 60 frames per second rather than using the display's refresh rate`:
+# no test checked which key the checkbox writes.
 
 # Enable Safari’s debug menu
 [[defaults]]

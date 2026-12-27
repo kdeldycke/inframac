@@ -571,6 +571,12 @@ need a first launch of Docker Desktop: no test checked it.
 On 2026-12-26, the API of Homebrew also mapped `cursor` to `grok-build-app`,
 which installs `Grok Build.app`, and `amazon-q` to `kiro-cli`.
 
+In Homebrew 7.0.22, the `codex-app` cask, which installs `Codex.app`, is
+deprecated from 2026-07-12, as it is discontinued. `brew info --cask codex-app`
+prints `Deprecated because it is discontinued upstream.`, gives 2027-07-12 as
+the estimated date of its disable, and names the `chatgpt` cask as its
+replacement.
+
 In Homebrew 7.0.22, the caveats of the `docker-compose` formula 5.8.1 say that
 `docker` finds Compose, which the formula installs as a plugin of `docker`, only
 once `~/.docker/config.json` lists `/opt/homebrew/lib/docker/cli-plugins` in
