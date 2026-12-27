@@ -508,7 +508,8 @@ their plan first. In Homebrew 7.0.22, they then ask for a confirmation only when
 the plan holds a package that the command does not name, like a dependency,
 when stdin and stdout are both a terminal, and when `HOMEBREW_NO_ASK` is not
 set. A setup script of 2026 sets it. The change captures the output of mpm, so
-the stdout of `brew` is no terminal there, and `brew` asks nothing. The same
+the stdout of `brew` is no terminal there, and `brew` asks nothing. The option
+`--yes`, also spelled `-y` and `--no-ask`, skips the confirmation too. The same
 script sets `HOMEBREW_NO_INSTALL_CLEANUP`: without it, these three commands
 clean up the formulae that they change, and all the formulae every 30 days, the
 default of `HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS`. A cleanup also deletes the

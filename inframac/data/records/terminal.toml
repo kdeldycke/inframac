@@ -561,6 +561,16 @@ roles = ["workstation"]
 # `/usr/share/zsh` nor `/bin/zsh` hold the name of that variable, so it changes
 # nothing there.
 #
+# A dotfiles repository of 2026 sets `ZSH_DISABLE_COMPFIX=true` for a
+# `zsh -i -c` that runs `compaudit`, and says that the variable keeps
+# `zsh-newuser-install` from running at the first start. On macOS 27.3.1,
+# neither `/bin/zsh`, its modules nor the files of `/usr/share/zsh` hold the
+# name of that variable. The `zsh/newuser` module of zsh 5.9 looks for a
+# `newuser` script in `/usr/share/zsh/5.9/scripts` and `/usr/share/zsh/scripts`:
+# the first folder is empty, and the second does not exist. In a test with an
+# empty `ZDOTDIR`, `/bin/zsh -i -c` showed no menu, created no file and ran its
+# command, with and without the variable.
+#
 # The manual page of `zshcompsys` of macOS 27.3.1 says that `compinit -C` reads
 # the dump file, `~/.zcompdump`, with no check for new completion functions. It
 # also skips the security check of `compaudit` while that file exists. A
@@ -741,6 +751,16 @@ roles = ["workstation"]
 # `sudo`: it prints `Changing shell for root.`, and the login shell of the
 # account stays the same.
 #
+# On macOS 27.3.1, `/etc/passwd` lists `root`, `daemon`, `nobody` and the
+# service accounts whose names start with `_`, and no other account. Its header
+# says that macOS reads the file only in single-user mode, and that Open
+# Directory gives these entries at other times. A dotfiles repository of 2026
+# names that file as the source of the login shell, in the test that it runs
+# before `chsh`. On that version, `dscacheutil -q user -a name {account}` prints
+# the home folder and the login shell of the account, each on a line of its own.
+# `id -P {account}` prints the entry of the account in 10 fields, with the home
+# folder ninth and the login shell last.
+#
 # A setup script of 2020 sets `Shell` of `com.apple.Terminal` to the path of the
 # bash of Homebrew. On macOS 27.3.1, the settings of Terminal 2.15 offer
 # *Default login shell* and *Command (complete path)* for *Shells open with*.
@@ -772,7 +792,9 @@ roles = ["workstation"]
 # `[ -v fruit ]` fails with `[: -v: unary operator expected` and the exit code
 # 2, which an `if` reads as false. In a test with a script file, a
 # `bad substitution` in a function stopped that function, and the script went on
-# with its next command.
+# with its next command. A dotfiles repository of 2026 dropped `declare -g` for
+# bash 3.2. On macOS 27.3.1, `declare -g fruit=1` fails with
+# `declare: -g: invalid option` and the exit code 2, and leaves `fruit` unset.
 #
 # On macOS 27.3.1, `/bin/bash` counts an empty array as unset under `set -u`.
 # In a test with a script file, `for f in "${fruit[@]}"` stopped the script

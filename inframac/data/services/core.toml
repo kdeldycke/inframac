@@ -1179,6 +1179,8 @@ description = "Privacy permissions (TCC), like the screen recording right of Scr
 # A report that names no version of macOS says that, on a Mac with Apple silicon, `thermalmonitord` sets the targets of the fans in the SMC. The SMC can refuse a write to the mode key of a fan, like `F0md`, until a write of 1 to the key `Ftst` makes `thermalmonitord` let go of the fans, after about 3 seconds. A write of 0 to `Ftst` gives them back. The same report says that macOS can stop the fans in automatic mode, so a speed of 0 RPM is a real reading.
 #
 # On a laptop under macOS 27.3.1, `pmset -g therm` printed `Note: No thermal warning level has been recorded`, and the same note for the performance warning level and the CPU power status. `OSThermalNotification.h` of the SDK of that version names the levels that the notification `com.apple.system.thermalpressurelevel` carries on macOS: 0 for nominal, 1 for moderate, 2 for heavy, 3 for trapping and 4 for sleeping. `notifyutil -g` read 0 for that name, as it does for a name that no process posts.
+#
+# A dotfiles repository of 2026 reads the temperature of the CPU die with `sudo powermetrics --samplers smc`. On a laptop under macOS 27.3.1, `powermetrics -h` lists no `smc` sampler, and its `thermal` sampler gives the thermal pressure notifications. With no root, `powermetrics --samplers smc` stopped with `powermetrics: unrecognized sampler: smc` and the exit code 64.
 program = "/usr/libexec/thermalmonitord"
 starts = ["kept alive", "on an event"]
 added = "15.8.2"
