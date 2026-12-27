@@ -599,7 +599,10 @@ tested = { "27.2.1" = "works" }
 # writes the frame of the mode: 0 for light, and 1 for dark. On macOS 27.3.1,
 # `WallpaperDynamicExtension` carries the provider
 # `com.apple.wallpaper.choice.dynamic`, and `WallpaperAgent` and both extensions
-# carry `apple_desktop:apr`, the metadata of such a picture.
+# carry `apple_desktop:apr`, the metadata of such a picture. There, the XMP
+# metadata of `Sonoma.heic`, in `/System/Library/Desktop Pictures`, holds
+# `apple_desktop:apr`: a binary property list in base64, with 0 at `l` and 1 at
+# `d`. The 12 other HEIC pictures of that folder hold no such key.
 #
 # The same script then stops `WallpaperAgent` with `killall`. It says that
 # `launchd` starts the agent again within a second, and that the new agent
@@ -616,6 +619,13 @@ tested = { "27.2.1" = "works" }
 # copy back. If they keep it, restart the agent in the wallpaper records, in
 # place of `closed`.
 # ```
+#
+# A dotfiles repository of July 2026 sets a dynamic HEIC picture with System
+# Events, at login and each hour, from a launch agent. It says that the picture
+# still follows the light and dark mode. It also says that macOS keeps each
+# picture by its path, so that a new file at the same path still shows the old
+# picture. So it puts its pictures in a folder whose path changes with their
+# content. No test checked it.
 #
 # A setup script of 2015 sets the picture of a new account in
 # `~/Library/Application Support/Dock/desktoppicture.db`, with `sqlite3` and

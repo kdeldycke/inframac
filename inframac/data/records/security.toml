@@ -562,6 +562,15 @@ roles = ["workstation"]
 # declares `fexecve`. On a Mac under that version, the account that installed
 # Homebrew owned `/opt/homebrew/bin`, and the `admin` group could write in it.
 #
+# On macOS 27.3.1, the manual page of `sudoers` says that an account can run
+# `sudo -l` with no password when one of its rules for the host carries
+# `NOPASSWD`, and `sudo -v` only when all of them do. A setup of September 2026
+# says that `sudo -v` still asked for the password after it gave one command a
+# `NOPASSWD` rule. So it checks that rule with `sudo -n -l {command}`, which
+# runs nothing. The manual page of `sudo` says that `-l` with a command prints
+# its path when the policy allows the command: it does not say whether a
+# password is needed.
+#
 # On macOS 27.3.1, the manual page of `sudoers`, of sudo 1.9.17p2, says that
 # `sudo` matches the arguments of a command as one string. So a `*` there also
 # matches spaces and the words after them. A setup script of 2026 says the same

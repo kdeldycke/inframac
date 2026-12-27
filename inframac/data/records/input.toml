@@ -732,6 +732,15 @@ roles = ["owner", "admin", "guest"]
 # and that it needs the Accessibility and Input Monitoring accesses, which the
 # person grants in System Settings: no test checked it.
 #
+# A dotfiles repository of November 2026 says that the app replaces a link at
+# `~/.config/karabiner/karabiner.json` with a regular file. It also says that
+# the app watches the file that a link names, and misses a change of the link
+# until its agent restarts. So it links the whole `~/.config/karabiner` folder,
+# then restarts the agent with `launchctl kickstart -k`, under the label
+# `org.pqrs.service.agent.Karabiner-Console-User-Server-v3`. Its version of July
+# 2026 named the label `org.pqrs.service.agent.karabiner_console_user_server`.
+# No test checked it.
+#
 # A setup of 2026 maps Caps Lock to 0, with a launch agent of the same kind, to
 # turn the key off so that a key remapping app can take it. It later dropped
 # that agent and kept the app: no test checked the mapping.
@@ -996,10 +1005,14 @@ roles = ["owner", "admin", "guest"]
 # windows*, with Control-Up Arrow, 33 to *Application windows*, with
 # Control-Down Arrow, and 36 to *Desktop*, with F11 and no modifier key. The
 # entries of 32, 33, 36, 79 and 81 also name 34, 35, 37, 80 and 82, in a second
-# key that starts with `slow_`: no test checked what these numbers do. The table
-# gives 59 to *Turn VoiceOver on or off*, with the key code 96 of F5 and the
-# mask 1048576 of Command. The script gives 62 and 63 to Dashboard, and the
-# table lists neither.
+# key that starts with `slow_`. On a Mac under that version, the window server
+# held these five turned on, as `CGSGetSymbolicHotKeyValue` read them. Each had
+# the key of its partner, with Shift added to the mask: 8781824 for 34, 35, 80
+# and 82, and 8519680 for 37. A dotfiles repository of November 2026 turns off
+# 32 to 35 and 79 to 82, so that its terminal gets these keys. No test checked
+# what the five shortcuts do. The table gives 59 to *Turn VoiceOver on or off*,
+# with the key code 96 of F5 and the mask 1048576 of Command. The script gives
+# 62 and 63 to Dashboard, and the table lists neither.
 #
 # A setup script of 2026 says that macOS gives Command-Escape to the Game
 # Overlay, and asks the person to turn that shortcut off in Keyboard Shortcuts >

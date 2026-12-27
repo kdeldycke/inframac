@@ -780,6 +780,17 @@ roles = ["workstation"]
 # shellenv` from `Library/Homebrew/cmd/shellenv.sh`, and its `brew` script exits
 # before it starts Ruby. `brew shellenv zsh` took 9.9 ms, the median of 11 runs.
 #
+# From Homebrew 4.3.20, `brew shellenv` on macOS 14 or later wrote the `bin` and
+# `sbin` folders of its prefix to `{prefix}/etc/paths`, when that file did not
+# exist. In place of its `export PATH=` line for bash and zsh, it printed a call
+# of `path_helper -s` with `PATH_HELPER_ROOT` set to its prefix. Homebrew 7.0.0
+# dropped that call. On macOS 27.3.1, `path_helper` with that variable reads
+# `etc/paths` and `etc/paths.d` under the folder that the variable names, in
+# place of those of `/etc`. It puts their folders first in `PATH`, then the
+# folders that `PATH` held. Its manual page does not name the variable. A setup
+# of September 2026 says that `brew shellenv` took about 31 ms, and ran
+# `path_helper` a second time.
+#
 # A `.zshrc` of 2026 sources two plugins of zsh from `/opt/homebrew/share` by
 # their full path, and says that this saves about 30 ms of `brew --prefix` at
 # each start. On a Mac under macOS 27.3.1, Homebrew 7.0.22 answers `--prefix`

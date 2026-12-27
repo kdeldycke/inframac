@@ -239,8 +239,9 @@ restart = ["Dock"]
 # `showDesktopGestureEnabled`: no test checked them.
 #
 # Setup scripts from 2014 to 2024 set `mcx-expose-disabled` to `true`, to turn
-# off Mission Control. The Dock of macOS 27.3.1 carries that key: no test
-# checked it.
+# off Mission Control. A dotfiles repository of 2026 sets it too, so that a
+# window dragged to the top of the screen opens no Mission Control. The Dock of
+# macOS 27.3.1 carries that key: no test checked it.
 #
 # A setup of December 2026 sets `enterMissionControlByTopWindowDrag` to `false`,
 # so that a window dragged to the top of the screen does not open Mission
