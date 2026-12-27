@@ -744,6 +744,12 @@ checked these claims.
 On 2026-12-26, the API of Homebrew also mapped `cursor` to `grok-build-app`,
 which installs `Grok Build.app`, and `amazon-q` to `kiro-cli`.
 
+In Homebrew 7.0.22, the `handbrake-app` cask 1.12.0, which installs
+`HandBrake.app`, lists `handbrake` as an old name, and
+`brew info --cask handbrake` shows that cask. The `handbrake` formula 1.12.0
+installs the `HandBrakeCLI` command, with no app. A web page of February 2026
+that builds setup scripts still names the cask `handbrake`.
+
 In Homebrew 7.0.22, the `tailscale-app` cask 1.106.7 lists `tailscale` as an
 old name, and `brew info --cask tailscale` shows that cask. A setup playbook of
 June 2026 moved to the new name. The cask installs the app of Tailscale with
@@ -777,6 +783,11 @@ deprecated from 2026-07-12, as it is discontinued. `brew info --cask codex-app`
 prints `Deprecated because it is discontinued upstream.`, gives 2027-07-12 as
 the estimated date of its disable, and names the `chatgpt` cask as its
 replacement.
+
+In the same release, the `codex` cask 0.180.0 installs the `codex` command and
+its shell completions, and no app. Its description calls `codex` the coding
+agent of OpenAI that runs in a terminal. A web page of February 2026 that
+builds setup scripts offers that cask among its apps.
 
 In Homebrew 7.0.22, the caveats of the `docker-compose` formula 5.8.1 say that
 `docker` finds Compose, which the formula installs as a plugin of `docker`, only

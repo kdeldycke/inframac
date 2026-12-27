@@ -422,6 +422,13 @@ roles = ["base"]
 # `Insufficient permissions to install Homebrew to "/opt/homebrew".`, unless
 # the account can write `/opt`.
 #
+# A web page of February 2026 that builds setup scripts has the person paste
+# its script into a terminal as a `bash <<'EOF'` heredoc. The installer that
+# the script starts then gets the rest of the heredoc as its standard input, so
+# it runs in that mode too. In a test on macOS 27.3.1, with such a heredoc
+# entered in an interactive zsh, `[[ -t 0 ]]` was false in a command of the
+# heredoc, and true in the same command alone.
+#
 # A setup script of 2022 runs `sudo --validate` before the installer, which it
 # starts with `NONINTERACTIVE=1`, a variable that also starts that mode. The
 # manual page of `sudo` of macOS 27.3.1 says that `--validate` updates the
@@ -787,6 +794,16 @@ roles = ["base"]
 # among them `atom` and `robo-3t`, so it installs none of them. Homebrew
 # disabled `robo-3t` from 2024-12-16, as discontinued, and removed it on
 # 2025-12-17.
+#
+# A web page of February 2026 that builds setup scripts gives the casks that a
+# person picks, among 45, to one `brew install --cask`. Homebrew 7.0.22
+# disables three of them: `chatgpt-atlas` from 2026-08-26 and `arc` from
+# 2026-12-22, as discontinued upstream, and `chromium` from 2026-09-01, as it
+# does not pass the Gatekeeper check of macOS. In the source of that release,
+# each of them fails alone when the person picks it: the other casks install,
+# then `brew install` exits with 1. Homebrew 7.0.22 also deprecates `hyper`
+# from 2026-11-08, as discontinued upstream, and gives 2027-11-08 as the
+# estimated date of its disable. It still installs that cask, with a warning.
 [[packages]]
 file = "desktop.toml"
 roles = ["desktop"]
