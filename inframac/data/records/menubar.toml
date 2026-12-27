@@ -622,3 +622,9 @@ gates = ["full-disk-access"]
 "status:eu.exelban.Stats::Battery_battery" = 131.0
 "module:BentoBox-0" = 105.0
 "module:Clock" = 0.0
+
+# A setup script of 2026 sets `showMenuBarExtra` and `EnableMenuBarExtra` of
+# `com.apple.Passwords` to `false`, to take the item of Passwords off the menu
+# bar, and says that the item comes back with one key alone. On macOS 27.3.1,
+# Passwords carries `EnableMenuBarExtra`, and the shared cache carries both
+# keys: no test checked them.

@@ -37,6 +37,15 @@ roles = ["desktop", "owner"]
 # The same script sets `cloudLibraryIsOn` of `com.apple.airplay` to `true`, for
 # the cloud library of Music. The shared cache of macOS 27.3.1 carries that key,
 # and a laptop under that version held it at 1 in that domain.
+#
+# A report on macOS 26.6.2 says that each `defaults write` of `com.apple.Music`
+# failed with `Could not write domain com.apple.Music; exiting`, for
+# `showAppleMusic`, `userWantsPlaybackNotifications` and `useErrorCorrection`.
+# The log held `rejecting write of key(s) <private> in { com.apple.Music,` from
+# `cfprefsd`, and
+# `System Policy: defaults(6627) deny(1) user-preference-write com.apple.music`
+# from the kernel. Full Disk Access did not lift the denial, and neither did a
+# first launch of Music, which created the file of the domain.
 
 # On macOS 27.3.1, the resources of Photos hold the message
 # `IPXLibraryFailedToOpenInFileProviderSyncRootDetail`: a library in a folder

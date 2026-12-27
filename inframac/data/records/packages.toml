@@ -128,6 +128,10 @@
 # about 8 GB, with `xcodebuild -downloadPlatform iOS`. No test checked these
 # commands.
 #
+# A report on macOS 27.2.1 says that `xcodebuild -checkFirstLaunchStatus` exited
+# with 69 while the first-launch tasks of Xcode 27.2 waited, and with 0 after
+# `sudo xcodebuild -runFirstLaunch`.
+#
 # A setup script of 2025 installs Xcode with `brew install --cask xcode`.
 # Homebrew 7.0.22 has no cask of that name: `brew info --cask xcode` fails with
 # `Error: Cask 'xcode' is unavailable: No Cask with this name exists.`

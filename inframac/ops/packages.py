@@ -424,6 +424,16 @@ dotfiles repository of 2020 set `SDKROOT` to an SDK of Xcode, and moved it from
 sets the link `MacOSX.sdk` of the Command Line Tools, and says that Rust, pyenv
 and other build tools need the variable: no test checked that claim.
 
+The `sys/unistd.h` of the SDK of macOS 27.3 declares `pipe2` and `dup3` as
+available from macOS 27.0, and that of the SDK of macOS 26.5 declares neither. A
+setup script of 2026 says that on macOS 26.7 with Xcode 27.0, whose SDK is that
+of macOS 27, the Python that pyenv built called both functions with no check of
+the version of macOS. It crashed in `os.pipe()`, and so in each subprocess, like
+`ensurepip`. The script then builds with `SDKROOT` at the SDK of the running
+macOS in the Command Line Tools, like `MacOSX26.sdk`, and with
+`CC=/usr/bin/clang`, a path, which keeps the build of pyenv from adding an
+`-isysroot` of its own.
+
 `file` names a file of `inframac/data/packages/`, in the format that
 `mpm snapshot` writes. The fact is the output of `mpm installed`, for the
 managers the file names. The change runs `mpm restore` on the packages the

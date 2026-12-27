@@ -57,6 +57,13 @@ roles = ["server", "admin"]
 # macOS 27.3.1, `loginwindow` and `ManagedClient` still carry the string
 # `askForPasswordDelay`.
 #
+# On a Mac under macOS 15.7.4, a report found `askForPassword` at 1 and
+# `askForPasswordDelay` at 0, the values of a lock with no delay, while
+# `sysadminctl -screenLock status` gave a delay of 3600 seconds. On macOS 26.7,
+# that command printed `screenLock delay is 300 seconds`. The report sets the
+# delay with `sysadminctl -screenLock immediate -password -`, which asks for the
+# password of the account.
+#
 # No system binary of macOS 27.3.1 carries `DisableScreenLock`, a key of
 # `com.apple.loginwindow` that setup scripts write to turn the screen lock off.
 # `loginwindow` carries `DisableScreenLockImmediate`: its log lines say that

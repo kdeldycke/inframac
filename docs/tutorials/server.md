@@ -94,6 +94,14 @@ The service records of a server stop `cloudd`, through which XProtect gets its d
 
 The update of a server from macOS 27.2.1 to 27.3.1 reset no record: each change that `check` found after it was older than the update.
 
+A report says that the upgrade of a laptop from macOS 26.7.3 to 27.2.1 kept the line of Touch ID in `/etc/pam.d/sudo_local`, while `/etc/pam.d/sudo` came new with the system. It also kept the firewall and its stealth mode, `LSQuarantine` at 0, the submission of diagnostics off, the automatic download of updates off, the override that turns off a third-party agent, and a shell added to `/etc/shells`.
+
+A report on macOS 26.7 says that `softwareupdate --list` listed the upgrade to macOS 27 like any other update, and that `softwareupdate -ia` started its download: see the docstring of `inframac/ops/updates.py`. `update --install` runs `softwareupdate --install --all`.
+
+```{todo}
+On a test Mac whose `softwareupdate --list` lists an upgrade to the next major version of macOS, run `inframac update` with no `--install`, and read whether its table lists the upgrade. If it does, make `update --install` install by label only the updates of the installed major version, and name each upgrade that it leaves out.
+```
+
 On a server under macOS 27.3.1, the catalogs of `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2`, `KextDenyList` and `TimeZoneUpdate` in `/System/Library/AssetsV2` each got a new date within 16 hours after `mobileassetd` went back on.
 
 ## At the console

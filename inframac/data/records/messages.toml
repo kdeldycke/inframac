@@ -16,6 +16,12 @@
 # smart quotes of the system. The shared cache of macOS 27.3.1 carries that
 # domain and that key.
 #
+# A setup script of 2026 sets `MeCardSharingEnabled` of
+# `com.apple.messages.nicknames` to `false`, so that Messages shares the name
+# and photo of the account with nobody. On macOS 27.3.1, the shared cache
+# carries that key, beside `MeCardSharingAudience` and `MeCardSharingName`: no
+# test checked it.
+#
 # ```{todo}
 # In a new `owner` account of a desktop under macOS 27.3, apply the three
 # records below, then check in Messages its sound effects, the notification of

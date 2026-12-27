@@ -41,6 +41,8 @@ added = "15.8.2"
 #
 # A guide of October 2025 writes `ShowTodayView` at `false` in `com.apple.notificationcenterui`, then restarts Notification Center, to turn off the widgets that it loads. On macOS 27.3.1, the shared cache and the programs of macOS hold no such string, which proves nothing for a key of 13 bytes: no test checked it.
 #
+# A setup script of 2026 sets `remoteWidgetsEnabled` of `com.apple.chronod` to `false`, so that the widgets of an iPhone do not show on the Mac. On macOS 27.3.1, Notification Center, `AirDropHandoffExtension.appex` of System Settings and the `Preferences` of ChronoServices in the shared cache carry that key: no test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 96 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/ChronoCore.framework/Support/chronod"
 starts = ["kept alive", "on an event", "on demand"]

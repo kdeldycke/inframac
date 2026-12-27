@@ -71,3 +71,14 @@ roles = ["workstation", "owner"]
 path = "/opt/homebrew/opt/pinentry/bin/pinentry"
 target = "/opt/homebrew/bin/pinentry-mac"
 roles = ["workstation"]
+
+# A setup script of 2026 says that GnuPG 2.4.1 and later write `use-keyboxd` in
+# the `common.conf` of a home folder that they create. On macOS 26.7, the gpg
+# 2.5.22 of Homebrew created `~/.gnupg` that way, in a decrypt with no home
+# folder. From then on, it kept the public keys in `public-keys.d/pubring.db`,
+# which `keyboxd` serves, while the gpg 2.2.41 of GPG Suite read `pubring.kbx`:
+# the two listed different keys. While the agent of GPG Suite ran, gpg 2.5.22
+# also warned `server 'gpg-agent' is older than us (2.2.41 < 2.5.22)`. The
+# script keeps the home folders of its tests short, as the path of the socket of
+# `gpg-agent` holds at most 104 bytes: the `sys/un.h` of the SDK of macOS 27.3
+# gives `sun_path` that size.

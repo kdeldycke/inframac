@@ -39,6 +39,13 @@ nothing in the system domain. A kill does not help either: launchd starts the
 service again at the next call of a client. Such a record is blocked while SIP
 is on, and its manual step turns SIP off.
 
+A report on a laptop under macOS 26.7 says that after `launchctl disable` of the
+agents `com.apple.photoanalysisd` and `com.apple.mediaanalysisd` of an account,
+and a restart, `launchctl print-disabled` still listed both as disabled. launchd
+still ran both from a minute after the restart, and `launchctl blame` printed
+`ipc (mach)` for each: a client had asked for its Mach service. The disable of a
+third-party agent held over the same restart, and that agent did not run.
+
 On macOS 27.3.1 with SIP on, launchd drops the overrides of the system domain at
 startup. It drops those of an account when it creates the domain of the
 account: at a login, an SSH login included, or at `launchctl print-disabled

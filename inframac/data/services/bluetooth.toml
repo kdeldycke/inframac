@@ -199,6 +199,8 @@ description = "Predicts the discovery of audio accessories."
 # In a test account, write `Off` to `DiscoverableMode`, restart this agent, and check that AirDrop shows *No One*. If it does, add a record of the key for the roles that get `DisableAirDrop`.
 # ```
 #
+# A setup script of 2026 sets `SharingPeopleSuggestionsDisabled` of `com.apple.Sharing` to `true`, to take the suggested people off the top row of the share sheet. On macOS 27.3.1, `sharingd` and the shared cache carry that key, beside the domain name `com.apple.Sharing`: no test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 159 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/sharingd"
 starts = ["at load", "kept alive", "on demand"]

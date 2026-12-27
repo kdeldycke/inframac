@@ -39,6 +39,21 @@ the password when needed. A dotfiles repository of 2023 runs
 `sudo softwareupdate -i -a`, and says, like its version of 2017, that it
 installs the updates of the Mac App Store. The manual page calls
 `softwareupdate` the system software update tool, and names no App Store.
+
+A report on a laptop under macOS 26.7 says that `softwareupdate --list` listed
+the upgrade to the next major version like any other update:
+`* Label: macOS 27-26A428`, then
+`Title: macOS 27, Version: 27, Size: 11728377KiB, Recommended: YES, Action: restart,`.
+`softwareupdate -ia`, with no `sudo`, logged
+`Non-interactive authorization succeeded`. It then started the download of that
+upgrade, 26,464,573,437 bytes, and asked for no password. The download belongs
+to `softwareupdated`: it went on after the command ended, until a cancel in
+System Settings, which `/var/log/install.log` records as
+`Canceling in-progress updates`. The same report says that Safari and the
+Command Line Tools had updates at version 27.0 on macOS 26.7, so a version above
+that of macOS does not mark an upgrade of macOS. {func}`install` runs
+`softwareupdate --install --all`: no test checked whether it installs such an
+upgrade.
 """
 
 from __future__ import annotations

@@ -132,3 +132,8 @@ restart = ["Calendar"]
 # Setup scripts set `IncludeDebugMenu` of `com.apple.iCal` to `true`, for the
 # debug menu of iCal before OS X 10.8. The shared cache of macOS 27.3.1 carries
 # that key: no test checked it in Calendar.
+#
+# A setup script of 2026 sets `CalDefaultCalendar` of `com.apple.iCal` to the
+# string `UseLastSelectedAsDefaultCalendar`, so that a new event goes to the
+# calendar picked last. On macOS 27.3.1, Calendar carries that key and that
+# value: no test checked it.

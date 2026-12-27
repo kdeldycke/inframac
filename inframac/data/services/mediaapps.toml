@@ -34,6 +34,8 @@ added = "15.8.2"
 # On macOS 27.3.1, its binary carries the keys `home-sharing-enabled` and `public-sharing-enabled`. A report on macOS 10.15 read them in the `com.apple.amp.mediasharingd` domain of the account: at 0, or with no key, Home Sharing and the public sharing of the media library were off. By the same report, a write of 0 takes effect after a restart.
 #
 # A report on macOS 15 says that these keys no longer count, and that only a configuration profile turns media sharing off, with `allowMediaSharing` of `com.apple.applicationaccess`. On macOS 27.3.1, `Sharing.appex`, the Sharing pane of System Settings, carries that key.
+#
+# The shared cache of macOS 27.3.1 also carries `photo-sharing-enabled`, beside `photo-sharing-source-id` and `photosFolderNames`. A setup script of 2026 writes it at 0 in the same domain, so that the Mac offers its photos to no Apple TV: no test checked it.
 program = "/System/Library/PrivateFrameworks/AMPSharing.framework/Versions/A/Support/mediasharingd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"

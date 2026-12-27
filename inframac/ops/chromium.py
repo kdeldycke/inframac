@@ -51,6 +51,15 @@ A record installs an extension in Helium `0.23.1.1`, built on Chromium
   the way Helium works." Chromium has no switch to skip that step on macOS: see
   `prompt_for_external_extensions` in [`feature_switch.cc`](https://github.com/chromium/chromium/blob/159.0.8154.112/extensions/common/feature_switch.cc#L19-L27).
 
+A policy can also install an extension, but Chromium reads its policies on macOS
+through the preferences system, which a configuration profile sets, not from a
+`policies/managed` folder of JSON files, as on Linux. A setup script of 2026 put
+11 policies for Google Chrome in
+`~/Library/Application Support/Google/Chrome/policies/managed/`, like
+`HttpsOnlyMode` and `BlockThirdPartyCookies`. On macOS 15.7.4, Chrome applied
+none of them: its `Local State` held `enterprise_mdm_mac` at 0, and no name of
+these policies.
+
 `builtin = true` names an extension that Helium bundles, like its uBlock Origin:
 a change installs nothing, and `version` pins the version of the bundle, which a
 check reads from the `resources.pak` of Helium. The `ublock` table pins more of

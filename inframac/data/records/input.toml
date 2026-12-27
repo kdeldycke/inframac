@@ -48,6 +48,10 @@ roles = ["owner"]
 # `IOHIDSetParameter`. The SDK of macOS 27.3 marks both calls as deprecated from
 # macOS 10.12. The shared cache of macOS 27.3.1 carries the names of both
 # parameters: no test checked the program.
+#
+# A setup script of 2026 sets `com.apple.mouse.doubleClickThreshold` of the
+# global domain to 0.8, for the speed of a double click. On macOS 27.3.1,
+# WindowManager and the shared cache carry that key: no test checked it.
 
 # A setup script of 2015 sets `CGDisableCursorLocationMagnification` of the
 # global domain to `true`, so that a shake of the mouse no longer makes the
@@ -467,6 +471,11 @@ roles = ["owner"]
 # Keyboard settings. On macOS 27.3.1, the shared cache carries the three keys,
 # and the Siri pane of System Settings carries `Dictation Enabled`: no test
 # checked them.
+#
+# A setup script of 2026 sets `AllowAudioDucking` of
+# `com.apple.SpeechRecognitionCore` to `false`, so that macOS does not lower the
+# other sounds while dictation listens. On macOS 27.3.1, the shared cache
+# carries that key, beside the name of that domain: no test checked it.
 #
 # A setup of 2026 selects a keyboard layout from a program, with
 # `TISSelectInputSource` of the Text Input Sources API. On macOS 26.6.2, it
