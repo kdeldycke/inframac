@@ -33,6 +33,12 @@
 # for one shell. A Mac under that version with no Xcode printed
 # `/Library/Developer/CommandLineTools` for `xcode-select -p`.
 #
+# A dotfiles repository of 2021 runs `xcode-select --install` on macOS 10.14
+# and 11 only when `xcode-select -p` exits with 2. It takes that exit code as
+# the sign that the tools are missing. On macOS 27.3.1, `xcode-select` carries
+# the error `Unable to get active developer directory`: no test checked when
+# `-p` prints it, or with which exit code.
+#
 # A setup script of 2016, still kept in 2026, runs
 # `sudo xcode-select -switch /usr/bin` when the folder that
 # `xcode-select -print-path` prints does not exist, and calls this step the

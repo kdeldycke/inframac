@@ -1695,7 +1695,11 @@ roles = ["workstation"]
 # `true` and `PrefsCustomFolder` to that folder, in the domain
 # `com.googlecode.iterm2`, and says that iTerm2 then loads its settings from
 # there. The settings files that iTerm2 3.1 to 3.3.6 wrote in that folder hold
-# both keys. No test checked iTerm2.
+# both keys. In the sources of iTerm2 3.4.0, the save to that folder leaves out
+# both keys, like each key whose name starts with `NS`, `SU`, `NoSync` or `UK`.
+# A dotfiles repository of 2021 keeps a file that iTerm2 wrote there, which
+# holds neither key. In 3.3.6 and 3.4.0, iTerm2 loads none of these keys from
+# the folder, so the two keys work only in the domain. No test checked iTerm2.
 #
 # A setup of 2026 says that `sudo` drops `TERMINFO`, which Ghostty sets to a
 # folder in its bundle. In a session of Ghostty, it adds
