@@ -84,10 +84,12 @@ sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
 
 [agent."com.apple.dt.CommandLineTools.installondemand"]
+# On macOS 27.3.1, its app holds the alert `The “%@” command requires the command line developer tools. Would you like to install the tools now?`, where `%@` takes the name of the command. A setup guide of 2023 runs `git` on a new Mac to get this alert, and so installs the tools without Xcode.
 program = "/System/Library/CoreServices/Install Command Line Developer Tools.app/Contents/MacOS/Install Command Line Developer Tools"
 starts = ["on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
+description = "Asks to install the command line developer tools when a command needs them, and shows the progress of the install."
 
 [agent."com.apple.dt.previewsd"]
 program = "/System/Library/PrivateFrameworks/PreviewsOSSupport.framework/Support/previewsd"

@@ -123,6 +123,12 @@ holds `homebrew/command-not-found`, which a setup script of 2026 dropped:
 Homebrew itself holds its commands, `brew command-not-found-init` and
 `brew which-formula`.
 
+A setup guide of 2023 taps `homebrew/cask-versions` for the casks
+`firefox-developer-edition` and `google-chrome-dev`. Homebrew 7.0.22 knows
+neither name: `brew info --cask` fails on each one with
+`Error: Cask '{name}' is unavailable: No Cask with this name exists.`
+The two apps are the casks `firefox@developer-edition` and `google-chrome@dev`.
+
 A Brewfile of 2021 taps `homebrew/autoupdate`, for `brew autoupdate`. Homebrew
 7.0.22 does not list that tap among its deprecated official taps. On 2026-12-26,
 the GitHub API answered for `Homebrew/homebrew-autoupdate`, the repository of
@@ -406,6 +412,8 @@ as one that asks for the password. The casks `xquartz`, `zerotier-one`,
 `basictex` and `virtualbox` hold such a package too. A setup playbook of 2025
 passes the password to them, after a run with no terminal stopped with
 `sudo: a terminal is required to read the password; either use the -S option to read from standard input or configure an askpass helper`.
+A setup guide of 2023 warns that its casks can ask for the password. Of these,
+`google-drive`, `zoom` and `git-credential-manager` hold such a package.
 On a target that inframac reaches over SSH, the restore runs `brew` as the
 account of the connection, whose `sudo` rule asks for no password.
 

@@ -66,6 +66,13 @@ files of the shell. On a Mac with 128 GB under macOS 27.3.1,
 `launchctl limit maxproc` printed 10666 and 16000, the values of
 `kern.maxprocperuid` and `kern.maxproc`: a limit of 2048 is lower than both.
 
+A `.bash_profile` for macOS 11 runs `ulimit -n 65536 65536`. On macOS 27.3.1,
+`/bin/bash` 3.2.57 took the first value and ignored the second. With no `-S`
+or `-H`, its `ulimit` set both the soft and the hard limit: the hard limit went
+from `unlimited` to 65536, and a later `ulimit -n 70000` in that shell failed
+with `ulimit: open files: cannot modify limit: Operation not permitted`. zsh 5.9
+set the soft limit alone, and so did `ulimit -S -n 65536` in bash.
+
 A report on macOS 10.10 runs `launchctl limit core 0` to turn the core dumps
 off. On macOS 27.3.1, `launchctl limit core` printed 0 and `unlimited`, and
 `kern.coredump` read 1, with `kern.corefile` at `/cores/core.%P`. So the kernel

@@ -1066,6 +1066,13 @@ roles = ["workstation"]
 # links the commands of Ansible from `~/Library/Python/3.10/bin`, after
 # `pip3.10 install --user` with the `python@3.10` of Homebrew.
 #
+# A `.bash_profile` for macOS 11 exports `ARCHFLAGS` as `-arch x86_64`. On
+# macOS 27.3.1, the `python3` 3.9.6 of the Command Line Tools 27.3 builds C
+# extensions for Apple silicon and Intel: `sysconfig` gives
+# `-arch arm64 -arch x86_64` in `CFLAGS` and `LDSHARED`. With that variable, both
+# held `-arch x86_64` alone, so an extension that this `python3` builds holds
+# Intel code alone: no test built one.
+#
 # A setup of 2026 exports `OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES` from
 # `~/.zshenv`. It says that from macOS 10.13, a child of `fork()` in `php-fpm`,
 # or in the `pcntl_fork` function of PHP, stops with `SIGABRT`. On macOS 27.3.1,
@@ -1191,7 +1198,12 @@ roles = ["workstation"]
 # the pattern. A `.bashrc` of 2019 sets the value to an em dash, a space and
 # `color=auto`: there, `grep apple` printed
 # `grep: color=auto: No such file or directory`, then the same error for
-# `apple`, and exited with 2. A setup of 2026 reads the charge of the battery
+# `apple`, and exited with 2. The `--color` option of BSD grep marks each match
+# with the color that `GREP_COLOR` holds, as its manual page says, and with
+# `01;31` when the variable is not set. A `.bashrc` for macOS 11 sets it to
+# `37;41`. GNU grep 3.12 also reads that variable, and warns
+# `grep: warning: GREP_COLOR='37;41' is deprecated; use GREP_COLORS='mt=37;41'`.
+# A setup of 2026 reads the charge of the battery
 # with `pmset -g batt | grep -Eo '\d+%'`. On that version, `/usr/bin/grep -E`
 # reads `\d` as a digit, so this prints a value like `85%`. GNU grep 3.12 reads
 # `\d` as the letter `d`, and prints `grep: warning: stray \ before d`.
@@ -1300,7 +1312,12 @@ roles = ["workstation"]
 # On macOS 27.3.1, `/usr/bin/nano` is a link to `pico` 5.09, an editor in the
 # style of the composer of the Alpine mail system. Neither its manual page nor
 # its binary names `.nanorc`, the file of settings of GNU nano. Like in GNU
-# nano, its `-w` option turns off word wrap. `/usr/bin` holds no `telnet`, and
+# nano, its `-w` option turns off word wrap. A setup guide of 2023 sets the
+# editor of `gh` to `nano --wait`. The help of `pico` lists no `--wait`: in a
+# test, it ignored `--wait` and `--foo`, and opened the file that followed. It
+# stops on an unknown option with one `-`, like `-y`, with
+# `Argument Error: unknown flag "y"` and the exit code 1.
+# `/usr/bin` holds no `telnet`, and
 # none of `lesspipe`, `dircolors` and `clear_console`, which setup scripts run
 # only when they exist. `/etc` holds no `bash_completion` either, which a setup
 # of 2018 reads in bash only when it exists.
