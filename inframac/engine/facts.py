@@ -128,6 +128,10 @@ def _filevault(result: CommandResult) -> bool | None:
     desktop under macOS 27.3.1. Its binary also carries the sentences of a
     change that waits for a restart, like `FileVault is Off, but will be enabled
     after the next restart.`
+
+    A report of 2021 shows `Error: FileVault is already On.` from
+    `fdesetup enable` on a Mac with FileVault on. The `fdesetup` of macOS 27.3.1
+    carries that sentence too.
     """
     return {"true": True, "false": False}.get(result.stdout.strip())
 

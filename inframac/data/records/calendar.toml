@@ -97,6 +97,10 @@ restart = ["Calendar"]
 # laptop under that version, Calendar kept it at 8, in
 # `~/Library/Preferences/com.apple.iCal.plist`: no test checked what Calendar
 # shows for a lower value.
+#
+# Another setup script of 2021 sets `TimeToLeaveEnabled` of `com.apple.iCal` to
+# `false`, to turn off the alerts of the time to leave. The shared cache of
+# macOS 27.3.1 carries that key: no test checked it.
 
 # Show events in year view
 [[defaults]]

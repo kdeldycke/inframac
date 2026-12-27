@@ -123,6 +123,12 @@ roles = ["base"]
 # both supplies. The manual page of `pmset` says that this setting keeps the
 # Mac from idle sleep while a tty, like that of a remote login session, is
 # active.
+#
+# A setup script of 2021 sets `darkwakes` to 0 on battery and on the charger,
+# for Power Nap. In the source of `pmset` for macOS 26.5, `darkwakes` is a
+# second name of `powernap`. Both set the `DarkWakeBackgroundTasks` and
+# `SleepServices` keys of the power settings. On macOS 27.3.1, the binary of
+# `pmset` carries both names, and its manual page names only `powernap`.
 [[power]]
 supply = "all"
 setting = "powernap"

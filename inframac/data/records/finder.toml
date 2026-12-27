@@ -409,6 +409,15 @@ roles = ["owner"]
 # No system binary of macOS 27.3.1 carries that key, so the write changes
 # nothing.
 
+# A setup script of 2021 writes five keys of `com.apple.digihub`, like
+# `com.apple.digihub.blank.cd.appeared`, each a dictionary with `action` at 1.
+# It says that they turn off the action of macOS when a CD or a DVD appears. On
+# macOS 27.3.1, `SystemUIServer` and the CDs & DVDs settings carry these keys.
+# They also carry `com.apple.digihub.blank.bd.appeared` and
+# `com.apple.digihub.bd.video.appeared`, for a Blu-ray disc. The strings of
+# these settings give the choices *Ask What to Do* and *Ignore*, an app to open
+# and a script to run: no test checked which choice `action` 1 picks.
+
 # Setup scripts also set `skip-verify`, `skip-verify-locked` and
 # `skip-verify-remote` of `com.apple.frameworks.diskimages` to `true`, to skip
 # the check of a disk image when it opens. No system binary of macOS 27.3.1
@@ -660,6 +669,17 @@ viewOptionsVersion = 1
 # with a "Does not exist" error. On macOS 27.3.1, `PlistBuddy` prints
 # `Set: Entry, ":DesktopViewSettings:IconViewSettings:showItemInfo", Does Not Exist`
 # for a file that lacks the dictionary, and exits with 1.
+#
+# A setup script of 2021 puts a type before each value of `Set`, like
+# `Set :DesktopViewSettings:IconViewSettings:gridSpacing integer 100`. On macOS
+# 27.3.1, `PlistBuddy` read the type and the value as one value, and each of
+# these commands exited with 0. For a real, like `gridSpacing` and `iconSize`,
+# it printed `Unrecognized Real Format` and kept the old value. For `bool true`,
+# it wrote `false`, and for `string grid`, the string `string grid`. Without the
+# type, the same commands wrote `true`, `grid` and 100. A report of 2021 on that
+# script shows six `Unrecognized Real Format` lines: two for each of the three
+# dictionaries that it sets. The same report shows the `Does Not Exist` error
+# for four keys of `StandardViewOptions`.
 #
 # A setup script of 2020 sets `GroupBy` of `DesktopViewSettings` to `Kind`, and
 # `arrangeBy` of its icon view to `dateAdded`. Finder of macOS 27.3.1 carries

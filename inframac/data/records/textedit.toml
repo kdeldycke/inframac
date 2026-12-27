@@ -19,6 +19,11 @@ gates = ["full-disk-access"]
 # Setup scripts also carry a command that sets `SmartQuotes` of this domain to
 # `false`, so that TextEdit keeps each quote as typed. TextEdit of macOS 27.3.1
 # carries that key: no test checked it.
+#
+# A setup script of 2021 sets five more keys of this domain to `false`:
+# `ShowPageBreaks`, `ShowRuler`, `SmartDashes`, `CorrectSpellingAutomatically`
+# and `AddExtensionToNewPlainTextFiles`. TextEdit of macOS 27.3.1 carries the
+# five keys: no test checked them.
 
 # Open and save files as UTF-8 in TextEdit
 [[defaults]]
@@ -94,6 +99,17 @@ roles = ["desktop", "owner"]
 # A setup script of 2022 sets `FBResolveByMovingToTrashKey` of
 # `com.apple.FontBook` to `true`. No system binary of macOS 27.3.1 carries that
 # key, so a write of it changes nothing.
+#
+# A setup script of 2021 sets that key too, and six more keys of that domain,
+# like `FBDefaultInstallDomainRef` at 3, which it names the install location
+# *User*. No system binary of macOS 27.3.1 carries `FBPreviewTypeKey`,
+# `FBPreviewModeKey`, `FBDefaultInstallDomainRef`, `FBComparisonViewText` or
+# `FBCustomSampleString`, so a write of them changes nothing. A scan cannot tell
+# for `FBSampleSize`, a key of 12 bytes.
+#
+# The same script sets `ATSAutoActivation` of `com.apple.ATS` to the string
+# `ATSAutoActivationEnable`, for the automatic activation of fonts. The shared
+# cache of macOS 27.3.1 carries both strings: no test checked them.
 
 # A setup script of 2026 sets three keys of `com.apple.archiveutility`:
 # `dearchive-into` to `.`, `dearchive-move-after` to `~/.Trash` and

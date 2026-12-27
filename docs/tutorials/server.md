@@ -465,3 +465,5 @@ The gain is about 1.4 GB at the login window, about 4% of a Mac of 32 GB.
    ```shell-session
    $ inframac apply --only 'service:*' orchard-mac
    ```
+
+On macOS 27.3.1, the usage text of `csrutil` says that `enable` and `disable` work only in recoveryOS. It also lists `clear`, which clears the existing configuration, with no such limit. A setup script of 2021 runs `sudo csrutil clear` in macOS to turn SIP on: no test checked what `clear` does there.

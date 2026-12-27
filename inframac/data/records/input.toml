@@ -833,6 +833,10 @@ roles = ["owner", "admin", "guest"]
 # 96 of the grave accent and the mask 1048576 of Command. An account held no
 # entry for 27.
 #
+# A setup of 2025 gives 27 the `parameters` 65535, 10 and 1048576. The
+# `Events.h` header of HIToolbox in the SDK of macOS 27.3 names the key code 10
+# `kVK_ISO_Section`, and 50 `kVK_ANSI_Grave`.
+#
 # On macOS 27.3.1, the `DefaultShortcutsTable.xml` of the Keyboard settings
 # gives 52 to *Turn Dock hiding on/off*, with Option-Command-D, 60 to
 # *Select the previous input source*, with Control-Space, and 61 to
@@ -872,6 +876,35 @@ roles = ["owner", "admin", "guest"]
 # `DefaultShortcutsTable.xml` of the Keyboard settings gives 260 to
 # *Game Overlay*, in the Mission Control group, with the key code 53 of Escape
 # and the mask 1048576 of Command. An account held no entry for 260.
+#
+# On macOS 27.3.1, the same table gives 7 to 13 and 57 to the keyboard
+# navigation, like *Move focus to the menu bar* for 7 and *Move focus to status
+# menus* for 57. Their keys are Control and a function key from F1 to F8. The
+# table gives 159 to *Show contextual menu*, with Control-Return. It gives 190
+# to *QuickNote*, with the key code 12 of Q and the mask 8388608 of the Fn key
+# alone. It lists no 164.
+#
+# The table gives 233 to 258 to the shortcuts of the windows. 233 is *Minimize*,
+# with Command-M. 235 is *Zoom*, 237 *Fill*, 238 *Center* and 239 *Return to
+# Previous Size*. 240 to 243 tile a window on a half of the screen, and 244 to
+# 247 on a quarter. 257 and 258 tile it at the left or at the right in full
+# screen. 248 to 251 arrange two windows, and 256 arranges four. The mask of 237
+# to 243 is 8650752, Control and the bit of the Fn key. It goes with F, C and R
+# for 237 to 239, and with the arrow keys for 240 to 243. 248 to 251 add Shift,
+# with the mask 8781824 and the arrow keys. 235, 244 to 247, 256, 257 and 258
+# have no key.
+#
+# The table gives 215 to 219 to Live Captions, 225 to 229 to Live Speech, 222 to
+# Stage Manager, and 223 and 224 to Presenter Overlay, with no key. It gives 162
+# to *Show Accessibility controls*, with Option-Command-F5, and 175 to *Do Not
+# Disturb*, with no key. 230 to 232 turn on or off speak selection, speak item
+# under the pointer and typing feedback. 21 is *Reverse black and white*, 25 and
+# 26 change the contrast, and 53 and 54 the brightness of the display.
+#
+# A setup of 2025 lists 60 shortcuts from 7 to 258 to turn them off. It names
+# most of them after other shortcuts: 21 and 25 after the brightness of the
+# display, and 28 and 29 after the moves to the Space at the left and at the
+# right.
 #
 # A script of 2021 moves to Desktop 1 to 10 with SIP on: it presses Control and
 # the digit of the Desktop through System Events. It gives the key codes 18, 19,

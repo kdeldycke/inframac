@@ -20,6 +20,13 @@ roles = ["owner", "admin", "guest"]
 # script of 2026 runs `tmutil disable` in its place: the manual page of that
 # version says that this verb turns off the automatic backups.
 #
+# A setup script of 2021 runs `tmutil disable`, then sets `AutoBackup` and
+# `MobileBackups` of `/Library/Preferences/com.apple.TimeMachine` to `false`. On
+# macOS 27.3.1, `ManagedClient` and the shared cache carry both keys, and Finder
+# carries `MobileBackups`. This record reads `AutoBackup` to tell whether the
+# backups run on their own, and turns them on or off with `tmutil`: no test
+# checked a write of either key with `defaults`.
+#
 # A report of 2026 for macOS 15 and later says that a process without full disk
 # access cannot open `/Library/Preferences/com.apple.TimeMachine.plist`, and
 # that `defaults export` still returns its content. The records of this file

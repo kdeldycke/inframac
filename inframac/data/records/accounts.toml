@@ -48,6 +48,16 @@ roles = ["owner", "admin"]
 # `Library/LaunchAgents`, so macOS copies none into a new home folder. A setup
 # script of 2021 creates `~/Library/LaunchAgents` with `mkdir -p` before it runs
 # `brew autoupdate start`.
+#
+# A setup script of 2021 creates a hidden administrator with `dscl`. It sets
+# `Hide500Users` of `/Library/Preferences/com.apple.loginwindow` to `true`, and
+# gives the account a random user ID from 1 to 490. On a Mac under macOS 27.3.1,
+# 130 system accounts held user IDs in that range, like `daemon` at 1 and `_www`
+# at 70. So the random ID can be the ID of one of them. The script also sets the
+# primary group 1000, which no group of that Mac had: the accounts of that Mac
+# with an ID over 500 had `staff`, with the ID 20. On macOS 27.3.1,
+# `ControlCenter`, the Users & Groups settings and the Sharing settings carry
+# `Hide500Users`: no test checked that key.
 
 # A guest is a standard account, which cannot change the settings of the
 # machine. A created guest gets no secure token: it cannot unlock FileVault at

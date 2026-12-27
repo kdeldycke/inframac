@@ -270,3 +270,15 @@ restart = ["Transmission"]
 # 50 KB/s. In the source of Transmission 3.00, 4.0.0 and 4.1.5, the defaults of
 # the app already set both keys to `false`, which turns these two limits off.
 # They set the limits, `DownloadLimit` and `UploadLimit`, to 100 and 50.
+
+# A setup script of 2021 sets `NSRequiresAquaSystemAppearance` of this domain to
+# 0, and says that this forces a dark interface. In the source of Transmission
+# 4.1.5, no file of the Mac app names that key. The shared cache of macOS 27.3.1
+# carries it: no test checked whether macOS reads it from the domain of an app.
+#
+# A setup of 2025 lists keys of the session settings of Transmission for this
+# domain, like `download-dir`, `incomplete-dir`, `watch-dir` and
+# `speed-limit-up`. In the source of Transmission 4.1.5, no file of the Mac app
+# names them. At launch, the app builds these settings from its own keys:
+# `DownloadFolder` gives `download-dir`, `IncompleteDownloadFolder` gives
+# `incomplete-dir`, and `UploadLimit` gives `speed-limit-up`.

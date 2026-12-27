@@ -104,6 +104,10 @@ restart = ["Dock"]
 # A setup script of 2014 sets `no-bouncing` to `true`, so that no icon bounces
 # in the Dock. The Dock of macOS 27.3.1 carries that key: no test checked it.
 
+# A setup script of 2021 holds a command, commented out, that sets `single-app`
+# of this domain to `true`, for a single-app mode of the Dock. The shared cache
+# of macOS 27.3.1 carries that key: no test checked it.
+
 # Do not only show open applications in the Dock. The Dock payload of the device
 # management reference of macOS 27.3 says that `static-only` shows the items of
 # `static-apps` and `static-others` alone, and ignores those of
