@@ -58,6 +58,19 @@ roles = ["owner", "admin"]
 # script of 2021 creates `~/Library/LaunchAgents` with `mkdir -p` before it runs
 # `brew autoupdate start`.
 #
+# On macOS 27.3.1, `Desktop`, `Documents`, `Downloads`, `Movies`, `Music`,
+# `Pictures` and `Public` of `Non_localized`, and `Library` of `English.lproj`,
+# each hold an empty `.localized` file, and so did these folders in a home
+# folder. `/Applications`, `/Applications/Utilities` and `/Library` hold one
+# too, owned by `root`, from the package `com.apple.files.data-template`. Each
+# of the 42 `.lproj` folders of
+# `/System/Library/CoreServices/SystemFolderLocalizations` gives the names of
+# these folders in one language, like `ja.lproj` for Japanese. A dotfiles
+# repository of January 2026 deletes these files from the home folder, and from
+# `/Applications` and `/Library` with `sudo`. It says that Finder then shows the
+# names of these folders in English: no test checked it, nor whether an update
+# of macOS adds the files again.
+#
 # A setup script of 2021 creates a hidden administrator with `dscl`. It sets
 # `Hide500Users` of `/Library/Preferences/com.apple.loginwindow` to `true`, and
 # gives the account a random user ID from 1 to 490. On a Mac under macOS 27.3.1,

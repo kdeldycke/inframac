@@ -126,6 +126,11 @@ transcriptShareDismissed = true
 # 2.1.352 rejects a `cleanupPeriodDays` of 0, which earlier versions took as an
 # order to write no transcript.
 #
+# A dotfiles repository of December 2026 sets `maxProseWidth` in this file. It
+# says that Claude Code then wraps the paragraphs, headings and lists of its
+# answers at that width, and keeps tables and code blocks at the width of the
+# terminal. Claude Code 2.1.352 carries that key: no test checked it.
+#
 # A dotfiles repository of September 2026 says that `/model` writes the model
 # that it picks in this file. The same repository says that in July 2026, the
 # install of an editor for coding agents replaced its link to this file with a
@@ -311,6 +316,12 @@ transcriptShareDismissed = true
 # `modelSettings`, and says that `auto` gives 400,000 tokens on a model with a
 # window of 1,000,000.
 #
+# A dotfiles repository of December 2026 sets `DISABLE_AUTO_COMPACT` to `1` in
+# `env` of this file. Claude Code 2.1.352 says that the setting
+# `autoCompactEnabled` and the variables `DISABLE_AUTO_COMPACT` and
+# `DISABLE_COMPACT` decide whether the automatic compaction is on, and that
+# `DISABLE_COMPACT` also turns off the `/compact` command.
+#
 # A setup of November 2026 sets `CLAUDE_CODE_AUTO_MODE_SERVER` to `0` in `env`
 # of this file, to fix auto mode. Claude Code 2.1.352 says that this variable
 # turns off the safety check of auto mode on the server. It also says that the
@@ -385,6 +396,12 @@ transcriptShareDismissed = true
 # Another of its messages sets `"enableArtifact": false` in the managed settings
 # to turn Artifacts off. No test checked the key in this file.
 #
+# A dotfiles repository of December 2026 says that Claude Code opens each
+# artifact that it publishes in the default browser. It sets
+# `CLAUDE_CODE_ARTIFACT_AUTO_OPEN` to `0` in `env` of this file to stop that.
+# Claude Code 2.1.352 carries that name once, in a list of names of variables:
+# no test checked what it changes.
+#
 # A dotfiles repository of 2026 sets `enableWeakerNetworkIsolation` and
 # `network.allowLocalBinding` to `true` under `sandbox` in this file. It says
 # that a Go program on macOS takes its TLS roots from the keychain through
@@ -395,6 +412,21 @@ transcriptShareDismissed = true
 # this opens a way to send data out through `trustd`. It says that the second
 # key lets these commands bind ports of localhost. It counts both keys among
 # the settings that weaken its isolation.
+#
+# A dotfiles repository of July 2026 adds `/var/run/mDNSResponder` to
+# `allowUnixSockets` and three Mach services of `configd` to `allowMachLookup`,
+# under `sandbox.network` in this file: `com.apple.SystemConfiguration.configd`,
+# `com.apple.SystemConfiguration.DNSConfiguration` and
+# `com.apple.SystemConfiguration.NetworkInformation`. It says that `git push` in
+# the sandbox otherwise failed with `Could not resolve host`. On macOS 27.3.1,
+# `launchd` listens on that socket for `mDNSResponder`, and the property list of
+# `configd` declares the three services. In the sandbox of Claude Code 2.1.352,
+# with neither entry, `socket.getaddrinfo()` of Python failed for `github.com`
+# with `[Errno 8] nodename nor servname provided, or not known`, and resolved
+# `localhost`. Claude Code 2.1.352 counts `allowMachLookup` among the settings
+# that weaken its isolation. It says that through a socket of
+# `allowUnixSockets`, a command could reach services that run outside the
+# sandbox. No test checked whether the two entries fix the lookup.
 #
 # Claude Code 2.1.352 describes `attribution` in this file as the text that it
 # adds to its commits and pull requests. An empty `commit` or `pr` hides that

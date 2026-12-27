@@ -29,6 +29,8 @@ key = "com.apple.trackpad.scaling"
 value = 3
 roles = ["owner"]
 
+# A dotfiles repository of January 2026 says that this key goes from 0 to 5, and
+# that a larger value scrolls faster: no test checked it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.scrollwheel.scaling"
@@ -942,6 +944,15 @@ roles = ["owner", "admin", "guest"]
 # Command and the character 32, and gives 65 the same key code and character,
 # with the mask 1572864 of Option and Command. A third setup script of 2026
 # writes these `parameters` for both, with `enabled` at `false`.
+#
+# A dotfiles repository of January 2026 turns off 64, 65, 28 to 31 and 184 with
+# `/usr/libexec/PlistBuddy -c "Set :AppleSymbolicHotKeys:64:enabled false"`, in
+# a script that stops at the first error. On macOS 27.3.1, that command, on a
+# copy of the file of an account with no entry for 64, printed
+# `Set: Entry, ":AppleSymbolicHotKeys:64:enabled", Does Not Exist` and exited
+# with 1, so such a script stops there.
+# `Add :AppleSymbolicHotKeys:64:enabled bool false` created the entry, and
+# exited with 0.
 #
 # A setup script of 2026 turns off 164, which it calls the hot corner of Quick
 # Note, with the `parameters` 65535, 65535 and 0. On macOS 27.3.1, an account

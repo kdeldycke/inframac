@@ -164,7 +164,8 @@ restart = ["Dock"]
 # Remove the animation when hiding/showing the Dock
 #
 # A setup guide of 2024 says that this key and `autohide-delay` both default to
-# 0.5: no test checked it.
+# 0.5. A dotfiles repository of January 2026 gives 0.7 as the default of this
+# key. No test checked these values.
 [[defaults]]
 domain = "com.apple.dock"
 key = "autohide-time-modifier"
