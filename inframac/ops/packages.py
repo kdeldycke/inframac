@@ -168,7 +168,10 @@ A Brewfile of 2021 skips some formulae and casks on Apple silicon, with a test
 of `arm64e` in `RUBY_PLATFORM`. On a Mac with Apple silicon under macOS 27.3.1,
 `brew bundle list` of Homebrew 7.0.22 read a Brewfile with `RUBY_PLATFORM` at
 `arm64-darwin20`, the platform of its portable Ruby 4.0.10: that test is false
-there. `/usr/bin/ruby` gives `universal.arm64e-darwin26` on the same Mac.
+there. `/usr/bin/ruby` gives `universal.arm64e-darwin26` on the same Mac. A
+Brewfile of 2026 keeps a line for macOS only with `if OS.mac?` at its end. On
+macOS 27.3.1, `brew bundle list --all` of Homebrew 7.0.22 listed the lines that
+end with `if OS.mac?`, and left out those that end with `if OS.linux?`.
 
 In Homebrew 7.0.22, `brew bundle dump` also writes the trust of the account,
 and `brew bundle install` trusts what these lines name before it loads any
@@ -220,6 +223,20 @@ The same setup met a formula of an unmaintained tap that Homebrew 7 refused to
 load, with ``Calling `depends_on :macos` with `depends_on macos:` is disabled!``:
 Homebrew 7.0.22 takes a version of macOS beside `depends_on :macos` only inside
 an `on_macos` block.
+
+On macOS 27.3.1, `brew bundle dump` of Homebrew 7.0.22 also wrote a `vscode`
+line for each extension of Visual Studio Code, and a `uv` line for each tool of
+uv. Its help gives an option that leaves out each kind of line, like
+`--no-vscode`, `--no-uv`, `--no-go`, `--no-cargo` and `--no-npm`, and a variable
+for each, like `HOMEBREW_BUNDLE_DUMP_NO_VSCODE`.
+
+In the source of Homebrew 7.0.22, `brew bundle dump` adds
+`restart_service: :changed` to the line of each formula whose service runs,
+unless `--no-restart` is set. `brew bundle install` starts the service of a
+formula whose line sets `restart_service`, when that service does not run. It
+restarts the service after it installs, upgrades or reinstalls the formula. With
+`restart_service: :always`, it restarts the service at each run. So `true` acts
+as `:changed`.
 
 A setup of 2021 to 2025 ignores `Brewfile*.lock.json` in its Git repository.
 Until 2024-11-26, after a run that installed each item, `brew bundle` wrote a
@@ -309,6 +326,12 @@ output of `xcrun --show-sdk-path`. A setup script of 2016 counts the tools as
 missing while `/usr/include/iconv.h` does not exist. On macOS 27.3.1, the
 tools keep that header in the `usr/include` of each SDK. The check then fails
 with the tools in place.
+
+A setup script of 2019 installs `macOS_SDK_headers_for_macOS_10.14.pkg`, from
+the `Packages` folder of the Command Line Tools, with `installer`, so that
+`asdf` can build Python. On macOS 27.3.1, the Command Line Tools 27.3 hold no
+`Packages` folder: `/Library/Developer/CommandLineTools` holds only `Library`,
+`SDKs` and `usr`.
 
 On a laptop under macOS 27.3.1, the Command Line Tools 27.3 held two SDKs. The
 receipt `com.apple.pkg.CLTools_SDK_macOS_NMOS` holds `MacOSX27.3.sdk` and the
@@ -438,6 +461,12 @@ The `docker-desktop` cask 4.103.0 links the `docker` command of the app to
 `/usr/local/bin/docker` at install, with two credential helpers and
 `kubectl.docker`. A setup script of August 2026 says that the command can still
 need a first launch of Docker Desktop: no test checked it.
+
+In Homebrew 7.0.22, the caveats of the `docker-compose` formula 5.8.1 say that
+`docker` finds Compose, which the formula installs as a plugin of `docker`, only
+once `~/.docker/config.json` lists `/opt/homebrew/lib/docker/cli-plugins` in
+`cliPluginsExtraDirs`. A setup guide of 2026 follows these caveats, for
+`docker compose` with the `docker` formula and Colima.
 
 In Homebrew 7.0.22, the `stolendata-mpv` cask, which installs an `mpv.app`, is
 disabled from 2026-09-01, as it `does not pass the macOS Gatekeeper check`. A

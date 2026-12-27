@@ -278,6 +278,12 @@ roles = ["base"]
 
 # Use the DNS servers the network hands out, and no search domain, on each
 # network service. ProtonVPN answers the lookups itself while it is connected.
+#
+# A setup guide of 2025 sets the DNS servers of the Wi-Fi service to those of a
+# public resolver, with `networksetup -setdnsservers`. When the login page of a
+# captive portal does not open, it removes them with
+# `networksetup -setdnsservers Wi-Fi Empty`, so that the service uses the
+# servers of the network: no test checked it.
 [[network-service]]
 service = "*"
 dns-servers = []

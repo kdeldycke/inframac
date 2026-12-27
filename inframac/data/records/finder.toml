@@ -574,6 +574,21 @@ roles = ["owner"]
 # `ListViewSettings` held its `columns` as a dictionary of 9 columns by
 # identifier, beside the array of 11 columns of `ExtendedListViewSettingsV2`:
 # no test checked whether Finder reads `ListViewSettings`.
+#
+# On a Mac under macOS 27.3.1, `com.apple.finder` also held
+# `ComputerViewSettings`, `ICloudViewSettings`, `NetworkViewSettings`,
+# `PackageViewSettings` and `TrashViewSettings`, each with an
+# `ExtendedListViewSettingsV2` of its own. Finder of that version carries these
+# five names. A setup guide of 2025 says that *Use as Defaults*, in the view
+# options of Finder, does not reach the Desktop, iCloud Drive, the Trash and a
+# few other places of the sidebar. It sets the view of each of them by hand.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, apply this record in a new account. Then open
+# the Trash, iCloud Drive, and the Computer and Network windows of the Go menu,
+# each in the list view. When one of them does not show the columns of this
+# record, add a record for its own table, like `TrashViewSettings`.
+# ```
 [[defaults]]
 domain = "com.apple.finder"
 key = "StandardViewSettings"

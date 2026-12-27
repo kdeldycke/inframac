@@ -715,7 +715,8 @@ roles = ["workstation"]
 # of macOS only, so the zsh or the bash of Homebrew needs a line in it first.
 # The zsh of macOS is `/bin/zsh`, and no `/usr/bin/zsh` exists. A setup script
 # of 2025 ran `chsh -s /usr/bin/zsh` on every system but Android, a path that
-# `/etc/shells` does not list.
+# `/etc/shells` does not list. A setup guide of 2025 restarts the Mac after
+# `chsh`, so that the new login shell takes effect: no test checked it.
 #
 # A report on OS X 10.11.6 says that Terminal could not open a shell once the
 # login shell of the account named a shell that was not installed. A report of
@@ -1371,6 +1372,16 @@ roles = ["workstation"]
 # the uutils-coreutils 0.13.0 of Homebrew has no `-F`: with its `libexec/uubin`
 # folder first in `PATH`, `id -F` stops with
 # `error: unexpected argument '-F' found` and the exit code 1.
+#
+# On macOS 27.3.1, `/bin/date -r {seconds}` prints the date and time at that
+# number of seconds after 1 January 1970, 00:00 UTC. `date -r {file}` prints the
+# time of the last change to that file. The manual page of `date` gives both
+# forms. A dotfiles repository of 2025 lists Git repositories by the date of
+# their last commit, with `date -r` and the `%at` format of `git log`. The
+# `date` of the uutils-coreutils 0.13.0 of Homebrew reads `-r` as a file only:
+# with its `libexec/uubin` folder first in `PATH`, `date -r 1700000000` stops
+# with `date: 1700000000: No such file or directory` and the exit code 1. That
+# `date` takes `-d @1700000000` in its place.
 #
 # On macOS 27.3.1, the manual page of `nc` says that `-x` names a proxy, and
 # `-X` its protocol: `4` or `5` for SOCKS, and `connect` for an HTTPS proxy.
