@@ -614,6 +614,19 @@ and unlinks it when it is linked. With no `link` option, it links each formula
 that is not keg-only. A Brewfile of 2026 listed `pnpm` beside `corepack`,
 whose line set `link: false`.
 
+A Brewfile of August 2026 lists the formulae `yq` and `python-yq`, with no
+option. In Homebrew 7.0.22, both install a `yq` command, and each declares a
+conflict with the other. In the source of that release, `brew bundle install`
+keeps out of its one `brew install` each formula that conflicts with an
+installed formula, or with a formula that the Brewfile installs. It installs
+these lines alone, in the order of the Brewfile. On a Mac with neither formula,
+the line of `yq` installs and links `yq`. The line of `python-yq` then unlinks
+`yq`, and installs and links `python-yq`. At a later run that upgrades neither
+formula, the line of `yq` finds its formula installed but not linked, and runs
+`brew link yq`. That command stops on the links of `python-yq`, with an error
+that starts with `Could not symlink`. `brew bundle install` then counts that
+line as failed, and exits with 1. No test checked it.
+
 A Brewfile of September 2026 sets `link: false` on the `ruby` formula, so that
 its `ruby` does not run in place of `/usr/bin/ruby`. In Homebrew 7.0.22, the
 `ruby` formula 4.0.10 is not keg-only, so `brew bundle install` links it when
