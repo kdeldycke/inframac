@@ -502,7 +502,10 @@ roles = ["workstation"]
 # `LC_CTYPE` at `C`, with no export. `/etc/zprofile` then exported `LANG` as
 # `C.UTF-8`, as `LANG` was still empty. So the commands of the shell got UTF-8,
 # but zsh itself counted the two bytes of `é` as two characters. Without the
-# evaluation, it counted one.
+# evaluation, it counted one. A `.zprofile` of 2018 exports `LANG` as
+# `en_US.UTF-8` when `LANG` is empty. In a test with an empty environment, a
+# login zsh 5.9 with that file kept `LANG` at `C.UTF-8`, which `/etc/zprofile`
+# exports before `~/.zprofile` runs.
 #
 # A setup script of 2020 appends the line that loads its settings to
 # `~/.zsh_profile`. In a test with zsh 5.9 under macOS 27.3.1, a zsh that was
@@ -1524,9 +1527,9 @@ roles = ["workstation"]
 # stops on an unknown option with one `-`, like `-y`, with
 # `Argument Error: unknown flag "y"` and the exit code 1.
 # `/usr/bin` holds no `telnet`, and
-# none of `lesspipe`, `dircolors` and `clear_console`, which setup scripts run
-# only when they exist. `/etc` holds no `bash_completion` either, which a setup
-# of 2018 reads in bash only when it exists.
+# none of `lesspipe`, `dircolors`, `clear_console` and `fortune`, which setup
+# scripts run only when they exist. `/etc` holds no `bash_completion` either,
+# which a setup of 2018 reads in bash only when it exists.
 #
 # A setup script of August 2026 installs the `inetutils` formula. On macOS
 # 27.3.1, `/bin`, `/sbin`, `/usr/bin` and `/usr/sbin` hold none of `telnet`,
@@ -1724,7 +1727,13 @@ roles = ["workstation"]
 # `/usr/share/vim/vimrc` before `~/.vimrc`. That file sets `modelines` to 0,
 # with a comment that names CVE-2007-2438, so vim reads no modeline in the files
 # that it opens. It also sets `skip_defaults_vim`, so vim loads no
-# `defaults.vim` when the account has no `~/.vimrc`. Setup scripts also set
+# `defaults.vim` when the account has no `~/.vimrc`. In a test, vim then opened
+# a Python file with no syntax highlighting, no file type and no indent rule.
+# With `VIM` set to an empty folder and `VIMRUNTIME` to `/usr/share/vim/vim91`,
+# so that it read no system file, the same vim gave the file all three: it
+# loaded `defaults.vim`, which runs `syntax on` and
+# `filetype plugin indent on`. A `.vimrc` of 2018 runs these two commands
+# itself. Setup scripts also set
 # `modelines=0` and `nomodeline` in `~/.vimrc`. `/usr/share/vim/vimrc` also sets
 # `backspace=2`, the same as `indent,eol,start`, which the help of Vim 9.1 gives
 # as the default of Vim. A `.vimrc` of 2015 sets it again, for Vim 7.4 on macOS.
