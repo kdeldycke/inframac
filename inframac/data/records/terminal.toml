@@ -1164,7 +1164,11 @@ roles = ["workstation"]
 # `COLORTERM` that is not empty. `COLORTERM` alone, with no `--color=auto`,
 # showed none.
 # `/usr/bin/find` needs a folder before its expression: `find -name {file}`
-# fails with `find: illegal option -- n`.
+# fails with `find: illegal option -- n`. A report of June 2026 says that this
+# `find` has no `-quit`, the option of GNU `find` that stops at the first
+# match. On macOS 27.3.1, the manual page of `find` gives `-quit`, and
+# `find /private/tmp -maxdepth 1 -print -quit` printed one path and exited
+# with 0.
 #
 # On macOS 27.3.1, `uname` prints `Darwin`, with a capital D. So
 # `uname | grep -q darwin` finds no match there, and `uname | grep -vq darwin`
@@ -1325,6 +1329,12 @@ roles = ["workstation"]
 # exits with 1. Its manual page gives `-r` to sort by the current use of CPU,
 # and `-m` to sort by the use of memory. That `ps` also takes the IDs that
 # `xargs` gives it: `ps -o pid,args 1` printed the line of `launchd`.
+#
+# A report of July 2026 says that the `pgrep` of macOS has no `-c`, the option
+# of the `pgrep` of Linux that prints the count of the matches. On macOS 27.3.1,
+# `pgrep -c launchd` printed the usage of `pgrep`, which lists no `-c`, and
+# exited with 2. The report counts the lines of `pgrep -f {pattern}` with
+# `wc -l` instead.
 #
 # On macOS 27.3.1, the `-E` option of `ps` adds the environment of a process
 # after its command and arguments. The manual page says that this environment

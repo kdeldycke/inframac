@@ -72,6 +72,8 @@ first-seen = "27.2.1"
 #
 # A setup of 2024, which names no version of macOS, finds the files of iCloud Drive that are not on the Mac by their placeholders, named `.{name}.icloud`, and downloads each one with `brctl download {name}`. It restarts the sync with `killall bird` and `killall cloudd`. In April 2025, it added a function that downloads a file by reading its first byte, with `head -c 1`. On macOS 27.3.1, the manual page of `brctl` gives `download` and `evict`, which download and evict the local copy of the document at a path: no test checked the placeholders or these commands.
 #
+# A guide of October 2025 reads the key `ubiquityAccountIsSignedIn` of `com.apple.bird` to tell whether iCloud Drive is on. On macOS 27.3.1, neither `bird` nor the shared cache holds that key as a string, and the domain of an account that uses iCloud Drive did not hold it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/iCloudDriveCore.framework/Versions/A/Support/bird"
 starts = ["on an event", "on demand"]

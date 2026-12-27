@@ -1574,12 +1574,14 @@ added = "15.8.2"
 description = "Compiles the OpenGL shaders of apps."
 
 [agent."com.apple.cvmsCompAgent_arm64"]
+# On a laptop under macOS 27.3.1, `launchd` loads this agent in the session of an account, but its program, `/System/Library/Frameworks/OpenGLES.framework/CVMCompiler`, does not exist: `/System/Library/Frameworks` holds no `OpenGLES.framework`. The `CVMCompiler` of macOS sits in `/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries`. `launchctl print` counted no run of it.
 program = "/System/Library/Frameworks/OpenGLES.framework/CVMCompiler"
 starts = ["on demand"]
 added = "15.8.2"
 description = "Compiles the OpenGL shaders of apps."
 
 [agent."com.apple.cvmsCompAgent_arm64_1"]
+# It names the same missing program as [`com.apple.cvmsCompAgent_arm64`](com.apple.cvmsCompAgent_arm64.md). On a laptop under macOS 27.3.1, `launchctl print` counted no run of it either.
 program = "/System/Library/Frameworks/OpenGLES.framework/CVMCompiler"
 starts = ["on demand"]
 added = "15.8.2"

@@ -293,6 +293,13 @@ roles = ["desktop"]
 # service but those of Bluetooth, with `networksetup -setv6off`. On macOS
 # 27.3.1, the usage text of `networksetup` gives `-setv6automatic` to turn it
 # back on, and `-setv6LinkLocal` to keep only its link-local address.
+#
+# A setup script of November 2025 turns IPv6 off on each network service in the
+# same way, as it says that apps time out on IPv6 behind a VPN that carries IPv4
+# only. It also sets the sysctl `net.inet6.ip6.accept_rtadv` to 0 with
+# `sysctl -w`, to turn off the router advertisements of IPv6. On macOS 27.3.1,
+# that sysctl read 1 on a laptop, and `sysctl -d` printed no description of it.
+# No test checked it.
 
 # Keep the default rule for unlocking the screen. The mSCP rule
 # `os_unlock_active_user_session_disable` sets `authenticate-session-owner`, which

@@ -42,6 +42,14 @@ the mounted volumes. A setup script of 2026 says that `mdutil -a -i off` acts
 on the volumes mounted at that time, so that a volume that mounts later can
 still index. The read of `/` does not show such a volume.
 
+A setup script of October 2025 runs `mdutil -i off` on folders of the home,
+like `~/.npm` and `~/Library/Developer`, to keep them out of the index. On
+macOS 27.3.1, the synopsis of `mdutil` takes mount points, and `mdutil -s` on
+`~/Library` printed the path of the folder, then
+`Error: unknown indexing state.`, with the exit code 0. `mdutil` also carries
+the message `Must be root to run this command`. No test checked what `-i off`
+does to a folder.
+
 Setup scripts write `/Volumes` in `Exclusions` of
 `/.Spotlight-V100/VolumeConfiguration`, so that Spotlight indexes no volume
 that mounts later. A report says that, on macOS 10.14, this write failed with

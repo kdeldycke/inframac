@@ -20,6 +20,7 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.BluetoothUIService"]
+# On a laptop under macOS 27.3.1, `launchd` loads this daemon, but its program does not exist: `/System/Library/CoreServices/BluetoothUIService.app` holds its executable in `Contents/MacOS`, not at the root of the bundle, where the `Program` of the property list names it. `launchctl print` counted no run of it after 4 days.
 program = "/System/Library/CoreServices/BluetoothUIService.app/BluetoothUIService"
 starts = ["on demand"]
 added = "15.8.2"

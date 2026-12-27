@@ -302,10 +302,16 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.systemstats.analysis"]
+# On macOS 27.3.1, it runs `systemstats --daemon` as root, beside a helper that runs `systemstats --logger-helper /private/var/db/systemstats`. `systemstats --list-files` lists the files of that folder, and `systemstats --analytics-sharing-status` shows whether Share Mac Analytics sends them to Apple.
+#
+# A setup of June 2026 that names no version of macOS says that the daemons of `systemstats` take CPU. It deletes the `*.stats` files of `/private/var/db/systemstats` each week, as root, to keep the history small. No test checked it.
+#
+# On a laptop under macOS 27.3.1, 4 days after a restart, `systemstats --daemon` had used 20 seconds of CPU, and `systemstats --list-files` listed 341 files of 38 MB, the oldest 8 days old.
 program = "/usr/sbin/systemstats"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Records the statistics of power use that `systemstats` reads, in `/private/var/db/systemstats`."
 
 [daemon."com.apple.systemstats.daily"]
 program = "/usr/sbin/systemstats"

@@ -350,6 +350,19 @@ roles = ["owner"]
 # `NSStatusItem Visible FaceTime`, which stops counting once
 # `NSStatusItem VisibleCC FaceTime` exists.
 # ```
+#
+# A guide of October 2025 for macOS 26.0.1 says that no setting hides the
+# indicator of the microphone, which shows in the menu bar while an app uses
+# it: not System Settings, and not `NSStatusItem Visible AudioVideoModule` at
+# `false` in this domain. On macOS 27.3.1, `/usr/bin/system-override` reads 3
+# keys, each off on a laptop:
+# `suppress-sw-camera-indication-on-external-displays`,
+# `legacy-camera-plugins-without-sw-camera-indication` and
+# `tcc-dev-mode-modification`. Its usage says that only recoveryOS can change
+# them. Its warnings say that the first key can hide the indicator of the
+# camera in the menu bar of an external display, that the second hides it for
+# a camera plug-in that macOS does not support, and that the third can let apps
+# reach the camera, the microphone, the contacts and the files with no prompt.
 [[defaults]]
 domain = "com.apple.controlcenter"
 key = "NSStatusItem Visible BentoBox"

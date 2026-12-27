@@ -188,6 +188,8 @@ added = "15.8.2"
 [agent."com.apple.appstoreagent"]
 # Without it, iCloud and App Store requests time out in `log show`, on QUIC or UDP port 443, like a firewall block.
 #
+# A setup of July 2026 that names no version of macOS says that, after an update of macOS, this agent looped on its retries and held the CPU. It says that the loop may come from a malformed query of Apple Arcade, `recent_times`. A kill did not stop it: `launchd` started it again, into the same loop. The setup stops the agent with `SIGSTOP` while it takes more than 20% of the CPU, and resumes it with `SIGCONT` 5 minutes later. No test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 55 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AppStoreDaemon.framework/Support/appstoreagent"
 starts = ["on an event", "on demand"]
