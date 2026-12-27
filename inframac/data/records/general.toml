@@ -50,9 +50,13 @@ roles = ["owner"]
 #
 # A setup script of 2026 sets `AppleIconAppearanceTheme` of the global domain to
 # `RegularAutomatic`, for the style of icons that it names *Dark (Auto)*, apart
-# from `AppleInterfaceStyle`. On macOS 27.3.1, the Appearance pane holds *Icon &
-# widget style*, with the styles Default, Dark, Clear and Tinted, and the shared
-# cache carries that key and that value: no test checked them.
+# from `AppleInterfaceStyle`. A dotfiles repository of 2026 sets `TintedDark`,
+# then `RegularDark` for a dark Dock. On macOS 27.3.1, the Appearance pane holds
+# *Icon & widget style*, with the styles Default, Dark, Clear and Tinted. The
+# shared cache carries the key next to nine values, each a style of `Regular`,
+# `Clear` or `Tinted` with a mode of `Light`, `Dark` or `Automatic`, like
+# `ClearLight`. Next to them, it also carries `AppleIconAppearanceTintColor` and
+# `AppleIconAppearanceCustomTintColor`. No test checked these values.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleInterfaceStyleSwitchesAutomatically"

@@ -398,9 +398,17 @@ restart = ["Dock"]
 # `com.apple.dockfixup.plist` moves a tile of `/Applications/Safari.app` to
 # that target too. No test checked what the Dock shows for that tile.
 #
+# A dotfiles repository of 2026 adds web apps to `persistent-apps` by their
+# paths. The web apps of a Chromium browser are in
+# `~/Applications/Chromium Apps.localized`: the framework of Helium 0.23.4.1
+# carries that folder name. A web app that File > Add to Dock of Safari creates
+# is in `~/Applications`. No test checked these paths on macOS 27.3.1.
+#
 # A setup script of 2026 adds an app to `persistent-apps` only when the app
-# exists, so that the Dock shows no tile with a question mark. No test checked
-# what the Dock of macOS 27.3.1 shows for the tile of a missing app.
+# exists, so that the Dock shows no tile with a question mark. That dotfiles
+# repository also removes the tile of an app once it stops installing the app,
+# in a commit that calls that tile a ghost. No test checked what the Dock of
+# macOS 27.3.1 shows for the tile of a missing app.
 #
 # ```{todo}
 # On a test Mac with macOS 27.3, apply this record in a new account where one of
