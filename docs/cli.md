@@ -32,6 +32,12 @@ A setup script of 2022 says that `defaults read` with no domain, which reads eve
 In an account that opened Calendar and Contacts, on a test Mac with macOS 27.3, run `inframac learn` with no `--domain` in Terminal, and note each access that macOS asks for. If macOS asks, leave the domain that makes it ask out of the domains that `learn` reads by default.
 ```
 
+To find the keys of a setting, a setup of 2026 exports the domains twice, 3 seconds apart, before the change. It leaves out each value that changed between these two exports, and each key whose only change is a date. On a laptop under macOS 27.3.1, four exports of 13 domains, 20 seconds apart, with no change of a setting, differed in three keys: `NSLinguisticDataAssetsRequestTime` of the global domain, a date, and `DisplayInUseState` and `displaysLastCursorLocation` of `com.apple.universalaccess`. A second run of these exports found no change. `learn` prints each key that changed between its two exports.
+
+```{todo}
+On a test Mac with macOS 27.3, run `inframac learn --domain NSGlobalDomain --domain com.apple.universalaccess`. Move the pointer for a minute, but change no setting, then press a key. If `learn` prints keys, make it export the domains twice before it asks for the change, and leave out each key that changed between these two exports, and each key whose only change is a date.
+```
+
 ### Scheduled drift runs
 
 A `launchd` agent can run `check --table-format json` once a day. For the privacy controls of macOS, it is a new process: at its first run, macOS asks again for each permission that its records need. macOS gives each permission to the program that `launchd` starts, and each other job that starts the same program gets it too.

@@ -743,10 +743,12 @@ roles = ["base"]
 #
 # Each Mac gets the `jq` formula, 1.8.2 in Homebrew 7.0.22, and so does a setup
 # script of 2024. On macOS 27.3.1, `/usr/bin/jq` is jq 1.7.1: `jq --version`
-# prints `jq-1.7.1-apple`. The same script installs the `sqlite` formula. In
-# Homebrew 7.0.22, it is keg-only, as macOS provides SQLite: Homebrew links none
-# of its commands into `/opt/homebrew/bin`. On macOS 27.3.1, the command
-# `sqlite3` then runs `/usr/bin/sqlite3`, SQLite 3.54.0, unless `PATH` lists
+# prints `jq-1.7.1-apple`. A setup of 2026 calls `/usr/bin/jq` by its full path,
+# and says that macOS 15 and later include it: no test checked an older version.
+# The script of 2024 also installs the `sqlite` formula. In Homebrew 7.0.22, it
+# is keg-only, as macOS provides SQLite: Homebrew links none of its commands
+# into `/opt/homebrew/bin`. On macOS 27.3.1, the command `sqlite3` then runs
+# `/usr/bin/sqlite3`, SQLite 3.54.0, unless `PATH` lists
 # `/opt/homebrew/opt/sqlite/bin` first.
 [[packages]]
 file = "base.toml"

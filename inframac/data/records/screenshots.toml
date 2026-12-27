@@ -48,6 +48,12 @@ macos = ">=27.2.1"
 # On macOS 27.3.1, the manual page of `screencapture` says that during an
 # interactive capture, the Control key sends the capture to the clipboard.
 #
+# A setup of 2026 sets `target` to `clipboard`, or to `preview` to open each
+# screenshot in Preview, and deletes the key to save files again. On macOS
+# 27.3.1, `screencapture` and `screencaptureui` carry `clipboard`, `file`,
+# `mail`, `preview` and `messages` in one list of strings: no test checked the
+# value `preview`.
+#
 # A setup of December 2026 writes `target-screenshot` beside `target`, as the
 # newer key of that setting. On macOS 27.3.1, `screencapture` and
 # `screencaptureui` carry `target-screenshot` and `target-screenrecording`,

@@ -173,6 +173,10 @@ transcriptShareDismissed = true
 # of the plugin from `enabledPlugins`, which also turns off the plugin in the
 # scope of the user.
 #
+# A setup of 2026 says that the Code tab of the desktop app also reads this
+# file, and that a new or changed hook applies from the next session of Claude
+# Code: no test checked it.
+#
 # Claude Code 2.1.352 reads `DISABLE_TELEMETRY`, `DO_NOT_TRACK` and
 # `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`, from the environment and from the
 # `env` key of this file. Each of them stops Remote Control, which then prints

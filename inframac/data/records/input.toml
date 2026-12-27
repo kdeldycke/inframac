@@ -174,6 +174,13 @@ roles = ["owner"]
 # list that also holds `TrackpadThreeFingerTapGesture`. No test checked which
 # gesture each key sets.
 #
+# A setup of 2026 says that System Settings moves the swipes of three fingers to
+# four fingers when it turns on three finger drag. The setup does the same: with
+# the drag on, it writes `TrackpadThreeFingerDrag` at `true`, and 0 to
+# `TrackpadThreeFingerHorizSwipeGesture` and
+# `TrackpadThreeFingerVertSwipeGesture`, in both domains of the trackpad. With
+# the drag off, it writes `false` and 2: no test checked these values.
+#
 # A setup script of 2013 sets four more gesture keys to 0 in
 # `com.apple.driver.AppleBluetoothMultitouch.trackpad`: `TrackpadPinch`, for
 # the zoom with two fingers, `TrackpadRotate`, for the rotation,
@@ -340,8 +347,11 @@ roles = ["owner"]
 # `com.apple.AppleMultitouchMouse` held the same keys as this domain, with
 # `MouseButtonMode` at `OneButton` and `MouseOneFingerDoubleTapGesture` at 0. A
 # setup script of 2020 writes `TwoButton` to that domain, for the secondary
-# click of the Mouse settings. No test checked what a write of these keys
-# changes.
+# click of the Mouse settings. A setup of 2026 writes the same value to both
+# domains: `TwoButton` for a secondary click on the right side,
+# `TwoButtonSwapped` for one on the left side, and `OneButton` for none. The
+# shared cache of macOS 27.3.1 carries these three values. No test checked what
+# a write of these keys changes.
 #
 # The same laptop held `MouseTwoFingerDoubleTapGesture` at 3 and
 # `MouseTwoFingerHorizSwipeGesture` at 2 in both domains. A setup of 2026 read
