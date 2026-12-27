@@ -351,6 +351,18 @@ roles = ["base"]
 # In the same source, a run as root stops with `Don't run this as root!`,
 # outside a container. A setup of 2025 ran the installer as root at first, then
 # as the account.
+#
+# When the network cannot reach GitHub, a setup guide of 2022 clones the
+# installer from a mirror in China. It runs the `install.sh` of that clone.
+# Then it points Homebrew to that mirror, after the help page of the mirror. It
+# warns that the steps differ on Apple silicon and on Intel. In the source of
+# the installer of 2026-12-25, `install.sh` still fetches Homebrew from
+# `https://github.com/Homebrew/brew`, unless `HOMEBREW_BREW_GIT_REMOTE` names
+# another remote. Homebrew 7.0.22 then reads its API from
+# `HOMEBREW_API_DOMAIN`, by default `https://formulae.brew.sh/api`. It reads
+# its bottles from `HOMEBREW_BOTTLE_DOMAIN`, by default
+# `https://ghcr.io/v2/homebrew/core`. Its descriptions of both variables say
+# that a file missing at the mirror comes from the default domain.
 [[homebrew]]
 version = "7.0.16"
 sha256 = "577808c0d0102681ff2aa196d4b27ce64d6a07e32b44cfbad2a2a490c85a4e37"
@@ -632,6 +644,12 @@ roles = ["base"]
 # discontinued upstream: `kui` from 2026-08-30, and `intellij-idea-ce` from
 # 2026-12-09. `brew info` gives `intellij-idea` as the replacement of the
 # second one.
+#
+# A setup guide of 2022 gives 18 casks to one `brew install --cask`, among them
+# `qq`. Homebrew 7.0.22 disables that cask from 2026-12-02, as it
+# `requires a signed download URL, which is not supported by Homebrew`. In the
+# source of that release, a disabled cask fails alone. The other casks of the
+# command install, then `brew install` exits with 1.
 [[packages]]
 file = "desktop.toml"
 roles = ["desktop"]
