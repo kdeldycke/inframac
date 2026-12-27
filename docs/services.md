@@ -232,7 +232,7 @@ The *Starts* fact of a service names the keys of its property list that make `la
 
 (start-on-a-schedule)=
 [`on a schedule`](#start-on-a-schedule)
-: `StartCalendarInterval`: `launchd` starts the service at the times of the key, as `cron` does. The same page says that `launchd` starts the service at the next wake for the times that the Mac slept through, once for all of them, where `cron` skips them.
+: `StartCalendarInterval`: `launchd` starts the service at the times of the key, as `cron` does. The same page says that `launchd` starts the service at the next wake for the times that the Mac slept through, once for all of them, where `cron` skips them. A setup script of 2026 says that `launchd` skips the times that passed while the Mac was shut down: no test checked it.
 
 (start-on-a-path)=
 [`on a path`](#start-on-a-path)

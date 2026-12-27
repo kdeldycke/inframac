@@ -144,6 +144,13 @@ and `screencapture -x` for Screen Recording. It says that App Management has no
 such command and asks at the first change of an app bundle, and that Full Disk
 Access never asks. No test checked these claims.
 
+A setup script of 2026 tells whether its app has Full Disk Access with a listing
+of `~/.Trash` and `~/Library/Safari`, from a job of `launchd`. It says that
+without the access, macOS refuses both folders with `EPERM` and shows no prompt,
+while a read of `~/Downloads` shows a prompt, on which the job then waits. The
+`Info.plist` of the app gives the text of that prompt in
+`NSDownloadsFolderUsageDescription`. No test checked these claims.
+
 A report of 2026 says that, without Input Monitoring, `CGEvent.tapCreate` makes
 an event tap with no error, and the tap gets no event. The same report says that
 `CGPreflightListenEventAccess()` can return false after the grant. On macOS

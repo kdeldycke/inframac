@@ -315,6 +315,21 @@ roles = ["desktop", "owner"]
 # describes. The access waits for a person at the screen. A report that names no
 # version of macOS says that these programs also get the other privacy
 # permissions of Terminal, like Full Disk Access.
+#
+# On macOS 27.3.1, the usage of `spctl` lists `developer-mode enable-terminal`,
+# to `Add Terminal as a developer tool.` Its binary carries the messages
+# `Terminal added as a developer tool. Enable in the Privacy & Security Settings.`
+# and `failed to add Terminal as a developer tool.` Its manual page names no
+# `developer-mode`. A setup script of 2026 runs that command so that System
+# Settings shows the list of Developer Tools.
+#
+# ```{todo}
+# On a test Mac with the `workstation` role and macOS 27.3, where Privacy &
+# Security shows no list of Developer Tools, run
+# `spctl developer-mode enable-terminal` as the account at the screen. If the
+# list then shows Terminal, with its switch off, make the `privacy` record of
+# `DeveloperTool` run that command before it waits.
+# ```
 [[privacy]]
 service = "DeveloperTool"
 client = "com.apple.Terminal"
@@ -417,6 +432,21 @@ roles = ["workstation"]
 # byte, and dropped the 3 characters after it. Its manual page says that it
 # keeps only the runs of 4 printable characters or more. On macOS 27.3.1,
 # `strings` comes with the Command Line Tools.
+#
+# A setup of 2026 holds a script that removes lines from `~/.zsh_history`. That
+# script takes the lock file of zsh, `~/.zsh_history.LOCK`, and says that zsh
+# takes a lock file older than 10 seconds as abandoned. In a test with zsh 5.9.3
+# under macOS 27.3.1, `fc -W` waited 10.2 seconds on a lock file that another
+# program had just created, then wrote the history file, and left no lock file.
+# With a lock file 30 seconds old, it wrote at once. The manual page of
+# `zshoptions` of that version says that with `HIST_FCNTL_LOCK`, zsh locks the
+# file with the `fcntl` call of the system instead. In the same test, zsh wrote
+# each byte from `0x83` to `0xA2` as `0x83`, then the byte XOR `0x20`, and the
+# other bytes as they were. So `à`, of the UTF-8 bytes `C3 A0`, became
+# `C3 83 80`, which a UTF-8 decoder refuses, while `é`, of `C3 A9`, stayed as it
+# was. The same script says that a shell that stays open during the change can
+# write its old history back when it exits, so it asks to close the other
+# terminals, or to run `exec zsh` in them: no test checked it.
 #
 # On macOS 27.3.1, `/etc/zshrc` runs `/etc/zshrc_$TERM_PROGRAM`, and
 # `/etc/bashrc` runs `/etc/bashrc_$TERM_PROGRAM`, when that file exists.
@@ -2356,6 +2386,19 @@ roles = ["workstation"]
 # ASCII, which iTerm2 uses while `Use Non-ASCII Font` is true, its default. That
 # profile names a font of Powerline there, for the symbols of the agnoster theme
 # of Oh My Zsh. No test checked iTerm2.
+#
+# A setup script of 2026 maps Control-ñ, in the default profile of iTerm2, to
+# the byte `0x1f`, which Neovim reads as Control-/: on a keyboard of Spain or
+# Latin America, `/` needs Shift. It writes the entry `0xf1-0x40000` of
+# `Keyboard Map`, with `Action` 11 and `Text` `0x1f`, through `defaults export`
+# and `defaults import`. In the sources of iTerm2 3.7.11, the action 11 sends
+# the hex codes of `Text`. The key of the entry holds the character and the
+# modifier flags, here `0x40000` for Control. iTerm2 writes its own keys with
+# the key code of the key and a version after them, and still matches a key of
+# two parts by its character. The same script writes each color of the profile
+# under three keys: its name, and its name with ` (Dark)` or ` (Light)` after
+# it. In the same sources, `Use Separate Colors for Light and Dark Mode`, false
+# by default, makes iTerm2 use the last two. No test checked iTerm2.
 #
 # A guide of 2025 keeps one profile of iTerm2 as a JSON file, which the person
 # imports with *Import JSON Profiles*, in the menu *Other Actions* of the

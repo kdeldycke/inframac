@@ -789,6 +789,16 @@ formula 29.10.2 writes the completions of bash, zsh, fish and PowerShell with
 `docker completion`. The `docker-desktop` cask 4.103.0 links the completions
 of `docker` and `docker-compose` for bash, zsh and fish from the app.
 
+A setup script of November 2026 stopped installing the `docker` formula beside
+the `docker` cask. It says that Docker Desktop gives `docker` and
+`docker compose` already, and that the formula blocks the cask. In Homebrew
+7.0.22, the `docker-desktop` cask 4.103.0 and the `docker` formula 29.10.2 both
+link a completion of bash at `/opt/homebrew/etc/bash_completion.d/docker`. In
+the source of that release, a cask that finds there a link into the Cellar keeps
+that link, prints a warning like
+`It seems there is already a Bash Completion at '{target}' from formula docker; skipping link.`,
+and goes on. No test installed both.
+
 In Homebrew 7.0.22, the `stolendata-mpv` cask, which installs an `mpv.app`, is
 disabled from 2026-09-01, as it `does not pass the macOS Gatekeeper check`. A
 setup script of August 2026 calls that cask deprecated, and installs the `mpv`
@@ -818,6 +828,11 @@ setup guide of November 2026 adds it to its casks.
 In Homebrew 7.0.22, the `flameshot` cask 15.0.0, a screenshot tool, is
 disabled from 2026-09-01 too, for the same reason. A Brewfile of January 2026
 lists it.
+
+In Homebrew 7.0.22, the `openemu` cask 2.4.1, an emulator of game consoles, is
+disabled from 2026-09-01 too, for the same reason. Its caveats say that it was
+built for Intel Macs and needs Rosetta 2. A setup script of 2026 installed it in
+August 2026, and dropped it in October 2026.
 
 In Homebrew 7.0.22, the three casks of Wine, `wine-stable` 11.0_1,
 `wine@devel` 11.16 and `wine@staging` 11.16, are disabled from 2026-09-01
@@ -940,14 +955,23 @@ files, only `font-sauce-code-pro-nerd-font` 3.5.1 puts files in a home folder:
 its 42 font files. The Monokai Soda profile of Terminal names the regular one,
 `SauceCodeProNF`. A setup script of 2026 for macOS 26.0.1 says that `NSFont`
 may not find a font that a cask has just installed, until the account logs out
-and in, or opens Font Book once: no test checked it. A dotfiles repository of
-2026 says that `system_profiler SPFontsDataType` listed the fonts of a cask 14
-seconds after Homebrew put their files in `~/Library/Fonts`, and that macOS
-also reads the fonts of a subfolder, like `~/Library/Fonts/Licensed`: no test
-checked these claims. On a laptop under macOS 27.3.1, that command took 8.8
-seconds, and listed 274 font files. The `--fontdir` option,
-which `HOMEBREW_CASK_OPTS` gives to each cask command, picks another folder,
-like `/Library/Fonts`.
+and in, or opens Font Book once: no test checked it. Another setup script of
+2026 says that on new installs of macOS 27.0, `system_profiler SPFontsDataType`
+often listed none of the font files that a cask had put in `~/Library/Fonts`,
+until the next login: its two runs on two new virtual machines both showed it.
+That script then registers each file with `CTFontManagerRegisterFontsForURL`, in
+the scope `kCTFontManagerScopeUser`, and says that the list then shows the files
+within 30 seconds. It also says that the call can answer that a file is
+registered already, while the list lacks the file, and still loads it. In the
+SDK of macOS 27.3, that scope has the value of `kCTFontManagerScopePersistent`,
+which keeps a font for each process of the account, in this session and the next
+ones. A dotfiles repository of 2026 says that `system_profiler SPFontsDataType`
+listed the fonts of a cask 14 seconds after Homebrew put their files in
+`~/Library/Fonts`, and that macOS also reads the fonts of a subfolder, like
+`~/Library/Fonts/Licensed`: no test checked these claims. On a laptop under
+macOS 27.3.1, that command took 8.8 seconds, and listed 274 font files. The
+`--fontdir` option, which `HOMEBREW_CASK_OPTS` gives to each cask command, picks
+another folder, like `/Library/Fonts`.
 On macOS 27.3.1, that folder belongs to root and to the group `admin`, with the
 mode `drwxrwxr-t`, so an administrator writes there without `sudo`. The
 template of the data volume puts one file there: `Arial Unicode.ttf`, a link to
