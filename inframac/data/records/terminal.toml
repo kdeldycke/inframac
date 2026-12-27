@@ -930,7 +930,9 @@ roles = ["workstation"]
 # The zsh of macOS is `/bin/zsh`, and no `/usr/bin/zsh` exists. A setup script
 # of 2025 ran `chsh -s /usr/bin/zsh` on every system but Android, a path that
 # `/etc/shells` does not list. A setup guide of 2025 restarts the Mac after
-# `chsh`, so that the new login shell takes effect: no test checked it.
+# `chsh`, so that the new login shell takes effect. A setup guide of 2026
+# closes Terminal and opens a new window in place of the restart. No test
+# checked either claim.
 #
 # A report on OS X 10.11.6 says that Terminal could not open a shell once the
 # login shell of the account named a shell that was not installed. A report of
