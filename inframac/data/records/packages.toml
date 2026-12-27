@@ -190,6 +190,15 @@
 # `error: cannot run gpg: No such file or directory`, then
 # `fatal: failed to write commit object`, and exited with 128.
 #
+# A setup guide of 2020 sets `push.default` and `pull.default` to `current`
+# with `git config --global`. On macOS 27.3.1, the `git` of the Command Line
+# Tools 27.3 wrote both keys with no error. Its `git help --config` lists
+# `push.default` and five `pull` keys, like `pull.ff` and `pull.rebase`, but no
+# `pull.default`. In a test, a local branch had no upstream, and the remote had
+# a branch of the same name. There, `git pull` failed with
+# `There is no tracking information for the current branch.` and the exit code
+# 1, with or without `pull.default`.
+#
 # A setup guide of 2016 puts the ignore rules of Git for every repository in
 # `~/.gitignore_global`. On macOS 27.3.1, the `gitconfig` of the Command Line
 # Tools sets no `core.excludesFile`, and the manual page of `gitignore` gives
@@ -521,6 +530,12 @@ roles = ["base"]
 # A setup script of 2020 installs casks with `brew cask install`. On Homebrew
 # 7.0.22, that command prints `Error: Invalid usage: Unknown command: brew cask`
 # and exits with 1. `brew install --cask` installs a cask.
+#
+# A setup guide of 2017, still kept in 2025, runs `brew install cask`, for the
+# tool of Homebrew that installs apps. In Homebrew 7.0.22, `cask` is a formula,
+# version 0.9.1, and no cask has that name. `brew info` describes the formula as
+# `Emacs dependency management`, and lists `coreutils` and `emacs` as its
+# dependencies. So that command installs Emacs.
 [[packages]]
 file = "desktop.toml"
 roles = ["desktop"]
