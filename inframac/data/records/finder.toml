@@ -512,6 +512,21 @@ restart = ["Finder"]
 # `osascript -e 'tell application "Finder" to delete POSIX file "{path}"'`. The
 # scripting dictionary of Finder of macOS 27.3.1 describes `delete` as
 # `Move an item from its container to the trash`.
+#
+# A Brewfile of 2026 lists that formula with `link: true`. In Homebrew 7.0.22,
+# `brew bundle` then links a keg-only formula with `brew link --force`, which
+# links its `trash` into `/opt/homebrew/bin`. `brew bundle dump` writes
+# `link: true` for each keg-only formula that is linked.
+#
+# A dotfiles repository of 2026 makes `rm` an alias of `trash`, and says that
+# `trash` fails on a missing path. In a test under macOS 27.3.1,
+# `/usr/bin/trash` printed
+# `# Error attempting to move {path} to the trash folder` for each missing path,
+# with `NSCocoaErrorDomain Code=4`. It then exited with 5. Its manual page says
+# that `-s` makes it exit with an error when a move fails. With `-s`, it stopped
+# at the first error with `Terminating due to errors.`, and also exited with 5.
+# It refused `-f`, `-r` and `-rf`, options of `rm`, with
+# `# Un-recognized argument -f at index 1` and the exit code 1.
 
 # Disable the warning before emptying the Trash
 [[defaults]]

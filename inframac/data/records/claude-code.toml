@@ -222,6 +222,12 @@ transcriptShareDismissed = true
 # each zsh that is not interactive, for the same reason. No test checked whether
 # the snapshots of Claude Code keep that option.
 #
+# A dotfiles repository of December 2026 defines its aliases of `ls`, to `eza`,
+# and of `rm`, to `trash`, only while `CLAUDECODE` is not set. It says that the
+# agents need the plain output of `ls`. It adds that `trash` fails on a missing
+# path, which stops a chain of `&&`. No test checked whether the snapshots of
+# Claude Code then hold neither alias.
+#
 # On a desktop under macOS 27.3.1, the zsh of the Bash tool of Claude Code
 # 2.1.352 was a login shell, and not an interactive one. So each command reads
 # `~/.zprofile` and not `~/.zshrc`, as the manual page of zsh says. A setup of

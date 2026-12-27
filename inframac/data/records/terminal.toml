@@ -950,6 +950,16 @@ roles = ["workstation"]
 # median of 25 runs, the shell took 316.5 ms, and 26.1 ms when it set `fpath`
 # before one `compinit`.
 #
+# A `.zshrc` of May 2026 runs `compinit` only once in each shell, also when
+# `source` reads the file again. It says that a second run after the plugins
+# load makes `compdump` build an alternation pattern of more than 600 functions,
+# too long for zsh. On macOS 27.3.1, `compdump` in
+# `/usr/share/zsh/5.9/functions` joins with `|` the names of all the functions
+# whose names start with `_`. It looks for files of these names in each folder
+# of `fpath`, for the `autoload` line of the dump file. In a test with zsh 5.9
+# under that version, that pattern gave no error with 601 or with 8001 such
+# functions. The test set the options that `compdump` sets.
+#
 # A setup of June 2026 says that the default `fpath` of some zsh bottles of
 # Homebrew named a folder like `share/zsh/5.9.1/functions`, which did not exist
 # once Homebrew had moved the bottle into its prefix. `is-at-least` and
