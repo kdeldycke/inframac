@@ -562,6 +562,18 @@ copies the `op` command of 1Password to `/usr/local/bin`, as root, as it says
 that the integration of the app with its command needs that path. No test
 checked these claims.
 
+`--require-sha` in `HOMEBREW_CASK_OPTS` makes Homebrew refuse each cask whose
+`sha256` is `:no_check`. On macOS 27.3.1, with that variable,
+`brew fetch --cask google-chrome` of Homebrew 7.0.22 stopped before any
+download, with
+`Error: Cask 'google-chrome' does not have a sha256 checksum defined.`
+and the exit code 1. In the cask data that Homebrew downloaded on 2026-12-26,
+2781 of the 7965 casks had no checksum, like `google-chrome`, `spotify` and
+`google-drive`. Each cask of the package files has one. The source shows that
+`--force` lifts the option for `brew install`, `brew upgrade` and
+`brew reinstall` when it comes from `HOMEBREW_CASK_OPTS`. A dotfiles repository
+of 2021 to 2025 exports it from `~/.zshenv`.
+
 A setup script of 2024 installs Homebrew in `~/Applications/homebrew`, for an
 account that is not an administrator. In Homebrew 7.0.22, a bottle whose cellar
 is `:any` or `:any_skip_relocation` installs in any prefix. Homebrew patches the

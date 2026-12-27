@@ -305,6 +305,11 @@ roles = ["workstation"]
 # `$ZDOTDIR/.zsh_sessions`. A `HISTFILE` set in `$ZDOTDIR/.zshrc` held. A
 # `~/.zshenv` of 2025 also exports `ZSH_SESSION_DIR`, a name that neither file
 # reads.
+# Another `~/.zshenv` of 2025 exports `ZSH_DISABLE_SESSION_HISTORY=1`, to turn
+# off the history of each window. Under macOS 27.3.1, no startup file of `/etc`
+# reads that name, and neither `/bin/zsh` nor the files of `/usr/lib/zsh` and
+# `/usr/share/zsh` carry it. `/etc/zshrc_Apple_Terminal` turns that history off
+# with `SHELL_SESSION_HISTORY=0`.
 #
 # On macOS 27.3.1, `/etc/zshrc` binds Delete, Home, End, Up and Down, with the
 # sequences of the terminfo entry of `TERM`, in the `main` keymap of zsh. The
