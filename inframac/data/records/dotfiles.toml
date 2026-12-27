@@ -18,6 +18,14 @@ roles = ["owner"]
 # empty folder with the link. For a folder that held a file, it failed with
 # `ln: {folder}: Directory not empty` and the exit code 1, and made no link.
 #
+# A dotfiles repository of 2026 links its folders with `ln -sfn`, and says that
+# `ln -sf`, run a second time, put a link inside the linked folder. On macOS
+# 27.3.1, with `{link}` already a link to `{folder}`,
+# `/bin/ln -sf {folder} {link}` exited with 0 and made a second link inside
+# `{folder}`, which points to `{folder}`. With `-n`, it replaced `{link}`. The
+# manual page of `ln` says that `-h`, the same as `-n`, does not follow a target
+# that is a link, which is most useful with `-f`.
+#
 # On macOS 27.3.1, the data volume ignores the case of names. In a folder with a
 # link `Linux` to `linux`, the path `linux/README.md` goes through that link,
 # which names itself: `cat` fails with `Too many levels of symbolic links`.

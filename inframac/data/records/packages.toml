@@ -527,11 +527,13 @@ roles = ["base"]
 #
 # A dotfiles repository of 2026 sets `extensions.autoUpdate` to `false`. In VS
 # Code 1.148.0, that setting takes `on` or `off`, with `on` as its default, and
-# VS Code reads `false` as `off`. With `on`, VS Code downloads and installs the
-# updates of the enabled extensions from an online service of Microsoft, but
-# not on a metered connection. The setting `extensions.autoUpdateDelay`, 12 by
-# default, holds back each automatic update for that many hours after the
-# publication of the update. The delay does not apply to the publishers that
+# VS Code reads `false` as `off`. When a window opens, it also writes `off` in
+# place of `false`, and `on` in place of `true`, in each settings file that
+# holds the setting. With `on`, VS Code downloads and installs the updates of
+# the enabled extensions from an online service of Microsoft, but not on a
+# metered connection. The setting `extensions.autoUpdateDelay`, 12 by default,
+# holds back each automatic update for that many hours after the publication of
+# the update. The delay does not apply to the publishers that
 # `trustedExtensionPublishers` of `product.json` names: `microsoft`, `github`
 # and `openai`. The policies `ExtensionsAutoUpdate` and
 # `ExtensionsAutoUpdateDelay` set the two settings.

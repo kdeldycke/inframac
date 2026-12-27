@@ -106,6 +106,11 @@ roles = ["server", "admin"]
 # `~/Library/Screen Savers/Aerial.saver` and `type` at 0. No test checked what
 # macOS does with a `path` that does not exist.
 #
+# A dotfiles repository of 2026 leaves the choice of the screen saver to System
+# Settings, as it says that macOS no longer applies a choice that `defaults`
+# writes in a reliable way. On macOS 27.3, `WallpaperAgent` keeps that choice in
+# its store, with the wallpaper: the records of `aerial.toml` write it there.
+#
 # A setup script of 2015 writes the same `moduleName` and `type`, with `path` at
 # `/System/Library/Screen Savers/Shell.qtz`, a Quartz Composer file. On macOS
 # 27.3.1, that folder holds no `.qtz` file. The script also sets `showClock` of

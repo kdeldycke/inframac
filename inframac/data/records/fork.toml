@@ -25,6 +25,18 @@ value = "~"
 roles = ["workstation", "owner"]
 
 # Set font.
+#
+# On macOS 27.3.1, with the cask `font-sauce-code-pro-nerd-font` 3.5.1 of
+# Homebrew, CoreText found no font named `SauceCodeProNerdFontComplete-Regular`,
+# and gave Helvetica in its place. The PostScript names of the fonts of that
+# cask start with `SauceCodeProNF`, like `SauceCodeProNFM` for the regular style
+# of its Mono variant.
+#
+# ```{todo}
+# On a workstation under macOS 27.3.1, open a diff in Fork, and read the font
+# that it shows. If it is not Source Code Pro, write `SauceCodeProNFM` in place
+# of `SauceCodeProNerdFontComplete-Regular`.
+# ```
 [[defaults]]
 domain = "com.DanPristupov.Fork"
 key = "diffFontName"

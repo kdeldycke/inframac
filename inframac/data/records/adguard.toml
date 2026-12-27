@@ -223,7 +223,9 @@ roles = ["workstation", "owner"]
 # `/opt/homebrew/etc/openssl@4/cert.pem` links to: first the roots of that
 # keychain that macOS trusts for TLS, then those of macOS and of Mozilla. A root
 # that the keychain gets later enters the file at the next upgrade of the
-# formula, or with `brew postinstall ca-certificates`.
+# formula, or with `brew postinstall ca-certificates`. The formula reads no
+# keychain of an account, so a root that only the login keychain holds stays out
+# of the file.
 #
 # Node 26.15.1 of Homebrew adds the roots that an administrator trusts, like
 # that of AdGuard, with `--use-system-ca` or `NODE_USE_SYSTEM_CA=1`. A setup of
