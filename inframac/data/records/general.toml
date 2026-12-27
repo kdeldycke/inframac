@@ -637,6 +637,16 @@ tested = { "27.2.1" = "works" }
 # `override-picture-path`, the key of the profile above: no test checked a
 # `Background` written this way.
 #
+# A dotfiles repository of 2024 holds, commented out, a write of
+# `SystemWallpaperURL` in `com.apple.wallpaper`: the file URL of an aerial video
+# in `/Library/Application Support/com.apple.idleassetsd/Customer/4KSDR240FPS`.
+# On macOS 27.3.1, `WallpaperAgent` and `WallpaperAerialsExtension` carry that
+# key beside keys of the manifest of the aerials, like
+# `AerialManifestURLOverride` and `LastAerialDownloadDate`. That version has no
+# `/Library/Application Support/com.apple.idleassetsd`: each account keeps the
+# aerials in `~/Library/Application Support/com.apple.wallpaper/aerials`. No
+# test checked what `SystemWallpaperURL` holds.
+#
 # A report on OS X 10.11 found the solid colors in
 # `/Library/Desktop Pictures/Solid Colors`. It says that a custom color is a PNG
 # file of 128 by 128 pixels, and that a GIF file did not work. On macOS 27.3.1,
@@ -1106,4 +1116,8 @@ roles = ["admin", "guest"]
 # Standard Additions says that a number given directly to `set volume` is the
 # output volume, from 0 to 7. It marks that form as deprecated: the command
 # then ignores its other parameters. Its `output volume` parameter takes an
+# integer from 0 to 100.
+#
+# A dotfiles repository of 2024 sets the volume of the microphone with
+# `set volume input volume`, at 0 by default. That parameter also takes an
 # integer from 0 to 100.

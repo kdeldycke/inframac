@@ -596,6 +596,19 @@ roles = ["owner"]
 # A setup script of 2020 writes `FlashDateSeparator`, with no `s` at the end. No
 # system binary of macOS 27.3.1 carries that key, where the shared cache carries
 # `FlashDateSeparators`, so the write changes nothing.
+#
+# A dotfiles repository of 2024 hides the clock in three domains. It deletes
+# `NSStatusItem Visible com.apple.menuextra.clock` and
+# `NSStatusItem Preferred Position com.apple.menuextra.clock` of
+# `com.apple.systemuiserver`. It sets `ClockEnabled` of
+# `com.apple.MenuBarClock` to `false`, and `NSStatusItem Visible Clock` of
+# `com.apple.controlcenter` to 0. In an account under macOS 27.3.1, none of
+# these domains held a key of the clock, and `com.apple.MenuBarClock` did not
+# exist. The shared cache of that version carries that name beside
+# `ClockDigital`, `Use24HourClock` and the message
+# `Impossible to remove file at path:%@ error:%@`. A scan cannot tell for
+# `ClockEnabled`, a key of 12 bytes: no test checked whether these writes hide
+# the clock.
 
 # On macOS 15.3.2, each app keeps the positions of its menu bar items in its own
 # `defaults` domain, which a drag with Command held updates. A report of 2024

@@ -222,6 +222,17 @@ roles = ["owner"]
 # `lint-records` reads no kernel extension: it finds `DragLock` in the shared
 # cache alone, and `TrackpadHandResting` in no binary.
 #
+# A dotfiles repository of 2024 writes four more keys to
+# `com.apple.driver.AppleBluetoothMultitouch.trackpad`: `TrackpadScroll` and
+# `TrackpadHorizScroll` at 1, `TrackpadThreeFingerDoubleTapGesture` at 2, and
+# `showMissionControlGestureEnabled` at `true`. On macOS 27.3.1,
+# `DefaultMultitouchPreferences` gives `true` to `TrackpadScroll` and 1 to
+# `TrackpadHorizScroll`, and names neither of the last two keys. The shared
+# cache carries `TrackpadThreeFingerDoubleTapGesture` in a list of keys of the
+# trackpad, beside `com.apple.trackpad.threeFingerDoubleTapGesture`. The Dock
+# and the extensions of the Trackpad settings carry
+# `showMissionControlGestureEnabled`: no test checked these two keys.
+#
 # A setup script of 2026 writes to both domains of the trackpad the values of
 # the gestures that one Mac held. It gives 1 to
 # `TrackpadThreeFingerHorizSwipeGesture` and
@@ -451,6 +462,15 @@ roles = ["owner"]
 # that 0, 1 and `false` are the defaults of macOS. The shared cache of macOS
 # 27.3.1 carries the five keys, and Preview carries `closeViewZoomMode`: no test
 # checked them.
+#
+# A dotfiles repository of 2024 writes four more keys of the zoom in that
+# domain: `closeViewDesiredZoomFactor` as the string `1.1`,
+# `closeViewZoomDisplayID` at 0, and `closeViewZoomFactor` and
+# `closeViewZoomFactorBeforeTermination` as booleans at `true`. On a Mac under
+# macOS 27.3.1, that domain held the first key as a float, the second as an
+# integer at 0, and the last two as floats at 1. The shared cache of that
+# version carries the four keys beside the other keys of the zoom: no test
+# checked how the zoom reads a string or a boolean in their place.
 
 # Setup scripts set `com.apple.keyboard.fnState` of the global domain to
 # `false`, so that the keys of the top row run the features printed on them.
