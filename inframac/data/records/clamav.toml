@@ -2,6 +2,15 @@
 # agent starts the script, not zsh with the script inline, so Background Items
 # lists the agent under the name of the script. The scan refreshes the
 # signatures first, so its first run fetches them.
+#
+# On macOS 27.3.1, ClamAV scans only on demand. The `clamav` 1.5.5 formula of
+# Homebrew installs no `clamonacc`, the on-access scanner of ClamAV. The manual
+# of ClamAV says that on-access scanning is only for Linux, where it uses the
+# fanotify API of the kernel. The formula also defines the `sh.brew.clamav`
+# service, which `sudo brew services start clamav` installs as a LaunchDaemon.
+# Its property list starts `clamd --foreground` as root at each startup, and
+# again each time it stops. That daemon listens on a socket and scans files on
+# demand, for a client like `clamdscan`.
 
 # The configuration of freshclam: Homebrew ships a sample alone, whose `Example`
 # line stops freshclam. `once` writes the file only where none exists.
