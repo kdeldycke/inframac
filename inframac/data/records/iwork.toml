@@ -4,6 +4,10 @@
 # under 409183694, 409201541 and 409203825, the IDs of these apps in a Brewfile
 # that `brew bundle dump` wrote on a Mac in May 2026. The `mas` section of a
 # packages file names each app by its ID.
+#
+# A setup guide of November 2026 for macOS 27 says that
+# *Erase All Content and Settings* removes Keynote, Pages and Numbers, like the
+# other apps of the App Store: no test checked it.
 
 # Skip the first-run screens of Keynote and Numbers, which the App Store now
 # ships as "Keynote Creator Studio" and "Numbers Creator Studio".

@@ -68,6 +68,14 @@ launchChromeImportPrompt = "dismissed"
 # 27.3.1, with Claude Desktop 20.3155.1, that key held the name of the Mac, and
 # `localAgentModeTrustedFolders` the list of the trusted folders.
 
+# A setup of November 2026 for macOS 27 says that in the shell of the Linux VM
+# of Claude Desktop, each file named `.zshrc` or `.zprofile` fails to open with
+# `Permission denied`, even in a repository. So do `~/.claude/CLAUDE.md` and the
+# file that it links to. The `app.asar` of Claude Desktop 20.3155.1 lists the
+# startup files of shells, like `.zshrc`, `.zshenv` and `.zprofile`, in a group
+# named `shell-startup`. Beside it, the groups `ssh`, `git` and `claude` name
+# folders like `.ssh` and `.claude`. No test checked what the VM can read.
+
 # Claude Desktop 20.3155.1 writes its Quick Actions to `~/Library/Services`, as
 # `Claude - {id}.workflow`, from templates that the app carries. On a Mac under
 # macOS 27.3.1, that folder held `Claude - ask.workflow`,

@@ -193,6 +193,13 @@
 # 2026 writes such a section for each of these two hosts, with the helper
 # `!/opt/homebrew/bin/gh auth git-credential`.
 #
+# On macOS 27.3.1, `gh auth setup-git --hostname github.com --force` of gh
+# 2.108.0 wrote these two sections into `~/.gitconfig`, each with an empty
+# `helper =` line before that helper. `gh auth login` asks
+# *Authenticate Git with your GitHub credentials?*, and a setup of November
+# 2026 says that a Yes writes them there too. It answers No, and keeps them in
+# `~/.gitconfig.local`, which its `~/.gitconfig` includes.
+#
 # A dotfiles repository of 2026 sets `credential.helper` to `store` in
 # `~/.gitconfig`, with no empty `helper =` line before it. With the same `git`,
 # `git config --get-all credential.helper` then lists `osxkeychain`, then
@@ -805,6 +812,12 @@ roles = ["desktop"]
 # `~/Library/Application Scripts`.
 #
 # On that Mac, these four folders held 2.4 GB.
+#
+# A setup script of November 2026 for macOS 27 deletes
+# `/Applications/GarageBand.app`, `/Applications/iMovie.app` and
+# `/Library/Application Support/GarageBand` with `sudo rm -rf`. It says that
+# macOS refuses to delete the apps when the terminal lacks App Management, and
+# that a drag of the apps to the Trash then works: no test checked it.
 #
 # ```{todo}
 # On a test Mac with the `workstation` role, sign in to the App Store with an

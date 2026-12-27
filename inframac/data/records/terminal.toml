@@ -129,6 +129,14 @@ roles = ["desktop", "owner"]
 # 832. A dotfiles repository of 2026 sets the Mono variant of another Nerd Font
 # in Terminal, and says that it keeps the icons in one cell.
 #
+# In Homebrew 7.0.22, the cask `font-meslo-for-powerlevel10k` 2.3.3 puts four
+# files in `~/Library/Fonts`, like `MesloLGS NF Regular.ttf`. The cask
+# `font-meslo-lg-nerd-font` 3.5.1 puts 72 files of 18 families there, like
+# `MesloLGSNerdFont-Regular.ttf`. A setup of November 2026 says that the first
+# gives *MesloLGS NF*, the Meslo patched for the prompt Powerlevel10k, and the
+# second a font of another name, *MesloLGS Nerd Font*. No test checked the names
+# of the fonts.
+#
 # In a profile, the keys that start with `Show` and end with `InTitle` hold the
 # items of the title of a window, in the Window tab. On macOS 27.3.1, the nib
 # binds *Active process name* to `ShowActiveProcessInTitle`, *Arguments* to
@@ -581,6 +589,14 @@ roles = ["workstation"]
 # 2026 puts `/Library/TeX/texbin` first in `PATH` from its `.zshrc`. The
 # download page of MacTeX says that this path is a link to the folder of the
 # commands of TeX Live.
+#
+# A setup of November 2026 for macOS 27 says that the `biber` of TeX Live 2026,
+# a universal binary, calls `lipo` on its first run. It calls it again once
+# macOS has deleted the copy that it unpacked in the temporary folder. That call
+# can fail with `extracting arm64 binary with lipo failed`, and `biber` then
+# stops. So the setup replaces the file with its `arm64` part, from
+# `lipo -thin arm64`. It says that `tlmgr update` and each new year of TeX Live
+# bring the universal file back. No test checked it.
 #
 # A dotfiles repository of 2026 evaluates the output of `locale` in `~/.zshenv`
 # when `LANG` is empty. On macOS 27.3.1, `locale` in an empty environment prints
@@ -2184,6 +2200,13 @@ roles = ["workstation"]
 # In the sources of iTerm2 3.7.11, a profile keeps 1000 lines of scrollback by
 # default, in `Scrollback Lines`. Its option *Unlimited scrollback* sets
 # `Unlimited Scrollback` to true. No test checked iTerm2.
+#
+# In the sources of iTerm2 3.7.11, the advanced setting
+# *Use P3 as default color space? If No, sRGB will be used.*, the key `P3` of
+# `com.googlecode.iterm2`, is on by default. With it on, iTerm2 reads a 24-bit
+# color of an escape sequence as Display P3, not sRGB. A setup of November 2026
+# sends the colors of its prompt to iTerm2 converted to Display P3, and their
+# sRGB values to other terminals. No test checked iTerm2.
 #
 # A setup of 2026 says that `sudo` drops `TERMINFO`, which Ghostty sets to a
 # folder in its bundle. In a session of Ghostty, it adds

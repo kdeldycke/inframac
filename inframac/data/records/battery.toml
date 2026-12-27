@@ -124,6 +124,17 @@ roles = ["base"]
 # Mac from idle sleep while a tty, like that of a remote login session, is
 # active.
 #
+# A setup guide of June 2026 for macOS 26 says that each maintenance wake of a
+# MacBook woke the Studio Display connected to it. The fan of the display then
+# ran every 15 to 20 minutes while the MacBook slept. The guide names the wake
+# reasons `rtc/SleepService`, `rtc/Maintenance` and `wifibt ... E_TKO_TCP` of
+# `pmset -g log`. It sets `powernap` to 0 on all supplies and `tcpkeepalive` to
+# 0 on the charger to stop these wakes. It says that a major update of macOS can
+# set both values back: no test checked it. On a laptop with Apple silicon under
+# macOS 27.3.1, with `powernap` at 0 and `tcpkeepalive` at 1, `pmset -g log`
+# still showed a `DarkWake` with `rtc/Maintenance` about once an hour on
+# battery, each for less than a minute.
+#
 # A setup script of 2021 sets `darkwakes` to 0 on battery and on the charger,
 # for Power Nap. In the source of `pmset` for macOS 26.5, `darkwakes` is a
 # second name of `powernap`. Both set the `DarkWakeBackgroundTasks` and

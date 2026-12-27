@@ -485,7 +485,11 @@ report adds that `--force` makes Homebrew replace the app. In Homebrew 7.0.22,
 `brew upgrade --greedy`, or `HOMEBREW_UPGRADE_GREEDY`, also upgrades the casks
 with `version :latest`, and the casks marked `auto_updates` that a plain upgrade
 skips. A shell alias of 2023 gives `-g`, its short form, to
-`brew upgrade --cask`.
+`brew upgrade --cask`. A setup guide of November 2026 says that `brew pin`
+does not work on casks, and upgrades the formulae and the casks apart.
+`brew pin` takes casks from Homebrew 5.1.12. The help of `brew pin` in Homebrew
+7.0.22 says that a pinned cask marked `auto_updates` can still update itself
+outside Homebrew.
 
 On Homebrew 7.0.22, `brew install --cask` stops when `/Applications` already
 holds the app of the cask, like an app installed by hand. Its error starts with

@@ -61,7 +61,9 @@ roles = ["owner"]
 # shared cache carries the key next to nine values, each a style of `Regular`,
 # `Clear` or `Tinted` with a mode of `Light`, `Dark` or `Automatic`, like
 # `ClearLight`. Next to them, it also carries `AppleIconAppearanceTintColor` and
-# `AppleIconAppearanceCustomTintColor`. No test checked these values.
+# `AppleIconAppearanceCustomTintColor`. A setup script of November 2026 writes
+# the name `Orange` to the first of these two keys. No test checked these
+# values.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleInterfaceStyleSwitchesAutomatically"
@@ -141,7 +143,9 @@ roles = ["owner"]
 # and `FontSizeCategory` in `com.apple.finder`, in an account under
 # macOS 27.0.1. On macOS 27.3.1, the extension of the Accessibility settings
 # carries both keys, and Finder carries `FontSizeCategory`: no test checked
-# which setting writes them.
+# which setting writes them. A setup script of November 2026 writes
+# `UICTContentSizeCategoryL` to the first key, for the text size L. That
+# extension carries this value and `UICTContentSizeCategoryXL`.
 
 # Always show scrollbars
 #
@@ -946,6 +950,14 @@ value = false
 roles = ["owner"]
 
 # Disable smart quotes as they’re annoying when typing code
+#
+# On macOS 27.3.1, the Keyboard settings also carry the labels
+# *For double quotes* and *For single quotes*. Of the system binaries, only
+# theirs carries `KB_DoubleQuoteOption` and `KB_SingleQuoteOption`, and the
+# shared cache carries `NSUserQuotesArray`. A setup script of November 2026
+# writes `«abc»` and `‘abc’` to the first two keys of the global domain, and the
+# array `«`, `»`, `‘`, `’` to the third. No test checked which key decides the
+# marks that the smart quotes use.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticQuoteSubstitutionEnabled"
