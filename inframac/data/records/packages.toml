@@ -275,6 +275,13 @@
 # with `error: There was a problem with the editor 'vi'`, and sets
 # `core.editor` to `/usr/bin/vim`: no test checked the error.
 #
+# A dotfiles repository of 2026 sets `core.editor` to `code --wait`, the command
+# of Visual Studio Code. In a test with no `code` in `PATH`, the same `git` and
+# the `git` of Homebrew, version 2.98.0, stopped a `git commit` with no message.
+# Each one printed `code --wait: code: command not found` and
+# `error: there was a problem with the editor 'code --wait'`, then
+# `Please supply the message using either -m or -F option.`, and exited with 1.
+#
 # A setup script of 2020 has a step that sets `commit.gpgsign` to `true` with
 # `git config --global`, and no step that installs GnuPG. macOS 27.3.1 ships no
 # `gpg` program. In a test with no `gpg` in `PATH`, the same `git` and the `git`
@@ -306,6 +313,27 @@
 # `warning: gpg.ssh.defaultKeyCommand failed: Could not open a connection to your authentication agent.`,
 # then `error: user.signingKey needs to be set for ssh signing` and
 # `fatal: failed to write commit object`, and exited with 128.
+#
+# Another dotfiles repository of 2026 signs with SSH too, and sets
+# `user.signingKey` to a path that starts with `~/`. In a test with no agent,
+# each `git` signed a commit with `~/.ssh/{key}` and with `~/.ssh/{key}.pub`.
+# With `$HOME/.ssh/{key}.pub`, each one failed with
+# `error: Couldn't load public key $HOME/.ssh/{key}.pub: No such file or directory?`,
+# then `fatal: failed to write commit object`, and exited with 128.
+#
+# The same repository keeps in `~/.gitconfig` the `[filter "lfs"]` section that
+# `git lfs install` writes, with `required = true`. On macOS 27.3.1, the Command
+# Line Tools 27.3 hold no `git-lfs`, and `git lfs version` fails with
+# `git: 'lfs' is not a git command. See 'git --help'.` In a test with that
+# section and no `git-lfs` in `PATH`, each `git` failed to check out a clone of
+# a repository whose `.gitattributes` marks a file with `filter=lfs`. Each one
+# printed `git-lfs filter-process: git-lfs: command not found`, then
+# `warning: Clone succeeded, but checkout failed.`, and exited with 128.
+# `git status` in the clone then listed each file of the repository as deleted.
+# Between these lines, the `git` of the Command Line Tools printed
+# `fatal: the remote end hung up unexpectedly`, and the `git` of Homebrew
+# `fatal: {file}: smudge filter lfs failed`. A `git add` of such a file printed
+# the same first line, and exited with 128.
 #
 # A dotfiles repository of 2021 to 2024 sets `textconv` of `[diff "bin"]` to
 # `hexdump --canonical --no-squeezing`, to show the bytes of each binary file

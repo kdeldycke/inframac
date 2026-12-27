@@ -1387,6 +1387,15 @@ roles = ["workstation"]
 # there, and so did the rest of the `zsh -c` command, with the exit code 1.
 # `/bin/bash` 3.2.57 ran the same function with no error.
 #
+# A `.zshrc` of 2025 to 2026 defines a function `reset` that runs
+# `git reset --hard` when Return answers its prompt. On macOS 27.3.1,
+# `/usr/bin/reset` is a link to `tset`. The manual page of `tset` says that
+# `reset` restores the modes of the terminal, which helps after a program dies
+# and leaves the terminal in an abnormal state. In zsh 5.9, a function runs
+# before a command of `PATH` with the same name: in a test, `whence -w reset`
+# printed `reset: function`. So with that `.zshrc`, `reset`, typed to repair a
+# terminal, asks for Return, then runs `git reset --hard` in the current folder.
+#
 # Dotfiles repositories put a `.inputrc` in the home folder, with variables of
 # readline, the line editor of bash. A `.inputrc` of 2017 sets
 # `skip-completed-text`, and its comment says that the readline of bash 4
@@ -1557,6 +1566,21 @@ roles = ["workstation"]
 # version of `openjdk`. A setup guide of 2026 installs it with no link, then
 # sets `JAVA_HOME` from `java_home -v 17` in `.zshrc`. No test installed the
 # formula.
+#
+# In Homebrew 7.0.22, the caveats of the `openjdk@11` formula 11.0.33.1 give the
+# `sudo ln -sfn` command for a link named `openjdk-11.jdk`. `brew info` says
+# that the formula is deprecated, as it is not maintained upstream, and that
+# Homebrew will disable it on 2032-01-31. A `.zshrc` of 2025 to 2026 has two
+# aliases that set `JAVA_HOME` to the `Contents/Home` folder of `openjdk-11.jdk`
+# or `openjdk-17.jdk` in `/Library/Java/JavaVirtualMachines`. On macOS 27.3.1,
+# `/usr/bin/java` runs the `bin/java` of the folder that `JAVA_HOME` names. In a
+# test with no JDK, that `bin/java` was a link to `/bin/echo`: `java -version`
+# printed `-version` and exited with 0. With the same variable, `javac`, which
+# the folder lacked, printed
+# `The operation couldn’t be completed. Unable to locate a Java Runtime.` and
+# exited with 1. `java_home` printed the same message, not the folder. With
+# `JAVA_HOME` at a missing folder, `java -version` printed it too. No test
+# checked a Mac with a JDK.
 #
 # On macOS 27.3.1 with no JDK, `command -v java` still prints `/usr/bin/java`,
 # and `java_home -V` exits with 1. A dotfiles repository of 2026 says that the
@@ -2049,6 +2073,23 @@ roles = ["workstation"]
 # process that had connected to a local server on that port, and
 # `lsof -nP -t -iTCP:{port} -sTCP:LISTEN` did not. So such a function also
 # stops each client of the port.
+#
+# Another `.zshrc` of 2026 gives the IDs that `lsof -ti :{port}` prints to
+# `xargs kill -9`, then prints `Killed process on port {port}` when the pipe
+# exits with 0. The manual page of `xargs` of macOS 27.3.1 says that it runs no
+# command on an empty input, and that its `-r` option does nothing. The `xargs`
+# of GNU runs the command once. In a test on that version, `lsof -ti :{port}`
+# printed nothing and exited with 1 for a port that no process used, and
+# `printf '' | /usr/bin/xargs kill -9` ran no `kill` and exited with 0. So that
+# function prints the line when it stops no process.
+#
+# That `.zshrc` also starts a local development server in the background at each
+# start of the shell, unless `nc -z localhost {port}` finds a server on its
+# port. Its comment says that `nc` is much faster than `lsof` for this check. On
+# a laptop under macOS 27.3.1 with 1,221 processes, on a port with no server,
+# `nc -z localhost {port}` took 13.2 ms, the median of 15 runs.
+# `lsof -i :{port}` took 68.9 ms, and `/usr/bin/true` took 2.3 ms. Both commands
+# printed nothing and exited with 1.
 #
 # On macOS 27.3.1, `ps` has no `cmd` keyword. A `.zshrc` of 2022 sets
 # `ps -u $USER -o pid,%cpu,tty,cputime,cmd` as the command that lists the
