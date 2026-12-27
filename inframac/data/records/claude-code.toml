@@ -11,6 +11,13 @@
 # installation exists and `PATH` lacks that folder. The warning gives a command
 # that adds the folder to `PATH` in a startup file of the shell.
 #
+# A setup script of 2026 installs Claude Code with
+# `npm install -g @anthropic-ai/claude-code`, and updates it with
+# `npm update -g`. Claude Code 2.1.352 carries the messages
+# `To move to the native installer, run claude install` and
+# `Removed global npm installation of @anthropic-ai/claude-code`: no test ran
+# `claude install` over an installation from npm.
+#
 # The `homebrew/cask` tap holds two casks of Claude Code, which conflict with
 # each other: `claude-code` follows the `stable` channel of the vendor, and
 # `claude-code@latest` its `latest` channel. On 2026-12-26, the first one gave

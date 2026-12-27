@@ -134,6 +134,12 @@ roles = ["desktop", "owner"]
 # 832. A dotfiles repository of 2026 sets the Mono variant of another Nerd Font
 # in Terminal, and says that it keeps the icons in one cell.
 #
+# A setup of May 2026 says that U+F0399 and U+E725, the icons of Node.js and of
+# a Git branch in its prompt, showed as boxes with the Sauce Code Pro Nerd Font,
+# in a terminal that it does not name. It replaced them with U+E718 and U+E0A0.
+# On macOS 27.3.1, the regular style of each of the three variants of the cask
+# 3.5.1 holds all four code points.
+#
 # In Homebrew 7.0.22, the cask `font-meslo-for-powerlevel10k` 2.3.3 puts four
 # files in `~/Library/Fonts`, like `MesloLGS NF Regular.ttf`. The cask
 # `font-meslo-lg-nerd-font` 3.5.1 puts 72 files of 18 families there, like
@@ -726,6 +732,17 @@ roles = ["workstation"]
 # `$(brew shellenv)` in a bash script gave none of these lines. With
 # `/opt/homebrew/bin:/opt/homebrew/sbin` at the start of `PATH`, `brew shellenv`
 # printed nothing.
+#
+# In Homebrew 7.0.22, `brew shellenv` prints nothing only when `PATH` starts
+# with `/opt/homebrew/bin:/opt/homebrew/sbin`. When another folder comes first,
+# `brew shellenv zsh` prints
+# `export PATH="/opt/homebrew/bin:/opt/homebrew/sbin${PATH+:$PATH}";`, which
+# puts both folders first again, and keeps the copies that `PATH` holds. A
+# `.zshrc` of October 2026 runs `brew shellenv`, then `mise activate zsh`, for
+# the tools of mise. Before the activation, it unsets the variables of mise,
+# like `__MISE_DIFF` and `__MISE_ORIG_PATH`, and drops the folders of mise from
+# `path`. It says that a shell inherits these variables from its parent, and
+# that mise then does not put its folders first again: no test checked mise.
 #
 # A dotfiles repository of 2025 adds `/opt/Homebrew/bin`, with a capital H, to
 # `PATH`. On a Mac under macOS 27.3.1 whose data volume ignores case, that path
@@ -2178,6 +2195,15 @@ roles = ["workstation"]
 # `clipboard` copies a selection to the clipboard of macOS alone. A setup
 # playbook of 2026 sets `clipboard`.
 #
+# A setup of May 2026 says that Ghostty showed U+E718 and U+E0A0 as boxes with
+# its default font, and sets `font-family` to a Nerd Font. In the sources of
+# Ghostty 1.0.0 to 1.4.0, Ghostty adds the fonts that its binary embeds after
+# the fonts of its configuration, as fallbacks. Up to 1.1.3, the first one is a
+# JetBrains Mono Nerd Font of Nerd Fonts 3.2.1. From 1.2.0, JetBrains Mono comes
+# first, then `SymbolsNerdFont-Regular.ttf` of Nerd Fonts 3.4.0. Each of these
+# two Nerd Fonts holds both code points, and U+F0399 and U+E725 too. No test
+# checked Ghostty.
+#
 # A dotfiles repository of 2017 to 2023 keeps the settings of iTerm2 in a folder
 # of the repository. Its installer of 2017 sets `LoadPrefsFromCustomFolder` to
 # `true` and `PrefsCustomFolder` to that folder, in the domain
@@ -2334,6 +2360,14 @@ roles = ["workstation"]
 # configuration whose `Include` named a missing file, `ssh -G` of OpenSSH 10.6p1
 # printed no error, exited with 0 and applied the lines after it. With `-v`, it
 # printed `include {path} matched no files`.
+#
+# A setup of 2026 keeps `Include ~/.orbstack/ssh/config` at the top of
+# `~/.ssh/config`, and its comment says that the line works only before any
+# `Host` block. On macOS 27.3.1, the manual page of `ssh_config` says that an
+# `Include` can sit in a `Host` or `Match` block, for a conditional inclusion.
+# In a test with `ssh -G` of OpenSSH 10.6p1, the `Host` block of an included
+# file applied with the `Include` at the top, or after a `Host *` block. After
+# a block for another host, it did not apply.
 #
 # A dotfiles repository of 2026 names the sockets of `ControlMaster` with
 # `ControlPath ~/.ssh/cm-%C`, in place of `cm-%r@%h:%p`, so that a long host

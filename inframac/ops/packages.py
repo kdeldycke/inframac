@@ -90,6 +90,14 @@ outdated formula loads it: for a formula that the account does not trust, it
 prints `Cannot check whether {formula} is outdated because its tap is not trusted.`
 and gives the `brew trust --formula` command that trusts it.
 
+A setup script of May 2026 takes `terraform` from `hashicorp/tap` too, and
+says that `homebrew/core` no longer holds it. That tap holds
+`Formula/terraform.rb`. `homebrew/core` kept 1.5.7, the last release before
+the license of Terraform changed to BUSL. It deprecated the formula from
+2024-04-04, disabled it from 2025-04-12, and removed it on 2026-04-13. On
+macOS 27.3.1, `brew info terraform` of Homebrew 7.0.22 printed
+`Error: No available formula with the name "terraform". Did you mean terraformer, terraform-ls or terrahour?`
+
 A dotfiles repository of 2026 holds a Brewfile whose `tap` lines carry
 `trusted: true`. In Homebrew 7.0.22, `brew bundle` adds the trust of each such
 option before it loads any package. `brew bundle dump` writes that option on
@@ -640,6 +648,20 @@ for the password of `sudo` there: no test checked it.
 
 On 2026-12-26, the API of Homebrew also mapped `cursor` to `grok-build-app`,
 which installs `Grok Build.app`, and `amazon-q` to `kiro-cli`.
+
+In Homebrew 7.0.22, the `gcloud-cli` cask 596.0.2 lists `google-cloud-sdk` as
+an old name, and `brew info --cask google-cloud-sdk` shows that cask. It keeps
+the folder of the old name: it copies the SDK to
+`/opt/homebrew/share/google-cloud-sdk`, and links `gcloud`, `gsutil`, `bq` and
+two credential helpers from there into `/opt/homebrew/bin`. It runs the
+`install.sh` of the SDK with `--usage-reporting false`, `--path-update false`
+and `--bash-completion false`. It then runs `gcloud config virtualenv delete`
+when `~/.config/gcloud/virtenv` exists, then `gcloud config virtualenv create`
+and `enable`, with the Python of the `python@3.14` formula. Its caveats ask for
+the `bin` folder of the SDK in `PATH` only for the components that `gcloud`
+installs later. A setup script of May 2026 sources the `path.zsh.inc` and
+`completion.zsh.inc` of the SDK from `~/.zshrc`, and also looks for them in
+`share/gcloud-cli`, a folder that the cask does not create.
 
 In Homebrew 7.0.22, the `codex-app` cask, which installs `Codex.app`, is
 deprecated from 2026-07-12, as it is discontinued. `brew info --cask codex-app`
