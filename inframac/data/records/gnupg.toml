@@ -53,6 +53,12 @@ roles = ["workstation", "owner"]
 # gpg-agent of GnuPG 2.5.24 asks for this export in the startup file of each
 # shell. No test checked such a pipe with pinentry-mac.
 #
+# On macOS 27.3.1, with no terminal on its standard input, `tty` prints
+# `not a tty` and exits with 1, so `export GPG_TTY=$(tty)` then sets the
+# variable to that text. A dotfiles repository of 2026 says that some tools
+# start a login shell with no terminal. Its zsh takes the terminal from
+# `$TTY`, which `/bin/zsh` 5.9 leaves empty with no terminal.
+#
 # A setup script of August 2026 writes `pinentry-program` in
 # `~/.gnupg/gpg-agent.conf` instead, with the path of pinentry-mac:
 # `/opt/homebrew/bin` on Apple silicon, `/usr/local/bin` on Intel. It then stops

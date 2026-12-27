@@ -16,6 +16,12 @@ roles = ["owner"]
 
 # A setup script of 2018 says that the tracking speed of a trackpad goes from 0
 # to 3.
+#
+# A dotfiles repository of 2025 wrote `scaling` in the domain
+# `com.apple.trackpad`. In 2026, it moved to this key, and says that the first
+# write changed nothing. On macOS 27.3.1, the shared cache carries this key,
+# and only the Trackpad pane of System Settings carries the name
+# `com.apple.trackpad` alone: no test checked the claim.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.trackpad.scaling"

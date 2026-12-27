@@ -258,6 +258,11 @@ roles = ["desktop", "owner"]
 # *In-App Ratings & Reviews*, a title of the General pane of its settings. A Mac
 # under that version held no `InAppReviewEnabled` in `com.apple.appstore`.
 #
+# A script of May 2026 says that no `defaults` key turns these requests off,
+# and that the switch writes a private flag of a daemon. It places the switch
+# in System Settings, but on macOS 27.3.1, no pane of System Settings holds
+# that title.
+#
 # ```{todo}
 # On a test Mac with macOS 27.3, turn off *In-App Ratings & Reviews* in the
 # settings of the App Store, and read which key changes, like

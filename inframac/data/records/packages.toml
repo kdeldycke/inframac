@@ -64,6 +64,12 @@
 # `xcode-select -r` when it does not.
 # ```
 #
+# uv 0.14.0 runs `install_name_tool -id` on the library of each Python that it
+# installs. When it cannot run that tool, it stops with a message that the tool
+# is not available and that the Command Line Tools hold it, and gives the
+# command `xcode-select --install`. A dotfiles repository of 2026 that does not
+# install these tools gives uv the `install_name_tool` of another package.
+#
 # A setup of 2026 installs no `sourcekit-lsp`, the language server of Swift, and
 # says that the Command Line Tools hold it, at `/usr/bin/sourcekit-lsp`. On
 # macOS 27.3.1, that file and 77 other commands of `/usr/bin`, like `g++` and
@@ -624,7 +630,9 @@ roles = ["desktop"]
 # with no `sudo` of its own. The release notes of `mas` 4.0.0 tie this need to a
 # limit on the access to `installd` and PackageKit that macOS 26.1, 15.7.2 and
 # 14.8.2 brought. A setup playbook of 2026 runs `mas` as root, and says that
-# without root, the password prompt fails with no terminal.
+# without root, the password prompt fails with no terminal. A dotfiles
+# repository of July 2026 says that `mas` cannot install an app under `sudo`,
+# as it then has no session of the App Store. No test checked these claims.
 #
 # A script of 2015 lists the apps of the App Store: each app that Spotlight
 # finds with `kMDItemContentType == 'com.apple.application-bundle'`, and whose

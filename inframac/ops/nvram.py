@@ -22,9 +22,12 @@ variable at `%01`, and on once `nvram -d StartupMute` deleted it.
 
 Setup scripts for OS X 10.10 and 10.11 set `SystemAudioVolume` to a space, to
 turn off the startup chime. A script of 2016 sets it to `%80`, and to `%00`
-from 2017. A script of 2018 sets it to `%01`. On a laptop with Apple silicon
-under macOS 27.3.1, `nvram SystemAudioVolume` printed `%80` while `StartupMute`
-was not set: no test checked what a change of it does. The scripts for OS X
+from 2017. A script of 2018 sets it to `%01`. A script of 2026 sets it to
+`%80`, and says that the switch *Play sound on startup* writes that value to
+turn the chime off. On a laptop with Apple silicon under macOS 27.3.1,
+`nvram SystemAudioVolume` printed `%80` while `StartupMute` was not set, the
+state of that switch when it is on: no test checked what a change of it does.
+The scripts for OS X
 10.10 and 10.11 also set `boot-args` to `mbasd=1`, so that the USB SuperDrive
 of Apple works on a Mac other than a MacBook Air: no test checked it either. A
 report on macOS 10.12 says that `sudo nvram boot-args="mbasd=1"` printed

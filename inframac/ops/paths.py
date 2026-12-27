@@ -35,7 +35,11 @@ must match one path, or the record is blocked.
 A report of September 2026 says that `launchctl bootstrap` refuses a property
 list that is a symbolic link, so a setup copies its LaunchAgents into
 `~/Library/LaunchAgents` in place of links. No test checked it on macOS 27.3.1:
-the records that install a property list write a file.
+the records that install a property list write a file. A dotfiles repository
+of May 2026 links each of its LaunchAgents into that folder, which stays a real
+folder. It says that on macOS 26, the agents of the folder do not always load
+at login when the folder itself is a link: one of them did not run at some
+startups. No test checked it either.
 
 A `line` record appends its line to a file that lacks it, after a final newline
 when the file has none: without it, the line joins the last one.

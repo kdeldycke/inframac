@@ -50,6 +50,10 @@ roles = ["desktop", "owner", "admin", "guest"]
 # overlaps another, or that touches no other, to the nearest edge, which can
 # push the other screens. No test checked it on macOS 27.3.1.
 
+# A dotfiles repository of November 2026, which names no version of macOS, says
+# that macOS gives a new UUID to an external screen whose EDID holds no serial
+# number, at some of its connections: no test checked it.
+
 # A dotfiles repository of 2026, which names no version of macOS, switches the
 # input of two external screens over DDC. The command-line tool that it calls
 # finds each screen by an ID. In January 2026, the repository moved to the

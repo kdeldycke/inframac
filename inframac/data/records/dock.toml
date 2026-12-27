@@ -381,6 +381,17 @@ restart = ["Dock"]
 # macOS 27.3.1, the `add-app` list of that file gives each app the version of
 # macOS that added it, like 10.9 for Maps and 10.15 for TV.
 #
+# The tile of Safari names the folder of the app in its cryptex. A setup script
+# of May 2026 does the same, and says that the Dock cannot follow the link
+# `/Applications/Safari.app`, and shows a question mark for its tile. On
+# macOS 27.3.1, that link points to
+# `/System/Cryptexes/App/System/Applications/Safari.app`, and
+# `/System/Cryptexes/App` is a link to `/System/Volumes/Preboot/Cryptexes/App`.
+# The default Dock of `Dock.app/Contents/Resources/default.plist` names Safari
+# by the target of that first link. The `move` list of
+# `com.apple.dockfixup.plist` moves a tile of `/Applications/Safari.app` to
+# that target too. No test checked what the Dock shows for that tile.
+#
 # A setup script of 2026 adds an app to `persistent-apps` only when the app
 # exists, so that the Dock shows no tile with a question mark. No test checked
 # what the Dock of macOS 27.3.1 shows for the tile of a missing app.

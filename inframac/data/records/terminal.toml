@@ -672,6 +672,14 @@ roles = ["workstation"]
 # So `GROFF_NO_SGR`, which a dotfiles repository of 2016 exports for these
 # colors, changes nothing there.
 #
+# A dotfiles repository of 2026 exports `MANROFFOPT=-c`, and says that it
+# keeps the bold and underlined text, which `mandoc` drops on macOS. Its
+# `MANPAGER` sends the page through `col -bx` first. On macOS 27.3.1, `man` is
+# a shell script that does not read `MANROFFOPT`: with `MANPAGER=cat`,
+# `man ls` printed the same bytes with and without it, with backspaces on 73
+# lines. `col -bx` removed each of these backspaces, and so the bold and the
+# underline that they mark.
+#
 # On macOS 27.3.1, `/bin/zsh` 5.9 aliases `run-help` to `man`, so `run-help cd`
 # shows the manual page `builtin(1)`. A setup that removes the alias with
 # `unalias run-help` and loads the function with `autoload -Uz run-help` gets
@@ -716,7 +724,8 @@ roles = ["workstation"]
 # A setup script of 2022 puts `/opt/homebrew/bin` first in `/etc/paths` on Apple
 # silicon, for the apps. That `PATH` of an app lacks
 # `/System/Cryptexes/App/usr/bin`, a folder of macOS that `/etc/paths` also
-# lists, so `launchd` does not build it from that file.
+# lists, so `launchd` does not build it from that file. A dotfiles repository
+# of 2025 writes files of `/etc/paths.d` for the apps too.
 #
 # When no `code` command of a terminal started it, so that `VSCODE_CLI` is not
 # set, Visual Studio Code 1.148.0 runs the shell that `SHELL` names with
@@ -733,7 +742,10 @@ roles = ["workstation"]
 # `launchctl setenv {key} {value}` sets a variable on each process that
 # `launchd` starts later in the context of the caller. A setup script of 2020
 # ran it for `LANG` and `LC_TIME` from two LaunchAgents, at each login: no test
-# checked whether an app then gets them.
+# checked whether an app then gets them. A dotfiles repository of 2026 runs it
+# for `PATH` and the `XDG_*` variables from LaunchAgents of the Aqua session.
+# It says that `~/.zshenv` can run before `XDG_CONFIG_HOME` is set: no test
+# checked it either.
 #
 # The same manual page says that `launchd` no longer runs the subcommands of
 # `/etc/launchd.conf` at startup, for security reasons. It also says that

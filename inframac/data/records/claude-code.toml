@@ -258,6 +258,17 @@ transcriptShareDismissed = true
 # Control still works. If both hold, add the key to this record.
 # ```
 #
+# A dotfiles repository of 2026 sets `enableWeakerNetworkIsolation` and
+# `network.allowLocalBinding` to `true` under `sandbox` in this file. It says
+# that a Go program on macOS takes its TLS roots from the keychain through
+# `com.apple.trustd.agent`, which the sandbox blocks, and that the tests of a
+# server in Go bind local ports. Claude Code 2.1.352 says that the first key
+# lets its sandboxed commands reach `com.apple.trustd.agent`, which Go tools
+# need to check certificates behind a proxy that replaces them. It says that
+# this opens a way to send data out through `trustd`. It says that the second
+# key lets these commands bind ports of localhost. It counts both keys among
+# the settings that weaken its isolation.
+#
 # Claude Code 2.1.352 describes `attribution` in this file as the text that it
 # adds to its commits and pull requests. An empty `commit` or `pr` hides that
 # text. The sessions on the web and in Remote Control also add a link to the
