@@ -485,6 +485,14 @@ roles = ["workstation", "owner"]
 # A setup script of 2014 names each app of `persistent-apps` by its path, with
 # `_CFURLStringType` at 0, where the records give a `file://` URL with 15: no
 # test checked a path on macOS 27.3.1.
+#
+# On macOS 27.3.1, the default Dock of
+# `Dock.app/Contents/Resources/default.plist` also names each app of
+# `persistent-apps` by its path, with `_CFURLStringType` at 0, and gives none of
+# them a `tile-type`. Its first app is the Apps app,
+# `/System/Applications/Apps.app`. A setup script of 2026 writes its tiles with
+# no `tile-type` either, each with a `file://` URL at 15: no test checked what
+# the Dock shows for such a tile.
 
 # On a desktop under macOS 27.3.1, the `tile-data` of each tile of
 # `persistent-apps` held `dock-extra`: true on Calendar, Phone and System

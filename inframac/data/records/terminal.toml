@@ -1694,6 +1694,13 @@ roles = ["workstation"]
 # 2026 from the same repository runs it to list the addresses of the
 # interfaces, on Linux and macOS. On macOS, `ifconfig` lists them.
 #
+# The `-w` option of the `ping` of iputils stops it after a number of seconds.
+# On macOS 27.3.1, the manual page of `ping` gives `-t` for that, and no `-w`.
+# A setup script of 2026 checks that a NAS answers with
+# `ping -c 1 -w 2 {address}` before it mounts a share. On macOS 27.3.1, that
+# command printed `ping: invalid option -- w` and the usage text, and exited
+# with 64, so the check fails each time.
+#
 # On macOS 27.3.1, `/usr/bin/nano` is a link to `pico` 5.09, an editor in the
 # style of the composer of the Alpine mail system. Neither its manual page nor
 # its binary names `.nanorc`, the file of settings of GNU nano. Like in GNU

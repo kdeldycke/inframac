@@ -1718,6 +1718,9 @@ added = "15.8.2"
 description = "Mounts network shares, like the Time Machine NAS."
 
 [agent."com.apple.netauth.user.gui"]
+# A setup script of 2026 mounts the SMB share of a NAS with `osascript -e 'mount volume "smb://{name}:{password}@{address}/{share}"'`. It says that macOS then keeps the name and the password in the keychain, so that a later mount asks for no password: no test checked it.
+#
+# On macOS 27.3.1, the scripting dictionary of StandardAdditions also gives `mount volume` the parameters `as user name` and `with password`, and the authentication dialog of `NetAuthAgent` offers *Remember this password in my keychain*.
 program = "/System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthAgent"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]

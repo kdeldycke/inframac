@@ -60,6 +60,15 @@ through the preferences system, which a configuration profile sets, not from a
 none of them: its `Local State` held `enterprise_mdm_mac` at 0, and no name of
 these policies.
 
+A setup script of 2026 writes 12 policies of Brave, another browser built on
+Chromium, into the preferences of the account with
+`defaults write com.brave.Browser`, like `MetricsReportingEnabled` at `false`.
+Chromium `159.0.8154.112` reads such a value as a recommended policy, which the
+person can change in the settings. Only a value that the managed preferences
+force, like those of a profile, is a mandatory policy: see
+[`policy_loader_mac.mm`](https://github.com/chromium/chromium/blob/159.0.8154.112/components/policy/core/common/policy_loader_mac.mm#L122-L135).
+No test checked which of these policies Brave applies.
+
 `builtin = true` names an extension that Helium bundles, like its uBlock Origin:
 a change installs nothing, and `version` pins the version of the bundle, which a
 check reads from the `resources.pak` of Helium. The `ublock` table pins more of
