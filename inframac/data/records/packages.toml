@@ -275,6 +275,14 @@
 # `Temporary Items`, under a comment on remote AFP shares. From macOS 27.0.1,
 # macOS has no AFP client.
 #
+# A setup of 2022 lists `.Spotlight-V100` and `.Trashes` in the file that
+# `core.excludesFile` names, as names that can appear on external disks, and
+# `._*` under a comment on thumbnail caches. On macOS 27.3.1, `mdutil` and
+# `diskimagesiod` carry `.Spotlight-V100`, and Finder, `automount`, `tmutil` and
+# `diskimagesiod` carry `.Trashes`. The manual page of `dot_clean` says that a
+# `._` file holds attributes of its native file, and calls it an AppleDouble
+# file.
+#
 # On macOS 27.3.1, with the Command Line Tools 27.3,
 # `/Library/Developer/CommandLineTools/usr/share/git-core` also holds
 # `git-completion.bash`, `git-completion.zsh`, `git-completion.tcsh` and

@@ -39,6 +39,19 @@ On macOS 27.3.1, the usage text of `pwpolicy` says that `setaccountpolicies`
 takes the path of a file that holds the policies as an XML property list. It has
 no option that sets one policy, like the minimum length of a password.
 
+A setup script of 2022 saves the output of `pwpolicy getaccountpolicies` to a
+file without its first line, then gives that file to
+`pwpolicy setaccountpolicies`. A comment of the script gives the rule that
+allows a password of one character:
+`policyAttributePassword matches '^$|.{1,}+'`. On macOS 27.3.1,
+`pwpolicy -getaccountpolicies` printed `Getting global account policies` on the
+first line of its standard output, before the property list, without root.
+`pwpolicy getaccountpolicies`, with no dash, printed the same. `plutil -lint`
+reported `Unexpected character G at line 1` for that output, and `OK` for it
+without its first line. The policy of FileVault held
+`policyAttributePassword matches '.{4,}+'`. No test checked whether `passwd` or
+`sysadminctl` then takes a shorter password.
+
 A report on macOS 10.10 read the lockout threshold of the accounts from the
 `policyAttributeMaximumFailedAuthentications` key in the output of
 `pwpolicy -getaccountpolicies`. On a laptop under macOS 27.3.1, that output held
