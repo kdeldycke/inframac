@@ -217,6 +217,13 @@
 # July 2026 installs the `git` formula, and sets `init.defaultBranch` to `main`
 # in `~/.gitconfig`.
 #
+# A dotfiles repository of 2023 to 2026 also sets `credential.helper` to
+# `osxkeychain` in `~/.gitconfig`. With either `git`,
+# `git config --get-all credential.helper` then lists `osxkeychain` twice: from
+# the file of that `git`, then from `~/.gitconfig`. In a test with the `git` of
+# Homebrew, `~/.gitconfig` named one helper on two lines, and
+# `git credential approve` ran that helper twice, with the operation `store`.
+#
 # On macOS 27.3.1, the `git` of the Command Line Tools and the `git` of
 # Homebrew both read `~/.config/git/config`, then `~/.gitconfig`: a key of
 # `~/.gitconfig` wins, as the manual page of `git-config` says. Once

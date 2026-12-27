@@ -2169,6 +2169,17 @@ roles = ["workstation"]
 # as `en_US.UTF-8` from the startup files of fish and zsh. With it, each session
 # that `ssh` opens on another Mac gets these values too.
 #
+# A dotfiles repository of 2026 says that `ssh` from Terminal sends the server
+# an `LC_CTYPE` that names no locale of that server. The programs there then
+# fall back to the locale `C`, and Git, `less` and Vim show accented letters as
+# bytes like `<C3>`, or as other characters. Its `.zshrc` exports `LANG` and
+# `LC_ALL` as `en_US.UTF-8`, and `LESSCHARSET` as `utf-8`. On macOS 27.3.1, the
+# binary of Terminal 2.15 carries `LANG`, `UTF-8` and `LC_CTYPE`, beside
+# `TERM_SESSION_ID`. `locale -a` lists no locale named `UTF-8`. But
+# `/usr/share/locale/UTF-8` holds an `LC_CTYPE`, so with `LC_CTYPE=UTF-8` alone,
+# `locale charmap` prints `UTF-8`. No test checked when Terminal sets `LC_CTYPE`
+# to `UTF-8`.
+#
 # A dotfiles repository of 2023 sets `HashKnownHosts yes` in `~/.ssh/config`. On
 # macOS 27.3.1, neither `/etc/ssh/ssh_config` nor the files that it includes set
 # that option, and `ssh -G` with no file of the user prints `hashknownhosts no`.
@@ -2243,6 +2254,26 @@ roles = ["workstation"]
 # expression read a byte that is not UTF-8, like the `é` of Latin-1. It left
 # the file as it was, and an empty file named `.!{pid}!{file}` beside it. Under
 # `LC_ALL=C`, it edited the file and kept the byte.
+#
+# In a test on macOS 27.3.1, `less` 668 showed the two bytes of `é` as
+# `<C3><A9>` with no locale variable, or with `LC_ALL=C`. It did so for a file,
+# and for text from a pipe, as Git sends it. It showed `é` with
+# `LC_CTYPE=UTF-8`, with `LANG=en_US.UTF-8`, or with `LESSCHARSET=utf-8` beside
+# `LC_ALL=C`. Its manual page says that with no `LESSCHARSET` or `LESSCHARDEF`,
+# `less` takes the character set `utf-8` when `LC_ALL`, `LC_CTYPE` or `LANG`
+# holds `UTF-8`, `UTF8`, `utf-8` or `utf8`.
+#
+# In a test on macOS 27.3.1, with no locale variable or with `LC_ALL=C`,
+# `/usr/bin/vim` took `latin1` as its `encoding`. It then read each byte of a
+# vimrc in UTF-8 as one character, so a `listchars` with a character outside
+# ASCII failed. `trail:·` failed with
+# `E1511: Wrong number of characters for field "trail"`, and `tab:→\ ` with
+# `E1512: Wrong character width for field "tab"`. `listchars` then kept its
+# default, `eol:$`. With `LC_CTYPE=UTF-8` or `LANG=en_US.UTF-8`, `encoding` was
+# `utf-8`, and both values worked. A `set encoding=utf-8` line before
+# `listchars` also made them work, with no locale variable or with `LC_ALL=C`. A
+# dotfiles repository of 2026 first replaced these characters with ASCII ones,
+# then put that line at the top of its `.vimrc`.
 #
 # A setup of 2022 copies the entry of kitty into `~/.terminfo/78/xterm-kitty`,
 # as a fix for SSH. It also links `~/.terminfo/61/alacritty` to the entry in the
