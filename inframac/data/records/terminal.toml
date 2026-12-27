@@ -568,6 +568,13 @@ roles = ["workstation"]
 # `compaudit | xargs sudo chmod g-w` once, after `compinit` asked about insecure
 # folders.
 #
+# The manual page of `zshcompsys` of macOS 27.3.1 says that `compinit` also
+# checks the owner of each file and folder that it reads: it counts as insecure
+# one that neither root nor the account owns. A dotfiles repository of January
+# 2026 says that on its work Macs, the user `workbrew` of Workbrew also installs
+# the packages of Homebrew, and that `compaudit` lists the folders that this
+# user owns. No test checked a Mac with Workbrew.
+#
 # A `.zshenv` of 2014 sets `skip_global_compinit=1`, with a comment that says
 # that it makes Oh My Zsh start faster, and a version of 2026 sets it everywhere
 # but on Linux. On macOS 27.3.1, `/etc/zprofile`, `/etc/zshrc` and
