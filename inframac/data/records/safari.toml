@@ -1081,16 +1081,23 @@ restart = ["Safari"]
 # key beside `DelayUntilPrivateBrowsingIsLocked` and
 # `BiometricAuthenticationIsAvailable`. The strings of Safari hold
 # *Require Touch ID to view locked tabs* and
-# *Require password to view locked tabs*. No test checked which setting the key
-# holds, or its value in a new account.
+# *Require password to view locked tabs*.
 #
-# ```{todo}
-# In a new account of a test Mac with macOS 27.3, read whether Safari asks for
-# Touch ID or the password to show a locked private window. If it does not, set
-# `PrivateBrowsingRequiresAuthentication` to `true` and test again. If Safari
-# then asks, add a record of that key for every account, as it protects
-# privacy.
-# ```
+# Ask for the password of the account to show a private window after the
+# screen locks, in every account. On a server under macOS 27.3.1,
+# Settings > Privacy of Safari 27.3.1 held the check box *Require password to
+# view locked tabs*, clear with no key. A private window then showed its page
+# again after a lock of the screen. A check of the box wrote this key at
+# `true`, and the same window then showed *Private Browsing Is Locked* and a
+# field for the password of the account.
+[[defaults]]
+domain = "com.apple.Safari"
+container = "com.apple.Safari"
+key = "PrivateBrowsingRequiresAuthentication"
+value = true
+roles = ["owner", "admin", "guest"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
 
 # Allow websites to ask for permission to send push notifications
 [[defaults]]
