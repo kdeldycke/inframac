@@ -663,20 +663,21 @@ older than `period` to install. brew and cask cannot enforce a cooldown: the
 `best-effort` policy installs their packages without it.
 
 The version of a package in the file is the lowest one that the machine keeps.
-For a package that is older, the change runs `mpm upgrade`, which installs the
-newest version that its manager offers. mpm runs `brew` with
-`HOMEBREW_NO_AUTO_UPDATE`: without a sync, a restore or an upgrade installs the
-version that its cached Homebrew API knows, which can be older than the one of
-the file. So the change first runs `mpm sync` for the Homebrew managers that it
-installs or upgrades from. mpm 8.4.0 has no `sync` for `mas` and `vscode`, and
-for them `mpm sync` exits with 2 and `No manager selected.`. On Homebrew 7.0.21, a cask that the command
-names upgrades even with `auto_updates`. On Homebrew 7.0.22, a plain
-`brew upgrade` upgrades such a cask only when the version of its app bundle is
-older than the one of the tap, and never with
+For a package that is older, or whose installed version is unknown, the change
+runs `mpm upgrade`, which installs the newest version that its manager offers.
+An unknown version cannot prove that the file's minimum is met. mpm runs `brew`
+with `HOMEBREW_NO_AUTO_UPDATE`: without a sync, a restore or an upgrade installs
+the version that its cached Homebrew API knows, which can be older than the one
+of the file. So the change first runs `mpm sync` for the Homebrew managers that
+it installs or upgrades from. mpm 8.4.0 has no `sync` for `mas` and `vscode`, and
+for them `mpm sync` exits with 2 and `No manager selected.`. On Homebrew 7.0.21,
+a cask that the command names upgrades even with `auto_updates`. On Homebrew
+7.0.22, a plain `brew upgrade` upgrades such a cask only when the version of its
+app bundle is older than the one of the tap, and never with
 `HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS` set. So a new version in a file, past
 the cooldown, updates an app like Helium, which turns its own updater off with
-its services. When the read-back finds the
-package still older, it reports the version that the machine reached. A report
+its services. When the read-back finds the package still older, it reports the
+version that the machine reached. A report
 of July 2026 says that an upgrade of a cask marked `auto_updates` fails with
 `It seems there is already an App at`. Homebrew does not uninstall the old
 version of such a cask, then refuses to write over its app, and reverts. The
@@ -1631,7 +1632,7 @@ class PackagesRecord(Record):
             else {}
         )
         missing: dict[str, dict[str, str]] = {}
-        older: dict[str, dict[str, tuple[str, str]]] = {}
+        older: dict[str, dict[str, tuple[str | None, str]]] = {}
         for manager, packages in wanted.items():
             planned = scope.facts.planned.get(("package", manager), set())
             found = installed.get(manager, {})
@@ -1642,7 +1643,7 @@ class PackagesRecord(Record):
                     missing.setdefault(manager, {})[package] = version
                     continue
                 have = found[package]
-                if have and release_key(have) < release_key(version):
+                if not have or release_key(have) < release_key(version):
                     older.setdefault(manager, {})[package] = (have, version)
         total = sum(len(packages) for packages in wanted.values())
         if not missing and not older:
@@ -1656,7 +1657,7 @@ class PackagesRecord(Record):
             scope.facts.planned.setdefault(("package", manager), set()).update(packages)
         count = total - sum(len(packages) for packages in missing.values())
         current = f"{count} installed" + "".join(
-            f", {package} ({manager}) at {have}"
+            f", {package} ({manager}) at {have or 'an unknown version'}"
             for manager, packages in older.items()
             for package, (have, _) in packages.items()
         )

@@ -1259,7 +1259,11 @@ def test_packages_install_only_what_the_machine_lacks():
 file = "base.toml"
 roles = ["base"]
 """
-    mac = FakeMac(installed={"brew": ["git", "htop"]})
+    mac = FakeMac(
+        installed={"brew": ["git", "htop"]},
+        package_versions={"brew": {"git": "2.56.1", "htop": "3.5.3"}},
+        offered={"brew": {"jq": "1.8.2", "meta-package-manager": "8.4.0"}},
+    )
     (outcome,) = plan(mac, text)
     assert outcome.status is Status.CHANGE
     assert outcome.desired == "install jq (brew), meta-package-manager (brew)"
@@ -1279,9 +1283,13 @@ roles = ["base"]
 
 
 def base_mac(**versions) -> FakeMac:
-    """A Mac with every package of `base.toml`, at `versions` where given."""
+    """A Mac with known versions of every package, at `versions` where given."""
+    known = {"brew": package_file("base.toml")["brew"]}
+    for manager, packages in versions.pop("package_versions", {}).items():
+        known.setdefault(manager, {}).update(packages)
     return FakeMac(
         installed={"brew": ["git", "htop", "jq", "meta-package-manager"]},
+        package_versions=known,
         **versions,
     )
 
@@ -1304,13 +1312,38 @@ def test_packages_upgrade_a_package_older_than_its_file():
     assert applied.status is Status.APPLIED
 
 
+def test_packages_upgrade_a_package_with_an_unknown_installed_version():
+    # mpm can list a package without its version until it syncs the catalog.
+    wanted = package_file("base.toml")["brew"]
+    mac = FakeMac(
+        installed={"brew": ["meta-package-manager"]},
+        offered={"brew": wanted},
+    )
+    (outcome,) = plan(mac, BASE_PACKAGES)
+    assert outcome.status is Status.CHANGE
+    assert outcome.desired == (
+        "install git (brew), htop (brew), jq (brew); "
+        "upgrade meta-package-manager (brew) to 8.4.0"
+    )
+    sync, restore, upgrade = outcome.steps
+    assert sync.argv[3:] == ("inframac", "brew")
+    assert (
+        restore.input == '[brew]\n"git" = "2.56.1"\n"htop" = "3.5.3"\n"jq" = "1.8.2"\n'
+    )
+    assert upgrade.argv[-1] == "meta-package-manager"
+    (applied,) = apply(mac, BASE_PACKAGES)
+    assert applied.status is Status.APPLIED
+
+
 def test_packages_sync_a_manager_before_they_install_from_it():
     # The catalog that mpm reads is older than the one Homebrew publishes, like
     # on a Mac that has not synced for a week.
+    wanted = package_file("base.toml")["brew"]
     mac = FakeMac(
         installed={"brew": ["git", "htop"]},
+        package_versions={"brew": {"git": wanted["git"], "htop": wanted["htop"]}},
         cached={"brew": {"jq": "1.7.1"}},
-        offered={"brew": {"jq": "1.8.2"}},
+        offered={"brew": wanted},
     )
     (applied,) = apply(mac, BASE_PACKAGES)
     assert applied.status is Status.APPLIED
@@ -1324,9 +1357,11 @@ file = "workstation.toml"
 roles = ["base"]
 """
     wanted = package_file("workstation.toml")
+    known = {manager: dict(packages) for manager, packages in wanted.items()}
+    known["mas"]["408981434"] = "10.0"
     mac = FakeMac(
         installed={manager: list(packages) for manager, packages in wanted.items()},
-        package_versions={"mas": {"408981434": "10.0"}},
+        package_versions=known,
         offered={"mas": {"408981434": wanted["mas"]["408981434"]}},
     )
     (outcome,) = plan(mac, text)
