@@ -539,7 +539,9 @@ restart = ["Finder"]
 # first. A script of 2025 asks Finder to do it, with
 # `osascript -e 'tell application "Finder" to delete POSIX file "{path}"'`. The
 # scripting dictionary of Finder of macOS 27.3.1 describes `delete` as
-# `Move an item from its container to the trash`.
+# `Move an item from its container to the trash`. A `launchd` GUI of October
+# 2026 that names no version of macOS says that a shell could not list
+# `~/.Trash`, which the privacy rules of macOS protect. No test checked it.
 #
 # A Brewfile of 2026 lists that formula with `link: true`. In Homebrew 7.0.22,
 # `brew bundle` then links a keg-only formula with `brew link --force`, which

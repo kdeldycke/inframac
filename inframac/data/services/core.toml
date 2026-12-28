@@ -772,6 +772,8 @@ description = "Checks the ports for liquid, a hardware safety check."
 #
 # On a desktop under macOS 27.3.1, `log show --last 6h` took a median of 17.3 s with `eventMessage CONTAINS "sudo"`, and 1.0 s with `process == "sudo"`, in 10 samples.
 #
+# On macOS 14.7, a `launchd` GUI of October 2026 measured `log show --last 24h` with one predicate at a time: 2 s with `process == "{name}"`, 69 s with `processImagePath == "{path}"`, and 37 to 55 s with `process == "launchd" AND eventMessage CONTAINS "{label}"`. That last predicate, joined with `OR` to the one on `processImagePath`, took 72 s. With `--info --debug`, a query that took about 2 s took 55 s, and gave no more lines of `launchd`. The predicate on `processImagePath` missed the lines of a program that ran from a copy of its binary in a temporary folder.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 90 MB, for the system.
 program = "/usr/libexec/logd"
 starts = ["at load", "kept alive", "on demand"]

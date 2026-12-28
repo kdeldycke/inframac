@@ -170,7 +170,8 @@ DISABLED_WORDS: Final = {
 
 On macOS 27.3.1, it prints `disabled` or `enabled` after each label. A
 `launchctl` wrapper of 2020, tested on macOS 10.15, reads `true` there as the
-mark of a disabled agent."""
+mark of a disabled agent. A `launchd` GUI of October 2026 says that `disabled`
+and `enabled` replaced `true` and `false` in macOS 11: no test checked it."""
 
 ALREADY_LOADED: Final = frozenset({0, 5, 37})
 """Exit codes of `launchctl bootstrap` for a service that runs.
