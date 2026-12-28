@@ -41,6 +41,15 @@ folder. It says that on macOS 26, the agents of the folder do not always load
 at login when the folder itself is a link: one of them did not run at some
 startups. No test checked it either.
 
+A script of October 2023 says that from macOS 14.0, `launchd` ignores the
+symbolic links of a `LaunchAgents` folder at startup and at login. Until then,
+the script linked into that folder the property lists of another folder, like
+one of iCloud Drive. It says that `launchctl load` of a link still loads its
+job, and that macOS 13 and earlier loaded such links. A report of November 2023
+says that, on macOS 14, a daemon of `/Library/LaunchDaemons` loaded from its
+property list, but not from a link to it. It also says that a link made before
+the upgrade to macOS 14 still worked after it. No test checked these claims.
+
 A `line` record appends its line to a file that lacks it, after a final newline
 when the file has none: without it, the line joins the last one.
 
