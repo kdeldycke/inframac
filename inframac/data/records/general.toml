@@ -456,12 +456,25 @@ roles = ["admin", "guest"]
 # window. On a server under macOS 27.3.1, the switch *Show window title icons*
 # of the Display settings of the Accessibility pane was off in a test account
 # that held no such key. When on, the switch wrote `true` to the key.
+
+# Show borders for the `admin` accounts: with the black wallpaper and the
+# reduced transparency, a plain look for an account that serves maintenance
+# work.
 #
-# A setup script of 2025 sets `showToolbarButtonShapes` of the same domain to
-# `true`, to draw the shape of each button of a toolbar. On the same server, the
-# Display settings named that switch *Show borders*. When on, it wrote
+# A setup script of 2025 sets `showToolbarButtonShapes` of
+# `com.apple.universalaccess` to `true`, to draw the shape of each button of a
+# toolbar. On a server under macOS 27.3.1, the Display settings of the
+# Accessibility pane named that switch *Show borders*. When on, it wrote
 # `ButtonShapesEnabled` of `com.apple.Accessibility` at 1, and no
-# `showToolbarButtonShapes`.
+# `showToolbarButtonShapes`. On a laptop under macOS 27.3.1, with the key at 1,
+# the buttons and the tabs of a toolbar drew a dark outline in place of the
+# shading of Liquid Glass, and the buttons of an inactive window drew rings.
+# Each app that started after a write of the key by `defaults` followed it.
+[[defaults]]
+domain = "com.apple.Accessibility"
+key = "ButtonShapesEnabled"
+value = 1
+roles = ["admin"]
 
 # A setup of 2026 sets `PrefersNonBlinkingCursorIndicator` of
 # `com.apple.Accessibility` to `true`, so that the text cursor does not blink.

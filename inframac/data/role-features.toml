@@ -126,6 +126,11 @@ records = [
 
 [[feature]]
 theme = "Interface"
+name = "Borders on buttons"
+records = ["defaults:com.apple.Accessibility:ButtonShapesEnabled"]
+
+[[feature]]
+theme = "Interface"
 name = "Black wallpaper"
 records = ["defaults:*com.apple.wallpaper/Store/Index.plist:*"]
 with = ["admin", "guest"]

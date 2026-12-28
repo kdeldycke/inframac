@@ -35,6 +35,7 @@
 - Refuse every SSH login of root in each server, with a key too.
 - Turn off Live Text and AirDrop in Finder in the `admin` and `guest` accounts.
 - Turn off Auto-play animated images in the Accessibility settings of the `admin` and `guest` accounts, so that Safari keeps animated images still.
+- Turn on Show borders in the Accessibility settings of the `admin` accounts, so that buttons draw an outline in place of Liquid Glass.
 - Turn off the three agents that macOS 27.3.1 adds in the `admin` and `guest` accounts: AirPlay Receiver, `agentmanagerd` and `siriusergroundingd`.
 - Show the columns Name, Date Added and Size in the list views of Finder, in every account.
 - Set the view of Finder windows, the processes that Activity Monitor shows and the sidebar of new Safari windows once in each `owner` account, then leave them to the person.

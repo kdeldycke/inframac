@@ -92,7 +92,7 @@ The person who uses a `desktop` every day, whatever the privileges of the accoun
 
 ### 🔑 `admin`
 
-An account kept to administer the machine: the account that the controller connects as on a server, or the administrator of a desktop whose owner runs as a standard account. Its records turn off the services of its sessions, Spotlight and Command-Space included, its widgets, animations and transparency, and give it a black wallpaper. On a server, its Dock holds the tools of an administrator.
+An account kept to administer the machine: the account that the controller connects as on a server, or the administrator of a desktop whose owner runs as a standard account. Its records turn off the services of its sessions, Spotlight and Command-Space included, its widgets, animations and transparency, and give it borders on its buttons and a black wallpaper. On a server, its Dock holds the tools of an administrator.
 
 ### 🧳 `guest`
 
@@ -152,6 +152,7 @@ print(
 | Bonjour advertising off                                            |             |       ✔️       |         ✔️         |               |           |              |              |              |
 | **Interface**                                                      |             |                |                    |               |           |              |              |              |
 | Animations, motion and transparency off                            |             |                |                    |               |           |              |      ✔️      |      ✔️      |
+| Borders on buttons                                                 |             |                |                    |               |           |              |      ✔️      |              |
 | Black wallpaper                                                    |             |                |                    |               |           |              |      ✔️      |      ✔️      |
 | Aerial as the wallpaper and the screen saver                       |             |                |                    |               |           |      ✔️      |              |              |
 | Fast key repeat, no press-and-hold                                 |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
