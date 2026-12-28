@@ -814,7 +814,10 @@ installed, with an error like `Cask 'rancher' conflicts with 'docker-desktop'.`
 The `docker-desktop` cask 4.103.0 links the `docker` command of the app to
 `/usr/local/bin/docker` at install, with two credential helpers and
 `kubectl.docker`. A setup script of August 2026 says that the command can still
-need a first launch of Docker Desktop: no test checked it.
+need a first launch of Docker Desktop. A setup tool of 2019 to 2025 says that
+the app installs its command-line tools at that launch, after its prompts:
+while `docker compose version` fails, the tool opens the app and waits for the
+person. No test checked these claims.
 
 The `docker-desktop` cask 4.103.0 also links the `docker-compose` plugin of the
 app to `/usr/local/cli-plugins/docker-compose`. On a Mac under macOS 27.3.1,
@@ -866,6 +869,10 @@ November 2026 calls `vnc-viewer` deprecated. The same Brewfile says that the
 `git-credential-manager` cask replaces `git-credential-manager-core`. In
 Homebrew 7.0.22, `brew info --cask git-credential-manager-core` fails with
 `Error: Cask 'git-credential-manager-core' is unavailable: No Cask with this name exists.`
+
+A setup tool of December 2024 says that Homebrew moved from `pkg-config` to
+`pkgconf`, and kept the old name as an alias. In Homebrew 7.0.22, `pkg-config`
+and `pkgconfig` are aliases of the `pkgconf` formula 3.0.11.
 
 In Homebrew 7.0.22, the `codex-app` cask, which installs `Codex.app`, is
 deprecated from 2026-07-12, as it is discontinued. `brew info --cask codex-app`
