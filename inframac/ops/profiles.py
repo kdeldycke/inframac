@@ -14,6 +14,17 @@ system, but no longer installs one. So the record never changes the Mac. It
 reads the profiles of the system as root, and stays blocked until someone opens
 the profile at `path` and installs it. A `file` record puts the profile there.
 
+The manual page of `profiles` of macOS 27.3.1 says that from macOS 11.0, with
+version 8.0 of the tool, `profiles` cannot install a configuration profile. Its
+binary carries the message
+`profiles tool no longer supports installs.  Use System Settings Profiles to add configuration profiles.`
+A setup script of 2018, tested through macOS 10.14, installs each profile of a
+folder with `profiles -I -F {path}`, and removes all of them with
+`profiles -D`. On macOS 27.3.1, the help of `profiles` gives
+`profiles remove -all` to remove all the profiles of an account or of the
+device, with `-forced` to confirm each request. The binary still carries the
+older usage text, where `-D` deletes the configuration profiles as root.
+
 `uuid` is the `PayloadUUID` of the profile. A new version of a profile takes a
 new one, so the record tells the version it names from another one that the Mac
 holds.

@@ -57,6 +57,13 @@ roles = ["desktop", "owner"]
 # `clear-catalog`, with the message
 # `Catalog management is no longer supported.`
 #
+# A setup script of 2018, tested through macOS 10.14, sets `CatalogURL` in
+# `/Library/Preferences/com.apple.SoftwareUpdate` to the URL of an update
+# server of the organization, and deletes the key to use the servers of Apple
+# again. On macOS 27.3.1, the shared cache still carries `CatalogURL` beside
+# `CriticalUpdateInstall`, `ConfigDataInstall` and other keys of that file: no
+# test checked whether `softwareupdated` still reads it.
+#
 # A completion file of zsh reads the updates that the Mac ignores with
 # `softwareupdate --ignored`. On macOS 27.3.1, `softwareupdate` rejects that
 # option as an `unrecognized option`, and its help lists no option that

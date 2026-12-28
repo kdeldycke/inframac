@@ -150,6 +150,12 @@ mscp = "system_settings_password_hints_disable"
 # 10.11. On macOS 27.3.1, `loginwindow`, `sysadminctl` and Control Center carry
 # the key.
 #
+# A setup script of June 2018, when macOS 10.13 was the current release, says
+# that the guest account often turned itself back on, with no action of a user:
+# no test checked it. Every 2 hours, when that script finds this key on and a
+# folder `/Users/Guest`, it deletes the account with
+# `dscl . -delete /Users/Guest`, then turns the key off.
+#
 # On a server under macOS 27.3.1, `sysadminctl -guestAccount on` created the
 # account `Guest`, with the user ID 201 and a home folder. With `SHOWFULLNAME`
 # at `false`, the login window then listed *Guest User*. After this record,

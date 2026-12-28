@@ -154,6 +154,8 @@ first-seen = "27.2.1"
 #
 # On a server under macOS 27.3.1, with `csrutil enable --without fs`, `systemsetup -settimezone Asia/Tokyo` moved `/etc/localtime` within 5 seconds, but not the link of the Preboot volume. `launchd` started `tzlinkd` on demand, for `writeconfig`. Its sandbox denied `file-write-unlink` of a file under `/usr/share/zoneinfo.default`, and `tzlinkd` logged `Error while updating zoneinfo file`, then `Could not update preboot volume`. It did the same when the zone went back. The Preboot link kept the zone that it had named for 25 days, which differed from the zone of `/etc/localtime`. A setup script of April 2025 comments out `systemsetup -settimezone`, with the note `Error -99`, and names no version of macOS.
 #
+# A setup script of 2018 runs `killall SystemUIServer` after `systemsetup -settimezone`. On macOS 27.3.1, `/System/Library/CoreServices/Menu Extras` holds no `Clock.menu`. The binaries of Control Center and `SystemUIServer` both carry `com.apple.menuextra.clock`, the domain of the settings of the clock of the menu bar. No test checked whether that clock shows a new zone without a restart of either process.
+#
 # ```{todo}
 # On a Mac whose 2 links name different zones, restart, and read the clock of the FileVault screen at an hour when both zones are past 13:00. Then write here which zone that clock follows. Also change the time zone on a Mac with SIP fully on, and write here whether `tzlinkd` updates the Preboot link there.
 # ```

@@ -69,6 +69,15 @@ force, like those of a profile, is a mandatory policy: see
 [`policy_loader_mac.mm`](https://github.com/chromium/chromium/blob/159.0.8154.112/components/policy/core/common/policy_loader_mac.mm#L122-L135).
 No test checked which of these policies Brave applies.
 
+A setup script of 2018 copies a property list that sets
+`IncognitoModeAvailability` to 1, the value that turns off Incognito windows, to
+`/Library/Preferences/com.google.Chrome.plist`. Such a value is not forced
+either, so Chromium reads it as a recommended policy. The definition of that
+policy in Chromium `159.0.8154.112` does not list `can_be_recommended` in its
+`features`: see
+[`IncognitoModeAvailability.yaml`](https://github.com/chromium/chromium/blob/159.0.8154.112/components/policy/resources/templates/policy_definitions/Miscellaneous/IncognitoModeAvailability.yaml#L16-L27).
+No test checked whether Chrome still opens Incognito windows with it.
+
 `builtin = true` names an extension that Helium bundles, like its uBlock Origin:
 a change installs nothing, and `version` pins the version of the bundle, which a
 check reads from the `resources.pak` of Helium. The `ublock` table pins more of

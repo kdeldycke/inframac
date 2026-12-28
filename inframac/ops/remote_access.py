@@ -111,6 +111,17 @@ group. On macOS 27.3.1, `dscl . -read` showed that nested group as the
 groups, and no `GroupMembership` attribute. A report of 2020 deletes both
 attributes with `dscl`, then creates `GroupMembership` with one account, to let
 in that account alone.
+
+On a laptop under macOS 27.3.1, `com.apple.access_ssh` had the group ID 399 and
+the `RealName` `SSH Service ACL`, and `com.apple.access_screensharing` had 398
+and `Screensharing Service ACL`. The local directory held six such groups, with
+the IDs 395 to 400: the other four were `com.apple.access_ftp`,
+`com.apple.access_disabled`, `com.apple.access_sessionkey` and
+`com.apple.access_remote_ae`. A setup script of 2018 creates
+`com.apple.access_ssh` with `dscl` when it turns Remote Login on, with the ID
+104 and the `RealName` `Remote Login Group`. It adds one account to
+`GroupMembership` by its short name, and to `GroupMembers` by its
+`GeneratedUID`.
 """
 
 DSEDITGROUP: Final = "/usr/sbin/dseditgroup"
