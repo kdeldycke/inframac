@@ -25,6 +25,12 @@ restart = ["Dock"]
 # tool, and says that the Dock stores both as floats. The Dock payload of the
 # device management reference of macOS 27.3 lists both keys as integers.
 #
+# On macOS 27.3.1, the scripting dictionary of System Events gives its
+# `dock preferences` a `dock size` and a `magnification size`, each a real
+# number from 0.0, the minimum, to 1.0, the maximum. A setup tool of 2020 for
+# macOS 10.15 sets the size and the magnification of the Dock with them. No test
+# checked how they map to `tilesize` and `largesize`.
+#
 # ```{todo}
 # On a test Mac with macOS 27.3, move the size slider and the magnification
 # slider of Desktop & Dock. Then read the type of each key with
@@ -99,6 +105,12 @@ restart = ["Dock"]
 # macOS 27.3.1, ManagedClient, which applies the profiles, is the only system
 # binary that carries that key, and the Desktop & Dock pane carries the lock:
 # no test checked a write of `dblclickbehavior` with `defaults`.
+#
+# On macOS 10.15, the Dock pane of System Preferences holds this action: the
+# box *Double-click a window's title bar to*, with a menu of *zoom* and
+# *minimize*. On macOS 27.3.1, the scripting dictionary of System Events gives
+# its `dock preferences` a `double click behavior` of `minimize`, `off` or
+# `zoom`. No test checked which key it writes.
 
 # Enable spring loading for all Dock items
 [[defaults]]
@@ -358,6 +370,11 @@ restart = ["Dock"]
 # hides the Dock with `set the autohide of the dock preferences to true`, and
 # does not restart the Dock: no test checked whether the Dock then hides at
 # once.
+#
+# In a screen recording of a setup tool of 2020 on macOS 10.15, the Dock moved
+# to the left edge and shrank after the tool set the `screen edge` and the
+# `dock size` of the `dock preferences`. The Dock hid after the tool set
+# `autohide`. The tool restarts no process.
 [[defaults]]
 domain = "com.apple.dock"
 key = "autohide"

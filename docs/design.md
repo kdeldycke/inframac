@@ -139,6 +139,8 @@ On macOS 27.3.1, System Settings declares the `x-apple.systempreferences` URL sc
 
 On macOS 27.3.1, `/System/Library/PreferencePanes` still holds 40 `.prefPane` folders. The `Info.plist` of System Settings declares the `prefPane` extension as a document type that it views. Of these folders, 30 are empty, like `Sound.prefPane`. A setup script of 2024 opens the Sound pane with `open /System/Library/PreferencePanes/Sound.prefpane`.
 
+On macOS 27.3.1, the scripting dictionary of System Settings gives the app a `current pane` that a script can set, and a `reveal` command that opens a pane or an anchor of a pane. Each `pane` has an `id`, a `name` and `anchor` elements. A setup tool of 2020 for macOS 10.15 opens a pane of System Preferences by its name, with `current pane`. There, the name of the Mission Control pane holds a line break: `Mission\nControl`. No test checked the names of the panes of macOS 27.3.1.
+
 ```{todo}
 Test on macOS 27 whether `open 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture'` opens the list of Screen & System Audio Recording, and whether the same URL with `com.apple.settings.PrivacySecurity.extension` does. Run it as the account at the screen, through `launchctl asuser` and `sudo -u`. If it does, give the command that opens the pane in each note that names a pane of System Settings, like the note of a blocked `privacy` record. Test the same way whether `open /System/Library/PreferencePanes/Sound.prefPane` opens the Sound pane, and whether `open /System/Library/PreferencePanes/Trackpad.prefPane` opens the Trackpad pane: the binary of System Settings carries the names of 34 of the 40 folders, like `Trackpad.prefPane`, but not `Sound.prefPane`.
 ```

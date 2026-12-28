@@ -31,6 +31,8 @@
 # of `com.apple.lookup.shared` set to `true` changed nothing in Look Up. On
 # macOS 10.12, the Spotlight pane of System Preferences held the box
 # *Allow Spotlight Suggestions in Look up*, which a setup of 2017 turns off.
+# The pane of macOS 10.15 still held that box, below the 21 kinds of results of
+# its *Search Results* tab.
 #
 # Setup scripts set `SuggestionsEnabled` of this domain to `false`, to turn off
 # the suggestions of Apple in Spotlight. The shared cache of macOS 27.3.1

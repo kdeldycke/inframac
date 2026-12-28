@@ -640,6 +640,10 @@ restart = ["Finder"]
 # applies the profiles, carries `windowtabbing`, and the shared cache carries
 # the lock: no test checked a write of either key with `defaults`.
 #
+# On macOS 10.15, this setting is the menu *Prefer tabs when opening documents*
+# of the Dock pane of System Preferences, with *Always*, *In Full Screen Only*
+# and *Manually*.
+#
 # A setup script also writes `manual` to this key in `com.apple.finder`, from
 # 2016, and in `com.apple.TextEdit`, from 2020, so that these two apps open
 # windows and not tabs: no test checked it.

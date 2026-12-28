@@ -37,8 +37,9 @@
 # its opposite. No test checked whether the change applies at once, nor which
 # value of *Automatically hide and show the menu bar* the property sets.
 #
-# On macOS 13.5, *Automatically hide and show the menu bar* is in System
-# Settings > Desktop & Dock. On macOS 14 and 15.1, it is in Control Center,
+# On macOS 10.15, *Automatically hide and show the menu bar* is a box of the
+# General pane of System Preferences. On macOS 13.5, it is in System Settings >
+# Desktop & Dock. On macOS 14 and 15.1, it is in Control Center,
 # under *Menu Bar Only*. On macOS 27.3.1, the string tables of both panes hold
 # that label. On that version, the pane of Control Center, the extension
 # `com.apple.ControlCenter-Settings.extension`, is named *Menu Bar*. A script of

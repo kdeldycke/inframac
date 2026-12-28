@@ -109,6 +109,14 @@ roles = ["owner"]
 # 2026 writes the name `Purple` there, after `0.968627 0.831373 1.000000`. The
 # shared cache of macOS 27.3.1 carries both keys, and `screencapture` the
 # second: no test checked what they change.
+#
+# On macOS 10.15, the General pane of System Preferences holds the box
+# *Use font smoothing when available*. A setup tool of 2020 for that version
+# sets it with the `font smoothing` of the `appearance preferences` of System
+# Events, a boolean. On macOS 27.3.1, the scripting dictionary of System Events
+# still lists that property, and a `font smoothing style` of `automatic`,
+# `light`, `medium`, `standard` or `strong`. No test checked which keys they
+# write.
 
 # A preferences file of iTerm2 of 2017 holds these keys, in the domain of that
 # app: `AppleAntiAliasingThreshold` and `AppleSmoothFixedFontsSizeThreshold` at
@@ -142,6 +150,14 @@ roles = ["owner"]
 # `SystemUIServer`, the Dock and System Settings, so that they show the new
 # color. The same script says that these restarts freeze the screen for a few
 # seconds: no test checked it.
+#
+# On macOS 10.15, the General pane of System Preferences offers eight accent
+# colors and no Multicolor: Blue, Purple, Pink, Red, Orange, Yellow, Green and
+# Graphite. On macOS 27.3.1, the scripting dictionary of System Events gives its
+# `appearance preferences` an `appearance` of `blue` or `graphite`, the two
+# colors that the scripts above write to `AppleAquaColorVariant`. Its
+# `highlight color` takes a color, or a name like `gold` or `silver`. No test
+# checked which keys they write.
 
 # A setup of 2024 puts the color lists of a theme, as `.clr` files, in
 # `~/Library/Colors`. On macOS 27.3.1, `/System/Library/Colors` holds
@@ -191,6 +207,14 @@ roles = ["owner"]
 # background of a window takes the color of the wallpaper. On macOS 27.3.1, the
 # Appearance pane carries both keys, and offers *Click in the scroll bar to* and
 # *Tint window background with wallpaper color*. No test checked them.
+#
+# On macOS 10.15, the General pane of System Preferences offers
+# *Click in the scroll bar to*, with *Jump to the next page* and
+# *Jump to the spot that's clicked*. A setup tool of 2020 for that version sets
+# this choice with the `scroll bar action` of the `appearance preferences` of
+# System Events: `jump to next page` or `jump to here`. On macOS 27.3.1, the
+# scripting dictionary of System Events still lists that property. No test
+# checked that it writes `AppleScrollerPagingBehavior`.
 
 # Disable the over-the-top focus ring animation
 [[defaults]]
@@ -578,6 +602,13 @@ tested = { "27.2.1" = "works" }
 # of macOS 11 in `/Library/Desktop Pictures`, and for those of macOS 12 in
 # `/System/Library/Desktop Pictures`. A Mac under macOS 27.3.1 had no
 # `/Library/Desktop Pictures`.
+#
+# A setup tool of 2020 for macOS 10.15 sets the `picture` of the
+# `current desktop` of System Events alone, which the dictionary of macOS 27.3.1
+# describes as the primary desktop. It finds a picture of macOS by its name, as
+# a `.heic` file in the folder that
+# `path to desktop pictures folder from system domain` gives. On macOS 27.3.1,
+# that folder is `/System/Library/Desktop Pictures`.
 #
 # A setup script of 2024 to 2026 sets a picture in the home folder with System
 # Events. It says that macOS can then ask the person to give the terminal app
