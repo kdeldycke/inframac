@@ -1097,19 +1097,15 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
-# Remove downloads list items
+# Remove download list items, as Safari 27.3.1 writes each choice of the
+# General settings, on a server under macOS 27.3.1:
 # - `0`: Manually
-# - `1`: When Safari Quits
-# - `2`: Upon Successful Download
+# - `1`: When Safari quits
+# - `2`: Upon successful download
+# - `3`: After one day, the choice that Safari shows with no key
 #
-# A setup playbook of 2020, for macOS 10.14 and 10.15, lists a fourth choice,
-# *After one day*, with the value 1, and gives 3 to *When Safari quits*.
-#
-# ```{todo}
-# On a test Mac with macOS 27.3, pick each choice of *Remove download list
-# items* in the settings of Safari, and read `DownloadsClearingPolicy` after
-# each one. Then correct the list above.
-# ```
+# A setup playbook of 2020, for macOS 10.14 and 10.15, gives 1 to *After one
+# day* and 3 to *When Safari quits*.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
