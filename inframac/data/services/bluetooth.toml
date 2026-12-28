@@ -110,9 +110,7 @@ added = "26.7.2"
 #
 # The tool also says that macOS has no setting to turn AWDL off, and that `ifconfig awdl0 down` does not last: macOS brings the interface up again. Its LaunchDaemon clears the `IFF_UP` flag of `awdl0`, then clears it again at each `RTM_IFINFO` message of a routing socket that shows the flag set.
 #
-# ```{todo}
-# On a server, where a record turns this daemon off, read the flags of `awdl0` and add them to this note. If the interface is up, run `ifconfig awdl0 down` as root, then read the flags each minute for 10 minutes. If the interface stays down, add a record that takes it down at each startup of a server.
-# ```
+# On a server under macOS 27.3.1 that had started with this daemon off, `ifconfig -l` listed no `awdl0`, `llw0` or `nan0`. So the record of this daemon also turns AWDL off, with no record that takes the interface down.
 #
 # A test of the tool, on a MacBook Air with M2 under macOS 27.2, sent a ping to the gateway every 100 ms, over the 5 GHz channel 40 of an access point. It ran 60 seconds with `awdl0` left to macOS, then 60 seconds with the interface held down, two times. Left to macOS, 84 and 143 replies of 600 pings took more than 30 ms, and the 95th percentile was 81.8 and 77.6 ms. Held down, no reply took more than 30 ms, and the 95th percentile was 5.7 and 5.3 ms. The median went from 3.6 and 4.5 ms to 2.8 and 2.9 ms.
 #
