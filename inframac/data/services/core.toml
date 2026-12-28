@@ -59,6 +59,8 @@ description = "The local Kerberos realm, which Screen Sharing and file sharing c
 
 [daemon."com.apple.Kerberos.kdc"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# On a laptop under macOS 27.3.1, `/Library/Keychains/System.keychain` held two self-signed certificates whose names start with `com.apple.`: `com.apple.kerberos.kdc` and `com.apple.systemdefault`. Both became valid in the same minute, for 7300 days. An audit tool of 2026 lists the self-signed certificates of that keychain.
 program = "/System/Library/PrivateFrameworks/Heimdal.framework/Helpers/kdc"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
@@ -737,6 +739,8 @@ first-seen = "27.2.1"
 description = "Loads kernel extensions and drivers."
 
 [daemon."com.apple.kernelmanagerd"]
+# On macOS 27.3.1, the manual page of `kextstat` says that the tool is deprecated, and names `kmutil showloaded` in its place. On a laptop under that version, `kextstat` printed `Executing: /usr/bin/kmutil showloaded` and `No variant specified, falling back to release` on the standard error. On the standard output, it printed a header line, then one line per loaded extension, and it exited with 0. `kextstat | grep -v com.apple` kept only the header line. An audit tool of 2026 counts the lines of that command as the extensions of other vendors.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 21 MB, for the system.
 program = "/usr/libexec/kernelmanagerd"
 starts = ["at load", "on a path", "on demand"]

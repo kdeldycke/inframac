@@ -89,6 +89,10 @@ roles = ["owner", "admin"]
 # with an ID over 500 had `staff`, with the ID 20. On macOS 27.3.1,
 # `ControlCenter`, the Users & Groups settings and the Sharing settings carry
 # `Hide500Users`: no test checked that key.
+#
+# On a laptop under macOS 27.3.1, `dscl . -list /Users IsHidden` listed one
+# account, `_mbsetupuser`, with the value `YES`. An audit tool of 2026 reads an
+# account as hidden only when that attribute holds `1`.
 
 # A guest is a standard account, which cannot change the settings of the
 # machine. A created guest gets no secure token: it cannot unlock FileVault at

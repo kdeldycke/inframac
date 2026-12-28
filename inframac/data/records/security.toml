@@ -21,6 +21,11 @@ roles = ["base"]
 mscp = "system_settings_internet_sharing_disable"
 
 # Disable Bluetooth sharing (mSCP: `system_settings_bluetooth_sharing_disable`).
+#
+# On a laptop under macOS 27.3.1,
+# `/Library/Preferences/com.apple.Bluetooth.plist` held no
+# `PrefKeyServicesEnabled`, and the current-host domain of the account held it
+# at `0`. An audit tool of 2026 reads the key from that system file.
 [[defaults]]
 domain = "com.apple.Bluetooth"
 current-host = true
@@ -192,6 +197,10 @@ roles = ["base"]
 # whether a guest reaches such a share point. The manual page of `sharing` says
 # that guest access is on by default for SMB, and that `-g 000` turns it off for
 # a share point.
+#
+# On a laptop under macOS 27.3.1 with `com.apple.smbd` disabled and not loaded,
+# `sharing -l` still listed these share points, with `smb_shared` at `1`. An
+# audit tool of 2026 reads File Sharing as on when `sharing -l` prints anything.
 #
 # A setup script of 2020 deletes the share point of the Public folder of its
 # account with `sharing -r "{full name}’s Public Folder"`, then deletes
