@@ -14,6 +14,7 @@ import pytest
 
 from inframac.engine.plan import Status
 from inframac.ops import favorite_servers
+from inframac.ops.defaults import PGREP
 from inframac.ops.keychain import digest
 from inframac.ops.privacy import QUERY
 from inframac.ops.profiles import installed_profiles
@@ -329,6 +330,19 @@ def test_a_safari_bookmark_waits_for_safari(mac, note):
     outcomes = plan(mac, SAFARI_BOOKMARK)
     assert outcomes[0].status is Status.BLOCKED
     assert note in outcomes[0].note
+
+
+@pytest.mark.parametrize(("code", "reason"), [(3, "exit code 3"), (None, "timed out")])
+def test_a_safari_bookmark_is_an_error_when_pgrep_cannot_tell(code, reason):
+    # In a sandbox that hides the process list, `pgrep` exits with 3 whether
+    # Safari runs or not. A write then would be lost when Safari quits.
+    mac = FakeMac(
+        files={BOOKMARKS: bookmarks_file()},
+        outputs={(PGREP, "-x", "-u", "alice", "Safari"): (code, "")},
+    )
+    outcomes = plan(mac, SAFARI_BOOKMARK)
+    assert outcomes[0].status is Status.ERROR
+    assert f"cannot tell whether Safari runs: {reason}" in outcomes[0].note
 
 
 PROFILE = """

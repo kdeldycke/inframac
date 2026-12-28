@@ -120,7 +120,7 @@ from xml.parsers.expat import ExpatError
 from click_extra import deep_merge
 
 from ..engine.plan import PROTECTED_PROCESSES, Status, Step
-from ..engine.records import Record
+from ..engine.records import Record, RecordError
 from .containers import container_ready, preferences_folder
 
 TYPE_CHECKING = False
@@ -313,6 +313,14 @@ def running(scope: Scope, names: Sequence[str], *, root: bool = False) -> list[s
     `pgrep` lists the processes of every account: `-u` keeps those of the
     account, so the session of another account blocks nothing. A record of the
     system, `root`, counts every process.
+
+    `pgrep` exits with `0` when a process matches and with `1` when none does.
+    Any other exit leaves the answer unknown: in a sandbox that hides the
+    process list, `pgrep` prints `pgrep: Cannot get process list` and exits
+    with `3`, whether the process runs or not (macOS 27.3.1). A record that took
+    that for a closed app would write a file that the app then writes over.
+
+    :raises RecordError: when `pgrep` fails or times out.
     """
     account = None if root else scope.run_as
     user = None if root else scope.account or scope.connection_account
@@ -320,7 +328,19 @@ def running(scope: Scope, names: Sequence[str], *, root: bool = False) -> list[s
     results = scope.target.run_batch(
         [(PGREP, "-x", *owner, name) for name in names], account=account
     )
-    return [name for name, result in zip(names, results, strict=True) if result.ok]
+    found = []
+    for name, result in zip(names, results, strict=True):
+        if result.ok:
+            found.append(name)
+        elif result.returncode != 1:
+            lines = result.stderr.strip().splitlines()
+            if result.timed_out:
+                reason = "timed out"
+            else:
+                reason = lines[-1] if lines else f"exit code {result.returncode}"
+            msg = f"pgrep cannot tell whether {name} runs: {reason}."
+            raise RecordError(msg)
+    return found
 
 
 def check_closed(names: Sequence[str]) -> None:

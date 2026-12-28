@@ -65,6 +65,7 @@
 - Fix the reports of `sweep` and `no-acl` records, which counted one entry as `1 entries`.
 - Fix `json` records, which replaced a symbolic link with a copy of its file to change a value: that is now an error.
 - Fix `keychain` records, which reported a missing item while the login keychain of the account was locked: that is now an error.
+- Fix the records that wait for an app to quit, which read the app as closed when `pgrep` failed: that is now an error.
 - Fix the passwords read from the keychain of the controller, which came out in hex when they held a character outside ASCII, like an accent.
 - Fix the page of each service whose daemon and agent share a paragraph of notes, which showed it twice.
 - Fix `lint-records`, which reported a key as likely gone when only a daemon of a framework or a plugin bundle of macOS carries it.
