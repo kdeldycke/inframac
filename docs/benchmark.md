@@ -519,6 +519,7 @@ Other tools that do one thing:
 - [LSTemplatePkg](https://github.com/scriptingosx/LSTemplatePkg) (~10 stars): a template of an installer package that sets the default apps of new accounts, through the template of their home folders. Read at `cf9a7fc`.
 - [LaunchPal](https://github.com/chenwei791129/launchpal) (6 stars): an app that lists the `launchd` jobs of `~/Library/LaunchAgents`, `/Library/LaunchDaemons` and `/System/Library/LaunchDaemons`, and starts, stops, schedules, edits, copies and creates the agents of the account. Read at `v1.24.0`, it also edits the daemons of `/Library` once an administrator authorizes it, shows the logs of a job, and saves a copy of each property list before a change.
 - [knoll](https://github.com/gawashburn/knoll) (5 stars): a command that prints the layout of the screens as JSON or RON, and sets it back from such a file: the mode, the place, the rotation, the mirroring and the brightness of each screen. A launch agent can run it again at each change of the screens. Read at `v0.4.0`.
+- [launchr](https://github.com/scoult/launchr) (4 stars): an app that lists the `launchd` agents of `~/Library/LaunchAgents`, and loads, unloads, enables, disables, starts, edits, copies, deletes and creates them. Read at `v0.1.1`, it also shows the files of their standard output and error as they grow.
 
 Setup scripts and collections:
 
