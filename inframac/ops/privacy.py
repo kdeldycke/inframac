@@ -20,7 +20,10 @@ what such a write did on macOS 27.2.1.
 `ScreenCapture`, `Accessibility` or `SystemPolicyAllFiles`. `client` is the path
 of a program or the bundle ID of an app, as the database lists it. The record
 reads the services of the system database only, not those of an account, like
-the camera.
+the camera. On macOS 27.3.1, the system database held rows of Full Disk Access,
+`SystemPolicyAllFiles`. Its list says that it gives access to *data like Mail,
+Messages, Safari, Home, Time Machine backups and certain administrative settings
+for all users on this Mac*.
 
 Each account can have a database of its own,
 `~/Library/Application Support/com.apple.TCC/TCC.db`, whose path `tccd` of
@@ -47,6 +50,15 @@ of OS X 10.11 there: `table access has 19 columns but 7 values were supplied`.
 The tool could also put a database in `Library/Application Support/com.apple.TCC`
 of a `{language}.lproj` folder of `/System/Library/User Template`, so that each
 new account starts with its grants: no test checked it.
+
+On macOS 27.3.1, four columns key each row of the `access` table: `service`,
+`client`, `client_type` and `indirect_object_identifier`. For Apple Events, the
+last one names the app that receives the events of the client.
+`indirect_object_identifier_type` gives its type, as `client_type` does. So one
+row lets one app send events to one other app. For the other services, the
+column holds its default, `UNUSED`, as each of the 17 rows of the system
+database did. A profile editor of 2026 reads an `auth_value` of 0 as a denied
+access, and 2 as an allowed one. The system database held only these two values.
 
 An app shows in the list of a pane once it asks for the access itself. A report
 says that, on macOS 15 and 26, an app that had Finder delete its files through
@@ -82,6 +94,15 @@ Access and Accessibility no longer matched it, a switch off and on in the list
 did not change the code requirement that TCC kept. A removal of the entry and a
 new add of the program restored Full Disk Access.
 
+On macOS 27.3.1, `codesign --display --requirements - {path}` prints the
+designated requirement of a program after `designated =>`. Those of System
+Events, Finder, SystemUIServer and Terminal take the form
+`identifier "{bundle ID}" and anchor apple`. A profile editor of 2026 says that
+the requirement of an app changes between the Mac App Store and a direct
+download. On macOS 27.3.1, the requirements of 3 apps of the store and of 4 apps
+with a Developer ID each accepted both: the certificate of the store, or a
+Developer ID certificate of the team of the app.
+
 A report says that, on macOS 26.5.2, a LaunchDaemon that an app installed got
 `EPERM` when it opened the `~/.Trash` of an account, though it ran as root and
 the app could open that folder. The `AssociatedBundleIdentifiers` key of its
@@ -105,6 +126,33 @@ LaunchDaemon reads `/Applications`, `~/.config` and the folders of the apps of
 other vendors in `~/Library/Application Support` without the access, where
 `~/Desktop`, `~/Documents`, `~/Downloads`, `~/Library/Safari`,
 `~/Library/Mail`, iCloud Drive and removable volumes need it.
+
+A device management server grants a privacy access with a Privacy Preferences
+Policy Control payload. The device management reference of macOS 27.3 says that
+it can deny Camera and Microphone, but not allow them. For Input Monitoring
+(`ListenEvent`) and Screen Recording (`ScreenCapture`), it can deny, or set
+`AllowStandardUserToSetSystemService`. That value lets a standard account turn
+the access on in its list, which asks for an administrator otherwise. Each
+entry names an app with `Identifier`, `IdentifierType` and `CodeRequirement`,
+and takes `Allowed` or `Authorization`, never both. `StaticCode` checks the
+requirement on the file, for a process that invalidates its own dynamic
+signature. An entry of `AppleEvents` also names the app that receives the
+events, with `AEReceiverIdentifier`, `AEReceiverIdentifierType` and
+`AEReceiverCodeRequirement`. When two profiles disagree, the denial wins. On
+macOS 27.3.1, `tccd` carries these keys and the 24 services of the payload. A
+profile editor of 2026 for macOS 15 and later says that macOS ignores an entry
+with an empty or a wrong code requirement. It also says that a profile cannot
+allow an unsigned app. No test checked these claims.
+
+The same editor says that macOS 26.2 deprecates the `Accessibility` key of the
+payload, and that macOS 27.0 removes it, as the reference of macOS 26.2 said.
+The reference of macOS 27.3 still lists the key, deprecated from macOS 27.0. So
+are `Camera`, `Microphone`, `BluetoothAlways` and `SpeechRecognition`. When it
+applies the key, macOS 27.0 shows a notification for each app, and lets the
+person change the access. macOS 27.3 keeps the person from changing it. In its
+place, the reference names the `Privacy` key of the declarative configuration
+`com.apple.configuration.app.settings`, for a supervised Mac from macOS 27.0.
+That key only suggests the accesses: the app asks the person, who can decline.
 
 A report says that the kernel refuses a write in
 `~/Library/Caches/com.apple.containermanagerd`, `com.apple.ap.adprivacyd` and

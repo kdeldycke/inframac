@@ -54,6 +54,12 @@ roles = ["desktop", "owner"]
 # message for the default library, `~/Pictures/Photos Library.photoslibrary`,
 # after a link of `~/Pictures` into iCloud Drive. Photos opened the library
 # again once it was moved to a local folder.
+#
+# The device management reference of macOS 27.3 says that the Photos access of
+# Privacy & Security covers the pictures of a `.photoslibrary` bundle in
+# `~/Pictures`. A profile editor of 2026 says that macOS does not protect a
+# library that the person keeps in another folder: other apps open it without
+# that access. No test checked it.
 
 # A script of December 2026, which names no version of macOS, reads the database
 # of the library, `database/Photos.sqlite`, and says that the process that runs
