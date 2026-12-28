@@ -112,6 +112,27 @@ does not add the app to the list, where a read of a protected file does. TCC
 also ties a grant to the code signature of the app: a report says that, on
 macOS 26.5.2, an app signed again ad hoc lost its grants, and macOS asked again.
 
+An app gives the text of each prompt in a key of its `Info.plist`. On macOS
+27.3.1, `tccd` carries 41 such keys beside its services, like
+`NSCameraUsageDescription` beside `kTCCServiceCamera` and the entitlement
+`com.apple.security.device.camera` of the App Sandbox. `CoreLocationAgent`
+carries the keys of Location Services, like
+`NSLocationWhenInUseUsageDescription`, and `nehelper` carries
+`NSLocalNetworkUsageDescription` and `NSBonjourServices`. None of the 41 keys
+names Accessibility, Full Disk Access, Input Monitoring, `PostEvent` or Screen
+Recording. A bundle inspector of September 2026 says that an app leaves no
+trace of these accesses in its bundle, except the entitlement
+`com.apple.developer.endpoint-security.client`, which it reads as a need for
+Full Disk Access.
+
+The same inspector says that the accesses of Face ID, Focus, HomeKit, Motion &
+Fitness, Siri and tracking exist on iOS only. On macOS 27.3.1, `tccd` carries
+their services and their keys, like `kTCCServiceFocusStatus` with
+`NSFocusStatusUsageDescription`, `kTCCServiceMotion` with
+`NSMotionUsageDescription`, and `kTCCServiceWillow` with
+`NSHomeKitUsageDescription`. The string tables of the Privacy & Security pane
+hold the labels `Focus`, `Home` and `Motion & Fitness`.
+
 A setup script of 2022 for macOS 13.1 opens System Settings, and
 `/opt/homebrew/bin` in Finder, then asks the person to drag two programs into
 the Accessibility list, so that they hold the access before they start: no
@@ -223,11 +244,14 @@ and takes `Allowed` or `Authorization`, never both. `StaticCode` checks the
 requirement on the file, for a process that invalidates its own dynamic
 signature. An entry of `AppleEvents` also names the app that receives the
 events, with `AEReceiverIdentifier`, `AEReceiverIdentifierType` and
-`AEReceiverCodeRequirement`. When two profiles disagree, the denial wins. On
-macOS 27.3.1, `tccd` carries these keys and the 24 services of the payload. A
-profile editor of 2026 for macOS 15 and later says that macOS ignores an entry
-with an empty or a wrong code requirement. It also says that a profile cannot
-allow an unsigned app. No test checked these claims.
+`AEReceiverCodeRequirement`. When two profiles disagree, the denial wins. The
+reference says that only an MDM that the user approved installs the payload,
+through its device channel: not through its user channel, not in a user
+enrollment and not by hand. The payload has no service for Location Services
+or Local Network. On macOS 27.3.1, `tccd` carries these keys and the 24
+services of the payload. A profile editor of 2026 for macOS 15 and later says
+that macOS ignores an entry with an empty or a wrong code requirement. It also
+says that a profile cannot allow an unsigned app. No test checked these claims.
 
 The same editor says that macOS 26.2 deprecates the `Accessibility` key of the
 payload, and that macOS 27.0 removes it, as the reference of macOS 26.2 said.
@@ -238,6 +262,21 @@ person change the access. macOS 27.3 keeps the person from changing it. In its
 place, the reference names the `Privacy` key of the declarative configuration
 `com.apple.configuration.app.settings`, for a supervised Mac from macOS 27.0.
 That key only suggests the accesses: the app asks the person, who can decline.
+
+In the reference of macOS 27.3, the `PermissionDefaults` of that key name each
+app on macOS by its bundle ID and its designated requirement in braces, like
+`com.example.app {anchor apple generic}`. macOS applies the defaults only to an
+app whose code signature matches. The keys are `Accessibility`, `Bluetooth`,
+`Camera`, `Dictation`, `LocalNetwork`, `Location` and `Microphone`. Each takes
+`None` or `Allow`, but `Location` takes `None`, `WhileUsing` or `Always`, and
+macOS reads `WhileUsing` as `Always`. So the key denies nothing, and it has no
+default for Full Disk Access, Screen Recording, Input Monitoring, Apple Events
+or the folders. On macOS, the `Privacy` key applies in the user scope only, and
+only apps built on AppKit support it. Each app needs an
+`OrganizationJustification`, a text that a prompt shows at the launch of the
+app. The prompt lists only the accesses that the person did not see before:
+`Allow` sets them, and `Not Now` leaves the usual prompts. The bundle inspector
+of September 2026 reads `Dictation` as the Speech Recognition access.
 
 A report says that the kernel refuses a write in
 `~/Library/Caches/com.apple.containermanagerd`, `com.apple.ap.adprivacyd` and

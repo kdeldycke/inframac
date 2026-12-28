@@ -1100,7 +1100,11 @@ roles = ["desktop"]
 #
 # A dotfiles repository of December 2026 says that each iPhone or iPad app of
 # the App Store on its Mac held a `Wrapper` folder and a `WrappedBundle` item,
-# and no `Contents/Info.plist`. No test checked it.
+# and no `Contents/Info.plist`. A bundle inspector of September 2026 says that
+# `WrappedBundle` is a symbolic link to the iPhone app in `Wrapper`, which has
+# no `Contents` folder: its `Info.plist` sits at the top of the app, and names
+# its minimum version of iOS in `MinimumOSVersion`. The inspector never read a
+# real wrapper, and no test checked these claims.
 #
 # A setup of 2026 reads the ID of an App Store app with
 # `mdls -raw -name kMDItemAppStoreAdamID`, so that its list of the apps needs
