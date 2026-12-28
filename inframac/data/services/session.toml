@@ -277,9 +277,7 @@ added = "15.8.2"
 #
 # A report on macOS 27 says that the floating thumbnail delays the save of each capture by a few seconds.
 #
-# ```{todo}
-# Test on a Mac that inframac manages, under macOS 27.3.1, whether Cmd+Shift+4, Cmd+Shift+5, the floating thumbnail and `screencapture` over SSH still work while this agent is disabled in a session. Then decide whether the `admin` and `guest` accounts turn it off.
-# ```
+# On a laptop under macOS 27.3.1, this agent was disabled and booted out in the session of an account. Then Shift-Command-3 and Shift-Command-4 with a drag saved no file, Shift-Command-5 showed no toolbar, and the screen showed no message. The `screencapture` process of each shortcut logged `failed lookup: name = com.apple.screencaptureui, requestor = screencapture[{pid}], error = 3: No such process`. Over SSH, `screencapture -x` in the same session still saved the screen to a file. After `launchctl enable` and `launchctl bootstrap` of its property list, Shift-Command-3 saved a file again. So the `launchctl disable` of that report stops each screenshot shortcut with no visible sign, and every role keeps this agent on.
 program = "/System/Library/CoreServices/screencaptureui.app/Contents/MacOS/screencaptureui"
 starts = ["on demand"]
 added = "15.8.2"
