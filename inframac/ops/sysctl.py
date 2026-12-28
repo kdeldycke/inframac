@@ -66,6 +66,18 @@ files of the shell. On a Mac with 128 GB under macOS 27.3.1,
 `launchctl limit maxproc` printed 10666 and 16000, the values of
 `kern.maxprocperuid` and `kern.maxproc`: a limit of 2048 is lower than both.
 
+On macOS 27.3.1, the manual page of `launchd.plist` says that `NumberOfFiles`
+in the `SoftResourceLimits` of a daemon of the whole system also sets
+`kern.maxfiles`, and that the same key in its `HardResourceLimits` sets
+`kern.maxfilesperproc`: the reverse of what `launchctl limit maxfiles` did
+above. It says the same of `NumberOfProcesses`, for `kern.maxproc` and
+`kern.maxprocperuid`. On that version, 9 daemons of macOS set `NumberOfFiles`,
+from 512 to 10240. `launchctl print` showed `maxfiles (soft) => 512` and
+`maxfiles (hard) => 512` for `com.apple.cfprefsd.xpc.daemon`, which ran, while
+a Mac with 128 GB read a `kern.maxfiles` of 491520 and a `kern.maxfilesperproc`
+of 245760, as with no setting of its own. No test checked whether a daemon with
+a higher value raises them.
+
 A `.bash_profile` for macOS 11 runs `ulimit -n 65536 65536`. On macOS 27.3.1,
 `/bin/bash` 3.2.57 took the first value and ignored the second. With no `-S`
 or `-H`, its `ulimit` set both the soft and the hard limit: the hard limit went
