@@ -379,6 +379,35 @@ roles = ["owner"]
 # both keys in the same form. Another setup script of 2026 copies both keys to
 # another Mac: no test checked that Control Center reads the copy.
 #
+# On a laptop under macOS 27.3.1, the key
+# `ControlCenterDisplayableChronoControlsProviderConfiguration` of this domain,
+# with no current host, also held JSON as data. Its list `Controls` held an
+# entry for each control of Control Center that an extension gives, like
+# *Dark Mode*, *Stage Manager* or *Capture Screen*: a `DisplayName`, an
+# `Identifier`, and a `ControlIdentity` in base64, an archive that names the
+# extension, its app and the kind of the control, like
+# `com.apple.controls.display`, `com.apple.controlcenter` and
+# `com.apple.controls.display.dark-mode`. In `boxes`, `displayablesData` held a
+# binary property list in base64: its `chronoControls` listed the `Identifier`
+# of each of these entries, and its `modules` the modules of Control Center,
+# like `WiFi` or `FocusModes`.
+#
+# A preferences app of November 2026 says that Control Center writes `boxes`
+# again when it starts, with the places of its grid and the lists of
+# `displayablesData` in another order, so that the bytes of the key change with
+# no change of the layout: no test checked it. It also says that on macOS
+# 26.7.3, a change of the controls of the menu bar or of Control Center wrote
+# these three keys, but no module code of the current host and no
+# `NSStatusItem Visible` key.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, hide Sound from the menu bar in the *Menu Bar*
+# pane of System Settings. Then read `Sound` in the current host of this domain,
+# `boxes` and `displayablesInfo`. If only the last two changed, check that the
+# module codes of this file still show and hide their items, and retire each
+# record whose module code changes nothing.
+# ```
+#
 # A report of 2024 that names no version of macOS sets `FaceTime`, `TimeMachine`
 # and 7 module codes of this domain to 18 with a profile, with no current host.
 # On macOS 27.3.1, `ControlCenter.app` holds `FaceTime.loctable`, the strings of
@@ -459,6 +488,11 @@ roles = ["owner"]
 # A setup playbook of 2026 sets `SiriPrefStashedStatusMenuVisible` to `false` in
 # `com.apple.Siri`, and not this key. The shared cache of macOS 27.3.1 carries
 # that key next to `StatusMenuVisible`: no test checked what it holds.
+#
+# A preferences app of November 2026 reads and writes `Siri` in the current
+# host of `com.apple.controlcenter`, as a module code. On a laptop under macOS
+# 27.3.1, that domain held no such key: no test checked whether Control Center
+# reads it, and a scan cannot tell for a key of 4 bytes.
 [[defaults]]
 domain = "com.apple.Siri"
 key = "StatusMenuVisible"
@@ -512,6 +546,20 @@ roles = ["owner"]
 
 # Menu bar clock. `ShowDate` is a three-state enum, not a boolean: 0 shows the
 # date when the menu bar has room for it, 1 always, 2 never.
+#
+# A preferences app of November 2026 gives 0 to *Always* and 1 to
+# *When Space Allows*, the reverse of the values above. On macOS 27.3.1, the
+# strings of the *Menu Bar* pane of System Settings hold *Show date*,
+# *When Space Allows*, *Always* and *Never*: no test checked which value each
+# choice writes.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, pick each choice of *Show date* under
+# *Clock Options…* in the *Menu Bar* pane of System Settings, and read
+# `ShowDate` after each one. If *Always* writes 0, swap 0 and 1 in the note
+# above, and set `defaults:com.apple.menuextra.clock:ShowDate` to the value of
+# *When Space Allows*.
+# ```
 #
 # A preferences app of 2026 restarts Control Center after a write of a key of
 # this domain. It says that from macOS 11, Control Center draws the clock and
