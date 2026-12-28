@@ -71,3 +71,4 @@ program = "/usr/libexec/otherbsd"
 starts = ["on a path"]
 sessions = ["Aqua"]
 added = "15.8.2"
+description = "Loads the agents of `~/Library/LaunchAgents` and the login items of an account, which `launchd` cannot find itself."

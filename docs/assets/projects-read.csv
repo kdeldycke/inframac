@@ -505,3 +505,4 @@ filevault-1password-escrow,https://github.com/baptiste-bonnaudet/filevault-1pass
 go-darwin/launchd,https://github.com/go-darwin/launchd,17cc4cb,2026-12-28
 SystemCtl,https://github.com/CR34L/SystemCtl,ab8cf9e,2026-12-28
 fv-ssh-unlock,https://github.com/shoon/fv-ssh-unlock,v0.3.1,2026-12-28
+LaunchdManager,https://github.com/itsent-lab/LaunchdManager,5725b80,2026-12-28
