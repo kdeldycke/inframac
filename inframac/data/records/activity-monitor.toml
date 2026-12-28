@@ -19,10 +19,14 @@ restart = ["Activity Monitor"]
 # A setup script of 2020 sets this key to 0, and says that 0 shows all the
 # processes. The list above lacks 0: no test checked what Activity Monitor of
 # macOS 27.3.1 shows for it.
+#
+# On a server under macOS 27.3.1, View > System Processes wrote 103 to this
+# key at once. So the record sets the key once, then leaves it to the person.
 [[defaults]]
 domain = "com.apple.ActivityMonitor"
 key = "ShowCategory"
 value = 100
+once = true
 roles = ["desktop", "owner"]
 restart = ["Activity Monitor"]
 

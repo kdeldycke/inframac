@@ -550,11 +550,16 @@ restart = ["Safari"]
 ]
 
 # Keep Safari’s sidebar closed in new windows
+#
+# On a server under macOS 27.3.1, View > Show Sidebar made Safari write `true`
+# to this key within 15 seconds, and a quit kept it. So the record sets the
+# key once, then leaves it to the person.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
 key = "ShowSidebarInNewWindows"
 value = false
+once = true
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]

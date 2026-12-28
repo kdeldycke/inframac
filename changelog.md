@@ -33,6 +33,7 @@
 - Turn off Live Text and AirDrop in Finder in the `admin` and `guest` accounts.
 - Turn off the three agents that macOS 27.3.1 adds in the `admin` and `guest` accounts: AirPlay Receiver, `agentmanagerd` and `siriusergroundingd`.
 - Show the columns Name, Date Added and Size in the list views of Finder, in every account.
+- Set the view of Finder windows, the processes that Activity Monitor shows and the sidebar of new Safari windows once in each `owner` account, then leave them to the person.
 - Turn `lockdownmoded` on again in the `admin` and `guest` accounts, so that an administrator can turn Lockdown Mode on.
 - Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account.
 - Turn off the telemetry of Wrangler in every account of each desktop.

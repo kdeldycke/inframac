@@ -498,10 +498,15 @@ roles = ["owner"]
 # items. Finder of macOS 27.3.1 carries both keys and the string
 # `Finder Tags`: no test checked them. On a Mac under that version, the domain
 # held neither key, and held `FXArrangeGroupViewBy` at `Name`.
+#
+# On a server under macOS 27.3.1, Command-1 in the window of a new folder
+# showed it as icons, and Finder wrote `icnv` to this key at once. So the
+# record sets the key once, then leaves it to the person.
 [[defaults]]
 domain = "com.apple.finder"
 key = "FXPreferredViewStyle"
 value = "Nlsv"
+once = true
 roles = ["owner"]
 restart = ["Finder"]
 
