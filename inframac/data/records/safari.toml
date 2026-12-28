@@ -34,11 +34,27 @@ roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
-# Configure DuckDuckGo as main search engine
+# Configure DuckDuckGo as main search engine of Safari
 #
-# A setup script of 2026 also sets `SearchProviderShortName` of
-# `com.apple.Safari` to `DuckDuckGo`. The shared cache of macOS 27.3.1 carries
-# that key: no test checked whether Safari reads it.
+# On a laptop under macOS 27.3.1, Safari took its engine from
+# `SearchProviderShortName` of its container. With the key at `DuckDuckGo`, a
+# search in the address bar went to DuckDuckGo while `NSPreferredWebServices`
+# held Google. Without this key and without `SearchProviderIdentifier`, Safari
+# used Google, even with DuckDuckGo in that dictionary.
+#
+# A setup script of 2026 also sets this key to `DuckDuckGo`.
+[[defaults]]
+domain = "com.apple.Safari"
+container = "com.apple.Safari"
+key = "SearchProviderShortName"
+value = "DuckDuckGo"
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
+
+# The key of the search engine of Safari before `SearchProviderShortName`: see
+# above. On a laptop under macOS 27.3.1, Safari read it only while its container
+# held no `SearchProviderShortName`, then deleted it.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -47,32 +63,36 @@ value = "com.duckduckgo"
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
+retired = "0.4.0"
+successor = "defaults:com.apple.Safari/com.apple.Safari:SearchProviderShortName"
+tested = { "27.3.1" = "works" }
 
-# A setup script of 2017 sets the search engine of the global domain in
-# `NSPreferredWebServices`, a dictionary whose `NSWebServicesProviderWebSearch`
-# holds `NSDefaultDisplayName` and `NSProviderIdentifier`. On a desktop under
-# macOS 27.3.1 with these records, the global domain held that dictionary at
-# Google, `com.google.www`, beside the top-level key of this record. On that
-# version, the `Info.plist` of Safari adds `Search With %WebSearchProvider@` to
-# the Services menu, and the shared cache carries these names.
+# The search engine of the system, which the Services menu names, like *Search
+# With DuckDuckGo* in TextEdit. A setup script of 2017 sets it in this
+# dictionary of the global domain. On that version, the `Info.plist` of Safari
+# adds `Search With %WebSearchProvider@` to the Services menu.
 #
-# On a laptop under macOS 27.3.1, the Services menu of TextEdit showed *Search
-# With Google* in an account whose global domain held that dictionary at Google.
-# After a write of the key of this record at `com.duckduckgo` and a restart of
-# TextEdit, the item still named Google.
-#
-# ```{todo}
-# In an account of a test Mac with macOS 27.3, pick DuckDuckGo in the *Search*
-# settings of Safari. Read `NSPreferredWebServices` in the global domain, then
-# the *Search With* item of the Services menu in TextEdit. If the item names
-# DuckDuckGo, retire this record, with the result above in `tested`, and add a
-# record of that dictionary as its successor.
-# ```
+# On a laptop under macOS 27.3.1, a pick of DuckDuckGo in the *Search* settings
+# of Safari wrote this dictionary. A write by `defaults` changed the item of the
+# Services menu at the next launch of TextEdit. Safari did not read it.
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSPreferredWebServices"
+value = { NSWebServicesProviderWebSearch = { NSDefaultDisplayName = "DuckDuckGo", NSProviderIdentifier = "com.duckduckgo" } }
+merge = true
+roles = ["desktop", "owner"]
+
+# On a laptop under macOS 27.3.1, a write of this key at `com.duckduckgo` left
+# *Search With Google* in the Services menu of TextEdit, while
+# `NSPreferredWebServices` held Google.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSProviderIdentifier"
 value = "com.duckduckgo"
 roles = ["desktop", "owner"]
+retired = "0.4.0"
+successor = "defaults:NSGlobalDomain:NSPreferredWebServices"
+tested = { "27.3.1" = "ignored" }
 
 # Press Tab to highlight each item on a web page
 [[defaults]]

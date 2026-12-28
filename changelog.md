@@ -11,6 +11,8 @@
 - **Breaking:** Rename the `role` key of the services of the catalog to `description`. Rename the key in a catalog folder that `--catalog` names.
 - **Breaking:** Retire the record `defaults:com.apple.controlcenter@current-host:AirplayReceiverEnabled`, which macOS 27.3.1 ignores, for its successor `defaults:com.apple.airplay:AirPlayReceiverEnabled`. Update each `skip` and `after` pattern that names the old ID.
 - **Breaking:** Retire the record `defaults:com.apple.Safari/com.apple.Safari:ShowStandaloneTabBar`, which Safari 27.3.1 ignores once a person picks a tab layout, for its successor `defaults:com.apple.Safari/com.apple.Safari:TabBarStyle`. Update each `skip` and `after` pattern that names the old ID.
+- **Breaking:** Retire the record `defaults:com.apple.Safari/com.apple.Safari:SearchProviderIdentifier`, which Safari 27.3.1 ignores once it holds `SearchProviderShortName`, for its successor `defaults:com.apple.Safari/com.apple.Safari:SearchProviderShortName`. Update each `skip` and `after` pattern that names the old ID.
+- **Breaking:** Retire the record `defaults:NSGlobalDomain:NSProviderIdentifier`, which macOS 27.3.1 ignores, for its successor `defaults:NSGlobalDomain:NSPreferredWebServices`. Update each `skip` and `after` pattern that names the old ID.
 - Retire a record that a test proved wrong with the new `retired`, `successor` and `tested` keys, and run retired records again with `revive` in a machine file.
 - Add a form to report the result of a test of a retired record on another version of macOS.
 - Add a settings report form, for the output of the `capture` line that the page of each file of records gives, and of the `learn` line of the records page.
@@ -77,6 +79,7 @@
 - Fix `defaults` records that `apply` failed to write over an equal number of another type, like `true` over the integer `1`.
 - Fix the screenshot records, which a pick of Clipboard in the Options menu of Cmd+Shift+5 overrode: they now set where screenshots and screen recordings go too.
 - Fix the Screen Mirroring record of the `owner` accounts, which kept Show When Active in the Menu Bar settings, so that it hides the item.
+- Fix the search engine records of the `owner` accounts of desktops, so that Safari and the Services menu search with DuckDuckGo.
 - Keep automatic typo fixes from changing exact macOS identifiers, quoted output and benchmark data.
 - Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
 - Open each record section of the pages of records with its roles, its lines on GitHub and, once retired, its release, successor and tests.
