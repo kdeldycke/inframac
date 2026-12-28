@@ -827,6 +827,8 @@ description = "The login window, and the session of each account that is logged 
 #
 # A setup script of 2026 opens an app by its path just after it copies the app to `/Applications`, and registers it with `lsregister -f` first. It says that `open -a {name}` failed with -10814 at the first run after the copy, as Launch Services did not know the app yet. The `LSConstants.h` header of the SDK of macOS 27.3 names -10814 `kLSApplicationNotFoundErr`. No test checked it.
 #
+# The installer of a `launchd` GUI of September 2026 runs `lsregister -f` on the app that it moves to `~/Applications`. It says that Spotlight then finds the app without a logout. No test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 92 MB, for the system and in the sessions of 3 accounts.
 program = "/usr/libexec/lsd"
 starts = ["on demand"]
@@ -1143,6 +1145,8 @@ description = "Mounts the cryptexes of Safari and of security responses."
 # A cheat sheet of 2023 copies a file or a folder with `cp -RX`, so that the copy has no extended attribute. On macOS 27.3.1, the manual page of `cp` says that `-X` copies no extended attribute and no resource fork. No test checked whether the copy keeps the quarantine attribute of its source.
 #
 # A report that names no version of macOS says that Gatekeeper checks only a file that carries the quarantine attribute, `com.apple.quarantine`. Apps that download files, like Safari, Mail and Messages, add it. A command typed in Terminal, or a script that `curl` pipes into a shell, carries no such attribute and meets no check. The same report reads the address of a download with `mdls -name kMDItemWhereFroms {file}`.
+#
+# The installer of a `launchd` GUI of September 2026 downloads a zip archive of its app with `curl`, then deletes the attribute from the app with `xattr -dr com.apple.quarantine`. It says that a download carries the attribute, and that Gatekeeper would otherwise ask to approve the app in System Settings. On macOS 27.3.1, the binary of `curl` carries no text `quarantine`, and neither it nor `libcurl` imports a function of the quarantine API. The manual page of `curl` says that `--xattr` keeps the URL and the content type of a download in extended attributes, and names no quarantine attribute. The `Info.plist` of Terminal sets no `LSFileQuarantineEnabled`, the key that makes macOS quarantine the files that an app creates, where that of Safari sets it to true. No test checked whether a file that `curl` downloads carries the attribute.
 #
 # A setup script of 2022 updated an app with `brew upgrade --cask {cask} --no-quarantine`, an option of Homebrew that leaves the quarantine attribute off the app. Homebrew 5.0.0 deprecated the option, 5.1.0 made it an error, and 6.0.0 removed it: in Homebrew 7.0.22, the help of `brew install` and of `brew upgrade` lists no such option.
 #
@@ -1701,6 +1705,8 @@ description = "Manages the data containers of sandboxed apps."
 # Apple's [note on macOS 15](https://developer.apple.com/news/?id=saqachfa) says that a Control-click no longer opens software that is not signed correctly or notarized. A person must review it in System Settings > Privacy & Security, then allow it.
 #
 # A `launchd` manager of July 2026 that names no version of macOS says that its app for Apple silicon got the damaged headline after a download. No certificate of a developer signed the app, and the alert had no button that opens it. Open in the contextual menu did not open it either, and `xattr -dr com.apple.quarantine` on the app did.
+#
+# A `launchd` GUI of September 2026 quotes the headline `cannot be opened because the developer cannot be verified` for its app after a download by hand. It signs the app ad hoc, and does not notarize it. On macOS 27.3.1, no string table of the agent holds that headline. Its table `FirstLaunch.loctable` holds `“%@” can’t be opened because the developer didn’t notarize it.`: no test checked which headline such an app gets.
 #
 # A setup script of 2020 blocks the notification that asks to try Safari. It writes three keys of the domain `com.apple.coreservices.uiagent`: `CSUIHasSafariBeenLaunched` at `true`, `CSUIRecommendSafariNextNotificationDate` at a date of 2050, and `CSUILastOSVersionWhereSafariRecommendationWasMade` at 10.99. No system binary of macOS 27.3.1 carries these keys, so a write of them changes nothing.
 #
