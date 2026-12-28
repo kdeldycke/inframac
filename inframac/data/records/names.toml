@@ -27,6 +27,14 @@
 # 27.3.1, that property held the name of the model, the size of its screen and
 # the kind of its display, with no year and no chip.
 #
+# A report of 2022 reads the `product-name` property on a Mac with Apple
+# silicon. On an Intel Mac, it reads the `marketingModel` of the model
+# identifier that `sysctl -n hw.model` prints, in `SIMachineAttributes.plist` of
+# the `en.lproj` folder of `ServerInformation.framework`. On macOS 27.3.1, that
+# file lists 175 model identifiers, 104 of them with a `marketingModel`. The
+# newest are from 2019, like `MacBookPro15,4`, and none is a Mac with Apple
+# silicon.
+#
 # A setup guide of 2019 changes the Bluetooth name of a Mac in the Sharing
 # pane, where the computer name is. On macOS 27.3.1, `bluetoothd` imports
 # `SCDynamicStoreCopyComputerName`, which reads `ComputerName`, and carries

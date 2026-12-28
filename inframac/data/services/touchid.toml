@@ -5,6 +5,8 @@ cost = "Touch ID stops, and Lockdown Mode cannot turn on."
 [daemon."com.apple.biometrickitd"]
 # On macOS 27.3.1, `bioutil -r` printed the Touch ID settings of the account under `User Touch ID configuration:`, one per line: `Biometrics for unlock: 1`, `Biometrics for ApplePay: 1`, `Effective biometrics for unlock: 1` and `Effective biometrics for ApplePay: 1`. Its manual page says that `bioutil -w` writes them, with 1 for on and 0 for off, and that `-s` reads or writes the settings of the whole system in place of those of the account.
 #
+# On a laptop under macOS 27.3.1, `bioutil -r -s` printed three timeouts of the whole system, in seconds: `Biometric timeout (in seconds): 172800`, `Match timeout (in seconds): 14400` and `Passcode input timeout (in seconds): 561600`. These are 48 hours, 4 hours and 156 hours. The manual page of `bioutil` gives `--btimeout`, `--mtimeout` and `--ptimeout` to set them, with the example `sudo bioutil -w -s --btimeout 86400` for 24 hours. It calls `-o` or `--timeout`, the older option for the biometric timeout, deprecated. A report of 2022 reads the lines of that output that hold `timeout`: on macOS 27.3.1, they are these three.
+#
 # A setup script of 2020 names two more settings of Touch ID. `AMSDeviceBiometricsState` of `com.apple.AppleMediaServices` takes 1 or 2, for the iTunes Store, the App Store and Apple Books. `TouchIDToAutoFill` of `com.apple.Safari` takes `true` or `false`, for Password AutoFill. Of the system binaries of macOS 27.3.1, only the shared cache carries these two keys: no test checked them.
 program = "/usr/libexec/biometrickitd"
 starts = ["on an event", "on demand"]
