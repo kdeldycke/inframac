@@ -96,7 +96,11 @@ macOS 26.5.2, an app signed again ad hoc lost its grants, and macOS asked again.
 A setup script of 2022 for macOS 13.1 opens System Settings, and
 `/opt/homebrew/bin` in Finder, then asks the person to drag two programs into
 the Accessibility list, so that they hold the access before they start: no
-test checked it.
+test checked it. A report on macOS 15 and 26 drags a program onto the Full
+Disk Access list in the same way, as it says that the file picker of the +
+button can grey out a program that is not an app. The server tutorial picks
+`/usr/libexec/sshd-keygen-wrapper` in the file picker of the Screen & System
+Audio Recording list, with Shift-Command-G.
 
 A setup script of August 2026 says that, on macOS 15.7.4, a standard account
 cannot turn on an app in the Accessibility list, as the pane asks for the
@@ -117,7 +121,10 @@ requirement, which names its identifier, its certificate and its team. A report
 on macOS 26 says that, for a program signed ad hoc whose grants of Full Disk
 Access and Accessibility no longer matched it, a switch off and on in the list
 did not change the code requirement that TCC kept. A removal of the entry and a
-new add of the program restored Full Disk Access.
+new add of the program restored Full Disk Access. A report on macOS 15 and 26
+says that an interpreter of Homebrew, like `python3` or `node`, loses its Full
+Disk Access at each upgrade, which moves it to a new `Cellar` folder. It copies
+the program to `~/.local/bin`, and gives the access to that copy.
 
 On macOS 27.3.1, `codesign --display --requirements - {path}` prints the
 designated requirement of a program after `designated =>`. Those of System
@@ -139,7 +146,13 @@ full disk access and had restarted. On a desktop under macOS 27.3.1,
 `~/Library/Cookies` was empty: Safari kept its cookies in its container, in
 `~/Library/Containers/com.apple.Safari/Data/Library/Cookies`, its history in
 `~/Library/Safari/History.db`, and its top sites in `TopSites.plist` of that
-folder, which held no `TopSites.db`.
+folder, which held no `TopSites.db`. A report on macOS 15 and 26 says that
+full disk access also guards `~/Library/Messages/chat.db`,
+`~/Library/Calendars`, `~/Library/Suggestions/snippets.db` and
+`~/Library/Cookies/Cookies.binarycookies`. On a laptop under macOS 27.3.1,
+`chat.db` and `snippets.db` existed, and `~/Library/Cookies` was empty. There
+was no `~/Library/Calendars`: Calendar kept its database, `Calendar.sqlitedb`,
+in `~/Library/Group Containers/group.com.apple.calendar`.
 
 A report on macOS 14 and 15 says that TCC shows no prompt for a LaunchDaemon:
 only a profile of a device management server grants it an access without a
@@ -151,6 +164,33 @@ LaunchDaemon reads `/Applications`, `~/.config` and the folders of the apps of
 other vendors in `~/Library/Application Support` without the access, where
 `~/Desktop`, `~/Documents`, `~/Downloads`, `~/Library/Safari`,
 `~/Library/Mail`, iCloud Drive and removable volumes need it.
+
+A report on macOS 15 and 26 says the same of Python, Node.js and Ruby, for the
+scripts that `launchd` and `cron` start. It says that a grant to the file of
+the script does nothing. Without the access, SQLite then fails to open
+`~/Library/Safari/History.db` with `unable to open database file`, or the read
+returns no rows. By the same report, a grant to `/usr/bin/python3` does not
+reach the script either. It adds that a major update of macOS can reset the
+grants. It also says that an applet that `osacompile` builds does not pass its
+access on to the shell of its `do shell script`. The reports of 2026 below say
+the reverse of a terminal app: TCC checks the app that starts a command-line
+program. No test checked these claims.
+
+On a laptop under macOS 27.3.1, `proc_pidpath` named the program of each
+process that ran a Python script. For `/usr/bin/python3` and for the
+`python3` 3.15.3 of Homebrew, it was the program
+`Resources/Python.app/Contents/MacOS/Python` of their framework. The first
+framework is that of the Command Line Tools, and the second is in
+`/opt/homebrew/Cellar/python@3.15/3.15.3`. The `bin/python3.15` of Homebrew is
+a launcher: it links the library of the framework by that path, then turns its
+own process into that program with `posix_spawn`. A copy of the launcher at
+another path ran the same program of the `Cellar` folder. The Python 3.13.18
+that uv 0.14.0 manages is not a framework: its program was its own
+`bin/python3.13`, also through the link of a virtual environment. That file is
+in `~/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none`, a folder
+named after the patch version. No test checked which program TCC holds
+responsible for such a script: the one that `launchd` starts, or the program
+that it becomes.
 
 A device management server grants a privacy access with a Privacy Preferences
 Policy Control payload. The device management reference of macOS 27.3 says that

@@ -125,6 +125,12 @@ The check of that access opens the system TCC database, which the `privacy` reco
 On a Mac with macOS 27.3 or later, give the app that runs inframac, like Terminal, full disk access to some folders alone, then run `check`. If the TCC database opens there while the keys of a sandboxed app stay hidden, make the check read a file that only a full grant opens.
 ```
 
+The `inframac` command that uv installs is a script. Reports on macOS 14, 15 and 26 say that TCC checks the interpreter of a script, and that a grant to the script does nothing. On macOS 27.3.1, the Python that uv 0.14.0 manages ran such a script as `bin/python3.13` in `~/.local/share/uv/python/cpython-3.13.18-macos-aarch64-none`, a folder named after its patch version. On that version, a Python of Homebrew or of the Command Line Tools ran a script in the program of its `Python.app`: see the docstring of `inframac/ops/privacy.py`. Reports say that a grant stops when an upgrade puts the program at a new path.
+
+```{todo}
+On a test Mac with macOS 27.3, run `check` from a LaunchAgent, and give full disk access to the Python that runs inframac. If the `full-disk-access` gate then passes, name that program in this section. Then install a newer patch version of that Python with uv, and write whether the gate still passes.
+```
+
 On macOS 27.3.1, TCC names the permission for the data of other apps `kTCCServiceSystemPolicyAppData`. Its request reads *would like to access data from other apps*, and its notice of a block sends the person to the *Files & Folders* settings. A setup script of 2026 says that on macOS 26, a process without full disk access got `Operation not permitted` for the `Preferences` folder in the container of Mail. It says that macOS refused that folder of other apps, like TextEdit and Passwords, only to a process that also lacked the permission for the data of other apps, and asked for that permission once. `defaults` then read such a domain in `~/Library/Preferences`, where the app does not look, or found no domain. A preferences app of 2026 says that without full disk access, such a read fails with `Could not read domain`. On macOS 27.3.1, no system binary carries that message. No test checked these claims.
 
 ```{todo}

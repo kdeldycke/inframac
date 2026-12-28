@@ -1466,6 +1466,8 @@ description = "SSH logins."
 # The same manual page says that `cron` sends the output of a job by mail to the owner of its crontab, or to the address of `MAILTO`. With `MAILTO` empty, `cron` sends no mail. A setup script of 2016 sets `MAILTO` to an email address in each new crontab, for the output and the errors of the jobs. No test checked whether a Mac delivers such a mail outside the Mac.
 #
 # A setup of 2016 runs `open -a {app} -g` every 5 minutes from the crontab of an account, so that the app starts again after the person quits it. On macOS 27.3.1, the manual page of `open` says that `-g` does not bring the app to the foreground. No test checked whether a job of `cron` opens an app in the session of its account.
+#
+# A report on macOS 15 and 26 says that a job of a crontab cannot read the data that full disk access guards, like `~/Library/Safari/History.db`. The program that the job runs, like the interpreter of its script, needs that access. No test checked whether a grant to `/usr/sbin/cron` gives the access to its jobs instead.
 program = "/usr/sbin/cron"
 starts = ["kept alive", "on a path"]
 added = "15.8.2"
