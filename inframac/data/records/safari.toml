@@ -264,6 +264,21 @@ restart = ["Safari"]
 # to stop plug-ins to save power. The shared cache of macOS 27.3.1 carries the
 # first key: no test checked it. No system binary of that version carries the
 # second, so a write of it changes nothing.
+#
+# A hardening tool of 2016 writes `WebKitJavaScriptEnabled`,
+# `TreatSHA1CertificatesAsInsecure` and `WebKitOmitPDFSupport` in
+# `com.apple.Safari`, to turn off JavaScript, to treat the certificates signed
+# with SHA-1 as insecure, and to turn off the viewer of PDF files. Its
+# maintainer saw no effect of the first key on the Safari of June 2016. No
+# system binary of macOS 27.3.1 carries the second, so a write of it changes
+# nothing. The shared cache of that version carries the first and the third: no
+# test checked them.
+#
+# The same tool blocks plug-ins with `PlugInFirstVisitPolicy` at
+# `PlugInPolicyBlock`, and the Java plug-in with the same key in the
+# `com.oracle.java.JavaAppletPlugin` dictionary of `ManagedPlugInPolicies`. The
+# shared cache of macOS 27.3.1 carries both keys, but no system binary carries
+# `PlugInPolicyBlock` or the bundle ID of the Java plug-in.
 
 # A report of 2024 that names no version of macOS sets keys of
 # `com.apple.Safari` with a profile. No system binary of macOS 27.3.1 carries 11

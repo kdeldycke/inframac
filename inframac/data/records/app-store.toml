@@ -63,7 +63,9 @@ roles = ["desktop", "owner"]
 # `softwareupdate --help` does not list it. A report of 2018 turned the check
 # on with `softwareupdate --schedule on`. A report of 2026 for macOS 13 and 14
 # turns it off with `softwareupdate --schedule off`, and also sets
-# `AutomaticCheckEnabled` to false.
+# `AutomaticCheckEnabled` to false. A hardening tool of 2016 for OS X 10.11
+# found `Automatic check is on` in the answer of
+# `sudo softwareupdate --schedule`.
 #
 # The manual page of macOS 27.3.1 names no option for the catalog of the
 # updates. The strings of its `softwareupdate` still hold `set-catalog` and

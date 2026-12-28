@@ -178,6 +178,8 @@ description = "Draws the login window and every session, Screen Sharing included
 #
 # On macOS 27.3.1, the bundle ID of `XProtect.app` is `com.apple.XProtectFramework.XProtect`, and that of `XProtect.bundle` is `com.apple.XProtect`. Beside `XProtect`, the `Contents/MacOS` folder of the app holds 25 remediators, programs whose names start with `XProtectRemediator` and end with the name of a family of malware, like `XProtectRemediatorAdload`.
 #
+# On macOS 27.3.1, the remediator `XProtectRemediatorMRTv3` of XProtect 171 carries `OSX.Keydnap.A`, the name of a malware of 2016, with four paths: the folders `/Library/Application Support/com.apple.iCloud.sync.daemon` and `~/Library/Application Support/com.apple.iCloud.sync.daemon`, and the jobs `/Library/LaunchAgents/com.apple.iCloud.sync.daemon.plist` and `~/Library/LaunchAgents/com.apple.iCloud.sync.daemon.plist`. The name of these property lists looks like the label of a job of Apple. A hardening tool of 2016 also finds this malware by `icloudsyncd` and `process.id` in the folder of the account, and by a file `Contents/Resources/License.rtf` in `Transmission.app`, which a copy of that app with the malware held.
+#
 # On macOS 27.3.1, a second copy of the definitions sits in `/private/var/protected/xprotect/XProtect.bundle`. A report says that, from macOS 15, macOS also installs the updates of the definitions there. On a desktop, both copies had version 5380, and `xprotect version` printed the date of install of the second copy.
 #
 # The `ExtensionBlacklist` of `XProtect.meta.plist`, in the `Resources` folder of each copy, lists Safari extensions to block, each with its `CFBundleIdentifier` and `Developer Identifier`. On a desktop under macOS 27.3.1, it listed 129 of them.
@@ -230,7 +232,7 @@ description = "XProtect and malware removal checks."
 #
 # A report on macOS 15.1 says that `sudo socketfilterfw --setloggingmode on` printed `Turning on log mode`, then `Failed to set log mode (err: 1 - failed to read key from preference file)`, and that `--getloggingmode` still printed `Log mode is off`. Another report says that macOS 15.4 has no `--setloggingmode` option.
 #
-# On macOS 10.14.4, the `globalstate` key of `/Library/Preferences/com.apple.alf.plist` held the state of the firewall: 0 while it was off. On a desktop under macOS 27.3.1, with the firewall on, that file did not exist, and a file of the same name in `/usr/libexec/ApplicationFirewall` held `globalstate` at 0.
+# On macOS 10.14.4, the `globalstate` key of `/Library/Preferences/com.apple.alf.plist` held the state of the firewall: 0 while it was off. On a desktop under macOS 27.3.1, with the firewall on, that file did not exist, and a file of the same name in `/usr/libexec/ApplicationFirewall` held `globalstate` at 0. A report of May 2016 says that `allowsignedenabled`, written as root with `defaults` in the file of `/Library/Preferences`, did not stay set over time.
 #
 # A report of 2018 turned the firewall on with `globalstate` at 1 in the file of `/Library/Preferences`, and stealth mode with `stealthenabled` at 1. It names 2 as a stricter value: the state of block-all mode. Another report of 2018 says that at 1, the sharing services that were on, like Remote Login, kept their ports open. On macOS 27.3.1, `socketfilterfw` carries both keys, and the file of `/usr/libexec/ApplicationFirewall` holds `stealthenabled` at 0. That file also holds a `firewall` dictionary that names the process of each sharing service, like `sshd-keygen-wrapper` for `Remote Login - SSH`.
 #
@@ -2191,6 +2193,7 @@ added = "15.8.2"
 description = "Keeps the key of the login keychain over the restart of an update."
 
 [agent."com.apple.security.agent"]
+# On macOS 27.3.1, its binary carries the alert `Unapproved caller.`, with the text `SecurityAgent may only be invoked by Apple software.`, and the log line `Unapproved caller %{public}s, %{public}s may only be invoked by Apple software`. A report of October 2017 that names no version of macOS got this alert when a script ran `networksetup -setv6off` without root.
 program = "/System/Library/Frameworks/Security.framework/Versions/A/MachServices/SecurityAgent.bundle/Contents/MacOS/SecurityAgent"
 starts = ["on demand"]
 added = "15.8.2"

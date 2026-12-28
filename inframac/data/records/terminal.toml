@@ -1816,6 +1816,11 @@ roles = ["workstation"]
 # `Please visit http://www.java.com for information on installing Java.`, on
 # standard error, and exited with 1. A `JAVA_HOME` set from `java_home -v 17`
 # in zsh was then empty. No test checked whether a window opens.
+# A hardening tool of 2016 for OS X 10.11 identifies the wrapper of macOS by
+# the target of `/usr/bin/java`, a link to
+# `/System/Library/Frameworks/JavaVM.framework/Versions/Current/Commands/java`.
+# On macOS 27.3.1, `/usr/bin/java` is a regular file, and `JavaVM.framework`
+# holds no `Commands` folder.
 #
 # A dotfiles repository of 2026 sets `JAVA_HOME` from `java_home` only when it
 # exits with 0. Otherwise, it sets the variable to the `Contents/Home` folder of

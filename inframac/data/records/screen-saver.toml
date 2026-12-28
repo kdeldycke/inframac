@@ -10,6 +10,11 @@
 # 27.3.1, the scripting dictionary of System Events still lists that property,
 # as the seconds of idle time before the screen saver starts, or zero for never.
 # No test checked that it writes `idleTime`.
+#
+# A report of 2016 found no `idleTime` in the domain of the current host until
+# a change of the idle time in System Preferences, which then wrote `idleTime`
+# there. That domain also held `moduleDict`, with the `moduleName` and the
+# `path` of the screen saver.
 [[defaults]]
 domain = "com.apple.screensaver"
 current-host = true
@@ -62,7 +67,9 @@ roles = ["server", "admin"]
 # local keychain. A read of the keys then gave wrong values. It also says that a
 # profile that sets them takes effect only after the account logs out once. On
 # macOS 27.3.1, `loginwindow` and `ManagedClient` still carry the string
-# `askForPasswordDelay`.
+# `askForPasswordDelay`. A report of May 2016 says that `askForPassword`,
+# written as root in `/Library/Preferences/com.apple.screensaver`, did not stay
+# set over time.
 #
 # A query tool of 2026 reads the delay with `MKBDeviceGetGracePeriod` of the
 # private framework `MobileKeyBag`, called with an empty dictionary. It takes

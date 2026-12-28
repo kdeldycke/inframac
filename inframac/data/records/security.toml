@@ -7,6 +7,11 @@
 # port 80 for this check. On macOS 27.3.1, the plugins of `UserEventAgent` in
 # `/System/Library/UserEventPlugins` include `CaptiveUserAgent.plugin`, and the
 # shared cache carries `captive.apple.com`.
+#
+# Another report of 2016 says that the page to open by hand must use plain
+# HTTP, like `http://example.com`, so that the portal can redirect it. A browser
+# opens a site with HSTS, like `google.com`, over HTTPS only, so the portal
+# cannot redirect that site.
 [[defaults]]
 domain = "/Library/Preferences/SystemConfiguration/com.apple.captive.control"
 key = "Active"
@@ -236,6 +241,23 @@ root = true
 roles = ["base"]
 mscp = "system_settings_guest_access_smb_disable"
 
+# The SMB client has no record. On macOS 27.3.1, the manual page of `nsmb.conf`
+# says that `/etc/nsmb.conf` holds the settings of the client for all accounts,
+# and `~/Library/Preferences/nsmb.conf` those of one account, which the first
+# file overrides. In the `[default]` section, `protocol_vers_map` is a bitmap of
+# the versions of SMB that the client uses: 7 by default, for SMB 1, 2 and 3,
+# and 6 for SMB 2 and 3. With `port445` at `no_netbios`, the client no longer
+# tries NetBIOS when port 445 fails, where the default, `both`, tries it. A
+# report of 2017 sets these two values to turn off SMB 1 and NetBIOS. On a
+# laptop under macOS 27.3.1, `/etc/nsmb.conf` did not exist.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, write `/etc/nsmb.conf` with
+# `protocol_vers_map=6` and `port445=no_netbios` in its `[default]` section,
+# then mount a share of an SMB 3 server. If the mount works, add a record that
+# writes this file.
+# ```
+
 # Disable automatic login. A report that names no version of macOS says that
 # the automatic login reads the password of the account from `/etc/kcpassword`,
 # a file of root with mode 600. The file holds the password XORed with the
@@ -337,6 +359,13 @@ roles = ["base"]
 # captive portal does not open, it removes them with
 # `networksetup -setdnsservers Wi-Fi Empty`, so that the service uses the
 # servers of the network: no test checked it.
+#
+# A report of 2016 says that some captive portals answer only through their own
+# DNS servers until the login, and allow other servers after it. It says that
+# `networksetup -setdnsservers` without root asked for the password of an
+# administrator in a dialog, once for each network service, and that the
+# servers set this way did not always stay after a restart. With `sudo`, no
+# dialog opened.
 [[network-service]]
 service = "*"
 dns-servers = []
@@ -365,6 +394,9 @@ roles = ["desktop"]
 # `sysctl -w`, to turn off the router advertisements of IPv6. On macOS 27.3.1,
 # that sysctl read 1 on a laptop, and `sysctl -d` printed no description of it.
 # No test checked it.
+#
+# A report of May 2016 says that IPv6, turned off with `networksetup -setv6off`,
+# was sometimes on again after a logout and a login. It found no cause.
 
 # On macOS 27.3.1, `authd` keeps the rights and the rules of Authorization
 # Services in `/var/db/auth.db`, an SQLite database with `-shm` and `-wal` files

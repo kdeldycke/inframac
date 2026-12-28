@@ -13,6 +13,13 @@
 # privacy. Start with `DisableURLLoading`, for *Block All Remote Content*.
 # ```
 
+# A hardening tool of 2016 sets `JunkMailBehavior` of `com.apple.mail`, in the
+# container of Mail, to 2, to move junk mail to the Junk mailbox. On macOS
+# 27.3.1, the Junk Mail settings of Mail offer *Mark as junk mail, but leave it
+# in my Inbox* and *Move it to the Junk mailbox* under *When junk mail
+# arrives:*, and the shared cache carries `JunkMailBehavior`: no test checked
+# which value each option writes.
+
 # The `com.apple.domains` payload of a profile lists the domains of an
 # organization in `EmailDomains`. The device management reference of macOS 27.3
 # says that Mail then marks in red each address outside these domains, and that

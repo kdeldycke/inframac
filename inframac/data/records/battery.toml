@@ -85,6 +85,14 @@ roles = ["base"]
 # their delays in seconds, where a report of 2018 gives `standbydelay` in
 # milliseconds, with 43200000 for 12 hours. A setup script of 2022 lists 10800
 # for a `standbydelay` of 3 hours, and says that the default is 1 hour.
+# A hardening tool of 2016 for OS X 10.11 sets `destroyfvkeyonstandby` to 1,
+# with `hibernatemode` at 25 and `powernap`, `standby`, `standbydelay` and
+# `autopoweroff` at 0, as it says that the key conflicts with Power Nap,
+# standby and `autopoweroff`. It warns that the Mac then wakes more slowly and
+# asks for the password twice. Reports of 2016 and 2017 say that the key made
+# OS X 10.11 less stable. A reply of 2017 saw no problem on OS X 10.11 or macOS
+# 10.12, with `DestroyFVKeyOnStandby 1` under `System-wide power settings` in
+# `pmset -g`.
 # Hardening scripts also set `hibernatemode` to 25, which `pmset -g cap` still
 # lists there: `pmset -g custom` read 3 on a MacBook.
 # The manual page of `pmset` of macOS 27.3.1 says that `hibernatemode` takes 0,
