@@ -1298,7 +1298,11 @@ roles = ["workstation"]
 # `bad substitution` in a function stopped that function, and the script went on
 # with its next command. A dotfiles repository of 2026 dropped `declare -g` for
 # bash 3.2. On macOS 27.3.1, `declare -g fruit=1` fails with
-# `declare: -g: invalid option` and the exit code 2, and leaves `fruit` unset.
+# `declare: -g: invalid option` and the exit code 2, and leaves `fruit` unset. A
+# setup script of 2026 says that this bash takes no fraction of a second after
+# `read -t`. On macOS 27.3.1, `read -t 0.5 fruit` fails with
+# `read: 0.5: invalid timeout specification` and the exit code 1, in `/bin/bash`
+# and `/bin/sh`. `read -t 1 fruit` works.
 #
 # On macOS 27.3.1, `/bin/bash` counts an empty array as unset under `set -u`.
 # In a test with a script file, `for f in "${fruit[@]}"` stopped the script
@@ -1843,6 +1847,14 @@ roles = ["workstation"]
 # `/Users/alice/.zshrc`, sed reads `/Users/` as an address and `a` as the
 # command, and stops with `command a expects \ followed by text`. A setup
 # script of 2021 edits the plugins line of `~/.zshrc` with such a command.
+#
+# On macOS 27.3.1, `/bin/cp -n` exits with 1 when the target exists, and prints
+# nothing: with `-v`, it prints `{target} not overwritten`. So a script under
+# `set -e` stops there. The manual page of `cp` says only that `-n` does not
+# overwrite an existing file, and that `cp` exits with more than 0 on an error.
+# `/bin/mv -n` exits with 0 in the same case. A setup script of 2026 copies with
+# `rsync -a --ignore-existing` instead, as it says that `cp -n` stopped it. In a
+# test, openrsync kept the existing file, copied the new one, and exited with 0.
 #
 # On macOS 27.3.1, `/usr/bin/seq` prints each number with the `%g` format of
 # `printf` by default, as its manual page says, which keeps 6 significant
@@ -2434,8 +2446,11 @@ roles = ["workstation"]
 # the fonts of its configuration, as fallbacks. Up to 1.1.3, the first one is a
 # JetBrains Mono Nerd Font of Nerd Fonts 3.2.1. From 1.2.0, JetBrains Mono comes
 # first, then `SymbolsNerdFont-Regular.ttf` of Nerd Fonts 3.4.0. Each of these
-# two Nerd Fonts holds both code points, and U+F0399 and U+E725 too. No test
-# checked Ghostty.
+# two Nerd Fonts holds both code points, and U+F0399 and U+E725 too. A setup of
+# September 2026 says that Ghostty finds no font when `font-family` holds a
+# weight, like `MonaspiceNe Nerd Font Mono Light`, and uses JetBrains Mono with
+# no message. It gives the weight in `font-style` instead. No test checked
+# Ghostty.
 #
 # A dotfiles repository of 2017 to 2023 keeps the settings of iTerm2 in a folder
 # of the repository. Its installer of 2017 sets `LoadPrefsFromCustomFolder` to

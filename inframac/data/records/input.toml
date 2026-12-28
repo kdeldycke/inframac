@@ -578,6 +578,17 @@ roles = ["owner"]
 # then S or T for ș or ț, with a comma below. `UCKeyTranslate` gave these
 # letters for these keys.
 #
+# A setup script of 2026 adds the *Russian – PC* layout to
+# `AppleEnabledInputSources`, with `KeyboardLayout Name` at `RussianWin` and
+# `KeyboardLayout ID` at 19458. It says that this layout types the comma and the
+# period with the key left of the right Shift key, where the *Russian* layout
+# types them with Shift-6 and Shift-7. On macOS 27.3.1, `UCKeyTranslate` gave
+# these characters for these keys. With `com.apple.keylayout.RussianWin`, that
+# key types a period, and a comma with Shift. With
+# `com.apple.keylayout.Russian`, it types `/`, and Shift-6 and Shift-7 type the
+# comma and the period. The data file of `AppleKeyboardLayouts.bundle` gives the
+# IDs 19458 and 19456 to these two layouts.
+#
 # A setup script of 2022 sets `JIMPrefLiveConversionKey` of
 # `com.apple.inputmethod.Kotoeri` to `false`. On macOS 27.3.1, the shared cache
 # carries that key and that domain, and the settings of the Japanese input

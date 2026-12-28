@@ -154,6 +154,18 @@ new tap, and one cask lacked the stanzas of Linux. The clone of the tap stayed,
 and a second `brew tap` exited with 0. So the script runs `brew tap` once more
 after a failure. No test checked it.
 
+A setup script of September 2026 runs `brew trust --tap` on each tap before
+`brew tap`. It says that `brew tap` loads each formula of a new tap to check
+it, and fails with `invalid syntax in tap!` on a tap that the account does not
+trust. In the source of Homebrew 7.0.0 and 7.0.1, both of 2026-09-13,
+`brew tap` loads each formula and cask of a new tap. A package of a tap that
+the account does not trust does not load, so `brew tap` removes the clone and
+stops with `Cannot tap {tap}: invalid syntax in tap!`. Up to 6.0.22, `brew tap`
+checks a new tap only with `--eval-all`. From 7.0.2, of 2026-09-15, it loads
+only the packages that the account trusts. So the tap step of a `homebrew-tap`
+record, which comes before its trust steps, fails only with 7.0.0 and 7.0.1. No
+test ran these two releases.
+
 Homebrew 7.0.22 deprecates `HOMEBREW_REQUIRE_TAP_TRUST`, which made it check
 that trust before the check became the default. It also deprecates
 `HOMEBREW_NO_REQUIRE_TAP_TRUST`, which turns the check off, and says that a
