@@ -1032,6 +1032,12 @@ roles = ["desktop"]
 # never got printed `No downloads`, and that `mas purchase` printed
 # `Error: This command is not supported on this macOS version due to changes in macOS.`
 #
+# A report on macOS 27.2 says that an update from the App Store failed with
+# `Error Domain=ISErrorDomain Code=3 "No bag entry"` and
+# `Could not find key 'buyProduct' in bag.`, also in a dialog, while a proxy and
+# a VPN were on. The update worked with both off. On macOS 27.3.1, the shared
+# cache carries `No bag entry`.
+#
 # A report of 2025 says that `mas install` exited with 0 when the install
 # failed, and that `mas account` does not work from macOS 12. In `mas` 7.0.0,
 # `mas help` gives `signout`, but no command to sign in and no `account`
@@ -1057,6 +1063,12 @@ roles = ["desktop"]
 # of the name: `pgrep -l storeagent` printed `appstoreagent`, the agent of the
 # App Store, so that `kill -9` stops it.
 #
+# A tool of 2016 already says that `storeagent` no longer existed, and names the
+# agents of CommerceKit of that time: `storeaccountd`, `storeassetd`,
+# `storedownloadd`, `storeinstalld` and `storelegacy`. On macOS 27.3.1, the
+# `Resources` folder of `CommerceKit.framework` holds all of them but
+# `storeinstalld`.
+#
 # In `mas` 7.0.0, `get`, `install`, `lucky`, `update` and `uninstall` need root.
 # Without root, `mas` runs `/usr/bin/sudo` itself: `sudo` then uses its cached
 # credentials, or asks for the password of the account. mpm 8.4.0 runs `mas`
@@ -1071,6 +1083,14 @@ roles = ["desktop"]
 # finds with `kMDItemContentType == 'com.apple.application-bundle'`, and whose
 # bundle holds `Contents/_MASReceipt/receipt`. On a Mac under macOS 27.3.1,
 # iMovie held that file, owned by root, and Safari held none.
+#
+# A report on macOS 26.3.1 says that an app from the site of its developer held
+# an empty `Contents/_MASReceipt/receipt`. On a Mac under macOS 27.3.1 where 3
+# apps held that file,
+# `mdfind -onlyin /Applications 'kMDItemAppStoreHasReceipt == 1'` printed these
+# 3 apps. There, `mdimport -t -d2` on iMovie printed
+# `kMDItemAppStoreAdamID = 408981434` and `kMDItemAppStoreHasReceipt = 1`, from
+# `/System/Library/Spotlight/Application.mdimporter`.
 #
 # A drift checker of November 2026 reads the App Store apps from `mas list`, not
 # from `mas list --json`. It says that for some installed apps, the JSON of
@@ -1089,6 +1109,24 @@ roles = ["desktop"]
 # `mpm installed` and `check` with the `workstation` role. If mpm fails or
 # leaves the app out, make mpm read the text of `mas list`.
 # ```
+#
+# Reports of 2025 say that from the first beta of macOS 15.4, the private
+# CommerceKit framework gives an empty list of the App Store apps, and that
+# `brew bundle` then installed the App Store apps of a Brewfile again at each
+# run. A report on macOS 26.5 says that
+# `mdfind -onlyin /Applications "kMDItemAppStoreAdamID == '*'"` left out Xcode,
+# which the same query with no `-onlyin` found, and that `mdimport` did not
+# change it. It no longer happened after the update to macOS 26.6, which,
+# another report says, rebuilt the index of Spotlight in a new format. On macOS
+# 27.3.1, that query found the same 3 apps with and without `-onlyin`.
+#
+# A report on macOS 15.7.5 says that the list and the update of the App Store
+# apps hung with no output while the indexing of Spotlight was off, and worked
+# after `sudo mdutil -i on /` and `sudo mdutil -E /`. A report on macOS 26.4.1
+# says that with the indexing off on every volume, the list found no app. A
+# report on macOS 27.3 says that `mdimport` cannot index an app while the
+# indexing is off, and that `mdimport -t {app}` still prints its
+# `kMDItemAppStoreAdamID`, from the importer, with no index.
 #
 # A setup engine of 2025 planned to check each install from the App Store with
 # `system_profiler -json SPApplicationsDataType`, where such an app has
@@ -1167,6 +1205,15 @@ roles = ["desktop"]
 # `/Library/Audio/Apple Loops/Apple`. The readme of that script gives 2.64 GB
 # for iMovie and 1.26 GB for GarageBand on macOS 12.5.
 #
+# Reports of 2016 and 2018 say that an install or an update from the App Store,
+# run over SSH, hung with no output, and worked from a terminal in the session
+# at the screen. A report on macOS 10.15.4 says that over SSH, the list of App
+# Store apps of CommerceKit was empty while the account had no session at the
+# screen, and full while it had one. A report on macOS 26.6.1 blames SSH for an
+# update that hung with no output. On macOS 27.3.1, `storedownloadd`, the agent
+# that downloads these apps, loads in the `LoginWindow` and `Aqua` sessions
+# only. The `admin` and `guest` roles turn it off.
+#
 # ```{todo}
 # On a test Mac with the `workstation` role, sign in to the App Store with an
 # Apple Account that never got the apps of the `mas` section of
@@ -1175,6 +1222,19 @@ roles = ["desktop"]
 # the free apps. Read its exit code too: if it is 0 on that failure, make mpm
 # check the output of `mas install`. Read also whether `mas` asks for the
 # password of the account through `sudo`.
+# Run `apply` once with the session of the account open at the screen, and once
+# with the Mac at the login window, and read whether each install ends. Read
+# also whether the App Store asks for the password of the Apple Account, which
+# *Free Downloads* decides while Touch ID for purchases is off.
+# ```
+#
+# ```{todo}
+# When macOS 27.4 ships, run `apply` with the `workstation` role on a test Mac
+# that lacks an app of the `mas` section of `workstation.toml`, and on one where
+# such an app is older than its version there. If the install or the update
+# hangs, and `log show` holds
+# `Received message forbidden due to code signing requirement` from
+# `storedownloadd`, write it here, and decide how the role installs these apps.
 # ```
 #
 # A setup script of 2022 installs the `ssh-copy-id` formula of Homebrew, and so

@@ -9,6 +9,11 @@ roles = ["desktop", "owner"]
 #
 # A setup script of 2015 says that the key did not work on OS X 10.10.5. It
 # wrote the key with `sudo`, so in the domain of root, to `com.apple.appstore`.
+#
+# A tool of 2016 says that this menu held *Reset Application*, which quit the
+# Dock and `storeagent`, deleted the `com.apple.appstore` download folder and
+# cleared the cookies of the App Store. On macOS 27.3.1, neither the shared
+# cache nor the App Store app carries that title.
 [[defaults]]
 domain = "com.apple.AppStore"
 key = "ShowDebugMenu"
@@ -19,6 +24,14 @@ roles = ["desktop", "owner"]
 # `com.apple.appstored`, to stop the notifications of the App Store. On macOS
 # 27.3.1, `appstoreagent` carries that key and the domain name
 # `com.apple.appstored`: no test checked it.
+
+# A tool of May 2026 reads the volume where the App Store installs large apps
+# from `PreferredVolume` in the `com.apple.appstored` domain of the account: a
+# dictionary whose `name` key names the volume. These apps then go to
+# `/Volumes/{name}/Applications`. A report of April 2025 says that this setting
+# applies to the apps of 1 GB or more. The shared cache of macOS 27.3.1 carries
+# the key. On a Mac under that version, the domain held no `PreferredVolume`. No
+# record sets it.
 
 # `softwareupdated` reads its settings from the system domain: user-domain
 # writes to `com.apple.SoftwareUpdate` are ignored. `AutomaticCheckEnabled` (mSCP:
@@ -264,6 +277,17 @@ tested = { "27.2.1" = "ignored" }
 # on, as *Automatically download apps purchased on other Macs* in the App Store
 # pane of System Preferences. No record sets it, and no test read which key it
 # writes.
+
+# A tool of May 2026 says that while *Use Touch ID for purchases in iTunes
+# Store, App Store, and Apple Books* is on in the Touch ID & Password settings,
+# the App Store asks for Touch ID or the password of the Apple Account for each
+# free app that the account gets. While it is off, *Free Downloads* of the Media
+# & Purchases settings of the Apple Account decides: *Always Require* asks for
+# the password at each app, and *Never Require* asks for nothing. It also says
+# that this check comes on top of the password that `sudo` asks for. On macOS
+# 27.3.1, the strings of `AppleMediaServicesUI.framework` hold *Free Downloads*,
+# *Always Require* and *Never Require*. No record sets these settings, and no
+# test read which keys they write.
 
 # Turn off video autoplay.
 [[defaults]]

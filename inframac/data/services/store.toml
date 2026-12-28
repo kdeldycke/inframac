@@ -260,10 +260,22 @@ sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.storedownloadd"]
+# It downloads each app into a folder named by the ID of the app, in the `com.apple.appstore` folder of the cache folder of the account, which `getconf DARWIN_USER_CACHE_DIR` prints. A tool of May 2026 reads the package of the app and a `receipt` file there. A report of November 2025 says that the package goes away as soon as the install fails, and a report on macOS 14.7.6 shows the folder gone at the end of an update. On macOS 27.3.1, with no download, `com.apple.appstore` held only `manifest.plist`.
+#
+# On macOS 26.1, 15.7.2 and 14.8.2, [`com.apple.installd`](com.apple.installd.md) refuses the installs that this agent asks for. `/var/log/install.log` then shows `PackageKit: Client not entitled for connection.` and `PackageKit: Client is not permitted to connect.`, each with the path of this agent, and this agent logs `Error Domain=NSCocoaErrorDomain Code=4097 "connection to service named com.apple.installd"`. The client of the download gets `Error Domain=PKInstallErrorDomain Code=201 "The installation could not be started."`, with the cause `An error occurred establishing a connection to the installation service.` Reports of October 2025 date the change to the second beta of macOS 26.1, and say that the App Store app still installed and updated apps.
+#
+# A report says that `installd` checks its client for the entitlement `com.apple.private.installd.connection` or `com.apple.private.system_installd.connection`, by the state of SIP, and that macOS killed at its start a tool that its developer signed with both. Another report ties the change to CVE-2025-43411. The shared cache of macOS 27.3.1 carries both entitlements.
+#
+# As root, `/usr/sbin/installer -pkg {package} -target /` still installs the package of the download folder. A tool of May 2026 does so, copies the `receipt` file of that folder to `Contents/_MASReceipt/receipt` of the app, runs `mdimport` on the app, then registers it with Launch Services. Reports on macOS 26.2 say that with `mdimport` alone, the App Store showed the app as not installed, with its download button, and that a click on that button installed a second copy beside the first. Once the app had opened, the App Store showed it as installed again for two of these reports, and not for a third. The registration with Launch Services, after `mdimport`, fixed it.
+#
+# Two reports of December 2026 say that on the first beta of macOS 27.4, 26D5036g, this agent refuses each client that Apple did not sign. It logs `Code-signing requirement (anchor apple) set on connection`, then `xpc_support_check_token: <private> error: <private> status: -67050` and `Received message forbidden due to code signing requirement: <private>`. The client, signed ad hoc, logs `CKDownloadQueue: Connection to com.apple.storedownloadd was interrupted` and `Error Domain=NSCocoaErrorDomain Code=4097`, and its update hung until it was stopped. The same client had updated apps on the release candidate of macOS 27.3, and the automatic updates of the App Store still worked on that beta. On macOS 27.3.1, the shared cache already carries the text of these three lines of this agent.
+#
+# A report on macOS 15.1 says that while an external disk held a copy of an app in its own `/Applications` folder, the install of that app through this agent failed at its end with `“WhatsApp” couldn’t be moved because you don’t have permission to access “Trashes”.`, and worked once the disk was unplugged.
 program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Resources/storedownloadd"
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
+description = "Downloads App Store apps for the clients of CommerceKit, then asks installd to install them."
 
 [agent."com.apple.storekitagent"]
 program = "/System/Library/Frameworks/StoreKit.framework/Support/storekitagent"
