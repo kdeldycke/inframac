@@ -474,7 +474,10 @@ roles = ["owner"]
 # Gallery View: `glyv`
 #
 # Some setup scripts list `Flwv` in place of `glyv`. That is the code of Cover
-# Flow, which Gallery View replaced in macOS 10.14.
+# Flow, which Gallery View replaced in macOS 10.14. A tool of 2026 also writes
+# `Flwv` for a folder in the gallery view, in the `.DS_Store` file of its
+# parent. On macOS 27.3.1, the Finder binary holds the four codes `icnv`,
+# `Nlsv`, `clmv` and `glyv` side by side.
 #
 # A report on macOS 26 says that a folder with a view of its own keeps it. A
 # setup script of 2019 says that its write of this key works, but that the
@@ -564,6 +567,9 @@ restart = ["Finder"]
 # Remove the items that sat in the Trash for 30 days, in every account: the
 # "Remove items from the Trash after 30 days" option of the Advanced settings of
 # Finder.
+#
+# A tool of 2026 writes the number of days to `FXRemoveOldTrashItemsDays`. No
+# system binary of macOS 27.3.1 carries that key, so the write changes nothing.
 [[defaults]]
 domain = "com.apple.finder"
 key = "FXRemoveOldTrashItems"
@@ -692,6 +698,24 @@ roles = ["owner"]
 # identifier, beside the array of 11 columns of `ExtendedListViewSettingsV2`:
 # no test checked whether Finder reads `ListViewSettings`.
 #
+# On macOS 27.3.1, the `.DS_Store` file of a folder held the views that Finder
+# saved for its subfolders, each under the name of the subfolder. The home
+# folder held its own view in its own `.DS_Store` file, under the name `.`: the
+# account cannot write `/Users`, its parent. A tool of 2026 says that from macOS
+# 14, Finder does the same for each folder whose parent it cannot write. In
+# these files, the entry `lsvC` of a folder held the keys of
+# `ExtendedListViewSettingsV2`, with 14 columns in an array. The entry `lsvp`
+# held those of `ListViewSettings`, with 9 columns by identifier. Both also held
+# `scrollPositionX` and `scrollPositionY`. The entry `vstl` held the code of the
+# view, like `Nlsv`, and `bwsp` the keys of the `WindowState` dictionary of a
+# view, like `ShowSidebar`, `ShowStatusBar` and `WindowBounds`.
+#
+# That tool writes the options of the icon, column and gallery views of a folder
+# in the entries `icvp`, `clmv` and `Flwv`, which none of these files held, and
+# those of its list view in `lsvp` alone. It adds `ShowPathbar` and
+# `SidebarWidth` to `bwsp`, two keys that no `bwsp` entry held. No test checked
+# what Finder does with these entries.
+#
 # On a Mac under macOS 27.3.1, `com.apple.finder` also held
 # `ComputerViewSettings`, `ICloudViewSettings`, `NetworkViewSettings`,
 # `PackageViewSettings` and `TrashViewSettings`, each with an
@@ -773,6 +797,10 @@ viewOptionsVersion = 1
 # `DesktopViewSettings` with an empty table, and the desktop showed its own icon
 # view. The seed holds the other keys that Finder writes in the table. With it,
 # the windows and the desktop of a new account showed the view of the records.
+#
+# A tool of 2026 sets `backgroundType` to 0 for the default background, to 1 for
+# the color of `backgroundColorRed`, `backgroundColorGreen` and
+# `backgroundColorBlue`, and to 2 for a picture: no test checked it.
 #
 # On macOS 27.3.1, in an account whose tables held the five keys alone, `apply`
 # added the keys of the seed, and the windows showed the view of the records
