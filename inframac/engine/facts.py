@@ -156,6 +156,12 @@ def _sip(result: CommandResult) -> bool | None:
     `com.apple.apsd` with `launchctl unload -w` under it, and not with SIP on. On
     macOS 27.3.1, the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`
     does not list that service.
+
+    A tool of 2021 gives these three flags the bits 0, 1 and 11 of the mask.
+    On a laptop under macOS 27.3.1 with SIP on, `csr_get_active_config` of
+    `libsystem_kernel` read the mask `0x0`, and `csr_check` returned -1 with
+    `EPERM` for each bit from 0 to 11. So a process can read the configuration
+    without `csrutil`.
     """
     if "status: enabled" in result.stdout:
         return True
