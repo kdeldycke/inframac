@@ -45,8 +45,10 @@ first-seen = "27.2.1"
 #
 # A Dock library of 2018 to 2024 writes the domain `com.apple.dock` while this agent is unloaded. It runs `launchctl unload` on `/System/Library/LaunchAgents/com.apple.Dock.plist`, writes the domain, then runs `launchctl load` on that file and `launchctl start com.apple.Dock.agent`. Its comment says that the Dock then cannot change the domain during the write. A report of 2018 says that the unload failed with `Could not find domain for` when a process of root ran the library with `sudo -u` for the account. A report of 2019 says that the Dock did not come back until a restart of the Mac, after the library failed during the write.
 #
+# On a laptop under macOS 27.3.1, a tile that `defaults write` added to `persistent-apps` while the Dock ran stayed through `killall Dock`, and the new Dock showed it. But a drag of an icon of the Dock before that restart made the Dock write its own list, without the tile. `apply` restarts the Dock after the steps of every record, so a change that the Dock makes in that time drops the write, and the read back reports the record failed.
+#
 # ```{todo}
-# Test on a Mac that inframac manages, under macOS 27.3.1, whether the Dock writes over a change to `persistent-apps` made while it runs: add a tile with `defaults write`, drag an icon of the Dock, then run `killall Dock`. If the tile is gone, make `apply` stop this agent before it writes a record that restarts the Dock, and start it after.
+# Decide whether `apply` restarts each process right after the last step of the records that name it, in place of after the steps of every record, so that the Dock has less time to drop a write.
 # ```
 #
 # On a server under macOS 27.2.1, with SIP on, it held 80 MB, in the sessions of 2 accounts.
