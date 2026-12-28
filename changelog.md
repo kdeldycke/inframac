@@ -89,6 +89,7 @@
 - Fix `service` records with an empty `label`, which named a whole `launchd` domain: they no longer load.
 - Fix `login-item` records of another account than the one of the connection, which ran outside its session and failed.
 - Fix `login-item` records, which reported an error while nobody answered the Automation request, or with no session: they are now blocked.
+- Fix the `gui-session` gate, which blocked an account at the screen after a virtual session of another one. Virtual sessions now pass it.
 - Keep automatic typo fixes from changing exact macOS identifiers, quoted output and benchmark data.
 - Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
 - Open each record section of the pages of records with its roles, its lines on GitHub and, once retired, its release, successor and tests.

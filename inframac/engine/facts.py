@@ -16,8 +16,10 @@ condition skips the record.
 from __future__ import annotations
 
 import json
+import plistlib
 from dataclasses import dataclass
 from typing import Any, Final, TypeVar, cast
+from xml.parsers.expat import ExpatError
 
 from ..transport.local import LocalTarget
 
@@ -183,15 +185,40 @@ def _flag(result: CommandResult) -> bool:
     return result.ok and result.stdout.strip() == "1"
 
 
+def _gui_accounts(result: CommandResult) -> frozenset[str] | None:
+    """The accounts with a graphical session, from the `IOConsoleUsers` of
+    `ioreg -n Root -d1 -a`: at the screen, a virtual session of Screen Sharing,
+    or one that fast user switching left behind.
+
+    A session at the login window has not finished a login, so it names no
+    account. `/dev/console` does not serve: it belongs to the last
+    `loginwindow` that took it, the one of a virtual session too. On a laptop
+    under macOS 27.3.1, after virtual sessions of accounts deleted since,
+    `stat` named the deleted user ID `(544)` while an account was at the
+    screen.
+    """
+    if not result.ok:
+        return None
+    try:
+        sessions = plistlib.loads(result.stdout.encode()).get("IOConsoleUsers", [])
+    except (ValueError, ExpatError):
+        return None
+    return frozenset(
+        str(session.get("kCGSSessionUserNameKey"))
+        for session in sessions
+        if session.get("kCGSessionLoginDoneKey")
+    )
+
+
 BASIC_FACTS: Final[
     dict[str, tuple[tuple[str, ...], Callable[[CommandResult], Any]]]
 ] = {
     "command-line-tools": (("/usr/bin/xcode-select", "-p"), _success),
-    "console-user": (("/usr/bin/stat", "-f", "%Su", "/dev/console"), _text),
     "filevault": (("/usr/bin/fdesetup", "isactive"), _filevault),
     # head opens the file, which TCC refuses without full disk access. BSD head
     # refuses a count of 0 as illegal, so it reads one byte.
     "full-disk-access": (("/usr/bin/head", "-c", "1", TCC_DATABASE), _success),
+    "gui-accounts": (("/usr/sbin/ioreg", "-n", "Root", "-d1", "-a"), _gui_accounts),
     "home": (("/usr/bin/printenv", "HOME"), _text),
     "homebrew": (("/bin/test", "-x", f"{HOMEBREW_PREFIX}/bin/brew"), _success),
     "lockdown-mode": (("/usr/bin/defaults", "read", "-g", "LDMGlobalEnabled"), _flag),
@@ -328,21 +355,20 @@ def _external_display(scope: Scope) -> bool | None:
 
 
 def _gui_session(scope: Scope) -> bool | None:
-    """Whether the account of the scope is the one logged in at the screen.
+    """Whether the account of the scope has a graphical session.
 
-    The fact `console-user` names the owner of `/dev/console`, which `stat`
-    reads from its user ID. Reports of 2022 and 2023 say that
-    `SCDynamicStoreCopyConsoleUser()` named `loginwindow` as the console user
-    while an account was logged in, on macOS 11.6.5 and 12.6.3. After an
-    automated device enrollment, on macOS 12.6 and 13, it gave the name of the
-    account in capital letters until a logout, where the `userName` of
-    `NSProcessInfo` gave it in lowercase. No test checked what `stat` names in
-    these cases.
+    The fact `gui-accounts` reads `IOConsoleUsers`: see {func}`_gui_accounts`.
+    Reports of 2022 and 2023 say that `SCDynamicStoreCopyConsoleUser()` named
+    `loginwindow` as the console user while an account was logged in, on macOS
+    11.6.5 and 12.6.3. After an automated device enrollment, on macOS 12.6 and
+    13, it gave the name of the account in capital letters until a logout,
+    where the `userName` of `NSProcessInfo` gave it in lowercase. No test
+    checked what `IOConsoleUsers` names in these cases.
     """
-    console_user = scope.facts.basics().get("console-user")
-    if console_user is None:
+    accounts = scope.facts.basics().get("gui-accounts")
+    if accounts is None:
         return None
-    return str(console_user) == scope.account
+    return scope.account in accounts
 
 
 CHECKS: Final[dict[str, Check]] = {
@@ -380,8 +406,8 @@ CHECKS: Final[dict[str, Check]] = {
         Check(
             "gui-session",
             _gui_session,
-            "Log in to the account at the screen of the machine: macOS opens an app"
-            " only in a session.",
+            "Log in to the account at the screen of the machine, or over Screen"
+            " Sharing: macOS opens an app only in a session.",
         ),
         Check(
             "guest-page",

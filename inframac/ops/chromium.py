@@ -97,9 +97,8 @@ then sets them through its DevTools protocol, with {data}`WRITE_SCRIPT`. Helium
 writes the switches itself, with the signatures that it checks on
 `Secure Preferences`, which no edit of the file could forge.
 
-That change needs Helium closed, since a profile opens once, and the account
-logged in at the screen: Helium reads the key of its signatures in the login
-keychain. Helium allows DevTools on the default profile, which Google Chrome
+That change needs Helium closed, since a profile opens once, and a session of
+the account: Helium reads the key of its signatures in the login keychain. Helium allows DevTools on the default profile, which Google Chrome
 refuses: see [`remote_debugging_server.cc`](https://github.com/chromium/chromium/blob/159.0.8154.112/chrome/browser/devtools/remote_debugging_server.cc#L168-L180).
 A copy of the profile is no way around the first need: Chromium
 `159.0.8154.112` resets each signed setting of a profile that moved to another

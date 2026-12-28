@@ -13,10 +13,10 @@ process = "Contacts"
 roles = ["owner"]
 ```
 
-Opening an app needs the account to be logged in at the screen: without that
-session, the record is blocked. For another account than the one of the
-connection, the script runs in that session through `launchctl asuser`, as
-root: on macOS 27.2.1, an `open` that runs through `sudo -u` alone fails with
+Opening an app needs a session of the account, at the screen or a virtual one
+of Screen Sharing: without one, the record is blocked. For another account than
+the one of the connection, the script runs in that session through
+`launchctl asuser`, as root: on macOS 27.2.1, an `open` that runs through `sudo -u` alone fails with
 `Domain does not support specified action`.
 
 A report on macOS 26 says that `open` passes the environment of its caller to

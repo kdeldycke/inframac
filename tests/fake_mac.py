@@ -180,6 +180,9 @@ class FakeMac(Target):
     user: str = "alice"
     version: str = "27.2.1"
     console: str = "alice"
+    """The account at the screen, or `root` for the login window."""
+    virtual_sessions: set[str] = field(default_factory=set)
+    """Accounts with a virtual session of Screen Sharing."""
     domains: dict[str, dict] = field(default_factory=dict)
     host_domains: dict[str, dict] = field(default_factory=dict)
     """The domains of the current host, which `defaults -currentHost` reads and
@@ -405,6 +408,24 @@ class FakeMac(Target):
             check_argv(argv)
             results.append(self._answer(tuple(argv), root, account, None))
         return results
+
+    def _console_users(self) -> str:
+        """The property list of `ioreg` with `IOConsoleUsers`."""
+        console = {
+            "kCGSSessionUserNameKey": self.console,
+            "kCGSSessionOnConsoleKey": True,
+            "kCGSessionLoginDoneKey": self.console != "root",
+        }
+        virtual = [
+            {
+                "kCGSSessionUserNameKey": account,
+                "kCGSSessionOnConsoleKey": False,
+                "kCGSessionLoginDoneKey": True,
+            }
+            for account in sorted(self.virtual_sessions)
+        ]
+        root = {"IOConsoleUsers": [console, *virtual]}
+        return plistlib.dumps(root).decode()
 
     def _pluginkit(
         self, argv: tuple[str, ...], arguments: tuple[str, ...]
@@ -849,8 +870,8 @@ class FakeMac(Target):
                 return ok(f"/Users/{self.user}\n")
             case ("/usr/bin/sw_vers", "-productVersion"):
                 return ok(f"{self.version}\n")
-            case ("/usr/bin/stat", "-f", "%Su", "/dev/console"):
-                return ok(f"{self.console}\n")
+            case ("/usr/sbin/ioreg", "-n", "Root", "-d1", "-a"):
+                return ok(self._console_users())
             case ("/usr/bin/head", "-c", "1", path) if path == TCC_DATABASE:
                 return ok()
             case ("/usr/bin/sqlite3", "-readonly", _, query) if (

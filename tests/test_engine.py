@@ -948,6 +948,13 @@ def test_no_session_blocks_the_container_and_its_keys():
     assert "gui-session" in outcomes[0].note
 
 
+def test_a_virtual_session_counts_as_a_session():
+    mac = FakeMac(console="bob", virtual_sessions={"alice"})
+    two = machine(Account("alice", ("owner",)), Account("bob", ("owner",)))
+    outcomes = apply(mac, target_machine=two)
+    assert {outcome.status for outcome in outcomes} == {Status.APPLIED}
+
+
 def test_a_container_without_launch_needs_no_session():
     """It creates the preferences folder, then its keys go in."""
     mac = FakeMac(console="root")
