@@ -19,6 +19,13 @@ connection, the script runs in that session through `launchctl asuser`, as
 root: on macOS 27.2.1, an `open` that runs through `sudo -u` alone fails with
 `Domain does not support specified action`.
 
+A report on macOS 26 says that `open` passes the environment of its caller to
+the app that it starts, and that a change of `HOME` alone, with `sudo -H`,
+still leaves the `TMPDIR` of the caller. The script runs `open` through
+`sudo -H -u`: no test read the environment of an app that a record opens. The
+`{todo}` in the notes of `com.apple.lsd`, on the page of that service, names
+that test.
+
 A setup script of 2026 says that on macOS 27.0.1, `open -a {name}` fails with
 `Unable to find application` right after Homebrew installs the app, as Launch
 Services has not registered it yet: it opens the app by its path instead. The

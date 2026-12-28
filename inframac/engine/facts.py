@@ -225,6 +225,15 @@ macOS 27.3.1, the last one belongs to root and to the group `admin`, with the
 mode `0750`: an account that is not an administrator cannot list it, with or
 without that access. The `full-disk-access` fact reads one byte of
 {data}`TCC_DATABASE` instead, which any account opens once it has that access.
+
+A deployment tool says in 2020 that on macOS 11, `platform.mac_ver()` of a
+Python built with an SDK older than macOS 11 read the version as `10.16`, and
+that `sw_vers -productVersion` with `SYSTEM_VERSION_COMPAT=0` in its
+environment read the real one. On a laptop under macOS 27.3.1,
+`sw_vers -productVersion` printed `27.3.1` with that variable at `0`, at `1`
+and unset, and so did `platform.mac_ver()` of `/usr/bin/python3` with it at
+`1`. `/System/Library/CoreServices` held `SystemVersion.plist` alone, with no
+`SystemVersionCompat.plist`. So the `macos-version` fact sets no such variable.
 """
 
 

@@ -121,6 +121,8 @@ first-seen = "27.2.1"
 #
 # The notifications payload of the device management reference of macOS 27.3, `com.apple.notificationsettings`, sets the notifications of each app by its bundle ID, from macOS 10.15. It applies to an app that is not installed yet too, and a profile installed by hand can carry it. Each item of its `NotificationSettings` array names its app in `BundleIdentifier`. At `false`, `NotificationsEnabled` turns off the notifications of the app, and `ShowInNotificationCenter` and `ShowInLockScreen` take them off Notification Center and the lock screen. `AlertType` takes 0 for no banner, 1 for a banner that goes away and 2 for one that stays. On macOS 27.3.1, `usernoted` carries the name of the payload. No test installed such a profile.
 #
+# A report on macOS 15.6.1 and on a beta of macOS 26 says that the badge on the Dock icon of an app stayed hidden while profiles managed the notifications and the background items of the Mac, and showed on a Mac with no profile. Each time the app set the badge, `usernoted` logged `[com.apple.unc:application] Reset badge count for {bundle ID}`, and System Settings > Notifications offered no badges for the app. The badge came back once the app called `requestAuthorization(options: [.badge])` of `UNUserNotificationCenter` at its launch. The report says that without this call, Notification Center does not know that the app shows badges, and hides them.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 71 MB, in the sessions of 2 accounts.
 program = "/usr/sbin/usernoted"
 starts = ["at load", "kept alive", "on demand"]

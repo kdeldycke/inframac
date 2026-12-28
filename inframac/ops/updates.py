@@ -19,6 +19,20 @@ later reads the date of the last check from `LastSuccessfulDate` in that file,
 and the name of each update from its `Display Name`, which can hold a no-break
 space.
 
+A deployment tool of 2026 reads each update from the keys `Product Key`,
+`Identifier`, `Display Name` and `Display Version` of an item of
+`RecommendedUpdates`. It reads `MobileSoftwareUpdate` at true as an update that
+restarts the Mac, and says that from macOS 11, such an update does not download
+to `/Library/Updates`. In its examples of 2024, from a Mac under macOS 13, the
+product key of the update to 13.6.9 is `MSU_UPDATE_22G830_patch_13.6.9_minor`,
+and that of the upgrade to 14.6.1 is `MSU_UPDATE_23G93_patch_14.6.1_major`. The
+key of each update of macOS starts with `MSU_UPDATE_`, and that of an upgrade
+to a new major version ends with `_major`. A report on macOS 12.0.1 shows the
+key `MSU_UPDATE_21C52_patch_12.1`, with no such end. On a laptop under macOS
+27.3.1, the keys of the updates to 27.2.1, 27.3 and 27.3.1 ended with `_minor`.
+From macOS 26, the tool reads this file in place of `softwareupdate --list`:
+see the notes of `com.apple.softwareupdated`.
+
 Software Update refuses to install while the Mac waits to boot another snapshot
 of its system volume: `A snapshot is currently set to boot that is not the
 currently booted snapshot. Reboot to boot to the new snapshot to allow
@@ -54,6 +68,45 @@ Command Line Tools had updates at version 27.0 on macOS 26.7, so a version above
 that of macOS does not mark an upgrade of macOS. {func}`install` runs
 `softwareupdate --install --all`: no test checked whether it installs such an
 upgrade.
+
+Reports from macOS 10.15.6 to 12.2 say that the scans and the downloads of
+`softwareupdate` were not reliable. On macOS 12, four runs of
+`softwareupdate --list --verbose --all` within a minute printed
+`No new software available.`, then `macOS Monterey 12.2-21D49`, then
+`No new software available.` twice. Another report on macOS 12 says that
+`softwareupdate --list --no-scan`, right after a scan that listed
+`macOS Monterey 12.4-21F79`, printed `No new software available.` A download
+with `softwareupdate -da` could stop at a line like
+`Downloading macOS Monterey 12.1` and never end: see the notes of
+`com.apple.SoftwareUpdateNotificationManager`. The release notes of the fourth
+beta of macOS 12.3 say
+`Resolves an issue where software update scans may become unresponsive.` On
+macOS 12, the size of an update read like `Size: 1892345K`, where macOS 26.7
+wrote `KiB`. {func}`pending` runs `softwareupdate --list` with its scan, and
+reads one run only.
+
+A deployment tool of 2020 says that on Macs with a T2 chip under macOS 10.14
+and 10.15, an install of a macOS update or a Security Update by
+`softwareupdate` could hang, or leave the Mac in *Boot Recovery Utility* at its
+next startup. The Software Update pane installed the same updates with no such
+problem. A report on Apple silicon under macOS 11.1 says that each
+`softwareupdate -da` or `softwareupdate -i {label}` that root ran asked for the
+credentials of a user, in a prompt at the screen. A report on macOS 10.14.3
+says that while a profile deferred the updates with
+`ManagedDeferredInstallDelay` of `com.apple.SoftwareUpdate`, `softwareupdate`
+still offered the update to 10.14.4, and its install failed.
+
+A report on Apple silicon under macOS 12.0.1 shows `startosinstall`, the
+installer of an upgrade, fail without the password of a volume owner:
+`Error: failed to authorize for installation. Provide a password with --stdinpass or --passprompt.`,
+then the exit code 7. `diskutil apfs listUsers / -plist` lists the users of the
+volume in its `Users` array. On a laptop under macOS 27.3.1 with FileVault on,
+it ran without root, and each item held `APFSCryptoUserUUID`,
+`APFSCryptoUserType` and `VolumeOwner`: two items of the type
+`LocalOpenDirectory`, whose `APFSCryptoUserUUID` is the `GeneratedUID` of a
+local account, and one of the type `PersonalRecovery`, all three with
+`VolumeOwner` true. A report says that on Apple silicon, this list holds the
+local accounts with FileVault off too.
 
 On macOS 27.3.1, `softwareupdate` keeps the lines of its standard output in a
 buffer when that output is a pipe. In a test, `softwareupdate --list` wrote

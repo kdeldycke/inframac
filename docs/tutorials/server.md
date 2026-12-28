@@ -99,7 +99,7 @@ A report says that the upgrade of a laptop from macOS 26.7.3 to 27.2.1 kept the 
 A report on macOS 26.7 says that `softwareupdate --list` listed the upgrade to macOS 27 like any other update, and that `softwareupdate -ia` started its download: see the docstring of `inframac/ops/updates.py`. `update --install` runs `softwareupdate --install --all`.
 
 ```{todo}
-On a test Mac whose `softwareupdate --list` lists an upgrade to the next major version of macOS, run `inframac update` with no `--install`, and read whether its table lists the upgrade. If it does, make `update --install` install by label only the updates of the installed major version, and name each upgrade that it leaves out.
+On a test Mac whose `softwareupdate --list` lists an upgrade to the next major version of macOS, run `inframac update` with no `--install`, and read whether its table lists the upgrade. If it does, make `update --install` install by label only the updates of the installed major version, and name each upgrade that it leaves out. The product key of an upgrade in `RecommendedUpdates` ends with `_major`: see the docstring of `inframac/ops/updates.py`.
 ```
 
 On a server under macOS 27.3.1, the catalogs of `PKITrustStore`, `PKITrustSupplementals`, `AppleKeyServicesCRL2`, `KextDenyList` and `TimeZoneUpdate` in `/System/Library/AssetsV2` each got a new date within 16 hours after `mobileassetd` went back on.

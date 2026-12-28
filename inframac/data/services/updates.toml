@@ -182,6 +182,8 @@ sessions = ["Aqua"]
 added = "15.8.2"
 
 [agent."com.apple.SoftwareUpdateNotificationManager"]
+# A report on macOS 12.0.1, from an Intel Mac mini with a T2 chip, says that the Mac installed macOS 12.1 at the next restart, after it downloaded the update, with no notice and no prompt. `/var/log/install.log` showed this agent take the assertion `com.apple.SoftwareUpdate.BeforePostlogout` of the type `PreventUserIdleSystemSleep`, then `SUOSUUpdateController: Registering products for post-logout install` for `MSU_UPDATE_21C52_patch_12.1`. Until that restart, each `softwareupdate -da` stopped at `Downloading macOS Monterey 12.1` and never ended, with `No keys matching () available for download` in the same log.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 49 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/SoftwareUpdate.framework/Resources/SoftwareUpdateNotificationManager.app/Contents/MacOS/SoftwareUpdateNotificationManager"
 starts = ["on an event", "on demand"]

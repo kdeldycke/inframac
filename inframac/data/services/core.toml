@@ -352,6 +352,8 @@ description = "Renames, compresses and deletes the files that `syslogd` rotates,
 #
 # From macOS 13, the `com.apple.servicemanagement` payload of a profile marks login items and background items as managed: macOS turns them on and allows them. A rule of the payload matches an item by `TeamIdentifier`, `Label`, `LabelPrefix`, `BundleIdentifier` or `BundleIdentifierPrefix`. The device management reference of macOS 27.3 marks that payload `allowmanualinstall: false`: only an MDM installs it. A compliance tool of 2026 that names no version of macOS sends such a profile through an MDM with its LaunchDaemon. It says that macOS then shows no notice *Background Items Added* for the daemon, and that the person cannot turn the daemon off in System Settings.
 #
+# A deployment tool of 2024 says that from macOS 15, Background Task Management also covers the Dock tile plug-in of an app, which draws on the icon of the app in the Dock, like a badge with a count of updates. A person can then turn the plug-in off in System Settings. The tool adds that a rule of the `com.apple.servicemanagement` payload that matches the app by `BundleIdentifier` or by `TeamIdentifier` keeps the plug-in on.
+#
 # On macOS 27.3.1, the manual page of `launchd.plist` says that `AssociatedBundleIdentifiers` ties a job to apps in the Login Items of System Settings, and that an app that installs a legacy property list should set the key to its bundle ID. A `launchd` manager of December 2026 says that Login Items then shows the name and the icon of the app: no test checked it.
 #
 # A `launchd` manager of December 2026 says that `sfltool dumpbtm` writes the type of an item with its bits in hex, like `legacy agent (0x10008)` or `legacy daemon (0x10010)`: 0x8 marks an agent, 0x10 a daemon and 0x10000 a legacy item. The identifier of the item starts with that type in decimal, like `8.com.example.lemon`. In the disposition, 0x1 marks `enabled`, 0x2 `allowed` and 0x8 `notified`. The manager reads `enabled` or `disabled` as the switch of the item in System Settings, and `disallowed` as an item that a policy blocks, like a profile. No test checked it.
@@ -742,6 +744,10 @@ description = "Updates the version of macOS that the Mac left the factory with."
 # A configuration tool of 2006 reads the install of a package from a `{name}.pkg` receipt in `/Library/Receipts`. On a laptop under macOS 27.3.1, that folder held only `InstallHistory.plist` and an empty `db` folder.
 #
 # The same tool installs the packages of a disk image with `installer -pkg {package} -target /`. A report of 2013 says that `installer` failed on a flat package that the tool had downloaded with no `.pkg` extension. A report of 2014 on OS X 10.9 says that this daemon still held a package of the image open after `installer` exited, and `mds` the root folder of its volume. The detach of the image then failed with `EBUSY`. The reporter saw it only with the Command Line Tools of OS X 10.9, and could not reproduce it at will, nor could the maintainers.
+#
+# A report on macOS 14.4 says that `installer` printed `installer: [DEPRECATION WARNING] -- Legacy Installer Package` and `installer: This package will be incompatible with a future version of macOS. Contact the developer for support.` on its standard output, for a bundle package: a package that is a folder, not a flat file. A deployment tool of 2024 says that from macOS 15, `installer` and Installer.app no longer install such a package.
+#
+# A report on macOS 26 says that the scripts of a package run with `HOME=/var/root`, and with a `TMPDIR` in a folder of the install, like `/private/tmp/PKInstallSandbox.XXXXXX/tmp`, which no longer exists after the install. An app that such a script opens gets these values too: see [`com.apple.lsd`](com.apple.lsd.md).
 program = "/System/Library/PrivateFrameworks/PackageKit.framework/Resources/installd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -859,6 +865,14 @@ description = "Tracks the login sessions."
 # A tool of December 2026 says that, on macOS 27.3.1, the lock screen hides its password field until a key is pressed. Shift does not show the field, and Backspace shows it and types nothing.
 #
 # A report of November 2026, from a Mac mini under macOS 27.2, says that a new EDID, written to the IP-KVM on its HDMI port while the Mac ran, made `loginwindow` crash and start again three times in 12 seconds. `AppSSODaemon`, `coreautha` and `PlatformSSOUIAgent` aborted about 10 seconds after the write, and the session of the account ended, with no restart and no kernel panic. At the new login window, the Escape key showed the list of the accounts, so that a password typed then reached no field.
+#
+# A report of 2019 says that, with automatic login on, `launchctl reboot userspace`, `launchctl bootout gui/{uid}`, `sudo -u {account} launchctl reboot logout` and `kill -9` of `loginwindow` each ended the session, then `loginwindow` logged the account of automatic login in again. `loginwindow` runs once for each GUI session, those of fast user switching included: a deployment tool of 2026 ends all the sessions at once with a `SIGKILL` to each of these processes.
+#
+# A report on macOS 10.13.4 says that after a `kill -9` of the `loginwindow` of an account, processes of that account still ran, and Kerberos failed in later sessions until a restart. `launchctl bootout gui/{uid}` and `launchctl bootout user/{uid}` also left processes of the account, like `cfprefsd`. The idle logout of the `server` role ends a session with `launchctl bootout gui/{uid}`.
+#
+# ```{todo}
+# On a server under macOS 27.3, let the idle logout of the `server` role end the session of an account, then list the processes of that account with `ps -U {account}`. Write here which ones remain, and make the idle logout stop those that hold memory.
+# ```
 program = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"
 starts = ["on demand"]
 added = "15.8.2"
@@ -886,6 +900,12 @@ description = "The login window, and the session of each account that is logged 
 # A setup script of 2026 opens an app by its path just after it copies the app to `/Applications`, and registers it with `lsregister -f` first. It says that `open -a {name}` failed with -10814 at the first run after the copy, as Launch Services did not know the app yet. The `LSConstants.h` header of the SDK of macOS 27.3 names -10814 `kLSApplicationNotFoundErr`. No test checked it.
 #
 # The installer of a `launchd` GUI of September 2026 runs `lsregister -f` on the app that it moves to `~/Applications`. It says that Spotlight then finds the app without a logout. No test checked it.
+#
+# A report on macOS 26 says that `open` passes the environment of its caller to the app that it starts. An app that the script of a package opened with `launchctl asuser {uid} open -a {app}` ran as the account, with the `HOME` and the `TMPDIR` of the script: see [`com.apple.installd`](com.apple.installd.md). The app did not find the login keychain of the account, and failed with `EACCES` on its writes under `/var/root`. With `/usr/bin/env -i` before `open`, the app got the environment of the session of the account. The report says that a change of `HOME` alone, with `sudo -H` or `open --env HOME={path}`, still leaves the `TMPDIR` of the caller. `ps eww -o command= -p {pid}` prints the environment of a process.
+#
+# ```{todo}
+# On a desktop under macOS 27.3, with an account logged in at the screen, run as root over SSH the command of a `container` record: `launchctl asuser {uid} sudo -H -u {account} /usr/bin/open -g -j -b com.apple.TextEdit`. Read `HOME` and `TMPDIR` of TextEdit with `ps eww -o command= -p {pid}`, and write them here. If they are not those of the account, make `inframac/ops/containers.py` run `open` through `/usr/bin/env -i`.
+# ```
 #
 # On a server under macOS 27.2.1, with SIP on, it held 92 MB, for the system and in the sessions of 3 accounts.
 program = "/usr/libexec/lsd"
@@ -1252,6 +1272,8 @@ description = "Mounts the cryptexes of Safari and of security responses."
 #
 # A report of 2026 that names no version of macOS says that Gatekeeper called an app damaged at its first launch after a new copy of the app replaced the old one at the same path. `codesign --verify`, `spctl -a -vvv` and `xcrun stapler validate` passed, and the app carried no quarantine attribute. `syspolicyd` logged `GK evaluateScanResult: 3`, then `Prompt shown`. The same report says that macOS wrote the `com.apple.provenance` attribute again after `xattr -cr`, that `lsregister -f` did not help, and that Open Anyway did.
 #
+# On macOS 27.3.1, `/usr/bin/gktool` runs the checks of Gatekeeper on an app. Its manual page says that `gktool scan {path}` warms the cache of these checks, so that the person does not see the *Verifying...* dialog at the first launch of the app. The tool came with macOS 14: a report of June 2023 quotes the release notes of a beta of that version. Another report on that beta says that `gktool scan` ran as root, also at the login window with no account logged in, and took about as long as the dialog: longer for a larger app. With no command, `gktool` printed `Must provide a command, see help for more information`.
+#
 # On macOS 27.3.1, `syspolicyd` carries the behavior rules of XProtect: a sandbox profile that marks each access of a rule with `(with user-approval "BastionRule-{N}")`. Rule 1 covers any access to a file of `~/Library/Safari`, or of the profile folders of Chrome and Firefox, in the home folder of any account. Rule 2 covers `~/Library/Messages` and the folders of Teams, Slack and WhatsApp in `~/Library/Application Support`. Rule 3 covers `~/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2`, the database of quarantine events that the notes of [`com.apple.lsd`](com.apple.lsd.md) describe. Rule 4 covers the `SIOCIFCREATE` and `SIOCGIFDESC` calls on a socket by a binary that is not a platform binary. Rule 5 covers a write in `/Library/PrivilegedHelperTools` to a name that starts with a dot.
 #
 # Rules 1, 2, 3 and 5 skip a list of system binaries, like `mds`, `mdworker_shared` and `fseventsd`. Rules 1 to 3 also skip a list of their own: Finder, Safari and `backupd` for rule 1, Messages, `photolibraryd` and Spotlight for rule 2, and `cfprefsd`, `lsd`, `sharingd` and `defaults` for rule 3. The same binary lists one behavior for each rule, from `macOS.Browser.Generic` to `macOS.HiddenPrivilegedHelpers.Generic`, like `macOS.QntDb.Generic` for rule 3. Each behavior sets `ImmediateReport` to true.
@@ -1315,6 +1337,14 @@ description = "Logs sessions out."
 
 [daemon."com.apple.softwareupdated"]
 # On a laptop under macOS 27.3.1, `/Library/Updates` held `index.plist` and `ProductMetadata.plist`. `/bin/ls -lO` showed the flag `restricted`, which marks a path that SIP protects, on the folder and on both files. A report of December 2025 says that `sudo rm` failed on these files, and on `Rosetta/SoftwareUpdate/RosettaUpdateAuto.pkg` in that folder.
+#
+# On a laptop under macOS 27.3.1, `/Library/Preferences/com.apple.SoftwareUpdate.plist` held three dictionaries of dates. `FirstOfferDateDictionary` held a date for each of the updates to 27.2.1, 27.3 and 27.3.1, by product key, like `MSU_UPDATE_26C91_patch_27.3.1_minor`. `FirstInstallTonightDateDictionary` held a date for the update to 27.3 alone. `InstallDateDictionary` held a date for each build installed, like `26C91`.
+#
+# A deployment tool of December 2026 reads the pending updates from `RecommendedUpdates` of that file on macOS 26 and later, and runs no `softwareupdate --list` there. Its release notes say that this avoids issues with an update that Software Update has set to install tonight, and name no error. `inframac update` runs `softwareupdate --list`.
+#
+# ```{todo}
+# On a test Mac under macOS 27.3 with a pending update of macOS, choose *Install Tonight* in the notification of the update, then run `softwareupdate --list` as root. Read whether `FirstInstallTonightDateDictionary` keeps the product key of the update, and whether the update installs that night, then write the result here. If the scan cancels the install, make `inframac update` skip the scan while that dictionary names a pending update.
+# ```
 #
 # On a server under macOS 27.2.1, with SIP on, it held 71 MB, for the system.
 program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/softwareupdated"
@@ -1383,6 +1413,12 @@ added = "15.8.2"
 description = "Checks which tools can inspect other processes."
 
 [daemon."com.apple.tccd.system"]
+# A report of February 2026 says that `tccutil reset All {bundle ID}` failed for a command-line tool with no `Info.plist` in its binary, with `tccutil: No such bundle identifier "{bundle ID}": The operation couldn’t be completed. (OSStatus error -10814.)`. The name and the path of the tool gave the same error. -10814 is `kLSApplicationNotFoundErr` of Launch Services. A privacy profile names such a tool by its path, with its code requirement: the text after `designated => ` in the output of `codesign -dr - {path}`.
+#
+# A deployment tool of 2025 reads the decisions of TCC in the log, with `sudo log show --last 3h --debug --info --predicate 'subsystem == "com.apple.TCC" AND eventMessage BEGINSWITH "AUTHREQ"'`. It reads `Operation not permitted` on a write in the bundle of an app as a refusal of TCC, which Full Disk Access or App Management, `SystemPolicyAllFiles` or `SystemPolicyAppBundles`, lets through.
+#
+# The same tool says that macOS holds the process that started a command-line tool responsible for it. A privacy permission of the tool then applies only when `launchd` starts it. When Terminal or an SSH session starts it, the permission must go to Terminal or to `sshd-keygen-wrapper`, as the [design page](../design.md#open-work) says for SSH. Its releases from 2023 to 2025 started its program through a launcher that set `responsibility_spawnattrs_setdisclaim` on the attributes of `posix_spawn`, from macOS 10.14, so that the child answered for itself, whatever started it. On macOS 27.3.1, the system libraries export that function and `responsibility_get_pid_responsible_for_pid`, and no header of the SDK of macOS 27.3 declares them.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 19 MB, for the system.
 program = "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"
 starts = ["on an event", "on demand"]
@@ -1447,6 +1483,8 @@ description = "Creates and cleans the temporary folders."
 # A dotfiles repository of December 2026 trusts the root of a network that inspects TLS with `sudo security add-trusted-cert -d -r trustRoot -p ssl -k /Library/Keychains/System.keychain {file}`. On macOS 27.3.1, the manual page of `security` says that `-d` changes the trust settings of the administrator, not those of the account. A change to these settings needs root or the authentication of an administrator. The page also says that `-p ssl` limits the trust to the policy `ssl`, and that `remove-trusted-cert -d` removes the trust.
 #
 # Another dotfiles repository of December 2026 says that on macOS 26, behind a proxy that inspects TLS, `/usr/bin/curl`, `/usr/bin/git`, `/usr/bin/python3`, `/usr/bin/openssl s_client`, Homebrew, pip and Go accepted the chains of the proxy. An administrator trusted the root of the proxy in `/Library/Keychains/System.keychain`. `curl`, `python3` and `s_client` accepted the chains even with a file of the public roots of macOS as their CA file. Node and npm, which carry their own roots, refused them. The repository also says that from Go 1.27, `SSL_CERT_FILE` replaces the check of Go against the keychains. To find such a proxy, it reads the issuers of the chain that `s_client -showcerts` prints, and looks for each one in the System Roots keychain with `security find-certificate -c`. On macOS 27.3.1, `s_client` printed each issuer as `i:/C=US/O=Let's Encrypt/CN=YE2`. With its standard input closed, it printed `poll error` and exited with 1 after each handshake, so only its line `Verify return code` gives the result.
+#
+# A report on a beta of macOS 11 says that `security add-trusted-cert`, run as root from a daemon to trust a root in the System keychain, failed with `SecTrustSettingsSetTrustSettings: The authorization was canceled by the user.`, after macOS showed a prompt for a password. A deployment tool of 2020 says that from macOS 11, a certificate enters the trust settings of the System keychain only with a password typed at the Mac, or through a profile from an MDM.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/libexec/trustd"

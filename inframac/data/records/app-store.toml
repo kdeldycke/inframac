@@ -313,6 +313,11 @@ roles = ["desktop", "owner"]
 # install apps, is deprecated since macOS 10.14, for
 # `restrict-software-update-require-admin-to-install` of the
 # `com.apple.SoftwareUpdate` payload, which macOS 27.0 removed.
+# A deployment tool says in 2020, under macOS 10.15, that each of the two
+# `require-admin-to-install` keys at true kept the accounts that are not
+# administrators from both kinds of installs: the updates of Apple and the
+# apps of the App Store. It also says that by default, such an account
+# installs the updates of Apple in the Software Update pane.
 #
 # On macOS 27.3.1, the App Store offers to assign apps of the Mac to the Apple
 # Account. The strings of `AppStoreKit` hold `You Have %d Apps To Adopt`, an
