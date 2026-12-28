@@ -20,6 +20,8 @@ first-seen = "27.2.1"
 # On macOS 27.3.1, the manual page of `mcxquery` says that the tool shows the managed preferences that apply to an account at login. With no `-user`, it reads those of the account at the console. On a laptop under that version that no MDM manages, `mcxquery` exited with 64. On the standard error, it printed `Error 'no data found' (-4584) running compositor for user:` and the name of the account. An audit tool of 2026 runs `mcxquery` with no option to list the managed preferences.
 #
 # Up to 2018, a configuration tool managed the MCX settings of a record of `/Local/Default`, in `Users`, `Groups`, `Computers` or `ComputerLists`, with `dscl localhost -mcxexport`, `-mcximport` and `-mcxdelete`. A change of 2013 says that `-mcximport` did not always replace the old settings of a record, so the tool deletes them first. The tool also created a `localhost` record in `/Computers`, to hold the MCX settings of the Mac. On macOS 27.3.1, the manual page of `dscl` lists no MCX command, and names `MCXSettings` only in an example of `-createpl`. The binary of `dscl` carries no `mcx` text. `dscl . -list /Computers` listed one record, `localhost`, with no `MCXSettings`.
+#
+# On macOS 27.3.1, `ManagedClient` and `profiles` carry `/Library/Preferences/com.apple.MCXDebug.plist`, its keys `debugOutput` and `collateLogs`, and the log file `/Library/Logs/ManagedClient/ManagedClient.log`. A guide of 2018 turns on the debug log of device management on OS X 10.11 and earlier, with `debugOutput` at `-2`, `collateLogs` at `1` and an empty file `/var/db/MDM_EnableDebug`. It reads `ManagedClient.log` and `/var/log/commerce.log`. From macOS 10.12, it streams the log with `log stream --info --debug --predicate 'processImagePath contains "mdmclient" OR processImagePath contains "storedownloadd" OR processImagePath contains "appstored"'`. On a laptop under macOS 27.3.1 that no MDM manages, neither log file existed, and none of `ManagedClient`, `profiles` and `mdmclient` carries `MDM_EnableDebug`.
 program = "/System/Library/CoreServices/ManagedClient.app/Contents/MacOS/ManagedClient"
 starts = ["on demand"]
 added = "15.8.2"
@@ -35,6 +37,12 @@ description = "Installs the profiles of Device Enrollment."
 # On a Mac that no MDM manages, under macOS 27.3.1, `profiles status -type enrollment` printed `Enrolled via DEP: No` and `MDM enrollment: No`, and `/var/db/ConfigurationProfiles/Settings` held marker files like `.cloudConfigNoActivationRecord`. The manual page of `profiles` of that version says that a fetch of the enrollment information may be limited to 10 in 23 hours, and that `-cached` reads the local copy alone. Apple's notes for macOS 15 say that `profiles renew -type enrollment` needs no administrator password on a Mac that is not enrolled in an MDM.
 #
 # On macOS 27.3.1, `profiles status -type enrollment` printed the same lines without `sudo`, as an administrator. The binary of `profiles` of that version also carries the line `MDM server: %s` and the value `Yes (User Approved)`. No test saw them on an enrolled Mac. A setup engine of December 2026 reads the `MDM enrollment` and `MDM server` lines, without `sudo`, to tell a Mac that an MDM manages.
+#
+# A report on macOS 14 shows these lines on a Mac mini with Apple silicon that `sudo profiles renew -type enrollment` enrolled after Setup Assistant: `Enrolled via DEP: Yes`, `MDM enrollment: Yes (User Approved)`, and `MDM server:` with the URL of the server.
+#
+# From macOS 10.13.4, `sudo profiles renew -type enrollment` fetches the enrollment of Automated Device Enrollment again, and shows its notification again when the enrollment did not end. A guide of 2018 says that `sudo /usr/libexec/mdmclient dep nag` did it from OS X 10.11, and that it does not work after macOS 10.13.4. On macOS 27.3.1, `mdmclient` carries `Use 'sudo profiles renew -type enrollment' instead`, and the manual page of `profiles.old` gives `-N` for the same renewal. A report of 2022 got `Error:  Renewing DEP enrolment failed. The device no longer has a Device Enrolment Configuration Profile assigned. (MDMClientError 103)` from `sudo profiles -N`. Apple Business Manager had moved that Mac to a server that assigned it no enrollment profile.
+#
+# A reply of 2018 says that only Automated Device Enrollment installs an enrollment profile that the person cannot remove, and that recoveryOS still removes it. A guide of the same year dates this to macOS 10.13. Replies of 2022 and 2023 add that the profile that Apple Business Manager assigns to the Mac must set `is_mdm_removable` to false and `is_supervised` to true.
 program = "/System/Library/CoreServices/ManagedClient.app/Contents/MacOS/ManagedClient"
 starts = ["on demand"]
 added = "15.8.2"
@@ -72,6 +80,8 @@ added = "15.8.2"
 
 [daemon."com.apple.lightsoutmanagementd"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# A report of 2021 says that Lights Out Management, on a Mac Pro or on a Mac mini with Apple silicon and 10 Gb Ethernet, needs a profile with the `com.apple.lom` payload on the Mac that controls and on the Mac that it manages. A device management server sends them the commands `LOMSetupRequest` and `LOMDeviceRequest`. On macOS 27.3.1, `mdmclient` carries `com.apple.lom` and both commands, and the ConfigurationProfiles framework holds `LOMXPCService`.
 program = "/usr/libexec/lightsoutmanagementd"
 starts = ["at load", "kept alive", "on demand"]
 disabled = true
@@ -87,9 +97,22 @@ first-seen = "27.2.1"
 # On macOS 27.2.1, it serves the Mach service `com.apple.mdmclient.daemon.unrestricted`. A report says that this service answers the `GetProfileList` command of any client with the profiles of the system, with no root and no private entitlement, on macOS 27. The list leaves out a profile that waits for its install.
 #
 # On macOS 27.3.1, its binary carries the path `/var/db/FileVaultPRK.dat`, the payload type `com.apple.security.FDERecoveryKeyEscrow` and the log line `Saved PRK escrow file: %@  Length: %@`. A guide of 2023 says that under a profile with that payload, macOS encrypts each new personal recovery key of FileVault with the certificate of the profile, and saves it in that file as a CMS envelope. The MDM gets the key in the answer to its next `SecurityInfo` command. In a report of May 2024, `mdmclient` logged `Saved PRK escrow file: YES  Length: 453`, in the category `FVEscrow` of the subsystem `com.apple.ManagedClient`.
+#
+# Guides of 2017 to 2025 say that a device management server sends a push through Apple when a command waits for the Mac. [`com.apple.apsd`](com.apple.apsd.md) receives it on the topic of the push certificate of the server, and `mdmclient` then connects to the server to fetch the command. A report of 2020 says that a Mac that got no push ran no command. On macOS 27.3.1, the binary carries `MDM-OSX/1.0 %@`, the start of the User-Agent of its requests. A report on macOS 10.15.4 shows `MDM-OSX/1.0 mdmclient/1308`.
+#
+# A guide of 2017 says that the Mac leaves its MDM when the server answers a connection with HTTP 401. A log of 2018 shows that answer, then a request of `mdmclient` to the check-in URL of the server.
+#
+# The enrollment gives the Mac an identity certificate, often from SCEP. A guide of 2019 says that macOS does not renew it by itself. About 14 days before the certificate expires, the person gets notifications that lead to a renewal by hand. With `AutoRenewCertificatesEnabled` on, `mdmclient` logged `Excluding profile from auto renewal because it is an MDM profile`. The guide renews the certificate with a new copy of the enrollment profile, which the server sends to the Mac. That copy keeps the URLs and the push topic of the first one, and asks for no wider access rights. On macOS 27.3.1, the binary carries `AutoRenewCertificatesEnabled`, `Excluding profile from auto renewal because %@ (%@)` and `Automatic certificate renewal is not enabled`. The manual page of `profiles` of that version says that `profiles renew` renews the certificates of the configuration profile that `-identifier` names. The manual page of `profiles.old` gives `-W` for the same.
+#
+# A report on macOS 13.1 says that the server refused the enrollment request of Automated Device Enrollment with HTTP 500. The request had the User-Agent `CloudConfiguration-OSX/1.0`. `mdmclient` logged `CloudConfig: Get activation profile returning error after 0.25 secs` and `CloudConfig: Error returning activation profile.   Error = 500; Datasize = 0`, and the Mac did not enroll. On macOS 27.3.1, the shared cache carries the text of both lines, and `CloudConfig: Get activation profile returning 401 user prompt error after %.2f secs`.
+#
+# On macOS 27.3.1, the binary carries `AwaitDeviceConfigured`, `Start await DeviceConfigured` and `Received 'DeviceConfigured'`. A design note of 2019 says that a Mac of Automated Device Enrollment whose profile sets `AwaitDeviceConfigured` stays at the Remote Management screen of Setup Assistant until the server sends the `DeviceConfigured` command. A report of 2017 says that macOS 10.12.4 runs `InstallApplication` in that state.
+#
+# On macOS 27.3.1, the binary carries `dumpSCEPVars`. A change of 2016 names `/usr/libexec/mdmclient dumpSCEPVars` as the list of the variables that the subject of a SCEP certificate can use.
 program = "/usr/libexec/mdmclient"
 starts = ["on demand"]
 added = "15.8.2"
+description = "Receives the profiles and commands that a device management server sends to the whole Mac."
 
 [daemon."com.apple.mdmclient.daemon.runatboot"]
 # macOS 26.5 turns it off by default: `launchctl print-disabled system` lists it as disabled.
@@ -191,10 +214,14 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.mdmclient.agent"]
+# A reply of 2021 says that macOS has one user channel of MDM at a time. It belongs to the account that enrolled the Mac, or to the account that Automated Device Enrollment created, and no change moves it to another account. A reply of 2024 says that a manual enrollment gets the user channel only when its profile lists `com.apple.mdm.per-user-connections` in `ServerCapabilities`, and does not set `PayloadScope` to `System`. Reports of 2023 say that on macOS 13 and on betas of macOS 14, a manual enrollment profile with `PayloadScope` at `System` gave no `TokenUpdate` for the account. macOS 10.15 still gave one, and so did Automated Device Enrollment. On macOS 27.3.1, `mdmclient` carries `com.apple.mdm.per-user-connections` and `PayloadScope`.
+#
+# The two channels have their own push tokens. A report of 2025 says that a Privacy Preferences Policy Control payload, which the server sent with the token of the user channel, failed with `The profile must be a system profile. User profiles are not supported`. It installed with the token of the device.
 program = "/usr/libexec/mdmclient"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
+description = "Receives the profiles and commands that a device management server sends to the account that enrolled the Mac."
 
 [agent."com.apple.progressd"]
 program = "/System/Library/Frameworks/ClassKit.framework/Versions/A/progressd"

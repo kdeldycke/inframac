@@ -56,6 +56,23 @@ The script checks each password first with
 password is right. On macOS 27.3.1, the manual page of `dscl` says that
 `authonly` asks for the password when the command gives none.
 
+A guide of 2022 says that macOS 10.15 added the bootstrap token, which a Mac
+escrows to its device management server. Once the server holds it, each account
+gets a secure token at its first login. macOS also uses it for the updates that
+the server asks for, for the kernel extensions of a Mac with Apple silicon, and
+to erase the Mac. A change of 2021 to a server says that the Mac asks for the
+token with `GetBootstrapToken` at each login of an account with no secure
+token. On macOS 27.3.1, `mdmclient` carries
+`Sending SetBootstrapToken with token of length: %@` and
+`Sending GetBootstrapToken`. The manual page of `profiles` says that
+`profiles install -type bootstraptoken` creates the token and escrows it. The
+guide says that `profiles validate -type bootstraptoken` asks for the name and
+password of an account with a secure token, then checks that the server returns
+the token. It also says that `profiles status -type bootstraptoken` reports the
+token as escrowed once the Mac sent it, with no check of the server. On macOS
+27.3.1, `profiles` carries `profiles: Bootstrap Token validated.` and
+`Error: User '%s' is not Secure Token enabled.`
+
 A new account takes a user ID above those of the accounts of the machine: the
 lowest one for which launchd keeps no overrides, as
 `launchctl print-disabled user/{uid}` reads them as root. On macOS 27.2.1,

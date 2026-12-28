@@ -68,6 +68,13 @@ of macOS 27.3 says. With a `com.apple.profileRemovalPassword` payload, macOS
 asks for the `RemovalPassword` of that payload instead. A report on macOS 10.12
 puts both in each of its profiles of the system. On macOS 27.3.1, `mdmclient`
 carries both keys.
+
+A report of 2022 signs a profile on macOS with
+`security cms -S -N '{certificate}' -i {profile} -o {signed profile}`, where
+`-N` names a certificate of the keychain, with its private key. On macOS
+27.3.1, the manual page of `security` says that `cms -S` creates a CMS signed
+message, and that `-N` names the certificate that signs it. No test checked how
+System Settings shows a signed profile.
 """
 
 from __future__ import annotations

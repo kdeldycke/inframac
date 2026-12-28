@@ -29,6 +29,8 @@ added = "15.8.2"
 
 [daemon."com.apple.mbusertrampoline"]
 # On macOS 27.2.1, Setup Assistant looks it up at the first login of each new account: while it is off, Setup Assistant shows no pane and never ends.
+#
+# On macOS 27.3.1, the binary of Setup Assistant carries the option `-MBDebug`. A guide of 2018 runs `sudo '/System/Library/CoreServices/Setup Assistant.app/Contents/MacOS/Setup Assistant' -MBDebug`, to run Setup Assistant as an app in the session of an account. No test checked which screens it shows there.
 program = "/System/Library/CoreServices/Setup Assistant.app/Contents/Resources/mbusertrampoline"
 starts = ["on demand"]
 added = "15.8.2"

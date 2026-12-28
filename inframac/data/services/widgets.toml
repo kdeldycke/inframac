@@ -10,6 +10,10 @@ added = "15.8.2"
 [daemon."com.apple.apsd"]
 # A report from a PC that runs macOS 15 says that it sometimes failed to sleep while `apsd` ran.
 #
+# A device management server reaches the Mac through a push that this daemon receives: see [`com.apple.mdmclient.daemon`](com.apple.mdmclient.daemon.md). A guide of 2018 opens TCP port 5223 for the pushes, and port 443 as a fallback. A report of August 2020 says that from beta 4 of macOS 11, this daemon receives the pushes through a web proxy that a PAC file sets.
+#
+# On macOS 27.3.1, `/Library/Keychains/apsd.keychain` belongs to root. A guide of 2018 calls it the keychain of this daemon. To enroll a Mac under macOS 10.12 again through Setup Assistant, it deletes that file, `/var/db/ConfigurationProfiles` and `/var/db/.AppleSetupDone`, then restarts the Mac.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 85 MB, for the system.
 program = "/System/Library/PrivateFrameworks/ApplePushService.framework/apsd"
 starts = ["at load", "kept alive", "on demand"]
