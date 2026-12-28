@@ -810,6 +810,21 @@ def test_a_record_that_deletes_a_key_deletes_it_from_the_current_host_too():
     assert mac.host_domains["org.example.weather"] == {}
 
 
+@pytest.mark.parametrize(
+    ("held", "value"),
+    [(52, "52.0"), (52.0, "52"), (1, "true"), (True, "1"), (0, "false")],
+)
+def test_a_value_of_another_type_replaces_an_equal_number(held, value):
+    """`defaults write` keeps the type of an equal number, so the change deletes
+    the key first."""
+    text = HIDDEN.replace('"Unit"', '"Days"').replace('"celsius"', value)
+    mac = FakeMac(domains={"org.example.weather": {"Days": held}})
+    assert [outcome.status for outcome in apply(mac, text)] == [Status.APPLIED]
+    assert statuses(plan(mac, text)) == [
+        ("defaults:org.example.weather:Days", Status.OK)
+    ]
+
+
 def test_records_of_one_key_in_both_domains_settle_in_one_run():
     text = HIDDEN + HIDDEN.replace("key =", "current-host = true\nkey =")
     mac = FakeMac(host_domains={"org.example.weather": {"Unit": "fahrenheit"}})

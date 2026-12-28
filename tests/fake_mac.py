@@ -1112,10 +1112,16 @@ class FakeMac(Target):
                     stored[key].update(parse_dict_add(value))
                 return ok()
             case ["write", domain, key, *value]:
-                if not self.ignore_writes:
-                    domains.setdefault(self._domain(domain), {})[key] = parse_typed(
-                        value
-                    )
+                if self.ignore_writes:
+                    return ok()
+                stored = domains.setdefault(self._domain(domain), {})
+                new = parse_typed(value)
+                # Like `defaults`, keep a number or a boolean that equals the new
+                # value, whatever the type of each.
+                numbers = (bool, int, float)
+                kept = isinstance(stored.get(key), numbers) and isinstance(new, numbers)
+                if not (kept and stored[key] == new):
+                    stored[key] = new
                 return ok()
             case ["delete", domain, key]:
                 domains.get(self._domain(domain), {}).pop(key, None)

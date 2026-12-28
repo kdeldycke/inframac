@@ -12,8 +12,9 @@ macos = ">=27.2.1"
 The fact of a domain is the output of `defaults export {domain} -`, read for
 every domain of a scope in one round trip and compared key by key. A key is
 written with the `defaults` type flag of its TOML type, and an array or a table
-as a property list. The type flags take no array or dictionary inside another:
-on macOS 27.2.1, `defaults write {domain} {key} -dict {name} -array {item}`
+as a property list. A key that holds an equal number of another type is deleted
+first: see {func}`keeps_type`. The type flags take no array or dictionary inside
+another: on macOS 27.2.1, `defaults write {domain} {key} -dict {name} -array {item}`
 stops with
 `Error: Cannot nest composite types (arrays and dictionaries); exiting`.
 A string value can name `{home}`, the home folder of the
@@ -474,6 +475,23 @@ def write_arguments(current: Any, written: Any, merge: bool) -> list[str]:
     return arguments
 
 
+def keeps_type(current: Any, written: Any) -> bool:
+    """Whether a write of `written` keeps the type of `current`.
+
+    On macOS 27.3.1, `defaults write` of a number or a boolean that equals the
+    number in the domain changed nothing: `-float 52.0` over the integer 52 left
+    the integer, and `-bool true` over the integer 1 left the integer. So such a
+    change deletes the key before it writes it.
+    """
+    numbers = (bool, int, float)
+    return (
+        isinstance(current, numbers)
+        and isinstance(written, numbers)
+        and current == written
+        and not same_value(current, written)
+    )
+
+
 def show(value: Any) -> str:
     """A short form of a value, for the report."""
     if value is ABSENT:
@@ -854,6 +872,10 @@ class DefaultsRecord(Record):
             )
         host = ("-currentHost",) if self.current_host else ()
         account = None if self.root else scope.run_as
+        keep_mode: tuple[str, ...] = ()
+        if self.root:
+            plist = address if address.endswith(".plist") else f"{address}.plist"
+            keep_mode = ("/bin/sh", "-c", KEEP_MODE_SCRIPT, "inframac", plist)
         shown: list[str] = []
         notes: list[str] = []
         steps: list[Step] = []
@@ -891,21 +913,22 @@ class DefaultsRecord(Record):
                         f"The seed adds {show(', '.join(paths))}, which {key} lacks."
                     )
             changes[(*fact_key, key)] = written
-            if written is ABSENT:
-                argv = (DEFAULTS, *host, "delete", address, key)
-            else:
-                argv = (
+            commands: list[tuple[str, ...]] = []
+            if written is ABSENT or keeps_type(current, written):
+                commands.append((DEFAULTS, *host, "delete", address, key))
+            if written is not ABSENT:
+                commands.append((
                     DEFAULTS,
                     *host,
                     "write",
                     address,
                     key,
                     *write_arguments(current, written, self.merge),
-                )
-            if self.root:
-                plist = address if address.endswith(".plist") else f"{address}.plist"
-                argv = ("/bin/sh", "-c", KEEP_MODE_SCRIPT, "inframac", plist, *argv)
-            steps.append(Step(argv, root=self.root, account=account))
+                ))
+            steps.extend(
+                Step((*keep_mode, *argv), root=self.root, account=account)
+                for argv in commands
+            )
         current_text = ", ".join(dict.fromkeys(shown))
         if not steps:
             return scope.outcome(
