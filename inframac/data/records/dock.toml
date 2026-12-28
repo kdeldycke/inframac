@@ -186,6 +186,10 @@ restart = ["Dock"]
 # command of Visual Studio Code 1.28.0, and Visual Studio Code closed it as
 # fixed in September 2021.
 #
+# A report of October 2024 says that `recent-apps` still lists apps while the
+# Dock shows no recent apps. On a laptop under macOS 27.3.1, with
+# `show-recents` at `false`, that array held no tile.
+#
 # A report of April 2019 says that `show-recents` is not available before
 # macOS 10.14. The Dock payload of the device management reference of
 # macOS 27.3 also gives 10.14 as the version that added that key.
@@ -497,7 +501,15 @@ restart = ["Dock"]
 # commands worked in an account that had logged in once. The script wrote
 # `version` at 1 and empty arrays with `defaults write`, then added the apps. To
 # fix it, the script copies a whole `com.apple.dock.plist` that holds these keys
-# first, then adds the apps with `defaults write`.
+# first, then adds the apps with `defaults write`. A report of October 2021,
+# which names no version of macOS, says that the Dock of a new account goes
+# back to its defaults unless `version` holds the integer 1, also where the
+# arrays exist. It writes `version` and an empty `persistent-apps`,
+# `persistent-others` and `recent-apps` with `defaults write` through the path
+# of the file, then adds the apps. On macOS 27.3.1, the `emptyDock.plist` of
+# `/System/Library/CoreServices/ManagedClient.app/Contents/Resources` holds such
+# a Dock, with `version` at 1 and an empty `persistent-apps` and
+# `persistent-others`.
 #
 # A report of November 2014, which names no version of macOS, says that the
 # first login added iBooks and Maps at the end of a Dock written before that
@@ -510,13 +522,58 @@ restart = ["Dock"]
 # then `killall Dock`. The delete also removes `version`: no test checked that
 # the Dock then writes the default apps again.
 #
+# A report of 2014 on OS X 10.9.4, and another of 2016 on OS X 10.11, say that
+# a script run at the first login added its apps, but removed none of the
+# default apps, which the Dock had not written yet. A reply of 2016 says that
+# `mod-count` of this domain reaches 2 once the Dock has set itself up at the
+# first login, and that a write of 1 back does not make it set itself up
+# again. In a report of 2014 on OS X 10.9, the writes of such a script changed
+# nothing in a new account, and the log held
+# `cfprefsd failed to open {home}/Library/Preferences/com.apple.dock.plist.p1ZEL20 for writing. Cancelling attempt to save preferences. Errno was 2`.
+# A report of June 2025 says that on macOS 15.5, a change of the Dock at the
+# first login usually fails, and works from the next login on.
+# `account add --wait` waits for the Dock of a new account to run, then waits
+# a fixed time before it applies the records again.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, read `mod-count` of `com.apple.dock` every
+# second, from the first login of a new account until its Dock shows its apps.
+# If the value reaches 2 once the Dock has written them, make
+# `account add --wait` wait for that value in place of a fixed time.
+# ```
+#
 # The Dock payload of the device management reference of macOS 27.3 adds
 # `AllowDockFixupOverride`, from macOS 10.12, which only a device profile can
 # set. At `true`, the first login of a new or migrated account uses the file
 # `/Library/Preferences/com.apple.dockfixup.plist`, and the key changes
 # nothing for the other accounts. On macOS 27.3.1, the shared cache and
 # `DockUpdater`, a plugin of `/System/Library/CoreServices/UAUPlugins`, carry
-# that key: no test checked such a file.
+# that key: no test checked such a file. Reports of 2013 and 2016 say that
+# Mac OS X 10.6 and OS X 10.8.3 used that file at the first login of an
+# account, before the key existed. On OS X 10.8.3, its `add-app` list added
+# apps that the Dock of the template of new home folders lacked. A reply of
+# 2016 says that the file appears only with some updates, the last one then
+# being the update that added Photos. Reports on OS X 10.9 and 10.11 found no
+# such file, and on OS X 10.11, the list was only in
+# `Dock.app/Contents/Resources/com.apple.dockfixup.plist`, which SIP protects.
+#
+# A report of 2015 says that the default Dock left the template of new home
+# folders in Mac OS X 10.6, for
+# `Dock.app/Contents/Resources/{language}.lproj/default.plist`. Reports on OS X
+# 10.8, 10.10.3 and 10.11 found no `com.apple.dock.plist` in the template. A
+# report of October 2019 says that macOS 10.15 copies new home folders from
+# `/Library/User Template`, as SIP protects `/System/Library/User Template`.
+# On macOS 27.3.1, no folder of `/Library/User Template` holds a
+# `com.apple.dock.plist`. `Dock.app` holds one `default.plist`, in
+# `Contents/Resources`, and its `.lproj` folders hold only strings.
+#
+# Reports of 2016 to 2018 wrote a folder tile into a Dock of the template, with
+# the path of a folder of the template, like
+# `/System/Library/User Template/German.lproj/Downloads`. Each new account
+# showed a question mark for that tile, also after a click or a restart of the
+# Dock. A tile with `~/Downloads` in its `home directory relative` key worked
+# in each account. On macOS 27.3.1, `default.plist` names the Downloads folder
+# in that key too.
 #
 # The tile of Safari names the folder of the app in its cryptex. A setup script
 # of May 2026 does the same, and says that the Dock cannot follow the link
@@ -527,7 +584,11 @@ restart = ["Dock"]
 # The default Dock of `Dock.app/Contents/Resources/default.plist` names Safari
 # by the target of that first link. The `move` list of
 # `com.apple.dockfixup.plist` moves a tile of `/Applications/Safari.app` to
-# that target too. No test checked what the Dock shows for that tile.
+# that target too. No test checked what the Dock shows for that tile. Reports
+# of 2023 on macOS 13 say that such a tile showed the arrow badge of an alias.
+# One of them avoided the badge with the path in
+# `/System/Volumes/Preboot/Cryptexes/App`. Another still saw it with that path,
+# and avoided it with the path in `/System/Cryptexes/App`.
 #
 # A dotfiles repository of 2026 adds web apps to `persistent-apps` by their
 # paths. The web apps of a Chromium browser are in
@@ -552,7 +613,11 @@ restart = ["Dock"]
 # their paths in `/Applications`, like System Preferences: from that version,
 # these apps are in `/System/Applications`, though they appear in
 # `/Applications`. No test checked what the Dock of macOS 27.3.1 shows for the
-# tile of a missing app.
+# tile of a missing app. A reply of 2019 on macOS 10.14.4 says that the Dock
+# shows a question mark for the tile of a folder that does not exist, and the
+# icon of the folder once it exists and the Dock starts again. A report of June
+# 2022 says that from macOS 12.3, the Dock removes the tile of an app that goes
+# to the Trash or that a program deletes.
 #
 # ```{todo}
 # On a test Mac with macOS 27.3, apply this record in a new account where one of
@@ -607,7 +672,9 @@ roles = ["workstation", "owner"]
 # apps of `static-apps`, and gives a folder item of `static-others` the path
 # `~/Downloads` in its `home directory relative` key. The Dock of macOS 27.3.1
 # carries `spacer-tile`, `small-spacer-tile`, `flex-spacer-tile` and
-# `home directory relative`.
+# `home directory relative`. A report of January 2019 also names
+# `recents-tile`, for the stacks of recent apps and of recent documents: no
+# test checked it, and a scan cannot tell for a name of 12 bytes.
 # A setup script of 2026 appends `spacer-tile` items with no `tile-data` to
 # `persistent-apps`, with
 # `defaults write com.apple.dock persistent-apps -array-add '{"tile-type"="spacer-tile";}'`,
@@ -620,6 +687,15 @@ roles = ["workstation", "owner"]
 # table. Both tables hold `_CFURLString` and `_CFURLStringType` at 15. A report
 # of 2019 says that a link added to the Dock by hand became such a tile. The
 # reference gives `url` as a string, for the items of a profile.
+#
+# Reports of October 2012 on OS X 10.8.2 and of August 2025 say that an
+# `smb://` URL becomes such a tile too: a click on it only opens the share in
+# Finder, and the options of a folder do not apply. A share added to the Dock
+# by hand is a folder tile, and a click on it mounts the share when it is not
+# mounted. On OS X 10.8.2, such a tile named `file://localhost/Volumes/{share}`.
+# A reply of 2013 thinks that `_CFURLAliasData` holds the location of a folder
+# on a share, in a format that it could not read. The shared cache of
+# macOS 27.3.1 carries `_CFURLAliasData`.
 #
 # A report of July 2015, which names no version of macOS, says that a folder
 # added to `persistent-others` with no `tile-type` showed as a plain alias, with
@@ -657,7 +733,10 @@ roles = ["workstation", "owner"]
 # `tile-type`. It says that the Dock then stores such a tile as a `file://` URL,
 # with `%20` for each space, like `file:///Applications/Google%20Chrome.app/`,
 # so a script that compares the paths as it wrote them adds the tile again at
-# each run: no test checked it on macOS 27.3.1.
+# each run: no test checked it on macOS 27.3.1. A report on macOS 10.12.1 shows
+# the same: after a logout and a login, an app that a tool had added by its
+# path, with `_CFURLStringType` at 0, had the URL
+# `file:///Applications/AppCleaner.app/`.
 #
 # On macOS 27.3.1, the default Dock of
 # `Dock.app/Contents/Resources/default.plist` also names each app of
@@ -678,9 +757,13 @@ roles = ["workstation", "owner"]
 # In an account under macOS 27.3.1 whose first language is English, each tile
 # of `persistent-apps` held the `bundle-identifier` of its app and a
 # `file-label` in English, like `Messages` for `com.apple.MobileSMS`. A setup
-# script of 2024 removes tiles with dockutil by their labels, and gives these
-# labels in Norwegian, like `Kart` for Maps and `Bilder` for Photos: a comment
-# says that this list depends on the language.
+# script of 2024 removes tiles by their labels, with a command-line tool, and
+# gives these labels in Norwegian, like `Kart` for Maps and `Bilder` for
+# Photos: a comment says that this list depends on the language. On macOS
+# 27.3.1, no tile of `Dock.app/Contents/Resources/default.plist` holds a
+# `file-label`. A report of 2014 on OS X 10.9 found none in the tiles of that
+# file either, and a reply of 2016 says that the Dock writes the labels at the
+# first login.
 #
 # On a laptop under macOS 27.3.1, the `tile-data` of each tile of
 # `persistent-apps` and `persistent-others` also held a `book` key. Its data
@@ -704,7 +787,10 @@ roles = ["workstation", "owner"]
 # `persistent-apps` held a different `GUID`, from 89200505 to 3385994162: the
 # lowest is below that range. Each held `file-type` 41. The folder tile of
 # `persistent-others` held `file-type` 2. The records write neither key: no
-# test checked whether the Dock adds them to such a tile.
+# test checked whether the Dock adds them to such a tile. A report of 2019
+# found only integers in the `GUID` of the tiles of OS X 10.8 and macOS 10.12
+# and 10.14, never a UUID: 13 tiles of one Dock held 3994904625 to 3994904637,
+# in a row.
 #
 # A report of 2026 for macOS 13 and 14 hides the badge of the updates on the
 # tile of System Settings: it sets `dock-extra` to false on the tile whose

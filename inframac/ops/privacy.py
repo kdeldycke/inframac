@@ -141,6 +141,14 @@ error `-1743`, `Not authorized to send Apple events`, and showed no prompt. On
 macOS 27.3.1, `tccd` carries that entitlement and
 `NSAppleEventsUsageDescription`, the key that gives the text of that prompt.
 
+A report of February 2022 on macOS 12 showed a prompt of Apple events at each login:
+`"sh" wants access to control "finder." Allowing control will provide access to documents and data in "Finder", and to perform actions within that app.`
+A script that ran as root at login ran `osascript` through `su -l` as the
+account, to set the desktop picture through Finder. A privacy profile that
+allowed `sh`, `bash`, `osascript`, WindowServer and the Dock did not stop the
+prompt. The report read the attribution of the request with
+`log stream --debug --predicate 'subsystem == "com.apple.TCC" AND eventMessage BEGINSWITH "AttributionChain"'`.
+
 A setup script of 2022 for macOS 13.1 opens System Settings, and
 `/opt/homebrew/bin` in Finder, then asks the person to drag two programs into
 the Accessibility list, so that they hold the access before they start: no

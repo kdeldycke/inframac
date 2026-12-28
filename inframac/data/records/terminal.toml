@@ -1852,6 +1852,12 @@ roles = ["workstation"]
 # the `python3` of the Command Line Tools stops at `import objc` with
 # `ModuleNotFoundError: No module named 'objc'`.
 #
+# Before macOS 12.3, a report of September 2020 says that macOS 11 printed
+# `WARNING: Python 2.7 is not recommended.` at each start of `python` in
+# Terminal. Reports of 2021 and January 2022 say that macOS 12 showed an alert
+# when a program ran Python 2.7, and logged a line that names the app to update
+# and starts with `pythonprompt: Showing alert to user because`.
+#
 # A setup playbook of 2026 installs Python with `uv python install --default`,
 # and puts `~/.local/bin` first in `PATH` from `~/.zshrc`. The help of the uv
 # 0.14.0 of Homebrew says that `--default` also installs the commands `python3`
