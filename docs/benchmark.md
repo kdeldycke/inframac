@@ -489,6 +489,7 @@ Other tools that do one thing:
 - [LaunchManager](https://github.com/Sean10000/LaunchManager) (~140 stars): an app that lists the `launchd` jobs that `~/Library` and `/Library` hold, and loads, starts, stops, edits, imports and creates them. Read at `v1.8.1`, it also edits the crontabs, starts and stops the services of Homebrew, and lists the TCP ports that listen.
 - [docklib](https://github.com/homebysix/docklib) (~120 stars): a Python library that reads and edits the items and the settings of the Dock of the current account. Read at `v2.0.0`.
 - [pylaunchd](https://github.com/glowinthedark/pylaunchd) (~80 stars): an app that lists the `launchd` services of the `system` domain and of the `user` and `gui` domains of the account, with what `launchctl print` says of each. It starts, stops, enables and disables a service, and opens its property list in an editor. Read at `v0.2`.
+- [AirDropAssistant](https://github.com/boberito/AirDropAssistant) (~60 stars): a menu bar app that sets AirDrop back to *Contacts Only* or *No One* after a delay, blocks AirDrop in one direction with a rule of the packet filter, and logs the transfers. Read at `1.6.1`.
 
 Setup scripts and collections:
 

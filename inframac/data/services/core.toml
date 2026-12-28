@@ -733,6 +733,8 @@ description = "Checks the ports for liquid, a hardware safety check."
 #
 # A report says that on macOS 26, `log` shows the text of each entry that `NSLog` writes as `<private>`.
 #
+# The `com.apple.system.logging` payload of the device management reference of macOS 27.3 applies from macOS 10.12, and a profile installed by hand can carry it. With `Enable-Private-Data` at `true` in its `System` dictionary, the log keeps the private data of every subsystem, in place of `<private>`. A tool of April 2026 does so for one subsystem only: in the `Subsystems` dictionary, it gives `com.apple.sharing` a `DEFAULT-OPTIONS` dictionary with `Enable-Private-Data` at `true`. On macOS 27.3.1, `logd` carries the names `com.apple.system.logging`, `DEFAULT-OPTIONS` and `Enable-Private-Data`.
+#
 # A report that names no version of macOS says that a predicate on `eventMessage` makes `log show` scan the whole store, and run for minutes on a busy Mac. A predicate on `process`, which the store indexes, returns in seconds.
 #
 # On a desktop under macOS 27.3.1, `log show --last 6h` took a median of 17.3 s with `eventMessage CONTAINS "sudo"`, and 1.0 s with `process == "sudo"`, in 10 samples.

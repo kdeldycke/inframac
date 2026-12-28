@@ -115,6 +115,8 @@ first-seen = "27.2.1"
 #
 # A setup script of 2016 sets the hours of Do Not Disturb with `dndStart` at 1320 and `dndEnd` at 420 in `com.apple.notificationcenterui`: 22:00 and 7:00, in minutes after midnight. On macOS 27.3.1, `strings -a -arch all` finds both names in `usernoted`, next to `dnd_prefs`, and the log line `Migrated legacy schedule to new dnd schedule.`: no test checked where `usernoted` reads them.
 #
+# The notifications payload of the device management reference of macOS 27.3, `com.apple.notificationsettings`, sets the notifications of each app by its bundle ID, from macOS 10.15. It applies to an app that is not installed yet too, and a profile installed by hand can carry it. Each item of its `NotificationSettings` array names its app in `BundleIdentifier`. At `false`, `NotificationsEnabled` turns off the notifications of the app, and `ShowInNotificationCenter` and `ShowInLockScreen` take them off Notification Center and the lock screen. `AlertType` takes 0 for no banner, 1 for a banner that goes away and 2 for one that stays. On macOS 27.3.1, `usernoted` carries the name of the payload. No test installed such a profile.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 71 MB, in the sessions of 2 accounts.
 program = "/usr/sbin/usernoted"
 starts = ["at load", "kept alive", "on demand"]
