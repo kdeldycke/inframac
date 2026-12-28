@@ -45,6 +45,9 @@
 # `ComputerName`. On macOS 27.3.1, Finder and `sharingd`, which runs AirDrop,
 # import `SCDynamicStoreCopyComputerName`, like `bluetoothd`. No test read the
 # name that they show.
+#
+# A report of 2016 says that OS X names a Mac after its model and the name of
+# its account, like `Alice's iMac`, and shows that name on the network.
 [[machine-name]]
 setting = "ComputerName"
 root = true
@@ -142,6 +145,12 @@ roles = ["base"]
 # carry that key. The same pull request runs `systemsetup -setlocalsubnetname`,
 # which the manual page of `systemsetup` of that version lists, to set the
 # local subnet name. No test checked what either step changes.
+#
+# A report of 2016 found the WINS server that a DHCP server gave in the
+# `WINSServerAddressList` array of that file, beside `NetBIOSName`,
+# `ServerDescription`, `DOSCodePage` and `LocalKerberosRealm`, and no such array
+# once the network interfaces were off. On macOS 27.3.1, `configd`, `netbiosd`
+# and the shared cache carry `WINSServerAddressList`.
 [[machine-name]]
 setting = "NetBIOSName"
 root = true

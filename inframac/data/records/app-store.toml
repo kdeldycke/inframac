@@ -137,7 +137,15 @@ roles = ["server"]
 #
 # On macOS 27.3.1, the strings of the Software Update pane of System Settings
 # hold the box *Install system data files and security updates*: no test checked
-# which of these two keys it sets.
+# which of these two keys it sets. A reply of 2016 names `CriticalUpdateInstall`
+# as the key of that box.
+#
+# A report of 2016 on OS X says that with that box on, `softwareupdated` updated
+# `AppleKextExcludeList.kext` by itself, with the `shove` helper of PackageKit.
+# That kernel extension lists the kernel extensions with known issues. On macOS
+# 27.3.1, it is in `/Library/Apple/System/Library/Extensions`, a folder of the
+# Data volume with the `restricted` flag, and its `Info.plist` holds an
+# `OSKextExcludeList`. The resources of PackageKit still hold `shove`.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "CriticalUpdateInstall"

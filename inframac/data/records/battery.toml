@@ -93,15 +93,23 @@ roles = ["base"]
 # OS X 10.11 less stable. A reply of 2017 saw no problem on OS X 10.11 or macOS
 # 10.12, with `DestroyFVKeyOnStandby 1` under `System-wide power settings` in
 # `pmset -g`.
+# A report on OS X 10.11 says that with `destroyfvkeyonstandby` at 1 and
+# `hibernatemode` at 25, the Mac shut down as it woke, with no FileVault screen:
+# with its FileVault key destroyed, it could not read its copy of memory. With
+# only one of the two settings, the Mac woke. A later reply of the same author,
+# in November 2016, says that on macOS 10.12 the pair still put the Mac in a bad
+# state. A report of April 2016 says that these settings turn some laptops off
+# in place of sleep.
 # Hardening scripts also set `hibernatemode` to 25, which `pmset -g cap` still
 # lists there: `pmset -g custom` read 3 on a MacBook.
 # The manual page of `pmset` of macOS 27.3.1 says that `hibernatemode` takes 0,
 # 3 or 25. With 3, the default of laptops, the Mac keeps a copy of its memory on
-# the disk, and with 0 it loses its session if it loses power in sleep. Setup
-# scripts set 0 and delete that copy, `/private/var/vm/sleepimage`, which held
-# 2 GB on a laptop with 128 GB under that version. The page also says that the
-# Mac writes no copy once `hibernatemode`, `standby` and `autopoweroff` are
-# all 0.
+# the disk, and with 0 it loses its session if it loses power in sleep. With 25,
+# which only `pmset` sets, the Mac removes the power from its memory in sleep,
+# and wakes from that copy. Setup scripts set 0 and delete that copy,
+# `/private/var/vm/sleepimage`, which held 2 GB on a laptop with 128 GB under
+# that version. The page also says that the Mac writes no copy once
+# `hibernatemode`, `standby` and `autopoweroff` are all 0.
 # A report on macOS 10.15 shows that `sudo touch` and `sudo chflags uchg` fail
 # on that file with `Operation not permitted`, and that `sudo rm` asks first,
 # with `override rw------T  root/wheel for /private/var/vm/sleepimage?`. On

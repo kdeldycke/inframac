@@ -22,6 +22,10 @@ roles = ["base"]
 # Disable Internet Sharing. Off by default, this pins it; only a
 # configuration profile can prevent re-enablement
 # (mSCP: `system_settings_internet_sharing_disable`).
+#
+# A report on OS X 10.11 says that a write of `Enabled` at `false` into the
+# `NAT` dictionary, with `defaults write -dict-add`, turned Internet Sharing
+# off.
 [[defaults]]
 domain = "/Library/Preferences/SystemConfiguration/com.apple.nat"
 key = "NAT"

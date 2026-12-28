@@ -121,6 +121,14 @@ that names no version of macOS says that a global policy that set
 `maxMinutesUntilChangePassword` locked out each account whose password was
 already older than that limit.
 
+A hardening tool of December 2015 for OS X 10.11 set the global policy
+`maxFailedLoginAttempts=5` with `pwpolicy -setglobalpolicy`. Its readme says
+that this policy locks a person out after more than five wrong passwords at
+login, which does not suit a Mac with one account, and gives
+`pwpolicy clearaccountpolicies` to delete all the password policies. On
+macOS 27.3.1, the usage text of `pwpolicy` marks `setglobalpolicy` as
+deprecated, in favor of `setaccountpolicies` with no user.
+
 On macOS 27.3.1, the usage text of `pwpolicy` says that `setaccountpolicies`
 takes the path of a file that holds the policies as an XML property list. It has
 no option that sets one policy, like the minimum length of a password.
