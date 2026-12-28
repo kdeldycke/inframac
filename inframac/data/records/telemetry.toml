@@ -156,7 +156,10 @@ mscp = "system_settings_personalized_advertising_disable"
 # Setup scripts for macOS 26.6.2 set `Autogather` of
 # `com.apple.appleseed.FeedbackAssistant` to `false`, so that Feedback Assistant
 # does not gather large files by itself when it sends a report. The shared cache
-# of macOS 27.3.1 carries that key.
+# of macOS 27.3.1 carries that key. A list of `defaults` commands says that the
+# key is `true` by default, and that the gathering can slow down the Mac and
+# send large uploads. It found in August 2023 that the key no longer works from
+# macOS 13.
 #
 # ```{todo}
 # On a test Mac with macOS 27.3, find the setting of Feedback Assistant that

@@ -65,6 +65,14 @@ restart = ["Dock"]
 # `genie` in its strings. A report on macOS 10.12 sets that third effect with a
 # profile. The Dock payload of the device management reference of macOS 27.3
 # lists only `genie` and `scale`. No test checked what `suck` changes.
+#
+# A report of 2021 on macOS 11, in a virtual machine with no graphics
+# acceleration, says that a minimize took 15 to 20 seconds with `genie`. With
+# `scale`, it took about 10 seconds, and a restore of the window less than 6.
+#
+# A list of `defaults` commands of 2020 sets `slow-motion-allowed` of this
+# domain to `true`, to allow the animations of the Dock in slow motion. The Dock
+# of macOS 27.3.1 carries that key: no test checked what it changes.
 [[defaults]]
 domain = "com.apple.dock"
 key = "mineffect"
@@ -106,6 +114,22 @@ restart = ["Dock"]
 # `zoom`. No test checked which key it writes.
 
 # Enable spring loading for all Dock items
+#
+# Reports of October 2020 on macOS 10.15.6 and 11 say what the key changes when
+# a file is held over the icon of an app of the Dock that is not open, like
+# Preview, QuickTime Player or Keynote. With `true`, the app opens, then shows
+# its dialog to open a file. With `false`, the app opens only when the file is
+# dropped on its icon. With the app open, or over a folder of the Dock, the two
+# values act the same. A report of August 2023 marks the key as obsolete on
+# macOS 13, as the items of the Dock acted that way each time, whatever its
+# value. The Dock of macOS 27.3.1 carries the key.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, delete this key, restart the Dock, and hold a
+# file over the icon of Preview while Preview is not open. If Preview opens and
+# shows its dialog to open a file, retire this record, with that result in
+# `tested`.
+# ```
 [[defaults]]
 domain = "com.apple.dock"
 key = "enable-spring-load-actions-on-all-items"
@@ -140,6 +164,12 @@ restart = ["Dock"]
 # management reference of macOS 27.3 says that `static-only` shows the items of
 # `static-apps` and `static-others` alone, and ignores those of
 # `persistent-apps` and `persistent-others`.
+#
+# A report of December 2024 says that with `static-only` at `true`, the Dock
+# still takes new items, but drops them at the next restart. In its place, that
+# report empties the Dock once, with an empty array in `persistent-apps` and in
+# `persistent-others`. A report of October 2023 says that `static-only` still
+# works on macOS 14.
 [[defaults]]
 domain = "com.apple.dock"
 key = "static-only"
@@ -175,7 +205,9 @@ roles = ["owner", "admin", "guest"]
 restart = ["Dock"]
 
 # Remove the auto-hiding Dock delay. A report on macOS 26 says that by default,
-# the Dock waits half a second before it slides in.
+# the Dock waits half a second before it slides in. A list of `defaults`
+# commands gave 0.5 seconds as that default until August 2023, then 0.2
+# seconds, when it tested macOS 13: no test checked either value.
 #
 # A setup script of 2021 sets the delay to 0, then to 0.0001 from April 2023, in
 # a commit that gives no reason. No test checked whether the Dock reads the two

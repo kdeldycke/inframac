@@ -69,6 +69,14 @@ restart = ["Contacts"]
 # A setup script of 2023 sets `ABBirthDayVisible` of `com.apple.AddressBook` to
 # `true`, so that Contacts always shows the birthday field. Contacts of macOS
 # 27.3.1 carries that key: no test checked it.
+#
+# A pull request of 2021 lists more keys of `com.apple.AddressBook` for the
+# template of a new card in the Contacts settings. `ABInitialLabelsAddress`,
+# `ABInitialLabelsEmail`, `ABInitialLabelsPhone` and `ABInitialLabelsURLs` are
+# arrays of the labels that the fields of a new card get, like `_$!<Home>!$_`
+# and `_$!<Mobile>!$_`. `ABInstantMessagesVisible` shows or hides the field of
+# instant messages in that template. Contacts of macOS 27.3.1 carries the five
+# keys: no test checked them.
 
 # vCard Format
 # - `false`: 3.0

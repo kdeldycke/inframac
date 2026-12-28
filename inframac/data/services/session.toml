@@ -151,9 +151,11 @@ description = "Hosts the menu bar items of the bundles in `Menu Extras`, like th
 #
 # On macOS 27.3.1, its property list is `/System/Library/LaunchAgents/com.apple.WindowManager.plist`. A dotfiles repository of 2023 runs `launchctl unload -F` on that file each time the yabai window manager starts. No test checked what the desktop shows without the agent.
 #
-# On macOS 27.3.1, the shared cache carries the keys of window tiling that macOS 15 added to `com.apple.WindowManager`: `EnableTilingByEdgeDrag`, `EnableTopTilingByEdgeDrag`, `EnableTilingOptionAccelerator` and `EnableTiledWindowMargins`. A report says that a key that is not set counts as on. The shared cache also carries `AnimationSpeed`, which a report on a beta of macOS 27 writes to that domain to change the speed of the animations of Mission Control.
+# On macOS 27.3.1, the shared cache carries the keys of window tiling that macOS 15 added to `com.apple.WindowManager`: `EnableTilingByEdgeDrag`, `EnableTopTilingByEdgeDrag`, `EnableTilingOptionAccelerator` and `EnableTiledWindowMargins`. A report says that a key that is not set counts as on. The shared cache also carries `AnimationSpeed`, which a report on a beta of macOS 27 writes to that domain to change the speed of the animations of Mission Control. A report of February 2026 says that `AnimationSpeed` sets the length of the animation between the stages of Stage Manager: 2 halves its speed, and 100 removes it.
 #
 # A report on macOS 26 turns off two kinds of tiling with `false`: `EnableTilingByEdgeDrag` for a window dragged to an edge of the screen, and `EnableTopTilingByEdgeDrag` for a window dragged to the menu bar. With both off, a drag with the Option key held still tiles a window, and so do the Window menu and the green button. The same report removes the margins between tiled windows with `EnableTiledWindowMargins` at `false`. A setup script of 2026 also sets `EnableTilingOptionAccelerator` to `false`, so that a drag with the Option key held no longer tiles a window: no test checked it. On macOS 27.3.1, Desktop & Dock offers *Drag windows to left or right edge of screen to tile*, *Drag windows to menu bar to fill screen* and *Tiled windows have margins*, beside a switch to tile while the Option key is held. The pane also says that window tiling requires *Displays have separate Spaces*.
+#
+# A pull request of February 2026, tested on macOS 26, sets `DisableTilingAnimations` of `com.apple.WindowManager` to `true`, then runs `killall WindowManager`, to turn off the animation of a window that tiles, with the Fn, Control and arrow keys or with a drag to an edge of the screen. The shared cache of macOS 27.3.1 carries that key: no test checked it.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 47 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/WindowManager.app/Contents/MacOS/WindowManager"
@@ -173,6 +175,8 @@ description = "Manages windows and the desktop wallpaper."
 # A setup script of 2026 restarts it and `SystemUIServer` with `killall SystemUIServer ControlCenter` when the menu bar item of a third-party app draws wrong, stops its updates or ignores clicks. On macOS 27.3.1, its `KeepAlive` key sets `SuccessfulExit` to `false`, so `launchd` starts it again after a stop by a signal.
 #
 # A `launchd` manager of July 2026 that names no version of macOS says that `ControlCenter` listens on the TCP ports 5000 and 7000, for AirPlay Receiver. On macOS 27.3.1, [`com.apple.AirPlayReceiverLaunchAgent`](com.apple.AirPlayReceiverLaunchAgent.md) listens on these ports.
+#
+# A report of December 2026 says that `EnableSystemBanners` of `com.apple.controlcenter` at `false` brought back the old overlays of the volume and the brightness, and that the key stopped working on macOS 27. No system binary of macOS 27.3.1 carries that key.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 147 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter"

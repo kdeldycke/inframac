@@ -262,7 +262,9 @@ roles = ["owner", "admin", "guest"]
 #
 # A setup script of 2020 sets this delay to 0. It says that from macOS 11, a
 # window shows the icon of its document in the title bar only after the pointer
-# rests on the title for this delay.
+# rests on the title for this delay. A list of `defaults` commands gives 0.5
+# seconds as the default, and says that the delay applies only while
+# `showWindowTitlebarIcons` of `com.apple.universalaccess` is `false`.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSToolbarTitleViewRolloverDelay"
@@ -506,8 +508,10 @@ roles = ["admin"]
 #
 # - `NSSplitViewItemSidebarDefaultsToFloatingAppearance` at `false` keeps the
 #   sidebar of a window from floating inside it, in AppKit apps like Finder,
-#   Notes, Calendar and Reminders, but not in every app. No system binary of
-#   macOS 27.3.1 carries that key, so the write changes nothing there.
+#   Notes, Calendar and Reminders, but not in every app. A report of July 2026
+#   says that on macOS 27, the key at `true` brings back the floating sidebar
+#   of macOS 26. No system binary of macOS 27.3.1 carries that key, so the
+#   write changes nothing there.
 # - `NSConvolutionOverride1` at 10 makes the corners of the windows smaller,
 #   close to those of macOS 15. Chrome, Brave and some Electron apps ignore it.
 #   A setup script of 2026 for macOS 27 says that the value 0 gives the
@@ -522,6 +526,17 @@ roles = ["admin"]
 # to `false`, to turn off the Liquid Glass look of the tabs of a window. The
 # shared cache of macOS 27.3.1 carries that key beside the keys of the tab bar
 # of AppKit, like `NSTabBarDetachTabOnMouseDown`: no test checked it.
+#
+# A report of July 2026 on macOS 26 sets
+# `NSSplitViewItemGlassMinimumCornerRadius` of the global domain to a float,
+# like 19, for the radius of the corners of a floating sidebar. The shared
+# cache of macOS 27.3.1 carries that key: no test checked it.
+#
+# A report of November 2020 on macOS 11 sets
+# `NSWindowSupportsAutomaticInlineTitle` of the global domain to `false`, to
+# bring back the old title bar of the windows. On macOS 27.3.1, the shared
+# cache holds a function of that name, but no system binary carries the key as
+# a string: no test checked whether the write changes anything.
 
 # No Live Text for the `admin` and `guest` accounts, which select no text in
 # images. On macOS 27.2.1, the switch of Language & Region writes this key, and
@@ -535,7 +550,15 @@ roles = ["admin", "guest"]
 # No widget on the desktop of an `admin` or `guest` account, on any machine,
 # alone or in Stage Manager. Each widget keeps its extension running, like the
 # weather of a city. A setup script of 2026 says that the two keys hide the
-# widgets and keep their configuration.
+# widgets and keep their configuration. A pull request of July 2023, tested on
+# a beta of macOS 14, gives 0 as the default of the two keys, and says that a
+# change of either one with `defaults` had no effect.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, add a widget to the desktop of an `admin`
+# account, then apply these two records. If the widget still shows, retire
+# both records, with that result in `tested`.
+# ```
 [[defaults]]
 domain = "com.apple.WindowManager"
 key = "StandardHideWidgets"
@@ -583,6 +606,13 @@ roles = ["admin", "guest"]
 # A setup of 2024 sets `GloballyEnabledEver` to `true` beside it. The shared
 # cache of macOS 27.3.1 carries that key among other keys of WindowManager, like
 # `HideDesktop` and `EnableTilingByEdgeDrag`: no test checked what it changes.
+#
+# A pull request of July 2023 says that on a beta of macOS 14, a change of
+# `GloballyEnabled` from 1 to 0 with `defaults` turned Stage Manager off, and
+# from 0 to 1 did not turn it on. A change of `HideDesktop` from 0 to 1 hid the
+# items of the desktop, and from 1 to 0 did not show them again. It gives 0 to
+# `AppWindowGroupingBehavior` for *One at a Time*, the default, and 1 for
+# *All at Once*.
 #
 # A setup script of 2026 sets `AppWindowGroupingBehavior` of
 # `com.apple.WindowManager` to 1 and `AutoHide` to `false`. The shared cache of
@@ -976,6 +1006,17 @@ roles = ["owner"]
 # writing this key. It says that the key breaks the install of VMware Fusion,
 # and maybe of other apps. It gives no error, and no test checked it.
 #
+# A report of November 2020 says that on macOS 11, with this key at `false`, an
+# app dragged to the Applications folder from a downloaded disk image still
+# showed the dialog.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, in an account where this record applied,
+# download a disk image with Safari, drag its app to the Applications folder,
+# and open it. If the dialog shows, retire this record, with that result in
+# `tested`.
+# ```
+#
 # ```{todo}
 # On a test Mac, in an account where this record applied, download the disk
 # image of VMware Fusion with Safari, and install the app from it. Remove the
@@ -1023,7 +1064,9 @@ roles = ["owner"]
 # *Close windows when quitting an application*, with a help text that says
 # that, when it is on, an app does not restore its documents and windows when
 # it opens again. A dotfiles repository of 2026 writes `true` in the global
-# domain to turn that checkbox off: no test checked it.
+# domain to turn that checkbox off: no test checked it. A list of `defaults`
+# commands says that on macOS 15, a write of the key in the global domain
+# applies only after a restart or a new login.
 #
 # A setup script of 2016, still kept in 2026, sets the key to `false` in this
 # domain, and says that this turns Resume off for the whole system. On macOS
@@ -1041,9 +1084,9 @@ roles = ["owner"]
 #
 # ```{todo}
 # On a test Mac, in an account where this record applied, open a document in
-# TextEdit, quit TextEdit, then open it again. Delete the key, and do the same.
-# When TextEdit acts the same both times, the key changes System Settings
-# alone: make this record write the global domain.
+# TextEdit, quit TextEdit, then open it again. Delete the key, log out and in,
+# and do the same. When TextEdit acts the same both times, the key changes
+# System Settings alone: make this record write the global domain.
 # ```
 #
 # Setup scripts also set `ApplePersistenceIgnoreState` of `com.apple.Preview`
@@ -1096,6 +1139,21 @@ path = "{home}/Library/Logs/DiagnosticReports"
 roles = ["owner", "admin", "guest"]
 
 # Set Help Viewer windows to non-floating mode
+#
+# On macOS 27.3.1, the bundle ID `com.apple.helpviewer` belongs to the Tips app,
+# which holds the `com.apple.security.app-sandbox` entitlement, and
+# `/System/Library/CoreServices` holds no `HelpViewer.app`. A list of `defaults`
+# commands says that the windows of Help Viewer stay above the other windows by
+# default, and that this key at `true` lets them go behind. It found in October
+# 2023 that the key no longer works from macOS 14. A scan cannot tell for a key
+# of 7 bytes.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, in an `owner` account where this record
+# applied, open a page of the Help menu of Finder, then click a window of
+# Finder. If the help window stays above it, retire this record, with that
+# result in `tested`.
+# ```
 [[defaults]]
 domain = "com.apple.helpviewer"
 key = "DevMode"
@@ -1214,6 +1272,16 @@ roles = ["owner"]
 # everywhere. On macOS 27.3.1, the shared cache carries that key, beside the
 # method `_didChangeAutomaticTextReplacementEnabled:` of `WebView`: no test
 # checked which apps read it.
+#
+# A report on macOS 15.7.4 sets `NSAutomaticTextReplacementEnabled` of the
+# global domain to `false`, for the text fields of AppKit, like those of Notes
+# and Mail, and `WebAutomaticTextReplacementEnabled` to `false`, for the web
+# views of WebKit. It says that the two keys stopped text replacement only after
+# a restart. No system binary of macOS 27.3.1 carries
+# `NSAutomaticTextReplacementEnabled` whole. The shared cache of that version
+# carries `NSUserDictionaryReplacementItemsEnabled` in a list of keys of
+# `NSSpellChecker`, beside `NSAutomaticSpellingCorrectionEnabled`: no test
+# checked which key turns text replacement off.
 
 # No sound from the system for any account: no interface sound effects, no
 # feedback when the volume changes, and alerts at a volume of zero for the

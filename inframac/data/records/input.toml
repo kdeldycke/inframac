@@ -8,6 +8,26 @@
 #
 # A setup script of 2025 writes 3, and says that the change applies only after a
 # restart: no test checked it.
+#
+# A list of `defaults` commands gives the ten stops of the slider
+# *Tracking speed* of the Mouse settings: 0, 0.125, 0.5, 0.6875, 0.875, 1, 1.5,
+# 2, 2.5 and 3, with 1 as the default. It says that 0 does not stop the
+# pointer.
+#
+# A report on macOS 26.1 says that a write of 3 to this key no longer changed
+# the speed of the mouse, and that a move of that slider changed no key of the
+# global domain. The same report changed the speed at once with
+# `hidutil property --set '{"HIDMouseAcceleration":196608}'`, where the value
+# is 65536 times a speed from 0 to 3, but the slider kept its old place. On
+# macOS 27.3.1, `activateSettings`, the Mouse pane of System Settings and the
+# shared cache carry `HIDMouseAcceleration`.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, in an `owner` account, move the slider
+# *Tracking speed* of the Mouse settings to its first stop, then apply this
+# record, and log out and in. If the pointer still moves at the speed of the
+# first stop, retire this record, with that result in `tested`.
+# ```
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.mouse.scaling"
@@ -108,6 +128,21 @@ roles = ["owner"]
 # also says that tap to click then works while the checkbox *Tap to click*
 # stays off: no test checked it.
 #
+# A report of December 2023 on macOS 13 says that `Clicking` of
+# `com.apple.AppleMultitouchTrackpad` at 1 turns tap to click on, with 0 as the
+# default. It says that *Tap to click* of the Trackpad settings, when turned
+# off, also sets `Dragging` and `DragLock` to 0, the keys of the drag with a
+# tap and of the drag lock in the trackpad options of Accessibility. It also
+# says that a write of these keys with `defaults` changed nothing before a
+# restart. A reply of March 2026 says that `activateSettings -u`, in the
+# `Resources` of the private framework `SystemAdministration`, applies them at
+# once, while the Trackpad settings keep showing the old state. On macOS
+# 27.3.1, `activateSettings` carries `TrackpadThreeFingerDrag`, and a scan
+# cannot tell for `Clicking`, a key of 8 bytes: no test checked the reply. A
+# report of June 2023 says that on a MacBook with no battery, the Trackpad
+# settings can show only a search for Bluetooth trackpads, so that `defaults`
+# is the only way to set tap to click.
+#
 # A setup playbook of 2020, for macOS 10.14 and 10.15, writes `Clicking` and
 # `Dragging` of `com.apple.AppleMultitouchTrackpad` in a new account before its
 # first login. It reports that a process wrote both keys back at that login, as
@@ -188,7 +223,10 @@ roles = ["owner"]
 # On a Mac under macOS 27.3.1, that domain held both keys at 1. The shared cache
 # of that version carries them beside `ClickPressureLevel` and
 # `DeepClickPressureLevel`, and the Trackpad pane offers *Light*, *Medium* and
-# *Firm* for *Click*: no test checked which keys each choice writes.
+# *Firm* for *Click*: no test checked which keys each choice writes. A list of
+# `defaults` commands gives 0 to *Light*, 1 to *Medium* and 2 to *Firm* for
+# `FirstClickThreshold`. A report of August 2023 found 1, the default, in a
+# guest account under macOS 13.3.1.
 #
 # A setup of December 2026 sets `FirstClickThreshold` and `SecondClickThreshold`
 # to 2, for a firm click and a firm force click. It turns off the tap of three
@@ -199,7 +237,10 @@ roles = ["owner"]
 #
 # A setup script of 2023 sets `ActuationStrength` of
 # `com.apple.AppleMultitouchTrackpad` to 0, for silent clicking. The shared
-# cache of macOS 27.3.1 carries that key: no test checked it.
+# cache of macOS 27.3.1 carries that key: no test checked it. A report of August
+# 2023 says that the Trackpad settings offer *Silent clicking* on a MacBook Pro
+# of 2015 under macOS 12, but not on a MacBook Pro with M1 under macOS 12.6 or
+# macOS 13.
 #
 # A setup script of 2019 writes `ActuateDetents` at 1 and `ForceSuppressed` at
 # `false` to `com.apple.AppleMultitouchTrackpad`. On a Mac under macOS 27.3.1,

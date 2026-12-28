@@ -132,6 +132,18 @@ roles = ["owner"]
 # 27.3.1, the strings of `screencaptureui` hold the label
 # *Show Floating Thumbnail*: no test checked the key, and a scan cannot tell
 # for a key of 14 bytes.
+#
+# A report on macOS 15.7.5 sets `thumbnailExpiration` of
+# `com.apple.screencaptureui` to 20, the number of seconds that the thumbnail
+# stays, in place of 10 by default. It says that the change applied with no
+# restart of `SystemUIServer`. On macOS 27.3.1, `screencaptureui` carries that
+# key: no test checked it.
+#
+# A report on macOS 15.1.1 says that `screencapture` takes an option `-F` for
+# the format of a video, `avc1` or `jpeg`, and stops with
+# `screencapture: Invalid video format type` for any other value. It found no
+# key of `defaults` for that format. On macOS 27.3.1, `screencapture` carries
+# that error, and its manual page does not list `-F`.
 
 # The names of the screenshots keep their date and time. With `include-date`
 # `false`, macOS 15.3 names them `Screenshot.png`, then `Screenshot 1.png`,
