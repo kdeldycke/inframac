@@ -1,8 +1,9 @@
 # Start screen saver after 10 minutes
 # (mSCP: `system_settings_screensaver_timeout_enforce`)
 #
-# A setup of 2026 writes this key without the current host. No test checked
-# whether the screen saver of macOS 27.3 reads it there.
+# The readme of a preferences tool of March 2024 shows this key in the domain
+# of the current host. A setup of 2026 writes it without the current host. No
+# test checked whether the screen saver of macOS 27.3 reads it there.
 [[defaults]]
 domain = "com.apple.screensaver"
 current-host = true
@@ -109,13 +110,22 @@ roles = ["server", "admin"]
 # `Shell.appex` are in `/System/Library/ExtensionKit/Extensions`. On a desktop
 # under that version, with Aerial as screen saver, that domain held a
 # `moduleDict` with `moduleName` at `Aerial`, `path` at
-# `~/Library/Screen Savers/Aerial.saver` and `type` at 0. No test checked what
-# macOS does with a `path` that does not exist.
+# `~/Library/Screen Savers/Aerial.saver` and `type` at 0. The readme of a
+# preferences tool of March 2024 shows that domain with `moduleName` at
+# `Computer Name`, `type` at 0 and `path` at
+# `/System/Library/Frameworks/ScreenSaver.framework/PlugIns/Computer Name.appex`.
+# On macOS 27.3.1, that folder holds only `legacyScreenSaver.appex` and
+# `legacyScreenSaver-x86_64.appex`, and `Computer Name.appex`, whose display
+# name is Message, is in `/System/Library/ExtensionKit/Extensions`. No test
+# checked what macOS does with a `path` that does not exist.
 #
 # A dotfiles repository of 2026 leaves the choice of the screen saver to System
 # Settings, as it says that macOS no longer applies a choice that `defaults`
-# writes in a reliable way. On macOS 27.3, `WallpaperAgent` keeps that choice in
-# its store, with the wallpaper: the records of `aerial.toml` write it there.
+# writes in a reliable way. A report of May 2025 says that the screen saver is
+# hard to set without a configuration profile, which then keeps the person from
+# changing it. On macOS 27.3, `WallpaperAgent` keeps that choice in its store,
+# with the wallpaper: the records of `aerial.toml` write it there, and a test on
+# macOS 27.3.1 found that they work.
 #
 # A setup script of 2015 writes the same `moduleName` and `type`, with `path` at
 # `/System/Library/Screen Savers/Shell.qtz`, a Quartz Composer file. On macOS
