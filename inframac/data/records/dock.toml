@@ -6,7 +6,7 @@ value = true
 roles = ["owner"]
 restart = ["Dock"]
 
-# Set the icon size of Dock items to 36 pixels
+# Set the icon size of Dock items to 52 pixels
 #
 # The Dock payload of the device management reference of macOS 27.3 takes a
 # `tilesize` from 16 to 128, and locks the size slider with `size-immutable`. A
@@ -16,31 +16,24 @@ restart = ["Dock"]
 #
 # A setup script writes this key with a tool that refuses to change the type of
 # a key. It writes an integer from February 2017, then a float from November
-# 2017, which suggests that the Dock of its Mac then held a float. On a Mac
-# under macOS 27.3.1, the Dock held the integer of this record. `check`
-# compares the types, so it reports a change for a float of the same value: no
-# test checked which type the size slider of Desktop & Dock writes.
-#
-# A setup of June 2026 writes this key and `largesize` as floats with the same
-# tool, and says that the Dock stores both as floats. The Dock payload of the
-# device management reference of macOS 27.3 lists both keys as integers.
+# 2017, which suggests that the Dock of its Mac then held a float. A setup of
+# June 2026 writes this key and `largesize` as floats with the same tool, and
+# says that the Dock stores both as floats. The Dock payload of the device
+# management reference of macOS 27.3 lists both keys as integers. On a laptop
+# under macOS 27.3.1, a drag of the size slider of Desktop & Dock wrote a float
+# to this key, and a drag of the magnification slider a float to `largesize`.
+# So these two records write floats: `check` compares the types, so it reports
+# a change for an integer of the same value.
 #
 # On macOS 27.3.1, the scripting dictionary of System Events gives its
 # `dock preferences` a `dock size` and a `magnification size`, each a real
 # number from 0.0, the minimum, to 1.0, the maximum. A setup tool of 2020 for
 # macOS 10.15 sets the size and the magnification of the Dock with them. No test
 # checked how they map to `tilesize` and `largesize`.
-#
-# ```{todo}
-# On a test Mac with macOS 27.3, move the size slider and the magnification
-# slider of Desktop & Dock. Then read the type of each key with
-# `defaults read-type com.apple.dock tilesize` and the same command for
-# `largesize`. If both are floats, make these two records write floats.
-# ```
 [[defaults]]
 domain = "com.apple.dock"
 key = "tilesize"
-value = 52
+value = 52.0
 roles = ["owner"]
 restart = ["Dock"]
 
@@ -62,7 +55,7 @@ restart = ["Dock"]
 [[defaults]]
 domain = "com.apple.dock"
 key = "largesize"
-value = 90
+value = 90.0
 roles = ["owner"]
 restart = ["Dock"]
 
