@@ -281,7 +281,9 @@ mscp = "system_settings_guest_access_smb_disable"
 # file and `autoLoginUser` alone, where `sysadminctl -autologin set` failed with
 # `SACSetAutoLoginPassword error:22`. One of them pads the file to a multiple of 12
 # bytes. Another says that with `autoLoginUserScreenLocked` at 1, the automatic
-# login ends at the lock screen, which hides the menu bar and the Dock.
+# login ends at the lock screen, which hides the menu bar and the Dock. The notes
+# of the service `com.apple.loginwindow` say when macOS skips the automatic
+# login.
 #
 # ```{todo}
 # On a test Mac, turn the automatic login on, then off, in System Settings, and

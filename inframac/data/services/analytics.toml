@@ -105,6 +105,8 @@ description = "Sends the diagnostics to Apple."
 # This daemon never stays off: `launchd` marks it `force-enabled` on macOS 27.2.1, and loads it at startup whatever its override, even with SIP off. inframac cannot turn it off, so no record names it.
 # ```
 #
+# On macOS 27.3.1, `libsystem_asl`, the library behind `syslog(3)`, carries the name of the Mach service `com.apple.analyticsd.messagetracer` of this daemon. A report of December 2026 on macOS 27.2.1 says that the library holds its lock while it waits for the answer. While the daemon exited at each start, `loginwindow` stopped at its next log line for 13 minutes, and the session did not open.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 23 MB, for the system.
 program = "/System/Library/PrivateFrameworks/CoreAnalytics.framework/Support/analyticsd"
 starts = ["on an event", "on demand"]

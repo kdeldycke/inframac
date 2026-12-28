@@ -895,6 +895,10 @@ description = "Tracks the login sessions."
 #
 # A report of 2019 says that, with automatic login on, `launchctl reboot userspace`, `launchctl bootout gui/{uid}`, `sudo -u {account} launchctl reboot logout` and `kill -9` of `loginwindow` each ended the session, then `loginwindow` logged the account of automatic login in again. `loginwindow` runs once for each GUI session, those of fast user switching included: a deployment tool of 2026 ends all the sessions at once with a `SIGKILL` to each of these processes.
 #
+# On macOS 27.3.1, the code of the login window gives the rule of the automatic login. The first `loginwindow` after a startup logs the account in. A later one does so only while `lastUser` of `/Library/Preferences/com.apple.loginwindow` holds `loggedIn` and `lastUserName` names the same account. So the account comes back after a crash of `loginwindow`, and not after a logout. No automatic login happens while the Shift key is down, in a safe boot, while a session is open, or with `com.apple.login.mcx.DisableAutoLoginClient` set.
+#
+# At each of 16 logins on a server under macOS 27.3.1, `loginwindow` started six agents by their labels, in the same order and in less than 0.1 second: [`com.apple.WindowManager.agent`](com.apple.WindowManager.agent.md), [`com.apple.Dock.agent`](com.apple.Dock.agent.md), [`com.apple.controlcenter`](com.apple.controlcenter.md), [`com.apple.MenuBarAgent`](com.apple.MenuBarAgent.md), [`com.apple.SystemUIServer.agent`](com.apple.SystemUIServer.agent.md) and [`com.apple.Finder`](com.apple.Finder.md). It logs `spawn_via_launchd failed for {label}` when `launchd` does not start one, like Finder while a session ends.
+#
 # A report on macOS 10.13.4 says that after a `kill -9` of the `loginwindow` of an account, processes of that account still ran, and Kerberos failed in later sessions until a restart. `launchctl bootout gui/{uid}` and `launchctl bootout user/{uid}` also left processes of the account, like `cfprefsd`. The idle logout of the `server` role ends a session with `launchctl bootout gui/{uid}`.
 #
 # ```{todo}
@@ -1063,6 +1067,8 @@ first-seen = "27.2.1"
 description = "Passes notifications between system processes."
 
 [daemon."com.apple.nsurlsessiond_privileged"]
+# On macOS 27.3.1, it runs as the user `_nsurlsessiond`, whose home folder is `/var/db/nsurlsessiond`. On a laptop under that version, 40 accounts of macOS had their home folder in `/var/db`. A report of December 2026 on macOS 27.2.1 says that this daemon and [`com.apple.analyticsd`](com.apple.analyticsd.md) exit at each start while their home folder is missing, with `[Sandboxing] failed to resolve user's home directory: [2: No such file or directory]`. So a cleaner must leave these folders in place.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 20 MB, for the system.
 program = "/usr/libexec/nsurlsessiond"
 starts = ["on a path", "on demand"]
@@ -1459,6 +1465,11 @@ first-seen = "27.2.1"
 description = "Installs packages and system updates."
 
 [daemon."com.apple.systemkeychain"]
+# On macOS 27.3.1, it listens on the socket `/var/run/systemkeychaincheck.socket`, whose path the Security framework carries. It runs `/usr/libexec/security-checksystem`, a shell script that checks whether `/Library/Keychains/System.keychain` unlocks. When it does not, the script puts a new, empty keychain in its place, and logs `Recreating System.keychain because it cannot unlock`. On two Macs under that version, the daemon had run once since the startup.
+#
+# The Security framework also carries `/var/db/SystemKey`, the file of the key that unlocks this keychain. So a restore of the keychain without that file can lose the passwords and the certificates that it held: no test checked it.
+#
+# A report of December 2026 on macOS 13.5 says that a login waits for this check. While the daemon failed at each start, with the exit code 71, the login stopped after the line `System keychain (%s) does not exist. Continuing as if it does...`, which the Security framework of macOS 27.3.1 still carries.
 program = "/usr/sbin/systemkeychain"
 starts = ["on demand"]
 added = "15.8.2"
@@ -1521,6 +1532,8 @@ description = "Thermal limits of the hardware."
 # A dotfiles repository of 2024 changes that server by hand, in System Settings > General > Date & Time > Source. On macOS 27.3.1, the strings of that pane hold *Set time and date automatically* and *Source*. They also name the servers `time.apple.com.`, `time.euro.apple.com.` and `time.asia.apple.com.`. On a Mac under that version, `/etc/ntp.conf` held `server time.apple.com`.
 #
 # A setup script of 2020 sets the NTP server with `systemsetup -setnetworktimeserver {server}`, then turns on network time with `systemsetup -setusingnetworktime on`. On macOS 27.3.1, the manual page of `systemsetup` lists both verbs, with `time.apple.com` as its example of a server. The usage text of `sysadminctl` of that version lists `-automaticTime`, with `on`, `off` and `status`. No test checked whether `-setnetworktimeserver` writes `/etc/ntp.conf`.
+#
+# A report of December 2026 on macOS 27.2.1 names another server in `/etc/ntp.conf`. `timed` then corrected a clock that was three days off in 3 seconds.
 program = "/usr/libexec/timed"
 starts = ["at load", "kept alive", "every 3600 s", "on an event", "on demand"]
 added = "15.8.2"
@@ -2045,6 +2058,8 @@ added = "15.8.2"
 description = "Compiles the OpenGL shaders of apps."
 
 [agent."com.apple.distnoted.xpc.agent"]
+# On macOS 27.3.1, `loginwindow` waits for the notification `com.apple.SecurityAgent.consoleLogin.UIShown`, which says that the login window is on the screen. A report of December 2026 on macOS 13.5 says that this agent passes it. Without the agent, the login window showed, but `loginwindow` did not get the notification.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 18 MB, in the sessions of 3 accounts.
 program = "/usr/sbin/distnoted"
 starts = ["kept alive", "on demand"]
@@ -2212,6 +2227,7 @@ first-seen = "27.2.1"
 description = "Keychain items of apps and of the system."
 
 [agent."com.apple.secinitd"]
+# A sandboxed process asks this agent for its sandbox when it starts, in the `launchd` domain of its account. On macOS 27.3.1, `libsystem_secinit`, the library of that step, carries the log line `Failed to look up com.apple.secinitd. Session shutting down?`. A report of December 2026 on macOS 13.5 says that without the agent, `com.apple.geod`, an XPC service of the GeoServices framework, ended with `SIGTRAP` in that library at each start, although the daemon of the same label was loaded.
 program = "/usr/libexec/secinitd"
 starts = ["on demand"]
 sessions = ["Background", "CryptexContainer"]

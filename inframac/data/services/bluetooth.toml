@@ -15,9 +15,11 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.BlueTool"]
+# On macOS 27.3.1, [`com.apple.bluetoothd`](com.apple.bluetoothd.md) starts it through its Mach service, and carries the log line `BlueTool timed out running %{public}s script!`. On a laptop under that version, with Bluetooth on over PCIe, it had not run since the startup, almost 6 days before.
 program = "/usr/sbin/BlueTool"
 starts = ["on demand"]
 added = "15.8.2"
+description = "Runs scripts on the Bluetooth module for `bluetoothd`, like an update of its firmware."
 
 [daemon."com.apple.BluetoothUIService"]
 # On a laptop under macOS 27.3.1, `launchd` loads this daemon, but its program does not exist: `/System/Library/CoreServices/BluetoothUIService.app` holds its executable in `Contents/MacOS`, not at the root of the bundle, where the `Program` of the property list names it. `launchctl print` counted no run of it after 4 days.

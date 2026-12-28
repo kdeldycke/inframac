@@ -113,6 +113,11 @@ roles = ["server", "admin"]
 # payload, but not this key. A server waits at the login window after each
 # restart: see the `DisableFDEAutoLogin` record of `server.toml`.
 #
+# In the code of macOS 27.3.1, `loginwindow` reads this key at the login window,
+# and `idleTime` in a session. It sets no timer for a value below 1. A report of
+# December 2026 on macOS 27.2.1 wrote both keys as 0 in that file, and
+# `loginwindow` then set no timer in the 25 minutes that the system ran.
+#
 # On a server under macOS 27.3.1, the login window stayed idle for an hour, and
 # no `ScreenSaverEngine` ran. Every 20 minutes, `loginwindow` compared the idle
 # time with a `targetUserIdle` of 1200 seconds, found no active display, and

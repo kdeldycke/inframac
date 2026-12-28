@@ -40,9 +40,10 @@ start with `com.apple.`, whatever their override, and refuses to stop them.
 not permitted while System Integrity Protection is engaged`, and the next
 startup drops the override. launchd logs `Ignoring enabled state due to rootless
 restrictions` for an override that it drops in the domain of an account, and
-nothing in the system domain. A kill does not help either: launchd starts the
-service again at the next call of a client. Such a record is blocked while SIP
-is on, and its manual step turns SIP off.
+nothing in the system domain. A report of December 2026 on the same version
+shows that line with `disabled` too. A kill does not help either: launchd
+starts the service again at the next call of a client. Such a record is blocked
+while SIP is on, and its manual step turns SIP off.
 
 A report on macOS 10.14.4 says that from macOS 10.12.4, with SIP on, the
 services of macOS that `launchctl unload -w` turned off came back at the next
@@ -93,6 +94,12 @@ run, and only while SIP is on. The override of an agent holds too, like that of
 `com.apple.Siri.agent` in the `user` domain of an account. On macOS 27.3.1 with
 SIP on, `launchctl bootout` stopped that agent in a session, and
 `com.apple.deviceinterfaced` in the system domain.
+
+On macOS 27.2.1 and 27.3.1, that list holds 62 labels. A report of December
+2026 on macOS 27.0.1 says that launchd reads the list and the state of SIP once,
+when it starts, so a change of the list needs a restart. The report also says
+that launchd writes the file of the overrides about 3 seconds after `launchctl
+disable` returns.
 """
 
 from __future__ import annotations

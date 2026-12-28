@@ -216,7 +216,10 @@ roles = ["workstation"]
 # `sleep`, `disksleep`, `lessbright`, `powernap` and `womp`. A second file,
 # `com.apple.PowerManagement.{UUID}.plist`, held the other settings, like
 # `Hibernate Mode` at 3 and `RestartAfterKernelPanic` at 15. No test checked
-# whether a change of these files takes effect before the next restart.
+# whether a change of these files takes effect before the next restart. A report
+# of December 2026 on macOS 27.2.1 started a system with no such file: the log of
+# `powerd` then gave 1 minute to the sleep of the system and 10 minutes to that
+# of the display.
 #
 # ```{todo}
 # On a laptop under macOS 27.3.1, read what `pmset` prints when `apply` sets

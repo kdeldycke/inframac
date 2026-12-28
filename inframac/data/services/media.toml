@@ -34,6 +34,8 @@ first-seen = "27.2.1"
 #
 # The header `AudioHardware.h` of the SDK of macOS 27.3 says that `kAudioHardwarePropertyProcessObjectList` lists an object for each client process of Core Audio. On that object, `kAudioProcessPropertyIsRunningInput` is 1 while the process runs IO with at least one active input stream. A tool of 2026 reads these properties to find a call in any app, and says that the read needs no access to the microphone.
 #
+# On a server under macOS 27.3.1 where a record turns it off, eight processes of a session asked `launchd` for its Mach service `com.apple.audio.audiohald` about once a second each, like `ControlCenter`, `heard`, `corespeechd` and `universalaccessd`. `launchd` logged each call as a `failed lookup`, with `3: No such process`. The eight processes used 0.5% of a core together.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 63 MB, for the system.
 program = "/usr/sbin/coreaudiod"
 starts = ["on demand"]

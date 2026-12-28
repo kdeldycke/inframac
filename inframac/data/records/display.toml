@@ -81,6 +81,23 @@ roles = ["desktop", "owner", "admin", "guest"]
 # LaunchDaemon of the report sets the value again before each login: no test
 # checked these claims.
 #
+# Each account also keeps its own settings of the screens, in
+# `com.apple.windowserver.displays.{UUID}.plist` of
+# `~/Library/Preferences/ByHost`. On a laptop under macOS 27.3.1, that file held
+# an `Underscan` dictionary too, with 1 for each screen. SkyLight carries the
+# log line `Running per-user display prefs-based reconfig.` So the value of the
+# account can replace the one of `/Library/Preferences` at a login. A second
+# report of December 2026 on macOS 27.2.1 says that a move of the slider changed
+# the value in neither file. It says that a value set before the login, with
+# `SLSDisplaySetUnderscan` of SkyLight, holds through the login and through a
+# change of resolution: no test checked these claims.
+#
+# The same report says that a tool that saves a resolution with
+# `kCGConfigurePermanently` writes it in the file of the account that runs it.
+# WindowServer applies it again at the next login of that account. When root ran
+# the tool, the resolution went to the file of root, and the next session did not
+# use it.
+#
 # Two reports of that month set `CAEnableIOSurfaceCompression` to `false`, one in
 # `/Library/Preferences/com.apple.WindowServer`, so that QuartzCore draws without
 # compressed surfaces on a GPU that cannot read them. The shared cache of macOS

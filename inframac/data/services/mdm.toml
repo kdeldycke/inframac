@@ -8,6 +8,8 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.AppSSODaemon"]
+# At a login, `loginwindow` asks for its Mach service `com.apple.PlatformSSO.daemon-xpc`. On a server under macOS 27.3.1 where a record turns the daemon off, `launchd` answered `3: No such process` at once, and the accounts still logged in. A report of December 2026 on macOS 27.2.1 says that the login window waits with no time limit when the daemon is on but crashes at each start.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 29 MB, for the system.
 program = "/System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSODaemon"
 starts = ["on an event", "on demand"]
