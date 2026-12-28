@@ -74,7 +74,9 @@ first-seen = "27.2.1"
 # In a guest account, where a record turns this agent off, save a new document of TextEdit. If no save dialog shows, turn the agent back on in the `admin` and `guest` accounts.
 # ```
 #
-# A setup of 2024, which names no version of macOS, finds the files of iCloud Drive that are not on the Mac by their placeholders, named `.{name}.icloud`, and downloads each one with `brctl download {name}`. It restarts the sync with `killall bird` and `killall cloudd`. In April 2025, it added a function that downloads a file by reading its first byte, with `head -c 1`. On macOS 27.3.1, the manual page of `brctl` gives `download` and `evict`, which download and evict the local copy of the document at a path: no test checked the placeholders or these commands.
+# A setup of 2024, which names no version of macOS, finds the files of iCloud Drive that are not on the Mac by their placeholders, named `.{name}.icloud`, and downloads each one with `brctl download {name}`. It restarts the sync with `killall bird` and `killall cloudd`. In April 2025, it added a function that downloads a file by reading its first byte, with `head -c 1`. On macOS 27.3.1, the manual page of `brctl` gives `download` and `evict`, which download and evict the local copy of the document at a path: no test checked these commands.
+#
+# On a laptop under macOS 27.3.1, `~/Library/Mobile Documents` held no `.{name}.icloud` placeholder. Each file that only iCloud held kept its own name, and `stat -f %Sf` printed the flags `compressed,dataless` for it. For such a file, `stat` gave a size in bytes, and no block on the disk.
 #
 # A restore guide of May 2026 says that with *Optimize Mac Storage*, a file of the desktop or the documents that only iCloud holds stays on the Mac as a placeholder with no content, and that Time Machine backs up the placeholder alone. It says that when the sync of these folders stops, macOS keeps the files that the Mac held in `~/iCloud Drive (Archive)`. On macOS 27.3.1, `iCloudDriveCore.framework` names that folder `iCloud Drive (Archive)` in English: no test checked the backups.
 #

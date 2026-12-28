@@ -322,6 +322,11 @@ anything. Both options asked for what these formulae now do by default. The
 runs the vim of Homebrew when `/opt/homebrew/bin` comes before `/usr/bin` in
 `PATH`.
 
+A setup script of 2023 to 2025 gives `brew install` the same option for `vim`,
+and `--with-iri` for `wget`. The `wget` formula 1.25.0 has no option either.
+Its `wget` links `libidn2`, and carries `+iri` in its list of features, so it
+has the IRI support that the option asked for.
+
 In Homebrew 7.0.22, the caveats of the `nvm` formula 0.42.0 say that the nvm
 project does not support nvm installed with Homebrew. They also say that while
 `NVM_DIR` names the folder of the formula in the Cellar, an upgrade or a
@@ -1132,6 +1137,13 @@ and the exit code 1. In the cask data that Homebrew downloaded on 2026-12-26,
 `--force` lifts the option for `brew install`, `brew upgrade` and
 `brew reinstall` when it comes from `HOMEBREW_CASK_OPTS`. A dotfiles repository
 of 2021 to 2025 exports it from `~/.zshenv`.
+
+A dotfiles repository of 2023 to 2025 exports
+`HOMEBREW_CASK_OPTS="--no-quarantine"`. In the source of Homebrew 7.0.22, the
+cask commands read from that variable only the options with a value, like
+`--appdir={folder}`, and the flags `--binaries`, `--no-binaries` and
+`--require-sha`. They ignore each other flag, with no warning. So that variable
+does not keep the quarantine attribute off the apps.
 
 A setup script of 2024 installs Homebrew in `~/Applications/homebrew`, for an
 account that is not an administrator. In Homebrew 7.0.22, a bottle whose cellar

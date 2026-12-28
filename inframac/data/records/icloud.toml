@@ -82,6 +82,14 @@ roles = ["owner"]
 restart = ["Finder"]
 
 # Add an iCloud shortcut in home root.
+#
+# A setup script of 2023 to 2025 also links the iCloud folder of Obsidian,
+# `~/Library/Mobile Documents/iCloud~md~obsidian/Documents`, into the home
+# folder. On a laptop under macOS 27.3.1, the folders of
+# `~/Library/Mobile Documents`, but `.Trash`, took their names from the
+# identifiers of iCloud containers, with `~` in place of each `.`. The
+# entitlements of TextEdit name the container `com.apple.TextEdit`, and its
+# folder was `com~apple~TextEdit`.
 [[link]]
 path = "{home}/iCloud"
 target = "{home}/Library/Mobile Documents/com~apple~CloudDocs"

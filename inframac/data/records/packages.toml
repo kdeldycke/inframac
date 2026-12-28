@@ -260,6 +260,15 @@
 # so it misses a key that only `~/.config/git/config` sets. The manual page says
 # that `--global` reads both files.
 #
+# A dotfiles repository of 2024 to 2025 has Git read a second file of settings,
+# with another email address, only in the repositories that have a remote on
+# one host. It names that file in a section
+# `[includeIf "hasconfig:remote.*.url:{url}/**"]` of `~/.gitconfig`. In a test
+# on macOS 27.3.1, the `git` of the Command Line Tools 27.3 and the `git` of
+# Homebrew, version 2.98.0, read that file in a repository whose remote matched
+# the pattern. They did not read it in a repository with no remote, or with a
+# remote under another path of the same host.
+#
 # Setup scripts set `core.ignorecase` and `core.precomposeunicode` to `false`
 # in `~/.gitconfig`. Under macOS 27.3.1, on an APFS volume that ignores case,
 # `git init` of the same `git` wrote both keys at `true` in the `.git/config`
@@ -285,6 +294,14 @@
 # Each one printed `code --wait: code: command not found` and
 # `error: there was a problem with the editor 'code --wait'`, then
 # `Please supply the message using either -m or -F option.`, and exited with 1.
+#
+# A dotfiles repository of 2024 to 2025 sets `core.pager` to `delta`, and its
+# setup script for macOS installs no `git-delta`. In a test with no `delta` in
+# `PATH`, the same `git` and the `git` of Homebrew, version 2.98.0, stopped a
+# `git log` whose output went to a terminal. Each one printed
+# `error: cannot run delta: No such file or directory`, then
+# `fatal: unable to execute pager 'delta'`, and exited with 128. With the output
+# in a pipe, each one ran no pager, and printed the log.
 #
 # A setup script of 2020 has a step that sets `commit.gpgsign` to `true` with
 # `git config --global`, and no step that installs GnuPG. macOS 27.3.1 ships no
@@ -411,7 +428,10 @@
 # `.DS_Store` and `.LSOverride`, and so does a setup script of July 2026. On
 # macOS 27.3.1, outside the kernel, the only binary of the system that carries
 # that name is `build_hd_index`, a tool in the bundle of `ARDAgent`, the agent
-# of Remote Desktop.
+# of Remote Desktop. The template also lists `*.icloud`, under a comment on the
+# files that iCloud makes. On a laptop under macOS 27.3.1,
+# `~/Library/Mobile Documents` held no such file: see the notes of
+# `com.apple.bird` on the services page.
 #
 # A setup of 2022 lists `.Spotlight-V100` and `.Trashes` in the file that
 # `core.excludesFile` names, as names that can appear on external disks, and

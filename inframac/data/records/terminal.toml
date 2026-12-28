@@ -1200,6 +1200,27 @@ roles = ["workstation"]
 # `launchd` never read `$HOME/.launchd.conf` before the session of an account,
 # though the documentation said so.
 #
+# A setup script of 2023 to 2025 runs `sudo launchctl config user path` with
+# `/opt/homebrew/bin` before the `PATH` of its shell, for the apps. The same
+# manual page says that `config` saves a setting of the `system` domain or of
+# the domains of the accounts, which takes effect at the next restart. With the
+# parameter `path`, it sets `PATH` for each service of the domain that sets no
+# `PATH` of its own. For security reasons, it sets no other variable. On macOS
+# 27.3.1, `launchctl` and `launchd` carry the paths of the files that hold
+# these settings, `user.plist` and `system.plist` in
+# `/private/var/db/com.apple.xpc.launchd/config`, and the key
+# `PathEnvironmentVariable`. On a laptop under that version, that folder was
+# empty, and `launchctl print` of an agent of the session showed the `PATH`
+# `/usr/bin:/bin:/usr/sbin:/sbin` in its `default environment`.
+#
+# ```{todo}
+# On a test Mac under macOS 27.3.1, run
+# `sudo launchctl config user path /opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin`,
+# then restart. If `launchctl print` of the job of Terminal then shows that
+# `PATH`, give the `workstation` role a record that runs this command, so that
+# its apps find the programs of Homebrew.
+# ```
+#
 # On macOS 27.3.1, the manual page of `open` says that an app that `open`
 # starts inherits the environment variables of the caller, as if the caller
 # ran it by its full path, and that `--env {name}={value}` adds a variable. An
