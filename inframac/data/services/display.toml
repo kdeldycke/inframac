@@ -134,6 +134,8 @@ added = "15.8.2"
 
 [agent."com.apple.controlstrip"]
 # A setup script of 2022 sets the items of the Control Strip in `com.apple.controlstrip`: `MiniCustomized` lists those of the collapsed strip, and `FullCustomized` those of the expanded strip, by identifiers like `com.apple.system.volume` and `com.apple.system.group.brightness`. It then stops `ControlStrip` with `killall`, so that the agent starts again and reads them. On macOS 27.3.1, the shared cache carries both keys beside `PresentationModePerApp`, and `ControlStrip` carries these identifiers: no test checked them.
+#
+# A Python library of 2018 holds the items that the strip shows while the domain lacks these keys. The expanded strip shows `com.apple.system.group.brightness`, `com.apple.system.mission-control`, `com.apple.system.launchpad`, `com.apple.system.group.keyboard-brightness`, `com.apple.system.group.media`, `com.apple.system.group.volume` and `com.apple.system.siri`. The collapsed strip shows `com.apple.system.brightness`, `com.apple.system.volume`, `com.apple.system.mute` and `com.apple.system.siri`. On macOS 27.3.1, `ControlStrip` carries these ten identifiers. In English, its `Localizable.loctable` names `com.apple.system.launchpad` *Apps*, `com.apple.system.brightness` *Brightness Slider* and `com.apple.system.volume` *Volume Slider*. It names the four `group` identifiers *Brightness*, *Keyboard Brightness*, *Media* and *Volume*. No test checked which items the strip of a new account shows.
 program = "/System/Library/CoreServices/ControlStrip.app/Contents/MacOS/ControlStrip"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
