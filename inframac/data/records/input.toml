@@ -385,8 +385,9 @@ roles = ["owner"]
 #
 # A setup script of August 2026 for shared Macs under macOS 15.7.4 writes this
 # key to `false` with `defaults write -g`. It says that an app that was open
-# during the write keeps the old direction until it starts again: no test
-# checked it.
+# during the write keeps the old direction until it starts again. A setup script
+# of December 2026 also writes `false`, and says that the change applies after a
+# new login. No test checked these claims.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.swipescrolldirection"

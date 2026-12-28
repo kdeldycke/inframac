@@ -1079,6 +1079,14 @@ roles = ["desktop"]
 # runs `/usr/bin/file`, `file-5.41`, unless `PATH` lists
 # `/opt/homebrew/opt/file-formula/bin` first.
 #
+# A setup of December 2026 installs the `rustup` formula, and puts
+# `/opt/homebrew/opt/rustup/bin` first in `PATH`: it says that Homebrew leaves
+# the commands of that formula out of `PATH`. In Homebrew 7.0.22, `rustup`
+# 1.29.4 is keg-only, as it conflicts with the `rust` formula: Homebrew links
+# none of its commands into `/opt/homebrew/bin`. Its caveats ask for
+# `$(brew --prefix rustup)/bin` in `PATH`. They also say that the formula, once
+# named `rustup-init`, no longer provides a command of that name.
+#
 # The workstation also installs the `ffmpeg` and `imagemagick` formulae. A setup
 # script of 2026 installs `ffmpeg-full` and `imagemagick-full`, then runs
 # `brew link ffmpeg-full imagemagick-full -f --overwrite`. In Homebrew 7.0.22,
@@ -1147,6 +1155,20 @@ roles = ["desktop"]
 # `brew install --dry-run code` printed
 # `Warning: No available formula with the name "code". Did you mean coder, jcode or ode?`,
 # and exited with 1.
+#
+# A setup of December 2026 installs Visual Studio Code by hand, then runs *Shell
+# Command: Install 'code' command in PATH* from its Command Palette. In Visual
+# Studio Code 1.148.0, that command links `/usr/local/bin/code` to the `code`
+# script of its bundle. Unless that link already exists, it runs
+# `mkdir -p /usr/local/bin` and `ln -sf` through `osascript` with administrator
+# privileges, so macOS asks for the name and the password of an administrator.
+#
+# The same setup warns that `brew bundle` skips the `vscode` lines of its
+# Brewfile while no `code` command is in `PATH`. In the source of Homebrew
+# 7.0.22, `brew bundle` looks for `code`, `codium`, `cursor` or `code-insiders`
+# in `PATH`. When it finds none, it installs the `visual-studio-code` cask
+# first. When the command is still missing, each extension fails with
+# `Unable to install {name} VSCode extension. VSCode is not installed.`
 #
 # A setup script of 2026 installs Visual Studio Code and its extensions with
 # one `brew bundle`, and names no version of macOS. It says that on a first

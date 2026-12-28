@@ -32,6 +32,11 @@
 # `SCDynamicStoreCopyComputerName`, which reads `ComputerName`, and carries
 # `Hostname has been set to "%s"`. No test read the name that a nearby device
 # shows.
+#
+# A setup script of December 2026 says that Finder and AirDrop show
+# `ComputerName`. On macOS 27.3.1, Finder and `sharingd`, which runs AirDrop,
+# import `SCDynamicStoreCopyComputerName`, like `bluetoothd`. No test read the
+# name that they show.
 [[machine-name]]
 setting = "ComputerName"
 root = true

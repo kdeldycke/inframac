@@ -1867,6 +1867,15 @@ roles = ["workstation"]
 # not come back. A dotfiles repository of 2020 deletes the `__MACOSX` folder
 # after each `unzip`.
 #
+# A `.zshrc` of December 2026 held a function that deletes the `__MACOSX` folder
+# and the `.DS_Store` files of a zip archive with `zip -d`. It gave the
+# `.DS_Store` files two patterns: one for the root of the archive, and one for
+# its subfolders. In a test on macOS 27.3.1, `zip -d {archive} '__MACOSX/*'`
+# deleted that folder and its `._` files. With `'*/.DS_Store'`, `/usr/bin/zip`
+# 3.0 deleted the `.DS_Store` file of each subfolder, at any depth, but not the
+# one at the root, which `'.DS_Store'` deleted. With `'*.DS_Store'`, it deleted
+# all of them: its `*` also matches `/`.
+#
 # A report of 2024 says that the `sed` of macOS takes an optional group, like
 # `(x)?`, only with `-E`, and uses `{0,1}` in its place. On macOS 27.3.1,
 # `/usr/bin/sed` reads a basic regular expression without the enhanced

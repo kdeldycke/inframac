@@ -972,6 +972,10 @@ root = true
 roles = ["base"]
 
 # Disable automatic capitalization as it’s annoying when typing code
+#
+# A setup script of December 2026 writes this key, and the keys of the smart
+# quotes, the smart dashes and the spelling correction. It says that they apply
+# after a new login: no test checked it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticCapitalizationEnabled"
