@@ -280,3 +280,6 @@ roles = ["workstation"]
 # line of `system_profiler SPHardwareDataType`. On a laptop with Apple silicon
 # under macOS 27.3.1, `sysctl hw.model` printed `Mac` and two numbers, with no
 # `MacBook`, and `system_profiler` printed `Model Name: MacBook Pro`.
+# A setup engine of December 2026 looks for `InternalBattery` in the output of
+# `pmset -g batt` instead. On the same laptop, the line of the battery started
+# with `-InternalBattery-0` and an ID. No test read that output on a desktop.
