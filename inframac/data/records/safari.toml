@@ -115,13 +115,10 @@ restart = ["Safari"]
 # Show the full URL in the address bar (note: this still hides the scheme)
 #
 # Reports of 2023 to 2025 say that a write of this key with
-# `defaults write com.apple.Safari` changed nothing on macOS 13, 14 and 26.
-#
-# ```{todo}
-# On a test Mac with macOS 27.3, in an `owner` account where this record
-# applied, open a page in Safari. If the address bar shows the domain alone,
-# retire this record, with that result in `tested`.
-# ```
+# `defaults write com.apple.Safari` changed nothing on macOS 13, 14 and 26. On a
+# laptop under macOS 27.3.1, with this record, which writes in the container of
+# Safari, the address bar showed the path of a page, like `example.com/pear`.
+# Without the key, it showed `example.com`.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -674,17 +671,10 @@ restart = ["Safari"]
 #
 # A report of May 2022 says that a write of this key and of `IncludeDevelopMenu`
 # changed nothing in Safari, even with full disk access, while other keys of
-# `com.apple.Safari` changed. It names no version of macOS or of Safari. On
-# macOS 27.3.1, the menu of the find banner of Safari offers *Contains* and
-# *Begins with*.
-#
-# ```{todo}
-# On a test Mac under macOS 27.3, apply this record and that of
-# `IncludeDevelopMenu` while Safari is closed, then open Safari. Read whether
-# the menu of the find banner checks *Contains*, and whether the Advanced
-# settings check *Show features for web developers*. Retire each record that
-# changes nothing, with the result in `tested`.
-# ```
+# `com.apple.Safari` changed. It names no version of macOS or of Safari. On a
+# laptop under macOS 27.3.1, the menu of the find banner showed *Contains* with
+# this record, and *Begins with* without the key. For `IncludeDevelopMenu`, see
+# the Develop menu below.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -706,6 +696,12 @@ restart = ["Safari"]
 
 # Enable the Develop menu and the Web Inspector in Safari.
 # Source: https://apple.stackexchange.com/a/429820
+#
+# On a laptop under macOS 27.3.1, the next two records are both needed. With
+# `ShowDevelopMenu` alone, the Advanced settings of Safari checked *Show
+# features for web developers*, with no *Develop* menu in the menu bar. With
+# `IncludeDevelopMenu` alone, the checkbox stayed clear, and Safari wrote
+# `false` over the key at its next launch. With both, the *Develop* menu showed.
 [[defaults]]
 domain = "com.apple.Safari.SandboxBroker"
 key = "ShowDevelopMenu"
