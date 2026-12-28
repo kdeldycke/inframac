@@ -61,9 +61,15 @@ starts = ["on request"]
 added = "15.8.2"
 
 [daemon."com.apple.installcoordinationd"]
+# A report of March 2024 says that it ran while macOS 12, 13 and 14 downloaded and prepared an update. A report of July 2024 says that it starts while macOS prepares a minor update, and keeps running once the update is prepared: see [`com.apple.mobile.softwareupdated`](com.apple.mobile.softwareupdated.md). On macOS 27.3.1, it has no manual page, and its binary names classes of app installs, like `IXSCoordinatedAppInstall`.
+#
+# ```{todo}
+# On a server under macOS 27.3 with this daemon off, run `inframac update --install` while an update of macOS is pending, and read whether macOS prepares and installs it. If the update fails, add the daemon to `UPDATE_SERVICES` of `inframac/ops/updates.py`, and write the error here.
+# ```
 program = "/System/Library/PrivateFrameworks/InstallCoordination.framework/Support/installcoordinationd"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
+description = "Coordinates the installs of apps."
 
 [daemon."com.apple.misagent"]
 # The apps that CI builds need it, so no record turns it off.

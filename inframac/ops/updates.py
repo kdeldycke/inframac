@@ -69,6 +69,27 @@ that of macOS does not mark an upgrade of macOS. {func}`install` runs
 `softwareupdate --install --all`: no test checked whether it installs such an
 upgrade.
 
+A report on an Intel Mac under macOS 12.6.1, in December 2022, shows
+`softwareupdate --list --all` list the upgrade `macOS Ventura 13.1-22C65` after
+the update `macOS Monterey 12.6.2-21G320`. A download of the upgrade by its
+label made macOS prepare it, and the next restart installed it, whatever its
+reason. *Update Now* in the Software Update pane prepared the update to 12.6.2
+instead. A report of October 2022 says that from macOS 12.3, Software Update
+offers the upgrade to macOS 13 as a delta update, like a minor update, and that
+a Mac enrolled in an MDM got that offer only 30 days after the release, once.
+
+On macOS 27.3.1, the manual page of `softwareupdate` says that
+`--fetch-full-installer` installs the newest recommended installer of macOS,
+that `--full-installer-version` picks its version, and that `--launch-installer`
+opens it once downloaded. A report of February 2022 on macOS 11.6 says that once
+an installer of the next major version sits in `/Applications`, Software Update
+stops offering the updates of macOS 11. A report of October 2022 says that once
+such a download starts, the Software Update pane offers the full installer in
+place of the delta update, and that only an administrator can run that
+installer. A report of February 2023 shows the download stop on a disk with too
+little space: `Scanning for 13.2 installer`, then
+`Install failed with error: Your disk does not have enough free space`.
+
 Reports from macOS 10.15.6 to 12.2 say that the scans and the downloads of
 `softwareupdate` were not reliable. On macOS 12, four runs of
 `softwareupdate --list --verbose --all` within a minute printed
@@ -84,6 +105,14 @@ beta of macOS 12.3 say
 macOS 12, the size of an update read like `Size: 1892345K`, where macOS 26.7
 wrote `KiB`. {func}`pending` runs `softwareupdate --list` with its scan, and
 reads one run only.
+
+A report of March 2021 on macOS 11 says that `softwareupdate --download --all`,
+run with no `sudo`, also installed an update that needs apps to quit, like Pro
+Video Formats. It printed `Attempting to quit apps:` with the bundle ID of each
+app, then `Waiting for user to quit any relevant apps`, quit them, and then
+forced a logout and a restart. A `man` page open in a terminal kept the restart
+from happening. The release notes of the third beta of macOS 11.4 say
+`Resolves an issue where softwareupdate -da would automatically install updates.`
 
 A deployment tool of 2020 says that on Macs with a T2 chip under macOS 10.14
 and 10.15, an install of a macOS update or a Security Update by
