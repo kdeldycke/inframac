@@ -335,7 +335,11 @@ key = "Weather"
 value = 8
 roles = ["owner"]
 
-# Hidden everywhere.
+# Hidden from the menu bar.
+#
+# On a laptop under macOS 27.3.1, a value of 2 checked the box of Screen
+# Mirroring in the *Menu Bar* pane, at *Show When Active*. A click that cleared
+# the box wrote 8, and an `apply` of 8 cleared it again.
 #
 # A setup script of 2017 hides the AirPlay item of the menu bar with
 # `showInMenuBarIfPresent` at `false` in `com.apple.airplay`. On macOS 27.3.1,
@@ -344,7 +348,7 @@ roles = ["owner"]
 domain = "com.apple.controlcenter"
 current-host = true
 key = "ScreenMirroring"
-value = 2
+value = 8
 roles = ["owner"]
 
 # Items with no module code of their own are plain status items, keyed by the

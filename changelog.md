@@ -74,6 +74,7 @@
 - Fix `defaults` records that `check` reported in sync while apps read another value from the domain of the current host: `apply` now deletes the key there.
 - Fix `defaults` records that `apply` failed to write over an equal number of another type, like `true` over the integer `1`.
 - Fix the screenshot records, which a pick of Clipboard in the Options menu of Cmd+Shift+5 overrode: they now set where screenshots and screen recordings go too.
+- Fix the Screen Mirroring record of the `owner` accounts, which kept Show When Active in the Menu Bar settings, so that it hides the item.
 - Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
 - Open each record section of the pages of records with its roles, its lines on GitHub and, once retired, its release, successor and tests.
 - Open the features of the readme with the memory that a server frees, and the privacy settings of a single-user laptop.
