@@ -36,6 +36,8 @@ added = "15.8.2"
 # A report on macOS 15 says that these keys no longer count, and that only a configuration profile turns media sharing off, with `allowMediaSharing` of `com.apple.applicationaccess`. On macOS 27.3.1, `Sharing.appex`, the Sharing pane of System Settings, carries that key.
 #
 # The shared cache of macOS 27.3.1 also carries `photo-sharing-enabled`, beside `photo-sharing-source-id` and `photosFolderNames`. A setup script of 2026 writes it at 0 in the same domain, so that the Mac offers its photos to no Apple TV: no test checked it.
+#
+# On macOS 27.3.1, its binary carries the Bonjour types `_daap._tcp.` and `_home-sharing._tcp.`, and `/etc/services` names `daap`, the Digital Audio Access Protocol, as port 3689. The property list of this agent has no `Sockets` key. A setup app of July 2026 takes a listener on TCP port 3689 as the sign that Media Sharing is on. No test checked it.
 program = "/System/Library/PrivateFrameworks/AMPSharing.framework/Versions/A/Support/mediasharingd"
 starts = ["at load", "kept alive", "on demand"]
 added = "15.8.2"

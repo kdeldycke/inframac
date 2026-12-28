@@ -782,7 +782,7 @@ first-seen = "27.2.1"
 description = "Tracks the login sessions."
 
 [daemon."com.apple.loginwindow"]
-# No system binary of macOS 27.3.1 carries `PowerButtonDisabled`, a key of `/Library/Preferences/com.apple.loginwindow` that some tools write to hide the Restart, Sleep and Shut Down buttons of the login window. On that version, `loginwindow` carries `PowerOffDisabled`, and the shared cache carries `RestartDisabled`, `ShutDownDisabled` and `SleepDisabled`.
+# No system binary of macOS 27.3.1 carries `PowerButtonDisabled`, a key of `/Library/Preferences/com.apple.loginwindow` that some tools write to hide the Restart, Sleep and Shut Down buttons of the login window. On that version, `loginwindow` carries `PowerOffDisabled`, and the shared cache carries `RestartDisabled`, `ShutDownDisabled` and `SleepDisabled`. The Login Window payload of the device management reference of macOS 27.3 says that, at `true`, `SleepDisabled` turns off the Sleep button, `ShutDownDisabled` the Shut Down button and `RestartDisabled` the Restart item. A setup app of July 2026 sets `SleepDisabled` to keep a Mac awake on AC power. No test checked whether the key changes when a Mac sleeps.
 #
 # On macOS 27.3.1, `lastUserName` of `/Library/Preferences/com.apple.loginwindow` held the short name of the account that was logged in, and `loginwindow` carries the log line `launchWorkspace - setting lastUserName: %@`. The file has mode 644, so any account can read it. A script of 2020 reads it to find the last account that logged in. The tests of a setup engine of 2026 say that on macOS 15, with automatic login, `loginwindow` wrote the account in that file at the login, and wrote the same keys again within a minute of each startup.
 #
@@ -1536,6 +1536,8 @@ description = "XProtect and malware removal checks."
 # A report of 2025 gives `kickstart -activate -configure -access -on -clientopts -setvnclegacy -vnclegacy yes -clientopts -setvncpw -vncpw {password} -restart -agent -privs -all` to reach a Mac over VNC. On macOS 27.3.1, the help of `kickstart` says that `-setvnclegacy` allows the VNC Legacy password mode, and that `-setvncpw` sets that password. The first option writes `VNCLegacyConnectionsEnabled` to `/Library/Preferences/com.apple.RemoteManagement.plist`. The second keeps the first 8 characters of the password. It writes them in hexadecimal, after an XOR with a fixed key, to the first 32 characters of `/Library/Preferences/com.apple.VNCSettings.txt`, which only root can read. `screensharingd` and `AppleVNCServer` carry `VNCLegacyConnectionsEnabled` and `VerifyLegacyVNCPassword`.
 #
 # A setup script of 2026 turns Remote Management off with `launchctl bootout system` of `com.apple.RemoteManagement.plist` and `com.apple.ARDAgent.plist` in `/System/Library/LaunchDaemons`, then with `launchctl disable` of both labels. On macOS 27.3.1, no property list in the `LaunchDaemons` and `LaunchAgents` folders of `/System/Library` and `/Library` holds either label: `ARDAgent` runs as this agent, from `/System/Library/LaunchAgents/com.apple.RemoteDesktop.plist`.
+#
+# On macOS 27.3.1, `ARDAgent` carries the Bonjour type `_net-assistant._udp`, and `/etc/services` names `net-assistant` as port 3283, over TCP and UDP. The property list of this agent has no `Sockets` key. A setup app of July 2026 takes a listener on TCP port 3283 as the sign that Remote Management is on. No test checked it.
 program = "/System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/MacOS/ARDAgent"
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua", "LoginWindow"]

@@ -219,6 +219,15 @@ the terminal that started it. The same report says that a grant of App
 Management to the terminal acts only in a terminal process that starts after the
 grant.
 
+On macOS 27.3.1, `tccd` carries the key `NSAppBundlesUsageDescription` beside
+`kTCCServiceSystemPolicyAppBundles`, the service of App Management, and beside
+the URL of its list in System Settings, which ends in `Privacy_AppBundles`. A
+setup app of July 2026 gives the text of its App Management prompt in that key
+of its `Info.plist`. It says that the commands that it starts through
+`osascript` and `sudo`, like an upgrade of an app by Homebrew, failed with
+`Operation not permitted` on an app bundle in `/Applications`, until the person
+allowed the app in the App Management list. No test checked these claims.
+
 Other reports of 2026 say that TCC checks the app that starts a command-line
 program, like a terminal, and not the program: each app that starts it needs
 its own grant, on each Mac. Under `launchd`, TCC checks the program itself, and
