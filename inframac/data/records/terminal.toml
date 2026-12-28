@@ -815,6 +815,12 @@ roles = ["workstation"]
 # A setup script of 2021 compares the output of `arch` with `arm64` instead. On
 # a Mac with Apple silicon under macOS 27.3.1, `arch` printed `arm64`: no test
 # checked what it prints on an Intel Mac or under Rosetta.
+# A setup framework of February 2021 reads the `Chip` line of
+# `system_profiler SPHardwareDataType` to detect Apple silicon. It says that
+# this line names the chip, like `M1`, and that an Intel Mac has `Processor`
+# lines in its place. On a Mac with Apple silicon under macOS 27.3.1, that
+# report held a `Chip` line and no `Processor` line: no test checked an Intel
+# Mac.
 # Another setup script of 2026 stops when `sysctl -in sysctl.proc_translated`
 # prints 1, as it says that Homebrew then installs the packages of an Intel
 # Mac. The source of Homebrew 7.0.22 reads the same key: under Rosetta, with

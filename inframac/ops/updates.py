@@ -90,6 +90,21 @@ installer. A report of February 2023 shows the download stop on a disk with too
 little space: `Scanning for 13.2 installer`, then
 `Install failed with error: Your disk does not have enough free space`.
 
+On macOS 27.3.1, the manual page of `softwareupdate` also lists
+`--list-full-installers`, which lists the available installers of macOS. A
+setup framework of 2016 to 2026 writes such an installer to a USB drive that a
+Mac can start from. It runs `createinstallmedia`, from the `Contents/Resources`
+folder of the installer app, as root, with `--volume`, `--downloadassets` and
+`--nointeraction`. Up to the installer of macOS 10.13, it gave the path of the
+app with `--applicationpath` in place of `--downloadassets`. Its readme of 2026
+asks for a drive of 8 GB or more, formatted as Mac OS Extended (Journaled) with
+a GUID Partition Map. It says that when the install from the drive fails,
+recoveryOS installs again the last version of macOS that the Mac ran: on Apple
+silicon, the power button opens recoveryOS at startup. It also says that a DNS
+filter of the network, like Pi-hole, can keep the installer from finding an
+internet connection, and turns the filter off for an upgrade: it names no host
+and no error. No test checked these steps on macOS 27.
+
 Reports from macOS 10.15.6 to 12.2 say that the scans and the downloads of
 `softwareupdate` were not reliable. On macOS 12, four runs of
 `softwareupdate --list --verbose --all` within a minute printed

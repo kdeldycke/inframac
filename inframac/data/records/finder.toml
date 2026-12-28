@@ -519,6 +519,13 @@ roles = ["owner"]
 # printed. It also says that a program should read the output of `-plist`
 # rather than parse the text. No test checked that install.
 #
+# A setup framework of 2016 to 2026 attaches the disk image of an app with
+# `hdiutil attach -quiet -nobrowse -noautoopen`, and detaches it with
+# `hdiutil detach -force`. The manual page of `hdiutil` of macOS 27.3.1 says
+# that `-noautoopen`, which opens no window of Finder on the volume, is the
+# default of `hdiutil`. It says that `-force` ignores the open files of the
+# volume.
+#
 # A report of 2026 says that macOS 27 deprecates `hdiutil`. On macOS 27.3.1, its
 # manual page opens with a deprecation notice: `diskutil image` is the preferred
 # interface for most of its verbs, like `attach`, `create`, `convert` and

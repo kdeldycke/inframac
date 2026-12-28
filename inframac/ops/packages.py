@@ -602,9 +602,11 @@ On macOS 27.3.1, the SDK of the Command Line Tools 27.3 holds
 
 A setup script of 2019 installs `macOS_SDK_headers_for_macOS_10.14.pkg`, from
 the `Packages` folder of the Command Line Tools, with `installer`, so that
-`asdf` can build Python. On macOS 27.3.1, the Command Line Tools 27.3 hold no
-`Packages` folder: `/Library/Developer/CommandLineTools` holds only `Library`,
-`SDKs` and `usr`.
+`asdf` can build Python. A setup guide of 2019 says that on macOS 10.14, an
+install of the tools sometimes left out headers, so that a build stopped with
+`fatal error: 'stdio.h' file not found`, and installs the same package as the
+fix. On macOS 27.3.1, the Command Line Tools 27.3 hold no `Packages` folder:
+`/Library/Developer/CommandLineTools` holds only `Library`, `SDKs` and `usr`.
 
 On a laptop under macOS 27.3.1, the Command Line Tools 27.3 held two SDKs. The
 receipt `com.apple.pkg.CLTools_SDK_macOS_NMOS` holds `MacOSX27.3.sdk` and the

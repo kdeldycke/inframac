@@ -6,8 +6,10 @@
 # Xcode, that command fails with
 # `xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance`.
 # A report on macOS 10.12.1 shows the same error, and says that the install of
-# the tools already asks to accept their license. A setup guide of 2014 says
-# that `xcode-select --install` must run at the Mac, not over SSH.
+# the tools already asks to accept their license. A setup framework of 2018 to
+# 2026 says that the window of that license can open behind the other windows.
+# A setup guide of 2014 says that `xcode-select --install` must run at the Mac,
+# not over SSH.
 #
 # A report on OS X 10.9 says that `xcodebuild` is one of 83 commands of
 # `/usr/bin` that only offer to install the tools while they are missing. There,
