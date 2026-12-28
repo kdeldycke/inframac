@@ -115,6 +115,7 @@ A claim that you cannot test: write it with the version that it came with. A cla
 A claim that changes a record or the engine needs a test on a Mac of the inventory, like a server. A claim can hold on one version of macOS and fail on the next. A LaunchDaemon that writes the overrides again at each startup kept 149 services off with SIP on under macOS 26.5, and none under macOS 27.2.1, where launchd drops the overrides at each startup and refuses `launchctl bootout`.
 
 - **Log everything.** Write the test as a script that logs each command and its exit code to a file on the Mac. Start a long script detached, with `nohup {script} > /dev/null 2>&1 &`, so that a cut of the network does not stop it.
+- **Search the logs of the last days first.** The power log of a Mac gives the CPU time of each service per half hour, and the unified log keeps the decisions of each login. Either can already hold the proof, or the control run.
 - **Read the state with plain commands**, before and after: `launchctl print-disabled`, `launchctl list`, `ps`, `/usr/bin/top -l 1 -n 0`, and `log show` for what launchd says at startup.
 - **Restart with `inframac --inventory {path} reboot {machine}`.** It unlocks FileVault over SSH. The `sshd` that runs before the unlock answers on the LAN only, since the tailnet starts after the unlock.
 - **Before you call a Mac down, probe it on the LAN and on the tailnet, and ask the owner.** A cut of their own network looks the same from here.
