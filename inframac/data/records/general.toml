@@ -405,12 +405,14 @@ roles = ["admin", "guest"]
 # whole. The shared cache carries the prefix `com.apple.SwiftUI.`, and a scan
 # cannot tell for `DisableSolarium`, a name of 15 bytes.
 #
-# ```{todo}
-# In an `admin` session of macOS 27.3 with these records, check in a screenshot
-# whether the menu bar and the Dock still draw Liquid Glass. If they do, test
-# `com.apple.SwiftUI.DisableSolarium` at `true`, and check that each icon of the
-# menu bar stays.
-# ```
+# On a laptop under macOS 27.3.1, `defaults` wrote the four keys of these
+# records in an account. Once the Dock started again, it drew an opaque gray
+# panel in place of a translucent one. After a new login, the menu bar drew an
+# opaque gray bar with all its icons, and the widgets of the desktop drew opaque
+# panels. So these records turn off Liquid Glass in the menu bar and the Dock,
+# with no `DisableSolarium`. Another account of that laptop held
+# `NSGlassTintAmount` at `0.5` in the global domain: no test checked whether the
+# slider of macOS 27 writes that key.
 [[defaults]]
 domain = "com.apple.universalaccess"
 key = "reduceMotion"
