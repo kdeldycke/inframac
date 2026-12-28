@@ -39,6 +39,10 @@ added = "15.8.2"
 # A report says that it still starts on demand and contacts Apple while a profile sets the restriction `allowGameCenter` to `false`, on a beta of macOS 27.2.
 #
 # A setup script of 2017 sets `Disabled` to `true` in the domain `com.apple.gamed`, to turn off Game Center. On macOS 27.3.1, `gamed` links Swift, and a scan of its strings cannot tell for `Disabled`, a name of 8 bytes: no test checked the key.
+#
+# On a laptop under macOS 27.3.1 with Lockdown Mode on, it logged `Lockdown Mode is enabled. Exiting.` right after each start, and exited with 0. A demand on its Mach services started it again 10 seconds later, its `minimum runtime`, and `launchd` logged `Successfully spawned gamed[{pid}] because ipc (mach)` at each start.
+#
+# On that laptop, `launchctl print` showed `runs = 33046` 5 days after a startup, and the count grew by 6 in one minute.
 program = "/usr/libexec/gamed"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
