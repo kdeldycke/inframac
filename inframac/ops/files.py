@@ -30,6 +30,14 @@ On macOS 27.3.1, no group is named `root`: the group of ID 0 is `wheel`. On a
 Mac under that version, each account had `staff`, ID 20, as its primary group,
 and no group of its own name.
 
+On macOS 27.3.1, the manual pages of `open(2)` and `mkdir(2)` say that a new
+file or folder takes the group of the folder that holds it. In
+`/Library/Application Support`, which belongs to `root:admin`, a file or a
+folder that root creates belongs to the group `admin`, unless a record names
+its `group`. A `launchd` tool of November 2026 gives the program that its
+daemons run from there the mode 755 for that reason: a mode that the group can
+write would let each administrator change a program that runs as root.
+
 `path` can name `{home}`, the home folder of the account, and `content` can name
 `{home}` and `{account}`, the account itself. In `validate`, `{path}` stands for
 the temporary file. A record without `content` sets only the mode and the owner

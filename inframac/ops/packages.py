@@ -1220,6 +1220,12 @@ cask commands read from that variable only the options with a value, like
 `--require-sha`. They ignore each other flag, with no warning. So that variable
 does not keep the quarantine attribute off the apps.
 
+On a Mac under macOS 27.3.1, none of the 1215 programs of formulae that
+`/opt/homebrew/bin` linked to carried `com.apple.quarantine`, while the binary
+of the cask `claude-code` 2.1.352 in the Caskroom did. A `launchd` tool of July
+2026 says that Gatekeeper blocked its binary once it moved from a formula to a
+cask. Its cask deletes the attribute with `xattr -dr` after the install.
+
 A setup script of 2024 installs Homebrew in `~/Applications/homebrew`, for an
 account that is not an administrator. In Homebrew 7.0.22, a bottle whose cellar
 is `:any` or `:any_skip_relocation` installs in any prefix. Homebrew patches the
@@ -1254,6 +1260,18 @@ Homebrew opens again each app that it quit, with `open -b`, once
 into the folder of its version in the Caskroom, then renames that folder to
 `{version}.upgrading`. When the upgrade fails, Homebrew puts the old version
 back from that folder, and installs its app again.
+
+In an upgrade of a cask, Homebrew 7.0.22 also runs the other `uninstall`
+directives of the old version, like `launchctl`, `script` and `delete`. It
+skips `signal`, unless the `on_upgrade` key of the stanza names it, and
+`login_item`. The `launchctl` directive runs `launchctl remove` on each job
+that it names and finds, then deletes the property list of the job from
+`~/Library/LaunchAgents` and `~/Library/LaunchDaemons`, and with `sudo` from
+the same folders of `/Library`. A name with `*` matches only the jobs that
+`launchctl list` of the account shows with a PID, so a job that is loaded and
+does not run stays. A `launchd` tool of November 2026 removes its jobs in the
+`zap` stanza of its cask for that reason: Homebrew runs `zap` only for
+`brew uninstall --zap`.
 
 In Homebrew 7.0.22, `brew install --cask` writes the install record of a cask,
 in the `.metadata` folder of the cask in the Caskroom, before it moves the app

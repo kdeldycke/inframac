@@ -2759,6 +2759,14 @@ roles = ["workstation"]
 # `/System/Library/Templates/Data/private/etc` has the size of that file, 1709
 # bytes. Only root and the group `wheel` can read it: no test read its lines.
 #
+# The `sudoers` file of `sudo-114.100.11` sets no `secure_path`, and the `env.c`
+# of those sources lists `PATH` among the variables that `sudo` keeps by
+# default. So a command under `sudo` keeps the `PATH` of the account, with the
+# folders that the account can write, like `/opt/homebrew/bin`. A `launchd` tool
+# of November 2026 runs `/bin/launchctl` by its full path for that reason. The
+# transport of inframac starts each command by its full path too. No test ran
+# `sudo` to check it.
+#
 # On macOS 27.3.1, the manual page of `sudo` names `Sudo 1.9.17p2`. The manual
 # page of `sudoers` says that `use_pty`, on by default from `sudo` 1.9.14, runs
 # the command in a new pseudo-terminal when `sudo` runs in a terminal, and has

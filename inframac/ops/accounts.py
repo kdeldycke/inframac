@@ -22,6 +22,15 @@ arguments, after `COMMAND=`. A report of 2018 says that a script that ran
 log. The usage text of `sysadminctl` of that version says that `-` in place of
 a password asks for it, which it prefers for security.
 
+The `sudoers` file of `sudo-114.100.11`, in the sources that Apple publishes,
+turns off the log of the commands that `sudo` allows, with
+`Defaults !log_allowed`, beside a comment that this log can hold sensitive
+arguments. Only root can read the `/etc/sudoers` of a Mac: no test read its
+lines. On macOS 27.3.1, `ps -axww -o args` in an administrator account, without
+`sudo`, also printed the arguments of the processes of root, like
+`/usr/sbin/systemstats --daemon`. So that account can read a password in the
+arguments of a command while it runs.
+
 On macOS 27.3.1, `sysadminctl -secureTokenStatus {name}` tells whether an
 account holds a secure token, without root. It prints its answer on the standard
 error, as a log line that ends with
