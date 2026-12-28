@@ -166,7 +166,11 @@ DISABLED_WORDS: Final = {
     "enabled": False,
     "false": False,
 }
-"""How `launchctl print-disabled` says that a service is off, across versions."""
+"""How `launchctl print-disabled` says that a service is off, across versions.
+
+On macOS 27.3.1, it prints `disabled` or `enabled` after each label. A
+`launchctl` wrapper of 2020, tested on macOS 10.15, reads `true` there as the
+mark of a disabled agent."""
 
 ALREADY_LOADED: Final = frozenset({0, 5, 37})
 """Exit codes of `launchctl bootstrap` for a service that runs.

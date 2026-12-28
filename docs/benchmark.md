@@ -494,6 +494,7 @@ Other tools that do one thing:
 - [AirDropAssistant](https://github.com/boberito/AirDropAssistant) (~60 stars): a menu bar app that sets AirDrop back to *Contacts Only* or *No One* after a delay, blocks AirDrop in one direction with a rule of the packet filter, and logs the transfers. Read at `1.6.1`.
 - [LD Manager](https://github.com/roeehrl/ldmanager) (~40 stars): an app and a command that list the `launchd` jobs of `~/Library`, `/Library` and `/System/Library`, with the override, the switch in Login Items and the last exit of each. It starts, stops, enables, disables, loads, edits and creates jobs, and checks why a job fails. Read at `v0.1.7`.
 - [PkgsCleaner](https://github.com/mikaellofgren/PkgsCleaner) (~30 stars): an app that writes the shell script that uninstalls a package, from its receipt or from its package file, and exports it as a script or as a package with no payload, signed or not. Read at `1.1`.
+- [lctl](https://github.com/newtonne/lctl) (~30 stars): a bash command that runs `launchctl` on the agents of `~/Library/LaunchAgents`, found by a part of the name of their property list. It loads, unloads, starts, stops, enables and disables an agent, lists the disabled ones, opens a property list in an editor, and shows the logs. Read at `a82c09a`.
 
 Setup scripts and collections:
 
