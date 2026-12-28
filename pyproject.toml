@@ -158,6 +158,18 @@ default.extend-ignore-re = [
   # executable. Anchored on the `Contents` parent, in a path or a `pathlib`
   # join, which keeps a standalone `MacOS` checked.
   "\\bContents\\W{1,5}MacOS\\b",
+  # `itms-apps` and `itms-appss` are URL schemes of the App Store.
+  "\\bitms-appss?\\b",
+  # pip printed this warning with `writeable` on the Mac of the record.
+  "normal site-packages is not writeable",
+  # `defaults` escaped UTF-8 this way, and the FileVault test keeps the bytes.
+  "caf\\\\+[0-9U]",
+  # Commit IDs in the benchmark are hexadecimal data.
+  "\\bba65c53\\b",
+  # This is the German output of `lpstat -r`.
+  "Scheduler ist aktiv",
+  # This is the label of `InternetSharing`.
+  "\\bmis_pf_configure_ftp_proxy\\b",
 ]
 default.extend-ignore-identifiers-re = [
   # Apple shipped this Control Center key misspelled for a while: the menu bar
@@ -178,6 +190,13 @@ default.extend-ignore-identifiers-re = [
   "^discoveryd$",
   # imput is the company that makes Helium, whose bundle ID is `net.imput.helium`.
   "(?i)^imput$",
+  # These are exact macOS identifiers, not English words.
+  "^AppleHDA$",
+  "^UDID$",
+  # Spotlight uses `WhereFroms` in this metadata key.
+  "^kMDItemWhereFroms$",
+  # Apple archives this key with `Proccess` in its name.
+  "^settingProccessName$",
   # The base64 of a CRX header starts with `Q3IyNA`, the magic `Cr24`.
   "^Q3IyNA",
 ]
