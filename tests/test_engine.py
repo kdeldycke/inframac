@@ -631,6 +631,24 @@ def test_a_value_that_names_an_unknown_version_of_macos_fails():
     assert "sw_vers" in outcome.note
 
 
+BANNER_KEY = """
+[[defaults]]
+domain = "org.example.browser"
+key = "BannerDismissed"
+value = "{safari-major-version}"
+roles = ["owner"]
+"""
+
+
+def test_a_value_can_name_the_major_version_of_safari():
+    mac = FakeMac(safari="22626.1.20")
+    assert [outcome.status for outcome in apply(mac, BANNER_KEY)] == [Status.APPLIED]
+    assert mac.domains["org.example.browser"] == {"BannerDismissed": "22626"}
+    (outcome,) = plan(FakeMac(safari=""), BANNER_KEY)
+    assert outcome.status is Status.ERROR
+    assert "CFBundleVersion" in outcome.note
+
+
 GUEST_PAGE_KEY = """
 [[defaults]]
 domain = "org.example.weather"

@@ -18,7 +18,9 @@ another: on macOS 27.2.1, `defaults write {domain} {key} -dict {name} -array {it
 stops with
 `Error: Cannot nest composite types (arrays and dictionaries); exiting`.
 A string value can name `{home}`, the home folder of the
-account on the machine, `{macos-version}`, the version of macOS there, like
+account on the machine, `{safari-major-version}`, the first number of the
+`CFBundleVersion` of Safari there, like `22626`, `{macos-version}`, the version
+of macOS there, like
 `27.2.1`, and `{guest-page}`, the `guest-page` of the machine file. A `~` stays
 as written, for the apps that store it.
 
@@ -196,6 +198,13 @@ without that key skips it.
 
 MACOS_VERSION_PLACEHOLDER: Final = "{macos-version}"
 """Stands for the version of macOS on the machine in a string value."""
+
+SAFARI_INFO: Final = "/Applications/Safari.app/Contents/Info"
+"""The domain of the property list of Safari, which `defaults read` takes."""
+
+SAFARI_VERSION_PLACEHOLDER: Final = "{safari-major-version}"
+"""Stands for the first number of the `CFBundleVersion` of Safari in a string
+value, which Safari calls its major version."""
 
 NOT_IN_XML: Final = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 """The characters that XML 1.0 forbids, even as character references."""
@@ -918,6 +927,17 @@ class DefaultsRecord(Record):
                     self, Status.ERROR, note="sw_vers did not tell the macOS version."
                 )
             placeholders[MACOS_VERSION_PLACEHOLDER] = version
+        if _names(self.value, SAFARI_VERSION_PLACEHOLDER):
+            read = (DEFAULTS, "read", SAFARI_INFO, "CFBundleVersion")
+            result = scope.facts.value(
+                ("safari-version",), lambda: scope.target.run(read)
+            )
+            major = result.stdout.strip().split(".")[0] if result.ok else ""
+            if not major:
+                return scope.outcome(
+                    self, Status.ERROR, note="Safari holds no CFBundleVersion."
+                )
+            placeholders[SAFARI_VERSION_PLACEHOLDER] = major
         if _names(self.value, GUEST_PAGE_PLACEHOLDER):
             page = scope.inventory.guest_page if scope.inventory else None
             if not page:

@@ -341,14 +341,20 @@ restart = ["Safari"]
 # left the banner. Closing the banner wrote
 # `SetDefaultBrowserBannerDismissedMajorVersion` at `22626`, the first number of
 # the `CFBundleVersion` of that Safari, and a write of that value hid the banner
-# at the next launch. A write of `99999` did not.
-#
-# ```{todo}
-# To hide the banner where another browser is the default, give `defaults`
-# records a placeholder for the major version of Safari, then write
-# `SetDefaultBrowserBannerDismissedMajorVersion` in every account, as
-# `default_browser_infobar_rejected` does for Helium.
-# ```
+# at the next launch. A write of `99999` did not. So the record below writes the
+# version of the Safari of the Mac, in every account, as
+# `default_browser_infobar_rejected` does for Helium. After an update of Safari,
+# the next run writes the new version. On a laptop under macOS 27.3.1, a guest
+# with another default browser and this record saw no banner at its first two
+# launches of Safari, but still saw the sheet at the first.
+[[defaults]]
+domain = "com.apple.Safari"
+container = "com.apple.Safari"
+key = "SetDefaultBrowserBannerDismissedMajorVersion"
+value = "{safari-major-version}"
+roles = ["owner", "admin", "guest"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
 
 # Save downloaded files to
 [[defaults]]

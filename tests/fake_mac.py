@@ -20,7 +20,7 @@ from typing import Any
 
 from inframac.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
 from inframac.ops import chromium, containers, favorite_servers, safari_bookmarks
-from inframac.ops.defaults import EXISTING_SCRIPT, KEEP_MODE_SCRIPT
+from inframac.ops.defaults import EXISTING_SCRIPT, KEEP_MODE_SCRIPT, SAFARI_INFO
 from inframac.ops.display import AUTO_BRIGHTNESS_SCRIPT, SCREENS_SCRIPT
 from inframac.ops.files import STAT_FORMAT, WRITE_SCRIPT
 from inframac.ops.keychain import DIGEST_SCRIPT, digest
@@ -180,6 +180,9 @@ class FakeMac(Target):
 
     machine: str = "lab"
     user: str = "alice"
+    safari: str = "22626.1.20"
+    """The `CFBundleVersion` of Safari."""
+
     version: str = "27.2.1"
     console: str = "alice"
     """The account at the screen, or `root` for the login window."""
@@ -990,6 +993,10 @@ class FakeMac(Target):
                 prefix = (host,) if host else ()
                 command = ("/usr/bin/defaults", *prefix, "write", domain, key)
                 return self._answer((*command, "-array", *items), root, account, input)
+            case ("/usr/bin/defaults", "read", domain, "CFBundleVersion") if (
+                domain == SAFARI_INFO
+            ):
+                return ok(f"{self.safari}\n") if self.safari else failure
             case ("/usr/bin/defaults", "-currentHost", *arguments):
                 return self._defaults(argv, arguments, self.host_domains)
             case ("/usr/bin/defaults", *arguments):

@@ -27,6 +27,7 @@
 - Run `capture` and `learn` on this Mac when no HOST and no inventory are given, with no account or host name in their output.
 - Make `learn` leave out the keys that macOS writes by itself, like counters, times and caches, and count them.
 - Make `account add --wait` wait until the Dock of the new account writes its settings, in place of a fixed time.
+- Hide the *Set as Default Browser* banner of Safari in every account, with the new `{safari-major-version}` value of `defaults` records.
 - Print the fingerprint of the host key that `bootstrap` pins, and whether its SSH session has full disk access.
 - Report the Screen Sharing `remote-access` record ✋ blocked while its agent lacks the permissions that only the switch of System Settings gives.
 - Give the command that opens its list of Privacy & Security in the note of a blocked `privacy` or `login-item` record.
