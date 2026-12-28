@@ -158,6 +158,72 @@ the prompt `Type A and press return to agree` beside the messages of the
 install of Rosetta 2. A setup tool of December 2026 runs
 `softwareupdate -ia --agree-to-license`: no test checked what the option
 changes for an install of updates.
+
+A report of June 2022 on macOS 12 follows an install in the log, with
+`log stream --style compact --predicate 'subsystem == "com.apple.SoftwareUpdateMacController" AND eventMessage CONTAINS[c] "reported progress"'`.
+The lines of `softwareupdated` read like
+`[SUMacControllerProgressManager] Reported progress (inter): phase:PREPARING_UPDATE stalled:NO portionComplete:0.985610 estimatedTimeRemaining:300.000000`,
+then `(end): phase:PREPARED`, then `phase:COMPLETED`. Reports of 2022 and 2023
+name the phases `DOWNLOADING`, `ACCEPTED`, `PREFLIGHT_WAKEUP`,
+`PREFLIGHT_PREREQUISITE`, `PREFLIGHT_PERSONALIZE`, `PREFLIGHT_FDR_RECOVERY`,
+`READY` and `PREPARED_COMMITTING_STASH` too. A scan logs
+`Scan reported progress` the same way, with the phases `SOFTWARE_UPDATE` and
+`BRIDGE_OS_SOFTWARE_UPDATE`, in a report on macOS 12.3.1. The shared cache of
+macOS 27.3.1 carries `SUMacControllerProgressManager`. In the report of June
+2022, `softwareupdate --download --all`, for an update that was already
+downloaded, printed `Downloading macOS Monterey 12.4`, then
+`Downloaded: macOS Monterey 12.4`, within seconds.
+
+On macOS 27.3.1, `softwareupdate --help` gives two options for Apple silicon
+only: `--user`, `Local username to authenticate as an owner.`, and
+`--stdinpass`, `Password to authenticate as an owner.` Reports from macOS 14.4
+to 15.4 show `softwareupdate --download {label}` print `Downloaded: {title}`,
+then `Failed to authenticate`. A report of August 2024 on Apple silicon under
+macOS 14.5 got these lines from a standard account that passed its own name to
+`--user` and an empty password to `--stdinpass`. Under a passcode profile with
+`maxFailedAttempts`, each such run counted as a failed login, and the account
+locked at the limit. The maintainer of a deployment tool found that such a
+download worked on macOS 14.5 until a command read the password policy with
+`pwpolicy`, and that macOS 14.4.1 had no such failure. A report of September
+2024 saw no more lockouts on macOS 14.7. That report reads the count of failed
+logins with `dscl . readpl /Users/{name} accountPolicyData failedLoginCount`. On
+macOS 27.3.1, an account read its own count that way without root:
+`failedLoginCount: 0`. Reports of April 2025 say that the install of macOS 15.4
+failed on some Macs with M1 and M3 chips, through `softwareupdate` and System
+Settings alike, with `Failed to authenticate` after the download, and that macOS
+15.4.1 installed.
+
+`softwareupdate --download {label}` with a label that macOS no longer offers
+printed `{label}: No such update`, then `No updates are available.`, in a report
+of December 2022 on macOS 13.1. Reports of 2026 say that a label goes this way
+once Apple replaces a minor update with a newer one. On Intel Macs under macOS
+12.7.4 and 13.6.9, the output of `softwareupdate` started with a line like
+`softwareupdate[7785:60530] XType: Using static font registry.` A report of
+December 2026 shows the install of an update to macOS 27.3, prepared on macOS
+27.2.1 with a download of 7 GB, stop with
+`Not enough free disk space: a total of 17.48 GB is required.` The
+`softwareupdate` of macOS 27.3.1 carries `%s: No such update` and
+`Not enough free disk space: a total of %s is required.`
+
+A report of March 2026 on macOS 26.3 says that while a profile deferred the
+minor updates by 3 days, `softwareupdate --list` printed
+`No new software available.`, and did not list the update to 26.3.1.
+`/usr/libexec/mdmclient AvailableOSUpdates` listed each update with a
+`DeferredUntil` date, beside keys like `Build`, `DownloadSize`,
+`HumanReadableName` and `AllowsInstallLater`, in a report of October 2023 on
+macOS 13.6. Reports on macOS 15.2 and 15.3 show the keys `IsCritical`,
+`IsFirmwareUpdate`, `IsSecurityResponse`, `ProductKey`,
+`RequiresBootstrapToken`, `RestartRequired` and `SupplementalBuildVersion` too.
+A report of October 2025 on macOS 15.6.1 shows that it listed only the newest
+update of each major version, 15.7.1 and 26.1, both deferred, while
+`softwareupdate --list` offered 15.7, whose deferral had ended. A report of
+November 2024 on macOS 15, under a profile that deferred the minor updates by 2
+days, shows the `DeferredUntil` of the update to 15.1 move from November 1 to
+November 3 over those 2 days. A report of August 2026 on a beta of macOS 27
+shows `mdmclient AvailableOSUpdates` stop with
+`[ERROR] Unrecognized command: AvailableOSUpdates`. On macOS 27.3.1, `mdmclient`
+carries `Unrecognized command: %@`, and of the binaries that inframac scans,
+only `dmd` and the shared cache carry `AvailableOSUpdates`.
 """
 
 from __future__ import annotations

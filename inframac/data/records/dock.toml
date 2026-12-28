@@ -754,6 +754,14 @@ roles = ["workstation", "owner"]
 # run. The plugin of System Settings, `SettingsDockTilePlugin.docktileplugin`,
 # holds `AttentionPrefBundleIDs` and `setBadgeLabel:` in its strings.
 #
+# A deployment tool of December 2026 sets `AttentionPrefBundleIDs` of
+# `com.apple.systempreferences` to 0 with a profile, to hide the badge that a
+# pending update puts on System Settings. On a laptop under macOS 27.3.1 with no
+# pending update,
+# `defaults read com.apple.systempreferences AttentionPrefBundleIDs` printed
+# `Error: Could not find key 'AttentionPrefBundleIDs' in domain 'com.apple.systempreferences'.`
+# `mdmclient` carries `Unexpected format for 'AttentionPrefBundleIDs' (%@): %@`.
+#
 # In an account under macOS 27.3.1 whose first language is English, each tile
 # of `persistent-apps` held the `bundle-identifier` of its app and a
 # `file-label` in English, like `Messages` for `com.apple.MobileSMS`. A setup

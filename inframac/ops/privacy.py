@@ -289,7 +289,11 @@ enrollment and not by hand. The payload has no service for Location Services
 or Local Network. On macOS 27.3.1, `tccd` carries these keys and the 24
 services of the payload. A profile editor of 2026 for macOS 15 and later says
 that macOS ignores an entry with an empty or a wrong code requirement. It also
-says that a profile cannot allow an unsigned app. No test checked these claims.
+says that a profile cannot allow an unsigned app. A report of July 2026 on macOS
+26.5.1 shows a profile refused with
+`the key 'CodeRequirement' has an invalid value.`, for an entry with an
+`IdentifierType` of `path` and an empty code requirement, which named an
+unsigned script. No test checked these claims.
 
 The same editor says that macOS 26.2 deprecates the `Accessibility` key of the
 payload, and that macOS 27.0 removes it, as the reference of macOS 26.2 said.
@@ -315,6 +319,15 @@ only apps built on AppKit support it. Each app needs an
 app. The prompt lists only the accesses that the person did not see before:
 `Allow` sets them, and `Not Now` leaves the usual prompts. The bundle inspector
 of September 2026 reads `Dictation` as the Speech Recognition access.
+
+The Privacy Preferences Policy Control payload also takes
+`SystemPolicySysAdminFiles`. On macOS 27.3.1, `tccd` carries
+`kTCCServiceSystemPolicySysAdminFiles`, and the strings of TCC give its prompt
+as the name of the app, then
+`would like to administer your computer. Administration can include modifying passwords, networking, and system settings.`
+A deployment tool of December 2026 says that its creation of a local account
+with `sysadminctl -addUser` opens this prompt, unless the payload allows that
+service to the process that starts the tool. No test checked it.
 
 A report says that the kernel refuses a write in
 `~/Library/Caches/com.apple.containermanagerd`, `com.apple.ap.adprivacyd` and

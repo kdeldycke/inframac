@@ -199,6 +199,14 @@ roles = ["owner"]
 # colors that the scripts above write to `AppleAquaColorVariant`. Its
 # `highlight color` takes a color, or a name like `gold` or `silver`. No test
 # checked which keys they write.
+#
+# A deployment tool of December 2026 reads the accent color of an account in its
+# session with JavaScript for Automation:
+# `ObjC.import("AppKit"); $.NSColor.controlAccentColor.accessibilityName.js`. It
+# reads `azure`, `dark magenta`, `pink`, `red`, `orange`, `amber`, `green` and
+# `gray` as Blue, Purple, Pink, Red, Orange, Yellow, Green and Graphite. On a
+# laptop under macOS 27.3.1 with Multicolor, where `AppleAccentColor` is unset,
+# the call printed `azure`.
 
 # A setup of 2024 puts the color lists of a theme, as `.clr` files, in
 # `~/Library/Colors`. On macOS 27.3.1, `/System/Library/Colors` holds

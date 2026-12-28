@@ -67,6 +67,8 @@ first-seen = "27.2.1"
 # On macOS 27.3.1, its manual page calls it a background daemon for `Seeding.framework`. That framework also holds `seedutil`, in `Versions/A/Resources`, which answers `Must be run as root` to any other account.
 #
 # A setup script of 2020 enrolls the Mac in the developer beta with `seedutil enroll DeveloperSeed`, and leaves the beta with `seedutil unenroll`. In 2022, it adds `seedutil enroll PublicSeed`. In 2023, it drops these commands, and says that macOS 13.4 removed `seedutil`. On macOS 27.3.1, the tool still ships, and its strings say `seedutil is no longer supported. Use Software Update to manage beta enrollment.` and `Enrollment is no longer supported through seedutil for this platform.` No test ran it as root.
+#
+# A deployment tool of December 2026 reads the enrollment with `seedutil current`: it prints `Currently enrolled in: (null)` on a Mac in no beta program, or the program, like `PublicSeed`. Its version of September 2026 read `seedutil current` up to macOS 13.3 only, where it printed `Is Enrolled: YES` on an enrolled Mac. From macOS 13.4, that version read `IsDefaultCatalog` in the output of `/usr/libexec/mdmclient QueryDeviceInformation`, which was not `1` on a Mac that got the beta updates. On macOS 27.3.1, the usage text of `seedutil` names `seedutil current` and `seedutil current DISK_PATH`, and its strings hold both `Is Enrolled: %s` and `Currently enrolled in: %s`.
 program = "/usr/libexec/betaenrollmentd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -183,6 +185,8 @@ added = "15.8.2"
 
 [agent."com.apple.SoftwareUpdateNotificationManager"]
 # A report on macOS 12.0.1, from an Intel Mac mini with a T2 chip, says that the Mac installed macOS 12.1 at the next restart, after it downloaded the update, with no notice and no prompt. `/var/log/install.log` showed this agent take the assertion `com.apple.SoftwareUpdate.BeforePostlogout` of the type `PreventUserIdleSystemSleep`, then `SUOSUUpdateController: Registering products for post-logout install` for `MSU_UPDATE_21C52_patch_12.1`. Until that restart, each `softwareupdate -da` stopped at `Downloading macOS Monterey 12.1` and never ended, with `No keys matching () available for download` in the same log.
+#
+# Reports of May 2022 on macOS 12.3.1 and 12.4 say that `softwareupdate --download --all` hung before the download, on Intel and on Apple silicon, when a LaunchDaemon ran it. The same command worked from Terminal, and so did an update that a device management server sent. The maintainer of a deployment tool tied the hang to a notification that `softwareupdate` fails to show when a LaunchDaemon runs it. A profile that turned off the notifications of `_system_center_:com.apple.softwareupdatenotification` worked around it. From August 2022, the tool restarted this agent with `launchctl kickstart -k gui/{uid}/com.apple.SoftwareUpdateNotificationManager` before each download in place of the profile, and ran `softwareupdate` in the bootstrap context of the user with `launchctl asuser {uid} sudo -u root`. It stopped these restarts from macOS 14.4, whose release notes refuse `launchctl kickstart -k` for critical system processes: see the [services page](../services.md).
 #
 # On a server under macOS 27.2.1, with SIP on, it held 49 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/SoftwareUpdate.framework/Resources/SoftwareUpdateNotificationManager.app/Contents/MacOS/SoftwareUpdateNotificationManager"

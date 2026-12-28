@@ -117,6 +117,13 @@ roles = ["owner", "admin"]
 # On a laptop under macOS 27.3.1, `dscl . -list /Users IsHidden` listed one
 # account, `_mbsetupuser`, with the value `YES`. An audit tool of 2026 reads an
 # account as hidden only when that attribute holds `1`.
+#
+# A deployment tool of December 2026 creates a hidden service account with
+# `sysadminctl -addUser {name} -password {password} -GID 20 -shell /dev/null -home /dev/null -adminUser {admin} -adminPassword {password}`,
+# then `dscl . create /Users/{name} IsHidden 1`. It says that the account owns
+# the volume, so it shows on the FileVault screen at startup and can unlock the
+# disk there, but that it cannot log in, locally or remotely, as it has no home
+# folder and no shell. No test checked these claims.
 
 # A guest is a standard account, which cannot change the settings of the
 # machine. A created guest gets no secure token: it cannot unlock FileVault at
