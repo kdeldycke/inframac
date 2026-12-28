@@ -822,6 +822,19 @@ roles = ["workstation"]
 # `brew list --full-name -1`, and from 2025 drops the `homebrew/cask/` of a cask
 # first.
 #
+# On a laptop under the same versions, `brew list --formula {name}` and
+# `brew list --cask {name}` exited with 0 for an installed package, by its short
+# name and by its full name, like `jorgelbg/tap/pinentry-touchid`. For a formula
+# that is not installed, the first printed `Error: No such keg:` and a path in
+# the `Cellar` folder of Homebrew, and exited with 1. For a cask that is not
+# installed, the second printed `Error: Cask '{name}' is not installed.` and
+# exited with 1. A setup tool of 2026 checks each package of another tap this
+# way, by its full name: without `--full-name`, the list of all packages holds
+# only its short name. `brew outdated --cask --quiet {name}` printed the name of
+# an outdated cask and exited with 1. With no name, it listed that cask and
+# exited with 0. With the name of a cask that is not installed, it printed
+# nothing and exited with 0.
+#
 # ```{todo}
 # `formula` records look for their name in `brew list --formula -1`. On a test
 # Mac, apply one that names a formula of a tap by its full name, like
