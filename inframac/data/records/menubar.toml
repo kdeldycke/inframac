@@ -508,6 +508,14 @@ roles = ["owner"]
 # `TimeMachine.menu` on that version. A setup script stopped writing both keys
 # in 2016, in a commit that says that they did not work on macOS 10.12.
 #
+# Reports on OS X 10.9 say that a menu stayed hidden only with both keys:
+# `dontAutoLoad` with the current host, and `menuExtras` without it, with only
+# the menus to show. A reply says that the change applied after a new login or a
+# restart, not at `killall SystemUIServer`. A report of 2016 says that a loop of
+# writes through the files of the `ByHost` folder did not hide the menus, and a
+# reply of 2017 says that
+# `defaults -currentHost write com.apple.systemuiserver dontAutoLoad` worked.
+#
 # A setup script of 2022 also lists `Volume.menu` in `menuExtras`, and sets
 # `NSStatusItem Visible {bundle ID}` of `com.apple.systemuiserver` to `true` for
 # `com.apple.menuextra.clock`, `com.apple.menuextra.airport` and

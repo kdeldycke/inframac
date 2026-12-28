@@ -108,6 +108,24 @@ roles = ["owner"]
 # once. Read the type and the value of `Clicking` and `Dragging` in both domains
 # of the trackpad, and check that a tap clicks.
 # ```
+#
+# Reports on OS X 10.8 say that a tap did not click at the login window, with
+# `com.apple.mouse.tapBehavior` at 1 in
+# `/Library/Preferences/.GlobalPreferences` or in the preferences of root, or
+# with `Clicking` written as root. A report on macOS 10.12.5, from a MacBook Pro
+# of 2016, says that with `Clicking` in the Bluetooth domain alone, the checkbox
+# *Tap to click* was on, but a tap did not click after a new login. It says the
+# same of macOS 10.13. A reply of November 2017 says that with `Clicking` in
+# `com.apple.AppleMultitouchTrackpad` too, a tap clicked after a new login,
+# while the checkbox was off.
+#
+# ```{todo}
+# At the login window of a test Mac with macOS 27.3, tap the trackpad. If a tap
+# does not click, write `com.apple.mouse.tapBehavior` at 1 in
+# `/var/root/Library/Preferences/.GlobalPreferences`, where the login window
+# reads the key repeat, then restart and tap again. If a tap still does not
+# click, drop *and for the login screen* from the first line of this note.
+# ```
 [[defaults]]
 domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
 key = "Clicking"
@@ -704,6 +722,18 @@ roles = ["owner", "admin", "guest"]
 # commit that fixes the key repeat on macOS 10.12 set the integer 1 in its
 # place, with `InitialKeyRepeat` at 10. A commit of another setup script for
 # macOS 10.12 also set `KeyRepeat` to 1, in place of 0.
+#
+# A report on macOS 10.12.1 gives the steps of the sliders of the Keyboard
+# settings, where a lower value is faster: 120, 90, 60, 30, 12, 6 and 2 for
+# `KeyRepeat`, and 120, 94, 68, 35, 25 and 15 for `InitialKeyRepeat`. A report
+# on macOS 10.12 says that a `KeyRepeat` of 0, or a float, turned the key repeat
+# off, and that the sliders did not move to a value outside their steps. Reports
+# of 2017, one of them on macOS 10.12.5, say that a `KeyRepeat` of 0 gave a very
+# fast repeat after a new login. A report on OS X 10.11.6 says that the float
+# `1e-12` gave a fast repeat after a restart. A report on macOS 10.12 says that
+# a change also applied when an external keyboard was plugged in again. On a
+# beta of macOS 10.12, `defaults write NSGlobalDomain KeyRepeat -int 1` printed
+# `Could not write domain Apple Global Domain; exiting`.
 #
 # A setup script of 2024 counts 15 ms for each unit, and calls 2 the default
 # of `KeyRepeat` and 12 the default of `InitialKeyRepeat`. A dotfiles

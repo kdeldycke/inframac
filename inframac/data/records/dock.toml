@@ -188,6 +188,10 @@ restart = ["Dock"]
 # a commit that gives no reason. No test checked whether the Dock reads the two
 # values the same way.
 #
+# A report on macOS 10.15.4 says that the Dock ignored this key and
+# `autohide-time-modifier` written with `-float 0`, and read them written with
+# `-int 0`, the type of these records. No test checked it.
+#
 # A setup script of 2026 sets the delay to 9999 seconds, so that the Dock does
 # not slide in at the edge of the screen, and deletes the key to get the default
 # back: no test checked it. On macOS 27.3.1, the `DefaultShortcutsTable.xml` of
@@ -231,6 +235,9 @@ restart = ["Dock"]
 # Dock carries `expose-group-apps`, which a report on macOS 26 sets to `true` to
 # group the windows by app. Desktop & Dock of macOS 27.3.1 offers
 # *Group windows by application*.
+# A report on macOS 10.15.4 says that `expose-group-by-app` had no effect there.
+# It found `expose-group-apps` at 0 in `com.apple.dock`, and says that a write
+# of that key as `false` worked.
 #
 # The Dock of macOS 27.3.1 also carries `workspaces-auto-swoosh`,
 # `firenze-animation-time` and `xfade-duration`. In a report on macOS 27.0, with

@@ -123,6 +123,8 @@ roles = ["desktop", "owner"]
 # Setup scripts set `MGPlayMovieOnOpen` of `com.apple.QuickTimePlayerX` to
 # `true`, so that a video plays as soon as it opens. No system binary of macOS
 # 27.3.1 carries that key, so a write of it changes nothing.
+# A report of 2023 on QuickTime Player 10.5 says that the key was in the file,
+# and that a video did not play when it opened.
 
 # A setup script of 2022 sets `FBResolveByMovingToTrashKey` of
 # `com.apple.FontBook` to `true`. No system binary of macOS 27.3.1 carries that

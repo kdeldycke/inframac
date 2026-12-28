@@ -103,6 +103,14 @@ roles = ["base"]
 # `/System/Library/Sandbox/rootless.conf` does not name `/private/var/vm`, and
 # that folder has no file flag and no extended attribute: no test ran the
 # commands there.
+# Reports on macOS 10.13, and one on macOS 10.12.6, show that `sudo rm` of the
+# file failed after its `override` question, with
+# `rm: /private/var/vm/sleepimage: Operation not permitted`, where a report says
+# that it worked on macOS 10.12. A report on macOS 10.13 says that the file came
+# back at each startup, with `hibernatemode` at 0. A report of 2020 says that
+# the file was gone after `sudo pmset -a hibernatemode 0`. On macOS 27.3.1,
+# `/private/var/vm` was a folder of the Data volume, and the swap file was on a
+# volume of its own, mounted at `/System/Volumes/VM`.
 # Setup scripts also set `tcpkeepalive` to 0, which `pmset -g cap` lists on
 # Apple silicon with macOS 27.3.1, and which the manual page does not describe.
 # The binary of `pmset` carries a warning for that change:
@@ -226,6 +234,16 @@ roles = ["workstation"]
 # A setup playbook of 2020 also runs `systemsetup -setdisplaysleep`, which the
 # same page gives for the idle time before the display sleeps, with the same
 # values.
+#
+# Setup scripts also run `systemsetup -setrestartfreeze on`. The same manual
+# page says that this verb sets whether the server restarts after the system
+# freezes. A report on OS X 10.9.3 and macOS 10.12.1 shows that, without `sudo`,
+# it printed
+# `### authenticateUsingAuthorizationSync error:Error Domain=com.apple.systemadministration.authorization Code=-60007`,
+# then the text of that error. A report on macOS 12.4, on an Intel Mac, shows
+# that with `sudo`, this verb and `-setcomputersleep Off` each printed
+# `### Error:-99 File:/AppleInternal/Library/BuildRoots/{UUID}/Library/Caches/com.apple.xbs/Sources/Admin/InternetServices.m Line:379`.
+# A report of 2022 says that the settings still applied.
 #
 # A setup script of 2022 runs `tell application "Finder" to sleep` for its menu
 # item *Lock Screen*. On macOS 27.3.1, the scripting dictionary of Finder says

@@ -31,14 +31,25 @@ sets the variable to `%80`, and says that this switch writes that value to
 turn the chime off. On a laptop with Apple silicon under macOS 27.3.1,
 `nvram SystemAudioVolume` printed `%80` while `StartupMute` was not set, the
 state of that switch when it is on: no test checked what a change of it does.
-The scripts for OS X
-10.10 and 10.11 also set `boot-args` to `mbasd=1`, so that the USB SuperDrive
-of Apple works on a Mac other than a MacBook Air: no test checked it either. A
-report on macOS 10.12 says that `sudo nvram boot-args="mbasd=1"` printed
-`nvram: Error setting variable - 'boot-args': (iokit/common) general error`.
-A report on macOS 10.15 shows
-`nvram: Error setting variable - 'boot-args': (iokit/common) not permitted`
-for the same command.
+
+Reports on OS X 10.9 say that a space or `0` did not turn the chime off. A
+report on OS X 10.10 says that a space did not either: after a restart, the
+variable was back at its default, `L`. A report on that version, from a MacBook
+Pro of 2012, says that `%00` turned the chime off at the next startup only,
+then the variable held `[` again. Reports of 2015 say that a LaunchDaemon that
+writes the variable at each startup did not help, and that the chime plays at
+the volume set at the login window. A report of 2020, from an iMac of 2010,
+says that `SystemAudioVolumeDB` at 0 with `SystemAudioVolume` at `%dd` turned
+the chime off for one restart only.
+
+The scripts for OS X 10.10 and 10.11 also set `boot-args` to `mbasd=1`, so that
+the USB SuperDrive of Apple works on a Mac other than a MacBook Air: no test
+checked it either. A report on macOS 10.12 says that
+`sudo nvram boot-args="mbasd=1"` printed
+`nvram: Error setting variable - 'boot-args': (iokit/common) general error`. A
+report on macOS 10.15 shows
+`nvram: Error setting variable - 'boot-args': (iokit/common) not permitted` for
+the same command.
 
 Other setup scripts set `boot-args` to `-v`, for a verbose startup. A report of
 2017 says that the Mac then shows lines of text after the login and before the

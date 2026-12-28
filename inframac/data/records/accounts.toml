@@ -15,6 +15,13 @@ roles = ["owner", "admin"]
 # folder holds no `Sites`. A setup guide of 2015 for OS X 10.10 says that newer
 # versions of OS X no longer create `~/Sites`, and creates it for a web server.
 #
+# A setup script of 2011 writes `0x08000100:0` in `~/.CFUserTextEncoding`, to
+# fix how Quick Look shows UTF-8 text. Three weeks later, it put that line in a
+# comment, as Adobe Illustrator CS5 then failed to save files. A report of 2013
+# says that the apps of Adobe Creative Cloud broke too. On macOS 27.3.1, the
+# `.CFUserTextEncoding` of `English.lproj` held `0:0`, and that of an account
+# `0x0:0x0`.
+#
 # The plan of a setup of 2026 tests it on a new account, which
 # `sudo dscl . -create /Users/test` alone creates. On macOS 27.3.1, the manual
 # page of `dscl` says that `create` with a record path alone creates the

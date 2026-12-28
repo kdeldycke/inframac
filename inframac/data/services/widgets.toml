@@ -84,6 +84,10 @@ first-seen = "27.2.1"
 #
 # A setup script turned Notification Center off in August 2016 with `launchctl unload -w /System/Library/LaunchAgents/com.apple.notificationcenterui.plist`, then `killall NotificationCenter`. In April 2017, when macOS 10.12 was current, it put both commands in comments, with the note that Apple removed that setting.
 #
+# Reports on OS X 10.10.1 and 10.10.3 say that `launchctl unload -w` of its property list turned Notification Center off, but kept its icon in the menu bar. Reports on macOS 10.12.4 say that the unload no longer turned it off, also with SIP off and after a restart, and a report on a beta of macOS 10.13 says that the notifications still came. A report on macOS 10.12 says that a click on the icon of Siri in the menu bar did nothing. A reply says that `launchctl load -w` of the property list of this agent, then `killall NotificationCenter`, gave Siri back.
+#
+# A report on macOS 15.5 says that `launchctl load -w` of its property list no longer turned Notification Center back on, and runs `launchctl enable gui/{uid}/com.apple.notificationcenterui` instead. On macOS 27.3.1, the label of the agent ends in `.agent`: `launchctl print gui/501/com.apple.notificationcenterui` printed `Could not find service "com.apple.notificationcenterui" in domain for user gui: 501`, and exited with 113.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 120 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/NotificationCenter.app/Contents/MacOS/NotificationCenter"
 starts = ["kept alive", "on demand"]

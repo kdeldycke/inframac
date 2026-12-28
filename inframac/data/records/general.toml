@@ -7,6 +7,11 @@
 # A setup script of 2022 writes this key as `true` in `NSGlobalDomain`: no test
 # checked it there.
 #
+# A report of 2024 says that AppKit also reads
+# `NSWindowShouldDragOnGestureFeedback`, which makes a window bounce a little at
+# such a drag, and turns it off with `false` in the global domain. The shared
+# cache of macOS 27.3.1 carries that key beside this one: no test checked it.
+#
 # ```{todo}
 # In an `owner` session of macOS 27.3, start an app after this record, and
 # check which keys drag its window from any point: Control-Command, as a report
@@ -246,6 +251,9 @@ value = 0.0
 roles = ["owner"]
 
 # Increase window resize speed for Cocoa applications
+#
+# A setup script stopped writing this key in November 2014, as OS X 10.10
+# ignored it. It wrote the key again in December 2014, as OS X 10.10.1 read it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSWindowResizeTime"
@@ -918,6 +926,25 @@ roles = ["owner"]
 
 # Display ASCII control characters using caret notation in standard text views
 # Try e.g. `cd /tmp; unidecode "\x{0000}" > cc.txt; open -e cc.txt`
+#
+# A report on OS X 10.10.1 says that with this key at `true`, Mail froze while
+# it scrolled its list of messages, where another report on that version saw no
+# freeze. Reports of 2014 to 2016 say that Finder quit when Quick Look or a
+# thumbnail read some files, with
+# `!!! _NSGlyphTreeInsertGlyphs glyph index issue 2` in the log. Another report
+# says that Notification Center quit at each start, while the crash reporter
+# took 30 to 40% of the CPU. Reports say that
+# `defaults delete NSGlobalDomain NSTextShowsControlCharacters` fixed these
+# problems. A report on macOS 10.12 says that TextEdit showed a file of four
+# Control-A characters as ten carets, and that an edit of such a file broke the
+# display. The shared cache of macOS 27.3.1 carries the key.
+#
+# ```{todo}
+# In an `owner` account of a test Mac with macOS 27.3, with this record applied,
+# scroll a long list of messages in Mail, and open in TextEdit a file of four
+# Control-A characters. If Mail freezes, or TextEdit shows more carets than the
+# file holds characters, retire this record, with that result in `tested`.
+# ```
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSTextShowsControlCharacters"
