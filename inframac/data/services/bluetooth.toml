@@ -100,6 +100,18 @@ added = "26.7.2"
 #
 # On a laptop under macOS 27.3.1, `ifconfig -l` lists `awdl0`, `llw0` and `nan0`, and no `p2p0`. The manual page of `wifip2pd` says that it sets up the Wi-Fi interface for peer-to-peer protocols. Its binary carries names for AWDL and for NAN, the protocol of Wi-Fi Aware, like `monitorAWDLState` and `createNANPublish`.
 #
+# A tool of 2026 that holds `awdl0` down says that, while the interface is down, AirDrop, Sidecar, Universal Control, iPhone Mirroring, wireless Continuity Camera and the unlock with an Apple Watch do not work. AirPlay then reaches only a device on the same Wi-Fi network.
+#
+# The tool says that, for AWDL, the Wi-Fi radio leaves the channel of the access point at intervals, to listen on the AWDL channels 6, 44 and 149, and that the traffic waits meanwhile. It adds that with the access point on the 5 GHz channel 44 or 149, the radio spends less time away from that channel, but still leaves it.
+#
+# The tool also says that macOS has no setting to turn AWDL off, and that `ifconfig awdl0 down` does not last: macOS brings the interface up again. Its LaunchDaemon clears the `IFF_UP` flag of `awdl0`, then clears it again at each `RTM_IFINFO` message of a routing socket that shows the flag set.
+#
+# ```{todo}
+# On a server, where a record turns this daemon off, read the flags of `awdl0` and add them to this note. If the interface is up, run `ifconfig awdl0 down` as root, then read the flags each minute for 10 minutes. If the interface stays down, add a record that takes it down at each startup of a server.
+# ```
+#
+# A test of the tool, on a MacBook Air with M2 under macOS 27.2, sent a ping to the gateway every 100 ms, over the 5 GHz channel 40 of an access point. It ran 60 seconds with `awdl0` left to macOS, then 60 seconds with the interface held down, two times. Left to macOS, 84 and 143 replies of 600 pings took more than 30 ms, and the 95th percentile was 81.8 and 77.6 ms. Held down, no reply took more than 30 ms, and the 95th percentile was 5.7 and 5.3 ms. The median went from 3.6 and 4.5 ms to 2.8 and 2.9 ms.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/libexec/wifip2pd"
 starts = ["on demand"]

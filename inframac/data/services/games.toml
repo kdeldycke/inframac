@@ -10,6 +10,10 @@ first-seen = "27.2.1"
 description = "Shares the game controllers between the apps."
 
 [daemon."com.apple.gamepolicyd"]
+# A tool of 2026 says that macOS offers Game Mode to an app whose `Info.plist` sets `LSApplicationCategoryType` to `public.app-category.games`, or `LSSupportsGameMode` to `true`. On macOS 27.3.1, this daemon links the private framework `GamePolicyFoundation`. Next to its type `GamePolicyFoundation.GameModeStatus`, the shared cache carries the labels of seven ways to identify a game, before `Identification failed`: `Plist category type`, `LSSupportsGameMode (Info.plist)`, `App Store genre (6014)`, `Allow-listed process path`, `Allow-listed process name`, `Allow-listed bundle identifier` and `Auto Game Mode enrollment`.
+#
+# The shared cache of macOS 27.3.1 also carries the warning `LSSupportsGameMode key not found in Info.plist. This key will become required to be eligible for Game Mode in a future OS release.`
+#
 # On a server under macOS 27.2.1, with SIP on, it held 17 MB, for the system.
 program = "/usr/libexec/gamepolicyd"
 starts = ["on an event", "on demand"]

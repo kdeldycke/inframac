@@ -730,6 +730,13 @@ installs the package of the AWS CLI with `-target CurrentUserHomeDirectory`, and
 a choice that sets its location to `~/.local`, with no `sudo`. No test checked a
 package of a cask that way.
 
+On macOS 27.3.1, the manual page of `pkgbuild` says that `BundleIsRelocatable`,
+in the component property list of a package, makes the installer search for an
+app that the person moved, and update it at its new place. It adds that the key
+is false by default in a package that `pkgbuild` builds on macOS 27 or later.
+So a package built on an older macOS, like that of a cask, can update a copy of
+its app outside `/Applications`.
+
 In Homebrew 7.0.22, `bin/brew` reads only the lines of a `brew.env` file that
 set a `HOMEBREW_` variable, `SUDO_ASKPASS` or a proxy variable. It then starts
 Homebrew with a fixed list of variables and each `HOMEBREW_` variable, but
