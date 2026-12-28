@@ -32,7 +32,9 @@ roles = ["owner"]
 # On a Mac under macOS 27.3.1 in dark mode, with auto mode on,
 # `defaults read -g AppleInterfaceStyle` printed `Dark`. A setup playbook of
 # 2019 writes that string to turn dark mode on: no test checked whether the
-# session switches before its next login.
+# session switches before its next login. A command-line tool of 2019 wrote
+# `Light` there to turn dark mode off: no test checked how macOS reads that
+# value.
 #
 # In light mode, the global domain holds no `AppleInterfaceStyle`. On macOS
 # 27.3.1, `defaults read -g AppleInterfaceStyle` then exits with status 1, and
@@ -105,6 +107,10 @@ roles = ["owner"]
 # `/Library/Preferences/.GlobalPreferences.plist`, as root, for a shortcut that
 # turns the dark mode on or off: Control-Option-Command-T. No system binary of
 # macOS 27.3.1 carries that key either, so the write changes nothing.
+#
+# A command-line tool of 2019 set `NSFullScreenDarkMenu` of the global domain to
+# the same value as its dark mode. No system binary of macOS 27.3.1 carries that
+# key either, so the write changes nothing.
 
 # Setup scripts set `AppleFontSmoothing` of the global domain to 1 or 2, for
 # subpixel font rendering on screens that Apple did not make. A script of 2026
@@ -123,7 +129,11 @@ roles = ["owner"]
 # 2025 adds the word `Other` after them, for a color of its own. A script of
 # 2026 writes the name `Purple` there, after `0.968627 0.831373 1.000000`. The
 # shared cache of macOS 27.3.1 carries both keys, and `screencapture` the
-# second: no test checked what they change.
+# second: no test checked what they change. A command-line tool of 2019 also
+# writes the three numbers to `AppleOtherHighlightColor` of
+# `com.apple.systempreferences`. On macOS 27.3.1, the Appearance pane of System
+# Settings and its extension of intents carry that key: no test checked which
+# domain they read.
 #
 # On macOS 10.15, the General pane of System Preferences holds the box
 # *Use font smoothing when available*. A setup tool of 2020 for that version
@@ -183,7 +193,9 @@ roles = ["owner"]
 
 # Set sidebar icon size to medium: 1 sets it to small, and 3 to large. The
 # Appearance pane of macOS 27.3.1 carries this key. A preferences app of 2026
-# says that medium is the default of macOS: no test checked it.
+# says that medium is the default of macOS: no test checked it. A command-line
+# tool of 2019 writes the same value to `NSNavPanelIconViewIconSizeForOpenMode`,
+# which no system binary of macOS 27.3.1 carries, so that write changes nothing.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSTableViewDefaultSizeMode"
@@ -238,6 +250,13 @@ domain = "NSGlobalDomain"
 key = "NSUseAnimatedFocusRing"
 value = false
 roles = ["owner", "admin", "guest"]
+
+# A pull request of 2016 for a command-line tool writes three keys of the
+# tooltips in the global domain: `NSInitialToolTipDelay`, the delay before a
+# tooltip shows, `NSToolTipAutoWrappingDisabled` and `NSToolTipsFontSize`. It
+# also writes `NSDraggingAutoscrollDelay`, the delay before a view scrolls when
+# a drag reaches its edge. The shared cache of macOS 27.3.1 carries the four
+# keys: no test checked them.
 
 # Adjust toolbar title rollover delay
 #
@@ -369,6 +388,12 @@ roles = ["admin", "guest"]
 # `NSWorkspace` reported no reduced transparency. The records write the four
 # keys, as the pane does. A preferences app of 2026 says that a write of a key
 # of `com.apple.universalaccess` applies after a new login: no test checked it.
+#
+# A command-line tool of 2025 writes and reads `ReduceTransparency`, with an
+# uppercase `R`, in this domain. On macOS 27.3.1, the shared cache carries that
+# name too, while the Dock, MenuBarAgent, App Store, Weather and the shared
+# cache carry `reduceTransparency`: no test checked whether the uppercase name
+# changes anything.
 #
 # On macOS 26.1, Apple added a choice of Clear or Tinted for Liquid Glass, and
 # on macOS 27, a slider from ultraclear to fully tinted. A report says that on
@@ -642,8 +667,10 @@ tested = { "27.2.1" = "works" }
 # `desktop`, and holds no class for a Space.
 #
 # A setup script of 2026 says that `every desktop` of System Events holds the
-# desktops of the active Space only. So it writes its picture in each `Desktop`
-# and `Linked` entry of the store, for all Spaces and displays, and leaves the
+# desktops of the active Space only. Reports on macOS 12 say the same: a write
+# of the picture to `every desktop` changed it on each display, and the other
+# Spaces kept their own. So the script writes its picture in each `Desktop` and
+# `Linked` entry of the store, for all Spaces and displays, and leaves the
 # `Idle` entries of the screen saver. In the first item of `Choices`,
 # `Provider` takes `com.apple.wallpaper.choice.image`, and `Configuration` a
 # binary property list:
@@ -668,6 +695,12 @@ tested = { "27.2.1" = "works" }
 # each Space can stall for several seconds. The script names no version of
 # macOS, and its claim goes against the black wallpaper of this file, which
 # waits for the end of the session.
+#
+# A command-line tool of January 2026 sets the picture of every desktop with
+# System Events, then empties the `Spaces` and `Displays` dictionaries of the
+# store and stops `WallpaperAgent`, so that the picture reaches each Space. A
+# report of the same month says that the new picture then showed for less than a
+# second, and the old one came back.
 #
 # ```{todo}
 # In an `admin` session of macOS 27.3, write a picture in the store while
@@ -697,6 +730,16 @@ tested = { "27.2.1" = "works" }
 # the tables `pictures`, `spaces`, `displays`, `preferences` and `data`. In an
 # account under that version, `~/Library/Application Support/Dock` did not
 # exist, and `com.apple.wallpaper` held `SonomaFirstRunMigrationPerformed` at 1.
+#
+# Reports on macOS 10.13.6, 10.14 and 10.15 say that this update, which writes
+# the path in each row of the table, left a black screen, then the default
+# picture. The Dock then failed to start, and Command-Tab, Mission Control and
+# the hot corners failed with it. System Preferences could no longer set a
+# picture. A move of `~/Library/Application Support/Dock` to the Trash, then a
+# restart, fixed it, and so did a delete of `desktoppicture.db` alone. A report
+# of 2020 says that the table also holds the folder of the picture and other
+# values, which such an update overwrites. A report on macOS 10.15 shows
+# `Error: no such table: data` for that update.
 #
 # A setup script of 2013 sets the picture with the `Background` dictionary of
 # `com.apple.desktop`, whose `default` entry holds `ImageFilePath`. On macOS
@@ -768,6 +811,12 @@ tested = { "27.2.1" = "works" }
 # the log line
 # `%s | ApplePersistence = -1 or 0 setting returnAppsEnabled to NO prefValue:%ld`:
 # no test checked it.
+#
+# A pull request of 2016 for a command-line tool sets `ApplePersistence` to
+# `false` and `AutosavingDelay` to 0 in the global domain, to turn off the
+# versions of documents. It also deletes `/.DocumentRevisions-V1*` as root.
+# TextEdit of macOS 27.3.1 carries `AutosavingDelay`, and a scan cannot tell for
+# other binaries, as the name has 15 bytes: no test checked it.
 #
 # A setup script of 2012 says that with this record, the logout dialog still
 # shows its checkbox as on. On macOS 27.3.1, that checkbox reads
@@ -1074,7 +1123,9 @@ roles = ["owner"]
 # On macOS 27.3.1, the Keyboard settings carry one setting for the smart quotes
 # and the smart dashes, *Use smart quotes and dashes*. A setup playbook of 2019
 # says that this setting writes this key and
-# `NSAutomaticQuoteSubstitutionEnabled`: no test checked it.
+# `NSAutomaticQuoteSubstitutionEnabled`: no test checked it. A pull request of
+# 2016 also writes `WebAutomaticDashSubstitutionEnabled` in the global domain.
+# The shared cache of macOS 27.3.1 carries that key: no test checked it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticDashSubstitutionEnabled"

@@ -66,6 +66,8 @@ added = "15.8.2"
 #
 # On macOS 27.2.1, each account keeps its Trash in `~/.Trash`. On a desktop, that folder carried the access control entry `group:everyone deny delete`. A report says that, on macOS 10.13.6, once a script had deleted that folder, Finder deleted each file at once, without the Trash. A script of 2018 from a dotfiles repository empties the Trash as root, and deletes that folder to do so. It also deletes `/Volumes/*/.Trashes`, to empty the Trash of the other volumes.
 #
+# Reports of 2017, one on OS X 10.11.6, and of 2018 say that an empty of `~/.Trash` left in the Trash the files of removable and encrypted volumes. Each volume keeps them in its own `.Trashes` folder, in a folder named after the user ID of the account. A report of 2021 says that a terminal app without Full Disk Access read no file in `~/.Trash`.
+#
 # On macOS 27.3.1, Finder keeps the folders of Go > Recent Folders in the `FXRecentFolders` key of `com.apple.finder`, each with its name and a bookmark. It keeps the last path typed in Go > Go to Folder in `GoToField`, and the earlier ones in `GoToFieldHistory`. On a laptop under that version, `RecentMoveAndCopyDestinations` held 10 folders as `file://` URLs, and `FXConnectToLastURL` a `vnc://` address: no test checked when Finder writes these two keys.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 242 MB, in the sessions of 2 accounts.

@@ -52,6 +52,11 @@ roles = ["base"]
 # `AlwaysShowDeletedBackupsWarning`, to notify the deletion of old backups. On
 # macOS 27.3.1, `ManagedClient` and the shared cache carry the first, and only
 # the shared cache carries the second: no test checked them.
+#
+# A pull request of 2016 sets `TMShowUnsupportedNetworkVolumes` of
+# `com.apple.systempreferences` to `true`, to back up to network volumes that
+# Time Machine does not support. No system binary of macOS 27.3.1 carries that
+# key, so the write changes nothing.
 
 # A setup playbook of 2026 adds a disk as a destination with
 # `tmutil setdestination -a` and the mount point of its volume. On macOS 27.3.1,

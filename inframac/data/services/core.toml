@@ -1396,6 +1396,8 @@ description = "Manages the temperature of the hardware."
 # On a laptop under macOS 27.3.1, `pmset -g therm` printed `Note: No thermal warning level has been recorded`, and the same note for the performance warning level and the CPU power status. `OSThermalNotification.h` of the SDK of that version names the levels that the notification `com.apple.system.thermalpressurelevel` carries on macOS: 0 for nominal, 1 for moderate, 2 for heavy, 3 for trapping and 4 for sleeping. `notifyutil -g` read 0 for that name, as it does for a name that no process posts.
 #
 # A dotfiles repository of 2026 reads the temperature of the CPU die with `sudo powermetrics --samplers smc`. On a laptop under macOS 27.3.1, `powermetrics -h` lists no `smc` sampler, and its `thermal` sampler gives the thermal pressure notifications. With no root, `powermetrics --samplers smc` stopped with `powermetrics: unrecognized sampler: smc` and the exit code 64.
+#
+# A pull request of October 2026 says that on macOS 26.6.2, on a Mac16,5, `powermetrics` printed `powermetrics: unrecognized sampler: smc` too. A comment of 2016 reads the speed of the fans as root, from the `Fan speed` line of `spindump 1 1 -nofile -stdout`. On macOS 27.3.1, the shared cache carries the format of that line, `Fan speed:` and `%d rpm`, beside `startFanSpeed` and `endFanSpeed`: no test checked it.
 program = "/usr/libexec/thermalmonitord"
 starts = ["kept alive", "on an event"]
 added = "15.8.2"
@@ -1626,6 +1628,8 @@ description = "XProtect and malware removal checks."
 # On a Mac under macOS 27.3.1 with Remote Management off, `/var/db/RemoteManagement` did not exist either: `ARDAgent` carries that path. A report on macOS 15 reads the file `com.apple.RemoteManagement.plist` of that folder as the sign that Remote Management is on.
 #
 # `kickstart -configure` writes the privileges of an account to the `naprivs` attribute of its record in the local directory, as a signed 32-bit integer: `dscl . -list /Users naprivs` lists them. The bit `0x80000000` gives access, and `0x40000000` shows the user at the screen that someone observes or controls it. The low bits, from `0x00000001` for text messages to `0x00000100` for observe only, give the actions. For all local accounts, it writes `ARD_AllLocalUsers` and `ARD_AllLocalUsersPrivs` to `/Library/Preferences/com.apple.RemoteManagement.plist`. The four computer info fields go to `Text1` to `Text4` of `/Library/Preferences/com.apple.RemoteDesktop.plist`.
+#
+# A pull request of 2022 says that System Preferences of macOS 12 no longer offers the option `-ShowObserve` of `kickstart`, which sets the bit `0x40000000`. It also says that the menu extra of Remote Management shows while someone observes the Mac, with that bit or without it.
 #
 # `tccstate`, in `ARDAgent.app/Contents/Support`, prints a property list whose `screenCapture` and `postEvent` keys say whether Screen Sharing holds its two privacy permissions. `kickstart -activate` reads it, and prints a line for each missing one: see [Before you start](../tutorials/server.md#before-you-start).
 #
@@ -1963,6 +1967,7 @@ first-seen = "27.2.1"
 description = "Finds and opens apps and documents (Launch Services)."
 
 [agent."com.apple.netauth.user.auth"]
+# A pull request of 2016 sets `UseDefaultName` to `true` and `DefaultName` to a name in `com.apple.NetworkAuthorization` of the account, for the default user name of a connection to a server. It deletes both keys to go back. On macOS 27.3.1, `NetAuthSysAgent` carries both keys and that domain: no test checked them.
 program = "/System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthSysAgent"
 starts = ["on demand"]
 sessions = ["Background"]

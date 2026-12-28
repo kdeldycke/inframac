@@ -42,7 +42,10 @@ restart = ["Finder"]
 # Setup scripts also set `AnimateInfoPanes`, `AnimateSnapToGrid` and
 # `FXEnableSlowAnimation` of this domain to `false`, keys that Finder of
 # macOS 27.3.1 carries, and `QLEnableSlowMotion`, which its shared cache
-# carries. No test checked what they change.
+# carries. No test checked what they change. A pull request of 2016 also writes
+# `AnimateWindowZoom` and `ZoomRects` of this domain. Finder of macOS 27.3.1
+# carries the first key, and a scan cannot tell for the second, a name of 9
+# bytes.
 [[defaults]]
 domain = "com.apple.finder"
 key = "DisableAllAnimations"
@@ -231,6 +234,17 @@ key = "ShowPathbar"
 value = false
 roles = ["owner", "admin"]
 restart = ["Finder"]
+
+# A pull request of 2016 writes four keys of Quick Look in `com.apple.finder`:
+# `QLHidePanelOnDeactivate`, to hide the panel when another app becomes active,
+# `AutoStopWhenSelectionChanges` and `AutoStopWhenScrollingOffBounds`, to stop
+# a preview that plays when the selection changes or when the item scrolls out
+# of view, and `QLInlinePreviewMinimumSupportedSize`, the smallest size of an
+# icon that shows a play button. The shared cache of macOS 27.3.1 carries the
+# four keys: no test checked whether Finder reads them. The same pull request
+# writes `ClickThroughDestroysSelection`, for a click into a window of Finder
+# that clears its selection: no system binary of that version carries that key,
+# so the write changes nothing.
 
 # Setup scripts set `ShowSidebar` to `true`, to show the sidebar of the windows
 # of Finder. Finder of macOS 27.3.1 carries that key: no test checked it. On a
@@ -437,13 +451,18 @@ roles = ["owner"]
 # They also carry `com.apple.digihub.blank.bd.appeared` and
 # `com.apple.digihub.bd.video.appeared`, for a Blu-ray disc. The strings of
 # these settings give the choices *Ask What to Do* and *Ignore*, an app to open
-# and a script to run: no test checked which choice `action` 1 picks.
+# and a script to run: no test checked which choice `action` 1 picks. A pull
+# request of 2016 writes these keys as root, in
+# `/Library/Preferences/com.apple.digihub`, with `action` at 1 when the Mac must
+# do nothing, and at 2 when it must open a window for the disc.
 
 # Setup scripts also set `skip-verify`, `skip-verify-locked` and
 # `skip-verify-remote` of `com.apple.frameworks.diskimages` to `true`, to skip
 # the check of a disk image when it opens. No system binary of macOS 27.3.1
 # carries the last two. `skip-verify` is in several system binaries, like
-# `storagekitd`, `asr` and the shared cache: no test checked what it changes.
+# `storagekitd`, `asr` and the shared cache: no test checked what it changes. A
+# pull request of 2016 also writes `skip-idme` there: a scan cannot tell for
+# that name of 9 bytes.
 # The manual page of `hdiutil` of that version names the three keys, and
 # `skip-previously-verified`, as the preferences of `-[no]verify` of
 # `hdiutil attach`. It says that by default, `attach` checks an image that holds
@@ -623,6 +642,14 @@ domain = "com.apple.NetworkBrowser"
 key = "BrowseAllInterfaces"
 value = true
 roles = ["owner"]
+
+# A pull request of 2016 shares the disc drives of the Mac with other Macs: it
+# sets `ODSSupported` and `EnableODiskBrowsing` of `com.apple.NetworkBrowser` to
+# `true`, and loads `/System/Library/LaunchDaemons/com.apple.ODSAgent.plist`.
+# On macOS 27.3.1, the shared cache carries `EnableODiskBrowsing`, and a scan
+# cannot tell for `ODSSupported`, a name of 12 bytes. That folder holds no
+# property list of `com.apple.ODSAgent`, a label that the Sharing settings and
+# `writeconfig` still carry.
 
 # Turn off AirDrop in Finder, in the accounts that share no files. On macOS
 # 27.2.1, with `sharingd` in the session, Finder left AirDrop out of its sidebar
@@ -811,6 +838,11 @@ viewOptionsVersion = 1
 # A setup script of 2020 sets `GroupBy` of `DesktopViewSettings` to `Kind`, and
 # `arrangeBy` of its icon view to `dateAdded`. Finder of macOS 27.3.1 carries
 # `GroupBy` and `dateAdded`: no test checked what these values change.
+#
+# A command-line tool of 2025 writes
+# `DesktopViewSettings.IconViewSettings.iconSize` of `com.apple.finder` at 64
+# with `defaults write`, to size the icons. No system binary of macOS 27.3.1
+# carries that name whole, so that write changes nothing.
 #
 # In a new `owner` account with the five keys of these records alone, Finder of
 # macOS 27.3.1 read the keys that the table lacked as zero: its windows showed

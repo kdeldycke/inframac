@@ -31,6 +31,20 @@ roles = ["owner"]
 
 # A dotfiles repository of January 2026 says that this key goes from 0 to 5, and
 # that a larger value scrolls faster: no test checked it.
+#
+# A pull request of 2016 sets the speed of scrolling with
+# `com.apple.mouse.scrolling` for the mouse, and `com.apple.trackpad.scrolling`
+# for the trackpad, in the global domain. No system binary of macOS 27.3.1
+# carries the first key, so that write changes nothing. The shared cache carries
+# the second: no test checked it.
+#
+# The same pull request turns the momentum of scrolling on or off with
+# `TrackpadMomentumScroll` in both domains of the trackpad, and
+# `MouseMomentumScroll` in `com.apple.driver.AppleBluetoothMultitouch.mouse`.
+# In `com.apple.AppleMultitouchTrackpad`, it writes the key with a space at its
+# end, a name that no system binary carries. On macOS 27.3.1, the Trackpad
+# settings carry `TrackpadMomentumScroll`, and the Accessibility settings carry
+# `MouseMomentumScroll`: no test checked them.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.scrollwheel.scaling"

@@ -72,6 +72,8 @@ description = "The daemon of Find My."
 #
 # On macOS 27.3.1, `defaults` adds the host UUID to the name of a domain in a `ByHost` folder. As root, the path `/var/db/locationd/Library/Preferences/ByHost/com.apple.locationd` then wrote the file of `locationd`. The path that ends with `.{uuid}`, like the second write of the setup script of 2019, wrote a new file, `com.apple.locationd.{uuid}.{uuid}.plist`, which `locationd` did not read.
 #
+# A pull request of 2016 turns Location Services off with `DisableLocationServices` at `true` in `com.apple.MCX`, and `LocationServicesEnabled` at `false` in `com.apple.locationd`, in the domains of the account, then unloads this daemon with `launchctl unload -w`. On macOS 27.3.1, `ManagedClient` carries `DisableLocationServices`: no test checked whether a write outside a profile changes anything.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 21 MB, for the system.
 program = "/usr/libexec/locationd"
 starts = ["kept alive", "every 86400 s", "on an event", "on demand"]

@@ -105,6 +105,13 @@ tested = { "27.3.1" = "works" }
 # under that version, a record of a machine file wrote it as root, and the
 # domain held it.
 #
+# A pull request of 2016 also writes that message to the NVRAM variable
+# `good-samaritan-message`. It then touches the folder
+# `/System/Library/Caches/com.apple.corestorage/EFILoginLocalizations`, so
+# that the FileVault screen of a CoreStorage volume shows the message. On macOS
+# 27.3.1, `FindMyMacd` and the shared cache carry `good-samaritan-message`: no
+# test checked what reads that variable.
+#
 # A setup script of 2023 sets `HideUserAvatarAndName` to `false` in the file of
 # these records, to show the name and the photo of the user at the login
 # window, and says that macOS shows them by default. On macOS 27.3.1,

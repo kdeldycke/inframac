@@ -136,6 +136,12 @@ setting = "LocalHostName"
 root = true
 roles = ["base"]
 
+# A pull request of 2016 also writes the name to `ServerDescription` of
+# `/Library/Preferences/SystemConfiguration/com.apple.smb.server`, beside
+# `NetBIOSName`. On macOS 27.3.1, `configd`, `netbiosd` and the shared cache
+# carry that key. The same pull request runs `systemsetup -setlocalsubnetname`,
+# which the manual page of `systemsetup` of that version lists, to set the
+# local subnet name. No test checked what either step changes.
 [[machine-name]]
 setting = "NetBIOSName"
 root = true

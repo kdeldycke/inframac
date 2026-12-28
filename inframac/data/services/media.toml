@@ -28,7 +28,7 @@ first-seen = "27.2.1"
 [daemon."com.apple.audio.coreaudiod"]
 # Reports say that after the update to macOS 26, a restart of `coreaudiod` with `sudo killall coreaudiod` stopped crackles in the sound. Another report says that, during heavy builds, the restart helped only for a while.
 #
-# From 2020 to 2025, a setup script kept a shell alias to fix the sound. It stops `coreaudiod` with `sudo pkill coreaudiod`, then [`com.apple.bluetoothaudiod`](com.apple.bluetoothaudiod.md) with `sudo pkill -9 bluetoothaudiod`. It names no symptom. In 2021, another setup script added a shell function to fix the sound. It runs `sudo launchctl stop com.apple.audio.coreaudiod`, then `sudo launchctl start com.apple.audio.coreaudiod`, and names no symptom either.
+# From 2020 to 2025, a setup script kept a shell alias to fix the sound. It stops `coreaudiod` with `sudo pkill coreaudiod`, then [`com.apple.bluetoothaudiod`](com.apple.bluetoothaudiod.md) with `sudo pkill -9 bluetoothaudiod`. It names no symptom. In 2021, another setup script added a shell function to fix the sound. It runs `sudo launchctl stop com.apple.audio.coreaudiod`, then `sudo launchctl start com.apple.audio.coreaudiod`, and names no symptom either. A command-line tool added the same two commands in March 2021, for sound that gets choppy.
 #
 # Since 2018, a dotfiles repository keeps a shell function to reload the sound driver. It runs `sudo kextunload`, then `sudo kextload`, on `/System/Library/Extensions/AppleHDA.kext`, and names no symptom. On a laptop under macOS 27.3.1, `/System/Library/Extensions` holds no `AppleHDA.kext`. The manual pages of `kextunload` and `kextload` mark both commands as deprecated, and name `kmutil unload` and `kmutil load` in their place.
 #

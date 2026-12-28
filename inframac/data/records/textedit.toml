@@ -103,6 +103,15 @@ roles = ["desktop", "owner"]
 # `com.apple.DiskUtility` to `true`, for the debug menu of Disk Utility. No
 # system binary of macOS 27.3.1 carries either key, so a write of them changes
 # nothing.
+#
+# A pull request of 2016 also writes `DUShowEveryPartition` and
+# `DUShowUnsupportedNetworks` of that domain, to show hidden partitions and
+# unsupported networks, and `expert-mode` of `com.apple.diskcopy`. No
+# system binary of macOS 27.3.1 carries the first two keys or that domain. The
+# same pull request turns on the debug menus of Photo Booth, with
+# `EnableDebugMenu` of `com.apple.PhotoBooth`, and of Books, with
+# `BKShowDebugMenu` of `com.apple.iBooksX`. Photo Booth and Books of that
+# version carry these keys: no test checked them.
 
 # QuickTime Player is sandboxed: it keeps its settings in its container.
 [[container]]
