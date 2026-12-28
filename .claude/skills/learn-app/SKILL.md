@@ -129,6 +129,7 @@ A key that the user keeps at its default ends nowhere. Tie each behavior to the 
    - The Settings window shows the value: ask the user to look.
    - Write the value while the app runs, then read the domain back after a quit of the app. A value that went back to the old one means that the app writes its domain from memory: add `closed`.
    - A value that the app shows only after a start takes `restart`.
+   - A value that the app still ignores after a start, while `defaults read` prints it, takes `restart = ["cfprefsd"]`. On macOS 27.3.1, the `cfprefsd` of the account kept the value of the last click in the App Store through each start of the app and a new login.
    - A key written before the first launch holds, when a record relies on it.
    - A setting that iCloud syncs does not come back from another Mac.
 
