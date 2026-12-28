@@ -602,6 +602,12 @@ tested = { "27.2.1" = "works" }
 
 # Expand the following File Info panes:
 # “General”, “Open with”, and “Sharing & Permissions”
+#
+# On macOS 27.3.1, the Finder binary carries each key of this record after the
+# name of a view of the Get Info window, like `OpenWith` after
+# `InfoWindowOpenWithView`. In the same way, it carries `MetaData` after
+# `InfoWindowMoreInfoView`, `Comments` after `InfoWindowCommentsView` and
+# `Preview` after `InfoWindowPreviewView`. No test checked these three keys.
 [[defaults]]
 domain = "com.apple.finder"
 key = "FXInfoPanesExpanded"

@@ -1010,6 +1010,14 @@ roles = ["desktop"]
 # bundle holds `Contents/_MASReceipt/receipt`. On a Mac under macOS 27.3.1,
 # iMovie held that file, owned by root, and Safari held none.
 #
+# A setup engine of 2025 planned to check each install from the App Store with
+# `system_profiler -json SPApplicationsDataType`, where such an app has
+# `mac_app_store` as its `obtained_from`. On a Mac under macOS 27.3.1, that
+# report gave each of 372 apps one of four values: `apple`,
+# `identified_developer`, `mac_app_store` or `unknown`. The 3 apps at
+# `mac_app_store`, iMovie among them, were the only ones whose bundle held
+# `Contents/_MASReceipt/receipt`.
+#
 # A dotfiles repository of December 2026 says that each iPhone or iPad app of
 # the App Store on its Mac held a `Wrapper` folder and a `WrappedBundle` item,
 # and no `Contents/Info.plist`. No test checked it.

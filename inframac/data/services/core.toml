@@ -1597,6 +1597,8 @@ description = "Frees purgeable space, like old local snapshots, when the disk fi
 #
 # A report on OS X 10.9 says that `cfprefsd` caches the preferences from that version, so a change that `PlistBuddy` writes in a preferences file takes effect only after `killall cfprefsd`.
 #
+# In June 2025, a setup engine stopped `cfprefsd` with `killall` after its `defaults write` commands. Two days later, its author said that this stop sometimes changes the values that `cfprefsd` holds, and named no version of macOS. The engine stopped `cfprefsd` until September 2025, when its writes went through the preferences API of CoreFoundation. No test checked these claims.
+#
 # Setup scripts run `defaults read` on a domain after a change that `PlistBuddy` writes in its file. On a laptop under macOS 27.3.1, after a `defaults write` of a key in a scratch domain named by its path, `PlistBuddy` changed the value in the file, and `defaults read` printed the new value at once. No test checked a domain named by its name, or what an app that runs reads.
 #
 # A setup script of 2026 says that `cfprefsd` keeps the preferences of an account in memory, and can write over a file that changed behind it. So it says that `defaults write com.apple.dock autohide` is reliable, where `defaults write ~/Library/Preferences/com.apple.dock.plist autohide` is not. It also says that `cfprefsd` causes no such loss for the files of `/Library/Preferences`. The script makes these claims after a review of macOS 26.5.2 that ran no command.
