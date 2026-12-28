@@ -20,6 +20,17 @@ restart = ["Dock"]
 # under macOS 27.3.1, the Dock held the integer of this record. `check`
 # compares the types, so it reports a change for a float of the same value: no
 # test checked which type the size slider of Desktop & Dock writes.
+#
+# A setup of June 2026 writes this key and `largesize` as floats with the same
+# tool, and says that the Dock stores both as floats. The Dock payload of the
+# device management reference of macOS 27.3 lists both keys as integers.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, move the size slider and the magnification
+# slider of Desktop & Dock. Then read the type of each key with
+# `defaults read-type com.apple.dock tilesize` and the same command for
+# `largesize`. If both are floats, make these two records write floats.
+# ```
 [[defaults]]
 domain = "com.apple.dock"
 key = "tilesize"
@@ -38,6 +49,10 @@ restart = ["Dock"]
 # A setup of 2026 says that magnification had no effect on a Mac under
 # macOS 27.0.1, as `largesize` was 30, below the `tilesize` of 64. No test
 # checked it.
+#
+# The Dock payload of the device management reference of macOS 27.3 takes a
+# `largesize` from 16 to 128. A setup of June 2026 calls 128 the maximum of
+# magnification.
 [[defaults]]
 domain = "com.apple.dock"
 key = "largesize"
