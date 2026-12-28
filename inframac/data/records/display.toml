@@ -78,6 +78,66 @@ roles = ["desktop", "owner", "admin", "guest"]
 # a class that no header of the SDK of macOS 27.3 declares. The shared cache of
 # macOS 27.3.1 carries these three names: no test checked them.
 
+# A display tool of 2023 to 2025 sets the mode, the place, the rotation, the
+# mirroring and the brightness of each screen. It names no version of macOS. It
+# finds a screen by the UUID of `CGDisplayCreateUUIDFromDisplayID`, since some
+# screens of one model report no real serial number. It lists and sets the modes
+# with private functions of CoreGraphics, like
+# `CGSGetDisplayModeDescriptionOfLength` and `CGSConfigureDisplayMode`. Its code
+# says that `CGDisplayCopyAllDisplayModes` did not list the mode that
+# `CGDisplayCopyDisplayMode` gave as current. On a laptop under macOS 27.3.1,
+# the private list held the same modes as `CGDisplayCopyAllDisplayModes` with
+# the option `kCGDisplayShowDuplicateLowResolutionModes`. Each private
+# description took 212 bytes, with a scale of 1.0 or 2.0. Without the option,
+# the public list left out each mode with a scale of 2.0, the current one
+# included. On the external screen, 4 pairs of modes differed only in their
+# flags. In April 2024, a mode with a depth of 0 crashed the tool.
+#
+# The tool rotates a screen with `SLSSetDisplayRotation` of the private SkyLight
+# framework, with an angle of 0, 90, 180 or 270 degrees. It calls that function
+# after `CGCompleteDisplayConfiguration`, since a configuration of CoreGraphics
+# holds no rotation. The SDK of macOS 27.3 declares `CGDisplayRotation`, which
+# reads the angle, and no function that sets it. Up to June 2025, the tool
+# called `setOrientation:` of `MPDisplay`, a class of the private MonitorPanel
+# framework, made with `initWithCGSDisplayID:`. On macOS 27.3.1, SkyLight
+# exports `SLSSetDisplayRotation`, and `MPDisplay` has both methods. No test
+# rotated a screen.
+#
+# The tool turns a screen off with `CGSConfigureDisplayEnabled`, another private
+# function, in the configuration. Its readme says that macOS then removes the
+# screen from the configuration until a new connection of the screen or a
+# restart. Its code says that `CGConfigureDisplayFadeEffect` always answered
+# `kCGErrorNotImplemented`. The SDK of macOS 27.3 declares that function with no
+# deprecation. From June 2025, the tool sets the brightness from 0 to 1 with
+# `DisplayServicesSetBrightness`. It reads it with
+# `DisplayServicesGetBrightness`, which answers an error for a screen with no
+# brightness control. On a laptop under macOS 27.3.1, that call answered 0 and a
+# level for the built-in screen and for an external one. No test checked the
+# other claims.
+#
+# Its readme says that macOS takes a layout with a gap or an overlap between
+# screens, and then moves them. In the SDK of macOS 27.3,
+# `CGDisplayConfiguration.h` says that `CGConfigureDisplayOrigin` leaves no gap
+# and no overlap. It puts the screen as close as it can to the place asked. The
+# same header says that a new origin takes a screen out of its mirror set.
+#
+# The launch agent of the tool waits for the callback of
+# `CGDisplayRegisterReconfigurationCallback`. Its code says that macOS calls it
+# only while the process runs a run loop. So the agent calls
+# `NSApplicationLoad`, then `CFRunLoopRun`. In the SDK of macOS 27.3,
+# `CGDisplayConfiguration.h` says that the callback runs when the app listens
+# for events. It runs once for each online screen before a change, and again
+# after it. The code says that the opening of a closed laptop lid calls it
+# several times, so the agent waits for the screens to settle. From February
+# 2024, it also sets the screens when it starts: its code says that the layout
+# can be wrong at startup, before the agent runs.
+#
+# The tool lists the screens with `CGGetOnlineDisplayList`, since
+# `CGGetActiveDisplayList` leaves out a screen that mirrors another or that
+# sleeps. On a laptop under macOS 27.3.1, while its two screens slept, the
+# online list held both and the active list none. `CGDisplayIsActive` answered
+# false for both.
+
 # A login script of 2019 for computer labs sets the color profile of each screen
 # with a command-line tool. It says that the Displays pane of System Preferences
 # resets these profiles when it loads. No test checked it with System Settings

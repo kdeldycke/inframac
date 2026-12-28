@@ -19,8 +19,10 @@ The fact is the answer of the private DisplayServices framework for each screen
 that `NSScreen` lists, read once per account by a JavaScript for Automation
 script. The script runs in the session at the screen, so a record names the
 `gui-session` gate, and a script that lists no screen at all is an error. On
-macOS 27.3, DisplayServices reads and sets the switch of an external screen
-without root and without an entitlement, and `system_profiler
+macOS 27.3.1, `NSScreen` still listed the two screens of a laptop in display
+sleep, and the script read both of them. `CGGetActiveDisplayList` leaves such
+screens out. On macOS 27.3, DisplayServices reads and sets the switch of an
+external screen without root and without an entitlement, and `system_profiler
 SPDisplaysDataType` then shows the new value. Neither script needs the Screen
 Recording permission: on macOS 27.3, both worked from a terminal with that
 permission off.
