@@ -21,6 +21,19 @@ exactly one entry, and an entry may hold no `Authorized` key until a switch is
 set. An entry appears once the service first asks for the location: a record of
 a service without one is blocked.
 
+Reports of OS X 10.10 and macOS 10.12 show keys of two other forms:
+`com.apple.locationd.bundle-{path}` for a bundle of the system, and
+`com.apple.locationd.executable-{path}` for a program. On macOS 10.12, the
+key of the *Siri & Dictation* row was
+`com.apple.locationd.bundle-/System/Library/PrivateFrameworks/AssistantServices.framework`.
+On OS X 10.10, the entry of a program built on the Mac held its code directory
+hash in `Requirement`, like `cdhash H"{hash}"`. On macOS 27.3.1, the binary of
+`locationd` still carries both prefixes, and names like
+`com.apple.locationd.bundle-/System/Library/LocationBundles/Traffic.bundle`. A
+report on macOS 10.12 says that a change made with `defaults` needed a
+`killall -9` of `cfprefsd` and of `locationd` before `launchctl load` started
+`locationd` again.
+
 The change writes `Authorized` in place, which keeps the owner `_locationd` and
 the mode of the file, then stops `locationd`, which launchd starts again at
 once. On macOS 27.2.1 with SIP off, a running `locationd` did not read the file

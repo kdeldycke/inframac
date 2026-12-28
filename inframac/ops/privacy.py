@@ -22,6 +22,32 @@ of a program or the bundle ID of an app, as the database lists it. The record
 reads the services of the system database only, not those of an account, like
 the camera.
 
+Each account can have a database of its own,
+`~/Library/Application Support/com.apple.TCC/TCC.db`, whose path `tccd` of
+macOS 27.3.1 still carries. A tool of 2015 for OS X 10.8 to 10.11 wrote the rows
+of four services there, which the account could write itself: `AddressBook` for
+Contacts, `Calendar`, `Reminders`, and `Ubiquity` for iCloud. Only root could
+write Accessibility, in the system database. The tool says that a database
+appears only once an app asks for one of its services. On macOS 27.3.1, `tccd`
+still carries these five services, and the system database holds the
+Accessibility rows.
+
+In the `access` table, that tool gave `client_type` 0 to the bundle ID of an
+app, and 1 to the path of a program. On OS X 10.9 and 10.10, its row of type 0
+for `/usr/libexec/sshd-keygen-wrapper` held the grant, but the Accessibility
+list did not show the program. A report says that a row of type 1 showed
+there. On OS X 10.8, a row held 5 values: `service`, `client`, `client_type`,
+`allowed` and `prompt_count`. OS X 10.9 added `csreq`. OS X
+10.11 added `policy_id`, with the `policies` and `active_policy` tables, and
+moved the `version` of the `admin` table from 7 to 8. To deny an app, the tool
+wrote `prompt_count` 1: macOS asked the person otherwise. On macOS 27.3.1, that
+`version` is 37, and the `access` table has 19 columns, with `auth_value` in
+place of `allowed` and no `prompt_count`. SQLite refuses a row of the 7 values
+of OS X 10.11 there: `table access has 19 columns but 7 values were supplied`.
+The tool could also put a database in `Library/Application Support/com.apple.TCC`
+of a `{language}.lproj` folder of `/System/Library/User Template`, so that each
+new account starts with its grants: no test checked it.
+
 An app shows in the list of a pane once it asks for the access itself. A report
 says that, on macOS 15 and 26, an app that had Finder delete its files through
 Apple Events never showed in the Full Disk Access list: TCC took Finder as the
