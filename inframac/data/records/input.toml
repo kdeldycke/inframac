@@ -811,6 +811,14 @@ roles = ["owner", "admin", "guest"]
 # names no version of macOS, says that the mapping did not survive a restart:
 # no test checked it.
 #
+# A setup tool of 2026 also says that a restart clears the mapping. It clears
+# the mapping itself with an empty array. It says that `hidutil` prints either
+# one value or a table with one value per service. It takes both `(null)` and
+# an empty array, which prints as `(` and `)` on two lines, as no mapping. On a
+# laptop under macOS 27.3.1, the output started with a header line of
+# `RegistryID`, `Key` and `Value`, then held one line per service, each with
+# `(null)`. No test checked the output after a write.
+#
 # A setup of 2024 sets its mapping again at each wake and unlock, and every 600
 # seconds from a LaunchDaemon. It says that a keyboard connected after
 # `hidutil property --set` gets no mapping, and that an Apple keyboard over

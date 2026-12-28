@@ -72,6 +72,12 @@
 # and not from `~/.claude/mcp.json`. Claude Code 2.1.352 carries the name
 # `.mcp.json`, of the file of a project, and no path `~/.claude/mcp.json`.
 #
+# A setup tool of 2026 writes these servers in the `mcpServers` object at the
+# top level of `~/.claude.json`: `type` at `stdio`, with `command`, `args` and
+# `env`, or `type` at `http`, with `url` and `headers`. It always writes
+# `type`, as it says that Claude Code reads an entry with no `type` as `stdio`:
+# no test checked it.
+#
 # A script of 2026 reads the sign-in of Claude Code from the login keychain:
 # the generic password `Claude Code-credentials` holds a JSON document, with
 # the token at `claudeAiOauth.accessToken`. Claude Code 2.1.352 carries

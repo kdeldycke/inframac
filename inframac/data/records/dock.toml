@@ -460,6 +460,15 @@ restart = ["Dock"]
 # carries that folder name. A web app that File > Add to Dock of Safari creates
 # is in `~/Applications`. No test checked these paths on macOS 27.3.1.
 #
+# A setup tool of 2026 finds the web apps of Google Chrome in
+# `~/Applications/Chrome Apps.localized`, and adds them to the Dock by their
+# paths there. It says that Chrome rewrites the bundle of a web app when its
+# site changes its icon or its manifest. It builds a bundle again from the
+# program `app_mode_loader` and the template `app_mode-Info.plist` of the
+# framework of Chrome. In Helium 0.23.4.1, that template gives each web app
+# `app_mode_loader` as its program, and a bundle ID made of
+# `net.imput.helium.app.` and the ID of the web app.
+#
 # A setup script of 2026 adds an app to `persistent-apps` only when the app
 # exists, so that the Dock shows no tile with a question mark. That dotfiles
 # repository also removes the tile of an app once it stops installing the app,
@@ -570,6 +579,16 @@ roles = ["workstation", "owner"]
 # returns for an app on that version. A setup engine of November 2025 writes
 # such a bookmark of the app in each tile that it adds. The records write no
 # `book`: no test checked whether the Dock adds one to such a tile.
+#
+# Until September 2026, a setup tool gave each tile that it added a `GUID`: a
+# random integer from 1000000000 to 9999999999 that no other tile held. It said
+# that the Dock addresses each tile by its `GUID`, and that other tools of the
+# Dock use that range. It also gave the tile `file-type` 41 and a `file-label`
+# in its `tile-data`. On a laptop under macOS 27.3.1, each of the 15 tiles of
+# `persistent-apps` held a different `GUID`, from 89200505 to 3385994162: the
+# lowest is below that range. Each held `file-type` 41. The folder tile of
+# `persistent-others` held `file-type` 2. The records write neither key: no
+# test checked whether the Dock adds them to such a tile.
 #
 # A report of 2026 for macOS 13 and 14 hides the badge of the updates on the
 # tile of System Settings: it sets `dock-extra` to false on the tile whose
