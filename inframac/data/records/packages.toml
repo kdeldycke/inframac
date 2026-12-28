@@ -835,11 +835,24 @@ roles = ["workstation"]
 # exited with 0. With the name of a cask that is not installed, it printed
 # nothing and exited with 0.
 #
+# The source of Homebrew 7.0.22 shows that `brew list --formula -1` runs
+# `ls -1` on the Cellar. There, Homebrew names the folder of each formula after
+# the formula, not after the alias that installed it. On macOS 27.3.1,
+# `brew list --formula -1` printed `python@3.15`, and no `python`, which is an
+# alias of that formula. `brew list --formula python` exited with 0. A setup
+# engine of December 2026 says that a formula named by an alias shows as missing
+# at each run, and that to install it again does no harm. In Homebrew 7.0.22,
+# `brew install` upgrades that formula when it is outdated, unless
+# `HOMEBREW_NO_INSTALL_UPGRADE` is set.
+#
 # ```{todo}
 # `formula` records look for their name in `brew list --formula -1`. On a test
 # Mac, apply one that names a formula of a tap by its full name, like
 # `orchard/tap/cider`, then run `check`. If it reads the formula as absent, make
 # `formula` records look for their name in `brew list --full-name --formula -1`.
+# Run the same test with a record that names an alias, like `python`. If
+# `check` reads that formula as absent, make `formula` records check their name
+# with `brew list --formula {name}`, which takes an alias and a full name.
 # ```
 [[formula]]
 name = "meta-package-manager"
