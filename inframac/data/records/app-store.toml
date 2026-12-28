@@ -332,23 +332,35 @@ roles = ["desktop", "owner"]
 # `restrict-store-disable-app-adoption` with a profile, to keep these messages
 # off new Macs.
 
-# No record turns off the requests of apps for a rating or a review. Setup
-# scripts set `InAppReviewEnabled` to 0 in `com.apple.appstore` for that. On
-# macOS 27.3.1, the shared cache carries this key, beside other keys of the App
-# Store like `PurchaseByTouchID`. The strings of the App Store app hold
+# Turn off In-App Ratings & Reviews, which lets apps ask for a rating or a
+# review.
+#
+# Setup scripts set `InAppReviewEnabled` to 0 in `com.apple.appstore` for that.
+# On macOS 27.3.1, the shared cache carries this key, beside other keys of the
+# App Store like `PurchaseByTouchID`. The strings of the App Store app hold
 # *In-App Ratings & Reviews*, a title of the General pane of its settings. A Mac
 # under that version held no `InAppReviewEnabled` in `com.apple.appstore`. A
 # setup script of 2023 writes it as `false` in `com.apple.AppStore`, and says
-# that the change takes effect after a restart: no test checked it.
+# that the change takes effect after a restart.
 #
 # A script of May 2026 says that no `defaults` key turns these requests off,
 # and that the switch writes a private flag of a daemon. It places the switch
 # in System Settings, but on macOS 27.3.1, no pane of System Settings holds
 # that title.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, turn off *In-App Ratings & Reviews* in the
-# settings of the App Store, and read which key changes, like
-# `InAppReviewEnabled`, and in which domain. Then give that key to the `admin`
-# and `guest` accounts, which do not need these requests.
-# ```
+# On a laptop under macOS 27.3.1, a click that cleared *In-App Ratings &
+# Reviews* in the settings of the App Store wrote `InAppReviewEnabled` at
+# `false` in `com.apple.AppStore`, in `~/Library/Preferences`, and changed no
+# other file of the App Store. A click that checked it again wrote `true`.
+# After a write by `defaults`, `defaults read` gave the new value, but the App
+# Store kept the value of the last click at each start, through a new login of
+# the account and a start with `open -F`. The `cfprefsd` of the account ran
+# through the new login. Once that `cfprefsd` stopped, the next start of the App
+# Store showed the value of the file, so this record restarts it. The `admin`
+# and `guest` accounts have no use for these requests.
+[[defaults]]
+domain = "com.apple.AppStore"
+key = "InAppReviewEnabled"
+value = false
+restart = ["cfprefsd"]
+roles = ["admin", "guest"]
