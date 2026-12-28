@@ -33,6 +33,11 @@ disconnects. On macOS 27.2.1, when the session was locked at the connection,
 `SACLockScreenImmediate`. A session that was not locked at the connection stayed
 unlocked.
 
+On macOS 27.3.1, after the display slept, a connection got a framebuffer of
+0 x 0, and `screensharingd` logged `getactivedisplay list error 268435459`. It
+worked again once the `ScreensharingAgent` and `screensharingd` processes were
+killed: they start again at the next connection.
+
 Run it only against a Mac that its owner names as a test machine: `login` takes
 the console of the Mac. While another account holds the console, the Screen
 Sharing commands stop: Screen Sharing would give the account a virtual session.
