@@ -68,3 +68,11 @@ roles = ["desktop", "owner"]
 # gets the photos with no edits. It also says that only the database links the
 # picture and the video of a Live Photo, which a copy of the folders can
 # separate: no test checked it.
+#
+# A backup tool of December 2026 counts the original files of a library in its
+# folders `originals` and `Masters`, and says that a copy of the library is
+# consistent only while Photos is closed. It restores a library beside the one
+# in place, as it says that a mix of the files of two libraries damages both.
+# It says that the person opens the restored library by holding Option while
+# Photos starts. On macOS 27.3.1, the resources of Photos hold the button label
+# `Open Other…`. No test checked these claims.

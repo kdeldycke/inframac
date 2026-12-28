@@ -67,6 +67,15 @@ standard output with no buffer. It adds that standard error has no buffer by
 default. The shared cache of macOS 27.3.1 carries `NSUnbufferedIO` beside
 `NSZombieEnabled`. {func}`install` sets no such variable, and runs
 `softwareupdate` with no terminal.
+
+On macOS 27.3.1, `softwareupdate --help` lists `--agree-to-license` among its
+general options, as
+`Agree to the software license agreement without user interaction.` Its manual
+page names that option only with `--install-rosetta`, and the binary carries
+the prompt `Type A and press return to agree` beside the messages of the
+install of Rosetta 2. A setup tool of December 2026 runs
+`softwareupdate -ia --agree-to-license`: no test checked what the option
+changes for an install of updates.
 """
 
 from __future__ import annotations

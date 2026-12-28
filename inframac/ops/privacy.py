@@ -127,6 +127,16 @@ report says that an Accessibility grant to such an app applied only after a
 restart of the app. Another says that the next run of the program saw the new
 grant.
 
+On macOS 27.3.1, the string tables of TCC hold a prompt for the service
+`kTCCServiceSystemPolicyNetworkVolumes`, which ends with
+`would like to access files on a network volume.` The string tables of the
+Privacy & Security pane hold the labels `Files & Folders`, `Network Volumes`
+and `Removable Volumes`. A backup tool of December 2026 says that its first
+copy to an SMB share brings up that prompt for Python or for the terminal, and
+that its scheduled runs can ask again. It says that after a refusal, each copy
+fails until the person turns on Network Volumes in Files & Folders. No test
+checked these claims.
+
 A report of November 2026 says that TCC charges a tmux server that a terminal
 app starts to that app. When the app is updated or replaced, the running server
 can lose the Local Network access until it starts again. A server that a

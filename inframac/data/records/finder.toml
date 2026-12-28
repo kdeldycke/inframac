@@ -515,6 +515,12 @@ restart = ["Finder"]
 # `com.apple.finder` to 1, to empty the Trash securely. No system binary of
 # macOS 27.3.1 carries that key, so the write changes nothing.
 #
+# A setup tool of December 2026 empties the Trash with
+# `osascript -e 'tell application "Finder" to empty trash'`. The scripting
+# dictionary of Finder of macOS 27.3.1 describes its command `empty` as
+# `Empty the trash`. It says that `empty` and `empty trash` do the same thing,
+# and marks the `security` parameter of that command as obsolete.
+#
 # Setup scripts move files to the Trash with `mv`, to `~/.Trash`. On macOS
 # 27.3.1, `/usr/bin/trash` moves files and folders to the trash of the account:
 # its manual page says that it first appeared in macOS 15.0. A setup guide of

@@ -346,6 +346,8 @@ description = "Tracks login items and third-party daemons, like tailscaled."
 #
 # A restore guide of May 2026 says that after a new install of macOS, the paths of the old backups that `tmutil listbackups` printed under `/Volumes/.timemachine` did not exist. It finds the snapshots with `diskutil apfs listSnapshots {device}`, and mounts one with `mount_apfs -o nobrowse,ro,noowners -s {snapshot} {device} {folder}`. It says that Terminal reads the files there only with full disk access, and gets `Operation not permitted` without it. In its backups, the folder of the data volume was `Macintosh HD - Data` or `Data`.
 #
+# A backup tool of December 2026 says that Time Machine mounts the SMB share of its destination a second time, under `/Volumes/.timemachine/`, and that `mount` lists that mount too: no test checked it.
+#
 # On macOS 27.3.1, the manual page of `setiopolicy_np` says that the policy `IOPOL_THROTTLE` is for long work in the background, like backups, and that the kernel slows down its input and output so that the input and output of a higher priority keep their speed. The binary of `backupd` of that version carries `setIOPolicyAndPriority(with:)` and `IOPOL_THROTTLE has been disabled`, and `debug.lowpri_throttle_enabled` reads 1. A setup script of 2022 sets it to 0 with `sudo sysctl` while a slow backup runs, then sets it back to 1: no test checked how much faster the backup goes.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 129 MB, for the system.
@@ -1815,6 +1817,8 @@ description = "Mounts network shares, like the Time Machine NAS."
 # A setup script of 2026 mounts the SMB share of a NAS with `osascript -e 'mount volume "smb://{name}:{password}@{address}/{share}"'`. It says that macOS then keeps the name and the password in the keychain, so that a later mount asks for no password: no test checked it.
 #
 # On macOS 27.3.1, the scripting dictionary of StandardAdditions also gives `mount volume` the parameters `as user name` and `with password`, and the authentication dialog of `NetAuthAgent` offers *Remember this password in my keychain*.
+#
+# A backup tool of December 2026 mounts an SMB share with `mount volume`, and says that the command can wait with no end. It says that a sign-in window is then open behind other windows, or that the sign-in agent of macOS is stuck, and that `killall NetAuthSysAgent` resets that agent. On macOS 27.3.1, `NetAuthSysAgent` is the program of [`com.apple.netauth.user.auth`](com.apple.netauth.user.auth.md) and [`com.apple.netauth.sys.auth`](com.apple.netauth.sys.auth.md). The same tool says that `mount volume` of a share that is already mounted keeps that mount. It also says that `mount` names a share that Finder mounts by the Bonjour name of its service, like `{name}._smb._tcp.local`, which has no address of its own. No test checked these claims.
 program = "/System/Library/CoreServices/NetAuthAgent.app/Contents/MacOS/NetAuthAgent"
 starts = ["on demand"]
 sessions = ["Aqua", "LoginWindow"]
