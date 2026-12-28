@@ -141,6 +141,8 @@ description = "Runs the requests of Siri."
 #
 # A report says that a restart of `assistantd`, of [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md) or of `cfprefsd` cuts the replies of Siri AI in progress, on macOS 27: `assistantd` holds the connections of its requests.
 #
+# On macOS 27.3.1, `assistantd` carries the name `SiriAnalytics.db`. A hardening tool of 2026 deletes `~/Library/Assistant/SiriAnalytics.db` with its `-wal` and `-shm` files, to clear the analytics of Siri. It says that, on a runner of GitHub under macOS 14, the `-wal` file held 370 KB beside the database. On a laptop under macOS 27.3.1, `~/Library/Assistant` held no such file.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 59 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AssistantServices.framework/Versions/A/Support/assistantd"
 starts = ["on an event", "on demand"]

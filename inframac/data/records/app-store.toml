@@ -36,7 +36,9 @@ roles = ["desktop", "owner"]
 # `softwareupdated` reads its settings from the system domain: user-domain
 # writes to `com.apple.SoftwareUpdate` are ignored. `AutomaticCheckEnabled` (mSCP:
 # `system_settings_software_update_enforce`) has no record: macOS 27 deletes it
-# after a restart or an update, and checks for updates without it.
+# after a restart or an update, and checks for updates without it. A hardening
+# tool of 2026 says that, on macOS 26, `softwareupdated` sometimes deleted the
+# key about a minute after a write.
 #
 # On a laptop under macOS 26.7, a report found `AutomaticDownload` at 1 in the
 # domain of the account, while `softwareupdated` logged `autoDownload=NO`, the
@@ -65,7 +67,9 @@ roles = ["desktop", "owner"]
 # turns it off with `softwareupdate --schedule off`, and also sets
 # `AutomaticCheckEnabled` to false. A hardening tool of 2016 for OS X 10.11
 # found `Automatic check is on` in the answer of
-# `sudo softwareupdate --schedule`.
+# `sudo softwareupdate --schedule`. A hardening tool of 2026 says that, on
+# macOS 26, `softwareupdate --schedule on` turned on the check alone: the
+# automatic downloads and installs stayed off.
 #
 # The manual page of macOS 27.3.1 names no option for the catalog of the
 # updates. The strings of its `softwareupdate` still hold `set-catalog` and

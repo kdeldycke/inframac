@@ -58,6 +58,11 @@ class LocalTarget(Target):
         instead of prompting: without a cached password, each root read of a plan
         fails on its own. A run without a terminal, like one that a LaunchAgent
         starts, asks nothing, and its `sudo` commands fail as before.
+
+        `-v` goes without `-E`: on macOS 27.3.1, the synopsis of `-v` in the
+        manual page of `sudo` lists no `-E`. Reports on macOS 11 and 13 say that
+        `sudo -E -v` asked for no password, and a hardening tool of 2026 says that
+        `sudo` rejects the pair with its usage text and the exit code 1.
         """
         if self._sudo_asked:
             return

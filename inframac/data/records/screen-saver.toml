@@ -92,6 +92,12 @@ roles = ["server", "admin"]
 # also says that the answer of `status` for a lock with no delay holds
 # `immediate` or `delay is 0`. No test checked it.
 #
+# A hardening tool of 2026 says that macOS 14 and later ignore the
+# `askForPassword` keys of `com.apple.screensaver`. It runs
+# `sysadminctl -screenLock immediate -password -` as the account too, then reads
+# the delay back with `sysadminctl -screenLock status`: it says that the first
+# command can exit with 0 and change nothing, as when no password is typed.
+#
 # No system binary of macOS 27.3.1 carries `DisableScreenLock`, a key of
 # `com.apple.loginwindow` that setup scripts write to turn the screen lock off.
 # `loginwindow` carries `DisableScreenLockImmediate`: its log lines say that
