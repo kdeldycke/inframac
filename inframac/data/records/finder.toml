@@ -817,11 +817,14 @@ roles = ["owner"]
 # options of Finder, does not reach the Desktop, iCloud Drive, the Trash and a
 # few other places of the sidebar. It sets the view of each of them by hand.
 #
+# On a laptop under macOS 27.3.1, in a new account with this record, the Trash
+# and the Computer and Network windows of the Go menu showed its columns in the
+# list view. Without an Apple Account, iCloud Drive showed no list.
+#
 # ```{todo}
-# On a test Mac with macOS 27.3, apply this record in a new account. Then open
-# the Trash, iCloud Drive, and the Computer and Network windows of the Go menu,
-# each in the list view. When one of them does not show the columns of this
-# record, add a record for its own table, like `TrashViewSettings`.
+# In an account of a test Mac with macOS 27.3 and iCloud Drive on, open iCloud
+# Drive in the list view. If it does not show the columns of this record, add a
+# record of `ICloudViewSettings`.
 # ```
 [[defaults]]
 domain = "com.apple.finder"
