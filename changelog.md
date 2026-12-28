@@ -59,6 +59,7 @@
 - Fix the passwords read from the keychain of the controller, which came out in hex when they held a character outside ASCII, like an accent.
 - Fix the page of each service whose daemon and agent share a paragraph of notes, which showed it twice.
 - Fix `lint-records`, which reported a key as likely gone when only a daemon of a framework or a plugin bundle of macOS carries it.
+- Fix the `sshd_config.d` records of the `server` role, whose check failed on a Mac with no SSH host key, like one that applies them to itself before Remote Login is on.
 - Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
 - Open each record section of the pages of records with its roles, its lines on GitHub and, once retired, its release, successor and tests.
 - Open the features of the readme with the memory that a server frees, and the privacy settings of a single-user laptop.

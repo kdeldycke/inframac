@@ -31,15 +31,10 @@
 # `unsupported option "maybe".`, and an unknown option with
 # `Bad configuration option:`, and exited with 255. A setup script of 2026
 # validates its files of `sshd_config.d` with `-G`, as `-t` fails on a Mac that
-# never turned Remote Login on. These records validate with `-t`, as root, on a
-# server that the controller reaches over SSH, where the host keys exist.
-#
-# ```{todo}
-# On a test Mac whose `/etc/ssh` holds no host key, apply the `file` records of
-# `sshd_config.d` from the Mac itself. If `validate` fails with
-# `sshd: no hostkeys available -- exiting.`, make these records validate with
-# `sshd -G -f {path}`.
-# ```
+# never turned Remote Login on. On a server under macOS 27.3.1, `-t` also failed
+# as root when `-h` named a missing host key, where `-G` exited with 0. So these
+# records validate with `-G`: a Mac that applies them to itself before Remote
+# Login is on has no host key yet.
 [[file]]
 path = "/etc/ssh/sshd_config.d/010-key-only.conf"
 content = """
@@ -51,7 +46,7 @@ PermitRootLogin no
 mode = "644"
 owner = "root"
 group = "wheel"
-validate = ["/usr/sbin/sshd", "-t", "-f", "{path}"]
+validate = ["/usr/sbin/sshd", "-G", "-f", "{path}"]
 root = true
 roles = ["server"]
 
@@ -66,7 +61,7 @@ ChannelTimeout session=2h
 mode = "644"
 owner = "root"
 group = "wheel"
-validate = ["/usr/sbin/sshd", "-t", "-f", "{path}"]
+validate = ["/usr/sbin/sshd", "-G", "-f", "{path}"]
 root = true
 roles = ["server"]
 
