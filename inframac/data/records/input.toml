@@ -477,22 +477,27 @@ roles = ["owner"]
 # script of 2023 also writes `closeViewScrollWheelModifiersInt` at 262144 in
 # this domain, and `HIDScrollZoomModifierMask` at 262144 in the domains of the
 # trackpads, `com.apple.AppleMultitouchTrackpad` and
-# `com.apple.driver.AppleBluetoothMultitouch.trackpad`. On macOS 27.3.1, the
-# shared cache carries `closeViewScrollWheelModifiersInt` beside the other keys
-# of the zoom, and `HIDScrollZoomModifierMask` beside the names of these two
-# domains: no test checked which keys the Zoom settings write.
+# `com.apple.driver.AppleBluetoothMultitouch.trackpad`.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, pick another modifier key for the scroll
-# gesture in the Zoom settings of Accessibility. Read the keys that change in
-# `com.apple.universalaccess` and in the domains of the trackpads, then write
-# the records of the zoom to these keys.
-# ```
+# On a laptop under macOS 27.3.1, the Zoom settings offered *Control*, *Option*
+# and *Command* for *Modifier key for scroll gesture*, and showed *Control* in
+# an account that held neither `closeViewScrollWheelModifiersInt` nor the keys
+# of the trackpads. Each choice wrote its mask, like 524288 for *Option*, to
+# `closeViewScrollWheelModifiersInt` of this domain and to
+# `HIDScrollZoomModifierMask` of both domains of the trackpads, and not to this
+# key. After a login with this key at the mask of *Command* and the keys of the
+# trackpads at the mask of *Option*, the IORegistry gave the built-in trackpad
+# the mask of *Option*. A write of these keys with `defaults` did not change
+# what the settings showed, and a quit of System Settings wrote the mask that
+# they showed back to `closeViewScrollWheelModifiersInt`. So this record is
+# retired: macOS ignores its key, and *Control* is the default.
 [[defaults]]
 domain = "com.apple.universalaccess"
 key = "HIDScrollZoomModifierMask"
 value = 262144
 roles = ["owner"]
+retired = "0.4.0"
+tested = { "27.3.1" = "ignored" }
 
 # Follow the keyboard focus while zoomed in
 [[defaults]]
