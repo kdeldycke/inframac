@@ -25,9 +25,11 @@ services of the old account off.
 
 A change to off disables the service, then boots it out of each domain that
 loads it, even when it does not run: a client can still start a loaded service
-on demand. Once booted out, the service starts neither on demand nor at the next
-login. A change to on enables it, which takes effect at the next login or
-restart.
+on demand. A report of December 2026 that names no version of macOS adds a
+timer: an agent that starts every 15 seconds still started 11, 26 and 41 seconds
+after `launchctl disable`, and stopped only at `launchctl bootout`. Once booted
+out, the service starts neither on demand nor at the next login. A change to on
+enables it, which takes effect at the next login or restart.
 
 On macOS 27.2.1 with SIP on, launchd loads the services of macOS, whose labels
 start with `com.apple.`, whatever their override, and refuses to stop them.
@@ -44,7 +46,10 @@ agents `com.apple.photoanalysisd` and `com.apple.mediaanalysisd` of an account,
 and a restart, `launchctl print-disabled` still listed both as disabled. launchd
 still ran both from a minute after the restart, and `launchctl blame` printed
 `ipc (mach)` for each: a client had asked for its Mach service. The disable of a
-third-party agent held over the same restart, and that agent did not run.
+third-party agent held over the same restart, and that agent did not run. A tool
+of November 2026 that names no version of macOS says that the `launchctl
+disable` of an agent in the `user` domain does not hold over a restart. No test
+checked it.
 
 On macOS 27.3.1 with SIP on, launchd drops the overrides of the system domain at
 startup. It drops those of an account when it creates the domain of the

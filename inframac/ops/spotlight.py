@@ -56,8 +56,19 @@ that mounts later. A report says that, on macOS 10.14, this write failed with
 `Could not write domain`. On macOS 10.15, another report shows the whole line:
 `Could not write domain /.Spotlight-V100/VolumeConfiguration; exiting`. On
 macOS 27.3.1, the sealed system volume holds no `/.Spotlight-V100`: that folder
-sits on the Data volume, at `/System/Volumes/Data/.Spotlight-V100`. No test
-checked whether Spotlight reads `Exclusions` there.
+sits on the Data volume, at `/System/Volumes/Data/.Spotlight-V100`. The folder
+has the mode `drwx--x---`, the owner `root` and the group `_mds_stores`: an
+account that is neither root nor in that group cannot open
+`VolumeConfiguration.plist`.
+
+A report on macOS 27.3.1, from a Mac with SIP off, says that Spotlight reads
+`Exclusions` there. Folders of the home went into the list as root, then
+`launchctl kickstart -k system/com.apple.metadata.mds` restarted `mds`. A new
+file in one of these folders then stayed out of the index, where a new file in
+`~/Documents` was in it within 30 seconds. The index went from 8 GB to 4.2 GB
+without `mdutil -E`. The report also says that `mdutil -E` or an update of macOS
+can empty the list, and that `PlistBuddy` exits with 0 even when it cannot save
+the file. No test checked these claims, or the list with SIP on.
 
 A setup script of 2017 sets `ExternalVolumesIgnore` to `true` in
 `/Library/Preferences/com.apple.SpotlightServer.plist`, as root, and says that

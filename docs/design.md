@@ -238,6 +238,10 @@ On a test Mac where `mdutil -s /System/Volumes/Data` prints `Index is read-only.
 ```
 
 ```{todo}
+On a test Mac with macOS 27.3 and SIP on, add a folder of the home to `Exclusions` of `/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist` as root, and restart `mds`. Then write a file into the folder, and look for it with `mdfind -onlyin` 60 seconds later. Run `mdutil -E /`, and read the list again. Write the results in the docstring of `inframac/ops/spotlight.py`.
+```
+
+```{todo}
 Evaluate a `sysctl` record that writes one line of `/etc/sysctl.conf` in place of its LaunchDaemon. On macOS 27.3.1, the startup sets the names of that file: see the docstring of `inframac/ops/sysctl.py`.
 ```
 

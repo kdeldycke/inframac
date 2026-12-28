@@ -100,6 +100,13 @@ roles = ["server"]
 # follows an update: macOS writes it back as an integer at the next restart. The
 # binary of Setup Assistant of macOS 27.3.1 still carries these three keys.
 #
+# A tool of December 2026 says that, after an update of macOS, Setup Assistant
+# asks again for the password of the Apple Account at the first login, with the
+# text `To set up iCloud, enter the password for`. On macOS 27.3.1, the binary of
+# Setup Assistant carries the view `iCloudLoginRepromptView` and
+# `iCloudLoginRepromptViewController`. No test checked which skip key covers
+# that pane.
+#
 # A report on macOS 10.12 sets 8 keys of `com.apple.SetupAssistant` with a
 # profile, to skip panes at the first login: `DidSeeCloudSetup`,
 # `DidSeeSiriSetup`, `DidSeeSyncSetup`, `DidSeeSyncSetup2`, `GestureMovieSeen`

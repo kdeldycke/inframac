@@ -116,6 +116,8 @@ added = "15.8.2"
 #
 # On a Mac under macOS 27.3.1, it wrote `spotlight_heartbeat_last.plist` in `~/Library/Logs/CrashReporter/DiagnosticLogs/Search` of the account: a report on the Spotlight indexes, like their age and their count of files.
 #
+# On a laptop under macOS 27.3.1, `~/Library/Metadata/CoreSpotlight/DocumentProcessing/PipelineStorage` held one folder per pipeline, like `Embedding`, `Keyphrase` and `GLPMailAttachments`, each with a `Journals` folder. A tool of December 2026 says that, on a busy Mac, these journals grow by about 2 GiB a day, mostly from the mail of Outlook, and that macOS never empties them. It says that they share no file with the Spotlight index, so that a search still works without them. No test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 448 MB, in the sessions of 2 accounts.
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/corespotlightd"
 starts = ["on an event", "on demand"]

@@ -170,6 +170,23 @@ roles = ["server"]
 # macOS also installs a new major version by itself, and that only an erase of
 # the disk then brings back the earlier version. No test checked it.
 #
+# On a laptop under macOS 27.3.1, with this key at `true`, the same file held
+# `AutoInstallProductKeys`, with the product key of the next update, like
+# `MSU_UPDATE_26C62_patch_27.3_minor`. It also held dates by product key or by
+# build: `FirstOfferDateDictionary`, `FirstInstallTonightDateDictionary` and
+# `InstallDateDictionary`. Any account can read the file. `softwareupdated`
+# wrote `AutoUpdate enabled for {product key}` in `/var/log/install.log`, and
+# `SUOSUInstallTonightManager: Queued` with the name of the update when it
+# planned the install for the night.
+#
+# A tool of December 2026 says that, on a Mac mini, macOS 27.3 stayed
+# downloaded for 6 nights, never queued for the night, until macOS installed it
+# at the date that the device management enforced. It says that
+# `softwareupdated` logs that date as
+# `EnforcedInstallDate:2026-11-21T00:00:00|VersionString:27.2.1`, in local time
+# with no time zone, and that macOS logs the account out about a minute before
+# the restart of the install. No test checked these claims.
+#
 # ```{todo}
 # When macOS 28 ships, read the version of a desktop with this key at `true`
 # two weeks later. If it moved to macOS 28 with no action, write it here, and
