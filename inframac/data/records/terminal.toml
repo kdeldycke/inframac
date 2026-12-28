@@ -65,7 +65,22 @@ roles = ["desktop", "owner"]
 # profiles that Terminal 2.15 ships in `Initial Settings`, only Pro holds that
 # key, at 2. Setup scripts set it in the Basic profile with `PlistBuddy`, whose
 # `Set` fails on an entry that the file does not hold, with
-# `Set: Entry, ":Window Settings:Basic:shellExitAction", Does Not Exist`.
+# `Set: Entry, ":Window Settings:Basic:shellExitAction", Does Not Exist`. Its
+# `Add` creates the entry, and each dictionary above it that the file lacks. On
+# macOS 27.3.1, `Add 'Window Settings':Basic:shellExitAction integer 1` exited
+# with 0 on a file with no `Window Settings`, and wrote a Basic profile that
+# held that one key. A setup script of 2023 runs such an `Add` for
+# `shellExitAction` and `useOptionAsMetaKey` when `Print` finds no value: no
+# test checked how Terminal 2.15 reads a profile that holds one key.
+#
+# `PlistBuddy` cuts an entry at a space outside quotes. 6 of the 12 profiles of
+# `Initial Settings` hold a space in their name, like Clear Dark, and so does
+# the Monokai Soda profile that the records import. On macOS 27.3.1,
+# `Set 'Window Settings':Red Sands:shellExitAction 1` exited with 1, after
+# `Set: Entry, "Window Settings:Red", Does Not Exist`, and
+# `Set 'Window Settings':'Red Sands':shellExitAction 1` set the key. A setup
+# script of 2022 reads the name of the profile from `Startup Window Settings`,
+# and puts it in the entry with no quotes.
 #
 # In a profile, `TerminalType` holds *Declare terminal as*, in the Advanced tab.
 # Terminal sets `TERM` in the shell to that value. A setup script of 2023 sets
@@ -1908,6 +1923,15 @@ roles = ["workstation"]
 # command, and stops with `command a expects \ followed by text`. A setup
 # script of 2021 edits the plugins line of `~/.zshrc` with such a command.
 #
+# On macOS 27.3.1, `/usr/bin/sed -i --` takes `--` as the extension, and keeps
+# the old file as `{file}--`, where GNU sed 4.10 keeps no backup. In the
+# replacement of an `s` command, both read `\n` as a new line, though the
+# manual page of `/usr/bin/sed` names only a backslash before a new line typed
+# in the script. A setup script of 2022 adds Touch ID to `sudo` with
+# `sudo sed -i -- '2s/^/auth sufficient pam_tid.so\n/' /etc/pam.d/sudo`. In a
+# test on a copy of that file, the command exited with 0, put the new line
+# before `auth include sudo_local`, and kept the old file as `sudo--`.
+#
 # On macOS 27.3.1, `/bin/cp -n` exits with 1 when the target exists, and prints
 # nothing: with `-v`, it prints `{target} not overwritten`. So a script under
 # `set -e` stops there. The manual page of `cp` says only that `-n` does not
@@ -2248,6 +2272,14 @@ roles = ["workstation"]
 # the uutils-coreutils 0.13.0 of Homebrew has no `-F`: with its `libexec/uubin`
 # folder first in `PATH`, `id -F` stops with
 # `error: unexpected argument '-F' found` and the exit code 1.
+#
+# On macOS 27.3.1, `osascript -e 'long user name of (system info)'` printed the
+# same full name as `id -F`. A setup of 2022 holds a script that suggests that
+# name for Git, and an email from the `EMailAddress` attribute that
+# `dscl . -read /Users/{account}` lists. On a Mac of that version, the record of
+# an account held `RealName`, but no `FirstName`, `LastName` or `EMailAddress`:
+# for each of these three, `dscl . -read /Users/{account} {attribute}` printed
+# `No such key: {attribute}` and exited with 0.
 #
 # On macOS 27.3.1, `/bin/date -r {seconds}` prints the date and time at that
 # number of seconds after 1 January 1970, 00:00 UTC. `date -r {file}` prints the

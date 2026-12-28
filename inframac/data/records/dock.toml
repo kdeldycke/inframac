@@ -493,7 +493,11 @@ roles = ["workstation", "owner"]
 # the `add-doc` list of `com.apple.dockfixup.plist` gives to `~/Downloads`. A
 # setup script of 2026 adds a folder after an app, in `persistent-apps`, and
 # says that macOS shows a folder as a grid only in `persistent-others`: no test
-# checked it.
+# checked it. A setup script of 2022 adds folders to `persistent-others` with
+# `arrangement` and `showas` at 0, `displayas` at 1 and `preferreditemsize`
+# at -1. The Dock of macOS 27.3.1 carries `displayas` and `preferreditemsize`,
+# and the `add-doc` list gives neither to `~/Downloads`: no test checked what
+# they change.
 #
 # A setup script of 2014 names each app of `persistent-apps` by its path, with
 # `_CFURLStringType` at 0, where the records give a `file://` URL with 15: no

@@ -450,7 +450,11 @@ roles = ["owner"]
 # A setup script of 2026 pipes `yes` into `hdiutil attach`. It says that without
 # an answer, the attach of a disk image with a license agreement fails with no
 # message when the input is not a terminal. On macOS 27.3.1, `hdiutil` carries
-# the question `Agree Y/N?`.
+# the question `Agree Y/N?`, and the shell command that shows the text of the
+# agreement, which ends in `| fmt | ${PAGER:-more}`. The manual page of
+# `hdiutil` names neither. A setup script of 2022 runs
+# `yes | PAGER=cat hdiutil attach`, so that `cat` shows the text in place of
+# `more`: no test checked it.
 
 # A setup of 2026 sets `FKAppearanceMode` of `com.apple.finder` to 1. No system
 # binary of macOS 27.3.1 carries that key, so the write changes nothing.
