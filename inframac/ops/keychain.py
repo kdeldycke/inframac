@@ -52,6 +52,12 @@ to that keychain then fails with `User interaction is not allowed.` and
 missing item, and any other code as an error. So does `DIGEST_SCRIPT`, and
 the record reports an error for any code but 44.
 
+On macOS 27.3.1, `SecErrorMessages.loctable` of the Security framework holds
+`The specified item could not be found in the keychain.` in each of its 44
+localizations, 38 of them in another language than English. A setup engine of
+December 2026 says that `security` prints this text in the language of the
+Mac. No test checked that claim.
+
 `security -i` exits with the status of its last command: 44 after such a
 search, but 0 when a command that works follows it. A setup script of 2026 says
 that `security -i` does not report a failed command reliably, and reads the

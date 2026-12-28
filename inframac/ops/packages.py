@@ -636,6 +636,16 @@ outside Homebrew. A setup script of August 2026 says that
 `brew upgrade --greedy` once put Discord, whose cask is marked `auto_updates`,
 into a loop of updates that needed a reset. No test checked it.
 
+The source of Homebrew 7.0.22 shows how `--greedy` finds that a cask with
+`version :latest` is outdated. `brew outdated` and `brew upgrade` download the
+installer of the cask again. They compare its SHA-256 with the one that the
+install saved in the `.metadata` folder of the cask. `--greedy-latest` does the
+same for these casks alone, and so does `brew upgrade` with the name of the
+cask. `HOMEBREW_UPGRADE_GREEDY_CASKS` names the casks that both commands check
+as if `--greedy` was given. `--greedy-auto-updates` adds only the casks marked
+`auto_updates`, and checks them with no download. mpm 8.4.0 passes none of
+these options.
+
 On Homebrew 7.0.22, `brew install --cask` stops when `/Applications` already
 holds the app of the cask, like an app installed by hand. Its error starts with
 `It seems there is already an App at`. Homebrew downloads and unpacks the cask
