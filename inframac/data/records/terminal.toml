@@ -1229,10 +1229,28 @@ roles = ["workstation"]
 # `launchctl setenv {key} {value}` sets a variable on each process that
 # `launchd` starts later in the context of the caller. A setup script of 2020
 # ran it for `LANG` and `LC_TIME` from two LaunchAgents, at each login: no test
-# checked whether an app then gets them. A dotfiles repository of 2026 runs it
+# checked these two variables. A dotfiles repository of 2026 runs it
 # for `PATH` and the `XDG_*` variables from LaunchAgents of the Aqua session.
 # It says that `~/.zshenv` can run before `XDG_CONFIG_HOME` is set: no test
 # checked it either.
+#
+# A LaunchAgent of November 2026 runs the login shell of the account at each
+# login, as an interactive login shell. It gives each variable that the startup
+# files of that shell add or change to `launchctl setenv`. It says that an app
+# that starts at login can start before the agent, and then lacks the variables
+# until it starts again. On a laptop under macOS 27.3.1, a `.zshrc` ran
+# `launchctl setenv` to point `SSH_AUTH_SOCK` at the socket of another agent.
+# `launchctl print gui/{uid}` showed that value in the `environment` block of
+# the domain. `ps -E` showed no environment for the processes of macOS, so the
+# test read only 42 processes of other apps. At the login, the 4 such
+# apps that macOS reopened started 28 seconds after `loginwindow`, at the same
+# second as Terminal. 5 days later, they still had the socket of the agent of
+# macOS, which `launchd` gives to each job. But `launchctl print` of their jobs
+# showed the new socket in an `inherited environment` block. The login items,
+# which started 7 seconds after them, had the new socket, and so did each app
+# that started later. No app extension had it, like a widget or a Quick Look
+# extension, even one that started days after the call. No test checked when an
+# agent of `~/Library/LaunchAgents` starts at login, compared with these apps.
 #
 # On macOS 27.3.1, the manual page of `launchctl` also says that
 # `launchctl unsetenv {key}` stops giving the variable to the processes that
