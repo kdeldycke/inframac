@@ -1344,8 +1344,7 @@ The restore runs with a configuration file of its own, so the configuration of
 mpm on the machine does not change what a role installs.
 
 `mpm restore` merges several files manager by manager, so each role can have a
-file of its own. `mpm snapshot --update-version` rewrites a file and drops its
-comments: put them back after it.
+file of its own.
 """
 
 from __future__ import annotations

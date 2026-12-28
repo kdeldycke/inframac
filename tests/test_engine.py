@@ -1213,7 +1213,7 @@ roles = ["base"]
     assert outcome.status is Status.CHANGE
     assert outcome.desired == "install jq (brew), meta-package-manager (brew)"
     (step,) = outcome.steps
-    assert step.input == '[brew]\n"jq" = "1.8.2"\n"meta-package-manager" = "8.3.1"\n'
+    assert step.input == '[brew]\n"jq" = "1.8.2"\n"meta-package-manager" = "8.4.0"\n'
     assert step.argv[-2:] == ("1 week", "best-effort")
     (applied,) = apply(mac, text)
     assert applied.status is Status.APPLIED
