@@ -1090,6 +1090,18 @@ files of the cache that are older than 120 days, the default of
 `HOMEBREW_INSTALL_CLEANUP`, which a shell profile of 2026 still sets: the
 cleanup runs unless `HOMEBREW_NO_INSTALL_CLEANUP` is set.
 
+A setup tool of 2026 runs up to four `brew install` commands at the same
+time, each with one formula. In the source of Homebrew 7.0.22, an install
+locks its formula and each formula that it depends on, installed or not. Each
+lock is a `flock` on a file of `/opt/homebrew/var/homebrew/locks`, and the
+install does not wait for a lock that another process holds. So a second
+install that needs one of these formulae stops with an error like
+``A `brew install {formula}` process has already locked /opt/homebrew/Cellar/{dependency}.``
+That error names the command of the second install, not the command that
+holds the lock. Only the lock of a download waits for another process, for 180
+seconds at most. One `brew install` with several formulae installs them in
+turn. No test ran two installs at once.
+
 A setup script of 2020 has a last step that deletes `~/Library/Caches/Homebrew`,
 after `brew cleanup`. The manual page of Homebrew 7.0.22 gives that folder as
 the default of `HOMEBREW_CACHE`, the download cache, on macOS. The help of

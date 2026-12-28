@@ -41,6 +41,13 @@ roles = ["owner", "admin"]
 # creates the folder, with no message, before it adds a host key to
 # `~/.ssh/known_hosts`. No test checked it on an account with no `~/.ssh`.
 #
+# A setup tool of 2026 tests the SSH key of the account with
+# `ssh -T git@github.com`, and adds `-o StrictHostKeyChecking=no`.
+# On macOS 27.3.1, the manual page of `ssh_config` says that with `no`, `ssh`
+# adds a new host key with no question. It also connects to a host whose key
+# changed, with some limits. With `accept-new`, `ssh` adds a new key with no
+# question too, and refuses a changed one.
+#
 # A restore guide of May 2026 says that on a new Mac, the first
 # `ssh -T git@github.com` fails with `Host key verification failed`, and writes
 # the host keys of `github.com` with `ssh-keyscan` first. On macOS 27.3.1, the
