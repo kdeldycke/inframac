@@ -782,6 +782,13 @@ roles = ["workstation"]
 # more to read `/etc/zprofile`, and 4.4 ms more to read `/etc/zshrc`, with
 # `TERM` at `xterm-256color`.
 #
+# A deployment script of 2024 runs as root and starts with
+# `#!/bin/zsh --no-rcs`, to block an escalation through `$HOME/.zshenv`. In a
+# test with zsh 5.9 under macOS 27.3.1, with `ZDOTDIR` set to a folder whose
+# `.zshenv` printed a line, `zsh -c` ran that file, and `zsh --no-rcs -c` did
+# not. The manual page of `zshoptions` says that with `RCS` off, zsh still reads
+# `/etc/zshenv`, which macOS does not ship.
+#
 # On macOS 27.3.1, `/etc/paths` lists `/usr/local/bin`,
 # `/System/Cryptexes/App/usr/bin`, `/usr/bin`, `/bin`, `/usr/sbin` and `/sbin`.
 # Homebrew 7.0.22 installs in `/usr/local` on an Intel Mac, and in
@@ -1683,6 +1690,24 @@ roles = ["workstation"]
 # and the value. A value that writes the newline as `\n` works, and so does a
 # variable of the environment, read as `ENVIRON["x"]`. A dotfiles repository of
 # 2026 gives such a text to `awk` as its first input file instead.
+#
+# A deployment script of 2026 says that this `awk` failed on the output of
+# `pmset -g assertions` on Macs in another language than English, where the
+# names of keyboards held characters outside ASCII. It passes that output
+# through `iconv -f UTF-8 -t ASCII//TRANSLIT//IGNORE` first. A report of 2024
+# shows `awk: towc: multibyte conversion failure on: ''` from the same `awk`, on
+# a page that `curl` read. On macOS 27.3.1, under a UTF-8 locale, `match()`
+# stopped `awk` on a line that held a byte that is not valid UTF-8: it printed
+# that error with the rest of the line, and exited with 2. A plain `print`
+# printed the same line. The same program read `français` in valid UTF-8 under
+# the C locale, under UTF-8 locales and with an empty environment.
+#
+# A deployment script of 2020 says that macOS 11 changed `/usr/bin/xpath`: from
+# that version, it takes each query after `-e`. The script adds `-e` from the
+# build `20A` on. On macOS 27.3.1, `/usr/bin/xpath` is a Perl script. Its manual
+# page gives the form
+# `xpath [-s suffix] [-p prefix] [-n] [-q] -e query [-e query] ... [file]`, and
+# says that it reads the standard input when no file is given.
 #
 # `Gem.default_dir` of that Ruby is `/Library/Ruby/Gems/2.6.0`, a folder of
 # root with the mode 755, and `Gem.user_dir` is `~/.gem/ruby/2.6.0`. A setup of

@@ -526,6 +526,15 @@ roles = ["owner"]
 # `diskutil eject`, `diskutil unmount` and `diskutil mount`. It adds that
 # `hdiutil` does not support the disk images of the ASIF format, which only
 # `diskutil image` creates and changes.
+#
+# Logs of deployment scripts from July 2026 show a warning at each
+# `hdiutil attach`, after which the attach went on. On macOS 27.3.1,
+# `hdiutil attach` writes it to its standard error, with the options of the call
+# in the form of `diskutil`:
+# `hdiutil: WARNING: 'hdiutil attach -nobrowse -readonly ...' is deprecated. Please use 'diskutil image attach --mountOptions nobrowse --readOnly ...' instead.`
+# `hdiutil detach` prints the same warning with `diskutil eject`. With `-quiet`,
+# `hdiutil attach` printed nothing. The usage of `diskutil image attach` also
+# lists a `--nobrowse` option of its own.
 
 # A setup of 2026 sets `FKAppearanceMode` of `com.apple.finder` to 1. No system
 # binary of macOS 27.3.1 carries that key, so the write changes nothing.
