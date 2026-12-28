@@ -187,8 +187,12 @@ roles = ["owner"]
 # in the menu bar always or when it is active, like Do Not Disturb, it gives 18
 # to show the item always, 2 when it is active, and 24 or 8 to hide it. A
 # dotfiles repository of December 2026 changes `NowPlaying` from 2 to 8, to hide
-# Now Playing from the menu bar. No test checked these values on macOS 27.3.1:
-# see the test under `MusicRecognition`.
+# Now Playing from the menu bar. On a laptop under macOS 27.3.1, the *Menu Bar*
+# pane of System Settings wrote 18 for an item at *Always Show* and 2 for one
+# at *Show When Active*. A click that cleared the box of the item wrote 24 in
+# place of 18, and 8 in place of 2. The item showed or hid at once, and so did
+# a write of 18 or 2 by `apply`, with no restart of Control Center. For the
+# values that also name Control Center, see the test under `MusicRecognition`.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true
@@ -402,13 +406,12 @@ roles = ["owner"]
 # these three keys, but no module code of the current host and no
 # `NSStatusItem Visible` key.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, hide Sound from the menu bar in the *Menu Bar*
-# pane of System Settings. Then read `Sound` in the current host of this domain,
-# `boxes` and `displayablesInfo`. If only the last two changed, check that the
-# module codes of this file still show and hide their items, and retire each
-# record whose module code changes nothing.
-# ```
+# On a laptop under macOS 27.3.1, a click that cleared the box of Sound in the
+# *Menu Bar* pane changed `Sound` of the current host from 18 to 24, and the
+# item left the menu bar at once. `boxes` did not change, and
+# `displayablesInfo` kept its values in another order. So the module codes of
+# this file still show and hide their items: see the values under
+# `AccessibilityShortcuts`.
 #
 # A report of 2024 that names no version of macOS sets `FaceTime`, `TimeMachine`
 # and 7 module codes of this domain to 18 with a profile, with no current host.
