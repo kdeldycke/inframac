@@ -1295,6 +1295,16 @@ roles = ["workstation"]
 # `sudo`: it prints `Changing shell for root.`, and the login shell of the
 # account stays the same.
 #
+# A setup script of 2023 to 2025 runs `chsh -s /bin/zsh` with no check of the
+# login shell of the account. In the source of `chpass` for macOS 26.5, `chsh`
+# run by the account asks for its password before it compares the shells. When
+# the account already has that shell, `chsh` prints `chsh: no changes made`,
+# and exits with 0. It reads the password with `getpass`, whose manual page of
+# macOS 27.3.1 says that it reads from `/dev/tty`, and from the standard input
+# only when it cannot open that file. So in a script that `curl` pipes into
+# `bash`, `chsh` asks on the terminal, and reads no line of the script. No test
+# checked either claim.
+#
 # On macOS 27.3.1, `/etc/passwd` lists `root`, `daemon`, `nobody` and the
 # service accounts whose names start with `_`, and no other account. Its header
 # says that macOS reads the file only in single-user mode, and that Open

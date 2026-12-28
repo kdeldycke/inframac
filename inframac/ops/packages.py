@@ -1001,6 +1001,14 @@ also deprecates `wordnet` from 2026-06-22, as unmaintained, and gives
 2027-06-22 as the date of its disable. It still installs that formula, with a
 warning.
 
+A setup script of 2023 to 2025 installs the `git-flow` formula. Homebrew
+deprecated `git-flow` 0.4.1 from 2025-12-19, as its upstream repository is
+archived, and disabled it from 2026-12-19. On macOS 27.3.1,
+`brew info --formula git-flow` of Homebrew 7.0.22 printed
+`Disabled because it has an archived upstream repository. It was disabled on 2026-12-19.`,
+and gave the `git-flow-next` formula as its replacement. The two formulae
+install the same commands, and each declares a conflict with the other.
+
 A Brewfile of August 2026 lists the `valgrind` formula. In Homebrew 7.0.22,
 `valgrind` 3.28.1 requires Linux. On macOS 27.3.1,
 `brew install --dry-run --formula valgrind` printed
