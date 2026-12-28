@@ -124,6 +124,7 @@ def weather_mac(monkeypatch):
     """A Mac with one domain, which `learn` reaches in place of the machine."""
     mac = FakeMac(domains={"org.example.weather": {"Unit": "celsius"}})
     monkeypatch.setattr("inframac.cli.records.make_target", lambda *args: mac)
+    monkeypatch.setattr("inframac.ops.survey.NOISE_SECONDS", 0)
     return mac
 
 

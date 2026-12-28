@@ -25,6 +25,7 @@
 - Let two merged `defaults` records set different keys of one dictionary, like the icon view and the list view of Finder.
 - Run `apply` and `check` on this Mac with no inventory when `--only` selects records.
 - Run `capture` and `learn` on this Mac when no HOST and no inventory are given, with no account or host name in their output.
+- Make `learn` leave out the keys that macOS writes by itself, like counters, times and caches, and count them.
 - Print the fingerprint of the host key that `bootstrap` pins, and whether its SSH session has full disk access.
 - Report the Screen Sharing `remote-access` record ✋ blocked while its agent lacks the permissions that only the switch of System Settings gives.
 - Give the command that opens its list of Privacy & Security in the note of a blocked `privacy` or `login-item` record.

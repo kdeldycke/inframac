@@ -7,6 +7,7 @@ import getpass
 import logging
 import re
 import sys
+import time
 from pathlib import Path
 from typing import Final
 
@@ -180,9 +181,10 @@ def learn(
 ) -> None:
     """Export the domains of HOST, wait for a change made by hand, export again.
 
-    Print each key that the change set, or deleted, as a defaults record. The
-    wait reads a key press, so stdin must be a terminal. The records can go to
-    a file.
+    Print each key that the change set, or deleted, as a defaults record, but
+    the keys that macOS writes by itself, like counters and times. The wait
+    reads a key press, so stdin must be a terminal. The records can go to a
+    file.
 
     Without HOST and without an inventory, watch this Mac, for the account that
     runs. The records then show the home folder as {home}.
@@ -197,6 +199,8 @@ def learn(
     try:
         with target:
             names = list(domains) or survey.domain_names(target)
+            first = survey.export(target, names, current_host=current_host)
+            time.sleep(survey.NOISE_SECONDS)
             before = survey.export(target, names, current_host=current_host)
             echo(
                 f"Make the change on {machine.name}, then press a key.",
@@ -210,10 +214,12 @@ def learn(
     except TransportError as ex:
         echo(str(ex), err=True)
         ctx.exit(1)
-    found = survey.changes(before, after)
+    found, left_out = survey.changed_by_hand(first, before, after)
     text = survey.as_records(found, current_host=current_host)
     echo(home.sub(HOME_PLACEHOLDER, text) if home else text, nl=False)
     echo(f"{len(found)} keys changed.", err=True)
+    if left_out:
+        echo(f"Left out {left_out} keys that macOS writes by itself.", err=True)
 
 
 @subcommand(

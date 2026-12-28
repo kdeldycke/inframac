@@ -26,23 +26,26 @@ Without HOST and without an inventory, `capture` and `learn` read this Mac, for 
 $ inframac capture --domain com.apple.dock
 ```
 
-A setup script of 2022 says that `defaults read` with no domain, which reads every domain, can make macOS ask the terminal for access to Calendar or Contacts. `learn` with no `--domain` exports each domain that `defaults domains` lists: no test checked whether macOS asks then.
+A setup script of 2022 says that `defaults read` with no domain, which reads every domain, can make macOS ask the terminal for access to Calendar or Contacts. `learn` with no `--domain` exports each domain that `defaults domains` lists. On macOS 27.3.1, an account that had opened Calendar and Contacts ran it in Terminal, and macOS asked for no access.
 
-```{todo}
-In an account that opened Calendar and Contacts, on a test Mac with macOS 27.3, run `inframac learn` with no `--domain` in Terminal, and note each access that macOS asks for. If macOS asks, leave the domain that makes it ask out of the domains that `learn` reads by default.
-```
+macOS writes many keys of these domains by itself. So `learn` exports the domains twice, 3 seconds apart, before it asks for the change, and leaves out:
 
-To find the keys of a setting, a setup of 2026 exports the domains twice, 3 seconds apart, before the change. It leaves out each value that changed between these two exports, and each key whose only change is a date. On a laptop under macOS 27.3.1, four exports of 13 domains, 20 seconds apart, with no change of a setting, differed in three keys: `NSLinguisticDataAssetsRequestTime` of the global domain, a date, and `DisplayInUseState` and `displaysLastCursorLocation` of `com.apple.universalaccess`. A second run of these exports found no change. `learn` prints each key that changed between its two exports.
+- each key that changed between these two exports,
+- each key whose value differs only in dates,
+- each key that macOS writes by itself, listed in `SELF_WRITTEN` of `inframac/ops/survey.py`.
+
+It counts the keys that it leaves out on the standard error. It keeps each key that holds a choice of the person, like the input source in `AppleSelectedInputSources` or the position of a menu bar item in `NSStatusItem Preferred Position`.
+
+On a laptop under macOS 27.3.1, four exports of 13 domains, 20 seconds apart, with no change of a setting, differed in three keys: `NSLinguisticDataAssetsRequestTime` of the global domain, a date, and `DisplayInUseState` and `displaysLastCursorLocation` of `com.apple.universalaccess`. A second run of these exports found no change.
 
 The tests of a setup engine of 2026 found that on macOS 15, while nobody used the Mac, the daemons of macOS changed 53 domains of `~/Library/Preferences`: see [Services of macOS](services.md). On macOS 27.3.1, several of them hold a date or the build of macOS, not a setting. `com.apple.xpc.activity2` holds a date for each background activity: see [`com.apple.dasd`](services/com.apple.dasd.md). `com.apple.bluetoothuserd` holds `LastOSLaunchVersion`, and `com.apple.dataaccess.babysitter` holds `LastSystemVersion`, each a build. `com.apple.screencapture`, `com.apple.systemuiserver` and `com.apple.notificationcenterui` hold `last-analytics-stamp`, a date. The tests found that this key of `com.apple.screencapture` changed while nobody used the Mac.
 
-```{todo}
-On a test Mac with macOS 27.3, run `inframac learn --domain NSGlobalDomain --domain com.apple.universalaccess`. Move the pointer for a minute, but change no setting, then press a key. Run `inframac learn` with no `--domain` too, and press the key after five minutes with no app open. If `learn` prints keys, make it export the domains twice before it asks for the change, and leave out each key that changed between these two exports, and each key whose only change is a date.
-```
+On that laptop, `learn` with no change of a setting printed these keys:
 
-A drift checker of November 2026 reads 25 domains, those of System Settings, the Dock, Finder and the menu bar. It reads them from one `defaults read` with no domain. It says that this command leaves out the settings of the current host: no test checked it. `learn` watches these settings only with `--current-host`, in place of the others.
+- After a minute of pointer movement, with `--domain NSGlobalDomain --domain com.apple.universalaccess`: `DisplayInUseState`.
+- After a switch of Space, a window of TextEdit opened and closed, and 5 minutes: 13 keys. They were two dates of `ContextStoreAgent`, `SKDUserDefaultsRoot` of `TokenBucketRateLimiter` and of `com.apple.spotlightknowledged.pipeline`, `ABMetaDataChangeCount` of `com.apple.AddressBook`, a count of `com.apple.DuetExpertCenter.AppPredictionExpert`, four keys of the cache of `com.apple.facetime.bag`, `SpacesDisplayConfiguration`, `displaysLastCursorLocation` and `ActivityBaseDates`.
 
-The drift checker leaves out 17 keys by name. It says that macOS writes them there by itself, like counters and timestamps. It found them in one look at the keys of one Mac. It says that a pattern on the names would also leave out settings, like `FXLastSearchScope`. The Finder of macOS 27.3.1 carries that key. On a laptop under macOS 27.3.1, an account held 12 of the 17 keys. `defaults read-type` gave the `date` type for two of them only. `last-analytics-stamp` has the `float` type in each of the three domains above. It counts the seconds from 2001-01-01, the reference date of Core Foundation. `LastHeartbeatDateString.daily` holds a time in ISO 8601 as a string, and `mod-count` of `com.apple.dock` holds a counter. So a rule that leaves out each key whose only change is a date keeps them.
+`last-analytics-stamp` has the `float` type in the three domains that hold it: it counts the seconds from 2001-01-01, the reference date of Core Foundation. `LastHeartbeatDateString.daily` holds a time in ISO 8601 as a string, and `mod-count` of `com.apple.dock` holds a counter. So the rule on dates keeps them, and `learn` leaves them out by name. It leaves out each key of this table:
 
 | Domain                     | Key                                         | Type on macOS 27.3.1 |
 | :------------------------- | :------------------------------------------ | :------------------- |
@@ -64,13 +67,9 @@ The drift checker leaves out 17 keys by name. It says that macOS writes them the
 | `com.apple.screencapture`  | `visual-intelligence-hint-count`            | not set              |
 | `com.apple.systemuiserver` | `last-analytics-stamp`                      | `float`              |
 
-A report of May 2021 says that the Dock raises `mod-count` at a move of one of its icons, even one that changes nothing that matters, at a write of a script that changes none of its items, and when an upgrade of macOS adds apps to the Dock. A Dock library of 2019 to 2024 reads `mod-count`, `recent-apps` and `trash-full`, and never writes them. On a laptop under macOS 27.3.1, the domain of the Dock held the three keys, and the Dock carries them.
+A report of May 2021 says that the Dock raises `mod-count` at a move of one of its icons, even one that changes nothing that matters, at a write of a script that changes none of its items, and when an upgrade of macOS adds apps to the Dock. A Dock library of 2019 to 2024 reads `mod-count`, `recent-apps` and `trash-full`, and never writes them. On a laptop under macOS 27.3.1, after a change of the size of the Dock, a file put in the empty Trash and an app opened that the Dock did not hold, `learn --domain com.apple.dock` printed `mod-count`, `tilesize`, `trash-full`, and `persistent-apps` and `recent-apps` as data values. So `learn` also leaves out `recent-apps` and `trash-full`.
 
-```{todo}
-On a test Mac with macOS 27.3, run `inframac learn --domain com.apple.dock`, and change the size of the Dock. If `learn` prints `mod-count` beside `tilesize`, make `learn` leave out the keys of this table. Two exports before the change do not show a counter that changes only when a setting changes. In the same run, put a file in the empty Trash, and open an app that the Dock does not hold while the Dock shows recent apps: if `learn` prints `trash-full` or `recent-apps`, leave them out too.
-```
-
-A tool of 2026 that prints the `defaults` commands of a change exports the domains before and after it, like `learn`. It leaves out the domains and keys of the table below, and says that macOS changes them by itself. It names no version of macOS. It also leaves out a string in ISO 8601, like `2026-07-14T09:30:00Z`, when the name of its key ends in `date` or holds `timestamp`. It ignores the case of the name. On a laptop under macOS 27.3.1, that rule matched one key, `TreatmentStoreLastSynchronizationDate` of `com.apple.amsengagementd`. It missed `LastHeartbeatDateString.daily`, above, a string of the same form.
+macOS also changes these keys by itself. `learn` leaves them out, but `AppleSelectedInputSources` and `NSStatusItem Preferred Position`, which hold choices:
 
 | Domain                                                                    | Key                                                                      | On a laptop under macOS 27.3.1                                                                                                      |
 | :------------------------------------------------------------------------ | :----------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
@@ -90,7 +89,9 @@ A tool of 2026 that prints the `defaults` commands of a change exports the domai
 | `com.apple.spaces`                                                        | `SpacesDisplayConfiguration`                                             | `dictionary`, the only key of the domain: see [the Dock records](records/dock.md)                                                   |
 | `com.apple.dataaccess.babysitter`                                         | `RefreshingWaiters`                                                      | `dictionary`: see [`com.apple.dataaccess.dataaccessd`](services/com.apple.dataaccess.dataaccessd.md)                                |
 
-The rule on `_DKThrottledActivityLast_` misses 6 more dates of `com.apple.knowledge-agent`, whose names have no underscore after `Last`: see [`com.apple.knowledge-agent`](services/com.apple.knowledge-agent.md).
+A rule that takes a string as a date when the name of its key ends in `date` or holds `timestamp` matched one key on that laptop, `TreatmentStoreLastSynchronizationDate` of `com.apple.amsengagementd`, and missed `LastHeartbeatDateString.daily`.
+
+The rule on `_DKThrottledActivityLast_` misses 6 more dates of `com.apple.knowledge-agent`, whose names have no underscore after `Last`: see [`com.apple.knowledge-agent`](services/com.apple.knowledge-agent.md). These are dates, so `learn` leaves them out too.
 
 On that laptop, in use, two reads of the files of `~/Library/Preferences`, 30 minutes apart, found a change in two keys of the table, `ActivityBaseDates` and `SpacesDisplayConfiguration`. They also found a change in one key of each of 10 other domains of macOS, by type:
 
@@ -100,9 +101,7 @@ On that laptop, in use, two reads of the files of `~/Library/Preferences`, 30 mi
 - `float`: `SELFIngestor` of `com.apple.appleintelligencereporting`;
 - `integer`: `retryCount` of `diagnostics_agent`.
 
-```{todo}
-On a test Mac with macOS 27.3, run `inframac learn` with no `--domain`. Before you press the key, switch to another Space, open and close a window of TextEdit, and wait five minutes. If `learn` prints a key of the table or of the list above, leave that key out of what `learn` prints, unless it holds a choice of the person, like the input source in `AppleSelectedInputSources`.
-```
+`learn` leaves out the dates, and each key that this list names.
 
 ### Scheduled drift runs
 

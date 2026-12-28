@@ -80,6 +80,49 @@ def test_changes_lists_added_changed_and_deleted_keys():
     ]
 
 
+@pytest.mark.parametrize(
+    ("old", "new", "expected"),
+    [
+        (datetime(2026, 1, 2), datetime(2026, 1, 3), True),
+        (ABSENT, datetime(2026, 1, 3), True),
+        ({"Lisbon": datetime(2026, 1, 2)}, {"Lisbon": datetime(2026, 1, 3)}, True),
+        ([datetime(2026, 1, 2), "Oslo"], [datetime(2026, 1, 3), "Oslo"], True),
+        ({"Lisbon": datetime(2026, 1, 2)}, {"Oslo": datetime(2026, 1, 3)}, False),
+        ({"Days": 5}, {"Days": 7}, False),
+        (datetime(2026, 1, 2), "daily", False),
+        ("Oslo", "Lisbon", False),
+    ],
+)
+def test_only_dates(old, new, expected):
+    assert survey.only_dates(old, new) is expected
+
+
+def test_changed_by_hand_leaves_out_what_macos_writes():
+    first = {
+        "org.example.weather": {"Unit": "celsius", "Gust": 1},
+        "com.apple.dock": {"mod-count": 2, "tilesize": 48},
+    }
+    before = {
+        "org.example.weather": {"Unit": "celsius", "Gust": 2},
+        "com.apple.dock": {"mod-count": 2, "tilesize": 48},
+    }
+    after = {
+        "org.example.weather": {
+            "Unit": "kelvin",
+            "Gust": 3,
+            "Last Sync": datetime(2026, 1, 2),
+        },
+        "com.apple.dock": {"mod-count": 3, "tilesize": 64},
+    }
+    assert survey.changed_by_hand(first, before, after) == (
+        [
+            ("com.apple.dock", "tilesize", 64),
+            ("org.example.weather", "Unit", "kelvin"),
+        ],
+        3,
+    )
+
+
 def test_learned_records_load_back():
     found = [
         ("org.example.weather", "Radar", ABSENT),
