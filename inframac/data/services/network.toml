@@ -134,6 +134,8 @@ first-seen = "27.2.1"
 # A dotfiles repository of 2023 connects a VPN of the Network settings by its name, with System Events. It runs `connect` on the `service` of that name, in the `current location` of `network preferences`, then waits until the `current configuration` of the service is `connected`. It disconnects it with `disconnect` in the same way.
 #
 # On macOS 27.3.1, the scripting dictionary of System Events still holds this Network Preferences Suite. `/Library/Preferences/SystemConfiguration/preferences.plist` lists each VPN of an app as a network service of type `VPN`, with the bundle ID of the app as its subtype. `scutil --nc help` lists `start`, `stop` and `status` for a service of that name. No test checked `connect` or `scutil --nc start` on such a VPN.
+#
+# A dotfiles repository of December 2026 shows a VPN as on while a `utun` interface has an IPv4 address. It says that macOS keeps several `utun` interfaces up for its own use, each with an IPv6 link-local address only. On a laptop under macOS 27.3.1, `ifconfig` listed 11 `utun` interfaces. Of these, 8 had only an IPv6 link-local address, 1 had no address, and the 2 that VPN apps had added had an IPv4 address.
 program = "/usr/libexec/nesessionmanager"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

@@ -1581,6 +1581,10 @@ roles = ["workstation"]
 # but keeps equal lines together, as its manual page says. On that version,
 # `/usr/bin/ruby` is Ruby 2.6.10, of April 2022, and `/usr/bin/perl` is
 # Perl 5.34.1, of March 2022.
+# These folders hold no `apt` either, and `/usr/bin` holds stubs of Java, like
+# `java`, `javac` and `jar`. A dotfiles repository of December 2026 says that an
+# `apt` that macOS once had on the `PATH` was the stub of the annotation
+# processing tool of Java, not a package manager.
 #
 # On macOS 27.3.1, `/usr/bin/awk` is `awk version 20200816`. A value of `-v`
 # that holds a newline stops it with the exit code 2, after `newline in string`

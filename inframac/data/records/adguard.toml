@@ -234,9 +234,10 @@ roles = ["workstation", "owner"]
 #
 # On macOS 27.3.1, `/usr/bin/openssl verify` refused the root of AdGuard, with
 # `error 18 at 0 depth lookup:self signed certificate`, and accepted it with
-# `-CAfile` and the file of that root: the LibreSSL of macOS trusts the roots of
-# `/private/etc/ssl/cert.pem` alone. See the notes of `com.apple.trustd` on the
-# services page.
+# `-CAfile` and the file of that root. It refused `Apple Root CA` of the System
+# Roots keychain the same way, but accepted the chain of a server that ends at
+# that root: see the notes of `com.apple.trustd` on the services page. No test
+# checked a chain that the HTTPS filter signs.
 #
 # pip 26.3, of the `python@3.15` formula of Homebrew, checks the certificate of
 # a server with `SecTrustEvaluateWithError` of the Security framework, through

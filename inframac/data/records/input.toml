@@ -829,6 +829,9 @@ roles = ["owner", "admin", "guest"]
 # internal keyboard, and no match on `VendorID` found it. The match
 # `{"PrimaryUsagePage":1,"PrimaryUsage":6}`, the keyboard usage of the Generic
 # Desktop page of HID, found it, and also a virtual keyboard that an app adds.
+# A dotfiles repository of December 2026 adds `"Built-In":true` to that match.
+# On that laptop, the services that it listed then held the internal keyboard
+# alone.
 #
 # A setup script of 2014 sets Caps Lock to *No Action* in the *Modifier Keys*
 # sheet of the Keyboard pane. It drives System Preferences with System Events:
@@ -891,6 +894,31 @@ roles = ["owner", "admin", "guest"]
 # `com.apple.HIToolbox` to another Mac, as the mapping of the modifier keys. No
 # system binary of macOS 27.3.1 carries that key, so a write of it changes
 # nothing.
+#
+# A dotfiles repository of December 2026, tested on macOS 26.7.1 with the
+# internal keyboard of a MacBook, swaps Globe with Control and Option with
+# Command. It writes the swap in
+# `com.apple.keyboard.modifiermapping.{vendor}-{product}-0`, in the global
+# domain of the current host, and says that the *Modifier Keys* sheet writes the
+# same key. It says that macOS applies that key again at each login and each
+# time a keyboard connects. It also says that recent internal keyboards send
+# Globe on two HID pages, as `0xFF00000003` and as `0xFF0100000003` on the page
+# of Apple, and that the sheet maps both: a mapping of the first alone leaves
+# Globe in place. On macOS 26.7.1, it says, `hidutil property --set` with
+# `HIDKeyboardModifierMappingPairs` changed nothing, while `UserKeyMapping` took
+# effect at once, and the keyboard filter of HID applies `UserKeyMapping` after
+# the modifier mapping. On macOS 27.3.1, `IOHIDKeyboardFilter.plugin`,
+# `/usr/libexec/hidd`, `activateSettings` and `KeyboardSettings.appex` carry
+# `HIDKeyboardModifierMappingPairs`. On a laptop under that version, with no
+# modifier mapping, `hidutil property --get HIDKeyboardModifierMappingPairs`
+# printed `(null)` for each service. No test checked a write.
+#
+# The same repository says that a change of `UserKeyMapping` while a modifier
+# key is down leaves that key down, as its release then comes from another key.
+# It also says that a restart of the keyboard service, like at a wake, drops the
+# mapping that `hidutil` set. It says that the keyboard filter drops the mapping
+# of a process that has neither the Input Monitoring access nor an entitlement
+# of Apple, while `hidutil` still exits with 0. No test checked these claims.
 
 # A setup of 2023 writes `~/Library/KeyBindings/DefaultKeyBinding.dict`, which
 # adds to the key bindings of the Cocoa text system. It stops the alert sound of
@@ -933,6 +961,21 @@ roles = ["owner", "admin", "guest"]
 # `/System/Library/Sandbox/Profiles/application.sb`, lets an app read
 # `~/Library/KeyBindings`: no test checked whether a sandboxed app reads the
 # file there when it is a link to a file in another folder.
+#
+# A dotfiles repository of December 2026, tested on macOS 26.7.1, binds
+# Control-C, Control-V, Control-X, Control-A, Control-Z and Control-Y in that
+# file to `copy:`, `paste:`, `cut:`, `selectAll:`, `undo:` and `redo:`, and
+# Control-Shift-V to `pasteAsPlainText:`. It says that Chromium, in Chrome, Edge
+# and the Electron apps, gives a key to the page and to these bindings first,
+# and gives the menus only a key that they leave. So a shortcut of
+# `NSUserKeyEquivalents` on Control-V never ran there: Control-V paged down, and
+# Control-A moved to the start of the line. In the `StandardKeyBinding.dict` of
+# macOS 27.3.1, Control-V and Control-Shift-V give `pageDown:` and
+# `pageDownAndModifySelection:`, Control-A gives `moveToBeginningOfParagraph:`
+# and Control-Y gives `yank:`. Control-C, Control-X and Control-Z have no
+# binding there, and Command-Delete deletes to the start of the line, with
+# `deleteToBeginningOfLine:`. The repository also says that an app reads the
+# file when it starts: no test checked it.
 
 # macOS keeps the shortcuts of Keyboard Shortcuts, in the Keyboard pane, in the
 # `AppleSymbolicHotKeys` dictionary of `com.apple.symbolichotkeys`, by number. A

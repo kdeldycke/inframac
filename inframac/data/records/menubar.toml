@@ -131,6 +131,16 @@ roles = ["owner"]
 # `pmset displaysleepnow`. On macOS 27.3.1, the manual page of `pmset` says that
 # `displaysleepnow` puts the display to sleep at once.
 #
+# A dotfiles repository of December 2026, tested on macOS 26.7.1, locks the
+# screen with `SACLockScreenImmediate`, a private function of
+# `/System/Library/PrivateFrameworks/login.framework`, which it loads when it
+# runs. It says that the *Lock Screen* item of the Apple menu calls the same
+# function. On macOS 27.3.1, the shared cache carries that name beside the title
+# `Lock Screen`, the key `DisableScreenLockImmediate` and the path of that
+# framework. When the function is missing, the repository runs
+# `pmset displaysleepnow`. It says that the display sleep then locks the screen
+# only when the Mac asks for the password at once. No test checked it.
+#
 # A report on macOS 12 turns fast user switching on with a profile. Its payload
 # of `.GlobalPreferences` sets `MultipleSessionEnabled` to true and
 # `userMenuExtraStyle` to 0. Its payload of `com.apple.controlcenter` sets

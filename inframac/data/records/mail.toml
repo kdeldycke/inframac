@@ -103,6 +103,13 @@ Send = "@\u21a9"
 # `for` in the title of an item of Xcode, after Xcode changed that title. No
 # test checked whether a title must match its menu item to the character.
 #
+# A dotfiles repository of December 2026, tested on macOS 26.7.1, says that
+# macOS reads the shortcuts in the domain of an app before those of the global
+# domain. An item that the domain of the app leaves out keeps its global
+# shortcut. It also says that a title must match its item to the character, an
+# ellipsis included, and that an app reads these shortcuts when it starts. No
+# test checked these claims.
+#
 # A setup script of 2016 says that a zero-width space, U+200B, as the shortcut
 # removes the shortcut of a menu item, and that the path of an item of a submenu
 # puts an escape character before each title, like `\033Format\033Font\033Bold`
