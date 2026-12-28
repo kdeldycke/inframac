@@ -290,12 +290,9 @@ roles = ["owner"]
 # with `WFShazamMediaAction`, and `toolkitd` carries the domain. No test
 # checked what these keys change.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, set `MusicRecognition` of the current host to
-# 9, start Control Center again, and check where Music Recognition shows. If 9
-# shows it in Control Center only and 8 does not, write 9 for each item under
-# *Control Center only*.
-# ```
+# On a server under macOS 27.3.1, Music Recognition showed neither in the menu
+# bar nor in Control Center, with `MusicRecognition` at 8, and at 9 after a
+# restart of Control Center. So this file keeps 8.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true
@@ -366,12 +363,9 @@ roles = ["owner"]
 # positions of the menu bar agent, below, name the icon of Control Center
 # `module:BentoBox-0`.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, set `NSStatusItem VisibleCC BentoBox-0` of this
-# domain to `false`, start Control Center again, and check whether its icon
-# leaves the menu bar. If it does, write that key in place of
-# `NSStatusItem Visible BentoBox`.
-# ```
+# On a server under macOS 27.3.1, `NSStatusItem VisibleCC BentoBox-0` at
+# `false` in this domain did not hide the icon either, after Control Center
+# started again.
 #
 # On macOS 27.3.1, Control Center keeps its layout in the key `boxes` of
 # `com.apple.controlcenter.bentoboxes`, in the domain of the current host. The
