@@ -43,7 +43,20 @@ creates `FileVaultMaster.keychain` from it. With `-keychain`, `fdesetup` reads
 the certificate from `/Library/Keychains/FileVaultMaster.keychain`. The
 certificate must be self-signed, with the common name *FileVault Recovery Key*.
 `fdesetup enable` still returns a personal recovery key, unless
-`-norecoverykey` is given.
+`-norecoverykey` is given. A guide of 2023 says that Apple no longer recommends
+institutional recovery keys.
+
+On macOS 27.3.1, the manual page of `fdesetup` says that
+`fdesetup changerecovery -personal` makes a new personal recovery key and
+removes the old one. With `-inputplist`, it reads the name and the password of
+an account from a property list on its standard input, in the keys `Username`
+and `Password`. Its exit status 11 means an authentication error. A report on
+macOS 14.0 shows an account that logs in with a smart card.
+`fdesetup changerecovery -personal` refused its PIN with exit status 11,
+`Error: User could not be authenticated.` and
+`Error: Unable to unlock or authenticate to FileVault.`, and took its password.
+A report of May 2025 that names no version of macOS gives the same first error
+for a smart card.
 """
 
 from __future__ import annotations

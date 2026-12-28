@@ -341,6 +341,28 @@ roles = ["desktop"]
 # that sysctl read 1 on a laptop, and `sysctl -d` printed no description of it.
 # No test checked it.
 
+# On macOS 27.3.1, `authd` keeps the rights and the rules of Authorization
+# Services in `/var/db/auth.db`, an SQLite database with `-shm` and `-wal` files
+# that only root can read. It takes their defaults from
+# `/System/Library/Security/authorization.plist`, where a right can have a
+# `version`. Its binary carries the log line
+# `authdb: right %{public}s new version %lld vs existing version %lld, will update`.
+#
+# On a laptop under macOS 27.3.1, each of the 204 rights and rules that the
+# defaults name held the time of the install of macOS 27.2 as `created` in the
+# database. The 8 rights of `system.preferences` that the records below change
+# kept their values through the updates to macOS 27.3 and 27.3.1. Only one other
+# right, `system.login.screensaver`, had a `modified` time later than its
+# `created` time: one second before the install history recorded macOS 27.3.
+#
+# A guide of 2023 says that some updates and upgrades of macOS put the
+# authorization database back to its defaults. A plugin then loses the mechanism
+# that it added to the right `system.login.console`. The guide also says that a
+# plugin that fails can stop each login: the login window then shakes at the
+# correct password. To repair such a Mac, the guide mounts the startup disk in
+# Disk Utility of recoveryOS, deletes the three files from its `/var/db`, and
+# restarts the Mac.
+
 # Keep the default rule for unlocking the screen. The mSCP rule
 # `os_unlock_active_user_session_disable` sets `authenticate-session-owner`, which
 # sends each unlock through `SecurityAgent`: Touch ID no longer unlocks the

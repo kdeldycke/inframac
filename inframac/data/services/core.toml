@@ -1078,10 +1078,17 @@ added = "15.8.2"
 description = "Draws the password prompts of the login window and of admin actions."
 
 [daemon."com.apple.security.authhost"]
+# On macOS 27.3.1, the header `AuthorizationPlugin.h` of the SDK says that an authorization plugin runs in one of two hosts. One runs as an anonymous user and can ask the user for a password. The other runs as root, for privileged operations. The manual page of `authorizationhost` says that it performs the privileged tasks of Authorization Services, and its job names no user, so it runs as root. The manual page of `SecurityAgent` says that it shows the prompts of Authorization Services and performs their tasks in user mode. [`com.apple.security.agent.login`](com.apple.security.agent.login.md) runs it as `_securityagent`.
+#
+# The binary of `authorizationhost` carries the two folders of plugins: `/System/Library/CoreServices/SecurityAgentPlugins` and `/Library/Security/SecurityAgentPlugins`. On a laptop under macOS 27.3.1, the first held the 12 plugins of macOS, like `loginwindow` and `HomeDirMechanism`, and the second was empty.
+#
+# On macOS 27.3.1, the right `system.login.console` of the authorization database lists the 16 mechanisms that run at each login at the login window, from `builtin:prelogin` to `loginwindow:done`, at version 12 of the right. A report of May 2024 that names no version of macOS shows the right at version 11, with `PKINITMechanism:auth,privileged` after `builtin:authenticate,privileged`. A reply of August 2024 that names no version of macOS says that a wake from sleep or from hibernation does not run these mechanisms as a startup or a login does.
+#
+# The source of an authorization plugin of 2023 says that `,privileged` after the name of a mechanism makes it run in the host of root, not in the host that can show a window. The plugin adds its mechanism to that right, before `loginwindow:done`. It reads the name and the password typed at the login window from the context, with `kAuthorizationEnvironmentUsername` and `kAuthorizationEnvironmentPassword`. A guide of 2024 says that each authorization plugin can read them.
 program = "/System/Library/Frameworks/Security.framework/Versions/A/MachServices/authorizationhost.bundle/Contents/MacOS/authorizationhost"
 starts = ["on demand"]
 added = "15.8.2"
-description = "Draws the password prompts of the login window and of admin actions."
+description = "Runs the privileged tasks of Authorization Services as root."
 
 [daemon."com.apple.security.authtrampoline"]
 program = "/System/Library/Frameworks/Security.framework/authtrampoline"
