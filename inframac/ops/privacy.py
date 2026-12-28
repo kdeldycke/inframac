@@ -202,6 +202,25 @@ full disk access also guards `~/Library/Messages/chat.db`,
 was no `~/Library/Calendars`: Calendar kept its database, `Calendar.sqlitedb`,
 in `~/Library/Group Containers/group.com.apple.calendar`.
 
+A report on macOS 14, in a virtual machine, lists what a script met in
+Terminal, which had no full disk access, when it edited each file of the home
+folder with `find` and `sed -i`. `find` failed with `Operation not permitted`
+on `~/.Trash` and on 33 folders of `~/Library`, like `Biome`, `Calendars`,
+`Cookies`, `Mail`, `Messages`, `Metadata/CoreSpotlight`, `Safari`,
+`Suggestions` and `Application Support/com.apple.TCC`. It failed the same way
+on 5 folders of `~/Library/Caches`: `CloudKit`, `com.apple.HomeKit`,
+`com.apple.homed`, `com.apple.containermanagerd` and
+`com.apple.ap.adprivacyd`. It also failed on 21 folders of
+`~/Library/Group Containers`, and on 7 folders of `~/Library/Containers`:
+`com.apple.Home`, `com.apple.mail`, `com.apple.MobileSMS`, `com.apple.Notes`,
+`com.apple.Safari`, `com.apple.stocks` and
+`com.apple.CloudDocs.MobileDocumentsFileProvider`. `sed` failed with the same
+error on three files of `~/Library/Preferences`, `com.apple.MobileSMS.plist`,
+`com.apple.homed.plist` and `com.apple.homed.notbackedup.plist`, and on the
+hidden `.com.apple.containermanagerd.metadata.plist` of 201 other containers,
+each named `com.apple.*`. Meanwhile, macOS asked many times to give Terminal
+an access.
+
 A report on macOS 14 and 15 says that TCC shows no prompt for a LaunchDaemon:
 only a profile of a device management server grants it an access without a
 person. It also says that TCC takes the interpreter of a script as its

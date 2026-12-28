@@ -97,6 +97,12 @@ roles = ["owner", "admin"]
 # `ControlCenter`, the Users & Groups settings and the Sharing settings carry
 # `Hide500Users`: no test checked that key.
 #
+# A report says that the update to macOS 15.0 gave the user IDs 301 to 304 to
+# new system accounts. The 4 accounts that a package manager had created with
+# these IDs were gone after the update, and its builds failed. On a Mac under
+# macOS 27.3.1, system accounts held each user ID from 300 to 308, like
+# `_modelmanagerd` at 301 and `_mds_stores` at 308, and `_oahd` held 441.
+#
 # On a laptop under macOS 27.3.1, `dscl . -list /Users IsHidden` listed one
 # account, `_mbsetupuser`, with the value `YES`. An audit tool of 2026 reads an
 # account as hidden only when that attribute holds `1`.

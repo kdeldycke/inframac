@@ -42,6 +42,8 @@ description = "Tracks the activity for proactive features."
 #
 # A report on macOS 27.2 says that, from macOS 27.0.1, a process that runs Spotlight queries with `MDQueryExecute`, and frees each one with `CFRelease` alone, keeps about 2 more send rights to `mds` after each query. `lsmp -p {pid}` counts them. Past about 1,024 rights, each new query of that process failed, `mds` logged nothing, and `mdfind` still worked. In a test of 700 queries, a call to `MDQueryStop` before `CFRelease` kept the count at 0. On macOS 27.3.1, the shared cache carries `MDQueryStop`.
 #
+# Reports of 2021 to 2025 say that Spotlight finds no app that a folder of `/Applications` or `~/Applications` holds as a symbolic link, where Launchpad lists it. On macOS 27.3.1, `/Applications/Safari.app` is such a link, as the notes of [`com.apple.security.cryptexd`](com.apple.security.cryptexd.md) say, and `mdfind 'kMDItemFSName == "Safari.app"'` found it at that path. No test checked a link to an app of another vendor.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 132 MB, for the system.
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds"
 starts = ["at load", "kept alive", "on an event", "on demand"]

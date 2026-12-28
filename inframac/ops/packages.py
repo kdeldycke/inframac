@@ -1273,6 +1273,13 @@ from source, with a warning that starts with
 `Building {formula} from source as the bottle needs:`. In a longer prefix,
 `brew doctor` also reports `Your Homebrew's prefix is not /opt/homebrew.`
 
+A report on macOS 15.4 says that, after that update, `dyld` stopped a program
+that another package manager built, with `Library not loaded` and `SIGABRT`.
+For the path of the library, `Reason: tried:` gave
+`(duplicate LC_RPATH '@loader_path')`, and `dyld` also tried that path under
+`/System/Volumes/Preboot/Cryptexes/OS`. Another build of the program started on
+macOS 15.4.
+
 In an upgrade, Homebrew 7.0.22 puts the new contents of an app in its existing
 folder, and keeps the folder: a comment of its source says that macOS takes an
 app whose folder is deleted as uninstalled, and removes some of its data. It
@@ -1309,6 +1316,11 @@ the same folders of `/Library`. A name with `*` matches only the jobs that
 does not run stays. A `launchd` tool of November 2026 removes its jobs in the
 `zap` stanza of its cask for that reason: Homebrew runs `zap` only for
 `brew uninstall --zap`.
+
+A report of May 2024 shows the `zap` of a cask from a terminal that had no full
+disk access. Homebrew printed
+`Error: Unable to remove some files. Please enable Full Disk Access for your terminal under System Settings → Privacy & Security → Full Disk Access.`
+and then `Uninstalled 1 cask`.
 
 In Homebrew 7.0.22, `brew install --cask` writes the install record of a cask,
 in the `.metadata` folder of the cask in the Caskroom, before it moves the app
