@@ -497,4 +497,10 @@ exclude = [
   # Sphinx builds the page, so its Markdown source holds none. The Sphinx build
   # fails on a dead fragment through `myst.xref_missing`.
   "docs/cli\\.md#inframac-",
+  # MyST writes these anchors only in the built HTML.
+  "docs/roles\\.md#(admin|base|ci|desktop|guest|owner|server|workstation)$",
+  "docs/services\\.md#start-",
+  "docs/records/[^/#]+\\.md#defaults-",
+  # Apple renders these pages with JavaScript.
+  "^https://developer\\.apple\\.com/documentation/.+#",
 ]

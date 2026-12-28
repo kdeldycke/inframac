@@ -958,16 +958,19 @@ restart = ["Safari"]
 # the key `UseHTTPSOnly` and the method
 # `-[SecurityPreferences toggleHTTPSOnlyEnabled:]`.
 #
-# Warn before a website opens over HTTP, in every account. On a server under
-# macOS 27.3.1, Settings > Security of Safari 27.3.1 held the check box *Warn
-# before connecting to a website over HTTP*, clear in a test account. A check of
-# the box wrote this key at `true`.
+# Warn before a website opens over HTTP, in every account of each desktop. On a
+# server under macOS 27.3.1, Settings > Security of Safari 27.3.1 held the check
+# box *Warn before connecting to a website over HTTP*, clear in a test account.
+# A check of the box wrote this key at `true`. The servers keep the box clear:
+# their `admin` and `guest` accounts open the guest page in each new window, see
+# `server.toml`, and that page can be plain HTTP, where Safari then shows *This
+# Connection Is Not Secure*.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
 key = "UseHTTPSOnly"
 value = true
-roles = ["owner", "admin", "guest"]
+roles = ["desktop", "owner", "admin", "guest"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 

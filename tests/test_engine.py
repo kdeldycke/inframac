@@ -41,7 +41,7 @@ from inframac.engine.run import (
 )
 from inframac.inventory import Account, Machine, StatusPage
 from inframac.ops.defaults import KEEP_MODE_SCRIPT, DefaultsRecord
-from inframac.ops.packages import release_key
+from inframac.ops.packages import package_file, release_key
 from inframac.pages import DOCS_URL
 from inframac.transport.base import CommandResult
 
@@ -1263,7 +1263,8 @@ roles = ["base"]
     (outcome,) = plan(mac, text)
     assert outcome.status is Status.CHANGE
     assert outcome.desired == "install jq (brew), meta-package-manager (brew)"
-    (step,) = outcome.steps
+    sync, step = outcome.steps
+    assert sync.argv[3:] == ("inframac", "brew")
     assert step.input == '[brew]\n"jq" = "1.8.2"\n"meta-package-manager" = "8.4.0"\n'
     assert step.argv[-2:] == ("1 week", "best-effort")
     (applied,) = apply(mac, text)
@@ -1296,10 +1297,42 @@ def test_packages_upgrade_a_package_older_than_its_file():
         "4 installed, jq (brew) at 1.7.1",
         "upgrade jq (brew) to 1.8.2",
     )
-    (step,) = outcome.steps
-    assert step.argv[3:] == ("inframac", "1 week", "best-effort", "brew", "jq")
+    sync, upgrade = outcome.steps
+    assert sync.argv[3:] == ("inframac", "brew")
+    assert upgrade.argv[3:] == ("inframac", "1 week", "best-effort", "brew", "jq")
     (applied,) = apply(mac, BASE_PACKAGES)
     assert applied.status is Status.APPLIED
+
+
+def test_packages_sync_a_manager_before_they_install_from_it():
+    # The catalog that mpm reads is older than the one Homebrew publishes, like
+    # on a Mac that has not synced for a week.
+    mac = FakeMac(
+        installed={"brew": ["git", "htop"]},
+        cached={"brew": {"jq": "1.7.1"}},
+        offered={"brew": {"jq": "1.8.2"}},
+    )
+    (applied,) = apply(mac, BASE_PACKAGES)
+    assert applied.status is Status.APPLIED
+
+
+def test_packages_sync_no_manager_that_has_no_sync():
+    # mpm exits 2 on a sync of `mas`, which would stop the upgrade.
+    text = """
+[[packages]]
+file = "workstation.toml"
+roles = ["base"]
+"""
+    wanted = package_file("workstation.toml")
+    mac = FakeMac(
+        installed={manager: list(packages) for manager, packages in wanted.items()},
+        package_versions={"mas": {"408981434": "10.0"}},
+        offered={"mas": {"408981434": wanted["mas"]["408981434"]}},
+    )
+    (outcome,) = plan(mac, text)
+    (step,) = outcome.steps
+    assert " sync" not in step.argv[2]
+    assert step.argv[-2:] == ("mas", "408981434")
 
 
 def test_packages_keep_a_package_newer_than_its_file():

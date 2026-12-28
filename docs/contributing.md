@@ -52,4 +52,4 @@ The [record report form](https://github.com/kdeldycke/inframac/issues/new?templa
 
 The [settings report form](https://github.com/kdeldycke/inframac/issues/new?template=settings-report.yml) takes what `capture` or `learn` prints on a Mac without an inventory. The page of each file of `defaults` records gives the `capture` line of its domains, and the [records](records.md) page gives the `learn` line for the settings of an app. Each link opens the form with its page filled in.
 
-The output names no machine and no account, and shows the home folder as `{home}`. A value can still hold a private name or path: read the output before you post it.
+The output names no machine and no account: it shows the home folder as `{home}`, the account as `{account}` and the names of the Mac as `{machine}`. A value can still hold a private name or path: read the output before you post it.

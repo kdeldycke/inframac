@@ -107,6 +107,7 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from ..engine.plan import Outcome, Scope
+    from ..transport.base import Target
 
 
 PMSET: Final = "/usr/bin/pmset"
@@ -536,11 +537,11 @@ class ChargingRecord(Record):
         )
 
 
-def _read_names(scope: Scope) -> dict[str, str]:
-    """Read the four names in one round trip."""
+def read_names(target: Target) -> dict[str, str]:
+    """Read the four names in one round trip, {data}`NOT_SET` for a missing one."""
     commands: list[tuple[str, ...]] = [(SCUTIL, "--get", name) for name in SCUTIL_NAMES]
     commands.append((DEFAULTS, "export", SMB_SERVER, "-"))
-    results = scope.target.run_batch(commands)
+    results = target.run_batch(commands)
     names = {
         name: result.stdout.strip() if result.ok and result.stdout.strip() else NOT_SET
         for name, result in zip(SCUTIL_NAMES, results, strict=False)
@@ -589,7 +590,7 @@ class MachineNameRecord(Record):
     @classmethod
     def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
         """Read the names once per machine."""
-        scope.facts.value(_NAMES_KEY, lambda: _read_names(scope))
+        scope.facts.value(_NAMES_KEY, lambda: read_names(scope.target))
 
     def resolve(self, scope: Scope) -> Outcome:
         desired = self.value.replace(MACHINE_PLACEHOLDER, scope.machine)
@@ -605,7 +606,9 @@ class MachineNameRecord(Record):
         current = (
             planned
             if planned is not None
-            else scope.facts.value(_NAMES_KEY, lambda: _read_names(scope))[self.setting]
+            else scope.facts.value(_NAMES_KEY, lambda: read_names(scope.target))[
+                self.setting
+            ]
         )
         if current == desired:
             return scope.outcome(self, Status.OK, current=current, desired=desired)

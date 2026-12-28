@@ -15,7 +15,7 @@ import pytest
 from inframac.engine.plan import Status
 from inframac.inventory import Account
 from inframac.ops import favorite_servers
-from inframac.ops.defaults import PGREP
+from inframac.ops.defaults import PGREP, same_value
 from inframac.ops.keychain import digest
 from inframac.ops.login_items import READ_SCRIPT
 from inframac.ops.privacy import QUERY
@@ -88,17 +88,25 @@ def test_a_password_with_a_newline_is_an_error_and_writes_nothing(monkeypatch):
             "deadbeef",
             "f22136124cd3e1d65a48487cecf310771b2fd1e83dc032e3d19724160ac0ff71",
         ),
-        ("café", "151ad146ed4da3e8b940cf0b2d6c5e3b3b6f4b322f068077fff4271ab73b561e"),
+        ("café", "7b49b9e063bd91a4f9252b413261f5557b9c570aa61516989499f64a62dbcdd6"),
         (
             "tab\there",
-            "db037241f8abc5664bbd3ce3f719d9ce8f090a2f96a7c85ba1c193313fcac810",
+            "848a61fe59b8a98a825cddeb9ae567e6ce85e5285fa9de000fc7460f1be12297",
         ),
     ],
 )
 def test_the_digest_of_a_password_is_the_one_of_the_mac(password, printed_digest):
     """The digests that `DIGEST_SCRIPT` printed on macOS 27.3.1, where
-    `security find-generic-password -w` printed the last two in hex."""
+    `security find-generic-password -g` printed the last two in hex."""
     assert digest(password) == printed_digest
+
+
+def test_a_keychain_item_that_holds_the_hex_of_its_password_changes(monkeypatch):
+    # inframac 0.3.0 read a password with an accent in hex, then stored the hex.
+    monkeypatch.setattr(SecretReference, "reveal", lambda self: "café")
+    mac = FakeMac(keychain={("org.example.weather", "alice"): "636166c3a9"})
+    (outcome,) = plan(mac, KEYCHAIN)
+    assert (outcome.status, outcome.current) == (Status.CHANGE, "differs")
 
 
 LOGIN_ITEM = """
@@ -376,13 +384,20 @@ def test_a_safari_bookmark_waits_for_safari(mac, note):
     assert note in outcomes[0].note
 
 
-@pytest.mark.parametrize(("code", "reason"), [(3, "exit code 3"), (None, "timed out")])
-def test_a_safari_bookmark_is_an_error_when_pgrep_cannot_tell(code, reason):
+@pytest.mark.parametrize(
+    ("code", "output", "reason"),
+    [
+        (3, "pgrep: Cannot get process list\n", "pgrep: Cannot get process list"),
+        (3, "", "exit code 3"),
+        (None, "", "timed out"),
+    ],
+)
+def test_a_safari_bookmark_is_an_error_when_pgrep_cannot_tell(code, output, reason):
     # In a sandbox that hides the process list, `pgrep` exits with 3 whether
     # Safari runs or not. A write then would be lost when Safari quits.
     mac = FakeMac(
         files={BOOKMARKS: bookmarks_file()},
-        outputs={(PGREP, "-x", "-u", "alice", "Safari"): (code, "")},
+        outputs={(PGREP, "-x", "-u", "alice", "Safari"): (code, output)},
     )
     outcomes = plan(mac, SAFARI_BOOKMARK)
     assert outcomes[0].status is Status.ERROR
@@ -515,6 +530,40 @@ def test_the_tcc_database_is_read_once_as_root():
     assert [outcome.status for outcome in outcomes] == [Status.BLOCKED, Status.OK]
     reads = [call.root for call in mac.calls if call.argv == QUERY]
     assert reads == [True]
+
+
+RETYPED = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Alerts"
+value = {value}
+merge = {merge}
+roles = ["owner"]
+"""
+
+
+@pytest.mark.parametrize(
+    ("held", "merge", "value", "wanted"),
+    [
+        (
+            {"Rain": 1, "Snow": "yes"},
+            "true",
+            "{ Rain = true }",
+            {"Rain": True, "Snow": "yes"},
+        ),
+        ({"Wind": 52}, "false", "{ Wind = 52.0 }", {"Wind": 52.0}),
+        ([1, 0], "false", "[true, false]", [True, False]),
+    ],
+)
+def test_an_equal_number_in_a_table_or_an_array_takes_the_type_of_the_record(
+    held, merge, value, wanted
+):
+    """`defaults write` keeps a value of the domain that equals the new one, at
+    each depth, so the change deletes the key, then writes the whole value."""
+    text = RETYPED.format(value=value, merge=merge)
+    mac = FakeMac(domains={"org.example.weather": {"Alerts": held}})
+    assert [outcome.status for outcome in apply(mac, text)] == [Status.APPLIED]
+    assert same_value(mac.domains["org.example.weather"]["Alerts"], wanted)
 
 
 JSON = """

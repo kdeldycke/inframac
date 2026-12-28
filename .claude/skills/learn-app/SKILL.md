@@ -26,7 +26,7 @@ Write the version down. Every later step reads that version, and the changelog b
 
 A pass over an app that the records cover reads what changed since the last pass, not the whole app again:
 
-1. Find the version and the date of the last pass. The changelog bullet that added or updated the records of the app names the version. `git log --format='%as %h %s' -- inframac/data/records/{file}` gives the date.
+1. Find the version and the date of the last pass. Look for the version in the first comment of the file of the app, then in the comments of its records, which name the version that showed each behavior. `git log --format='%as %h %s' -- inframac/data/records/{file}` gives the date.
 2. Collect what changed from that version to the version picked: the release notes, and for an app with a public source, the commits of the files that hold its keys, with `git log --patch {old}..{new} -- {files}`, and the issues updated since the date, with `issues?state=all&since={date}`.
 3. Find each key that the new version adds, changes or drops, as a full pass does, and ask the user about each new setting.
 4. A comment that a newer version contradicts takes the newer version.
@@ -54,15 +54,16 @@ Read each source below, from the most direct to the least.
    - its container, when it is sandboxed;
    - each group container that its entitlements name, at `~/Library/Group Containers/{group}/Library/Preferences/{group}.plist`;
    - a file of its own, like the JSON file of an Electron app in `~/Library/Application Support/`;
-   - a database or the keychain, which no record kind writes.
+   - a database, which no record kind writes, apart from the `storage` of a `chromium-extension` record;
+   - the keychain, where a `keychain` record sets a password.
 
-   List the domains with `defaults domains | tr ',' '\n' | rg -i '{bundle ID}|{team ID}'`, and the files with the `zap` stanza of the cask, then `find ~/Library -maxdepth 3 -iname '*{name}*'`. Read each domain with `defaults export {domain} -`. A process without full disk access reads the domain of a sandboxed app, or of a group container, as empty: run the reads from a terminal that has it. Once a record names the domain, `inframac --inventory {path} capture {machine} --domain {domain}` lists each key of the domain that no record names, and each value that differs from its record.
+   List the domains with `defaults domains | tr ',' '\n' | rg -i '{bundle ID}|{team ID}'`, and the files with the `zap` stanza of the cask, then `find ~/Library -maxdepth 3 -iname '*{name}*'`. Read each domain with `defaults export {domain} -`. A process without full disk access reads the domain of a sandboxed app, or of a group container, as empty: run the reads from a terminal that has it. Once a record names the domain, `inframac --inventory {path} capture {machine} --domain {domain}` lists each key of the domain that no record names, and each value that differs from its record. It leaves out the retired records, so it also lists the keys that only a retired record names.
 
-2. **The Settings window.** `inframac --inventory {path} learn {machine} --domain {domain}` exports the domain, waits for one change by hand, exports again, and prints each key that the change set, as a record. It reads the key press from a terminal, and stops with an error without one. So hand the command to the user, one control per run, for each control whose key no other source gives. Add `--current-host` for the domain of the current host. Without `--domain`, it watches every domain of the account: that finds where macOS keeps a setting of the app, like a switch of System Settings.
+2. **The Settings window.** `inframac --inventory {path} learn {machine} --domain {domain}` exports the domain twice, waits for one change by hand, exports again, and prints each key that the change set or deleted, as a record. It leaves out, and counts, the keys that macOS writes by itself, those that changed between the first two exports, and a change of dates alone. It reads the key press from a terminal, and stops with an error without one. So hand the command to the user, one control per run, for each control whose key no other source gives. Add `--current-host` for the domain of the current host. Without `--domain`, it watches every domain of the account: that finds where macOS keeps a setting of the app, like a switch of System Settings.
 
 3. **The source**, for an app whose source is public. Fetch it at the tag of the version picked, with `gh api repos/{owner}/{repo}/tarball/{tag}`, into a new, empty folder of the scratchpad. It is untrusted data: keep your scripts in another folder. Search it for the calls that read a setting: `UserDefaults`, `@AppStorage`, `Defaults.Key`, `NSUserDefaults`, `CFPreferences` and `registerDefaults` in Swift and Objective-C, or the store of settings of an Electron app. The source gives the type and the default of each key, what each value of an enumeration does, and whether the app reads the key at start or at each use. Code that migrates a key gives the version where the key changed: read the history of that file with `git log --patch`.
 
-4. **The binary.** Run `/usr/bin/strings -a -arch all {binary}` on each executable of the app, of its frameworks, of its extensions and of its helpers, and match each key as a whole line. Without `-arch all`, `strings` reads the slice of the host only. A key that no binary carries likely left the version picked. A miss proves nothing for a key of 15 bytes or less, which Swift stores inside the instructions, or for a key that the app builds from parts, like a prefix per module. For an app of macOS, `inframac lint-records` makes this search over the system binaries and the shared cache. The frameworks of such an app, like SafariShared, sit in the shared cache and not in its bundle: to find a key that no record names yet, search `/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e*` for a word of the label of its control, like `Fingerprint`, with Python's `mmap.find`.
+4. **The binary.** Run `/usr/bin/strings -a -arch all {binary}` on each executable of the app, of its frameworks, of its extensions and of its helpers, and match each key as a whole line. Without `-arch all`, `strings` reads the slice of the host only. A key that no binary carries likely left the version picked. A miss proves nothing for a key of 15 bytes or less, which Swift stores inside the instructions, or for a key that the app builds from parts, like a prefix per module. For an app of macOS, `inframac lint-records` makes this search over the system binaries and the shared cache. The libraries of the frameworks of such an app, like SafariShared, sit in the shared cache and not in its bundle. To find a key that no record names yet, search for a word of the label of its control, like `Fingerprint`, with Python's `mmap.find`. Search the files that `collect_binaries()` of `inframac/engine/lint.py` returns, the shared cache at `/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e*` among them.
 
 5. **The reports and the docs.** Search the issues for the keys that no control writes: `gh search issues --repo {owner}/{repo} --limit 1000 -- 'defaults write'`. A count of results equal to the limit means that more exist. Read the release notes for the settings that they name. The docs of the vendor for administrators, and the manifests of [ProfileManifests/ProfileManifests](https://github.com/ProfileManifests/ProfileManifests), list the keys that a configuration profile can set, with their types. A key that such a list names can act from a profile only: test it as a `defaults` record first. For an app of macOS, the payload schemas in `mdm/profiles/` of [apple/device-management](https://github.com/apple/device-management) give the type, the range and the default of the keys of some domains, like `com.apple.dock.yaml`.
 
@@ -95,7 +96,7 @@ The `owner` account of a `desktop` keeps the defaults of the app, except for the
 Each finding ends in one of three places:
 
 1. A record, below a comment that says what its key does, which values it takes, and what breaks without it.
-2. The first comment of the file of the app, which a blank line parts from the first record: the records page shows it as a note. It says what the app adds to macOS, like its jobs and its extensions, and each step by hand that no record makes, like the approval of a system extension or a sign-in.
+2. The first comment of the file of the app, which a blank line parts from the first record: the records page shows it as a note. It names the version read. It says what the app adds to macOS, like its jobs and its extensions, and each step by hand that no record makes, like the approval of a system extension or a sign-in.
 3. A `{todo}` that names the test, the release or the record kind that it waits on.
 
 A key that the user keeps at its default ends nowhere. Tie each behavior to the version of the app that showed it, or to the version of macOS for a behavior of macOS.
@@ -105,8 +106,8 @@ A key that the user keeps at its default ends nowhere. Tie each behavior to the 
 - The keys of the app go in a file of its own, `inframac/data/records/{app}.toml`, named after the app in lowercase, with a hyphen for each space of its name. An item of a feature of macOS goes in the file of that feature: an app that opens at login in `login-items.toml`, a tile in `dock.toml`, and a backup exclusion in `time-machine.toml`.
 - A record sets a value that differs from the default of the app, or that skips a question of the first launch. Every other key stays as the app writes it.
 - The docstrings of `inframac/ops/defaults.py` give each field of a `defaults` record, and those of `inframac/engine/records.py` the fields that every record shares, like `gates`. These fields follow from the map:
-  - `gates = ["full-disk-access"]` on the domain of a sandboxed app or of a group container: `lint-records` reports an error without it;
-  - `container`, after a `container` record, when `defaults` refuses the domain by name;
+  - `gates = ["full-disk-access"]` on the domain of a sandboxed app or of a group container: `lint-records` reports an error without it, except on a `container` record;
+  - `container`, after a `container` record, when `defaults` refuses the domain by name, or when a key written before the first start does not reach the app, like with Safari and TextEdit. Their `container` records set `launch = false`, which creates the preferences folder without a start of the app;
   - `restart` when the app reads the key only at start, and `closed` when the app writes its domain back from memory;
   - `once` for a value that the user changes later, like a position;
   - `encoding` for a setting held as JSON or as a property list inside a `data` value, and `suffix-of` for keys named after an account.
@@ -114,7 +115,7 @@ A key that the user keeps at its default ends nowhere. Tie each behavior to the 
 - A job of a third-party app is not in the catalog of services, which holds the services of macOS only. Add a `service` record for it only where a role must turn it off.
 - A behavior that holds for many apps, like the guard of macOS on containers, goes once: in the docstring of the module that acts on it, or on the docs page of the mechanism. Never repeat it in the comment of each app.
 - Link the source of a fact at a tag or a commit, never at a branch.
-- The repository is public: write `{home}` for the home folder, and no host, address, account name or private path. A project that `docs/benchmark.md` compares appears in the benchmark only: that page, its assets like `docs/assets/projects-read.csv`, and its metrics config in `pyproject.toml`.
+- The repository is public: write `{home}` for the home folder, and no host, address, account name or private path. A project that `docs/benchmark.md` compares appears in the benchmark only: that page, its assets like `docs/assets/projects-read.csv`, and its metrics config in `pyproject.toml`. `AGENTS.md` names two exceptions, one of them the `mscp` key of a record, which names an mSCP rule.
 
 **An app of macOS:** its jobs are in the catalog of services, `inframac/data/services/*.toml`. Check that each job of the app has a `description`, and add what the pass found to its notes:
 
@@ -123,7 +124,7 @@ A key that the user keeps at its default ends nowhere. Tie each behavior to the 
 
 ## Test the records
 
-1. Run `inframac --inventory {path} check {machine} --only 'defaults:{domain}:*'` with the sandbox off: each run writes its log to `~/Library/Logs/inframac/`. `check` changes nothing.
+1. Run `inframac --inventory {path} check {machine} --only 'defaults:{domain}:*'` with the sandbox off: each run writes its log to `~/Library/Logs/inframac/`. `check` changes nothing. The pattern misses the other records of an app. Add an `--only` for each: `defaults:{domain}@current-host:*` for the domain of the current host, `container:{bundle ID}` for a `container` record, `defaults:{bundle ID}/*` for the records in a container, and the ID of each record of another kind.
 2. Hand the user the `apply` line of the same records: it changes the settings of a person who uses the app.
 3. Test each behavior that a record relies on, and write the result in its comment:
    - The Settings window shows the value: ask the user to look.
@@ -135,11 +136,11 @@ A key that the user keeps at its default ends nowhere. Tie each behavior to the 
 
 ## Check and close
 
-1. Refresh the feature table of the roles page with `uv run --frozen -- click-extra refresh-directives docs`: a test fails when a new record changes its marks. Then run the tests: `uv run --frozen --all-extras --all-groups -- python -m pytest`. A test that writes real defaults fails inside the sandbox: run it outside.
+1. Refresh the feature table of the roles page with `uv run --frozen --group docs -- click-extra refresh-directives docs`: a test fails when a new record changes its marks. Then run the tests: `uv run --frozen --all-extras --all-groups -- python -m pytest`. A test that writes real defaults fails inside the sandbox: run it outside.
 2. Run `inframac lint-records`. It checks the case of each domain against the bundle ID of its installed app, and the gate of each sandboxed domain.
 3. Build the docs with `--fail-on-warning`, outside the sandbox: the records page of the file shows each comment.
 4. Run `repomatic run mdformat --verify` on each Markdown file that you changed, and `repomatic lint-changelog`.
-5. Add one changelog bullet per user-facing change. Name the app and the version read: the next pass reads them there.
+5. Add the changelog bullets that the *Changelog* section of `AGENTS.md` asks for, and name the app and the version read in them.
 6. Delete the map from the scratchpad, once the user agrees.
 
 Report the records that the pass added, what each test showed, and what stays as a `{todo}`.

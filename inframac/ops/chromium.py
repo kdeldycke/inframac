@@ -137,9 +137,8 @@ from typing import Any, ClassVar, Final
 from ..engine.facts import CHECKS
 from ..engine.plan import Status, Step
 from ..engine.records import Record
-from ..transport.base import SUDO
+from ..transport.base import asuser
 from .defaults import running
-from .favorite_servers import LAUNCHCTL
 from .files import CAT
 from .packages import SHA256_RE
 
@@ -1709,20 +1708,17 @@ class ChromiumExtensionRecord(Record):
                 return scope.outcome(self, Status.ERROR, note="Unknown account.")
             steps.append(
                 Step(
-                    (
-                        LAUNCHCTL,
-                        "asuser",
-                        str(scope.facts.uid(account)),
-                        SUDO,
-                        "-H",
-                        "-u",
+                    asuser(
+                        scope.facts.uid(account),
                         account,
-                        PYTHON,
-                        "-I",
-                        "-",
-                        f"{scope.home}/{DATA_FOLDER}",
-                        self.extension,
-                        json.dumps(self.settings_payload(), sort_keys=True),
+                        (
+                            PYTHON,
+                            "-I",
+                            "-",
+                            f"{scope.home}/{DATA_FOLDER}",
+                            self.extension,
+                            json.dumps(self.settings_payload(), sort_keys=True),
+                        ),
                     ),
                     root=True,
                     input=WRITE_SCRIPT,

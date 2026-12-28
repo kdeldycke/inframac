@@ -240,6 +240,9 @@ linkcheck_ignore = [
     re.escape(f"{REPORT_FORM}&"),
     # npmjs.com returns 403 to bots.
     r"https://www\.npmjs\.com/package/",
+    # Stack Exchange and SourceForge answer 403 to the crawler of CI.
+    r"https://(apple|security)\.stackexchange\.com/a/",
+    r"https://sourceforge\.net/projects/",
     # VirusTotal returns 429 to bots, so each linkcheck build waits about 5
     # minutes for it. The binaries page links one analysis per released binary.
     r"https://www\.virustotal\.com/gui/",

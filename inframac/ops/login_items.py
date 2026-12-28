@@ -54,6 +54,7 @@ from typing import Any, ClassVar, Final
 from ..engine.facts import CHECKS
 from ..engine.plan import Status, Step
 from ..engine.records import Record
+from ..transport.base import asuser
 from .privacy import SECURITY_PANE
 
 TYPE_CHECKING = False
@@ -61,9 +62,7 @@ if TYPE_CHECKING:
     from ..engine.plan import Outcome, Scope
 
 
-LAUNCHCTL: Final = "/bin/launchctl"
 OSASCRIPT: Final = "/usr/bin/osascript"
-SUDO: Final = "/usr/bin/sudo"
 
 READ_SCRIPT: Final = """\
 function run() {
@@ -127,8 +126,7 @@ def _in_session(
     account = scope.run_as
     if account is None:
         return command, False
-    uid = str(scope.facts.uid(account))
-    return (LAUNCHCTL, "asuser", uid, SUDO, "-H", "-u", account, *command), True
+    return asuser(scope.facts.uid(account), account, command), True
 
 
 @dataclass(frozen=True, kw_only=True)

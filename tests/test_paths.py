@@ -272,6 +272,20 @@ def test_a_sweep_waits_until_the_processes_of_its_closed_quit():
     assert not mac.files
 
 
+def test_a_sweep_waits_for_a_process_whose_name_holds_a_dot():
+    """A dot of a pattern of `pgrep` matches itself too."""
+    folder = f"{HOME}/Library/Pantry"
+    mac = FakeMac(
+        folders={folder},
+        files={f"{folder}/bread.crumb": FakeFile(content="")},
+        ages={f"{folder}/bread.crumb": 40},
+        running={"baker.example"},
+    )
+    (outcome,) = plan(mac, SWEEP + 'closed = ["baker.example"]\n')
+    assert outcome.status is Status.BLOCKED
+    assert outcome.note == f"Quit baker.example: it writes in {folder}."
+
+
 @pytest.mark.parametrize("age", ["-1", "true", "'30'"])
 def test_a_sweep_refuses_an_age_that_is_not_a_number_of_days(age):
     with pytest.raises(RecordError, match="age must be a number of days"):

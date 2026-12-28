@@ -19,6 +19,7 @@ from inframac.ops.files import WRITE_SCRIPT
 from inframac.ops.nvram import NVRAM, parse_value
 from inframac.ops.packages import BREW, HOMEBREW_SCRIPT
 from inframac.ops.privacy import QUERY as PRIVACY_QUERY
+from inframac.ops.remote_access import pinned_host_key
 from inframac.ops.spotlight import parse_status
 from inframac.ops.system import CHARGING_READ_SCRIPT, parse_custom
 from inframac.ops.time_machine import AFP_REMOVED
@@ -337,6 +338,29 @@ def access(account="bob", allowed="true", service="screen-sharing", roles='["ser
     return ACCESS.format(service=service, account=account, allowed=allowed, roles=roles)
 
 
+MARKED_HOST_KEYS = (
+    "# Host lab found: line 1 REVOKED\n"
+    "lab ED25519 SHA256:pearRevoked\n"
+    "# Host lab found: line 2 CA\n"
+    "lab ED25519 SHA256:pearAuthority\n"
+    "# Host lab found: line 3 \n"
+    "lab ED25519 SHA256:plumED25519 root@orchard the fruit server\n"
+)
+"""What `ssh-keygen -F lab -l` prints, with OpenSSH 10.6, for a revoked key, the
+key of an authority and a key with a comment."""
+
+
+def test_the_pinned_host_key_may_carry_a_comment(tmp_path):
+    known_hosts = tmp_path / "known_hosts"
+    known_hosts.write_text("", encoding="UTF-8")
+
+    def run(argv, input, env, secrets):
+        return subprocess.CompletedProcess(argv, 0, MARKED_HOST_KEYS, "")
+
+    settings = f"hostname lab\nuserknownhostsfile {known_hosts}\n"
+    assert pinned_host_key(settings, run) == ("ED25519", "SHA256:plumED25519")
+
+
 def test_an_account_enters_the_access_list_of_screen_sharing():
     mac = FakeMac(users={"alice": True, "bob": False})
     outcomes = apply(mac, access(), server())
@@ -649,6 +673,12 @@ def test_an_nvram_record_compares_the_value_that_nvram_prints(value, status):
 )
 def test_parse_value_reads_the_value_after_the_name(output, expected):
     assert parse_value("StartupMute", output) == expected
+
+
+@pytest.mark.parametrize("name", ["-c", "boot-args=-v", ""])
+def test_an_nvram_record_refuses_a_name_that_nvram_reads_as_a_command(name):
+    with pytest.raises(RecordError, match="not a variable of NVRAM"):
+        records(NVRAM_RECORD.replace('"StartupMute"', f'"{name}"'))
 
 
 def test_power_settings_skip_a_missing_battery():

@@ -28,6 +28,7 @@ body:
       options:
         - "On"
         - "Off"
+        - "Custom, like after csrutil enable --without fs"
     validations:
       required: true
   - type: textarea

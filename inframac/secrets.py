@@ -39,8 +39,7 @@ REFERENCE_RE: Final = re.compile(
 )
 """A reference to a generic password of the login keychain."""
 
-LOOKUP_SCRIPT: Final = """\
-out=$("$0" find-generic-password "$@" -g 2>&1 >/dev/null) || exit
+PRINT_PASSWORD: Final = """\
 line=$(printf '%s\\n' "$out" | /usr/bin/sed -n 's/^password: //p')
 case $line in
 0x*) hex=${line%%" "*}; printf '%s' "${hex#0x}" | /usr/bin/xxd -r -p ;;
@@ -48,6 +47,15 @@ case $line in
 esac
 echo
 """
+"""Print the password of `$out`, the standard error of `find-generic-password -g`,
+and a newline: see {data}`LOOKUP_SCRIPT`."""
+
+LOOKUP_SCRIPT: Final = (
+    """\
+out=$("$0" find-generic-password "$@" -g 2>&1 >/dev/null) || exit
+"""
+    + PRINT_PASSWORD
+)
 """Print the generic password that its arguments find, and a newline: `$0` is
 `security`.
 

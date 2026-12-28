@@ -62,6 +62,16 @@ def test_capture_lists_the_keys_no_record_names_and_the_values_that_differ():
     ]
 
 
+def test_capture_names_the_domain_that_it_cannot_read(caplog):
+    text = (
+        '[[defaults]]\ndomain = "/Library/Preferences/org.example.weather"\n'
+        'key = "Unit"\nvalue = "celsius"\nroot = true\nroles = ["owner"]\n'
+    )
+    mac = FakeMac(refuse_sudo=True)
+    assert survey.capture(machine(), mac, records(text), bundled_roles()) == []
+    assert "Skipped /Library/Preferences/org.example.weather" in caplog.text
+
+
 def test_capture_keeps_the_domains_of_its_patterns():
     mac = FakeMac(domains={"org.example.weather": {"Theme": "sunny"}})
     rows = survey.capture(

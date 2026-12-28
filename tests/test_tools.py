@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import os
 import plistlib
+import subprocess
+import sys
+import threading
 from pathlib import Path
 
 import click
@@ -111,6 +116,78 @@ def test_the_role_option_of_a_first_login_takes_each_account_role():
     roles = tool.account_roles(tool.ROLES.read_text(encoding="UTF-8"))
     axes = bundled_roles().axes
     assert sorted(roles) == sorted(role for role in axes if axes[role] == "account")
+
+
+ASK_TWICE = "import getpass; print(getpass.getpass() + '+' + getpass.getpass())"
+"""A command with the two hidden prompts of `account add`."""
+
+
+def drain(leader: int) -> None:
+    """Read what a terminal prints until it closes: on macOS, a process that holds
+    the terminal cannot exit while its output waits."""
+    with contextlib.suppress(OSError):
+        while os.read(leader, 1024):
+            pass
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Needs a terminal.")
+def test_a_first_login_types_the_password_with_a_terminal_in_front():
+    """The child takes a terminal, as the tool has one when a person runs it, then
+    runs a command that asks for a password twice."""
+    import pty
+
+    code = (
+        "import fcntl, importlib.util, sys, termios\n"
+        "fcntl.ioctl(0, termios.TIOCSCTTY, 0)\n"
+        "spec = importlib.util.spec_from_file_location('first_login', sys.argv[1])\n"
+        "tool = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(tool)\n"
+        "argv = [sys.executable, '-c', sys.argv[2]]\n"
+        "print(tool.run_with_password(argv, 'plum').stdout)\n"
+    )
+    leader, follower = pty.openpty()
+    reader = threading.Thread(target=drain, args=(leader,))
+    reader.start()
+    try:
+        result = subprocess.run(
+            [sys.executable, "-c", code, str(TOOLS / "first_login.py"), ASK_TWICE],
+            stdin=follower,
+            capture_output=True,
+            text=True,
+            encoding="UTF-8",
+            check=False,
+            start_new_session=True,
+            timeout=30,
+        )
+    finally:
+        os.close(follower)
+        reader.join(timeout=10)
+        os.close(leader)
+    assert result.stdout.strip() == "plum+plum", result.stderr
+
+
+def test_a_first_login_that_creates_no_account_removes_its_block(monkeypatch, tmp_path):
+    """`account add` writes the block of the account before it creates it."""
+    tool = load("first_login")
+    ran: list[list[str]] = []
+
+    class Mac:
+        def __init__(self, inventory, machine):
+            pass
+
+        def run(self, command, input=None, timeout=300):
+            return subprocess.CompletedProcess(command, 1, "", "")
+
+    def run(argv, **kwargs):
+        ran.append(argv)
+        return subprocess.CompletedProcess(argv, 1, "", "No password.")
+
+    monkeypatch.setattr(tool, "Mac", Mac)
+    monkeypatch.setattr(tool.subprocess, "run", run)
+    argv = ["first_login.py", "--inventory", str(tmp_path), "orchard-mac", "alice"]
+    monkeypatch.setattr(sys, "argv", [*argv, "--out", str(tmp_path / "out")])
+    assert tool.main() == 1
+    assert ran[-1][-5:] == ["account", "remove", "orchard-mac", "alice", "--yes"]
 
 
 def test_the_password_of_an_account_comes_from_its_reference_in_the_machine_file():

@@ -51,6 +51,9 @@ ALLOWED_PROGRAMS: Final = frozenset({
 """Programs outside {data}`ALLOWED_PREFIXES` that an argv may start with: the
 command of the Tailscale app, which signs nodes on the controller."""
 
+LAUNCHCTL: Final = "/bin/launchctl"
+"""The `launchctl` of the system."""
+
 SHELL: Final = "/bin/sh"
 """The shell that runs the scripts of the engine."""
 
@@ -120,6 +123,17 @@ def escalate(
     if account:
         return [SUDO, "-n", "-u", account, "-H", "--", *argv]
     return list(argv)
+
+
+def asuser(uid: int, account: str, argv: Sequence[str]) -> tuple[str, ...]:
+    """The argv that runs `argv` as `account`, in the bootstrap of its user ID.
+
+    `sudo -u` alone keeps the bootstrap of the caller, from which a command does
+    not reach the services of another account, like its PlugInKit or its System
+    Events. So `launchctl asuser` enters that bootstrap first. Only root can run
+    the result.
+    """
+    return (LAUNCHCTL, "asuser", str(uid), SUDO, "-H", "-u", account, *argv)
 
 
 @dataclass(frozen=True)

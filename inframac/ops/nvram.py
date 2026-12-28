@@ -81,6 +81,7 @@ carries no `recovery`. On a laptop with Apple silicon under that version,
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any, ClassVar, Final
 
@@ -95,6 +96,10 @@ if TYPE_CHECKING:
 
 
 NVRAM: Final = "/usr/sbin/nvram"
+
+NAME_RE: Final = re.compile(r"[^-=][^=]*")
+"""The name of a variable: `nvram` reads a first hyphen as an option, like `-c`,
+which deletes every variable, and an equals sign as the value to write."""
 
 NOT_SET: Final = "data was not found"
 """The answer of `nvram` for a variable that is not set."""
@@ -153,6 +158,9 @@ class NvramRecord(Record):
 
     def __post_init__(self) -> None:
         super().__post_init__()
+        if not NAME_RE.fullmatch(self.name):
+            msg = f"name {self.name!r} is not a variable of NVRAM."
+            raise ValueError(msg)
         if not isinstance(self.value, str):
             msg = f"value takes a string, as nvram prints it, not {self.value!r}."
             raise TypeError(msg)

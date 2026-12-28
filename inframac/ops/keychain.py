@@ -41,8 +41,10 @@ password that holds a newline, and writes nothing. An accented letter, a tab, a
 carriage return or an emoji reaches the item unchanged.
 
 `security find-generic-password -w` prints a password as hex once it holds a
-byte outside printable ASCII: see {data}`inframac.secrets.LOOKUP_SCRIPT`.
-`DIGEST_SCRIPT` hashes what it prints, so {func}`digest` hashes the same form.
+byte outside printable ASCII, so its output alone cannot tell a password from
+its own hex, which inframac 0.3.0 stored for such a password of the controller.
+`DIGEST_SCRIPT` reads the item with `-g` and hashes the password itself: see
+{data}`inframac.secrets.LOOKUP_SCRIPT`.
 
 On macOS 27.3.1, `security find-generic-password` exits with 44 for a missing
 item, after `security: SecKeychainSearchCopyNext: The specified item could not
@@ -80,20 +82,26 @@ from typing import Any, ClassVar, Final
 
 from ..engine.plan import Status, Step
 from ..engine.records import Record
-from ..secrets import SECURITY, SecretReference
+from ..secrets import PRINT_PASSWORD, SECURITY, SecretReference
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
     from ..engine.plan import Outcome, Scope
 
 
-DIGEST_SCRIPT: Final = """\
-value=$(/usr/bin/security find-generic-password -s "$1" -a "$2" -w 2>/dev/null)
+DIGEST_SCRIPT: Final = (
+    """\
+out=$(/usr/bin/security find-generic-password -s "$1" -a "$2" -g 2>&1 >/dev/null)
 code=$?
 if [ "$code" -eq 44 ]; then echo absent; exit 0; fi
 if [ "$code" -ne 0 ]; then echo "error $code"; exit 0; fi
-printf '%s\\n' "$value" | /usr/bin/shasum -a 256
+{
 """
+    + PRINT_PASSWORD
+    + """\
+} | /usr/bin/shasum -a 256
+"""
+)
 """Print the SHA-256 digest of a password and its newline, `absent` for a
 missing item, or `error {code}` for another exit code of `security`.
 
@@ -109,16 +117,9 @@ def quote(text: str) -> str:
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def printed(secret: str) -> str:
-    """`secret` as `security find-generic-password -w` prints it: in hex once it
-    holds a byte outside printable ASCII."""
-    data = secret.encode("UTF-8")
-    return secret if all(0x20 <= byte <= 0x7E for byte in data) else data.hex()
-
-
 def digest(secret: str) -> str:
     """The SHA-256 digest that {data}`DIGEST_SCRIPT` prints for `secret`."""
-    return hashlib.sha256((printed(secret) + "\n").encode("UTF-8")).hexdigest()
+    return hashlib.sha256((secret + "\n").encode("UTF-8")).hexdigest()
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -1,8 +1,8 @@
 # What each role gets, for the roles page: `role_feature_rows` of
 # `inframac/pages.py` marks each role that applies a record of each feature. A
 # feature names its records by the glob of their IDs, and `with` keeps the
-# records that name all of these roles. A test fails when a feature matches no
-# record.
+# records that name all of these roles. A test fails when a glob matches no
+# record that runs, like the glob of a retired record.
 
 [[feature]]
 theme = "Apps"
@@ -106,7 +106,7 @@ records = ["defaults:com.apple.screensaver@current-host:idleTime"]
 theme = "Security"
 name = "AirPlay receiver and Bluetooth sharing off"
 records = [
-  "defaults:com.apple.controlcenter@current-host:AirplayReceiverEnabled",
+  "defaults:com.apple.airplay:AirPlayReceiverEnabled",
   "defaults:com.apple.Bluetooth@current-host:PrefKeyServicesEnabled",
 ]
 

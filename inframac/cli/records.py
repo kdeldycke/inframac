@@ -51,6 +51,8 @@ from ..inventory import Machine
 from ..ops import launchd, survey
 from ..ops.chromium import pack
 from ..ops.defaults import HOME_PLACEHOLDER
+from ..ops.files import ACCOUNT_PLACEHOLDER
+from ..ops.system import MACHINE_PLACEHOLDER, NOT_SET, read_names
 from ..secrets import SecretReference
 from ..transport.base import TransportError
 from ..transport.local import LocalTarget
@@ -58,7 +60,7 @@ from .main import INVENTORY, machines_for, subcommand, timeout_option
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
 
     from click_extra import Context
 
@@ -100,14 +102,41 @@ def _survey_machine(
     return machine, True
 
 
-def _home_placeholder(target: Target) -> re.Pattern[str] | None:
-    """The home folder of the account of `target`, as a whole path.
+def _anonymizer(target: Target) -> Callable[[str], str]:
+    """Replace the home folder, the account and the names of this Mac with the
+    placeholders of the records, so that the output of a run on this Mac names
+    neither.
 
-    A run on this Mac prints it as `{home}`, the placeholder of the records,
-    since the path holds the name of the account.
+    The names are those of `scutil` and of the SMB server, in any case.
     """
     home = str(Facts(target).basics().get("home") or "").rstrip("/")
-    return re.compile(rf"{re.escape(home)}(?![\w.-])") if home else None
+    names = set(read_names(target).values()) - {NOT_SET}
+    patterns: list[tuple[re.Pattern[str], str]] = []
+    if home:
+        patterns.append((
+            re.compile(rf"{re.escape(home)}(?![\w.-])"),
+            HOME_PLACEHOLDER,
+        ))
+    user = re.escape(getpass.getuser())
+    patterns.append((
+        re.compile(rf"(?<![\w.-]){user}(?![\w.-])"),
+        ACCOUNT_PLACEHOLDER,
+    ))
+    # The longest name first, since `HostName` can hold `LocalHostName`.
+    patterns.extend(
+        (
+            re.compile(rf"(?<![\w-]){re.escape(name)}(?![\w-])", re.IGNORECASE),
+            MACHINE_PLACEHOLDER,
+        )
+        for name in sorted(names, key=len, reverse=True)
+    )
+
+    def anonymize(text: str) -> str:
+        for pattern, placeholder in patterns:
+            text = pattern.sub(placeholder, text)
+        return text
+
+    return anonymize
 
 
 @subcommand(short_help="List the keys of a reference machine that the records lack.")
@@ -131,8 +160,8 @@ def capture(
     differs from its record.
 
     Without HOST and without an inventory, read this Mac, for the account that
-    runs, against the records of every role. The table then names no account,
-    and shows the home folder as {home}.
+    runs, against the records of every role. The table then shows the home folder
+    as {home}, the account as {account} and the names of this Mac as {machine}.
     """
     records = bundled_records()
     machine, here = _survey_machine(ctx, host, records)
@@ -140,17 +169,14 @@ def capture(
     try:
         with target:
             rows = survey.capture(machine, target, records, bundled_roles(), patterns)
-            home = _home_placeholder(target) if here else None
+            anonymize = _anonymizer(target) if here else None
     except TransportError as ex:
         echo(str(ex), err=True)
         ctx.exit(1)
     headers: Sequence[str] = ("Account", "Domain", "Key", "Machine", "Records")
-    if here:
+    if anonymize:
         headers = headers[1:]
-        rows = [
-            [home.sub(HOME_PLACEHOLDER, cell) if home else cell for cell in row[1:]]
-            for row in rows
-        ]
+        rows = [[anonymize(cell) for cell in row[1:]] for row in rows]
     if rows:
         ctx.print_table(rows, headers)
     echo(f"{len(rows)} keys.", err=True)
@@ -187,7 +213,8 @@ def learn(
     file.
 
     Without HOST and without an inventory, watch this Mac, for the account that
-    runs. The records then show the home folder as {home}.
+    runs. The records then show the home folder as {home}, the account as
+    {account} and the names of this Mac as {machine}.
     """
     # The pause() of Click returns at once when stdin or stdout is not a
     # terminal: both exports then run together and find no change.
@@ -210,13 +237,19 @@ def learn(
             getchar()
             echo(err=True)
             after = survey.export(target, names, current_host=current_host)
-            home = _home_placeholder(target) if here else None
+            anonymize = _anonymizer(target) if here else None
     except TransportError as ex:
         echo(str(ex), err=True)
         ctx.exit(1)
     found, left_out = survey.changed_by_hand(first, before, after)
     text = survey.as_records(found, current_host=current_host)
-    echo(home.sub(HOME_PLACEHOLDER, text) if home else text, nl=False)
+    if anonymize:
+        # The `roles` of a record come from inframac, never from the Mac.
+        text = "".join(
+            line if line.startswith("roles = ") else anonymize(line)
+            for line in text.splitlines(keepends=True)
+        )
+    echo(text, nl=False)
     echo(f"{len(found)} keys changed.", err=True)
     if left_out:
         echo(f"Left out {left_out} keys that macOS writes by itself.", err=True)
@@ -285,6 +318,9 @@ def lint_records(
     if save or loads or update:
         merge_key_scans(ctx, scan, save, loads, update, keys_file)
         return
+    if keys_file:
+        msg = "--keys names the file of the key scans: add --save, --load or --update."
+        raise UsageError(msg, ctx=ctx)
     scanner = None
     if scan:
         binaries = collect_binaries()
@@ -337,11 +373,11 @@ def merge_key_scans(
             scans = [load_key_scan(load.read_text(encoding="UTF-8")) for load in loads]
         else:
             scans = [scan_this_mac(records)]
+        if save:
+            save.write_text(dump_key_scan(scans[0]), encoding="UTF-8")
     except (OSError, ValueError) as ex:
         echo(str(ex), err=True)
         ctx.exit(1)
-    if save:
-        save.write_text(dump_key_scan(scans[0]), encoding="UTF-8")
     history = {key: versions for key, versions in history.items() if key in known}
     rows: list[list[str]] = []
     for one in sorted(scans, key=lambda one: version_key(one.version)):
@@ -351,7 +387,11 @@ def merge_key_scans(
         ctx.print_table(rows, ("macOS", "Key", "Change"))
     echo(f"{len(rows)} changes.", err=True)
     if update:
-        written = write_texts(path.parent, {path.name: dump_key_history(history)})
+        try:
+            written = write_texts(path.parent, {path.name: dump_key_history(history)})
+        except OSError as ex:
+            echo(str(ex), err=True)
+            ctx.exit(1)
         echo(f"{len(written)} files written.", err=True)
 
 

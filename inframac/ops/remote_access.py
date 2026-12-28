@@ -79,6 +79,7 @@ from ..engine.facts import BASIC_FACTS, REMOTE_LOGIN_FULL_DISK_ACCESS
 from ..engine.plan import Status, Step
 from ..engine.records import Record
 from ..secrets import SecretReference, askpass_program
+from ..transport.base import LAUNCHCTL
 from ..transport.ssh import SSH
 from .accounts import DSCL, DSMEMBERUTIL, MEMBER, NOT_MEMBER
 from .files import ACCOUNT_PLACEHOLDER, FileRecord
@@ -93,8 +94,6 @@ if TYPE_CHECKING:
     from ..inventory import Machine
     from ..transport.base import Target
 
-
-LAUNCHCTL: Final = "/bin/launchctl"
 
 SERVICES: Final[dict[str, tuple[str, str]]] = {
     "remote-login": ("com.openssh.sshd", "/System/Library/LaunchDaemons/ssh.plist"),
@@ -774,9 +773,17 @@ def pinned_host_key(
         if not Path(path).is_file():
             continue
         result = run([SSH_KEYGEN, "-F", name, "-l", "-f", path], None, None, ())
+        if result.returncode:
+            continue
+        marked = False
         for line in result.stdout.splitlines():
             fields = line.split()
-            if result.returncode == 0 and len(fields) == 3 and line[:1] != "#":
+            if line.startswith("#"):
+                # `# Host lab found: line 2 REVOKED`, or `CA`, names the key of
+                # the next line, which is no host key of the machine.
+                marked = fields[-1] in ("CA", "REVOKED")
+            elif len(fields) >= 3 and not marked:
+                # The comment of a key follows its fingerprint.
                 keys.setdefault(fields[1], fields[2])
     for kind in (*HOST_KEY_TYPES, *keys):
         if kind in keys:

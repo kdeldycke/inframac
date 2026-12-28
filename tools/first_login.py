@@ -696,6 +696,40 @@ def account_add(machine: str, account: str, role: str | None) -> list[str]:
     return ["account", "add", machine, account, *(["--role", role] if role else [])]
 
 
+def run_with_password(
+    argv: list[str], password: str
+) -> subprocess.CompletedProcess[str]:
+    """Run `argv`, and type `password` at its two hidden prompts.
+
+    `getpass` reads the terminal before stdin, so a command started from a
+    terminal would wait there for the person. The command gets a session of its
+    own, which has no terminal, and reads the password from stdin.
+    """
+    return subprocess.run(
+        argv,
+        capture_output=True,
+        text=True,
+        encoding="UTF-8",
+        check=False,
+        input=f"{password}\n{password}\n",
+        start_new_session=True,
+    )
+
+
+def remove_account(
+    inframac: list[str], machine: str, account: str
+) -> subprocess.CompletedProcess[str]:
+    """Run `inframac account remove`, which also deletes the block of `account`."""
+    return subprocess.run(
+        [*inframac, "account", "remove", machine, account, "--yes"],
+        capture_output=True,
+        text=True,
+        encoding="UTF-8",
+        check=False,
+        stdin=subprocess.DEVNULL,
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -757,18 +791,16 @@ def main() -> int:
         print(f"{account} already exists: pick a new name.", file=sys.stderr)
         return 1
     password = "".join(secrets.choice(PASSWORD_LETTERS) for _ in range(20))
-    added = subprocess.run(
-        [*inframac, *account_add(args.machine, account, args.role)],
-        capture_output=True,
-        text=True,
-        encoding="UTF-8",
-        check=False,
-        input=f"{password}\n{password}\n",
+    added = run_with_password(
+        [*inframac, *account_add(args.machine, account, args.role)], password
     )
     report["account add"] = added.stderr.strip().splitlines()[-1:]
     uid = mac.run(f"id -u {account}").stdout.strip()
     if not uid:
         print(added.stderr[-500:], file=sys.stderr)
+        # `account add` writes the block of the account before it creates it.
+        if not args.keep:
+            remove_account(inframac, args.machine, account)
         return 1
     for label in args.disable_system:
         mac.run(
@@ -839,14 +871,7 @@ def main() -> int:
         if tag.rsplit(" (", 1)[0] in off
     })
     if not args.keep:
-        removed = subprocess.run(
-            [*inframac, "account", "remove", args.machine, account, "--yes"],
-            capture_output=True,
-            text=True,
-            encoding="UTF-8",
-            check=False,
-            stdin=subprocess.DEVNULL,
-        )
+        removed = remove_account(inframac, args.machine, account)
         report["account remove"] = removed.stderr.strip().splitlines()[-2:]
     (out / "report.json").write_text(json.dumps(report, indent=1), encoding="UTF-8")
     for key in (

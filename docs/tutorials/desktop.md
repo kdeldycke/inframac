@@ -49,7 +49,7 @@ To find the key that a setting writes, let `learn` watch its domain, change the 
 $ inframac learn orchard-laptop --domain com.apple.dock
 ```
 
-`learn` prints each key that changed as a record. Without `--domain`, it watches every domain of the account. A setting of the whole system, like those of Software Update, lives in a domain of `/Library/Preferences/`: name that domain with `--domain`.
+`learn` prints each key that changed as a record, but the keys that macOS writes by itself, like counters and times. Without `--domain`, it watches every domain of the account. A setting of the whole system, like those of Software Update, lives in a domain of `/Library/Preferences/`: name that domain with `--domain`.
 
 ## A daily drift check
 

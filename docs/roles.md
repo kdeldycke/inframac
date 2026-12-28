@@ -24,7 +24,7 @@ No role turns off these:
 | What a root-cause search reads    | The system log, the crash, hang and panic reports, and `sysdiagnose`.                                                                         |
 | What fails without a visible sign | The charge limit of a laptop, the backups of Time Machine, the time zone data and the alerts of the system.                                   |
 
-With SIP on, `launchd` starts the services of macOS whatever their override, and their records report ✋ blocked: see [SIP on or off](tutorials/server.md#sip-on-or-off). On a Mac that keeps SIP on, like most desktops, the `admin` and `guest` accounts then keep their services and get the settings alone.
+With SIP on, `launchd` starts most services of macOS whatever their override, and their records report ✋ blocked: see [SIP on or off](tutorials/server.md#sip-on-or-off). On a Mac that keeps SIP on, like most desktops, the `admin` and `guest` accounts then keep most of their services, and still get the settings.
 
 ## Inheritance
 
@@ -78,7 +78,7 @@ A `desktop` with the full set of apps and tools. On top of Helium, it installs t
 
 ### 🗄️ `server`
 
-A Mac that serves the network, headless: a Mac mini, a Mac Studio, or a MacBook on its charger, that other machines reach over SSH. It turns off Spotlight, the daemons that its work does not need, Wi-Fi, sleep and the automatic updates, and keeps remote access and the updates by hand. See [Set up a server](tutorials/server.md).
+A Mac that serves the network, headless: a Mac mini, a Mac Studio, or a MacBook on its charger, that other machines reach over SSH. It turns off Spotlight, the daemons that its work does not need, Wi-Fi, sleep and the automatic updates, apart from the Background Security Improvements. It keeps remote access and the updates by hand. See [Set up a server](tutorials/server.md).
 
 ### 🏗️ `ci`
 
@@ -96,7 +96,7 @@ An account kept to administer the machine: the account that the controller conne
 
 ### 🧳 `guest`
 
-A standard account, for a person who logs in now and then, at the screen or through Screen Sharing. It gets the same records as `admin` to turn things off. On a server, its Dock holds System Settings alone, it opens its apps from Finder > Applications, and it cannot unlock FileVault at startup.
+A standard account, for a person who logs in now and then, at the screen or through Screen Sharing. It gets the same records as `admin` to turn things off, apart from App Nap on a server. On a server, its Dock holds System Settings alone, it opens its apps from Finder > Applications, and it cannot unlock FileVault at startup.
 
 ## What each role gets
 

@@ -132,12 +132,17 @@ def server_records(label: str) -> list[Record]:
 
 
 def test_each_feature_of_the_roles_page_names_records():
-    """Each feature of the roles page matches records, or it would mark no role."""
+    """Each glob of a feature matches a record that runs, or the feature could miss
+    a role, like with the glob of a retired record."""
     records = bundled_records()
     assert [
-        feature.name
+        (feature.name, glob)
         for feature in load_features()
-        if not any(feature.matches(record) for record in records)
+        for glob in feature.records
+        if not any(
+            dataclasses.replace(feature, records=(glob,)).matches(record)
+            for record in records
+        )
     ] == []
 
 

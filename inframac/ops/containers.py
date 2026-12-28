@@ -46,6 +46,7 @@ from typing import Any, ClassVar, Final
 from ..engine.facts import CHECKS
 from ..engine.plan import Status, Step
 from ..engine.records import Record
+from ..transport.base import asuser
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -53,9 +54,6 @@ if TYPE_CHECKING:
 
     from ..engine.plan import Outcome, Scope
 
-
-LAUNCHCTL: Final = "/bin/launchctl"
-SUDO: Final = "/usr/bin/sudo"
 
 READY: Final = "ready"
 """The container and its preferences folder exist."""
@@ -205,10 +203,8 @@ class ContainerRecord(Record):
             if account is None:
                 step = Step(launch)
             else:
-                uid = str(scope.facts.uid(account))
                 step = Step(
-                    (LAUNCHCTL, "asuser", uid, SUDO, "-H", "-u", account, *launch),
-                    root=True,
+                    asuser(scope.facts.uid(account), account, launch), root=True
                 )
         scope.facts.planned[_fact_key(scope, self.app)] = READY
         return scope.outcome(

@@ -203,6 +203,7 @@ from typing import Any, ClassVar, Final
 
 from ..engine.plan import Status, Step
 from ..engine.records import Record
+from ..transport.base import LAUNCHCTL
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -216,8 +217,6 @@ DSMEMBERUTIL: Final = "/usr/bin/dsmemberutil"
 SYSADMINCTL: Final = "/usr/sbin/sysadminctl"
 
 PWPOLICY: Final = "/usr/bin/pwpolicy"
-
-LAUNCHCTL: Final = "/bin/launchctl"
 
 PKILL: Final = "/usr/bin/pkill"
 

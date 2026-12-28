@@ -42,15 +42,14 @@ from typing import Any, ClassVar, Final
 
 from ..engine.plan import Status, Step
 from ..engine.records import Record
+from ..transport.base import asuser
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
     from ..engine.plan import Outcome, Scope
 
 
-LAUNCHCTL: Final = "/bin/launchctl"
 PLUGINKIT: Final = "/usr/bin/pluginkit"
-SUDO: Final = "/usr/bin/sudo"
 
 EXTENSION_RE: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]*")
 """A bundle identifier: letters, digits, dots and hyphens."""
@@ -79,8 +78,7 @@ def _as_account(scope: Scope, argv: tuple[str, ...]) -> tuple[tuple[str, ...], b
     account = scope.run_as
     if account is None:
         return argv, False
-    uid = str(scope.facts.uid(account))
-    return (LAUNCHCTL, "asuser", uid, SUDO, "-H", "-u", account, *argv), True
+    return asuser(scope.facts.uid(account), account, argv), True
 
 
 def _read(

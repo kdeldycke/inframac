@@ -10,6 +10,7 @@ file, without the keys that macOS writes by itself.
 from __future__ import annotations
 
 import json
+import logging
 import plistlib
 import re
 from datetime import UTC, datetime
@@ -131,7 +132,9 @@ def capture(
         scope = scopes[account]
         try:
             domain = group[0].read_domain(scope, address)
-        except (LookupError, TypeError, ValueError):
+        except (LookupError, TypeError, ValueError) as ex:
+            # Its keys are unknown, which a table without them does not say.
+            logging.warning(f"Skipped {address}: {ex}")
             continue
         covered: set[str] = set()
         for record in group:

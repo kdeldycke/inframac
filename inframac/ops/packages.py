@@ -663,10 +663,13 @@ older than `period` to install. brew and cask cannot enforce a cooldown: the
 `best-effort` policy installs their packages without it.
 
 The version of a package in the file is the lowest one that the machine keeps.
-For a package that is older, the change runs `mpm sync`, then `mpm upgrade`,
-which installs the newest version that its manager offers. mpm runs `brew` with
-`HOMEBREW_NO_AUTO_UPDATE`: without the sync, a cask upgrades only to the version
-that its cached Homebrew API knows. On Homebrew 7.0.21, a cask that the command
+For a package that is older, the change runs `mpm upgrade`, which installs the
+newest version that its manager offers. mpm runs `brew` with
+`HOMEBREW_NO_AUTO_UPDATE`: without a sync, a restore or an upgrade installs the
+version that its cached Homebrew API knows, which can be older than the one of
+the file. So the change first runs `mpm sync` for the Homebrew managers that it
+installs or upgrades from. mpm 8.4.0 has no `sync` for `mas` and `vscode`, and
+for them `mpm sync` exits with 2 and `No manager selected.`. On Homebrew 7.0.21, a cask that the command
 names upgrades even with `auto_updates`. On Homebrew 7.0.22, a plain
 `brew upgrade` upgrades such a cask only when the version of its app bundle is
 older than the one of the tap, and never with
@@ -1481,14 +1484,26 @@ trap '/bin/rm -rf "$dir"' EXIT
 printf '[mpm.cooldown]\\nperiod = "%s"\\npolicy = "%s"\\n' "$1" "$2" > "$dir/mpm.toml"
 manager=$3
 shift 3
-""" + "".join(
+""" + (
     f'{MPM} --config "$dir/mpm.toml" --no-progress --no-color --verbosity INFO'
-    f' "--$manager" {command}\n'
-    for command in ("sync", 'upgrade "$@"')
+    ' "--$manager" upgrade "$@"\n'
 )
-"""Sync the metadata of one manager, then upgrade some of its packages, with a
-cooldown. Arguments: the cooldown period, the cooldown policy, the manager, then
-the packages."""
+"""Upgrade some packages of one manager, with a cooldown. Arguments: the
+cooldown period, the cooldown policy, the manager, then the packages."""
+
+SYNC_SCRIPT: Final = f"""\
+set -e
+PATH={MPM_PATH}
+export PATH
+for manager; do
+  {MPM} --no-progress --no-color --verbosity INFO "--$manager" sync
+done
+"""
+"""Refresh the catalog of some managers. Arguments: the managers."""
+
+SYNCED_MANAGERS: Final = ("brew", "cask")
+"""The managers to sync before an install or an upgrade: mpm runs them on a
+cached catalog."""
 
 POLICIES: Final = frozenset({"best-effort", "enforce", "off"})
 """The cooldown policies of mpm."""
@@ -1647,6 +1662,14 @@ class PackagesRecord(Record):
         )
         wishes = []
         steps = []
+        synced = [name for name in SYNCED_MANAGERS if name in missing or name in older]
+        if synced:
+            steps.append(
+                Step(
+                    ("/bin/sh", "-c", SYNC_SCRIPT, "inframac", *synced),
+                    timeout=RESTORE_TIMEOUT,
+                )
+            )
         if missing:
             names = ", ".join(
                 f"{package} ({manager})"

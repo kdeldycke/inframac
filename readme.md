@@ -44,7 +44,7 @@ $ inframac apply --machine-role server --account alice=admin
 
 `apply` asks for the password of `alice` and creates the account. Then it strips the Mac down to a server:
 
-- no sleep on the charger, the display off after 1 minute, and no automatic updates;
+- no sleep on the charger, the display off after 1 minute, and no automatic updates, apart from the Background Security Improvements;
 - SSH with keys only, and `sudo` with no password for the account that runs inframac;
 - a black desktop, with System Settings and the utilities of an administrator in the Dock, like Terminal and Activity Monitor;
 - Wi-Fi off: connect the Mac by Ethernet first;
@@ -52,7 +52,7 @@ $ inframac apply --machine-role server --account alice=admin
 - the background services that a server does not need off, like those of Siri, Wallet, Find My, Messages and Home.
 
 > [!NOTE]
-> The services stay off only while System Integrity Protection (SIP) is off. With SIP on, `launchd` starts them again at each startup, and their records report ✋ blocked. Turning SIP off takes recoveryOS, at the Mac, and is a choice of policy: see [SIP on or off](https://inframac.run/tutorials/server#sip-on-or-off).
+> Most of these services stay off only while System Integrity Protection (SIP) is off. With SIP on, `launchd` starts them again at each startup, and their records report ✋ blocked. Turning SIP off takes recoveryOS, at the Mac, and is a choice of policy: see [SIP on or off](https://inframac.run/tutorials/server#sip-on-or-off).
 
 Add `--dry-run` to print the plan first. The [server tutorial](https://inframac.run/tutorials/server#what-the-server-role-sets) lists every change.
 

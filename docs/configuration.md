@@ -200,7 +200,7 @@ roles = ["owner"]
 
 (kind-sweep)=
 [`sweep`](#kind-sweep)
-: A folder that holds no file older than 30 days whose name matches a pattern, or no such folder, walked on its own volume.
+: A folder that holds no file older than its `age`, 30 days by default, whose name matches a pattern. With `folders = true`, it holds no such folder. The walk stays on its volume.
 
 (kind-no-acl)=
 [`no-acl`](#kind-no-acl)
@@ -312,7 +312,7 @@ roles = ["owner"]
 
 (kind-container)=
 [`container`](#kind-container)
-: The container of a sandboxed app: the app opens once in the background, then quits.
+: The container of a sandboxed app: the app opens once in the background, then quits. With `launch = false`, the record creates the preferences folder alone, which the app takes at its first start.
 
 (kind-defaults)=
 [`defaults`](#kind-defaults)
@@ -370,7 +370,7 @@ The kinds run in that order: the accounts come first, then the Command Line Tool
 | `successor` | The ID of the record that replaces a retired record.                                           |
 | `tested`    | The result of each test of the record on a Mac, by macOS version: `works` or `ignored`.        |
 
-Two records that set the same key on the same account are an error. Two merged `defaults` records can share a key when their tables name different keys, like the icon view and the list view of `StandardViewSettings` in `com.apple.finder`.
+Two records that set the same key on the same account are an error. Two merged `defaults` records can share a key when their tables name different keys, like the icon view and the list view of `StandardViewSettings` in `com.apple.finder`. A merged record can also take a `seed` table: the write adds its keys where the domain lacks them, like the dates that an app stamps at each use. The record never compares their values.
 
 A record that a test on a Mac revised stays in its file, retired, with the results of its tests. The record keeps its ID and its notes, so a later test on another version of macOS can check it again, and a machine file can run it again with `revive`:
 
@@ -384,7 +384,7 @@ retired = "0.4.0"
 tested = { "27.2.1" = "ignored" }
 ```
 
-[`inframac/data/keys.toml`](https://github.com/kdeldycke/inframac/blob/main/inframac/data/keys.toml) lists the key of each `defaults` record of an Apple domain, retired records included. For each key, it gives the versions of macOS whose system binaries carry it, and the versions whose binaries lack it. A key that the binaries lack is likely gone from that version, so `check` and `apply` add a note to each record of such a key, which names the scanned version nearest to the macOS of the machine. On macOS 27.3.1, the binaries lack `AutomaticallyInstallAppUpdates`, the key of the retired records of the App Store. To scan another version of macOS, run `inframac lint-records --save keys.json` on a Mac with the Command Line Tools. The file holds no path, account or host name. `lint-records --load keys.json --update`, in a checkout of inframac, merges it into `keys.toml`.
+[`inframac/data/keys.toml`](https://github.com/kdeldycke/inframac/blob/main/inframac/data/keys.toml) lists the keys of the `defaults` records of Apple domains that a scan judged, retired records included. For each key, it gives the versions of macOS whose system binaries carry it, and the versions whose binaries lack it. A key that the binaries lack is likely gone from that version, so `check` and `apply` add a note to each record of such a key, which names the scanned version nearest to the macOS of the machine. A record that deletes its key gets no note. On macOS 27.3.1, the binaries lack `AutomaticallyInstallAppUpdates`, the key of the retired records of the App Store. To scan another version of macOS, run `inframac lint-records --save keys.json` on a Mac with the Command Line Tools. The file holds no path, account or host name. `lint-records --load keys.json --update`, in a checkout of inframac, merges it into `keys.toml`.
 
 On macOS 27.2.1, `cfprefsd` rejects the write of a sandboxed app outside its container, like a key of the global domain: it logs that such a write "requires user-preference-write or file-write-data sandbox access". `CFPreferencesAppSynchronize` then returns false, but the getter of that app still returns the unsaved value. A fresh process reads what `cfprefsd` saved, so a record reads its domain with `defaults export`, in a new process.
 

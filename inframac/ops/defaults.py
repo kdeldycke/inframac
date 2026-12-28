@@ -12,7 +12,7 @@ macos = ">=27.2.1"
 The fact of a domain is the output of `defaults export {domain} -`, read for
 every domain of a scope in one round trip and compared key by key. A key is
 written with the `defaults` type flag of its TOML type, and an array or a table
-as a property list. A key that holds an equal number of another type is deleted
+as a property list. A change of the types of numbers alone deletes the key
 first: see {func}`keeps_type`. The type flags take no array or dictionary inside
 another: on macOS 27.2.1, `defaults write {domain} {key} -dict {name} -array {item}`
 stops with
@@ -144,8 +144,8 @@ DEFAULTS: Final = "/usr/bin/defaults"
 
 PGREP: Final = "/usr/bin/pgrep"
 
-PATTERN_CHARACTERS: Final = frozenset(".[]()*+?{}|^$\\")
-"""The characters that `pgrep` reads as a pattern in a process name: see
+PATTERN_CHARACTERS: Final = frozenset("[]()*+?{}|^$\\")
+"""The characters that make `pgrep` miss a process whose name holds them: see
 {func}`check_closed`."""
 
 KEEP_MODE_SCRIPT: Final = """\
@@ -238,24 +238,29 @@ ABSENT: Final = _Absent()
 """A key that the domain does not hold, or that the record deletes."""
 
 
-def same_value(current: Any, desired: Any) -> bool:
+def same_value(current: Any, desired: Any, *, typed: bool = True) -> bool:
     """Whether a value read from a domain equals the value of a record.
 
     The types must match too: `defaults` stores `true` and `1` differently, and
     an app reads them differently. Dates compare in UTC.
+
+    :param typed: with `False`, a number matches an equal number of any type, a
+        boolean included, at each depth: the way `defaults write` compares.
     """
-    if isinstance(current, bool) or isinstance(desired, bool):
-        return type(current) is type(desired) and bool(current == desired)
     if isinstance(current, dict) and isinstance(desired, dict):
         return current.keys() == desired.keys() and all(
-            same_value(current[key], desired[key]) for key in current
+            same_value(current[key], desired[key], typed=typed) for key in current
         )
     if isinstance(current, (list, tuple)) and isinstance(desired, (list, tuple)):
         return len(current) == len(desired) and all(
-            same_value(a, b) for a, b in zip(current, desired, strict=True)
+            same_value(a, b, typed=typed) for a, b in zip(current, desired, strict=True)
         )
     if isinstance(current, datetime) and isinstance(desired, datetime):
         return _utc(current) == _utc(desired)
+    # A boolean is an `int`: these are the numbers of a property list.
+    numbers = (int, float)
+    if not typed and isinstance(current, numbers) and isinstance(desired, numbers):
+        return current == desired
     return type(current) is type(desired) and bool(current == desired)
 
 
@@ -368,7 +373,8 @@ def running(scope: Scope, names: Sequence[str], *, root: bool = False) -> list[s
         if result.ok:
             found.append(name)
         elif result.returncode != 1:
-            lines = result.stderr.strip().splitlines()
+            # `run_batch` puts the message of `pgrep` on the standard output.
+            lines = f"{result.stdout}{result.stderr}".strip().splitlines()
             if result.timed_out:
                 reason = "timed out"
             else:
@@ -385,7 +391,8 @@ def check_closed(names: Sequence[str]) -> None:
     as an extended regular expression. On macOS 27.3.1, `pgrep -x` finds no
     `Claude Helper (Renderer)` while one runs: the parentheses group, so the
     pattern matches `Claude Helper Renderer`. A record with such a name would
-    never wait for the process.
+    never wait for the process. A dot matches any character, itself included,
+    so a name like `zoom.us` passes.
 
     :raises ValueError: on such a name.
     """
@@ -548,19 +555,17 @@ def write_arguments(current: Any, written: Any, merge: bool) -> list[str]:
 
 
 def keeps_type(current: Any, written: Any) -> bool:
-    """Whether a write of `written` keeps the type of `current`.
+    """Whether `defaults write` of `written` would leave a type of `current`.
 
-    On macOS 27.3.1, `defaults write` of a number or a boolean that equals the
-    number in the domain changed nothing: `-float 52.0` over the integer 52 left
-    the integer, and `-bool true` over the integer 1 left the integer. So such a
-    change deletes the key before it writes it.
+    On macOS 27.3.1, `defaults write` of a value that equals the one of the domain
+    changed nothing, where an equal number of another type counts as equal:
+    `-float 52.0` over the integer 52 left the integer, and `-bool true` over the
+    integer 1 left the integer. A number inside a dictionary or an array stayed
+    too, unless the write changed another value of it. So a change of types alone
+    deletes the key, then writes the whole value.
     """
-    numbers = (bool, int, float)
-    return (
-        isinstance(current, numbers)
-        and isinstance(written, numbers)
-        and current == written
-        and not same_value(current, written)
+    return same_value(current, written, typed=False) and not same_value(
+        current, written
     )
 
 
@@ -1009,7 +1014,8 @@ class DefaultsRecord(Record):
                     )
             changes[(*fact_key, key)] = written
             commands: list[tuple[str, ...]] = []
-            if written is ABSENT or keeps_type(current, written):
+            retyped = keeps_type(current, written)
+            if written is ABSENT or retyped:
                 commands.append((DEFAULTS, *host, "delete", address, key))
             if self.existing_only:
                 commands.append((
@@ -1033,7 +1039,10 @@ class DefaultsRecord(Record):
                     "write",
                     address,
                     key,
-                    *write_arguments(current, written, self.merge),
+                    # A key that the step deletes takes the whole value again.
+                    *write_arguments(
+                        ABSENT if retyped else current, written, self.merge
+                    ),
                 ))
             steps.extend(
                 Step((*keep_mode, *argv), root=self.root, account=account)

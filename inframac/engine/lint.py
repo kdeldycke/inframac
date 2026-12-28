@@ -167,7 +167,11 @@ KEYS_HEADER: Final = """\
 """
 
 STRINGS: Final = "/usr/bin/strings"
-"""The `strings` of the Command Line Tools."""
+"""The `strings` of the Command Line Tools.
+
+On macOS 27.3.1, it is the same file as `/usr/bin/git`, a stub that runs the tool
+of the Command Line Tools: see {data}`~inframac.engine.facts.BASIC_FACTS`.
+"""
 
 SW_VERS: Final = "/usr/bin/sw_vers"
 """The tool that prints the version and the build of macOS."""
@@ -392,8 +396,18 @@ def macos_build() -> tuple[str, str]:
 
 
 def scan_this_mac(records: Iterable[Record]) -> KeyScan:
-    """The key scan of the system binaries of this Mac."""
+    """The key scan of the system binaries of this Mac.
+
+    :raises ValueError: when `sw_vers` prints no version, or `strings` does not
+        run: the scan would then find no key, and record each one as missing.
+    """
     version, build = macos_build()
+    probe = subprocess.run(
+        [STRINGS, "-a", "-arch", "all", SW_VERS], capture_output=True, check=False
+    )
+    if probe.returncode:
+        msg = f"{STRINGS} does not run: install the Command Line Tools."
+        raise ValueError(msg)
     binaries = collect_binaries()
     logging.info(f"Scanning {len(binaries)} binaries.")
     return KeyScan(
@@ -507,10 +521,12 @@ def key_note(
 
     The scan is the one of `history` nearest to `version`, as {func}`nearest`
     picks it, and the note names its version. A record of another vendor, a key
-    that no scan judged, and a version that is not one of macOS get no note.
+    that no scan judged, and a version that is not one of macOS get no note. Nor
+    does a record that deletes its key, like a key that macOS no longer reads.
     """
     if (
         not isinstance(record, DefaultsRecord)
+        or record.absent
         or not apple_key(record)
         or not VERSION_RE.match(version)
     ):

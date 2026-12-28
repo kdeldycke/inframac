@@ -6,27 +6,33 @@
 > This version is **not released yet** and is under active development.
 
 - **Breaking:** Retire the record `defaults:com.apple.Spotlight:orderedItems`, which macOS 27.2.1 ignores, for its successor `defaults:com.apple.Spotlight:EnabledPreferenceRules`. Update each `skip` and `after` pattern that names the old ID.
-- **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari. Update each `skip` and `after` pattern that names one of them.
-- **Breaking:** Keep the entries that changed in the last 30 days in a `sweep` record. Add `age = 0` to a sweep of a machine file that must delete every match.
+- **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari, so that a new account keeps them. Update each `skip`, `after` and `--only` pattern that names one of them.
+- **Breaking:** Make `sweep` records keep folders, and files changed in the last 30 days. Set `age = 0` for every file, or `folders = true` to delete folders instead.
 - **Breaking:** Rename the `role` key of the services of the catalog to `description`. Rename the key in a catalog folder that `--catalog` names.
 - **Breaking:** Retire the record `defaults:com.apple.controlcenter@current-host:AirplayReceiverEnabled`, which macOS 27.3.1 ignores, for its successor `defaults:com.apple.airplay:AirPlayReceiverEnabled`. Update each `skip` and `after` pattern that names the old ID.
-- **Breaking:** Retire the record `defaults:com.apple.Safari/com.apple.Safari:ShowStandaloneTabBar`, which Safari 27.3.1 ignores once a person picks a tab layout, for its successor `defaults:com.apple.Safari/com.apple.Safari:TabBarStyle`. Update each `skip` and `after` pattern that names the old ID.
-- **Breaking:** Retire the record `defaults:com.apple.Safari/com.apple.Safari:SearchProviderIdentifier`, which Safari 27.3.1 ignores once it holds `SearchProviderShortName`, for its successor `defaults:com.apple.Safari/com.apple.Safari:SearchProviderShortName`. Update each `skip` and `after` pattern that names the old ID.
-- **Breaking:** Retire the record `defaults:NSGlobalDomain:NSProviderIdentifier`, which macOS 27.3.1 ignores, for its successor `defaults:NSGlobalDomain:NSPreferredWebServices`. Update each `skip` and `after` pattern that names the old ID.
-- **Breaking:** Retire the record `defaults:com.apple.Safari/com.apple.Safari:WebAutomaticSpellingCorrectionEnabled` for its successor `defaults:NSGlobalDomain:WebAutomaticSpellingCorrectionEnabled`, which needs no full disk access. Update each `skip` and `after` pattern that names the old ID.
-- **Breaking:** Rename the records `defaults:com.apple.TextEdit:*` to `defaults:com.apple.TextEdit/com.apple.TextEdit:*`, which write in the container of TextEdit. Update each `skip` and `after` pattern that names one of them.
+- **Breaking:** Retire the record `defaults:com.apple.Safari:ShowStandaloneTabBar`, which Safari 27.3.1 ignores once a person picks a tab layout, for its successor `defaults:com.apple.Safari/com.apple.Safari:TabBarStyle`. Update each `skip` and `after` pattern that names the old ID.
+- **Breaking:** Retire the record `defaults:com.apple.Safari:SearchProviderIdentifier`, which Safari 27.3.1 ignores once it holds `SearchProviderShortName`, for its successor `defaults:com.apple.Safari/com.apple.Safari:SearchProviderShortName`. Update each `skip` and `after` pattern that names the old ID.
+- **Breaking:** Retire the record `defaults:NSGlobalDomain:NSProviderIdentifier`, which macOS 27.3.1 ignores, for its successor `defaults:NSGlobalDomain:NSPreferredWebServices`, so that Safari and the Services menu search with DuckDuckGo. Update each `skip` and `after` pattern that names the old ID.
+- **Breaking:** Retire the record `defaults:com.apple.Safari:WebAutomaticSpellingCorrectionEnabled` for its successor `defaults:NSGlobalDomain:WebAutomaticSpellingCorrectionEnabled`, which needs no full disk access. Update each `skip` and `after` pattern that names the old ID.
+- **Breaking:** Rename the records `defaults:com.apple.TextEdit:*` to `defaults:com.apple.TextEdit/com.apple.TextEdit:*`, so that the first document of a new account is plain text. Update each `skip`, `after` and `--only` pattern that names one of them.
+- **Breaking:** Refuse a `closed` process name with a character that `pgrep` reads as a pattern, like a parenthesis, which matched no process.
+- **Breaking:** Replace the `console-user` fact of `facts` with `gui-accounts`, which lists each account with a graphical session.
 - Retire a record that a test proved wrong with the new `retired`, `successor` and `tested` keys, and run retired records again with `revive` in a machine file.
 - Add a form to report the result of a test of a retired record on another version of macOS.
-- Add a settings report form, for the output of the `capture` line that the page of each file of records gives, and of the `learn` line of the records page.
-- Add `--save`, `--load` and `--update` to `lint-records`, and note in the reports of `check` and `apply` each record whose key no scanned binary of the macOS of the machine carries.
+- Add a settings report form, for the output of the `capture` line that the page of each file of `defaults` records gives, and of the `learn` line of the records page.
+- Add `--save`, `--load`, `--update` and `--keys` to `lint-records`, and note in the reports of `check` and `apply` each record whose key no scanned binary of the macOS of the machine carries.
 - Add the `nvram` record kind, which sets a variable of the firmware.
 - Add `age`, `folders`, `keep` and `closed` to `sweep` records, which delete old files or whole folders, like the `node_modules` of old projects.
-- Add `launch` to `container` records, `seed` and `existing-only` to `defaults` records, `mode` to `json` records, `group` to `screen-sharing-connection` records and `password` to `time-machine-destination` records.
+- Add `launch` to `container` records: `false` creates the folder of the container without opening the app.
+- Add `seed` to merged `defaults` records, for keys written only where the domain lacks them.
+- Add `existing-only` to `defaults` records, which leaves out each array item whose file is missing, like a Dock tile.
+- Add `mode` to `json` records, which sets the permissions of the file.
+- Add `group` to `screen-sharing-connection` records, which lists the connection in a group of the sidebar.
+- Add `password` to `time-machine-destination` records, so that `apply` adds a missing destination.
 - Let two merged `defaults` records set different keys of one dictionary, like the icon view and the list view of Finder.
 - Run `apply` and `check` on this Mac with no inventory when `--only` selects records.
 - Run `capture` and `learn` on this Mac when no HOST and no inventory are given, with no account or host name in their output.
 - Make `learn` leave out the keys that macOS writes by itself, like counters, times and caches, and count them.
-- Make `account add --wait` wait until the Dock of the new account writes its settings, in place of a fixed time.
 - Hide the *Set as Default Browser* banner of Safari in every account, with the new `{safari-major-version}` value of `defaults` records.
 - Print the fingerprint of the host key that `bootstrap` pins, and whether its SSH session has full disk access.
 - Report the Screen Sharing `remote-access` record ✋ blocked while its agent lacks the permissions that only the switch of System Settings gives.
@@ -35,14 +41,17 @@
 - Show `system` as the account of a record of the whole machine, like a daemon, in the report and on the status page.
 - Add a *macOS default* fact to the page of each service: on, off, or set by a feature flag, from the new `disabled` and `disabled-flags` keys of the catalog.
 - Scan macOS 27.3.1 into the catalog of services, which adds three agents to the Bluetooth and Siri families.
+- Move 31 services of the catalog from the *Other* family to named families.
 - Apply the `app-extension` records of every account, not only the one of the connection.
-- Turn off the startup chime of each server, and App Nap for the apps of its `admin` account.
+- Turn off the startup chime of each server.
+- Turn off App Nap for the apps of the `admin` account of each server.
 - Keep `mobileassetd` on in each server, which brings the trust store, revoked keys and time zone data between macOS updates.
 - Keep Siri AI and Visual Intelligence off in each server with SIP on too, through their feature flags.
 - Turn on the automatic install of Background Security Improvements on every Mac, servers included.
 - Refuse every SSH login of root in each server, with a key too.
-- Skip the onboarding of each new account of a server with an empty `.skipbuddy` file in its home folder, with no profile to install by hand.
-- Turn off Live Text and AirDrop in Finder in the `admin` and `guest` accounts.
+- Skip the onboarding of each new account of a server with an empty `.skipbuddy` file in its home folder, even without the onboarding profile.
+- Turn off Live Text in the `admin` and `guest` accounts.
+- Turn off AirDrop in Finder in the `admin` and `guest` accounts.
 - Turn off In-App Ratings & Reviews in the App Store settings of the `admin` and `guest` accounts.
 - Turn off Auto-play animated images in the Accessibility settings of the `admin` and `guest` accounts, so that Safari keeps animated images still.
 - Turn on Show borders in the Accessibility settings of the `admin` accounts, so that buttons draw an outline in place of Liquid Glass.
@@ -50,18 +59,25 @@
 - Show the columns Name, Date Added and Size in the list views of Finder, in every account.
 - Set the view of Finder windows, the processes that Activity Monitor shows and the sidebar of new Safari windows once in each `owner` account, then leave them to the person.
 - Turn `lockdownmoded` on again in the `admin` and `guest` accounts, so that an administrator can turn Lockdown Mode on.
-- Set the privacy settings of Safari, and turn off the telemetry of Fork and AdGuard, in every account.
+- Set the privacy settings of Safari in every account.
+- Turn on *Warn before connecting to a website over HTTP* in Safari, in every account of each desktop.
+- Turn on *Require password to view locked tabs* in Safari, in every account.
+- Turn off *Show Related Content* in Spotlight in every account, so that Spotlight and Look Up show local results only.
+- Turn off the telemetry of Fork and AdGuard in every account.
 - Turn off the telemetry of Wrangler in every account of each desktop.
 - Delete the entries of the caches of Helium and Safari, and the crash reports, that changed more than 30 days ago, in every account.
 - Upgrade Helium to `0.23.4.1` on each desktop.
+- Upgrade meta-package-manager to `8.4.0` on every Mac.
+- Upgrade Aerial to `4.2.0`, CodexBar to `0.87.0`, IINA to `1.5.2` and mpm.app to `0.2.0` on each workstation.
 - Open the sidebar of Safari on its bookmarks in the `owner` account of each desktop.
 - Write the icon size and the magnification size of the Dock as floats in each `owner` account, the type that the sliders of Desktop & Dock write.
-- In the `owner` account of each workstation, allow the notifications of Secretive, keep the transcripts of Claude Code 10 years, and remove SwiftBar from the login items, where `mpm.app` replaces it.
+- Allow the notifications of Secretive in the `owner` account of each workstation.
+- Keep the transcripts of Claude Code 10 years in the `owner` account of each workstation.
+- Remove SwiftBar from the login items of the `owner` account of each workstation, where `mpm.app` replaces it.
 - Retire the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates` and `service:com.apple.diagnosticextensionsd`, which have no effect on macOS 27.2.1.
 - Retire the record `defaults:com.apple.universalaccess:HIDScrollZoomModifierMask`, which macOS 27.3.1 ignores: the zoom of the screen takes the Control key by default.
 - Fix `account remove`, which left the account in the access lists of Remote Login and Screen Sharing.
 - Fix `account remove` and `account lock` on macOS 27.3.1, for an account with no session since the last restart.
-- Fix the Safari settings of each new account, which the first start of Safari dropped.
 - Fix `apply`, which left a service loaded when it turned off a service that did not run, so a client could start it.
 - Fix the `container` records of each account but the one of the connection, which failed to open their app.
 - Fix `screen-sharing-connection` records, which failed on a list that holds a connection that never reached its Mac.
@@ -75,28 +91,26 @@
 - Fix `json` records, which replaced a symbolic link with a copy of its file to change a value: that is now an error.
 - Fix `keychain` records, which reported a missing item while the login keychain of the account was locked: that is now an error.
 - Fix the records that wait for an app to quit, which read the app as closed when `pgrep` failed: that is now an error.
-- Fix the passwords read from the keychain of the controller, which came out in hex when they held a character outside ASCII, like an accent.
+- Fix controller passwords with a character outside ASCII, read and stored in hex: `apply` now corrects `keychain` items. Reset an account password that 0.3.0 set from one.
 - Fix the page of each service whose daemon and agent share a paragraph of notes, which showed it twice.
 - Fix `lint-records`, which reported a key as likely gone when only a daemon of a framework or a plugin bundle of macOS carries it.
-- Fix the `sshd_config.d` records of the `server` role, whose check failed on a Mac with no SSH host key, like one that applies them to itself before Remote Login is on.
+- Fix the `sshd_config.d` records of the `server` role, which `apply` could not write on a Mac with no SSH host key.
 - Fix the secondary click records of the `owner` role, which mixed the values of the bottom right corner into *Click or Tap with Two Fingers*, and wrote one domain of the trackpad alone.
 - Fix `formula` records that name a formula by an alias, like `python`, or by its full name, which `check` read as absent at each run.
+- Fix `packages` records, which installed from an outdated Homebrew catalog, and could not upgrade `mas` apps or `vscode` extensions.
 - Fix the note of a blocked `privacy` record of the Accessibility access, which named the list *Accessibility* in place of *System & App Protection Override*.
 - Fix `defaults` records that `check` reported in sync while apps read another value from the domain of the current host: `apply` now deletes the key there.
 - Fix `defaults` records that `apply` failed to write over an equal number of another type, like `true` over the integer `1`.
 - Fix the screenshot records, which a pick of Clipboard in the Options menu of Cmd+Shift+5 overrode: they now set where screenshots and screen recordings go too.
-- Fix the Screen Mirroring record of the `owner` accounts, which kept Show When Active in the Menu Bar settings, so that it hides the item.
-- Fix the search engine records of the `owner` accounts of desktops, so that Safari and the Services menu search with DuckDuckGo.
-- Fix the TextEdit records on a new account, whose first TextEdit document was rich text.
+- Fix the Screen Mirroring record of the `owner` accounts, which left the item at Show When Active instead of hiding it.
 - Fix `no-acl` records, which hung on a folder that holds a named pipe.
 - Fix `service` records with an empty `label`, which named a whole `launchd` domain: they no longer load.
 - Fix `login-item` records of another account than the one of the connection, which ran outside its session and failed.
 - Fix `login-item` records, which reported an error while nobody answered the Automation request, or with no session: they are now blocked.
 - Fix the `gui-session` gate, which blocked an account at the screen after a virtual session of another one. Virtual sessions now pass it.
-- Fix the Dock of each new `owner` account of a workstation, which the first login reset to the default apps of macOS.
+- Fix the Dock of each new `owner` account of a workstation, which its first login reset to the apps of macOS, even with `account add --wait`.
 - Fix the Aerial records of a second `owner` account of a workstation, which could not read the files that the first one created.
 - Fix the idle logout of servers, which could end the session at the screen while in use, after a virtual Screen Sharing session.
-- Keep automatic typo fixes from changing exact macOS identifiers, quoted output and benchmark data.
 - Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
 - Open each record section of the pages of records with its roles, its lines on GitHub and, once retired, its release, successor and tests.
 - Open the features of the readme with the memory that a server frees, and the privacy settings of a single-user laptop.
@@ -106,7 +120,7 @@
 - Add notes to the records of Helium, iCloud, IINA, input, iWork, the login items, Mail, the menu bar, Messages, the machine names, onboarding, the packages, Photos and Proton VPN.
 - Add notes to the records of Safari, the screen saver, the screenshots, security, the servers, Spotlight, Stats, telemetry, Terminal, TextEdit, Time Machine, Transmission and UTM.
 - Add notes and open tests to the benchmark, CLI, configuration, design and services pages, and to the bootstrap, CI and server tutorials.
-- List 42 more projects as read in the benchmark.
+- List 518 more projects as read in the benchmark.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 

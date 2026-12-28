@@ -471,6 +471,16 @@ def check(
         ctx.exit(1)
 
 
+def _fact_text(value: object) -> str:
+    """A fact as `facts` prints it: `unknown` when its probe cannot tell, and the
+    names of a set in order, like the accounts with a graphical session."""
+    if value is None:
+        return "unknown"
+    if isinstance(value, frozenset):
+        return ", ".join(sorted(value)) or "none"
+    return str(value)
+
+
 @subcommand(short_help="Print the facts of a machine.")
 @argument("host")
 @timeout_option
@@ -485,10 +495,7 @@ def facts(ctx: Context, host: str, timeout: float) -> None:
     except TransportError as ex:
         echo(str(ex), err=True)
         ctx.exit(1)
-    rows = [
-        [name, "unknown" if value is None else str(value)]
-        for name, value in sorted(basics.items())
-    ]
+    rows = [[name, _fact_text(value)] for name, value in sorted(basics.items())]
     ctx.print_table(rows, ("Fact", "Value"))
 
 

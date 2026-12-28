@@ -11,6 +11,7 @@ import pytest
 from click import formatting
 
 from inframac.cli.main import inframac
+from inframac.engine.lint import KeyScan
 from inframac.engine.plan import Outcome, Status
 from inframac.engine.records import load_records
 from inframac.engine.run import RECORD_KINDS, RunOptions, bundled_roles, run_machine
@@ -119,6 +120,41 @@ def test_the_report_wraps_a_long_note_to_the_terminal(invoke, inventory, monkeyp
     assert len(widths) > 5
 
 
+@pytest.mark.parametrize(
+    ("console", "virtual", "accounts"),
+    [("alice", {"bob"}, '"alice, bob"'), ("root", set(), "none")],
+    ids=["two sessions", "login window"],
+)
+def test_facts_name_the_accounts_with_a_session(
+    invoke, inventory, monkeypatch, console, virtual, accounts
+):
+    mac = FakeMac(console=console, virtual_sessions=virtual)
+    monkeypatch.setattr("inframac.cli.machines.make_target", lambda *args: mac)
+    result = invoke(inframac, "--table-format", "csv", "facts", "desk")
+    assert result.exit_code == 0, result.stderr
+    assert f"gui-accounts,{accounts}" in result.stdout.splitlines()
+
+
+def test_lint_records_refuses_keys_without_a_key_scan(invoke, tmp_path):
+    keys_file = str(tmp_path / "keys.toml")
+    result = invoke(inframac, "lint-records", "--no-scan", "--keys", keys_file)
+    assert result.exit_code == 2
+    assert "add --save, --load or --update" in result.stderr
+
+
+@pytest.mark.parametrize("options", [("--save",), ("--update", "--keys")])
+def test_lint_records_names_a_file_that_it_cannot_write(
+    invoke, monkeypatch, tmp_path, options
+):
+    scan = KeyScan("27.3.1", "26C91", {})
+    monkeypatch.setattr("inframac.cli.records.scan_this_mac", lambda records: scan)
+    # No folder holds the file.
+    path = str(tmp_path / "orchard" / "keys")
+    result = invoke(inframac, "lint-records", *options, path)
+    assert result.exit_code == 1
+    assert "No such file or directory" in result.stderr
+
+
 @pytest.fixture
 def weather_mac(monkeypatch):
     """A Mac with one domain, which `learn` reaches in place of the machine."""
@@ -221,6 +257,56 @@ def test_capture_reads_this_mac_without_an_inventory(invoke, monkeypatch):
             accounts=(Account("alice", ("guest",)),),
         )
     ]
+
+
+def test_capture_and_learn_name_no_account_or_mac(invoke, monkeypatch):
+    """A value can hold the account or a name of this Mac: the output shows the
+    placeholders of the records in their place."""
+    monkeypatch.delenv("INFRAMAC_INVENTORY", raising=False)
+    monkeypatch.setattr("getpass.getuser", lambda: "alice")
+    text = (
+        '[[defaults]]\ndomain = "org.example.weather"\nkey = "Unit"\n'
+        'value = "celsius"\nroles = ["owner"]\n'
+    )
+    records = load_records([("weather.toml", text)], RECORD_KINDS)
+    monkeypatch.setattr("inframac.cli.records.bundled_records", lambda: records)
+    mac = FakeMac(
+        names={"ComputerName": "Orchard Mac", "LocalHostName": "orchard-mac"},
+        domains={
+            "org.example.weather": {
+                "Unit": "celsius",
+                "Address": "Orchard-Mac.local",
+                "Label": "Orchard Mac",
+                "Owner": "alice",
+                "Radio": "malice",
+            }
+        },
+    )
+    monkeypatch.setattr("inframac.cli.records.make_target", lambda *args: mac)
+    result = invoke(
+        inframac, "--table-format", "csv", "capture", "--domain", "org.example.*"
+    )
+    assert result.exit_code == 0, result.stderr
+    assert result.stdout.splitlines()[1:] == [
+        "org.example.weather,Address,{machine}.local,(no record)",
+        "org.example.weather,Label,{machine},(no record)",
+        "org.example.weather,Owner,{account},(no record)",
+        "org.example.weather,Radio,malice,(no record)",
+    ]
+
+    def getchar():
+        mac.domains["org.example.weather"]["Owner"] = "alice's ORCHARD-MAC"
+        return "x"
+
+    monkeypatch.setattr("inframac.cli.records.getchar", getchar)
+    monkeypatch.setattr(
+        "inframac.cli.records.sys",
+        SimpleNamespace(stdin=SimpleNamespace(isatty=lambda: True)),
+    )
+    result = invoke(inframac, "learn", "--domain", "org.example.weather")
+    assert result.exit_code == 0, result.stderr
+    assert 'value = "{account}\'s {machine}"' in result.stdout
+    assert 'roles = ["owner"]' in result.stdout
 
 
 def test_capture_without_host_reads_no_machine_of_an_inventory(invoke, inventory):

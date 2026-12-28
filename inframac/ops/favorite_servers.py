@@ -26,15 +26,14 @@ from typing import Any, ClassVar, Final
 from ..engine.facts import CHECKS
 from ..engine.plan import Status, Step
 from ..engine.records import Record
+from ..transport.base import asuser
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
     from ..engine.plan import Outcome, Scope
 
 
-LAUNCHCTL: Final = "/bin/launchctl"
 PLUTIL: Final = "/usr/bin/plutil"
-SUDO: Final = "/usr/bin/sudo"
 XCRUN: Final = "/usr/bin/xcrun"
 
 LIST_FILE: Final = (
@@ -195,19 +194,7 @@ class FavoriteServerRecord(Record):
             return scope.outcome(self, Status.ERROR, note="Unknown account.")
         scope.facts.planned[key] = {*planned, self.url}
         step = Step(
-            (
-                LAUNCHCTL,
-                "asuser",
-                str(scope.facts.uid(account)),
-                SUDO,
-                "-H",
-                "-u",
-                account,
-                XCRUN,
-                "swift",
-                "-",
-                self.url,
-            ),
+            asuser(scope.facts.uid(account), account, (XCRUN, "swift", "-", self.url)),
             root=True,
             input=ADD_SCRIPT,
         )

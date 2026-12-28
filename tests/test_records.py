@@ -7,6 +7,7 @@ import dataclasses
 import plistlib
 import re
 import subprocess
+import sys
 from datetime import UTC, datetime
 from importlib import metadata
 from importlib.resources import files
@@ -14,7 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from inframac.engine.lint import overlap
+from inframac.engine import lint as lint_module
+from inframac.engine.lint import key_note, overlap, scan_this_mac
 from inframac.engine.plan import Status
 from inframac.engine.records import (
     Record,
@@ -23,6 +25,7 @@ from inframac.engine.records import (
     macos_matches,
 )
 from inframac.engine.run import RECORD_KINDS, bundled_records, bundled_roles
+from inframac.inventory import Account, Machine
 from inframac.ops.containers import ContainerRecord
 from inframac.ops.defaults import (
     DefaultsRecord,
@@ -371,6 +374,31 @@ def test_load_records_refuses_a_successor_that_names_no_current_record():
         load_records([("test.toml", text)], RECORD_KINDS)
 
 
+def test_a_server_opens_its_guest_page_with_no_https_warning():
+    # A guest page can be plain HTTP, and a server opens it in each new window of
+    # Safari for its `admin` and `guest` accounts.
+    records = bundled_records()
+    (page,) = (
+        record
+        for record in records
+        if record.id == "defaults:com.apple.Safari/com.apple.Safari:HomePage"
+        and "server" in record.roles
+    )
+    (warning,) = (
+        record
+        for record in records
+        if record.id == "defaults:com.apple.Safari/com.apple.Safari:UseHTTPSOnly"
+    )
+    machine = Machine(
+        name="orchard",
+        roles=("server",),
+        transport="local",
+        accounts=(Account("alice", ("admin",)), Account("bob", ("guest",))),
+    )
+    assert bundled_roles().scopes(page, machine) == ["alice", "bob"]
+    assert bundled_roles().scopes(warning, machine) == []
+
+
 def test_each_retired_record_of_the_package_names_its_tests():
     """A record retires because a test on a Mac found it wrong: it says which."""
     found = re.match(r"(\d+)\.(\d+)\.(\d+)", metadata.version("inframac"))
@@ -382,6 +410,27 @@ def test_each_retired_record_of_the_package_names_its_tests():
         assert record.tested, record.source
         retired = tuple(int(part) for part in record.retired.split("."))
         assert retired <= released, record.source
+
+
+def test_a_key_scan_stops_when_strings_does_not_run(monkeypatch):
+    """Without the Command Line Tools, the stub of `strings` fails on each binary: a
+    scan would find no key, and record each one as missing."""
+    # The Python interpreter refuses the options of `strings`, as the stub does.
+    monkeypatch.setattr(lint_module, "STRINGS", sys.executable)
+    monkeypatch.setattr(lint_module, "macos_build", lambda: ("27.3.1", "26C91"))
+    monkeypatch.setattr(lint_module, "collect_binaries", lambda: [Path(__file__)])
+    with pytest.raises(ValueError, match="install the Command Line Tools"):
+        scan_this_mac(bundled_records())
+
+
+def test_a_record_that_deletes_its_key_gets_no_note_of_the_key_scan():
+    """A key that no binary carries is a reason to delete it, not a fault."""
+    text = (
+        "[[defaults]]\ndomain = 'com.apple.weather'\nkey = 'ShowRadarOverlay'\n"
+        "absent = true\nroles = ['owner']\n"
+    )
+    (record,) = load_records([("test.toml", text)], RECORD_KINDS)
+    assert key_note(record, "27.3.1", {"ShowRadarOverlay": {"27.3.1": False}}) == ""
 
 
 def test_the_package_loads_with_no_pattern_that_names_a_retired_record(caplog):

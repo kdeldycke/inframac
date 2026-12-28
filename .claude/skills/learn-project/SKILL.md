@@ -10,7 +10,7 @@ argument-hint: '[project URL or owner/repo]'
 
 Read the whole project at one version, and carry each fact that it holds into inframac: the catalog of services, the records of the roles, and the docs. The goal is coverage. When the pass ends, inframac knows everything that the project knows.
 
-The project itself appears in the benchmark only, with the version read: its page, its assets like `docs/assets/projects-read.csv`, and its metrics config in `pyproject.toml` for a project that the page compares. The pass is a one-time analysis at that version. No note, role, docstring, docs page, changelog entry or commit message names, links or quotes the project.
+The project itself appears in the benchmark only, with the version read: its page, its assets like `docs/assets/projects-read.csv`, and its metrics config in `pyproject.toml` for a project that the page compares. The pass is a one-time analysis at that version. No note, role, docstring, docs page, changelog entry or commit message names, links or quotes the project, apart from the two places that `AGENTS.md` names for compared tools.
 
 ## Check that the project is new
 
@@ -92,7 +92,7 @@ A choice of the project ends nowhere.
 - **The catalog**, `inframac/data/services/*.toml`: look up each label that the project names. List the labels that the catalog lacks, and the entries that have no `description`.
 - **The records**, `inframac/data/records/*.toml`: look up each item that a role must turn off or on. The policy of `AGENTS.md` decides, not the project: turn off what a role does not need, everywhere but the `owner` account of a `desktop`.
 - **A label that no scan found**: check it on a Mac with `inframac services` or `inframac lint-services` before you add it. A project can list a label that macOS never shipped, or that a later version dropped. It can also name the file of a property list whose `Label` differs, like `com.apple.notificationcenterui.plist`, or an XPC service of a framework, which `launchctl print` finds in the `user` or `system` domain with no property list: the services page lists both kinds.
-- **A key that a project writes**: search the binaries that `BINARY_GLOBS` of `inframac/engine/lint.py` names for the key. A key that no binary carries changes nothing, and a miss on a key of 15 bytes or less proves nothing.
+- **A key that a project writes**: search for the key in the files that `collect_binaries()` of `inframac/engine/lint.py` returns. A key that no binary carries likely changes nothing, and a miss on a key of 15 bytes or less proves nothing.
 
 For a project with hundreds of items, do the comparison with a script over the JSON file, then read each candidate fact yourself. Never generate one paragraph per item from a template: a note that only restates the project teaches nothing.
 
@@ -131,7 +131,7 @@ Write each result where it belongs: the docstring of the module that acts on it,
 
 ## The benchmark row
 
-`docs/benchmark.md` is the one page that names the project. Add its row to `docs/assets/projects-read.csv`, with its name, its URL, the version read and the date of the pass, or update the row it has: the next pass reads there which projects inframac knows, and at which version. No page shows that file. Then place the project on the page. A project that the page compares gets its column and a metrics subject in `[tool.repomatic.metrics]` of `pyproject.toml`, and each evidence link of its column names the version read: move a link pinned to an older tag to the same lines in the version read, found by their content. Any other project, like one with no commit on its default branch for 12 months, joins a group of the excluded projects, and gets no subject. Load the `benchmark-update` skill when it is installed; otherwise edit the page by hand, like its other rows.
+The pass names the project on one page only, `docs/benchmark.md`. Add its row to `docs/assets/projects-read.csv`, with its name, its URL, the version read and the date of the pass, or update the row it has: the next pass reads there which projects inframac knows, and at which version. No page shows that file. Then place the project on the page. A project that the page compares gets its column and a metrics subject in `[tool.repomatic.metrics]` of `pyproject.toml`, and each evidence link of its column names the version read: move a link pinned to an older tag to the same lines in the version read, found by their content. Any other project, like one with no commit on its default branch for 12 months, joins a group of the excluded projects, and gets no subject. Load the `benchmark-update` skill when it is installed; otherwise edit the page by hand, like its other rows.
 
 ## Check and close
 
@@ -139,8 +139,8 @@ Write each result where it belongs: the docstring of the module that acts on it,
 2. Run `inframac lint-records`.
 3. Build the docs with `--fail-on-warning`, outside the sandbox.
 4. Run `repomatic run mdformat --verify` on each Markdown file that you changed, and `repomatic lint-changelog`.
-5. Add one changelog bullet per user-facing change, without the name of the project.
-6. Search the tree for the name of the project: only the benchmark, its assets and its metrics config may hold it.
+5. Add the changelog bullets that the *Changelog* section of `AGENTS.md` asks for, without the name of the project.
+6. Search the tree for the name of the project: only the benchmark, its assets, its metrics config and the two places that `AGENTS.md` names may hold it.
 7. Delete the scratch notes and surveys that the catalog now holds, once the user agrees.
 
 Report what the pass added (notes, roles, records), what it tested and with what result, and what stays as a `{todo}`.

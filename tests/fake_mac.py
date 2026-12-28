@@ -40,6 +40,7 @@ from inframac.ops.packages import (
     BREW,
     COMMAND_LINE_TOOLS_SCRIPT,
     HOMEBREW_SCRIPT,
+    SYNC_SCRIPT,
     UPGRADE_SCRIPT,
 )
 from inframac.ops.paths import APPEND_SCRIPT, GLOB_SCRIPT, LINK_SCRIPT
@@ -48,6 +49,7 @@ from inframac.ops.services import ROOTLESS_PLIST, WAIT_SCRIPT
 from inframac.ops.system import CHARGING_READ_SCRIPT, CHARGING_WRITE_SCRIPT
 from inframac.ops.time_machine import PREFERENCES as TIME_MACHINE
 from inframac.ops.time_zone import AUTOMATIC_READ_SCRIPT, AUTOMATIC_WRITE_SCRIPT
+from inframac.transport import base
 from inframac.transport.base import CommandResult, Target, check_argv
 
 PLIST_LABELS = {plist: label for label, plist in SERVICES.values()}
@@ -205,7 +207,12 @@ class FakeMac(Target):
     manager. A package missing from it lists none."""
     offered: dict[str, dict[str, str]] = field(default_factory=dict)
     """The newest version that each manager offers for some packages, by manager:
-    the version that `mpm upgrade` installs."""
+    the version that `mpm upgrade` and `mpm restore` install."""
+    cached: dict[str, dict[str, str]] = field(default_factory=dict)
+    """The versions that a manager's cached catalog holds, by manager: `mpm`
+    installs them in place of the offered ones until a sync of the manager."""
+    synced: set[str] = field(default_factory=set)
+    """The managers that `mpm sync` refreshed."""
     files: dict[str, FakeFile] = field(default_factory=dict)
     refuse_validation: bool = False
     disabled: dict[str, bool] = field(default_factory=dict)
@@ -414,6 +421,13 @@ class FakeMac(Target):
             results.append(self._answer(tuple(argv), root, account, None))
         return results
 
+    def _catalog(self, manager: str, package: str) -> str | None:
+        """The version that mpm installs: the cached one until a sync."""
+        cached = self.cached.get(manager, {}).get(package)
+        if cached and manager not in self.synced:
+            return cached
+        return self.offered.get(manager, {}).get(package)
+
     def _console_users(self) -> str:
         """The property list of `ioreg` with `IOConsoleUsers`."""
         console = {
@@ -610,7 +624,7 @@ class FakeMac(Target):
                 extension,
                 payload,
             ) if (
-                launchctl == chromium.LAUNCHCTL
+                launchctl == base.LAUNCHCTL
                 and python == chromium.PYTHON
                 and input == chromium.WRITE_SCRIPT
                 and root
@@ -1008,20 +1022,25 @@ class FakeMac(Target):
             case ("/bin/mkdir", "-p", path):
                 self.folders.add(path)
                 return ok()
+            case ("/bin/sh", "-c", script, "inframac", *managers) if (
+                script == SYNC_SCRIPT
+            ):
+                self.synced.update(managers)
+                return ok()
             case ("/bin/sh", "-c", script, "inframac", _, _, manager, *packages) if (
                 script == UPGRADE_SCRIPT
             ):
                 versions = self.package_versions.setdefault(manager, {})
                 for package in packages:
-                    versions[package] = self.offered.get(manager, {}).get(
-                        package, versions.get(package, "")
+                    versions[package] = self._catalog(manager, package) or versions.get(
+                        package, ""
                     )
                 return ok()
             case ("/bin/sh", "-c", script, "inframac", _, _, data, _) | (
-                containers.LAUNCHCTL,
+                base.LAUNCHCTL,
                 "asuser",
                 _,
-                containers.SUDO,
+                base.SUDO,
                 "-H",
                 "-u",
                 _,
@@ -1048,6 +1067,10 @@ class FakeMac(Target):
                 # The restore script of a packages record.
                 for manager, packages in _restored(input or "").items():
                     self.installed.setdefault(manager, []).extend(packages)
+                    for package in packages:
+                        if version := self._catalog(manager, package):
+                            versions = self.package_versions.setdefault(manager, {})
+                            versions[package] = version
                 return ok()
             case ("/usr/bin/env", setting, path, *options) if (
                 setting.startswith("PATH=/opt/homebrew/bin:")
@@ -1164,19 +1187,18 @@ class FakeMac(Target):
                 if key in stored and not isinstance(stored[key], dict):
                     return failure
                 if not self.ignore_writes:
-                    stored.setdefault(key, {})
-                    stored[key].update(parse_dict_add(value))
+                    merged = {**stored.get(key, {}), **parse_dict_add(value)}
+                    # Like `defaults`, keep a value that equals the new one,
+                    # whatever the type of each number in it.
+                    if key not in stored or stored[key] != merged:
+                        stored[key] = merged
                 return ok()
             case ["write", domain, key, *value]:
                 if self.ignore_writes:
                     return ok()
                 stored = domains.setdefault(self._domain(domain), {})
                 new = parse_typed(value)
-                # Like `defaults`, keep a number or a boolean that equals the new
-                # value, whatever the type of each.
-                numbers = (bool, int, float)
-                kept = isinstance(stored.get(key), numbers) and isinstance(new, numbers)
-                if not (kept and stored[key] == new):
+                if key not in stored or stored[key] != new:
                     stored[key] = new
                 return ok()
             case ["delete", domain, key]:
@@ -1494,10 +1516,10 @@ class FakeMac(Target):
             ):
                 return ok(favorite_servers_archive(self.favorite_servers))
             case (
-                favorite_servers.LAUNCHCTL,
+                base.LAUNCHCTL,
                 "asuser",
                 _,
-                favorite_servers.SUDO,
+                base.SUDO,
                 "-H",
                 "-u",
                 _,
