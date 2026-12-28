@@ -767,6 +767,57 @@ roles = ["owner"]
     }
 
 
+HIDDEN = """
+[[defaults]]
+domain = "org.example.weather"
+key = "Unit"
+value = "celsius"
+roles = ["owner"]
+"""
+
+
+@pytest.mark.parametrize(
+    ("held", "status", "current", "kept"),
+    [
+        ({"Unit": "fahrenheit"}, Status.CHANGE, "fahrenheit", {}),
+        ({"Unit": "celsius"}, Status.OK, "celsius", {"Unit": "celsius"}),
+        ({}, Status.OK, "celsius", {}),
+    ],
+)
+def test_a_key_of_the_current_host_with_another_value_is_deleted(
+    held, status, current, kept
+):
+    """Apps search the domain of the current host first, so its key hides the
+    key of the domain of any host."""
+    mac = FakeMac(
+        domains={"org.example.weather": {"Unit": "celsius"}},
+        host_domains={"org.example.weather": dict(held)},
+    )
+    [outcome] = plan(mac, HIDDEN)
+    assert (outcome.status, outcome.current) == (status, current)
+    assert ("current host" in outcome.note) is (status is Status.CHANGE)
+    apply(mac, HIDDEN)
+    assert mac.host_domains["org.example.weather"] == kept
+    assert mac.domains["org.example.weather"] == {"Unit": "celsius"}
+    assert statuses(plan(mac, HIDDEN)) == [
+        ("defaults:org.example.weather:Unit", Status.OK)
+    ]
+
+
+def test_a_record_that_deletes_a_key_deletes_it_from_the_current_host_too():
+    mac = FakeMac(host_domains={"org.example.weather": {"Unit": "fahrenheit"}})
+    apply(mac, HIDDEN.replace('value = "celsius"', "absent = true"))
+    assert mac.host_domains["org.example.weather"] == {}
+
+
+def test_records_of_one_key_in_both_domains_settle_in_one_run():
+    text = HIDDEN + HIDDEN.replace("key =", "current-host = true\nkey =")
+    mac = FakeMac(host_domains={"org.example.weather": {"Unit": "fahrenheit"}})
+    apply(mac, text)
+    assert mac.host_domains["org.example.weather"] == {"Unit": "celsius"}
+    assert {outcome.status for outcome in plan(mac, text)} == {Status.OK}
+
+
 AFTER = """
 [[defaults]]
 domain = "org.example.weather"

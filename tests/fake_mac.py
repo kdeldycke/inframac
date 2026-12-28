@@ -181,6 +181,9 @@ class FakeMac(Target):
     version: str = "27.2.1"
     console: str = "alice"
     domains: dict[str, dict] = field(default_factory=dict)
+    host_domains: dict[str, dict] = field(default_factory=dict)
+    """The domains of the current host, which `defaults -currentHost` reads and
+    writes."""
     folders: set[str] = field(default_factory=set)
     refused: set[str] = field(default_factory=set)
     """Folders that `find` cannot open, like a folder that TCC protects."""
@@ -435,7 +438,6 @@ class FakeMac(Target):
         if argv in self.outputs:
             code, output = self.outputs[argv]
             return CommandResult(argv, code, output, "")
-        home = f"/Users/{account or self.user}"
         answer = (
             self._paths(argv, input)
             or self._network(argv)
@@ -939,26 +941,10 @@ class FakeMac(Target):
                 self.uids[name] = uid
                 self.created[name] = (options[options.index("-fullName") + 1], input)
                 return ok()
-            case ("/usr/bin/defaults", "export", domain, "-"):
-                stored = self.domains.get(self._domain(domain, home), {})
-                return ok(plistlib.dumps(stored).decode("UTF-8"))
-            case ("/usr/bin/defaults", "write", domain, key, "-dict-add", *value):
-                stored = self.domains.setdefault(self._domain(domain, home), {})
-                if key in stored and not isinstance(stored[key], dict):
-                    return failure
-                if not self.ignore_writes:
-                    stored.setdefault(key, {})
-                    stored[key].update(parse_dict_add(list(value)))
-                return ok()
-            case ("/usr/bin/defaults", "write", domain, key, *value):
-                if not self.ignore_writes:
-                    self.domains.setdefault(self._domain(domain, home), {})[key] = (
-                        parse_typed(list(value))
-                    )
-                return ok()
-            case ("/usr/bin/defaults", "delete", domain, key):
-                self.domains.get(self._domain(domain, home), {}).pop(key, None)
-                return ok()
+            case ("/usr/bin/defaults", "-currentHost", *arguments):
+                return self._defaults(argv, arguments, self.host_domains)
+            case ("/usr/bin/defaults", *arguments):
+                return self._defaults(argv, arguments, self.domains)
             case ("/bin/test", "-d", path):
                 return ok() if path in self.folders else failure
             case ("/bin/test", "-x", path):
@@ -1101,6 +1087,38 @@ class FakeMac(Target):
                 self.names[name] = value
                 return ok()
             case ("/usr/bin/killall", _) | ("/sbin/shutdown", "-r", "now"):
+                return ok()
+        return failure
+
+    def _defaults(
+        self, argv: tuple[str, ...], arguments: list[str], domains: dict[str, dict]
+    ) -> CommandResult:
+        """Answer `defaults export`, `write` and `delete` from `domains`."""
+
+        def ok(output: str = "") -> CommandResult:
+            return CommandResult(argv, 0, output, "")
+
+        failure = CommandResult(argv, 1, "", "")
+        match arguments:
+            case ["export", domain, "-"]:
+                stored = domains.get(self._domain(domain), {})
+                return ok(plistlib.dumps(stored).decode("UTF-8"))
+            case ["write", domain, key, "-dict-add", *value]:
+                stored = domains.setdefault(self._domain(domain), {})
+                if key in stored and not isinstance(stored[key], dict):
+                    return failure
+                if not self.ignore_writes:
+                    stored.setdefault(key, {})
+                    stored[key].update(parse_dict_add(value))
+                return ok()
+            case ["write", domain, key, *value]:
+                if not self.ignore_writes:
+                    domains.setdefault(self._domain(domain), {})[key] = parse_typed(
+                        value
+                    )
+                return ok()
+            case ["delete", domain, key]:
+                domains.get(self._domain(domain), {}).pop(key, None)
                 return ok()
         return failure
 
@@ -1555,7 +1573,7 @@ class FakeMac(Target):
         return {"limit": limit, "optimized": optimized}
 
     @staticmethod
-    def _domain(domain: str, home: str) -> str:
+    def _domain(domain: str) -> str:
         """Domains of the global domain share one name, like `defaults` does."""
         return {"-g": "NSGlobalDomain"}.get(domain, domain)
 

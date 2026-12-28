@@ -73,6 +73,14 @@ list. In a keyed archive, a `{"CF$UID" = n}` table stands for a UID.
 account, like its user name: the suffix that at least two of the keys it names
 share in the domain. The record is blocked until the app holds such keys.
 
+A `domain` by name is the domain of any host, or the domain of the current host
+with `current-host = true`. `CFPreferencesCopyAppValue` searches the domain of
+the current host first, so a record of the domain of any host also reads it.
+Where that domain holds the key at another value, the record is a change, and
+`apply` deletes the key there. On macOS 27.3.1, the Dock stayed in view while
+the domain of the current host held `autohide` at `false`, whatever the domain
+of any host held.
+
 `domain` can also be the path of a preferences file, which can start with
 `{home}`. The domain of a record with `root = true` is such a path, and root
 reads and writes it, like the preferences of root itself under `/var/root`.
@@ -717,12 +725,26 @@ class DefaultsRecord(Record):
             return scope.home + self.domain[len(HOME_PLACEHOLDER) :]
         return self.domain
 
-    def _export_argv(self, address: str) -> tuple[str, ...]:
-        host = ("-currentHost",) if self.current_host else ()
+    @property
+    def checks_current_host(self) -> bool:
+        """Whether the record also reads the domain of the current host, for a
+        key that hides its value: a record of a domain of any host, by name."""
+        return not (
+            self.current_host
+            or self.root
+            or self.container
+            or self.domain.startswith(("/", HOME_PLACEHOLDER))
+        )
+
+    @staticmethod
+    def _export_argv(address: str, current_host: bool) -> tuple[str, ...]:
+        host = ("-currentHost",) if current_host else ()
         return (DEFAULTS, *host, "export", address, "-")
 
-    def _fact_key(self, scope: Scope, address: str) -> tuple[Any, ...]:
-        return ("defaults", scope.account, address, self.current_host, self.root)
+    def _fact_key(
+        self, scope: Scope, address: str, current_host: bool
+    ) -> tuple[Any, ...]:
+        return ("defaults", scope.account, address, current_host, self.root)
 
     @classmethod
     def prefetch(cls, scope: Scope, records: Sequence[Record]) -> None:
@@ -742,9 +764,13 @@ class DefaultsRecord(Record):
                 except LookupError:
                     # resolve() reports the missing account.
                     continue
-                fact_key = record._fact_key(scope, address)
-                if not scope.facts.known(fact_key):
-                    wanted[fact_key] = record._export_argv(address)
+                hosts = (record.current_host,)
+                if record.checks_current_host:
+                    hosts = (False, True)
+                for current_host in hosts:
+                    fact_key = record._fact_key(scope, address, current_host)
+                    if not scope.facts.known(fact_key):
+                        wanted[fact_key] = record._export_argv(address, current_host)
             if not wanted:
                 continue
             results = scope.target.run_batch(
@@ -755,13 +781,20 @@ class DefaultsRecord(Record):
             for fact_key, result in zip(wanted, results, strict=True):
                 scope.facts.store(fact_key, result)
 
-    def read_domain(self, scope: Scope, address: str) -> dict[str, Any]:
-        """The domain at `address`, from the cache that {meth}`prefetch` fills."""
-        fact_key = self._fact_key(scope, address)
+    def read_domain(
+        self, scope: Scope, address: str, current_host: bool | None = None
+    ) -> dict[str, Any]:
+        """The domain at `address`, from the cache that {meth}`prefetch` fills.
+
+        :param current_host: read the domain of the current host, or of any
+            host. `None` reads the domain of the record.
+        """
+        host = self.current_host if current_host is None else current_host
+        fact_key = self._fact_key(scope, address, host)
         result = scope.facts.value(
             fact_key,
             lambda: scope.target.run_batch(
-                [self._export_argv(address)],
+                [self._export_argv(address, host)],
                 root=self.root,
                 account=None if self.root else scope.run_as,
             )[0],
@@ -782,7 +815,8 @@ class DefaultsRecord(Record):
                 " create it first.",
             )
         address = self.address(scope)
-        fact_key = self._fact_key(scope, address)
+        fact_key = self._fact_key(scope, address, self.current_host)
+        host_key = self._fact_key(scope, address, True)
         placeholders = {HOME_PLACEHOLDER: scope.home}
         if _names(self.value, MACOS_VERSION_PLACEHOLDER):
             version = scope.facts.basics().get("macos-version")
@@ -799,13 +833,15 @@ class DefaultsRecord(Record):
                 )
             placeholders[GUEST_PAGE_PLACEHOLDER] = page
         desired = ABSENT if self.absent else _expanded(self.value, placeholders)
-        if self.container and not container_ready(scope, self.container, planned=False):
-            # The container comes from a change planned before this record: the
-            # domain is empty until it runs.
-            domain: dict[str, Any] = {}
-        else:
+        domain: dict[str, Any] = {}
+        hiding: dict[str, Any] = {}
+        # A container that comes from a change planned before this record holds
+        # an empty domain until that change runs.
+        if not self.container or container_ready(scope, self.container, planned=False):
             try:
                 domain = self.read_domain(scope, address)
+                if self.checks_current_host:
+                    hiding = self.read_domain(scope, address, current_host=True)
             except (TypeError, ValueError) as ex:
                 return scope.outcome(self, Status.ERROR, note=str(ex))
         keys = self.keys_in(domain)
@@ -826,6 +862,25 @@ class DefaultsRecord(Record):
             planned = scope.facts.planned.get((*fact_key, key), None)
             current = planned if planned is not None else domain.get(key, ABSENT)
             in_sync, written, part = self.compare(current, desired)
+            if self.checks_current_host:
+                planned = scope.facts.planned.get((*host_key, key), None)
+                held = planned if planned is not None else hiding.get(key, ABSENT)
+                held_in_sync, _, held_part = self.compare(held, desired)
+                if held is not ABSENT and not held_in_sync:
+                    # Apps read the value of the current host: the report shows it.
+                    part = held_part
+                    notes.append(
+                        f"The domain of the current host holds {key} at"
+                        f" {show(held_part)}, which apps read first: the change"
+                        " deletes it there."
+                    )
+                    changes[(*host_key, key)] = ABSENT
+                    steps.append(
+                        Step(
+                            (DEFAULTS, "-currentHost", "delete", address, key),
+                            account=account,
+                        )
+                    )
             shown.append(show(part))
             if in_sync:
                 continue

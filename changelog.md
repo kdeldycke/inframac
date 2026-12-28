@@ -69,6 +69,7 @@
 - Fix the secondary click records of the `owner` role, which mixed the values of the bottom right corner into *Click or Tap with Two Fingers*, and wrote one domain of the trackpad alone.
 - Fix `formula` records that name a formula by an alias, like `python`, or by its full name, which `check` read as absent at each run.
 - Fix the note of a blocked `privacy` record of the Accessibility access, which named the list *Accessibility* in place of *System & App Protection Override*.
+- Fix `defaults` records that `check` reported in sync while apps read another value from the domain of the current host: `apply` now deletes the key there.
 - Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
 - Open each record section of the pages of records with its roles, its lines on GitHub and, once retired, its release, successor and tests.
 - Open the features of the readme with the memory that a server frees, and the privacy settings of a single-user laptop.

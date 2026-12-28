@@ -509,6 +509,30 @@ def test_no_account_holds_two_bundled_records_of_one_identity():
             seen.setdefault(identity, []).append(record)
 
 
+def test_two_records_of_one_key_in_both_domains_of_a_host_set_one_value():
+    """A record of the domain of any host deletes another value of its key from
+    the domain of the current host. A record of that key in the domain of the
+    current host, for the same account, sets the same value: otherwise each run
+    undoes the other."""
+    roles = bundled_roles()
+    records = [
+        record for record in bundled_records() if isinstance(record, DefaultsRecord)
+    ]
+    clashes = [
+        (record.id, other.source)
+        for record in records
+        if record.checks_current_host
+        for other in records
+        if other.current_host
+        and (other.domain, other.key_name) == (record.domain, record.key_name)
+        and overlap(record, other, roles)
+        and not (
+            record.absent == other.absent and same_value(record.value, other.value)
+        )
+    ]
+    assert clashes == []
+
+
 @pytest.mark.parametrize("shell", ["/bin/sh", "/bin/zsh"])
 def test_the_bundled_scripts_pass_the_syntax_check_of_their_shell(shell):
     """A script that a `file` record writes parses before any machine runs it."""
