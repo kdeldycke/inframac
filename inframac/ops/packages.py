@@ -214,7 +214,11 @@ A setup script of 2020 names the cask of Firefox Developer Edition in full, as
 `brew install --cask` with `google-chrome`. The source of Homebrew 7.0.22
 shows that `brew install` with no `--dry-run` first taps the tap of each
 package that it names in full. So that command stops with the error of
-`brew tap` on that tap, and installs neither cask. No test checked it.
+`brew tap` on that tap, and installs neither cask. No test checked it. A drift
+checker of November 2026 says that `brew info` also taps the tap of a package
+named in full. On macOS 27.3.1, `brew info` of Homebrew 7.0.22 tapped nothing.
+On a package of a tap that was not tapped, it failed with
+`This command requires the tap {tap}.`
 
 A Brewfile of 2021 taps `homebrew/autoupdate`, for `brew autoupdate`. Homebrew
 7.0.22 does not list that tap among its deprecated official taps. On 2026-12-26,

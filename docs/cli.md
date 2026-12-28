@@ -40,6 +40,34 @@ The tests of a setup engine of 2026 found that on macOS 15, while nobody used th
 On a test Mac with macOS 27.3, run `inframac learn --domain NSGlobalDomain --domain com.apple.universalaccess`. Move the pointer for a minute, but change no setting, then press a key. Run `inframac learn` with no `--domain` too, and press the key after five minutes with no app open. If `learn` prints keys, make it export the domains twice before it asks for the change, and leave out each key that changed between these two exports, and each key whose only change is a date.
 ```
 
+A drift checker of November 2026 reads 25 domains, those of System Settings, the Dock, Finder and the menu bar. It reads them from one `defaults read` with no domain. It says that this command leaves out the settings of the current host: no test checked it. `learn` watches these settings only with `--current-host`, in place of the others.
+
+The drift checker leaves out 17 keys by name. It says that macOS writes them there by itself, like counters and timestamps. It found them in one look at the keys of one Mac. It says that a pattern on the names would also leave out settings, like `FXLastSearchScope`. The Finder of macOS 27.3.1 carries that key. On a laptop under macOS 27.3.1, an account held 12 of the 17 keys. `defaults read-type` gave the `date` type for two of them only. `last-analytics-stamp` has the `float` type in each of the three domains above. It counts the seconds from 2001-01-01, the reference date of Core Foundation. `LastHeartbeatDateString.daily` holds a time in ISO 8601 as a string, and `mod-count` of `com.apple.dock` holds a counter. So a rule that leaves out each key whose only change is a date keeps them.
+
+| Domain                     | Key                                         | Type on macOS 27.3.1 |
+| :------------------------- | :------------------------------------------ | :------------------- |
+| `NSGlobalDomain`           | `AKLastIDMSEnvironment`                     | `integer`            |
+| `NSGlobalDomain`           | `AKLastLocale`                              | `string`             |
+| `NSGlobalDomain`           | `NSLinguisticDataAssetsRequestLastInterval` | `float`              |
+| `NSGlobalDomain`           | `NSLinguisticDataAssetsRequestTime`         | `date`               |
+| `com.apple.Spotlight`      | `newFTECount`                               | not set              |
+| `com.apple.Spotlight`      | `startTime`                                 | not set              |
+| `com.apple.WindowManager`  | `LastHeartbeatDateString.daily`             | `string`             |
+| `com.apple.controlcenter`  | `DarkModeControlLastReloadedTheme`          | `integer`            |
+| `com.apple.controlcenter`  | `LastHeartbeatDateString.daily`             | `string`             |
+| `com.apple.controlcenter`  | `LastPeriodicAnalyticsPostDate`             | `date`               |
+| `com.apple.dock`           | `lastShowIndicatorTime`                     | not set              |
+| `com.apple.dock`           | `mod-count`                                 | `integer`            |
+| `com.apple.finder`         | `LastTrashState`                            | `boolean`            |
+| `com.apple.finder`         | `PreferencesWindow.LastSelection`           | not set              |
+| `com.apple.screencapture`  | `last-analytics-stamp`                      | `float`              |
+| `com.apple.screencapture`  | `visual-intelligence-hint-count`            | not set              |
+| `com.apple.systemuiserver` | `last-analytics-stamp`                      | `float`              |
+
+```{todo}
+On a test Mac with macOS 27.3, run `inframac learn --domain com.apple.dock`, and change the size of the Dock. If `learn` prints `mod-count` beside `tilesize`, make `learn` leave out the keys of this table. Two exports before the change do not show a counter that changes only when a setting changes.
+```
+
 ### Scheduled drift runs
 
 A `launchd` agent can run `check --table-format json` once a day. For the privacy controls of macOS, it is a new process: at its first run, macOS asks again for each permission that its records need. macOS gives each permission to the program that `launchd` starts, and each other job that starts the same program gets it too.

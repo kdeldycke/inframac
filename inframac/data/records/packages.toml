@@ -1072,6 +1072,24 @@ roles = ["desktop"]
 # bundle holds `Contents/_MASReceipt/receipt`. On a Mac under macOS 27.3.1,
 # iMovie held that file, owned by root, and Safari held none.
 #
+# A drift checker of November 2026 reads the App Store apps from `mas list`, not
+# from `mas list --json`. It says that for some installed apps, the JSON of
+# `mas` 7 gives only `{"name":""}`, while the text list gives their ID. In the
+# source of `mas` 7.0.0, each list comes from a query of Spotlight. For each
+# app, the text list asks Spotlight for five attributes, and the JSON for each
+# attribute that Spotlight holds for the app. When Spotlight returns no values
+# for these attributes, `mas` gives the app the ID 0 and an empty name. Its JSON
+# then holds only that `name`. A commit of July 2026, in no release by December
+# 2026, leaves such an app out of the lists. mpm 8.4.0 runs `mas list --json`,
+# and takes the `adamID` of each app with no default value. On macOS 27.3.1,
+# with `mas` 7.0.0, the two lists gave the same 3 apps, each with its ID.
+#
+# ```{todo}
+# On a Mac where `mas list --json` gives an app with no `adamID`, run
+# `mpm installed` and `check` with the `workstation` role. If mpm fails or
+# leaves the app out, make mpm read the text of `mas list`.
+# ```
+#
 # A setup engine of 2025 planned to check each install from the App Store with
 # `system_profiler -json SPApplicationsDataType`, where such an app has
 # `mac_app_store` as its `obtained_from`. On a Mac under macOS 27.3.1, that
