@@ -1016,12 +1016,9 @@ restart = ["Safari"]
 # key below, and `EnableEnhancedPrivacyInPrivateBrowsing`. On macOS 27.3, the
 # popup reads the key below: with it `true`, the popup shows *in all browsing*.
 # A report says that from macOS 26.0, Safari uses this protection in all
-# browsing by default.
-#
-# ```{todo}
-# In a new account under macOS 27.3.1, read the popup before this record runs.
-# If it shows *in all browsing*, the record only writes the default of Safari.
-# ```
+# browsing by default. On a server under macOS 27.3.1, a new start of Safari
+# 27.3.1 with no such key showed *in Private Browsing* in the popup, so the
+# record changes the default of Safari.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
