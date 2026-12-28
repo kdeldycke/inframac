@@ -22,6 +22,7 @@
 - Run `apply` and `check` on this Mac with no inventory when `--only` selects records.
 - Run `capture` and `learn` on this Mac when no HOST and no inventory are given, with no account or host name in their output.
 - Print the fingerprint of the host key that `bootstrap` pins, and whether its SSH session has full disk access.
+- Report the Screen Sharing `remote-access` record ✋ blocked while its agent lacks the permissions that only the switch of System Settings gives.
 - Draw the logo of inframac when `inframac --version` prints in color.
 - Show `system` as the account of a record of the whole machine, like a daemon, in the report and on the status page.
 - Add a *macOS default* fact to the page of each service: on, off, or set by a feature flag, from the new `disabled` and `disabled-flags` keys of the catalog.

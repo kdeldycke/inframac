@@ -18,6 +18,11 @@ root.
 Turning Remote Login off over SSH would cut the connection that carries the
 run: the record is blocked, and the report says to do it at the machine.
 
+Screen Sharing also needs two permissions of its agent, which `launchctl`
+cannot give: see {data}`SCREEN_SHARING_GRANTS`. While the TCC database lacks
+one, the record that turns Screen Sharing on is blocked, and the report says to
+turn its switch off, then on, at the screen.
+
 A `remote-access-account` record lets one account in, or keeps it out, through
 the access list of the service: *Allow access for* in System Settings >
 General > Sharing.
@@ -77,6 +82,7 @@ from ..secrets import SecretReference, askpass_program
 from ..transport.ssh import SSH
 from .accounts import DSCL, DSMEMBERUTIL, MEMBER, NOT_MEMBER
 from .files import ACCOUNT_PLACEHOLDER, FileRecord
+from .privacy import ALLOWED, QUERY, parse_grants
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -98,6 +104,19 @@ SERVICES: Final[dict[str, tuple[str, str]]] = {
     ),
 }
 """The launchd label and the property list of each service."""
+
+SCREEN_SHARING_AGENT: Final = "com.apple.screensharing.agent"
+"""The client of the permissions that a Screen Sharing session needs."""
+
+SCREEN_SHARING_GRANTS: Final = ("kTCCServiceScreenCapture", "kTCCServicePostEvent")
+"""The permissions of the TCC database that let the agent capture the screen,
+and control the mouse and keyboard.
+
+Only the Screen Sharing switch of System Settings > General > Sharing gives
+them: see *Before you start* in `docs/tutorials/server.md`. Without them, Screen
+Sharing accepts the password, then refuses the session. On macOS 27.3.1,
+`sqlite3` over SSH read both, with the `auth_value` 2, with SIP on and with SIP
+off, as root and as the account of the connection."""
 
 ACCESS_LISTS: Final[dict[str, tuple[str, str]]] = {
     "remote-login": ("Remote Login", "com.apple.access_ssh"),
@@ -231,6 +250,19 @@ class RemoteAccessRecord(Record):
                 _read_states(scope)
             current = scope.facts.value(_FACT_KEY, dict)[self.service]
         shown, desired = _on_off(current), _on_off(self.enabled)
+        if self.service == "screen-sharing" and self.enabled:
+            missing = _missing_grants(scope)
+            if missing:
+                return scope.outcome(
+                    self,
+                    Status.BLOCKED,
+                    current=shown,
+                    desired=desired,
+                    note="Turn Screen Sharing off, then on, at the screen, in System"
+                    " Settings > General > Sharing: its agent lacks "
+                    + " and ".join(missing)
+                    + ".",
+                )
         if current is self.enabled:
             return scope.outcome(self, Status.OK, current=shown, desired=desired)
         if self.service == "remote-login" and not self.enabled and scope.target.remote:
@@ -269,6 +301,23 @@ class RemoteAccessRecord(Record):
 
 def _on_off(enabled: bool) -> str:
     return "on" if enabled else "off"
+
+
+def _missing_grants(scope: Scope) -> list[str]:
+    """The permissions of {data}`SCREEN_SHARING_GRANTS` that the agent lacks.
+
+    A TCC database that `sqlite3` cannot read, like over an SSH session with no
+    full disk access, gives none: the record then cannot tell.
+    """
+    result = scope.facts.value(("tcc",), lambda: scope.target.run(QUERY, root=True))
+    if not result.ok:
+        return []
+    grants = parse_grants(result.stdout)
+    return [
+        service.removeprefix("kTCCService")
+        for service in SCREEN_SHARING_GRANTS
+        if grants.get((service, SCREEN_SHARING_AGENT)) != ALLOWED
+    ]
 
 
 def _direct_members(output: str) -> set[str]:

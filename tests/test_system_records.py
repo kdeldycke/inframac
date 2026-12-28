@@ -18,6 +18,7 @@ from inframac.ops.defaults import KEEP_MODE_SCRIPT, parse_export
 from inframac.ops.files import WRITE_SCRIPT
 from inframac.ops.nvram import NVRAM, parse_value
 from inframac.ops.packages import BREW, HOMEBREW_SCRIPT
+from inframac.ops.privacy import QUERY as PRIVACY_QUERY
 from inframac.ops.spotlight import parse_status
 from inframac.ops.system import CHARGING_READ_SCRIPT, parse_custom
 from inframac.ops.time_machine import AFP_REMOVED
@@ -233,6 +234,42 @@ def test_services_turn_on_with_launchctl():
     ]
     assert "com.apple.screensharing" in mac.loaded
     assert mac.disabled["com.apple.screensharing"] is False
+
+
+SCREEN_SHARING_GRANTS = (
+    "kTCCServiceScreenCapture|com.apple.screensharing.agent|2\n"
+    "kTCCServicePostEvent|com.apple.screensharing.agent|2\n"
+)
+"""What the TCC query prints on a Mac whose Screen Sharing switch was turned on."""
+
+
+@pytest.mark.parametrize("loaded", [set(), {"com.apple.screensharing"}])
+@pytest.mark.parametrize(
+    ("code", "rows", "status"),
+    [
+        (0, SCREEN_SHARING_GRANTS, None),
+        (0, SCREEN_SHARING_GRANTS.replace("|2\n", "|0\n", 1), Status.BLOCKED),
+        (0, SCREEN_SHARING_GRANTS.splitlines(keepends=True)[0], Status.BLOCKED),
+        (0, "", Status.BLOCKED),
+        # A database that `sqlite3` cannot read tells nothing.
+        (1, "", None),
+    ],
+)
+def test_screen_sharing_waits_for_the_permissions_of_its_agent(
+    loaded, code, rows, status
+):
+    mac = FakeMac(
+        disabled={"com.apple.screensharing": False},
+        loaded=loaded,
+        outputs={PRIVACY_QUERY: (code, rows)},
+    )
+    text = '[[remote-access]]\nservice = "screen-sharing"\nenabled = true\nroles = ["server"]\n'
+    (outcome,) = plan(mac, text, server())
+    if status is None:
+        status = Status.OK if loaded else Status.CHANGE
+    assert outcome.status is status
+    if status is Status.BLOCKED:
+        assert outcome.note.startswith("Turn Screen Sharing off, then on")
 
 
 IDLE_LISTENER = (

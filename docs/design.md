@@ -125,10 +125,6 @@ On macOS 27.2.1 with SIP off, a privacy permission that root writes with `sqlite
 A `tcc` record kind: test each privacy permission with the action that it protects, open its pane of System Settings, wait, then test again. macOS 27 keeps apps from the TCC database ([release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27-release-notes)), and SIP keeps root from it too: write it only with the file system protections of SIP off. To take a permission back, name the app. On macOS 27.2.1, the manual page of `tccutil` says that `tccutil reset {service}` resets the decisions of every app, and `tccutil reset {service} {bundle ID}` those of that app alone.
 ```
 
-```{todo}
-Let `check` report the Screen Sharing `remote-access` record ✋ blocked while `com.apple.screensharing.agent` lacks `kTCCServiceScreenCapture` or `kTCCServicePostEvent` in `/Library/Application Support/com.apple.TCC/TCC.db`, with the switch of [Before you start](tutorials/server.md#before-you-start) as the step to do by hand. On a Mac that inframac manages under macOS 27.3.1, `sqlite3` over SSH read both grants there with SIP on and with SIP off, as root and as the account of the connection.
-```
-
 In an upgrade, Homebrew 7.0.22 keeps the folder of an app only when the terminal has App Management or full disk access, and otherwise deletes the folder, which can cost the app its settings: see the docstring of `inframac/ops/packages.py`.
 
 ```{todo}
