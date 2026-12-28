@@ -1896,13 +1896,29 @@ class FormulaRecord(Record):
 
         return scope.facts.value(("formulae", scope.account), read)
 
+    def _held(self, scope: Scope) -> bool:
+        """Whether Homebrew holds the formula, by its name, an alias or its full name.
+
+        `brew list --formula -1` names each keg after its formula, so it lists
+        neither an alias, like `python`, nor a full name, like
+        `orchard/tap/cider`. On macOS 27.3.1, with Homebrew 7.0.22, that list
+        alone gave a record of `python` and one of `homebrew/core/jq` as absent
+        at each run, while `brew list --formula` of each name exited with 0. So
+        a name that the list lacks gets that second check.
+        """
+        if self.name in self._installed(scope):
+            return True
+        if not scope.facts.basics().get("homebrew"):
+            return False
+        return scope.target.run_batch([(BREW, "list", "--formula", self.name)])[0].ok
+
     def resolve(self, scope: Scope) -> Outcome:
         gate = CHECKS["homebrew"]
         if gate.test(scope) is not True:
             return scope.outcome(
                 self, Status.BLOCKED, note=f"{gate.name}: {gate.manual_step}"
             )
-        if self.name in self._installed(scope) or scope.facts.planned.get((
+        if self._held(scope) or scope.facts.planned.get((
             "formula",
             self.name,
         )):

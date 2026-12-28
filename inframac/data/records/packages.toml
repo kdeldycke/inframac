@@ -845,15 +845,9 @@ roles = ["workstation"]
 # `brew install` upgrades that formula when it is outdated, unless
 # `HOMEBREW_NO_INSTALL_UPGRADE` is set.
 #
-# ```{todo}
-# `formula` records look for their name in `brew list --formula -1`. On a test
-# Mac, apply one that names a formula of a tap by its full name, like
-# `orchard/tap/cider`, then run `check`. If it reads the formula as absent, make
-# `formula` records look for their name in `brew list --full-name --formula -1`.
-# Run the same test with a record that names an alias, like `python`. If
-# `check` reads that formula as absent, make `formula` records check their name
-# with `brew list --formula {name}`, which takes an alias and a full name.
-# ```
+# So `formula` records check a name that `brew list --formula -1` lacks with
+# `brew list --formula {name}`. On macOS 27.3.1, `check` then gave a record of
+# `python` and one of `homebrew/core/jq` as installed.
 [[formula]]
 name = "meta-package-manager"
 roles = ["base"]

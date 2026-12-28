@@ -228,6 +228,8 @@ class FakeMac(Target):
     remote: bool = False
     command_line_tools: bool = False
     formulae: set[str] = field(default_factory=set)
+    formula_aliases: dict[str, str] = field(default_factory=dict)
+    """The formula that each alias names, like `python@3.15` for `python`."""
     homebrew_owner: str | None = None
     signed_in: set[str] = field(default_factory=set)
     """The types of the accounts the user signed in to, like iCloud's."""
@@ -634,6 +636,11 @@ class FakeMac(Target):
                 return ok()
             case (program, "list", "--formula", "-1") if program == BREW:
                 return ok("".join(f"{name}\n" for name in sorted(self.formulae)))
+            case (program, "list", "--formula", name) if program == BREW:
+                # Homebrew names each keg after its formula, and takes an alias
+                # or a full name for it.
+                keg = self.formula_aliases.get(name, name.rpartition("/")[2])
+                return ok() if keg in self.formulae else failure
             case (program, "install", "--formula", name) if program == BREW:
                 self.formulae.add(name)
                 self.executables.add(f"/opt/homebrew/bin/{name}")

@@ -975,6 +975,27 @@ def test_a_formula_waits_for_homebrew():
     assert outcomes[0].note.startswith("homebrew:")
 
 
+@pytest.mark.parametrize(
+    ("name", "status"),
+    [
+        ("python", Status.OK),
+        ("orchard/tap/cider", Status.OK),
+        ("pear", Status.CHANGE),
+    ],
+)
+def test_a_formula_named_by_an_alias_or_a_full_name_is_installed(name, status):
+    """`brew list --formula -1` lists neither `python` nor `orchard/tap/cider`."""
+    mac = FakeMac(
+        executables={BREW},
+        formulae={"cider", "python@3.15"},
+        formula_aliases={"python": "python@3.15"},
+    )
+    text = f'[[formula]]\nname = "{name}"\nroles = ["server"]\n'
+    (outcome,) = plan(mac, text, server())
+    assert outcome.status is status
+    assert bool(outcome.steps) is (status is Status.CHANGE)
+
+
 TAP = """
 [[homebrew-tap]]
 name = "orchard/tap"
