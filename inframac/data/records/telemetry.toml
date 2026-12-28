@@ -188,11 +188,18 @@ mscp = "system_settings_personalized_advertising_disable"
 # `Skipping upload due to missing tracking consent` and
 # `Upload dropbox removing file that was successfully uploaded`.
 #
+# On a laptop under macOS 27.3.1 with the records of this file, Weather and
+# Stocks uploaded their events at launch, with `status=204`. Each app allowed its
+# own tracking consent: its log said `TrackingConsent: has been allowed`. Weather
+# also logged `Skipping session data for key: <private>, because diagnostics
+# consent is not given`, and uploaded the rest. With the four hosts of the list
+# above at `0.0.0.0` and `::` in `/etc/hosts`, the uploads of Stocks failed, and
+# those of Weather still succeeded.
+#
 # ```{todo}
-# On a test Mac with macOS 27.3 and the records of this file, open Notes, Stocks
-# and Weather, then search the log for the two lines of AppAnalytics above. If
-# the line of a successful upload shows, find the setting that stops these
-# events, and give it to every account, as it protects privacy.
+# Find the host that Weather sends its events to, or a setting that stops the
+# events of the three apps. A block in `/etc/hosts` needs a record that adds
+# lines to that file, not one that replaces it.
 # ```
 
 # No location in the analytics of the Mac either: the row Mac Analytics of the
