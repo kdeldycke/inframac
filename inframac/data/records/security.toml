@@ -572,6 +572,18 @@ roles = ["workstation"]
 # that a removal of the line `Defaults !log_allowed` from the sudoers file turns
 # it on.
 #
+# On macOS 27.3.1, `visudo -c -f` checks only the syntax of the file. It printed
+# `parsed OK` for a file of mode 644 that an account other than root owned. Its
+# manual page says that it checks the owner and the mode only when no `-f` names
+# the file, or with `-O` and `-P`. With these two options, it printed
+# `wrong owner (uid, gid) should be (0, 0)` and
+# `bad permissions, should be mode 0440`, then exited with 1. So the `validate`
+# command of a record finds a syntax error, but not a wrong `mode` or `owner`.
+# For `/etc/sudoers`, the manual page of `sudoers` gives the errors of `sudo`
+# for a wrong owner and for a file that each account can write:
+# `/private/etc/sudoers is owned by uid N, should be 0` and
+# `/private/etc/sudoers is world writable`.
+#
 # On macOS 27.3.1, the manual page of `sudoers` says that `sudo` reads each file
 # of the folder that an `@includedir` or `#includedir` line names, but skips a
 # name that holds a `.` or ends with `~`. The `#` of `#includedir` does not
@@ -587,6 +599,22 @@ roles = ["workstation"]
 # every admin account run `sudo` with no password. It makes one of these
 # accounts type its password, with a rule in a file whose name starts with
 # `zzz-`, which `sudo` reads last.
+#
+# The `sudoers` file in the sources of `sudo` that Apple publishes, at
+# `sudo-114.100.11`, has the size of the template of `/etc/sudoers` on macOS
+# 27.3.1. Its last line is `#includedir /private/etc/sudoers.d`, after the rules
+# `root ALL = (ALL) ALL` and `%admin ALL = (ALL) ALL`. So for an admin account,
+# a rule of that folder comes last and wins, like the rule of the `agent` file
+# of servers, which asks for no password.
+#
+# On macOS 27.3.1, the manual page of `sudoers` says that `sudo` applies the
+# `Defaults` lines in order: a later line overrides an earlier one. Only the
+# lines of a command, `Defaults!`, apply after all the others. The same file of
+# Apple sets `Defaults !log_allowed` above its last line, so the `log_allowed`
+# of this record wins. The lines of this record also override a line of one
+# account in `/etc/sudoers`, like `Defaults:alice timestamp_timeout=0`. Such a
+# line keeps its value in a file of `/etc/sudoers.d` whose name sorts after
+# `mscp`.
 #
 # A setup script of 2023 lets an account run one command as root with no
 # password, through a file of `/etc/sudoers.d` that pins the command with
