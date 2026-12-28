@@ -85,12 +85,12 @@ roles = ["server", "admin"]
 # payload, but not this key. A server waits at the login window after each
 # restart: see the `DisableFDEAutoLogin` record of `server.toml`.
 #
-# ```{todo}
-# On a server under macOS 27, leave the login window idle for an hour, then
-# check with `ps` whether `ScreenSaverEngine` runs. If it does, write
-# `loginWindowIdleTime` as 0, restart, and check again. If the screen saver
-# then stays off, add a record of the `server` role that writes the key.
-# ```
+# On a server under macOS 27.3.1, the login window stayed idle for an hour, and
+# no `ScreenSaverEngine` ran. Every 20 minutes, `loginwindow` compared the idle
+# time with a `targetUserIdle` of 1200 seconds, found no active display, and
+# logged `no displays so do not launch screen saver`: the `displaysleep` record
+# of `server.toml` turns the display off after one minute. So no record of the
+# `server` role writes `loginWindowIdleTime`.
 
 # A report of 2022 sets the screen saver with a profile. Its
 # `com.apple.screensaver` payload sets `moduleName` to `Monterey.saver`, and
