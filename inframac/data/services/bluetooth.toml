@@ -228,12 +228,14 @@ description = "Predicts the discovery of audio accessories."
 #
 # A tool tested on macOS 15 in September 2024 says that macOS keeps `Everyone` until the person changes it, and that only iOS sets it back to `Contacts Only` after 10 minutes. Its readme still said so in October 2026. On macOS 27.3.1, the English strings of the AirDrop & Handoff pane of System Settings name the choices *No One*, *Contacts Only* and *Everyone*. Neither they nor those of the AirDrop module of Control Center name a time limit.
 #
+# On a laptop under macOS 27.3.1 with [`com.apple.bluetoothd`](com.apple.bluetoothd.md) off, the AirDrop window of Finder showed *Bluetooth Off* and *No One*, with the key at `Off` or at `Contacts Only`. A value that `defaults` wrote stayed after a stop of this agent. Picking *Everyone* in that window wrote `Everyone` and no other key of this domain. 13 minutes later, the key still held `Everyone`, and this agent had logged no expiry.
+#
 # ```{todo}
-# In a test account, set AirDrop to *Everyone*, read `DiscoverableMode` 11 minutes later, and search the log of this agent for `Everyone mode expired`.
+# On a test Mac with macOS 27.3 and Bluetooth on, set AirDrop to *Everyone*, read `DiscoverableMode` 11 minutes later, and search the log of this agent for `Everyone mode expired`.
 # ```
 #
 # ```{todo}
-# In a test account, write `Off` to `DiscoverableMode`, restart this agent, and check that AirDrop shows *No One*. If it does, add a record of the key for the roles that get `DisableAirDrop`.
+# On a test Mac with macOS 27.3 and Bluetooth on, write `Off` to `DiscoverableMode`, restart this agent, and check that AirDrop shows *No One*. If it does, add a record of the key for the roles that get `DisableAirDrop`.
 # ```
 #
 # A report on macOS 26.5.1 says that AirDrop stopped working with the application firewall of [`com.apple.alf`](com.apple.alf.md) on and its two options that allow signed software off. AirDrop worked again once the firewall allowed both this agent and [`com.apple.rapportd`](com.apple.rapportd.md). As root, the report ran `socketfilterfw --add` and then `--unblockapp` on `/usr/libexec/sharingd` and on `/usr/libexec/rapportd`. `socketfilterfw --listapps` then listed each path with `(Allow incoming connections)`.
