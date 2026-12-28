@@ -328,7 +328,10 @@ roles = ["owner"]
 # The settings also showed *Click or Tap with Two Fingers* for 2, `true`, 1 and
 # `true`, a mix that no choice writes. With `TrackpadRightClick` at `true` in
 # `com.apple.driver.AppleBluetoothMultitouch.trackpad` alone, they showed
-# *Off*. So these records write both domains, like those of `Clicking`.
+# *Off*. So these records write both domains, like those of `Clicking`. After
+# `apply` wrote them, the settings showed their choice at once, but the
+# IORegistry kept the values of the last choice until the next login of the
+# account.
 [[defaults]]
 domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
 key = "TrackpadCornerSecondaryClick"
