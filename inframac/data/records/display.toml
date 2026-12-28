@@ -18,6 +18,14 @@ roles = ["desktop", "owner", "admin", "guest"]
 # `com.apple.BezelServices`, in the domain of the account, for the same setting:
 # a scan cannot tell for a key of 5 bytes.
 #
+# A login script of 2019 for computer labs writes the same key, and says that
+# it takes effect at the next restart. It says that from macOS 10.13, the
+# setting is in `com.apple.iokit.AmbientLightSensor.{uuid}.plist` of
+# `/var/db/hidd/Library/Preferences/ByHost`, so it writes the key there too,
+# then stops `cfprefsd`. On macOS 27.3.1, `/var/db/hidd` is the home folder of
+# `_hidd`, the account that runs `hidd`, and an administrator cannot list it
+# without root: no test checked that file.
+#
 # A setup script of 2014 sets `Automatic Keyboard Enabled` of the same file to
 # `false`, for *Adjust keyboard brightness in low light*. The shared cache of
 # macOS 27.3.1 carries that key, and the Keyboard settings of that version name
@@ -29,6 +37,51 @@ roles = ["desktop", "owner", "admin", "guest"]
 # key: no test checked it. On a laptop of that version, `/Library/Preferences`
 # held `com.apple.windowserver.displays.plist` and no
 # `com.apple.windowserver.plist`.
+
+# A display tool of 2019 sets the mode, the rotation, the brightness, the
+# underscan and the mirroring of each screen. Its readme names OS X 10.11 to
+# macOS 10.14. The tool works only in the session of the account at the screen,
+# so it cannot run at the login window. It saves a mode or a mirroring with
+# `CGCompleteDisplayConfiguration` and `kCGConfigurePermanently`, and its readme
+# says that the setting then holds after a logout, at the login window. For
+# another account, the readme first switches the session at the screen to it,
+# with `CGSession -switchToUserID {uid}` as root: macOS 27.3.1 has no
+# `CGSession`. In the SDK of macOS 27.3, `CGDisplayConfiguration.h` says that a
+# permanent change lasts only for the session when the user interface of macOS
+# cannot show it.
+#
+# The tool lists the modes of a screen with `CGDisplayCopyAllDisplayModes`,
+# which gives the HiDPI modes only with the option
+# `kCGDisplayShowDuplicateLowResolutionModes`. It counts a mode as HiDPI when
+# its size in pixels differs from its size in points. It finds the default mode
+# of a screen by the flag `kDisplayModeDefaultFlag`, 0x4, of
+# `CGDisplayModeGetIOFlags`. Its readme says that when the main screen mirrors
+# another screen, that other screen becomes the main screen.
+#
+# The tool rotates a screen with `IOServiceRequestProbe` on the IOKit service of
+# the screen. Its option is 0x400, `kIOFBSetTransform`, with an angle like
+# `kIOScaleRotate90` in the upper 16 bits. It sets the underscan of an HDMI
+# screen with the float parameter `pscn`, where 1 is no underscan and 0 the
+# most. It sets the brightness with the parameter `brightness`, which many
+# external screens do not take. It finds that service with
+# `CGDisplayIOServicePort`, which the SDK of macOS 27.3 marks as deprecated
+# since OS X 10.9. Reports on macOS 13.1, and on macOS 15 on a MacBook with an
+# M2 chip, say that the read of `brightness` answers `-536870201`, which is
+# `kIOReturnUnsupported`. On a Mac with Apple silicon under macOS 27.3.1,
+# `ioreg` counts no `IODisplayConnect` or `IOFramebuffer`: its screens run on
+# `IOMobileFramebuffer`.
+#
+# A report on macOS 15 says that a command-line tool built on
+# `DisplayServicesGetBrightness`, of the private DisplayServices framework,
+# still sets the brightness. A report on macOS 13.0 sets the brightness of every
+# screen with `setBrightnessOnAllDisplays:` of `IKMonitorBrightnessController`,
+# a class that no header of the SDK of macOS 27.3 declares. The shared cache of
+# macOS 27.3.1 carries these three names: no test checked them.
+
+# A login script of 2019 for computer labs sets the color profile of each screen
+# with a command-line tool. It says that the Displays pane of System Preferences
+# resets these profiles when it loads. No test checked it with System Settings
+# of macOS 27.3.1.
 
 # A setup of December 2026, which names no version of macOS, says that an update
 # of macOS dropped the saved settings of two external screens: one came back in

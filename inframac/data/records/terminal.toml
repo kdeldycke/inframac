@@ -1725,6 +1725,16 @@ roles = ["workstation"]
 # `command not found: python`. A setup guide of 2018 says that macOS shipped
 # Python 2 as `python`, and a report of 2026 says that macOS 12.3 removed it.
 #
+# A report of March 2022 says that from macOS 12.3, a script whose first line
+# names `/usr/bin/python` stops with
+# `bad interpreter: /usr/bin/python: no such file or directory`. That Python 2.7
+# carried the PyObjC bindings, so a script could call Quartz and IOKit with
+# nothing to install. Reports on OS X 10.7.5 and macOS 10.14 show them in
+# `/System/Library/Frameworks/Python.framework/Versions/2.7/Extras/lib/python/PyObjC`.
+# On macOS 27.3.1, `/System/Library/Frameworks` holds no `Python.framework`, and
+# the `python3` of the Command Line Tools stops at `import objc` with
+# `ModuleNotFoundError: No module named 'objc'`.
+#
 # A setup playbook of 2026 installs Python with `uv python install --default`,
 # and puts `~/.local/bin` first in `PATH` from `~/.zshrc`. The help of the uv
 # 0.14.0 of Homebrew says that `--default` also installs the commands `python3`

@@ -1660,6 +1660,8 @@ description = "Manages the data containers of sandboxed apps."
 #
 # A report of October 2019, which names no version of macOS, quotes the headline `“MacVim” can’t be opened because Apple cannot check it for malicious software.` On macOS 27.3.1, no string table of the agent holds that headline. For an app that Apple could not verify, its tables hold the headline `“%@” Not Opened`, with the detail `Apple could not verify “%@” is free of malware that may harm your Mac or compromise your privacy.` For a notarized app, they hold the detail `Apple checked it for malicious software and none was detected.`
 #
+# A report on macOS 10.14.5 quotes the same headline for an installer package that Safari downloaded, with the detail `This software needs to be updated. Contact the developer for more information.` It opened the package after `xattr -d com.apple.quarantine {package}`. The tables of macOS 27.3.1 still hold that detail. A report on macOS 15.1 says that macOS refused to open the same package, because Apple could not verify that it is free of malware.
+#
 # Apple's [note on macOS 15](https://developer.apple.com/news/?id=saqachfa) says that a Control-click no longer opens software that is not signed correctly or notarized. A person must review it in System Settings > Privacy & Security, then allow it.
 #
 # A setup script of 2020 blocks the notification that asks to try Safari. It writes three keys of the domain `com.apple.coreservices.uiagent`: `CSUIHasSafariBeenLaunched` at `true`, `CSUIRecommendSafariNextNotificationDate` at a date of 2050, and `CSUILastOSVersionWhereSafariRecommendationWasMade` at 10.99. No system binary of macOS 27.3.1 carries these keys, so a write of them changes nothing.
