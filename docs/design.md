@@ -257,9 +257,7 @@ On a test Mac of macOS 27, paste in Terminal a command copied in Safari, with an
 
 On macOS 27.3.1, the manual page of `curl` says that it reads a default config file, like `~/.curlrc`, even when `--config` names another file, unless `-q`, or `--disable`, is its first option. The engine runs `/usr/bin/curl` with no `-q`: to download the installer package of Homebrew and the files of a Chromium extension, to read the answer of the Chrome Web Store about an extension, and to call the API of Tailscale from the controller. A dotfiles repository of 2021 to 2025 sets `user-agent`, `ipv4`, `connect-timeout`, `retry` and `progress-bar` in its `.curlrc`, and passes `--disable` first in one alias. The same manual page advises against `--retry-all-errors` in that file, as a retry can then send or receive the same data twice.
 
-```{todo}
-On a test Mac, write a `~/.curlrc` with a `write-out` line in the account of a `chromium-extension` record with `webstore = true`, then apply that record. If the record fails, or misreads the answer of the Chrome Web Store, pass `-q` first to each `/usr/bin/curl` of the engine.
-```
+On a server under macOS 27.3.1, a `~/.curlrc` that held `write-out = "%{http_code}\n"` in an `owner` account made `curl` print `200` after the answer of the Chrome Web Store, behind its closing `</gupdate>` tag. A `chromium-extension` record with `webstore = true` still read the newest version in that answer, then installed it in that account.
 
 A report that names no version of macOS says that macOS creates each home folder with mode 700. The discussion of the mSCP rule `os_home_folders_secure` says that, by default, each account can list the top of the home folder of another account. On macOS 27.3.1, `inframac account add` created each home folder with mode 700, and a standard account could not list the home folder of an `admin` account. On a desktop under the same version, two home folders had mode 700, with the ACL `group:everyone deny delete`. So no record applies that rule.
 
