@@ -475,6 +475,7 @@ Other tools that do one thing:
 - [Sparkle](https://github.com/sparkle-project/Sparkle) (~10,100 stars): a software update framework for macOS apps. Read at `2.11.1`.
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) (~9,100 stars): generates Xcode projects from a YAML or JSON spec. Read at `2.49.1`.
 - [Carthage](https://github.com/Carthage/Carthage) (~15,100 stars): builds and downloads dependencies for Cocoa applications. Read at `0.40.0`.
+- [launchd-ui](https://github.com/azu/launchd-ui) (~180 stars): an app that lists the `launchd` jobs that `~/Library` and `/Library` hold, and starts, stops, schedules, edits and creates those of the account. Read at `v1.4.2`.
 
 Setup scripts and collections:
 
