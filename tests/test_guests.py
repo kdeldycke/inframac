@@ -992,29 +992,28 @@ def test_wait_reads_the_lock_status_until_the_device_shows_up(
 def test_wait_finds_the_first_login_of_a_new_account_by_its_dock(
     monkeypatch, logs_in, found
 ):
-    """The first login resets the Dock of the account: the run waits for it."""
+    """The first login resets the Dock of the account: the run waits until the
+    Dock writes its settings."""
     from inframac.cli import accounts
 
-    mac = FakeMac()
+    mac = FakeMac(domains={"com.apple.dock": {"mod-count": 1}})
     reads = []
     answer = mac._answer
 
     def dock(argv, root, account, input):
-        if argv == (accounts.PGREP, "-u", "bob", "-x", "Dock"):
-            reads.append(argv)
-            running = logs_in and len(reads) >= 3
-            return CommandResult(
-                argv, 0 if running else 1, "42\n" if running else "", ""
-            )
+        if argv[:3] == (accounts.DEFAULTS, "export", "com.apple.dock"):
+            reads.append(account)
+            if logs_in and len(reads) >= 3:
+                mac.domains["com.apple.dock"] = {"mod-count": 2}
         return answer(argv, root, account, input)
 
     mac._answer = dock
     monkeypatch.setattr(accounts, "make_target", lambda *args: mac)
     monkeypatch.setattr(accounts, "POLL_SECONDS", 0)
-    monkeypatch.setattr(accounts, "SETTLE_SECONDS", 0)
     deadline = time.monotonic() + (60 if logs_in else 0.05)
     assert accounts._wait_for_first_login(orchard(), "bob", deadline, 5) is found
     assert len(reads) >= (3 if logs_in else 1)
+    assert set(reads) == {"bob"}
 
 
 @pytest.mark.parametrize(
@@ -1049,15 +1048,7 @@ def test_add_wait_keeps_the_last_line_of_its_spinner(
 
     _, mac = guest_inventory
     monkeypatch.setattr(accounts, "POLL_SECONDS", 0)
-    monkeypatch.setattr(accounts, "SETTLE_SECONDS", 0)
-    answer = mac._answer
-
-    def dock(argv, root, account, input):
-        if argv == (accounts.PGREP, "-u", "bob", "-x", "Dock"):
-            return CommandResult(argv, 0 if logs_in else 1, "", "")
-        return answer(argv, root, account, input)
-
-    mac._answer = dock
+    mac.domains["com.apple.dock"] = {"mod-count": 2 if logs_in else 1}
     result = invoke(
         inframac,
         "account",
@@ -1113,17 +1104,19 @@ def test_add_wait_runs_the_records_again_after_each_wait(
     assert "bob: the account logged in for the first time" in result.stderr
 
 
-@pytest.mark.parametrize(("dock", "waits"), [({}, True), ({"version": 1}, False)])
+@pytest.mark.parametrize(
+    ("dock", "waits"),
+    [({}, True), ({"mod-count": 1}, True), ({"mod-count": 2}, False)],
+)
 def test_add_wait_waits_for_an_account_that_never_logged_in(
     invoke, guest_inventory, monkeypatch, dock, waits
 ):
     """A second run waits for the first login too, while the Dock of the account
-    never ran: the Dock writes `version` at its first launch."""
+    never wrote its settings: `mod-count` then reaches 2."""
     from inframac.cli import accounts
 
     _, mac = guest_inventory
     monkeypatch.setattr(accounts, "POLL_SECONDS", 0)
-    monkeypatch.setattr(accounts, "SETTLE_SECONDS", 0)
     created = invoke(
         inframac, "account", "add", "orchard", "bob", input="plum-jam-7\nplum-jam-7\n"
     )

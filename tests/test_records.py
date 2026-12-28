@@ -98,6 +98,15 @@ PREFIX = "inframac."
             "once = true needs a value",
         ),
         (
+            KEY + "value = ['Spices']\nroles = ['owner']\nexisting-only = true",
+            "existing-only needs once = true",
+        ),
+        (
+            KEY
+            + "value = 'Spices'\nroles = ['owner']\nonce = true\nexisting-only = true",
+            "existing-only needs once = true",
+        ),
+        (
             KEY + "value = { full = false }\nroles = ['owner']\nseed = { jars = 3 }",
             "seed needs merge = true",
         ),

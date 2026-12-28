@@ -21,11 +21,12 @@
 - Add `--save`, `--load` and `--update` to `lint-records`, and note in the reports of `check` and `apply` each record whose key no scanned binary of the macOS of the machine carries.
 - Add the `nvram` record kind, which sets a variable of the firmware.
 - Add `age`, `folders`, `keep` and `closed` to `sweep` records, which delete old files or whole folders, like the `node_modules` of old projects.
-- Add `launch` to `container` records, `seed` to `defaults` records, `group` to `screen-sharing-connection` records and `password` to `time-machine-destination` records.
+- Add `launch` to `container` records, `seed` and `existing-only` to `defaults` records, `group` to `screen-sharing-connection` records and `password` to `time-machine-destination` records.
 - Let two merged `defaults` records set different keys of one dictionary, like the icon view and the list view of Finder.
 - Run `apply` and `check` on this Mac with no inventory when `--only` selects records.
 - Run `capture` and `learn` on this Mac when no HOST and no inventory are given, with no account or host name in their output.
 - Make `learn` leave out the keys that macOS writes by itself, like counters, times and caches, and count them.
+- Make `account add --wait` wait until the Dock of the new account writes its settings, in place of a fixed time.
 - Print the fingerprint of the host key that `bootstrap` pins, and whether its SSH session has full disk access.
 - Report the Screen Sharing `remote-access` record ✋ blocked while its agent lacks the permissions that only the switch of System Settings gives.
 - Give the command that opens its list of Privacy & Security in the note of a blocked `privacy` or `login-item` record.
@@ -91,6 +92,7 @@
 - Fix `login-item` records of another account than the one of the connection, which ran outside its session and failed.
 - Fix `login-item` records, which reported an error while nobody answered the Automation request, or with no session: they are now blocked.
 - Fix the `gui-session` gate, which blocked an account at the screen after a virtual session of another one. Virtual sessions now pass it.
+- Fix the Dock of each new `owner` account of a workstation, which the first login reset to the default apps of macOS.
 - Keep automatic typo fixes from changing exact macOS identifiers, quoted output and benchmark data.
 - Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
 - Open each record section of the pages of records with its roles, its lines on GitHub and, once retired, its release, successor and tests.

@@ -51,6 +51,12 @@ A record whose `item` matches no table is in sync: it has nothing to set.
 With `once = true`, the record sets a key only where the domain holds none, then
 leaves it to the app, like the position of an item that the user drags.
 
+With `existing-only = true`, such a record writes an array without the items
+that name a file that the machine lacks, like the Dock tile of an app that is not
+installed: the Dock of macOS 27.3.1 showed a question mark for such a tile. The
+write checks each file, so an app that an earlier record of the run installs
+counts.
+
 `seed` holds keys that a merged record adds under `value` where the domain lacks
 them, like the dates that an app stamps at each use but needs in a new store. A
 key of the seed that the domain lacks is a change. A key that the domain holds
@@ -115,6 +121,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib.resources import files
 from typing import Any, ClassVar, Final
+from urllib.parse import unquote, urlsplit
 from xml.parsers.expat import ExpatError
 
 from click_extra import deep_merge
@@ -157,6 +164,25 @@ fi
 """Run a command that rewrites a file, then give the file back the mode, owner
 and group it had. Arguments: the file, then the command. A file that did not
 exist keeps the mode the command gave it."""
+
+EXISTING_SCRIPT: Final = """\
+set -eu
+host=$1 domain=$2 key=$3
+shift 3
+n=$#
+while [ "$n" -gt 0 ]; do
+  path=$1 item=$2
+  shift 2
+  n=$((n - 2))
+  if [ -z "$path" ] || [ -e "$path" ]; then
+    set -- "$@" "$item"
+  fi
+done
+exec /usr/bin/defaults ${host:+"$host"} write "$domain" "$key" -array "$@"
+"""
+"""Write an array without the items whose files the machine lacks. After the
+`-currentHost` flag or an empty string, the domain and the key, each item comes
+as a pair: the path of its file, or an empty string, then its property list."""
 
 HOME_PLACEHOLDER: Final = "{home}"
 """Stands for the home folder of the account in a string value."""
@@ -460,10 +486,27 @@ def typed_value(value: Any) -> list[str]:
     if isinstance(value, datetime):
         return ["-date", _utc(value).strftime("%Y-%m-%d %H:%M:%S +0000")]
     # An array or a dictionary goes whole, as the XML of its property list.
+    return [xml_value(value)]
+
+
+def xml_value(value: Any) -> str:
+    """The XML of the property list of `value`, as `defaults write` takes it."""
     document = plistlib.dumps(value, fmt=plistlib.FMT_XML).decode("UTF-8")
     start = document.index('<plist version="1.0">') + len('<plist version="1.0">')
     end = document.rindex("</plist>")
-    return [document[start:end].strip()]
+    return document[start:end].strip()
+
+
+def file_of(value: Any) -> str:
+    """The path of the first `file://` URL that `value` holds at any depth, or an
+    empty string."""
+    if isinstance(value, str):
+        return unquote(urlsplit(value).path) if value.startswith("file://") else ""
+    if isinstance(value, dict):
+        value = list(value.values())
+    if isinstance(value, list):
+        return next(filter(None, map(file_of, value)), "")
+    return ""
 
 
 def write_arguments(current: Any, written: Any, merge: bool) -> list[str]:
@@ -611,6 +654,13 @@ class DefaultsRecord(Record):
     `StandardViewSettings` in `com.apple.finder`, each fill their own table, in
     any order: the second write reads the first one as the domain."""
 
+    existing_only: bool = False
+    """Leave out of the array `value` each item that names a file that the
+    machine lacks, in a `file://` URL, when the record writes the key.
+
+    Only with `once`: a later run would compare the whole array of the record
+    with the one that the machine holds."""
+
     encoding: str | None = None
     """Store `value` in a `data` value: `json` writes its JSON text, and
     `binary-plist` its binary property list."""
@@ -665,6 +715,11 @@ class DefaultsRecord(Record):
             raise ValueError(msg)
         if self.once and self.absent:
             msg = "once = true needs a value to set."
+            raise ValueError(msg)
+        if self.existing_only and not (
+            self.once and self.encoding is None and isinstance(self.value, list)
+        ):
+            msg = "existing-only needs once = true and an array as value."
             raise ValueError(msg)
         if self.seed is not None:
             if not (
@@ -936,7 +991,22 @@ class DefaultsRecord(Record):
             commands: list[tuple[str, ...]] = []
             if written is ABSENT or keeps_type(current, written):
                 commands.append((DEFAULTS, *host, "delete", address, key))
-            if written is not ABSENT:
+            if self.existing_only:
+                commands.append((
+                    "/bin/sh",
+                    "-c",
+                    EXISTING_SCRIPT,
+                    "inframac",
+                    host[0] if host else "",
+                    address,
+                    key,
+                    *(
+                        part
+                        for item in written
+                        for part in (file_of(item), xml_value(item))
+                    ),
+                ))
+            elif written is not ABSENT:
                 commands.append((
                     DEFAULTS,
                     *host,

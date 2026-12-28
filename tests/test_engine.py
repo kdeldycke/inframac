@@ -651,6 +651,32 @@ def test_a_value_can_name_the_guest_page_of_the_machine():
     assert skipped.status is Status.SKIPPED
 
 
+TILES_KEY = """
+[[defaults]]
+domain = "org.example.pantry"
+key = "Shelves"
+value = [
+  { File = "file:///Applications/Pear%20Jar.app/" },
+  { File = "file:///Applications/Plum.app/" },
+  { Label = "Spacer" },
+]
+merge = true
+once = true
+existing-only = true
+roles = ["owner"]
+"""
+
+
+def test_existing_only_leaves_out_the_items_of_missing_files():
+    mac = FakeMac(folders={"/Applications/Pear Jar.app"})
+    assert [outcome.status for outcome in apply(mac, TILES_KEY)] == [Status.APPLIED]
+    assert mac.domains["org.example.pantry"]["Shelves"] == [
+        {"File": "file:///Applications/Pear%20Jar.app/"},
+        {"Label": "Spacer"},
+    ]
+    assert [outcome.status for outcome in apply(mac, TILES_KEY)] == [Status.OK]
+
+
 def test_once_sets_only_what_the_domain_lacks():
     text = """
 [[defaults]]

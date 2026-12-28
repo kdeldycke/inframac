@@ -490,6 +490,19 @@ value = 0
 roles = ["owner"]
 restart = ["Dock"]
 
+# `version` at 1 keeps the first login of a new account from writing the default
+# apps of macOS over the Dock of the next record. On macOS 27.3.1, the first
+# login of an account whose domain held `persistent-apps` and no `version` wrote
+# the default apps over them. With `version` at 1, it did not, and added the
+# apps of `Dock.app/Contents/Resources/com.apple.dockfixup.plist`: Maps, Photos
+# and TV.
+[[defaults]]
+domain = "com.apple.dock"
+key = "version"
+value = 1
+once = true
+roles = ["workstation", "owner"]
+
 # The Dock of the owner of a new workstation: the apps of macOS that it keeps,
 # without App Store, Mail, Maps, Photos, TV and the other apps that it drops,
 # then Proton Pass, Fork, NetNewsWire, Signal, Tor Browser and Visual Studio
@@ -532,15 +545,9 @@ restart = ["Dock"]
 # `cfprefsd failed to open {home}/Library/Preferences/com.apple.dock.plist.p1ZEL20 for writing. Cancelling attempt to save preferences. Errno was 2`.
 # A report of June 2025 says that on macOS 15.5, a change of the Dock at the
 # first login usually fails, and works from the next login on.
-# `account add --wait` waits for the Dock of a new account to run, then waits
-# a fixed time before it applies the records again.
-#
-# ```{todo}
-# On a test Mac with macOS 27.3, read `mod-count` of `com.apple.dock` every
-# second, from the first login of a new account until its Dock shows its apps.
-# If the value reaches 2 once the Dock has written them, make
-# `account add --wait` wait for that value in place of a fixed time.
-# ```
+# `account add --wait` waits for `mod-count` to reach 2, then applies the records
+# again. On macOS 27.3.1, the Dock of a new account raised it from 1 to 2 8
+# seconds after it started.
 #
 # The Dock payload of the device management reference of macOS 27.3 adds
 # `AllowDockFixupOverride`, from macOS 10.12, which only a device profile can
@@ -612,18 +619,14 @@ restart = ["Dock"]
 # the Dock showed question marks for the apps of macOS that a script added by
 # their paths in `/Applications`, like System Preferences: from that version,
 # these apps are in `/System/Applications`, though they appear in
-# `/Applications`. No test checked what the Dock of macOS 27.3.1 shows for the
-# tile of a missing app. A reply of 2019 on macOS 10.14.4 says that the Dock
+# `/Applications`. A reply of 2019 on macOS 10.14.4 says that the Dock
 # shows a question mark for the tile of a folder that does not exist, and the
 # icon of the folder once it exists and the Dock starts again. A report of June
 # 2022 says that from macOS 12.3, the Dock removes the tile of an app that goes
 # to the Trash or that a program deletes.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, apply this record in a new account where one of
-# its apps is missing, and read what the Dock shows. If it shows a question mark
-# for that app, make the record leave out the tiles of missing apps.
-# ```
+# On macOS 27.3.1, the Dock of a new account showed a question mark for the tile
+# of each app that the Mac lacked: `existing-only` leaves these tiles out.
 [[defaults]]
 domain = "com.apple.dock"
 key = "persistent-apps"
@@ -645,6 +648,7 @@ value = [
 ]
 merge = true
 once = true
+existing-only = true
 restart = ["Dock"]
 roles = ["workstation", "owner"]
 

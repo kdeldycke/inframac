@@ -20,7 +20,7 @@ from typing import Any
 
 from inframac.engine.facts import ACTIVE_ACCOUNTS_QUERY, MPM, TCC_DATABASE
 from inframac.ops import chromium, containers, favorite_servers, safari_bookmarks
-from inframac.ops.defaults import KEEP_MODE_SCRIPT
+from inframac.ops.defaults import EXISTING_SCRIPT, KEEP_MODE_SCRIPT
 from inframac.ops.display import AUTO_BRIGHTNESS_SCRIPT, SCREENS_SCRIPT
 from inframac.ops.files import STAT_FORMAT, WRITE_SCRIPT
 from inframac.ops.keychain import DIGEST_SCRIPT, digest
@@ -59,6 +59,8 @@ TYPED_FLAGS = frozenset({"-bool", "-data", "-int", "-float", "-string"})
 
 def parse_typed(arguments: list[str]) -> object:
     """The value that `defaults write` arguments set."""
+    if arguments[:1] == ["-array"]:
+        return [parse_typed([item]) for item in arguments[1:]]
     if len(arguments) == 1:
         document = f'<plist version="1.0">{arguments[0]}</plist>'
         return plistlib.loads(document.encode("UTF-8"))
@@ -977,6 +979,17 @@ class FakeMac(Target):
                 self.uids[name] = uid
                 self.created[name] = (options[options.index("-fullName") + 1], input)
                 return ok()
+            case ("/bin/sh", "-c", script, "inframac", host, domain, key, *pairs) if (
+                script == EXISTING_SCRIPT
+            ):
+                items = [
+                    item
+                    for path, item in zip(pairs[::2], pairs[1::2], strict=True)
+                    if not path or path.rstrip("/") in self.folders | self.executables
+                ]
+                prefix = (host,) if host else ()
+                command = ("/usr/bin/defaults", *prefix, "write", domain, key)
+                return self._answer((*command, "-array", *items), root, account, input)
             case ("/usr/bin/defaults", "-currentHost", *arguments):
                 return self._defaults(argv, arguments, self.host_domains)
             case ("/usr/bin/defaults", *arguments):

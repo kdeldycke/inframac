@@ -100,12 +100,6 @@ the limit is in the protocol, not a bug of TigerVNC.
 POLL_SECONDS: Final = 30
 """How long `add --wait` waits between two reads of the machine."""
 
-PGREP: Final = "/usr/bin/pgrep"
-
-SETTLE_SECONDS: Final = 15
-"""How long `add --wait` lets the Dock of an account write its first settings,
-once it runs, before the run sets again what that first launch overwrote."""
-
 
 @group(params=[], short_help="Add, lock, unlock or remove an account of a machine.")
 def account() -> None:
@@ -373,46 +367,50 @@ def _wait_for_devices(
         time.sleep(POLL_SECONDS)
 
 
-def _dock_never_ran(machine: Machine, name: str, timeout: float) -> bool:
-    """Whether the Dock of the account `name` never ran: its first login, which
-    resets the Dock, is still to come.
+def _dock_wrote_settings(target: Target, name: str) -> bool:
+    """Whether the Dock of the account `name` wrote its first settings, so that
+    its first login, which overwrites some records, is behind.
 
-    On macOS 27.2.1, the Dock writes `version` in `com.apple.dock` at its first
-    launch, and no record writes that key. A domain that does not read counts
-    as one that the Dock never wrote.
+    On macOS 27.3.1, `mod-count` of `com.apple.dock` reached 2 once the Dock of a
+    new account had written them, 8 seconds after it started. No record writes
+    that key. A domain that does not read counts as one that the Dock never
+    wrote.
     """
-    target = make_target(machine, timeout)
-    target.open()
     result = target.run((DEFAULTS, "export", "com.apple.dock", "-"), account=name)
     try:
         dock = parse_export(result.stdout) if result.ok else {}
     except (TypeError, ValueError):
         dock = {}
-    return "version" not in dock
+    return dock.get("mod-count", 0) >= 2
+
+
+def _dock_never_ran(machine: Machine, name: str, timeout: float) -> bool:
+    """Whether the first login of the account `name`, which resets the Dock, is
+    still to come."""
+    target = make_target(machine, timeout)
+    target.open()
+    return not _dock_wrote_settings(target, name)
 
 
 def _wait_for_first_login(
     machine: Machine, name: str, deadline: float, timeout: float
 ) -> bool:
-    """Wait until the Dock of the account `name` runs, then let it settle.
+    """Wait until the Dock of the account `name` wrote its first settings.
 
-    On macOS 27.2.1, the first login of an account resets its Dock: with no
-    `version` in `com.apple.dock`, the Dock writes the default apps of macOS
-    over the record's, and with one, it adds the apps of
-    `Dock.app/Contents/Resources/com.apple.dockfixup.plist`. No key of
-    `com.apple.dock` that a record could write first keeps it from doing so,
-    while a record applied after that login holds.
+    On macOS 27.3.1, the first login of an account writes the default apps of
+    macOS over the Dock of a domain with no `version`, and adds the apps of
+    `Dock.app/Contents/Resources/com.apple.dockfixup.plist` to a Dock with one.
+    A record applied after that login holds.
 
     :param deadline: the time of `time.monotonic()` to give up at.
-    :return: whether the Dock ran before the deadline.
+    :return: whether the Dock wrote its settings before the deadline.
     """
     target = make_target(machine, timeout)
     target.open()
-    while not target.run((PGREP, "-u", name, "-x", "Dock")).ok:
+    while not _dock_wrote_settings(target, name):
         if time.monotonic() + POLL_SECONDS > deadline:
             return False
         time.sleep(POLL_SECONDS)
-    time.sleep(SETTLE_SECONDS)
     return True
 
 
