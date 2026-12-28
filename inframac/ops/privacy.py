@@ -212,9 +212,12 @@ the script does nothing. Without the access, SQLite then fails to open
 returns no rows. By the same report, a grant to `/usr/bin/python3` does not
 reach the script either. It adds that a major update of macOS can reset the
 grants. It also says that an applet that `osacompile` builds does not pass its
-access on to the shell of its `do shell script`. The reports of 2026 below say
-the reverse of a terminal app: TCC checks the app that starts a command-line
-program. No test checked these claims.
+access on to the shell of its `do shell script`. A `launchd` tool of October
+2026 that names no version of macOS says that `/usr/bin/python3` and the
+`python3` of the Command Line Tools fail with `Operation not permitted` when
+`launchd` starts them on a script of `~/Documents`, unless they have full disk
+access. The reports of 2026 below say the reverse of a terminal app: TCC checks
+the app that starts a command-line program. No test checked these claims.
 
 On a laptop under macOS 27.3.1, `proc_pidpath` named the program of each
 process that ran a Python script. For `/usr/bin/python3` and for the
