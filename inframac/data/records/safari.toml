@@ -1067,12 +1067,14 @@ restart = ["Safari"]
 
 # On macOS 27.3.1, Settings > Privacy > Hide IP address of Safari shows a
 # checkbox and a popup: *from Trackers Only* and *from Trackers and Websites*. A
-# report says that the second choice needs iCloud Private Relay.
-#
-# ```{todo}
-# Find the key of Hide IP address on macOS 27.3.1 and its value in a new
-# account, then give the setting to every account, as it protects privacy.
-# ```
+# report says that the second choice needs iCloud Private Relay. On a server
+# under macOS 27.3.1, an account with no Apple Account saw a check box alone,
+# *Hide IP address from trackers*, checked with no record. A clear of the box
+# changed one byte of the `NSPConfiguration` data in the
+# `com.apple.networkserviceproxy` domain of the account, beside a
+# `NSPSignatureInfo` data, and the integer
+# `WBSPrivacyProxyAvailabilityTraffic` of the container of Safari. So no record
+# sets the setting: it is on by default.
 
 # A dotfiles repository of 2026 sets `PrivateBrowsingRequiresAuthentication` of
 # `com.apple.Safari` to `true`. On macOS 27.3.1, the shared cache carries that
