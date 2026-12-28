@@ -1,10 +1,12 @@
 """Updates by hand: list the pending updates of a machine, then install them.
 
-A server installs no update by itself: the `server` role turns off the automatic
-download and install of macOS, of its security responses, of its data files and
-of the apps. Its owner runs `inframac update` every week or month instead,
-after a review of what is pending, which leaves time to assess the risk and to
-plan the downtime, and holds each update back like a cooldown.
+The `server` role turns off the automatic download and install of macOS, of its
+data files and of the apps. Its owner runs `inframac update` every week or month
+instead, after a review of what is pending, which leaves time to assess the risk
+and to plan the downtime, and holds each update back like a cooldown. The
+Background Security Improvements of macOS stay on, as Apple gives them in no other
+way before the next update: see `SplatEnabled` in
+`inframac/data/records/app-store.toml`.
 
 The service records of a server stop daemons that the updates need, like
 `cloudd`, through which XProtect gets its data. A run starts those of

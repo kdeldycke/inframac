@@ -187,6 +187,39 @@ value = false
 root = true
 roles = ["server"]
 
+# Install the Background Security Improvements, on every Mac: *Automatically
+# Install* in Privacy & Security > Background Security Improvements. Before macOS
+# 26, Apple named these fixes Rapid Security Responses. Apple says that with the
+# setting off, a Mac gets them only with a later update of macOS:
+# https://support.apple.com/en-us/102657. So a server keeps the setting on, although
+# its owner installs the other updates by hand.
+#
+# In the code of macOS 27.3.1, this key alone decides the download and the
+# install of such a fix. `AutomaticDownload` and
+# `AutomaticallyInstallMacOSUpdates` count for the other updates of macOS. The
+# SoftwareUpdate framework answers that the setting is on while the key is
+# missing. After an update of macOS, `softwareupdated` writes the missing key at
+# 1, and logs `Migrating existing splat setting to SplatEnabled` in
+# `/var/log/install.log`. Later updates keep the value that they find, so a
+# setting turned off by hand stays off. On a server under macOS 27.3.1, the
+# framework followed each write of the key at once.
+#
+# The mSCP rule `os_background_security_improvement_install_enable` asks for a
+# declaration of device management in place of this key.
+#
+# ```{todo}
+# When Apple publishes a Background Security Improvement for the macOS of a
+# server, read whether `softwareupdate --list` names it, and whether macOS
+# restarts the server by itself to install it. If it restarts the server, decide
+# whether the `server` role turns `SplatEnabled` off.
+# ```
+[[defaults]]
+domain = "/Library/Preferences/com.apple.SoftwareUpdate"
+key = "SplatEnabled"
+value = true
+root = true
+roles = ["base"]
+
 # Install macOS updates automatically
 # (mSCP: `system_settings_install_macos_updates_enforce`)
 #

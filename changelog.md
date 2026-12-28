@@ -36,6 +36,7 @@
 - Turn off the startup chime of each server, and App Nap for the apps of its `admin` account.
 - Keep `mobileassetd` on in each server, which brings the trust store, revoked keys and time zone data between macOS updates.
 - Keep Siri AI and Visual Intelligence off in each server with SIP on too, through their feature flags.
+- Turn on the automatic install of Background Security Improvements on every Mac, servers included.
 - Refuse every SSH login of root in each server, with a key too.
 - Skip the onboarding of each new account of a server with an empty `.skipbuddy` file in its home folder, with no profile to install by hand.
 - Turn off Live Text and AirDrop in Finder in the `admin` and `guest` accounts.
