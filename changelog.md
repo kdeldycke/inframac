@@ -85,6 +85,7 @@
 - Fix the Screen Mirroring record of the `owner` accounts, which kept Show When Active in the Menu Bar settings, so that it hides the item.
 - Fix the search engine records of the `owner` accounts of desktops, so that Safari and the Services menu search with DuckDuckGo.
 - Fix the TextEdit records on a new account, whose first TextEdit document was rich text.
+- Fix `no-acl` records, which hung on a folder that holds a named pipe.
 - Keep automatic typo fixes from changing exact macOS identifiers, quoted output and benchmark data.
 - Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
 - Open each record section of the pages of records with its roles, its lines on GitHub and, once retired, its release, successor and tests.

@@ -1472,7 +1472,7 @@ class FakeMac(Target):
                     for n in range(self.acls.get(path, 0))
                 )
                 return ok(f"drwxr-xr-x+ 2 alice staff 64 {path}\n{entries}")
-            case ("/bin/chmod", "-R", "-N", path):
+            case ("/usr/bin/find", path, *rest) if "/bin/chmod" in rest:
                 self.acls.pop(path, None)
                 return ok()
             case ("/usr/bin/git", "-C", path, "status", "--porcelain") if (

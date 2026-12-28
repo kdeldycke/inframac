@@ -244,10 +244,6 @@ On a test Mac with macOS 27.3 and SIP on, add a folder of the home to `Exclusion
 ```
 
 ```{todo}
-On a test Mac with macOS 27.3, apply a `no-acl` record to a folder that holds an ACL, and a named pipe in a subfolder. If the change waits until `--timeout` stops it, as `chmod -R -N` waited in a scratch folder of a laptop under macOS 27.3.1, make the change clear the list of each entry with a `chmod -N` of its own, a folder before what it holds, like `find {folder} -exec /bin/chmod -N {} ';'`: see the docstring of `inframac/ops/paths.py`.
-```
-
-```{todo}
 Evaluate a `sysctl` record that writes one line of `/etc/sysctl.conf` in place of its LaunchDaemon. On macOS 27.3.1, the startup sets the names of that file: see the docstring of `inframac/ops/sysctl.py`.
 ```
 

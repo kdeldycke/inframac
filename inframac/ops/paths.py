@@ -112,13 +112,9 @@ writes to it. On a laptop under macOS 27.3.1, `/bin/chmod -R -N` on a scratch
 folder did not return within 8 seconds while a subfolder held a named pipe, with
 or without an ACL on the folder. It returned at once with no pipe, and so did
 `chmod -N` on the pipe alone and `chmod -R u+rw` on the folder. A `no-acl`
-record on such a folder would then wait until `--timeout` stops its change: no
-test checked it. On the same laptop, `find {folder} -exec /bin/chmod -N {} ';'`
-cleared each list of such a tree at once, the pipe included. It also cleared a
-subfolder whose ACL denied `list` and `search`, and the file inside it: the
-manual page of `find` says that it visits a folder before what the folder holds.
-With `{} +`, which runs the command on many paths at once, `find` stopped at
-that subfolder with `Permission denied`.
+record that ran it on such a folder failed with `Timed out`, and left that
+`chmod` running on the Mac: see {func}`clear_acl_commands` for the commands
+that the record runs.
 
 A `checkout` record reports the files of a git checkout that a run changed, like
 the lines that the zinit installer appended to `.zshrc` through its link into
@@ -490,6 +486,23 @@ class SweepRecord(Record):
         )
 
 
+def clear_acl_commands(path: str) -> tuple[tuple[str, ...], ...]:
+    """The commands that clear each access control list of the tree of `path`.
+
+    `chmod -R -N` opens each file, and waits on a named pipe. So `find` walks
+    the tree and gives each entry to `chmod -N`: the folders one at a time,
+    parents first, so that `find` can then read a folder whose list denied it,
+    then the other entries in batches. Links take `-h`, so that `chmod` leaves
+    their target alone. `chmod -h -N` on a named pipe also waits, so no other
+    entry takes it.
+    """
+    return (
+        (FIND, path, "-type", "d", "-exec", CHMOD, "-N", "{}", ";"),
+        (FIND, path, "!", "-type", "l", "-exec", CHMOD, "-N", "{}", "+"),
+        (FIND, path, "-type", "l", "-exec", CHMOD, "-h", "-N", "{}", "+"),
+    )
+
+
 @dataclass(frozen=True, kw_only=True)
 class NoAclRecord(Record):
     """A folder whose tree holds no access control list."""
@@ -523,13 +536,16 @@ class NoAclRecord(Record):
         if not entries:
             return scope.outcome(self, Status.OK, current="no ACL", desired="no ACL")
         scope.facts.planned[("no-acl", scope.account, path)] = True
-        step = Step((CHMOD, "-R", "-N", path), root=self.root, account=account)
+        steps = tuple(
+            Step(command, root=self.root, account=account)
+            for command in clear_acl_commands(path)
+        )
         return scope.outcome(
             self,
             Status.CHANGE,
             current=f"{entries} ACL {'entry' if entries == 1 else 'entries'}",
             desired="no ACL",
-            steps=(step,),
+            steps=steps,
         )
 
 
