@@ -67,6 +67,7 @@
 "BlockStoragePolicy" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "Bluetooth" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "BrowseAllInterfaces" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"ButtonShapesEnabled" = { carried = ["27.3.1"] }
 "CanPromptForPushNotifications" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "Clicking" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "closeViewScrollWheelToggle" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -133,6 +134,7 @@
 "HomePage" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "IconType" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "idleTime" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"InAppReviewEnabled" = { carried = ["27.3.1"] }
 "IncludeDevelopMenu" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "IncludeInternalDebugMenu" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "InitialKeyRepeat" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -175,6 +177,7 @@
 "NSNavPanelExpandedStateForSaveMode" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "NSPersonNameDefaultDisplayNameOrder" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "NSPersonNameDefaultShouldPreferNicknamesPreference" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"NSPreferredWebServices" = { carried = ["27.3.1"] }
 "NSProviderIdentifier" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "NSQuitAlwaysKeepsWindows" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "NSScrollAnimationEnabled" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -198,9 +201,11 @@
 "PrefKeyServicesEnabled" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "PreloadTopHit" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "PrintHeadersAndFooters" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"PrivateBrowsingRequiresAuthentication" = { carried = ["27.3.1"] }
 "QuitMenuItem" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "ReadingListSaveArticlesOfflineAutomatically" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "reduceMotion" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"ReduceMotionAutoplayAnimatedImagesEnabled" = { carried = ["27.3.1"] }
 "ReduceMotionEnabled" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "reduceTransparency" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "RemoteLiveActivitiesEnabled" = { carried = ["26.7.3", "27.0.1", "27.3.1"], missing = ["15.8.3"] }
@@ -212,7 +217,9 @@
 "scroll by weeks in week view" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "Search Queries Data Sharing Status" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "SearchProviderIdentifier" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"SearchProviderShortName" = { carried = ["27.3.1"] }
 "SecureKeyboardEntry" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"SetDefaultBrowserBannerDismissedMajorVersion" = { carried = ["27.3.1"] }
 "Show heat map in Year View" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "Show Week Numbers" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "show-process-indicators" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -251,6 +258,7 @@
 "SortDirection" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "Sound" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "SpellCheckingBehavior" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"SplatEnabled" = { carried = ["27.3.1"] }
 "Spotlight" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "StageManager" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "StageManagerHideWidgets" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -263,9 +271,12 @@
 "StatusMenuVisible" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "StringEncodings" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "SuppressSearchSuggestions" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"TabBarStyle" = { carried = ["27.3.1"] }
 "TabCreationPolicy" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "TALLogoutSavesState" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "target" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"target-screenrecording" = { carried = ["27.3.1"] }
+"target-screenshot" = { carried = ["27.3.1"] }
 "tilesize" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "TimeAnnouncementsEnabled" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "TimeZone support enabled" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -276,9 +287,11 @@
 "type" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "UniversalSearchEnabled" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "UpdatePeriod" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"UseHTTPSOnly" = { carried = ["27.3.1"] }
 "UserColumnSortPerTab" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "UserSetAutoPlayVideoSetting" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "UserSwitcher" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"version" = { carried = ["27.3.1"] }
 "visible" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "VoiceControl" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "WarnAboutFraudulentWebsites" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
