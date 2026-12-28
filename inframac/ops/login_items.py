@@ -13,6 +13,14 @@ screen, and over SSH, where nobody can answer it, the record is blocked until
 the permission is given by hand. An app that adds its own login item, like LuLu,
 or that follows a setting of its own, like ProtonVPN, needs no record.
 
+A script of February 2022 shows its password dialogs with `display dialog` in
+`osascript` itself, not through System Events, so that macOS asks for no
+permission of TCC. Its version of 2020 told System Events to `activate`, then to
+show the dialog. A report of 2020 that names no version of macOS ran it as root,
+from a management agent: the `activate` failed with
+`35:43: execution error: An error of type -10810 has occurred. (-10810)`, and
+the same script worked in Terminal. No test checked these claims.
+
 `absent = true` removes the login item of the app instead, and needs no app:
 System Events can list the item of an app that is gone with no path, so the
 record also finds an item by the name of the app.

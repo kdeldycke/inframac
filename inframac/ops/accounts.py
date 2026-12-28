@@ -17,12 +17,35 @@ login window shows.
 
 The password goes on stdin, not in the arguments: on macOS 27.3.1, the manual
 page of `sudoers` says that `sudo` logs each command that it runs, with its
-arguments, after `COMMAND=`.
+arguments, after `COMMAND=`. A report of 2018 says that a script that ran
+`sudo sysadminctl` with two passwords in its arguments left both in the system
+log. The usage text of `sysadminctl` of that version says that `-` in place of
+a password asks for it, which it prefers for security.
 
 On macOS 27.3.1, `sysadminctl -secureTokenStatus {name}` tells whether an
 account holds a secure token, without root. It prints its answer on the standard
-error, as a log line that ends with `Secure token is ENABLED for user {name}`,
-and nothing on the standard output.
+error, as a log line that ends with
+`Secure token is ENABLED for user {full name}`, and nothing on the standard
+output. The line names the account by its full name, like `Unprivileged User`
+for `nobody`, and says `DISABLED` for an account with no token. An unknown name
+gives `Unknown user {name}`. `sysadminctl` exits with 0 for each of these
+answers.
+
+The usage text of `sysadminctl` of that version gives `-secureTokenOn {name}`
+and `-secureTokenOff {name}`, each with the `-password` of the account, and
+either `interactive` or the `-adminUser` and `-adminPassword` of an
+administrator. A script of 2026 gives a token with `-secureTokenOn`, so that the
+account can turn FileVault on and unlock it: the administrator that it names
+must already hold one. The script says that on macOS 10.15 and later, the first
+account that turns FileVault on gets a token when no account holds one. Its
+version of February 2018 also passed that administrator to `-secureTokenStatus`,
+which the builds of macOS 10.13.3 asked for. Its version of May 2018, for macOS
+10.13.4, read the status without it.
+
+The script checks each password first with
+`dscl /Local/Default authonly {name} {password}`, which exits with 0 when the
+password is right. On macOS 27.3.1, the manual page of `dscl` says that
+`authonly` asks for the password when the command gives none.
 
 A new account takes a user ID above those of the accounts of the machine: the
 lowest one for which launchd keeps no overrides, as
