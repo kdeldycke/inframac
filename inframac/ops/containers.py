@@ -22,9 +22,8 @@ the one of the connection, the script runs in that session through
 A report on macOS 26 says that `open` passes the environment of its caller to
 the app that it starts, and that a change of `HOME` alone, with `sudo -H`,
 still leaves the `TMPDIR` of the caller. The script runs `open` through
-`sudo -H -u`: no test read the environment of an app that a record opens. The
-`{todo}` in the notes of `com.apple.lsd`, on the page of that service, names
-that test.
+`sudo -H -u`, which drops `TMPDIR`: on macOS 27.3.1, TextEdit that the script
+opened had the `HOME` of the account and no `TMPDIR`, so it needs no `env -i`.
 
 A setup script of 2026 says that on macOS 27.0.1, `open -a {name}` fails with
 `Unable to find application` right after Homebrew installs the app, as Launch

@@ -940,9 +940,7 @@ description = "The login window, and the session of each account that is logged 
 #
 # A report on macOS 26 says that `open` passes the environment of its caller to the app that it starts. An app that the script of a package opened with `launchctl asuser {uid} open -a {app}` ran as the account, with the `HOME` and the `TMPDIR` of the script: see [`com.apple.installd`](com.apple.installd.md). The app did not find the login keychain of the account, and failed with `EACCES` on its writes under `/var/root`. With `/usr/bin/env -i` before `open`, the app got the environment of the session of the account. The report says that a change of `HOME` alone, with `sudo -H` or `open --env HOME={path}`, still leaves the `TMPDIR` of the caller. `ps eww -o command= -p {pid}` prints the environment of a process.
 #
-# ```{todo}
-# On a desktop under macOS 27.3, with an account logged in at the screen, run as root over SSH the command of a `container` record: `launchctl asuser {uid} sudo -H -u {account} /usr/bin/open -g -j -b com.apple.TextEdit`. Read `HOME` and `TMPDIR` of TextEdit with `ps eww -o command= -p {pid}`, and write them here. If they are not those of the account, make `inframac/ops/containers.py` run `open` through `/usr/bin/env -i`.
-# ```
+# On a laptop under macOS 27.3.1, root over SSH ran the command of a `container` record, `launchctl asuser {uid} sudo -H -u {account} /usr/bin/open -g -j -b com.apple.TextEdit`, for the account at the screen. `launchctl procinfo` of TextEdit showed the `HOME` of the account and no `TMPDIR`, though the SSH session had one: `sudo` dropped it. `ps eww` showed no environment of TextEdit, even as root. The environment also held the `SUDO_` variables, and the `MAIL` of root.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 92 MB, for the system and in the sessions of 3 accounts.
 program = "/usr/libexec/lsd"
