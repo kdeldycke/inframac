@@ -1335,6 +1335,33 @@ def test_packages_upgrade_a_package_with_an_unknown_installed_version():
     assert applied.status is Status.APPLIED
 
 
+def test_packages_upgrade_a_formula_that_a_formula_record_plans_to_install():
+    text = """
+[[formula]]
+name = "meta-package-manager"
+roles = ["base"]
+
+[[packages]]
+file = "base.toml"
+roles = ["base"]
+"""
+    wanted = package_file("base.toml")["brew"]
+    mac = FakeMac(
+        executables={"/opt/homebrew/bin/brew", "/opt/homebrew/bin/mpm"},
+        installed={"brew": ["meta-package-manager"]},
+        offered={"brew": wanted},
+    )
+    outcomes = plan(mac, text)
+    assert [outcome.status for outcome in outcomes] == [Status.CHANGE, Status.CHANGE]
+    assert outcomes[1].desired == (
+        "install git (brew), htop (brew), jq (brew); "
+        "upgrade meta-package-manager (brew) to 8.4.0"
+    )
+    formula, packages = apply(mac, text)
+    assert formula.status is Status.APPLIED
+    assert packages.status is Status.APPLIED
+
+
 def test_packages_sync_a_manager_before_they_install_from_it():
     # The catalog that mpm reads is older than the one Homebrew publishes, like
     # on a Mac that has not synced for a week.

@@ -1637,11 +1637,14 @@ class PackagesRecord(Record):
             planned = scope.facts.planned.get(("package", manager), set())
             found = installed.get(manager, {})
             for package, version in sorted(packages.items()):
-                if package in planned:
+                if package in planned and package not in found:
                     continue
                 if package not in found:
                     missing.setdefault(manager, {})[package] = version
                     continue
+                # A formula record can plan an install while mpm lists the
+                # formula with no version. The package record must still
+                # upgrade it.
                 have = found[package]
                 if not have or release_key(have) < release_key(version):
                     older.setdefault(manager, {})[package] = (have, version)
