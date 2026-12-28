@@ -134,6 +134,10 @@ PREFIX = "inframac."
             "at least one role",
         ),
         (
+            "[[service]]\nlabel = ''\nenabled = false\nroles = ['server']",
+            "an empty label names the whole domain",
+        ),
+        (
             (
                 "[[login-item]]\napp = '/Applications/Weather.app'"
                 "\nabsent = true\nhidden = true\nroles = ['owner']"

@@ -249,6 +249,14 @@ class ServiceRecord(Record):
     enabled: bool
     """Whether launchd may start the service."""
 
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        # On macOS 27.3.1, `launchctl bootout gui/{uid}/`, with an empty label,
+        # ended the session of the account.
+        if not self.label:
+            msg = "an empty label names the whole domain."
+            raise ValueError(msg)
+
     def held_by_accounts(self, axes: Mapping[str, str]) -> bool:
         """Whether the record names an account role, and so acts on agents.
 
