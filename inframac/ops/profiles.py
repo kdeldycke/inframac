@@ -20,10 +20,13 @@ binary carries the message
 `profiles tool no longer supports installs.  Use System Settings Profiles to add configuration profiles.`
 A setup script of 2018, tested through macOS 10.14, installs each profile of a
 folder with `profiles -I -F {path}`, and removes all of them with
-`profiles -D`. On macOS 27.3.1, the help of `profiles` gives
-`profiles remove -all` to remove all the profiles of an account or of the
-device, with `-forced` to confirm each request. The binary still carries the
-older usage text, where `-D` deletes the configuration profiles as root.
+`profiles -D`. A report on macOS 10.14.5 got
+`profiles install for file:'{path}' and user:'root' returned 1 (The operation couldn’t be completed. (InternalError error 1.))`
+from `profiles -I -F` on a profile file of 0 bytes. On macOS 27.3.1, the help
+of `profiles` gives `profiles remove -all` to remove all the profiles of an
+account or of the device, with `-forced` to confirm each request. The binary
+still carries the older usage text, where `-D` deletes the configuration
+profiles as root.
 
 `uuid` is the `PayloadUUID` of the profile. A new version of a profile takes a
 new one, so the record tells the version it names from another one that the Mac

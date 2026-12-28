@@ -824,6 +824,12 @@ description = "Checks the ports for liquid, a hardware safety check."
 #
 # On macOS 14.7, a `launchd` GUI of October 2026 measured `log show --last 24h` with one predicate at a time: 2 s with `process == "{name}"`, 69 s with `processImagePath == "{path}"`, and 37 to 55 s with `process == "launchd" AND eventMessage CONTAINS "{label}"`. That last predicate, joined with `OR` to the one on `processImagePath`, took 72 s. With `--info --debug`, a query that took about 2 s took 55 s, and gave no more lines of `launchd`. The predicate on `processImagePath` missed the lines of a program that ran from a copy of its binary in a temporary folder.
 #
+# On a laptop under macOS 27.3.1, `log show --last` took a number with the unit `s`, `m`, `h` or `d`, a number with no unit, a leading `+` or `0`, and `boot`, `BOOT` or `Boot`. Its manual page says that a number with no unit counts seconds. The tool refused `yesterday`, `5w`, `-5s` and `1.5h` with `log: --last parameter must be <num>[s|m|h|d]` and the exit code 64. A change of December 2026 found the same forms on macOS 27.2.1.
+#
+# On that laptop, `log show --style ndjson` wrote the oldest entries first. It ended with a record that counts them, like `{"count":1445,"finished":1}`. A window of 1 second between `--start` and `--end` gave 111 entries. One day of `process == "softwareupdated"` gave 17,126 entries, 21 MB, in 1.4 s.
+#
+# The docs of a device management agent of December 2026 give about 110 MB for one day of `process == "softwareupdated"`, and about 8 MB in a zip archive. A Mac that installs an update logs more. The same docs say that macOS stores few debug entries. On VMs under macOS 26.6.2 and 27.0, that agent got 2.3 and 2.9 GiB from `log show --style ndjson --info --debug` over the whole store, and zip archives of 135 and 163 MB.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 90 MB, for the system.
 program = "/usr/libexec/logd"
 starts = ["at load", "kept alive", "on demand"]
@@ -1380,6 +1386,8 @@ description = "Logs sessions out."
 # Apple lists the versions of macOS that it offers, by device, in a JSON feed at `https://gdmf.apple.com/v2/pmv`. On December 28, 2026, its `PublicAssetSets` held one version of macOS for each major version from macOS 11, like 27.3.1 with the build `26C91`. `AssetSets` held 25 builds of 20 versions: for 27.2.1, `26B131` served 60 devices, `26B8132` 4 and `26B7131` 2. Each item gives `ProductVersion`, `Build`, `PostingDate`, `ExpirationDate` and `SupportedDevices`. `PublicBackgroundSecurityImprovements` held the security responses, like `26.3.1` with the build `25D771280a`, `ProductVersionExtra` at `(a)` and `PrerequisiteBuild` at `25D2128`. The shared cache of macOS 27.3.1 carries `gdmf.apple.com`, `v2/pmv` and `PublicAssetSets`.
 #
 # The IDs of `SupportedDevices` include the board ID of an Intel Mac, like `Mac-BE088AF8C5EB4FA2`, the model of the T2 chip of an Intel Mac, like `J680AP`, and the model of a Mac with Apple silicon, like `J313AP` or `K116cAP`. The list also holds `VMA2MACOSAP`, and `VMM-x86_64`, which an app of 2026 gives to an Intel VM, where `kern.hv_vmm_present` is 1. On a laptop with Apple silicon under macOS 27.3.1, `ioreg -c IOPlatformExpertDevice -d 2 -r` showed `target-sub-type` at `K116cAP`, and no `board-id`. There, `/usr/libexec/remotectl get-property localbridge HWModel`, which reads the model of the T2 chip, printed `remotectl: Unable to find device with name 'localbridge'` and exited with 65. A report of June 2024 shows `target-sub-type` at `J313`, with no `AP`, on a laptop with Apple silicon under macOS 13.2.1 whose registry entry had the name `J313AP`.
+#
+# A device management server finds a Mac in `SupportedDevices` with the `SoftwareUpdateDeviceID` key of the answer to its `DeviceInformation` command. A change of October 2026 says that macOS 27 no longer gives that key, which Apple deprecated in macOS 26. From macOS 15, the `softwareupdate.device-id` status item of declarative management gives the same ID. On macOS 27.3.1, `mdmclient` still carries `SoftwareUpdateDeviceID`, and `SoftwareUpdateSubscriber`, an XPC service of the RemoteManagement framework, carries `softwareupdate.device-id`.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 71 MB, for the system.
 program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/softwareupdated"
@@ -2019,6 +2027,8 @@ description = "Passes notifications between the processes of each account."
 
 [agent."com.apple.filevaultd"]
 # In the device management reference of macOS 27.3, `dontAllowFDEDisable` of the `com.apple.MCX` payload stops macOS from turning FileVault off, but does not turn it on. The `com.apple.MCX.FileVault2` payload turns FileVault on, with `Enable` set to `On`.
+#
+# In that payload, `ForceEnableInSetupAssistant` turns FileVault on in Setup Assistant. A device management server of 2026 sets it only on macOS 14 and later, while the Mac waits for the `DeviceConfigured` command of Automated Device Enrollment. Its docs say that this works from macOS 14.4. A change of March 2024 sets `Defer` to `true` beside it, as a workaround for macOS 14.4, and names no error. For `Defer` at `true` outside Setup Assistant, the same docs say that `DeferDontAskAtUserLogout` at `true` asks the person to turn FileVault on only at login, not at logout. `DeferForceAtUserLoginMaxBypassAttempts` sets how many times the person can skip that request at login. On macOS 27.3.1, the shared cache carries `ForceEnableInSetupAssistant`, `DeferDontAskAtUserLogout` and `DeferForceAtUserLoginMaxBypassAttempts`.
 #
 # On macOS 27.3.1, the manual page of `diskutil` says that `diskutil apfs addVolume` adds an unencrypted volume, unless one of its passphrase options gives it a passphrase. It also says that a Mac with hardware encryption encrypts the data of each local volume on the disk, even without FileVault. It calls this `encrypted at rest`. A setup script of 2026 warns that FileVault on the startup disk does not encrypt such a volume, in the same container.
 #
