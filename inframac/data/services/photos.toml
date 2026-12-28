@@ -24,6 +24,8 @@ added = "15.8.2"
 description = "My Photo Stream and the Shared Albums of Photos."
 
 [agent."com.apple.photoanalysisd"]
+# The tests of a setup engine of 2026 say that on macOS 15, while nobody used the Mac, it took a lock on each Photos library of a new account, even one with no photo: `~/Pictures/Photos Library.photoslibrary` and the libraries of `~/Library/Photos/Libraries`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 81 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/PhotoAnalysis.framework/Versions/A/Support/photoanalysisd"
 starts = ["on an event", "on demand"]

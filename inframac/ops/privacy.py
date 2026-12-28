@@ -151,6 +151,11 @@ while a read of `~/Downloads` shows a prompt, on which the job then waits. The
 `Info.plist` of the app gives the text of that prompt in
 `NSDownloadsFolderUsageDescription`. No test checked these claims.
 
+A setup engine of 2026 says that on macOS 15, a listing of a container of the
+App Sandbox that the account may not open fails with `EINTR`, an interrupted
+call. Another folder that it may not open fails with `EPERM`. No test checked
+it.
+
 A report of 2026 says that, without Input Monitoring, `CGEvent.tapCreate` makes
 an event tap with no error, and the tap gets no event. The same report says that
 `CGPreflightListenEventAccess()` can return false after the grant. On macOS

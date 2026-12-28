@@ -195,6 +195,7 @@ first-seen = "27.2.1"
 description = "Keeps the recent items of the Apple menu and of each app, and part of the sidebar of Finder."
 
 [agent."com.apple.helpd"]
+# On macOS 27.3.1, its property list watches `/Applications` and `/Applications/Utilities` with `WatchPaths`, so `launchd` starts it when the content of either folder changes. The tests of a setup engine of 2026 say that on macOS 15, it indexed the help books of the apps again after a login, in `~/Library/Caches/com.apple.helpd`.
 program = "/System/Library/PrivateFrameworks/HelpData.framework/Versions/A/Resources/helpd"
 starts = ["on a path", "on an event", "on demand"]
 added = "15.8.2"

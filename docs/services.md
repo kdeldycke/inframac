@@ -209,6 +209,18 @@ Setup scripts also name these labels, which no scanned version ships in a proper
 
 Setup scripts also turn agents off in the `system` domain, where `launchd` does not run them. A setup of October 2025 does so, as root, for [`com.apple.chronod`](services/com.apple.chronod.md), [`com.apple.duetexpertd`](services/com.apple.duetexpertd.md) and [`com.apple.suggestd`](services/com.apple.suggestd.md), and its report found the last two still running. On macOS 27.3.1, `launchd` runs these three in the `gui` domain of each session, and `launchctl print system/com.apple.chronod` answers `Could not find service "com.apple.chronod" in domain for system`. A dotfiles repository of 2024 runs `sudo launchctl disable system/studentd`. On macOS 27.3.1, `launchctl print system/studentd` answers `Could not find service "studentd" in domain for system`, and the same error for `system/com.apple.studentd`: [`com.apple.studentd`](services/com.apple.studentd.md) is an agent, which `launchd` runs in the `gui` domain.
 
+The tests of a setup engine of 2026 list what macOS 15 writes on its own, on a virtual Mac of build 24G720 with automatic login. They compared the home folder of the account and `/Library/Preferences` before and after a window of five minutes in which nobody used the Mac. They read new windows until one found no new path. About 115 paths changed, a few of them only while a test installed software or started a service:
+
+- the containers of apps, daemons and app groups;
+- the caches and logs of each service, where each run adds a log named for the minute that it starts;
+- SQLite databases in WAL mode, whose `-wal` and `-shm` files change at each read;
+- the keychain files of the account, which also change at each read;
+- the folders of [`com.apple.biomesyncd`](services/com.apple.biomesyncd.md) and [`com.apple.triald`](services/com.apple.triald.md), and `~/Library/HTTPStorages`, where the URL session of each agent keeps its cookies and cache;
+- in `~/Library/Preferences`, the global domain, which the daemons of the appearance, the locale and the keyboard write, and 52 domains of daemons and agents: see [`learn`](cli.md#commands);
+- in `/Library/Preferences`, the domains of `loginwindow`, `softwareupdated`, `apsd`, `powerlogd` and the network extensions, and the `SystemConfiguration` folder of [`com.apple.configd`](services/com.apple.configd.md).
+
+Nothing changed in `~/Library/LaunchAgents`. The same tests say that after a login, macOS writes in `~/Library` for about 30 seconds.
+
 ## What starts a service
 
 The *Starts* fact of a service names the keys of its property list that make `launchd` start it. The [manual page of `launchd.plist`](https://keith.github.io/xcode-man-pages/launchd.plist.5.html) documents each key.
@@ -224,7 +236,7 @@ The *Starts* fact of a service names the keys of its property list that make `la
 
 (start-every)=
 [`every N s`](#start-every)
-: `StartInterval`: `launchd` starts the service every N seconds. On macOS 27.3.1, the manual page says that `launchd` skips a start that falls while the Mac sleeps, or while the service still runs.
+: `StartInterval`: `launchd` starts the service every N seconds. On macOS 27.3.1, the manual page says that `launchd` skips a start that falls while the Mac sleeps, or while the service still runs. On the same version, `launchctl print` shows the key of [`com.apple.geoanalyticsd`](services/com.apple.geoanalyticsd.md) as `run interval = 432000 seconds`.
 
 (start-on-a-schedule)=
 [`on a schedule`](#start-on-a-schedule)
@@ -232,7 +244,7 @@ The *Starts* fact of a service names the keys of its property list that make `la
 
 (start-on-a-path)=
 [`on a path`](#start-on-a-path)
-: `WatchPaths` or `QueueDirectories`: `launchd` starts the service when one of the paths changes, or while one of the folders holds a file. On macOS 27.3.1, the manual page warns against `WatchPaths`: `launchd` can miss a change, and the file can be in an inconsistent state when the service starts.
+: `WatchPaths` or `QueueDirectories`: `launchd` starts the service when one of the paths changes, or while one of the folders holds a file. On macOS 27.3.1, the manual page warns against `WatchPaths`: `launchd` can miss a change, and the file can be in an inconsistent state when the service starts. On the same version, `launchctl print` shows the `WatchPaths` of [`com.apple.helpd`](services/com.apple.helpd.md) as the event `com.apple.launchd.WatchPaths` of the stream `com.apple.fsevents.matching`. The tests of a setup engine of 2026 say that on macOS 15, a service that watches `~/Library/Preferences` starts often, as the daemons of macOS write their own domains there while nobody uses the Mac. They also say that a write to `com.apple.dock` makes the Dock write the domain in turn.
 
 (start-on-an-event)=
 [`on an event`](#start-on-an-event)

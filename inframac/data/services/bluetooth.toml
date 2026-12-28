@@ -165,6 +165,7 @@ starts = ["on demand"]
 added = "26.7.2"
 
 [agent."com.apple.bluetoothuserd"]
+# On macOS 27.3.1, its property list starts it on the notification `com.apple.system.hostname`. The header `notify_keys.h` of the SDK of macOS 27.3 names it `kNotifySCHostNameChange`, among the notifications of `configd`. The tests of a setup engine of 2026 say that on macOS 15, a new name of the Mac started it, and that it wrote its boot session in its domain. On macOS 27.3.1, that domain held `lastLaunchBootSessionUUID`, and the build of macOS in `LastOSLaunchVersion`.
 program = "/usr/libexec/bluetoothuserd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

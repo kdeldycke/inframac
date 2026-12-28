@@ -175,6 +175,8 @@ added = "27.0.1"
 [agent."com.apple.rapportd"]
 # It runs as a daemon and as an agent, and an override counts only in the domain that runs the service, so turning it off takes both.
 #
+# The tests of a setup engine of 2026 say that on macOS 15, while nobody used the Mac, it wrote the HomeKit configuration that it caches in `~/Library/Caches/com.apple.HomeKit`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 43 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/rapportd"
 starts = ["on an event", "on demand"]

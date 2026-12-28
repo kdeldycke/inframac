@@ -159,6 +159,8 @@ description = "The privacy of the account in the ads of Apple, and its opt-out o
 [agent."com.apple.ap.promotedcontentd"]
 # A setup script of 2024 replaces `/etc/hosts` with a block list of ad and analytics hosts. The list names `iadsdk.apple.com` and five of its subdomains: `ca`, `cf`, `news`, `tr` and `ut`. On macOS 27.3.1, the binary of this agent carries `https://ca.iadsdk.apple.com/adserver/attribution/v2` and `https://news.iadsdk.apple.com/adserver/`. The AdCore framework, which it links, carries `https://iadsdk.apple.com/adserver`, `https://cf.iadsdk.apple.com/adserver` and `https://ut.iadsdk.apple.com/adserver`. The SearchAds framework carries `https://tr.iadsdk.apple.com/adserver`.
 #
+# The tests of a setup engine of 2026 say that on macOS 15, it made its store in `~/Library/Application Support/com.apple.ap.promotedcontentd` again within a minute of each startup, and wrote the configuration that it keeps there.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 17 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/promotedcontentd"
 starts = ["on an event", "on demand"]

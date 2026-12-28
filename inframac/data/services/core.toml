@@ -499,6 +499,8 @@ first-seen = "27.2.1"
 description = "Compiles the OpenGL shaders of apps."
 
 [daemon."com.apple.dasd"]
+# On macOS 27.3.1, its binary carries `ActivityBaseDates` and `VersionSpecificActivitiesRun`. The `com.apple.cts` plugin of `/System/Library/UserEventPlugins`, which `UserEventAgent` loads, carries both too. In an account, `~/Library/Preferences/com.apple.xpc.activity2.plist` held both: a date for each of 273 background activities, by name, and the 18 activities that ran once for the build in `ProductBuildVersion`, like `com.apple.ak.postinstall`. The tests of a setup engine of 2026 say that on macOS 15, this file changed while nobody used the Mac.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 27 MB, for the system.
 program = "/usr/libexec/dasd"
 starts = ["at load", "kept alive", "on an event", "on demand"]
@@ -761,7 +763,7 @@ description = "Tracks the login sessions."
 [daemon."com.apple.loginwindow"]
 # No system binary of macOS 27.3.1 carries `PowerButtonDisabled`, a key of `/Library/Preferences/com.apple.loginwindow` that some tools write to hide the Restart, Sleep and Shut Down buttons of the login window. On that version, `loginwindow` carries `PowerOffDisabled`, and the shared cache carries `RestartDisabled`, `ShutDownDisabled` and `SleepDisabled`.
 #
-# On macOS 27.3.1, `lastUserName` of `/Library/Preferences/com.apple.loginwindow` held the short name of the account that was logged in, and `loginwindow` carries the log line `launchWorkspace - setting lastUserName: %@`. The file has mode 644, so any account can read it. A script of 2020 reads it to find the last account that logged in.
+# On macOS 27.3.1, `lastUserName` of `/Library/Preferences/com.apple.loginwindow` held the short name of the account that was logged in, and `loginwindow` carries the log line `launchWorkspace - setting lastUserName: %@`. The file has mode 644, so any account can read it. A script of 2020 reads it to find the last account that logged in. The tests of a setup engine of 2026 say that on macOS 15, with automatic login, `loginwindow` wrote the account in that file at the login, and wrote the same keys again within a minute of each startup.
 #
 # A report on macOS 27 says that `loginwindow` sometimes keeps the secure keyboard entry on after an unlock of the screen, and that only a new lock and unlock turns it off. While a process holds that entry, no event tap sees the keyboard. `ioreg -l -w 0` names the process in `kCGSSessionSecureInputPID`, and shows `CGSSessionScreenIsLocked` while the screen is locked. On macOS 27.3.1, the shared cache carries `kCGSSessionSecureInputPID`, and `loginwindow` carries `CGSSessionScreenIsLocked`.
 #

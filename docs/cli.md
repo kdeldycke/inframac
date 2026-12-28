@@ -34,8 +34,10 @@ In an account that opened Calendar and Contacts, on a test Mac with macOS 27.3, 
 
 To find the keys of a setting, a setup of 2026 exports the domains twice, 3 seconds apart, before the change. It leaves out each value that changed between these two exports, and each key whose only change is a date. On a laptop under macOS 27.3.1, four exports of 13 domains, 20 seconds apart, with no change of a setting, differed in three keys: `NSLinguisticDataAssetsRequestTime` of the global domain, a date, and `DisplayInUseState` and `displaysLastCursorLocation` of `com.apple.universalaccess`. A second run of these exports found no change. `learn` prints each key that changed between its two exports.
 
+The tests of a setup engine of 2026 found that on macOS 15, while nobody used the Mac, the daemons of macOS changed 53 domains of `~/Library/Preferences`: see [Services of macOS](services.md). On macOS 27.3.1, several of them hold a date or the build of macOS, not a setting. `com.apple.xpc.activity2` holds a date for each background activity: see [`com.apple.dasd`](services/com.apple.dasd.md). `com.apple.bluetoothuserd` holds `LastOSLaunchVersion`, and `com.apple.dataaccess.babysitter` holds `LastSystemVersion`, each a build. `com.apple.screencapture`, `com.apple.systemuiserver` and `com.apple.notificationcenterui` hold `last-analytics-stamp`, a date. The tests found that this key of `com.apple.screencapture` changed while nobody used the Mac.
+
 ```{todo}
-On a test Mac with macOS 27.3, run `inframac learn --domain NSGlobalDomain --domain com.apple.universalaccess`. Move the pointer for a minute, but change no setting, then press a key. If `learn` prints keys, make it export the domains twice before it asks for the change, and leave out each key that changed between these two exports, and each key whose only change is a date.
+On a test Mac with macOS 27.3, run `inframac learn --domain NSGlobalDomain --domain com.apple.universalaccess`. Move the pointer for a minute, but change no setting, then press a key. Run `inframac learn` with no `--domain` too, and press the key after five minutes with no app open. If `learn` prints keys, make it export the domains twice before it asks for the change, and leave out each key that changed between these two exports, and each key whose only change is a date.
 ```
 
 ### Scheduled drift runs
