@@ -173,6 +173,16 @@ later release removes that variable. The check became the default in Homebrew
 6.0.0, of June 2026: Homebrew 5.1.15, the first release with this trust,
 checked it only with `HOMEBREW_REQUIRE_TAP_TRUST` set.
 
+In the source of Homebrew 7.0.22, a request to the API of GitHub takes its
+token from `HOMEBREW_GITHUB_API_TOKEN`, then from
+`gh auth token --hostname github.com`, then from the keychain through
+`git credential-osxkeychain`, when the password there has the form of a
+GitHub token. A setup engine of November 2026 says that the download code of
+a tap for a private GitHub repository can read only that variable.
+`brew bundle install` then stops with
+`Environmental variable HOMEBREW_GITHUB_API_TOKEN is required` while only
+`gh` holds the token. No test checked it.
+
 A setup script of 2026 runs `brew tap homebrew/cask-fonts` before it installs a
 font. Homebrew 7.0.22 lists that tap among its deprecated official taps, and
 `brew tap` stops on it with the error

@@ -19,6 +19,13 @@ the `validate` command on it, then renames it over the file. A failed check
 leaves the file as it was, and no reader ever sees half a file. A folder that
 the machine lacks is created first, by the account that writes the file.
 
+On macOS 27.3.1, that rename fails over a file with the `uchg` flag, also for
+the owner of the file: `mv` printed `Operation not permitted` and exited with
+1, and an append to the file failed the same way. After `chflags nouchg`, the
+rename worked. A setup engine of September 2026 can set that flag on each
+dotfile that it installs, so a `file` record that writes such a dotfile fails
+until `chflags nouchg` clears the flag.
+
 On macOS 27.3.1, no group is named `root`: the group of ID 0 is `wheel`. On a
 Mac under that version, each account had `staff`, ID 20, as its primary group,
 and no group of its own name.
