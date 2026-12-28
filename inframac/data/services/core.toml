@@ -683,6 +683,17 @@ added = "26.7.2"
 description = "Updates the version of macOS that the Mac left the factory with."
 
 [daemon."com.apple.installd"]
+# On a laptop that ran macOS 27.2 to 27.3.1, it wrote each of the 16 receipts of `/private/var/db/receipts`, with a line like `PackageKit: Writing receipt for com.adguard.mac.adguard-pkg to /` in `/var/log/install.log`. These were the receipts of 6 apps of other vendors, and two receipts for each of 5 apps of Apple, like Pages. [`com.apple.system_installd`](com.apple.system_installd.md) wrote the other receipts of the laptop. The manual page of `pkgutil` of macOS 27.3.1 says that the files and folders of the receipts can change, and asks to read and change them with `pkgutil` only.
+#
+# `pkgutil --pkgs` lists the receipts. On macOS 27.3.1, `pkgutil --pkg-info` prints the `package-id`, `version`, `volume`, `location` and `install-time` of a receipt, in that order, then the `groups` of some receipts of Apple, like those of XProtect. `install-time` is a count of seconds since 1970.
+#
+# An uninstall tool of 2019, still kept in 2026, writes a script from a receipt. The script deletes the files and the folders that `pkgutil --only-files --files` and `pkgutil --only-dirs --files` list, then runs `pkgutil --forget`. On macOS 27.3.1, the manual page of `pkgutil` says that `--forget` discards the receipt, and does not touch the installed files. It also says not to run `--forget` from the script of a package. On that version, both lists left out the symbolic links: of the 221 paths that `--files` listed for the receipt of Tailscale 1.106.3, `--only-files` listed 114 and `--only-dirs` 101, and the other 6 were links.
+#
+# The paths of a receipt start from its `location`, and hold each folder above a file. On the same laptop, under macOS 27.3.1, 59 of the 70 receipts held `location: /`, and `pkgutil --file-info /Library` named 48 of them. So a script that runs `rm -rf` on each folder of such a receipt runs it on `/Library` too.
+#
+# The same tool also reads a package file, with `pkgutil --expand`. This command writes the `Distribution` file of the package, and a folder for each component package that this file names, with its `PackageInfo`, `Bom`, `Payload` and `Scripts`. On macOS 27.3.1, `lsbom -s` of the `Bom` of the package of Tailscale 1.106.3 listed `.`, then the same 221 paths as its receipt, each with `./` in front. Its `PackageInfo` set `install-location` to `/Applications`, and the receipt held `location: Applications`.
+#
+# A receipt lists only the paths of the payload. On macOS 27.3.1, the `postinstall` script of the package of AdGuard copied a helper of the app to `/Library/PrivilegedHelperTools`, and loaded it as the LaunchDaemon `/Library/LaunchDaemons/com.adguard.mac.adguard.helper.plist`. The receipt of that package listed only the app, and `pkgutil --file-info` named no package for these two files. A receipt can also list only a file of a temporary folder: see [`com.apple.system_installd`](com.apple.system_installd.md).
 program = "/System/Library/PrivateFrameworks/PackageKit.framework/Resources/installd"
 starts = ["on demand"]
 added = "15.8.2"
@@ -1239,6 +1250,9 @@ first-seen = "27.2.1"
 description = "Writes and rotates the system log."
 
 [daemon."com.apple.system_installd"]
+# On a laptop that ran macOS 27.2 to 27.3.1, it wrote 53 of the 54 receipts of `/Library/Apple/System/Library/Receipts`, with a line like `PackageKit: Writing system content receipt for com.apple.pkg.CLTools_Executables to /` in `/var/log/install.log`. These were the receipts of the Command Line Tools, of the sounds of GarageBand, of `com.apple.pkg.MobileAssets`, and of the data of XProtect, Gatekeeper and MRT. No line of the log named the 54th receipt, `com.apple.files.data-template`. [`com.apple.installd`](com.apple.installd.md) wrote the other receipts of the laptop.
+#
+# On macOS 27.3, before it wrote the receipts of the Command Line Tools 27.3, it logged `PackageKit: Will do receipt-based obsoleting for package identifier com.apple.pkg.CLTools_SDK_macOS14 (prefix path=/)`, and the same line for each other receipt of the tools. On macOS 27.3.1, the receipts of the SDKs of macOS 11 to 14, like `com.apple.pkg.CLTools_SDK_macOS14`, held a version of the tools 27.3, like `27.3.0.0.1796019159`. Each listed only `private`, `private/tmp` and the same hidden file of `/private/tmp`, with a name of 64 hexadecimal digits, which did not exist. `/Library/Developer/CommandLineTools/SDKs` held no SDK of these versions.
 program = "/System/Library/PrivateFrameworks/PackageKit.framework/Resources/system_installd"
 starts = ["on demand"]
 added = "15.8.2"

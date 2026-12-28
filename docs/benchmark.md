@@ -493,6 +493,7 @@ Other tools that do one thing:
 - [pylaunchd](https://github.com/glowinthedark/pylaunchd) (~80 stars): an app that lists the `launchd` services of the `system` domain and of the `user` and `gui` domains of the account, with what `launchctl print` says of each. It starts, stops, enables and disables a service, and opens its property list in an editor. Read at `v0.2`.
 - [AirDropAssistant](https://github.com/boberito/AirDropAssistant) (~60 stars): a menu bar app that sets AirDrop back to *Contacts Only* or *No One* after a delay, blocks AirDrop in one direction with a rule of the packet filter, and logs the transfers. Read at `1.6.1`.
 - [LD Manager](https://github.com/roeehrl/ldmanager) (~40 stars): an app and a command that list the `launchd` jobs of `~/Library`, `/Library` and `/System/Library`, with the override, the switch in Login Items and the last exit of each. It starts, stops, enables, disables, loads, edits and creates jobs, and checks why a job fails. Read at `v0.1.7`.
+- [PkgsCleaner](https://github.com/mikaellofgren/PkgsCleaner) (~30 stars): an app that writes the shell script that uninstalls a package, from its receipt or from its package file, and exports it as a script or as a package with no payload, signed or not. Read at `1.1`.
 
 Setup scripts and collections:
 
