@@ -373,6 +373,15 @@ roles = ["desktop"]
 # `version`. Its binary carries the log line
 # `authdb: right %{public}s new version %lld vs existing version %lld, will update`.
 #
+# A configuration tool of 2008 to 2018 read the rights and the rules from
+# `/etc/authorization`, one property list. It wrote a right with
+# `security authorizationdb write {right}`, and a rule into that file directly,
+# as `security` could not change a rule: Apple bug 6386000. A maintainer wrote
+# in 2015 that this part of the tool stopped working with OS X 10.9. On macOS
+# 27.3.1, `/etc/authorization` does not exist. The manual page of `security`
+# says that `authorizationdb write` with no rule name reads a dictionary from
+# stdin, as a property list.
+#
 # On a laptop under macOS 27.3.1, each of the 204 rights and rules that the
 # defaults name held the time of the install of macOS 27.2 as `created` in the
 # database. The 8 rights of `system.preferences` that the records below change

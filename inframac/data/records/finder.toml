@@ -477,6 +477,17 @@ roles = ["owner"]
 # images with `hdiutil mount`, which the same manual page gives as a synonym
 # for `attach`.
 #
+# A change of 2020 to a configuration tool says that it read the `-plist` output
+# of `hdiutil mount -noidme` with its standard error, so that the IDME warning
+# broke the parse of the property list on macOS 10.15.
+#
+# A report of 2011 says that `hdiutil` sometimes refused a downloaded disk image
+# with no `.dmg` extension, with `failed to mount - not recognized`. On macOS
+# 27.3.1, `hdiutil` carries the message
+# `"%s" was not recognized as a valid disk image by probe call.`, and the same
+# for a fast and a slow probe call. No test checked whether the extension
+# changes the probe.
+#
 # A setup script of 2026 pipes `yes` into `hdiutil attach`. It says that without
 # an answer, the attach of a disk image with a license agreement fails with no
 # message when the input is not a terminal. On macOS 27.3.1, `hdiutil` carries
@@ -485,6 +496,14 @@ roles = ["owner"]
 # `hdiutil` names neither. A setup script of 2022 runs
 # `yes | PAGER=cat hdiutil attach`, so that `cat` shows the text in place of
 # `more`: no test checked it.
+#
+# A report of 2013 on a configuration tool says that `hdiutil mount -plist`
+# exited with 1 for such an image, with no terminal: it printed the text of the
+# agreement, then `hdiutil: mount canceled`. The same report reads that text
+# with `hdiutil udifderez {image}`, then
+# `/usr/libexec/PlistBuddy -c 'Print :TEXT:0:Data'` on its output. The manual
+# page of `hdiutil` of macOS 27.3.1 says that macOS 12.0 deprecated `udifrez`
+# and `udifderez`.
 #
 # A setup tool of November 2025 attaches the disk image of an app with
 # `hdiutil attach {image} -nobrowse -quiet`, then looks for the mount point in

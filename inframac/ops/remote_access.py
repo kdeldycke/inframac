@@ -349,6 +349,10 @@ def leave_commands(target: Target, account: str) -> list[tuple[str, ...]]:
     account is gone, `dseditgroup` prints `Record was not found.`, exits with
     200 and keeps the name, which only `dscl . -delete` then takes out.
 
+    A configuration tool of 2012 names that limit Apple bug 8481241,
+    "dseditgroup can't remove unknown users from groups", and also takes such a
+    name out with `dscl . -delete /Groups/{group} GroupMembership {name}`.
+
     :raises LookupError: when `dscl` prints no property list.
     """
     groups = sorted({group for _, group in ACCESS_LISTS.values()})

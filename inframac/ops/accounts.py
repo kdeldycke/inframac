@@ -63,6 +63,39 @@ lowest one for which launchd keeps no overrides, as
 account. launchd keeps the overrides of that account, so the new account would
 start with its services off: see the docstring of `inframac/ops/services.py`.
 
+A configuration tool creates an account with `dscl . -create`, in place of
+`sysadminctl`. Its change of 2021 says that from macOS 11, such an account has
+no `AuthenticationAuthority`, so it cannot log in until the tool writes
+`;ShadowHash;HASHLIST:<SALTED-SHA512-PBKDF2,SRP-RFC5054-4096-SHA512-PBKDF2>` to
+that attribute. On a laptop under macOS 27.3.1, an administrator account held
+that value, then a `;SecureToken;` value and a `Kerberosv5` value.
+
+The same tool says that from macOS 10.14, `dscl . -merge` changes the `UniqueID`
+or the `NFSHomeDirectory` of an account only with Full Disk Access. A report of
+2019 on that tool says that an access given to the tool itself still asked for
+an approval, and that the access must go to the program that starts the tool,
+like `sshd` or Terminal. No record changes either attribute of an account that
+exists.
+
+A test of the same tool says that its account changes take about a minute, as
+`dscl readall` also returns the picture of each account. On a laptop under macOS
+27.3.1, `dscl -plist . readall /Users` read 134 accounts in 0.14 seconds,
+although the `JPEGPhoto` of 2 accounts made 2.5 MB of its 2.65 MB of output.
+
+The record reads whether an account exists with
+`dscl . -read /Users/{name} UniqueID`. On macOS 27.3.1, for an account that does
+not exist, this command prints `<dscl_cmd> DS Error: -14136 (eDSRecordNotFound)`
+and exits with 56. `dscl . -list /Users/{name}` prints
+`<dscl_cmd> DS Error: -14009 (eDSUnknownNodeName)`, then `list: Invalid Path`,
+and exits with 185.
+
+A package of the same tool, in 2012, created an account on the volume of its
+install. Its script ran
+`dscl -f {volume}/var/db/dslocal/nodes/Default localonly`, and wrote the account
+to the node `/Local/Target`. On macOS 27.3.1, the manual page of `dscl` says
+that with `-f`, the `localonly` data source opens the local database at that
+path as `/Local/Target`.
+
 On macOS 27.2.1 with FileVault on, the one global account policy,
 `com.apple.defaultpasswordpolicy.fde`, asks for a password of four characters or
 more. `pwpolicy -getaccountpolicies` prints it, and

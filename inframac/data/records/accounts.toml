@@ -103,6 +103,17 @@ roles = ["owner", "admin"]
 # macOS 27.3.1, system accounts held each user ID from 300 to 308, like
 # `_modelmanagerd` at 301 and `_mds_stores` at 308, and `_oahd` held 441.
 #
+# A configuration tool of 2013 gave an account that it created with `dscl`, and
+# with no user ID, the first free ID from 20. Its maintainer said that the login
+# window hid such an account, as its ID was under 500. A report on that tool
+# says that `createhomedir` did not work for such an account. No test checked
+# these claims.
+#
+# On a laptop under macOS 27.3.1, `dscl . -read /Users/nobody UniqueID` printed
+# -2, while `id -u nobody` and the `pwd` module of Python printed 4294967294:
+# the same 32 bits, read without a sign. A configuration tool says that on OS X,
+# the owner of a file of `nobody` reads as such a large user ID, not as -2.
+#
 # On a laptop under macOS 27.3.1, `dscl . -list /Users IsHidden` listed one
 # account, `_mbsetupuser`, with the value `YES`. An audit tool of 2026 reads an
 # account as hidden only when that attribute holds `1`.
