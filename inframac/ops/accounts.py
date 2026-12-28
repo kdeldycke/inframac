@@ -73,6 +73,16 @@ token as escrowed once the Mac sent it, with no check of the server. On macOS
 27.3.1, `profiles` carries `profiles: Bootstrap Token validated.` and
 `Error: User '%s' is not Secure Token enabled.`
 
+A report of November 2026 on macOS 15.1.1 says that the Mac sends
+`SetBootstrapToken` right after the `Authenticate` of a new enrollment. A
+renewal of the identity certificate installs the enrollment profile again: the
+Mac then sends `Authenticate` too, but no `SetBootstrapToken`, even after a
+logout and a login. `profiles status -type bootstraptoken` still printed
+`profiles: Bootstrap Token escrowed to server: YES`. A server that drops the
+token at each `Authenticate` thus loses it at the first renewal, and a command
+that needs it, like `EraseDevice`, then fails. The only fix that the report
+knows is `sudo profiles install -type bootstraptoken` on the Mac.
+
 A new account takes a user ID above those of the accounts of the machine: the
 lowest one for which launchd keeps no overrides, as
 `launchctl print-disabled user/{uid}` reads them as root. On macOS 27.2.1,

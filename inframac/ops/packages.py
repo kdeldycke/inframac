@@ -1280,6 +1280,11 @@ For the path of the library, `Reason: tried:` gave
 `/System/Volumes/Preboot/Cryptexes/OS`. Another build of the program started on
 macOS 15.4.
 
+A change of August 2026 to a Go project says that on macOS 26, `dyld` requires
+an `LC_UUID` load command in each Mach-O binary. Go 1.22 and earlier build
+binaries without it, so `go test` stopped with an abort trap on macOS 26. On
+macOS 27.3.1, `/usr/lib/dyld` carries `missing LC_UUID load command`.
+
 In an upgrade, Homebrew 7.0.22 puts the new contents of an app in its existing
 folder, and keeps the folder: a comment of its source says that macOS takes an
 app whose folder is deleted as uninstalled, and removes some of its data. It

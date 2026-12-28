@@ -982,6 +982,13 @@ restart = ["Safari"]
 # `extension_storage` of `LocalStorage.db` holds a `key` and a JSON `value` for
 # each item. No test checked whether Safari reads a change of that table.
 #
+# A reply of July 2026 says that only declarative device management can force a
+# Safari extension on, and only on the user channel. On macOS 27.3.1, the shared
+# cache carries `Safari Extension Management`, beside `ManagedExtensions`,
+# `State`, `PrivateBrowsing`, `AllowedDomains`, `DeniedDomains`, `AlwaysOn`,
+# `AlwaysOff` and `SafariExtensionsManagedConfiguration.plist`: no test sent
+# such a configuration.
+#
 # ```{todo}
 # On a test Mac with macOS 27.3, install an extension from the App Store in a
 # new account, start and close Safari, then set `Enabled` and
