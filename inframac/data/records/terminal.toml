@@ -913,7 +913,10 @@ roles = ["workstation"]
 # binary to `/tmp`, then moves it with `sudo mv /tmp/{tool} /usr/local/bin/`.
 # In a test on macOS 27.3.1, `mv` to a missing folder, named with a slash at its
 # end, failed with `mv: rename {file} to {folder}/: No such file or directory`,
-# and left the file in place.
+# and left the file in place. A report of October 2025 for Apple silicon, which
+# names no version of macOS, shows the same error on a fresh Mac, for a
+# `sudo mv` to a file in that folder:
+# `mv: rename {file} to /usr/local/bin/{tool}: No such file or directory`.
 #
 # A setup guide of 2023 sets `/usr/local/bin` as the folder for the command-line
 # launchers of an app. When the app cannot write there, the guide gives the

@@ -455,6 +455,13 @@ roles = ["owner"]
 # `hdiutil` names neither. A setup script of 2022 runs
 # `yes | PAGER=cat hdiutil attach`, so that `cat` shows the text in place of
 # `more`: no test checked it.
+#
+# A setup tool of November 2025 attaches the disk image of an app with
+# `hdiutil attach {image} -nobrowse -quiet`, then looks for the mount point in
+# the output. The manual page of `hdiutil` of macOS 27.3.1 says that `-quiet`
+# closes the standard output and the standard error, so that no mount point is
+# printed. It also says that a program should read the output of `-plist`
+# rather than parse the text. No test checked that install.
 
 # A setup of 2026 sets `FKAppearanceMode` of `com.apple.finder` to 1. No system
 # binary of macOS 27.3.1 carries that key, so the write changes nothing.

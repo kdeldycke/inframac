@@ -39,6 +39,11 @@
 # tools are in place. A setup script of 2026 says that `xcode-select --install`
 # then exits with a status other than 0: no test checked it.
 #
+# A report of October 2025 on macOS 15.6.1 shows that on a Mac with no tools,
+# `xcode-select --install` printed
+# `xcode-select: note: install requested for command line developer tools`,
+# then opened its dialog. On macOS 27.3.1, `xcode-select` carries that note too.
+#
 # A setup guide of 2016 reads the active developer directory with
 # `xcode-select -p`, and changes it with `xcode-select -s`. On macOS 27.3.1, the
 # manual page of `xcode-select` says that `-s` needs root and changes the
@@ -491,6 +496,26 @@ roles = ["base"]
 # it runs in that mode too. In a test on macOS 27.3.1, with such a heredoc
 # entered in an interactive zsh, `[[ -t 0 ]]` was false in a command of the
 # heredoc, and true in the same command alone.
+#
+# Before a change of 2026-09-23, the installer in that mode stopped on macOS at
+# its check of `sudo` access, when `sudo -n` found no cached credentials, with
+# `Need sudo access on macOS (e.g. the user {account} needs to be an Administrator)!`.
+# A report of October 2025 on macOS 15.6.1 shows that error on a newly erased
+# Mac. A setup tool had started the installer with no terminal on its standard
+# input.
+#
+# The tool then set `INTERACTIVE=1`, and piped `echo` into the installer. In the
+# source of 2026-12-25, that variable keeps the interactive mode when the
+# standard input is not a terminal, with the warning
+# ``Running in interactive mode despite `stdin` not being a TTY because `$INTERACTIVE` is set.``
+# With `CI` set too, the installer stops with
+# `Cannot run force-interactive mode in CI.` In the interactive mode, `sudo`
+# asks for the password on the terminal device: its manual page of macOS 27.3.1
+# says that it reads the password from the standard input only with `-S`. The
+# installer reads the answer to
+# `Press RETURN/ENTER to continue or any other key to abort:` from its standard
+# input, so the newline that `echo` writes answers it: no test checked the
+# install.
 #
 # A setup script of 2022 runs `sudo --validate` before the installer, which it
 # starts with `NONINTERACTIVE=1`, a variable that also starts that mode. The
