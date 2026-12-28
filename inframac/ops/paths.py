@@ -50,6 +50,13 @@ says that, on macOS 14, a daemon of `/Library/LaunchDaemons` loaded from its
 property list, but not from a link to it. It also says that a link made before
 the upgrade to macOS 14 still worked after it. No test checked these claims.
 
+Reports from macOS 10.15 to 14 say that an app loses its settings while its
+preferences file in `~/Library/Preferences` is a link to a file of a synced
+folder. On macOS 13 and 14, `cfprefsd` logged that it may not read the target:
+see the note of `com.apple.cfprefsd.xpc.agent`. A report on macOS 10.14.5 says
+that Quick Actions do not follow a link of `~/Library/Services`: see the note of
+`com.apple.pbs`.
+
 A `line` record appends its line to a file that lacks it, after a final newline
 when the file has none: without it, the line joins the last one.
 
@@ -98,6 +105,20 @@ of the folders that already exist in the destination. The guide says that
 the shared cache holds that pattern in the copier of the private framework
 `Bom`, which `/usr/bin/ditto` links. `/usr/bin/rsync`, which is openrsync, does
 not link `Bom`.
+
+A backup tool of December 2026 says that on macOS 27.3, `chmod -R -N` opens each
+file of a tree, and that the open of a named pipe waits until another program
+writes to it. On a laptop under macOS 27.3.1, `/bin/chmod -R -N` on a scratch
+folder did not return within 8 seconds while a subfolder held a named pipe, with
+or without an ACL on the folder. It returned at once with no pipe, and so did
+`chmod -N` on the pipe alone and `chmod -R u+rw` on the folder. A `no-acl`
+record on such a folder would then wait until `--timeout` stops its change: no
+test checked it. On the same laptop, `find {folder} -exec /bin/chmod -N {} ';'`
+cleared each list of such a tree at once, the pipe included. It also cleared a
+subfolder whose ACL denied `list` and `search`, and the file inside it: the
+manual page of `find` says that it visits a folder before what the folder holds.
+With `{} +`, which runs the command on many paths at once, `find` stopped at
+that subfolder with `Permission denied`.
 
 A `checkout` record reports the files of a git checkout that a run changed, like
 the lines that the zinit installer appended to `.zshrc` through its link into

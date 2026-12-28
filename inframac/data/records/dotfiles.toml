@@ -42,3 +42,6 @@ roles = ["owner"]
 # `~/Library/Containers/com.apple.Stickies/Data/Library/Stickies/`, with the
 # error `*** Error: Unrecognized format of Stickies database.`: no test checked
 # a migration.
+#
+# A report of April 2015 says that Stickies wrote `~/Library/StickiesDatabase`
+# anew at each save, so that a symbolic link in its place became a regular file.

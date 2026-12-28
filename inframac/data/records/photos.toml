@@ -46,6 +46,13 @@ roles = ["desktop", "owner"]
 # `System Policy: defaults(6627) deny(1) user-preference-write com.apple.music`
 # from the kernel. Full Disk Access did not lift the denial, and neither did a
 # first launch of Music, which created the file of the domain.
+#
+# A report of October 2025, which names no version of macOS, says that a copy of
+# `~/Library/Preferences/com.apple.Music.plist` by a Python tool failed with
+# `PermissionError: [Errno 1] Operation not permitted`. The copy of
+# `com.apple.Music.eq.plist` just before it worked. On a laptop under macOS
+# 27.3.1, a shell with Full Disk Access read the file of `com.apple.Music`: no
+# test checked a read without that access.
 
 # On macOS 27.3.1, the resources of Photos hold the message
 # `IPXLibraryFailedToOpenInFileProviderSyncRootDetail`: a library in a folder
