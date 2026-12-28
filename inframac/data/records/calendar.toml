@@ -16,11 +16,11 @@ restart = ["Calendar"]
 # 27.3.1 carries `AppleFirstWeekday`. On a laptop under that version, the global
 # domain held no such key.
 #
-# ```{todo}
-# In Calendar of macOS 27, check which value of `first day of week` starts the
-# week on Monday, and whether Calendar follows `AppleFirstWeekday`. If 1 starts
-# it on Monday, set this record to 1 and correct this comment.
-# ```
+# On a laptop under macOS 27.3.1, with a region whose weeks start on Monday,
+# Calendar started the week on Sunday with `first day of week` at 1, and on
+# Monday at 2. Without that key, it followed `AppleFirstWeekday`: 1 for
+# `gregorian` started the week on Sunday. With both keys, `first day of week`
+# won. Calendar read each write at its next start.
 [[defaults]]
 domain = "com.apple.iCal"
 key = "first day of week"
