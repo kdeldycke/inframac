@@ -284,6 +284,8 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.suggestd"]
+# On a laptop under macOS 27.3.1, `~/Library/Suggestions` held `entities.db`, `email-to-name.kvcache` and `phone-to-name.kvcache`, beside the folders `Harvesting`, `journals` and `Metrics`. The binary of this agent carries the names `Suggestions` and `Harvesting`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 49 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CoreSuggestions.framework/Versions/A/Support/suggestd"
 starts = ["on an event", "on demand"]

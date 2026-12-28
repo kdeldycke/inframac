@@ -24,6 +24,7 @@ program = "/System/Library/PrivateFrameworks/CallHistory.framework/Support/CallH
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Syncs the call history with the other devices of the Apple Account."
 
 [agent."com.apple.CommCenter"]
 # On a server under macOS 27.2.1, with SIP on, it held 47 MB, in the sessions of 2 accounts.

@@ -1295,6 +1295,23 @@ roles = ["workstation"]
 # its apps find the programs of Homebrew.
 # ```
 #
+# A guide of 2026 runs `sudo launchctl config user umask 077` and restarts the
+# Mac. It then shows a new folder with the mode `drwx------` and a new file with
+# `-rw-------`, where the default of macOS lets the group and the other accounts
+# read them. The same manual page says that the parameter `umask` sets the umask
+# of the services of the domain, and that `launchctl` reads the value as an
+# octal number, with or without a leading `0`. On macOS 27.3.1, `launchctl`
+# carries the key `Umask` beside `PathEnvironmentVariable`, and the line
+# `Configuration applied. You must reboot for changes to take effect.` On a
+# laptop under that version, `umask` printed `022` in a shell: a new file can be
+# read by all accounts.
+#
+# ```{todo}
+# On a test Mac under macOS 27.3.1, run `sudo launchctl config user umask 077`,
+# then restart. If a document that TextEdit then saves has the mode `600`, give
+# the roles a record that runs this command.
+# ```
+#
 # On macOS 27.3.1, the manual page of `open` says that an app that `open`
 # starts inherits the environment variables of the caller, as if the caller
 # ran it by its full path, and that `--env {name}={value}` adds a variable. An
@@ -1904,6 +1921,13 @@ roles = ["workstation"]
 # with the Python of the Command Line Tools under macOS 27.3.1, with `NO_PROXY`
 # as the only such variable, `getproxies` returned that list alone. So `httpx`
 # then takes no proxy from System Settings, for any host.
+#
+# On macOS 27.3.1, the manual page of `networksetup` says that
+# `-setwebproxy {service} {host} {port}` sets the web proxy of a network service
+# and turns it on, and that `-setsecurewebproxy` does the same for the secure
+# web proxy. `-setwebproxystate {service} off` turns the web proxy off again. A
+# guide of 2026 points both proxies of the Wi-Fi service at a proxy on the Mac,
+# as root, then reads them with `scutil --proxy`.
 #
 # A dotfiles repository of 2025 adds `$HOMEBREW_PREFIX/include` to `CPATH`, and
 # `$HOMEBREW_PREFIX/lib` to `LIBRARY_PATH`, in `~/.zshrc`. On macOS 27.3.1, the
@@ -2838,6 +2862,11 @@ roles = ["workstation"]
 # already in the file as they are. The manual page of `ssh-keygen` says that
 # `ssh-keygen -H` hashes them, and moves the old content to a file with the
 # suffix `.old`.
+#
+# A guide of 2016 sets `UseRoaming no` in the configuration of `ssh`, against
+# CVE-2016-0777 and CVE-2016-0778. On macOS 27.3.1, `ssh -G -o UseRoaming=no` of
+# OpenSSH 10.6p2 printed no error, exited with 0, and listed no roaming option
+# among the settings.
 #
 # A dotfiles repository of 2026 includes the SSH configuration of another tool
 # with `Include` in `~/.ssh/config`, and says that `ssh` ignores an `Include`

@@ -64,6 +64,8 @@ description = "Updates the firmware of accessories, like keyboards, mice, displa
 #
 # A setup script of 2026, tested on macOS 26, says that a write of `ControllerPowerState` at 0 and a restart of `bluetoothd` left the radio on, while `system_profiler` showed it off. It also says that macOS turns Bluetooth on again at the next restart while a wireless keyboard, mouse or trackpad is connected. It adds that `BluetoothAutoSeekKeyboard` and `BluetoothAutoSeekPointingDevice` also turn the radio on, and writes both at 0 in `/Library/Preferences/com.apple.Bluetooth`. No test checked these claims.
 #
+# A report of 2017 found the history of the Bluetooth devices in `/Library/Preferences/com.apple.Bluetooth.plist`, under `DeviceCache`, `IDSPairedDevices`, `PANDevices`, `PANInterfaces` and `SCOAudioDevices`, and cleared it with `defaults delete` as root. On a laptop under macOS 27.3.1, that file held none of these keys. It held settings, like `BluetoothAutoSeekKeyboard`, and under `PersistentPorts` the serial port of one device, with its Bluetooth address.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 27 MB, for the system.
 program = "/usr/sbin/bluetoothd"
 starts = ["at load", "kept alive", "on an event", "on demand"]
@@ -231,6 +233,8 @@ description = "Predicts the discovery of audio accessories."
 # ```{todo}
 # In a test account, write `Off` to `DiscoverableMode`, restart this agent, and check that AirDrop shows *No One*. If it does, add a record of the key for the roles that get `DisableAirDrop`.
 # ```
+#
+# A report on macOS 26.5.1 says that AirDrop stopped working with the application firewall of [`com.apple.alf`](com.apple.alf.md) on and its two options that allow signed software off. AirDrop worked again once the firewall allowed both this agent and [`com.apple.rapportd`](com.apple.rapportd.md). As root, the report ran `socketfilterfw --add` and then `--unblockapp` on `/usr/libexec/sharingd` and on `/usr/libexec/rapportd`. `socketfilterfw --listapps` then listed each path with `(Allow incoming connections)`.
 #
 # A tool of October 2024 blocks AirDrop in one direction with one rule of the packet filter of [`com.apple.pfctl`](com.apple.pfctl.md): `block in proto tcp to port 8770` for the files that the Mac receives, and `block out proto tcp to port 8770` for those that it sends. No test checked these rules.
 #

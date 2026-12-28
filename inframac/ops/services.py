@@ -41,6 +41,13 @@ nothing in the system domain. A kill does not help either: launchd starts the
 service again at the next call of a client. Such a record is blocked while SIP
 is on, and its manual step turns SIP off.
 
+A report on macOS 10.14.4 says that from macOS 10.12.4, with SIP on, the
+services of macOS that `launchctl unload -w` turned off came back at the next
+restart. As a workaround, it adds their labels to
+`/System/Library/Sandbox/com.apple.xpc.launchd.rootless.plist`, with SIP off. It
+adds that from macOS 10.15, where `/System` is a read-only volume, the file can
+only change from recoveryOS, with the Data volume mounted.
+
 A report on a laptop under macOS 26.7 says that after `launchctl disable` of the
 agents `com.apple.photoanalysisd` and `com.apple.mediaanalysisd` of an account,
 and a restart, `launchctl print-disabled` still listed both as disabled. launchd

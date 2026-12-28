@@ -458,7 +458,7 @@ Stale or archived, with no commit on the default branch for 12 months:
 
 A guide or a reference, not a tool:
 
-- [macOS Security and Privacy Guide](https://github.com/drduh/macOS-Security-and-Privacy-Guide) (~22,600 stars).
+- [macOS Security and Privacy Guide](https://github.com/drduh/macOS-Security-and-Privacy-Guide) (~22,600 stars): a guide to the security and privacy of macOS, with a threat model, the firewall, FileVault, Lockdown Mode, DNS, Tor, a VPN and GnuPG. Read at `e9e7814`, it gives the commands of `socketfilterfw`, `pfctl` and `scutil`, a rule set of the packet filter, and a list of the files where macOS keeps metadata.
 - [macOS Setup Guide](https://github.com/sb2nov/mac-setup) (~7,400 stars): a guide to set up a development environment, with Homebrew, the shell, Git and the tools of each language. Read at `55b07fa`, it gives three `defaults` commands, and the steps to turn on the firewall and FileVault.
 - [macos-defaults.com](https://github.com/yannbertrand/macos-defaults) (~1,700 stars): a list of `defaults` commands, each with a demo.
 - [ssnhd/mac](https://github.com/ssnhd/mac) (~210 stars): a list of apps and 14 tips for macOS, in Chinese.

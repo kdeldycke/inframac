@@ -169,7 +169,15 @@ NO_PROCESS: Final = frozenset({0, 1})
 """Exit codes of `pkill`: 1 when no process matched."""
 
 ADMIN_GROUP: Final = "admin"
-"""The group of the administrators of a Mac."""
+"""The group of the administrators of a Mac.
+
+A report on a beta of macOS 10.12.2 removed an account from the
+`GroupMembership` of this group with `dscl . -delete`. After restarts, `id` and
+`dsmemberutil checkmembership` still showed the account as a member, while
+`dscacheutil -q group` did not: `GroupMembers` still held the `GeneratedUID` of
+the account. The account became a standard account once `dscl . -delete` removed
+that `GeneratedUID` from `GroupMembers` too.
+"""
 
 MEMBER: Final = "user is a member of the group"
 """What `dsmemberutil checkmembership` prints for a member."""

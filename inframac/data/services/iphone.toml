@@ -81,6 +81,8 @@ description = "Finds the devices of Music, not the Bluetooth of AirPods."
 #
 # A setup script of 2016 sets `dontAutomaticallySyncIPods` of `com.apple.iTunes` to `true`, to turn off the sync of iTunes. No system binary of macOS 27.3.1 carries that key, so the write changes nothing. On that version, the binary of this agent carries the names `disableAutomaticDeviceSync` and `setDisableAutomaticSync:`: no test checked whether they name a setting that a script can write.
 #
+# On a laptop under macOS 27.3.1, `~/Library/Preferences/com.apple.iPod.plist` kept the iPhones and iPads that had connected to the Mac, in its `Devices` dictionary. Each device had its `Serial Number`, `IMEI`, `Firmware Version String` and `Product Type`, a `Use Count`, and the date of its last connection in `Connected`. The binary of this agent carries the domain `com.apple.iPod` and the text `Last Connect`, from the key `conn:128:Last Connect` of that file. A report of 2017 also found the file in `/Library/Preferences`, where that laptop had none.
+#
 # On a desktop under macOS 27.3.1, `iPhone Carrier Support/version` held 6.4 MB.
 program = "/System/Library/PrivateFrameworks/AMPDevices.framework/Versions/A/Support/AMPDevicesAgent"
 starts = ["on demand"]

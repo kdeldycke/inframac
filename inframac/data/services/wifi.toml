@@ -7,6 +7,7 @@ program = "/usr/sbin/WirelessRadioManagerd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Manages the coexistence policy of the radios of the Mac."
 
 [daemon."com.apple.airport.wps"]
 program = "/usr/libexec/wps"
@@ -28,6 +29,8 @@ removed = "26.7.2"
 # On a desktop under macOS 27.3.1, that file listed no network: its `PreferredOrder` array was empty, while `networksetup -listpreferredwirelessnetworks` listed the known networks of the Wi-Fi port. On a laptop under the same version, it held `PowerEnabled` and the keys of the private Wi-Fi address, like `PrivateMACAddressModeSystemSetting`, beside an empty `PreferredOrder`. `/Library/Preferences/com.apple.wifi.known-networks.plist` was there too, which only root can read.
 #
 # Hardening scripts set `DisableAssociation` to `true` and `AllowEnable` to `false` in that file, to keep the Mac off Wi-Fi. No system binary of macOS 27.3.1 carries `DisableAssociation`. A scan of the binaries cannot tell for `AllowEnable`, which is shorter than 16 bytes. A report of 2026 that names no version of macOS also reads `AutoJoinIsOpenNetwork` there, to tell whether the Mac joins an open network by itself. No system binary of macOS 27.3.1 carries that key.
+#
+# A guide of 2017 says that macOS also keeps the preferred Wi-Fi networks, with their credentials, in the NVRAM variables `current-network`, `preferred-networks` and `preferred-count` of the GUID `36C28AB5-6566-4C50-9EBD-CBB920F83843`. It deletes them with `nvram -d`, as root. On a laptop with Apple silicon under macOS 27.3.1, `nvram -p` without root listed no variable of that GUID.
 #
 # A tool of 2016 runs a script at each change of the network, from an agent whose `WatchPaths` names `com.apple.airport.preferences.plist`. It says that the file changes when Wi-Fi turns on or off, and when the Mac joins another network. A report of September 2021 says that such a script did not act when Wi-Fi turned off, but acted when the Mac joined another network. The report got no reply. A fix of October 2021, for the macOS of the time, adds `/Library/Preferences/SystemConfiguration/com.apple.wifi.message-tracer.plist` to `WatchPaths`. On macOS 27.3.1, the shared cache carries that name in the code of `CWMessageTracerCache`, beside `LastSubmissionTimestamp`, `PendingList` and `AssociationSSIDMap`. A laptop under that version had no such file. No test checked which changes of the network write either file.
 #

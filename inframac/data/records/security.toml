@@ -2,6 +2,11 @@
 # network's voucher page. With the check off, the Mac joins such a network and gets no internet, and
 # only a page opened by hand in a browser leads to the login page. macOS 14.3 shipped without the
 # key, and the check ran.
+#
+# A report of 2016 saw `UserEventAgent` connect to `captive.apple.com` on TCP
+# port 80 for this check. On macOS 27.3.1, the plugins of `UserEventAgent` in
+# `/System/Library/UserEventPlugins` include `CaptiveUserAgent.plugin`, and the
+# shared cache carries `captive.apple.com`.
 [[defaults]]
 domain = "/Library/Preferences/SystemConfiguration/com.apple.captive.control"
 key = "Active"

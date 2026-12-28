@@ -49,6 +49,7 @@ program = "/usr/libexec/bootpd"
 starts = ["on demand"]
 disabled = true
 added = "15.8.2"
+description = "Serves DHCP and BOOTP requests, as a server or as a relay agent."
 
 [daemon."com.apple.captiveagent"]
 program = "/usr/libexec/captiveagent"
@@ -185,6 +186,7 @@ added = "15.8.2"
 program = "/usr/sbin/racoon"
 starts = ["on demand"]
 added = "15.8.2"
+description = "Negotiates the keys of IPsec tunnels, with the IKE protocol."
 
 [daemon."com.apple.rpcbind"]
 program = "/usr/sbin/rpcbind"

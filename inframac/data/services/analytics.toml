@@ -115,6 +115,7 @@ description = "Sends the diagnostics and usage data to Apple."
 program = "/System/Library/CoreServices/Applications/Feedback Assistant.app/Contents/Library/LaunchServices/fbahelperd"
 starts = ["on demand"]
 added = "15.8.2"
+description = "A helper of Feedback Assistant, the app that sends feedback to Apple."
 
 [daemon."com.apple.applessdstatistics"]
 program = "/usr/libexec/applessdstatistics"
