@@ -480,6 +480,7 @@ Other tools that do one thing:
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) (~9,100 stars): generates Xcode projects from a YAML or JSON spec. Read at `2.49.1`.
 - [Carthage](https://github.com/Carthage/Carthage) (~15,100 stars): builds and downloads dependencies for Cocoa applications. Read at `0.40.0`.
 - [launchd-ui](https://github.com/azu/launchd-ui) (~180 stars): an app that lists the `launchd` jobs that `~/Library` and `/Library` hold, and starts, stops, schedules, edits and creates those of the account. Read at `v1.4.2`.
+- [LaunchManager](https://github.com/Sean10000/LaunchManager) (~140 stars): an app that lists the `launchd` jobs that `~/Library` and `/Library` hold, and loads, starts, stops, edits, imports and creates them. Read at `v1.8.1`, it also edits the crontabs, starts and stops the services of Homebrew, and lists the TCP ports that listen.
 
 Setup scripts and collections:
 

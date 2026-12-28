@@ -1266,6 +1266,13 @@ roles = ["owner", "admin", "guest"]
 # says that the list offers only the apps that declare their languages in
 # `CFBundleLocalizations` of their `Info.plist`.
 #
+# A report on a beta of macOS 27 says that an app with an English and a
+# Simplified Chinese localization opened in Chinese, for an account whose
+# `AppleLanguages` held only `de-DE` and `bo-DE`. Chinese was the development
+# region of the app, which `CFBundleDevelopmentRegion` of its `Info.plist`
+# names. Its developer set that region to English, and says that the app then
+# opens in English for such an account.
+#
 # A setup guide of 2019 restarts the Mac after a change of the language in
 # Language & Region. On macOS 27.3.1, these settings carry the question *Your
 # primary language has changed. Do you want to restart your computer now?* and

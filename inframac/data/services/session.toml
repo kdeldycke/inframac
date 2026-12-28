@@ -162,6 +162,8 @@ description = "Manages windows and the desktop wallpaper."
 #
 # A setup script of 2026 restarts it and `SystemUIServer` with `killall SystemUIServer ControlCenter` when the menu bar item of a third-party app draws wrong, stops its updates or ignores clicks. On macOS 27.3.1, its `KeepAlive` key sets `SuccessfulExit` to `false`, so `launchd` starts it again after a stop by a signal.
 #
+# A `launchd` manager of July 2026 that names no version of macOS says that `ControlCenter` listens on the TCP ports 5000 and 7000, for AirPlay Receiver. On macOS 27.3.1, [`com.apple.AirPlayReceiverLaunchAgent`](com.apple.AirPlayReceiverLaunchAgent.md) listens on these ports.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 147 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/ControlCenter.app/Contents/MacOS/ControlCenter"
 starts = ["kept alive", "on an event", "on demand"]
