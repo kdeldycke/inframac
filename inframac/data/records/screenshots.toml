@@ -111,13 +111,10 @@ macos = ">=27.2.1"
 # carry that key and the log line
 # `Ignoring type preference while capturing HDR. type=%{public}s`. The usage
 # text of `screencapture` lists `-H`, to capture content in HDR, which its
-# manual page leaves out.
-#
-# ```{todo}
-# On a Mac with an HDR display under macOS 27.3, take a screenshot with `type`
-# at `png`. If the file is HEIC, give the `owner` role a record that sets
-# `captureHDR` to `false`.
-# ```
+# manual page leaves out. On a laptop with an XDR display under macOS 27.3.1,
+# with an HDR image on the screen, `type` at `png` gave an 8-bit PNG while the
+# domain held no `captureHDR`, and a 10-bit HEIC with `captureHDR` at `true`.
+# So HDR capture is off until a person turns it on: no record sets the key.
 [[defaults]]
 domain = "com.apple.screencapture"
 key = "type"
