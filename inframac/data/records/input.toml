@@ -83,6 +83,11 @@ roles = ["owner"]
 # domain. No system binary of macOS 27.3.1 carries that domain, so the write
 # changes nothing.
 #
+# A setup script of 2026 writes `Clicking` to
+# `com.apple.driver.AppleBitmapTouchpad`. No system binary of macOS 27.3.1
+# carries that domain, so the write changes nothing. No kernel extension of
+# that version names it in its `Info.plist` either.
+#
 # A setup script of 2022 for macOS 12.5 writes `Clicking` to both domains of
 # the trackpad, and no `com.apple.mouse.tapBehavior`. It says that the keys of
 # the trackpad that it writes apply only after a new login or a restart. It
