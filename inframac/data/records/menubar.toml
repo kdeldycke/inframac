@@ -558,29 +558,19 @@ roles = ["owner"]
 # A preferences app of November 2026 gives 0 to *Always* and 1 to
 # *When Space Allows*, the reverse of the values above. On macOS 27.3.1, the
 # strings of the *Menu Bar* pane of System Settings hold *Show date*,
-# *When Space Allows*, *Always* and *Never*: no test checked which value each
-# choice writes.
-#
-# ```{todo}
-# On a test Mac with macOS 27.3, pick each choice of *Show date* under
-# *Clock Options…* in the *Menu Bar* pane of System Settings, and read
-# `ShowDate` after each one. If *Always* writes 0, swap 0 and 1 in the note
-# above, and set `defaults:com.apple.menuextra.clock:ShowDate` to the value of
-# *When Space Allows*.
-# ```
+# *When Space Allows*, *Always* and *Never*. But on a laptop under that version,
+# *Clock Options…* of that pane showed *Show date* as a switch. The switch wrote
+# 1 when turned on and 2 when turned off, and showed on with the 0 of this
+# record. With 0 and 1, the clock showed the day, the date and the time, and
+# with 2, the day and the time. No test checked which of 0 and 1 hides the date
+# in a full menu bar.
 #
 # A preferences app of 2026 restarts Control Center after a write of a key of
 # this domain. It says that from macOS 11, Control Center draws the clock and
 # the battery of the menu bar, and that on macOS 27, a restart of
-# `SystemUIServer` showed no change of the clock. No test checked whether the
-# clock shows a change without a restart.
-#
-# ```{todo}
-# On a test Mac with macOS 27.3, add a record of `ShowSeconds` at `true` to the
-# machine file, and apply `defaults:com.apple.menuextra.clock:ShowSeconds` with
-# `--only`. If the clock shows the seconds only after `killall ControlCenter`,
-# give the records of the clock `restart = ["ControlCenter"]`.
-# ```
+# `SystemUIServer` showed no change of the clock. On a laptop under macOS
+# 27.3.1, `apply` of a record of `ShowSeconds` at `true`, then at `false`,
+# showed and hid the seconds of the clock within 5 seconds, with no restart.
 [[defaults]]
 domain = "com.apple.menuextra.clock"
 key = "FlashDateSeparators"
