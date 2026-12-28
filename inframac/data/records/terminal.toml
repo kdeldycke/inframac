@@ -704,6 +704,15 @@ roles = ["workstation"]
 # one that is not a link aside, before it writes its links again. No test
 # checked a restart.
 #
+# A setup script of 2013 renamed `/etc/zshenv` to `/etc/zshrc` when that file
+# existed, to fix what it calls a bug of the zsh environment of OS X: that file
+# ran `path_helper`, and every zsh reads it. The script dropped that step in
+# October 2014, as `path_helper` in `/etc/zshrc` changed the `PATH` that
+# `~/.zshenv` set: an interactive zsh reads `/etc/zshrc` after `~/.zshenv`. A
+# report of October 2015 says that OS X 10.11 adds an `/etc/zprofile` that runs
+# after `~/.zshenv`, and puts the folders of the system before those of
+# Homebrew. A reply says that OS X 10.10 did the same.
+#
 # On macOS 27.3.1, the template of the data volume holds two files of
 # `/etc/paths.d`. `pkgutil --file-info` names their package,
 # `com.apple.files.data-template`, for their paths in `/private/etc`, and no
@@ -920,6 +929,14 @@ roles = ["workstation"]
 # names no version of macOS, shows the same error on a fresh Mac, for a
 # `sudo mv` to a file in that folder:
 # `mv: rename {file} to /usr/local/bin/{tool}: No such file or directory`.
+#
+# A setup guide of 2015 says that on OS X 10.11, the first install of Homebrew
+# could fail on a change of the permissions of `/usr`. On macOS 27.3.1,
+# `/System/Library/Sandbox/rootless.conf` protects `/usr`, and lists
+# `/usr/local` as an exception: `ls -ldO` shows the flag `restricted` on `/usr`,
+# and not on `/usr/local`. A setup script of 2021 creates the prefix of
+# Homebrew with `sudo mkdir -p`, then runs `sudo chflags norestricted` on it.
+# On a Mac under macOS 27.3.1, neither `/opt` nor `/opt/homebrew` had that flag.
 #
 # A setup guide of 2023 sets `/usr/local/bin` as the folder for the command-line
 # launchers of an app. When the app cannot write there, the guide gives the
@@ -1380,8 +1397,11 @@ roles = ["workstation"]
 # `sudo dscl . -change /Users/{account} UserShell {old} {new}`, to
 # `/usr/local/bin/zsh`, with no check that this file exists. On macOS 27.3.1,
 # `chsh` imports `getusershell`, which reads `/etc/shells`, while `dscl` imports
-# no such function and carries no path of that file. No test checked whether
-# `dscl` sets a shell that `/etc/shells` does not list.
+# no such function and carries no path of that file. A report on OS X 10.11
+# says that `dscl` sets a shell that `/etc/shells` does not list, as Users &
+# Groups does. It also says that `dscl . change` fails for an account that has
+# no `UserShell` yet, and that `dscl . create` sets it then. No test checked
+# these claims.
 #
 # A setup script of 2020 sets `Shell` of `com.apple.Terminal` to the path of the
 # bash of Homebrew. On macOS 27.3.1, the settings of Terminal 2.15 offer

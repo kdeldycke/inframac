@@ -148,6 +148,12 @@ loads any package. In the source of 7.0.22, `brew bundle install` skips no line
 for the trust of its tap. It exits with 1 when a line fails, after it prints
 `` `brew bundle` failed! `` and the number of these lines.
 
+A setup script of August 2026 says that on 2026-08-12, a run on a new Mac
+failed on its Brewfile line `brew "heroku/brew/heroku"`, which names a formula
+of a tap in full, as the account did not trust that tap. It then added
+`trusted: true` to that line, and to no `tap` line. Homebrew 6.0.17 was the
+newest release on that day. No test checked it.
+
 A Brewfile of 2020 writes each of its 148 formulae with no quotes, like
 `brew ninja`. Homebrew 7.0.22 reads a Brewfile as Ruby code. On macOS 27.3.1,
 `brew bundle list --all` stopped at such a line with
@@ -542,15 +548,26 @@ the tools 14.3.1 after updates of macOS to 26.7.1, and that Homebrew 7 found
 them too old to install a formula: the setup installed the tools for
 Xcode 27.0.
 
+A report of November 2022 says that at the release of macOS 13, the newest
+Command Line Tools, those of Xcode 14.0.1, held no SDK of macOS 13, so that a
+setup with Homebrew failed on it. As a fix, it deleted
+`/Library/Developer/CommandLineTools`, then installed the tools of a release
+candidate of Xcode 14.1, which the developer site of Apple gives only after a
+login with an Apple ID. The tools of Xcode 14.1 came out a day later.
+
 Homebrew 7.0.22 also stops a build from source when Xcode is installed and the
 tools are not. It does so on a macOS below 27, the major version of the newest
 SDK that it knows. Its error names the macOS, like
-`Xcode alone is not sufficient on Sequoia.` on macOS 15. A setup of 2026 says
-that Homebrew needs the tools beside Xcode on an Intel Mac under macOS 15. On
-an Intel Mac, the install of each formula, from a bottle too, stops with
-`No developer tools installed.` when neither Xcode nor the tools are
-installed. The source says that `codesign` needs them there: Homebrew signs
-again each program whose signature the relocation of a bottle breaks.
+`Xcode alone is not sufficient on Sequoia.` on macOS 15. A report on
+macOS 10.12.6 shows this error for each formula of a Brewfile, `git`
+included: `Error: Xcode alone is not sufficient on Sierra.`, then
+`Install the Command Line Tools:` and `xcode-select --install` on the next
+lines. A setup of 2026 says that Homebrew needs the tools beside Xcode on an
+Intel Mac under macOS 15. On an Intel Mac, the install of each formula, from a
+bottle too, stops with `No developer tools installed.` when neither Xcode nor
+the tools are installed. The source says that `codesign` needs them there:
+Homebrew signs again each program whose signature the relocation of a bottle
+breaks.
 
 On macOS 27.3.1, the Command Line Tools hold no `xcodebuild`. With them and no
 Xcode, `/usr/bin/xcodebuild` exits 1 with an error that starts with
@@ -560,7 +577,11 @@ A report on OS X 10.11.6 says that Homebrew did not install while an installed
 Xcode waited for the approval of its license. A report of September 2025 shows
 the error of `brew upgrade` in that state:
 `Error: You have not agreed to the Xcode license. Please resolve this by running:`,
-then `sudo xcodebuild -license accept` on the next line.
+then `sudo xcodebuild -license accept` on the next line. A report on OS X 10.9
+shows the installer of Homebrew on a new Mac: it printed
+`Agreeing to the Xcode/iOS license requires admin privileges, please re-run as root via sudo.`,
+then stopped with `Error: Failure while executing: git init`.
+`sudo xcodebuild -license` fixed it.
 
 On macOS 27.3.1, with the Command Line Tools and no Xcode, `/usr/include` does
 not exist, and `xcrun --show-sdk-path` prints
@@ -571,6 +592,13 @@ output of `xcrun --show-sdk-path`. A setup script of 2016 counts the tools as
 missing while `/usr/include/iconv.h` does not exist. On macOS 27.3.1, the
 tools keep that header in the `usr/include` of each SDK. The check then fails
 with the tools in place.
+
+A report on OS X 10.11 quotes a caveat of the `openssl` formula of Homebrew:
+`Apple has deprecated use of OpenSSL in favor of its own TLS and crypto libraries`.
+It says that the `puma` gem failed to build while that formula was not linked.
+On macOS 27.3.1, the SDK of the Command Line Tools 27.3 holds
+`usr/include/CommonCrypto`, the headers of the crypto library of Apple, and no
+`usr/include/openssl` folder.
 
 A setup script of 2019 installs `macOS_SDK_headers_for_macOS_10.14.pkg`, from
 the `Packages` folder of the Command Line Tools, with `installer`, so that

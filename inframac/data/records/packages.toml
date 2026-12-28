@@ -9,6 +9,16 @@
 # the tools already asks to accept their license. A setup guide of 2014 says
 # that `xcode-select --install` must run at the Mac, not over SSH.
 #
+# A report on OS X 10.9 says that `xcodebuild` is one of 83 commands of
+# `/usr/bin` that only offer to install the tools while they are missing. There,
+# `xcodebuild -license` printed
+# `xcode-select: note: no developer tools were found at '/Applications/Xcode.app', requesting install. Choose an option in the dialog to download the command line developer tools.`
+# and opened the same dialog as `xcode-select --install`. On macOS 27.3.1, the
+# shared cache carries that note as
+# `xcode-select: note: No developer tools were found, requesting install.`,
+# followed by a line that names `sudo xcode-select --switch path/to/Xcode.app`
+# for an Xcode in another folder.
+#
 # A setup guide of 2012 for OS X 10.8 downloads the Command Line Tools as a disk
 # image from the developer site of Apple, after a login with an Apple ID. In
 # 2014, it adds that on OS X 10.9, `xcode-select --install` installs them with
@@ -38,6 +48,9 @@
 # `Command line tools are already installed`, which `--install` prints when the
 # tools are in place. A setup script of 2026 says that `xcode-select --install`
 # then exits with a status other than 0: no test checked it.
+# A report on OS X 10.9 says that a second `xcode-select --install`, with the
+# tools in place, failed with the message
+# `Can't install the software because it is not currently available from the Software Update server`.
 #
 # A report of October 2025 on macOS 15.6.1 shows that on a Mac with no tools,
 # `xcode-select --install` printed

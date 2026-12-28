@@ -13,7 +13,10 @@ the account has no session, and runs its agents in its `gui` domain, which a
 session opens, or in that `user` domain for an agent that runs in the
 background too, like `contactsd`. For an account with no session, `launchctl`
 answers `Could not find domain for user gui: 501` about the `gui` domain, with
-the exit code 112 on macOS 27.2.1. A record of machine roles only acts in the
+the exit code 112 on macOS 27.2.1. A report of 2016 on an OS X virtual machine
+reached over SSH shows `launchctl load` of the property list of an agent fail
+with only `Could not find domain for`, until a login at the screen of the
+machine. A record of machine roles only acts in the
 `system` domain, as root. The facts are the overrides of `launchctl
 print-disabled`, and whether each service runs: a service is off when it is
 disabled and not running. On macOS 27.2.1, launchd keeps the overrides in
