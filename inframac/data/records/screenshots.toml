@@ -57,8 +57,7 @@ macos = ">=27.2.1"
 # A setup of December 2026 writes `target-screenshot` beside `target`, as the
 # newer key of that setting. On macOS 27.3.1, `screencapture` and
 # `screencaptureui` carry `target-screenshot` and `target-screenrecording`,
-# beside the keys of the location for each kind of capture: no test checked
-# whether `target` alone still holds for screenshots.
+# beside the keys of the location for each kind of capture.
 #
 # A setup of October 2026 read `target-screenshot` at `file` and `style` at
 # `window` in this domain, in an account under macOS 27.0.1 that held no
@@ -69,21 +68,37 @@ macos = ">=27.2.1"
 # account keeps the *Clipboard* choice of the Options menu of Cmd+Shift+5, and
 # that `defaults` cannot set it.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, pick *Clipboard* in the Options menu of
-# Cmd+Shift+5, then read `target` and `target-screenshot` of
-# `com.apple.screencapture`. If the menu writes `target-screenshot`, add records
-# of `target-screenshot` and `target-screenrecording` at `file`, like those of
-# the location. If the menu writes neither key, pick *Desktop* in that menu
-# again, delete `target-screenshot`, set `target` to `clipboard` with
-# `defaults write`, and press Shift-Command-3. If a file appears, retire this
-# record, with that result in `tested`.
-# ```
+# On a laptop under macOS 27.3.1, *Clipboard* in that menu wrote `clipboard` to
+# `target` and `target-screenshot`, and `file` to `target-screenrecording`. It
+# also deleted `location` and `location-screenshot`. *Downloads* in that menu
+# wrote `file` to the three keys, and the folder to the two keys of the
+# location. Shift-Command-3 followed `target-screenshot`, as `defaults` wrote
+# it: at `file`, it saved a file while `target` held `clipboard`, and at
+# `clipboard`, it saved none while `target` held `file`. With no
+# `target-screenshot`, it followed `target`: at `clipboard`, the screenshot went
+# to the clipboard. That capture also wrote `clipboard` to `target-screenshot`,
+# and deleted `location-screenrecording`. With the values of these records, a
+# capture saved a file in the Downloads folder and changed no key. So the
+# records write the three keys.
 [[defaults]]
 domain = "com.apple.screencapture"
 key = "target"
 value = "file"
 roles = ["owner", "admin", "guest"]
+
+[[defaults]]
+domain = "com.apple.screencapture"
+key = "target-screenshot"
+value = "file"
+roles = ["owner", "admin", "guest"]
+macos = ">=27.2.1"
+
+[[defaults]]
+domain = "com.apple.screencapture"
+key = "target-screenrecording"
+value = "file"
+roles = ["owner", "admin", "guest"]
+macos = ">=27.2.1"
 
 # Save screenshots in PNG format (other options: BMP, GIF, JPG, PDF, TIFF)
 #
