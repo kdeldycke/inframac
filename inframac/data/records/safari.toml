@@ -881,12 +881,18 @@ restart = ["Safari"]
 # the key `UseHTTPSOnly` and the method
 # `-[SecurityPreferences toggleHTTPSOnlyEnabled:]`.
 #
-# ```{todo}
-# In Safari on a test Mac with macOS 27.3, find the switch *Warn before
-# connecting to a website over HTTP*, turn it on, and read which key of the
-# container of Safari changes, like `UseHTTPSOnly`. Then give that key to every
-# account, as a setting that protects privacy.
-# ```
+# Warn before a website opens over HTTP, in every account. On a server under
+# macOS 27.3.1, Settings > Security of Safari 27.3.1 held the check box *Warn
+# before connecting to a website over HTTP*, clear in a test account. A check of
+# the box wrote this key at `true`.
+[[defaults]]
+domain = "com.apple.Safari"
+container = "com.apple.Safari"
+key = "UseHTTPSOnly"
+value = true
+roles = ["owner", "admin", "guest"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
 
 # Block pop-up windows
 [[defaults]]
