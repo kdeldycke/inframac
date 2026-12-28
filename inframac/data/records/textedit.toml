@@ -9,6 +9,22 @@
 # so a write through the path of that file does not reach the domain. A setup
 # script wrote these keys through that path from 2018 to 2026, and found no file
 # there on macOS 26.5.2.
+#
+# A setup script of 2026 says that on macOS 26, a write of `RichText` before
+# TextEdit had its container went to `~/Library/Preferences`, where TextEdit
+# never read it. On macOS 27.2.1, the first start of Safari also kept none of
+# the keys that a run wrote outside its container, so the records of Safari name
+# that container. On macOS 27.3.1, TextEdit carries no
+# `container-migration.plist`, the file in which an app like Clock names the
+# files of `~/Library/Preferences` that macOS moves into its new container.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, apply the records of TextEdit in a new account
+# before TextEdit first opens, then open TextEdit and check that a new document
+# is plain text. If it is rich text, give TextEdit a `container` record with
+# `launch = false`, like the one of Safari, and name that container in its
+# records.
+# ```
 [[defaults]]
 domain = "com.apple.TextEdit"
 key = "RichText"

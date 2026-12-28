@@ -56,6 +56,14 @@ roles = ["workstation", "owner"]
 # System Preferences > Users & Groups > Login Items. On macOS 27.3.1, System
 # Settings lists these items in General > Login Items & Extensions, under
 # *Open at Login*.
+#
+# A setup script of 2026 says that on macOS 26, two apps add their login item
+# again. Google Drive adds it with `addSFLItemWithURL` at each start, while
+# `AutoStartOnLogin` of `com.google.drivefs.settings` is on, its default. The
+# installer of NordVPN opens the app after each install and upgrade, and the app
+# then registers its login item with `SMAppService`, whatever its own setting
+# says. So NordVPN opens once at the next login, then removes the item. No test
+# checked these claims.
 
 # Open the others at login. LuLu adds its own login item when it starts, and
 # ProtonVPN follows its `StartOnBoot` key. MonitorControl's Start at Login box

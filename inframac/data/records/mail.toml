@@ -28,6 +28,16 @@
 # cache carries `AllSignatures`, `SignatureUniqueId`, `SignatureIsRich` and
 # `mailsignature`: no test checked a signature written this way.
 
+# A setup script of 2026 says that on macOS 26, `defaults write` failed for
+# `com.apple.mail` until Mail had its container, as `defaults` refuses the
+# domain of Contacts. The records of Mail name no container.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, apply the records of Mail in a new account
+# before Mail first opens. If they fail, give Mail a `container` record, like
+# the one of Contacts, and name that container in its records.
+# ```
+
 # Disable inline attachments (just show the icons)
 [[defaults]]
 domain = "com.apple.mail"
