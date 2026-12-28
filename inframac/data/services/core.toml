@@ -164,6 +164,8 @@ description = "Updates the list of revoked certificates."
 #
 # A report of 2016 says that on OS X, `open` in a session of `tmux` failed with `The window server could not be contacted.  open must be run with a user logged in at the console, either as that user or as root.` The third-party wrapper `reattach-to-user-namespace` fixed it.
 #
+# A comment of December 2026, which names no version of macOS, says that on a Mac mini with an M2 and no display, the graphical session crashed to a black screen every few days, until a restart. Its author reached that Mac through VNC and streaming servers of other vendors. No test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 360 MB, for the system.
 #
 # On macOS 27.2.1, ScreenCaptureKit shares no window for each menu bar item. It shares two windows as wide as the screen and 33 points high: the window of MenuBarAgent, off screen, and the `Menubar` window of the WindowServer. A capture of each shows only the items that the bar draws. The bar drew a status item up to 400 points wide, but none of 500 points or more, although about 1,000 points were free. Such an item moved no other item and showed in neither capture: at 500 and 600 points, the bar drew a « item in its place.
@@ -684,6 +686,8 @@ description = "Copies the files of the system firmware to the EFI System Partiti
 # On macOS 27.3.1, the binary of `fseventsd` carries the paths `.fseventsd/no_log` and `.fseventsd/ignore`, at the root of a volume. Its log lines say that with `no_log`, it keeps no log of the events of the volume: `Logging disabled (no_log) completely for device`. With `ignore`, the volume `will be completely ignored`.
 #
 # A setup script of 2026 says that an empty `no_log` file does not erase the events stored before. It also says that a backup tool that reads the stored events can then need a full scan of the volume.
+#
+# A comment of December 2026, which names no version of macOS, says that tests of Swift left more than a million empty temporary folders on a Mac with an M5 Pro. `fseventsd` then held a whole core for hours. A kill did not stop it, so its author restarted the Mac. No test checked it.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 14 MB, for the system.
 program = "/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd"
@@ -1520,6 +1524,12 @@ description = "Manages the temperature of the hardware."
 # A dotfiles repository of 2026 reads the temperature of the CPU die with `sudo powermetrics --samplers smc`. On a laptop under macOS 27.3.1, `powermetrics -h` lists no `smc` sampler, and its `thermal` sampler gives the thermal pressure notifications. With no root, `powermetrics --samplers smc` stopped with `powermetrics: unrecognized sampler: smc` and the exit code 64.
 #
 # A pull request of October 2026 says that on macOS 26.6.2, on a Mac16,5, `powermetrics` printed `powermetrics: unrecognized sampler: smc` too. A comment of 2016 reads the speed of the fans as root, from the `Fan speed` line of `spindump 1 1 -nofile -stdout`. On macOS 27.3.1, the shared cache carries the format of that line, `Fan speed:` and `%d rpm`, beside `startFanSpeed` and `endFanSpeed`: no test checked it.
+#
+# On a MacBook Pro with an M5 Max under macOS 27.3.1, a program without root reads the power sensors of the SMC through the `AppleSMC` service of IOKit, as `flt ` values in watts. `PSTR` gives the power of the whole Mac. Eight busy processes took it from about 10 W to 77 W, and `SystemLoad` of `PowerTelemetryData`, in `ioreg -r -n AppleSmartBattery`, then read 78 W. In the same test, `PHPC` rose from 3.5 W to 50 W, and `PSVR` from 1.5 W to 62 W. `PPMC`, `PPSC`, `PDBR`, `P5SR`, `PDTR` and `PPBR` also read.
+#
+# A report of December 2026 on an M4 Max under Linux takes `PHPC` for the chip, and `PSVR` for a part of it: the GPU and the fast cores. It takes `PPMC` and `PPSC` for the memory, `PDBR` for the backlight of the screen, and `P5SR` for the 5 V supply of the ports. On the M5 Max above, `PSVR` read more than `PHPC` under load, and the SMC held no `PMVC`, which the report takes for the supply of the screen and the memory.
+#
+# A comment of December 2026 says that Spotlight, iCloud or other background jobs can hold an idle laptop at 4 to 5 W for a minute. It says that a fair measure of idle power needs 10 to 15 minutes.
 program = "/usr/libexec/thermalmonitord"
 starts = ["kept alive", "on an event"]
 added = "15.8.2"

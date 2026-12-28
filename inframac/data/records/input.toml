@@ -14,6 +14,14 @@
 # 2, 2.5 and 3, with 1 as the default. It says that 0 does not stop the
 # pointer.
 #
+# [`IOHIDFamily-2238.120.5`](https://github.com/apple-oss-distributions/IOHIDFamily/blob/e31e90a24c27ad6cbe981650d12a1a4124065b03/IOHIDSystem/IOKit/hidsystem/IOHIPointing.h#L100-L101),
+# in the open source of Apple, sets the default of the pointer,
+# `EV_DEFAULTPOINTERACCELLEVEL`, to 0.6875, where that list says 1. It sets
+# the default of scrolling, `EV_DEFAULTSCROLLACCELLEVEL`, to 0.3125. On a
+# laptop under macOS 27.3.1 with this key at 3, one HID service, of
+# `EXBrightKext`, held 0.6875 for the pointer and 0.3125 for scrolling, where
+# the other services held the values of the account.
+#
 # A report on macOS 26.1 says that a write of 3 to this key no longer changed
 # the speed of the mouse, and that a move of that slider changed no key of the
 # global domain. The same report changed the speed at once with
@@ -38,6 +46,14 @@ roles = ["owner"]
 # to 3. A setup script of 2022 for macOS 12.5 gives the ten stops of its slider:
 # 0, 0.125, 0.5, 0.6875, 0.875, 1, 1.5, 2, 2.5 and 3.
 #
+# On a MacBook Pro with an M5 Max under macOS 27.3.1, `ioreg -l` shows in the
+# driver of the trackpad one acceleration curve for each of these ten stops,
+# in `HIDAccelCurves` for the pointer and in `HIDScrollAccelCurves` for
+# scrolling. The `HIDAccelIndex` of a curve is 65536 times the speed of its
+# stop. A report of December 2026 reads the same pointer curve on an M4 Max and
+# on an M4 MacBook Air under macOS 27, and says that with no key, the trackpad
+# follows the curve of 0.6875.
+#
 # A dotfiles repository of 2025 wrote `scaling` in the domain
 # `com.apple.trackpad`. In 2026, it moved to this key, and says that the first
 # write changed nothing. On macOS 27.3.1, the shared cache carries this key,
@@ -51,6 +67,11 @@ roles = ["owner"]
 
 # A dotfiles repository of January 2026 says that this key goes from 0 to 5, and
 # that a larger value scrolls faster: no test checked it.
+#
+# The default of scrolling in `IOHIDFamily` is 0.3125, so this value scrolls
+# faster than the default. On a laptop under macOS 27.3.1 with this key at
+# 0.6875, `hidutil property --get HIDMouseScrollAcceleration` printed 45056,
+# 65536 times the value of the key, for most HID services.
 #
 # A pull request of 2016 sets the speed of scrolling with
 # `com.apple.mouse.scrolling` for the mouse, and `com.apple.trackpad.scrolling`

@@ -233,6 +233,15 @@
 # folder, as `clang -###` with `-fmodules` prints. A laptop under that version
 # had no `org.llvm.clang` folder there.
 #
+# A comment of December 2026 says that on a Mac with Xcode, each call of
+# `/usr/bin/git` rebuilds the cache of `xcrun`, the paths of the developer
+# tools, so coding agents that call it often write gigabytes to the disk. On a
+# laptop under macOS 27.3.1, with the Command Line Tools 27.3 and no Xcode,
+# that cache, `xcrun_db` in the folder that `getconf DARWIN_USER_TEMP_DIR`
+# prints, held an entry for `git`, keyed by SDK and developer folder. Six calls
+# of `/usr/bin/git` left its inode and its modification time as they were. No
+# test checked a Mac with Xcode.
+#
 # On macOS 27.3.1, the `git` of the Command Line Tools 27.3, version
 # `2.54.0 (Apple Git-157)`, reads
 # `/Library/Developer/CommandLineTools/usr/share/git-core/gitconfig`. That file

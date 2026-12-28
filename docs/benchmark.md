@@ -509,6 +509,7 @@ Another job than setting up and checking Macs:
 - [fort](https://github.com/djadmin/fort) (~80 stars): runs more than 15 security checks, and fixes the settings it can.
 - [Opsek Hardening](https://github.com/Opsek/osk-device-hardening) (~70 stars): an app and shell scripts that scan and harden the security settings of macOS, Linux and Windows. Read at `1.0.0`, its scripts for macOS apply one of two sets of settings, save a restore point first, and write a configuration profile for an MDM to deliver.
 - [ModernSettings](https://github.com/ActuallyTaylor/ModernSettings) (~20 stars): a settings window for the developers of Mac apps.
+- [aurora-feed](https://github.com/AxxzyWasTaken/aurora-feed) (0 stars): a report on the battery life of an M4 Max MacBook Pro under Linux, with a changelog of the public work behind it. Read at `5d82ad0`, it changes nothing of macOS. Its page compares the idle power of the two systems and names power sensors of the SMC, and one of the pull requests that it lists copies the trackpad acceleration of macOS.
 
 Other tools that do one thing:
 
