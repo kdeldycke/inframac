@@ -20,15 +20,20 @@
 # like Clock names the files of `~/Library/Preferences` that macOS moves into
 # its new container.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, apply the records of TextEdit in a new account
-# before TextEdit first opens, then open TextEdit and check that a new document
-# is plain text. If it is rich text, give TextEdit a `container` record with
-# `launch = false`, like the one of Safari, and name that container in its
-# records.
-# ```
+# On a laptop under macOS 27.3.1, a run that wrote these keys before TextEdit
+# first opened wrote them in `~/Library/Preferences`, and the first document of
+# TextEdit was rich text. So the container record below creates the container
+# first, and these records write in it.
+[[container]]
+app = "com.apple.TextEdit"
+process = "TextEdit"
+launch = false
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+
 [[defaults]]
 domain = "com.apple.TextEdit"
+container = "com.apple.TextEdit"
 key = "RichText"
 value = 0
 roles = ["desktop", "owner"]
@@ -51,6 +56,7 @@ gates = ["full-disk-access"]
 # TextEdit follows.
 [[defaults]]
 domain = "com.apple.TextEdit"
+container = "com.apple.TextEdit"
 key = "PlainTextEncoding"
 value = 4
 roles = ["desktop", "owner"]
@@ -58,6 +64,7 @@ gates = ["full-disk-access"]
 
 [[defaults]]
 domain = "com.apple.TextEdit"
+container = "com.apple.TextEdit"
 key = "PlainTextEncodingForWrite"
 value = 4
 roles = ["desktop", "owner"]
