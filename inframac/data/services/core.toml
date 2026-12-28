@@ -893,6 +893,8 @@ description = "Tracks the login sessions."
 # ```{todo}
 # On a server under macOS 27.3, let the idle logout of the `server` role end the session of an account, then list the processes of that account with `ps -U {account}`. Write here which ones remain, and make the idle logout stop those that hold memory.
 # ```
+#
+# On macOS 27.3.1, `loginwindow` keeps the version of macOS that an account last logged in to in `~/Library/Preferences/loginwindow.plist`, with keys like `SystemVersionStampAsString` and `BuildVersionStampAsString`. When that build is missing or differs from the current one, `loginwindow` runs `/System/Library/CoreServices/UserAccountUpdater` before the desktop, then writes the new values. So that program runs at the first login of an account and at its first login after each update. It loads the 37 plugins of `/System/Library/CoreServices/UAUPlugins`, like those of the Dock, Safari and Messages, and each one can opt out. At three first logins on a laptop, it took about 6 seconds, and 12 plugins ran. `MiniLauncherPlugin` is the one that starts the onboarding: see [New account onboarding](../tutorials/server.md#new-account-onboarding).
 program = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"
 starts = ["on demand"]
 added = "15.8.2"

@@ -224,7 +224,9 @@ An SSH session closes after 2 hours with no traffic. A command that prints nothi
 
 ## New account onboarding
 
-At the first login of each new account, macOS runs its onboarding: panes like Apple Account, Siri and Screen Time. A configuration profile skips them, and macOS installs a profile only at the screen. The server role puts the profile on the Mac, and `check` reports its `profile` record ✋ blocked until you install it:
+At the first login of each new account, macOS runs its onboarding: panes like Apple Account, Siri and Screen Time. The server role skips them with an empty `.skipbuddy` file in the home folder of each account: on macOS 27.3.1, Setup Assistant then does not start. The file must be there before the first login. So add a new account to the machine file and apply the records first, as `inframac account add` does.
+
+A configuration profile skips the panes of an account that logs in before its records apply, and macOS installs a profile only at the screen. The server role puts the profile on the Mac, and `check` reports its `profile` record ✋ blocked until you install it:
 
 1. Log in to the admin account, at the screen or through Screen Sharing, then open the profile:
 
@@ -256,11 +258,7 @@ The profile then shows under Device:
 
 ![The installed profile, with its one setting.](../assets/profile-5-installed.png)
 
-No profile skips the Age Range pane: a `defaults` record of each account does. So add a new account to the machine file and apply the records before its first login.
-
-```{todo}
-Test whether an empty `.skipbuddy` file in the home folder of a new account skips the onboarding panes at its first login, with no profile. A report that names no version of macOS says that it skips them all.
-```
+No profile skips the Age Range pane: a `defaults` record of each account does.
 
 ## Apple Intelligence
 

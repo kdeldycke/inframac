@@ -87,6 +87,43 @@ uuid = "2B35E474-8192-46E7-8402-8C91F4A12D82"
 path = "/Library/Application Support/New account onboarding.mobileconfig"
 roles = ["server"]
 
+# No onboarding for an account whose home folder holds an empty `.skipbuddy`
+# file, at its first login and after an update of macOS. On macOS 27.3.1,
+# `loginwindow` runs the plugins of `UserAccountUpdater` at these logins: see the
+# notes of `com.apple.loginwindow`. `MiniLauncherPlugin` looks for that file
+# before it asks whether the account is new, and then starts no Setup Assistant.
+# Without the file, it starts Setup Assistant for each new account, whatever the
+# `DidSee` keys of the account hold, and the profile above skips the panes there.
+#
+# On a server under macOS 27.3.1, a new account with that file went straight to
+# its desktop. `UserAccountUpdater` logged `SkipBuddy cookie state: true`, and
+# `loginwindow` logged `MiniBuddyLaunch pref is NOT set`. At two first logins
+# without the file, `UserAccountUpdater` logged `SkipBuddy cookie state: false`,
+# then `Running MiniBuddy because this is a new user account`, and Setup Assistant
+# started.
+#
+# That plugin writes `MiniBuddyLaunch` of `com.apple.loginwindow` in the account,
+# and `loginwindow` starts Setup Assistant at a login while the key is true. In a
+# report of December 2026 on macOS 27.2.1, an empty panel of Setup Assistant
+# covered the desktop at each login. From another system, the report set that key
+# to false and deleted `MiniBuddyLaunchCount`, and the desktop came back. Another
+# report on that version says that `killall "Setup Assistant"` ended the session.
+# `loginwindow` of macOS 27.3.1 carries the log line
+# `MiniBuddy exit in user session with non-zero status: %ld, logging out.`
+#
+# ```{todo}
+# After the next update of macOS on a server, read the log of the first login of
+# an account whose home folder holds an empty `.skipbuddy` file. If
+# `UserAccountUpdater` logs `SkipBuddy cookie state: true` and Setup Assistant
+# stays closed, remove the onboarding profile and the Age Range record of
+# `onboarding.toml`, which the file then replaces.
+# ```
+[[file]]
+path = "{home}/.skipbuddy"
+content = ""
+mode = "644"
+roles = ["server", "owner", "admin", "guest"]
+
 # No skip key covers the Age Range pane of the onboarding: an account skips it
 # once it holds the version of macOS that last showed it. Apply the records to a
 # new account before its first login.
@@ -131,6 +168,20 @@ roles = ["server"]
 # binary of that version carries `DidSeeAvatarSetup`, `DidSeeCloudDiagnostics`
 # or `DidSeeTrueTonePrivacy`, so their writes change nothing. A scan cannot tell
 # for `DidSeeTrueTone`, a key of 14 bytes.
+#
+# Two setup scripts of December 2026, for macOS 27.2.1, set more keys of that
+# domain. Setup Assistant of macOS 27.3.1 carries `DidSeeAccessibility`,
+# `DidSeeAppStore`, `DidSeeLockdownMode` and `DidSeeTermsOfAddress`. It also
+# carries `LastPreLoginTasksPerformedVersion`,
+# `LastSeenDiagnosticsProductVersion`, `LastSeenGlassTintUpsellProductVersion`,
+# `LastSeenSiriProductVersion`, `LastSeenSyncProductVersion` and
+# `LastSeeniCloudStorageServicesProductVersion`, which hold a version of macOS,
+# and `LastPreLoginTasksPerformedBuild`, which holds a build. No system binary
+# carries `DidSeeAppleIntelligence`, `DidSeeFileVaultSetup`,
+# `DidSeeMigrationSetup`, `DidSeeSyncDesktopAndDocuments` or
+# `LastPreloginTasksPerformedVersion`, with a small `l`, so their writes change
+# nothing. While `MiniBuddyShouldLaunchToResumeSetup` is true, Setup Assistant
+# starts at the next login, also with a `.skipbuddy` file.
 [[defaults]]
 domain = "com.apple.SetupAssistant"
 key = "LastSeenAgeRangeSelectionProductVersion"

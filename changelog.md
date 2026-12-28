@@ -36,6 +36,7 @@
 - Keep `mobileassetd` on in each server, which brings the trust store, revoked keys and time zone data between macOS updates.
 - Keep Siri AI and Visual Intelligence off in each server with SIP on too, through their feature flags.
 - Refuse every SSH login of root in each server, with a key too.
+- Skip the onboarding of each new account of a server with an empty `.skipbuddy` file in its home folder, with no profile to install by hand.
 - Turn off Live Text and AirDrop in Finder in the `admin` and `guest` accounts.
 - Turn off In-App Ratings & Reviews in the App Store settings of the `admin` and `guest` accounts.
 - Turn off Auto-play animated images in the Accessibility settings of the `admin` and `guest` accounts, so that Safari keeps animated images still.
