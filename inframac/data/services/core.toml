@@ -799,6 +799,10 @@ description = "Tracks the login sessions."
 # A report on macOS 26.6.2, with FileVault on, says that `launchd` started the LaunchDaemon of a third party only once `loginwindow` ran, and logged `pending spawn, service not yet activated` until then. In one start of that Mac, the daemon started 1.6 s after `loginwindow`, and an app that macOS reopened at login started 3 s later, before the daemon had mounted its encrypted volume.
 #
 # A setup script of August 2026 for shared Macs under macOS 15.7.4 says that these Macs set `MaximumUsers` to 1, and that the home folder of an account is deleted once another account logs in. On macOS 27.3.1, only `loginwindow` and `LWAnalytics`, the program of [`com.apple.loginwindow.LWWeeklyMessageTracer`](com.apple.loginwindow.LWWeeklyMessageTracer.md), carry `MaximumUsers`. They carry it beside `OnConsole`, `FirstLogins` and the method `numberOfLocalLoggedInUsers`: no test checked what the key does.
+#
+# A login script of 2017, which names no version of macOS, says that login hooks are deprecated. It runs commands as root at a login from a LaunchDaemon instead, which waits until a process named Finder runs. On macOS 27.3.1, `loginwindow` carries the `LoginHook` key of `com.apple.loginwindow`, and the log lines `login hook launch` and `login hook exit with status: %d`. No test checked whether it still runs a login hook.
+#
+# The same script does not count a login while `/dev/console` belongs to `_mbsetupuser`. On macOS 27.3.1, that account is *Setup User*, with the user ID 248 and the home folder `/var/setup`. Setup Assistant carries the log line `Attempted ephemeral iCloud sign in while not running as _mbsetupuser`, and `loginwindow` carries `Excluding mbsetupuser from console session count`. No test checked when that account owns `/dev/console`.
 program = "/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow"
 starts = ["on demand"]
 added = "15.8.2"
