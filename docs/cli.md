@@ -70,6 +70,40 @@ A report of May 2021 says that the Dock raises `mod-count` at a move of one of i
 On a test Mac with macOS 27.3, run `inframac learn --domain com.apple.dock`, and change the size of the Dock. If `learn` prints `mod-count` beside `tilesize`, make `learn` leave out the keys of this table. Two exports before the change do not show a counter that changes only when a setting changes. In the same run, put a file in the empty Trash, and open an app that the Dock does not hold while the Dock shows recent apps: if `learn` prints `trash-full` or `recent-apps`, leave them out too.
 ```
 
+A tool of 2026 that prints the `defaults` commands of a change exports the domains before and after it, like `learn`. It leaves out the domains and keys of the table below, and says that macOS changes them by itself. It names no version of macOS. It also leaves out a string in ISO 8601, like `2026-07-14T09:30:00Z`, when the name of its key ends in `date` or holds `timestamp`. It ignores the case of the name. On a laptop under macOS 27.3.1, that rule matched one key, `TreatmentStoreLastSynchronizationDate` of `com.apple.amsengagementd`. It missed `LastHeartbeatDateString.daily`, above, a string of the same form.
+
+| Domain                                                                    | Key                                                                      | On a laptop under macOS 27.3.1                                                                                                      |
+| :------------------------------------------------------------------------ | :----------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| `ContextStoreAgent`                                                       | each key                                                                 | 6 dates: see [`com.apple.ContextStoreAgent`](services/com.apple.ContextStoreAgent.md)                                               |
+| `com.apple.xpc.activity2`                                                 | each key                                                                 | a date for each background activity: see [`com.apple.dasd`](services/com.apple.dasd.md)                                             |
+| each name that starts with `com.apple.CloudSubscriptionFeatures.geoCache` | each key                                                                 | one domain, with 3 `data` keys: see [`com.apple.FeatureAccessAgent`](services/com.apple.FeatureAccessAgent.md)                      |
+| any                                                                       | `ActivityBaseDates`                                                      | `dictionary`, in `com.apple.xpc.activity2` only                                                                                     |
+| any                                                                       | `AppleSelectedInputSources`                                              | `array`, in `com.apple.HIToolbox` only: see [its record](records/menubar.md#defaults-com-apple-hitoolbox-appleselectedinputsources) |
+| any                                                                       | `CloudKitAccountInfoCache`                                               | not set                                                                                                                             |
+| any                                                                       | `AccountInfoValidationCounter`                                           | `integer`, in `com.apple.CloudKit` only                                                                                             |
+| any                                                                       | `RTDefaultsSafetyCacheActiveSessionZoneCKSyncEngineMetadata`             | not set                                                                                                                             |
+| any                                                                       | `RTDefaultsSafetyCacheActiveSessionZoneCKSyncEngineMetadataDate`         | not set                                                                                                                             |
+| any                                                                       | each name that holds `_DKThrottledActivityLast_`                         | 15 dates, in `ContextStoreAgent` and `com.apple.knowledge-agent`                                                                    |
+| `com.apple.controlcenter`                                                 | each name that starts with `NSStatusItem Preferred Position`             | not set, in any file of `~/Library/Preferences`: see [the menu bar records](records/menubar.md)                                     |
+| `com.apple.DuetExpertCenter.MagicalMoments`                               | `lastPlayed`                                                             | `data`: see [`com.apple.duetexpertd`](services/com.apple.duetexpertd.md)                                                            |
+| `com.apple.DuetExpertCenter.AppPredictionExpert`                          | each name that starts with `ATXUpdatePredictionsLoggerCountsDictionary-` | one `dictionary`                                                                                                                    |
+| `com.apple.spaces`                                                        | `SpacesDisplayConfiguration`                                             | `dictionary`, the only key of the domain: see [the Dock records](records/dock.md)                                                   |
+| `com.apple.dataaccess.babysitter`                                         | `RefreshingWaiters`                                                      | `dictionary`: see [`com.apple.dataaccess.dataaccessd`](services/com.apple.dataaccess.dataaccessd.md)                                |
+
+The rule on `_DKThrottledActivityLast_` misses 6 more dates of `com.apple.knowledge-agent`, whose names have no underscore after `Last`: see [`com.apple.knowledge-agent`](services/com.apple.knowledge-agent.md).
+
+On that laptop, in use, two reads of the files of `~/Library/Preferences`, 30 minutes apart, found a change in two keys of the table, `ActivityBaseDates` and `SpacesDisplayConfiguration`. They also found a change in one key of each of 10 other domains of macOS, by type:
+
+- `data`: a token of a change history, in four domains, like `CalContactsProviderHistoryToken` of `com.apple.calaccessd`;
+- `date`: `OwnedDeviceLastPublishDate` of `com.apple.icloud.searchpartyuseragent`, and `next-checkIn-epoch` of `com.apple.NewDeviceOutreach`;
+- `dictionary`: `SKDUserDefaultsRoot` of `com.apple.spotlightknowledged.pipeline` and of `TokenBucketRateLimiter`;
+- `float`: `SELFIngestor` of `com.apple.appleintelligencereporting`;
+- `integer`: `retryCount` of `diagnostics_agent`.
+
+```{todo}
+On a test Mac with macOS 27.3, run `inframac learn` with no `--domain`. Before you press the key, switch to another Space, open and close a window of TextEdit, and wait five minutes. If `learn` prints a key of the table or of the list above, leave that key out of what `learn` prints, unless it holds a choice of the person, like the input source in `AppleSelectedInputSources`.
+```
+
 ### Scheduled drift runs
 
 A `launchd` agent can run `check --table-format json` once a day. For the privacy controls of macOS, it is a new process: at its first run, macOS asks again for each permission that its records need. macOS gives each permission to the program that `launchd` starts, and each other job that starts the same program gets it too.

@@ -80,6 +80,8 @@ first-seen = "27.2.1"
 description = "The Biome event hub of the account."
 
 [agent."com.apple.ContextStoreAgent"]
+# In an account under macOS 27.3.1, the `ContextStoreAgent` domain, named after its program, held 6 dates. CoreDuet builds the name of each from `_DKThrottledActivityLast%@ActivityDate` and `_DKKnowledgeStorageLogging%@:%@`. These parts name a notification of its knowledge store, like `_DKKnowledgeStorageDidInsertEventsNotification`, and a stream of events, like `/app/usage`: see [`learn`](../cli.md#commands).
+#
 # On a server under macOS 27.2.1, with SIP on, it held 32 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CoreDuetContext.framework/Resources/ContextStoreAgent"
 starts = ["at load", "kept alive", "on an event"]
@@ -127,6 +129,8 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.duetexpertd"]
+# In an account under macOS 27.3.1, `com.apple.DuetExpertCenter.MagicalMoments` held `lastPlayed` and `lastPlayedInCar`, two data values. The ProactiveMagicalMoments framework carries both keys, beside the description of a `MusicContainer`: a bundle ID, the ID of a track, and the times of play and pause. `com.apple.DuetExpertCenter.AppPredictionExpert` held 26 keys. `ATXUpdatePredictionsLoggerCountsDictionary-ActionPredictions` holds counts by trigger, like `TRIGGER_TYPE_APPLAUNCH`, and other keys hold timestamps as numbers, like `suggestionsMetricsTimestamp`: see [`learn`](../cli.md#commands).
+#
 # On a server under macOS 27.2.1, with SIP on, it held 89 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/duetexpertd"
 starts = ["on an event", "on demand"]
@@ -157,6 +161,8 @@ first-seen = "27.2.1"
 description = "Generative search: indexing and queries."
 
 [agent."com.apple.knowledge-agent"]
+# In an account under macOS 27.3.1, the `com.apple.knowledge-agent` domain held 15 dates named from `_DKThrottledActivityLast%@ActivityDate`. Of these, 9 name the streams `/app/webUsage`, `/app/mediaUsage`, `/app/intents` and `/notification/usage`, like those of [`com.apple.ContextStoreAgent`](com.apple.ContextStoreAgent.md). The 6 others name a handshake and a UUID, with `rapport:` before the UUID in 3 of them.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 39 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/knowledge-agent"
 starts = ["at load", "on an event", "on demand"]

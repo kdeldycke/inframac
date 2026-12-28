@@ -340,6 +340,11 @@ restart = ["Dock"]
 # each of the five Spaces of its display. On macOS 27.3.1, loginwindow and the
 # shared cache carry `app-bindings`.
 #
+# On a laptop under macOS 27.3.1, `com.apple.spaces` held one key,
+# `SpacesDisplayConfiguration`, which SkyLight carries: the Spaces of each
+# display, the current Space of each display, and the numbers of the windows in
+# each Space.
+#
 # An AppleScript of 2019, which a setup script for macOS 10.15 compiles, opened
 # Mission Control, then reached its UI elements with System Events, in the
 # process `Dock`. Its comment and its code describe them: the group

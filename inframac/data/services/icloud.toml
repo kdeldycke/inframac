@@ -29,6 +29,8 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.FeatureAccessAgent"]
+# On macOS 27.3.1, its framework, CloudSubscriptionFeatures, carries `com.apple.CloudSubscriptionFeatures.geoCache`. In an account, that domain held 3 data values, each named with the bundle ID of System Settings and a feature, like `mail.hide-my-email.create`: see [`learn`](../cli.md#commands).
+#
 # On a server under macOS 27.2.1, with SIP on, it held 34 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CloudSubscriptionFeatures.framework/FeatureAccessAgent"
 starts = ["on an event", "on demand"]

@@ -620,6 +620,11 @@ roles = ["owner"]
 # says that a drag with Command held out of the menu bar removes an item, for
 # the apps that allow it.
 #
+# On a laptop under macOS 27.3.1, no domain of `~/Library/Preferences` held such
+# a position, a key named `NSStatusItem Preferred Position` and the name of the
+# item. Of the system binaries, only `MenuBarAgent` carries that name: the
+# shared cache does not.
+#
 # On macOS 27.2.1, `trackedApplications` of `group.com.apple.controlcenter`, in
 # its group container, holds the choice of Allow in the Menu Bar for each app:
 # the switch of an app in the Menu Bar pane set `isAllowed` of its entry to
