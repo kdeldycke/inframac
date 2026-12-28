@@ -816,12 +816,20 @@ restart = ["Safari"]
 # A setup script of 2024 writes this key in the global domain, not in
 # `com.apple.Safari`, in a commit that calls the move a fix and quotes no error.
 #
-# ```{todo}
-# On a test Mac under macOS 27, write `WebAutomaticSpellingCorrectionEnabled` as
-# `false` in the global domain alone, then type a misspelled word in a text
-# field of Safari. If Safari leaves the word as typed, write the key there, with
-# no `full-disk-access` gate.
-# ```
+# On a laptop under macOS 27.3.1, with the key at `false` in the global domain
+# alone, Safari left misspelled words as typed, and *Correct Spelling
+# Automatically* was clear in its *Edit* menu. With
+# `NSAutomaticSpellingCorrectionEnabled` at `false` alone, Safari still
+# corrected them.
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "WebAutomaticSpellingCorrectionEnabled"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+
+# The same key in the container of Safari, which also stops the correction but
+# needs full disk access: see above.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -830,6 +838,9 @@ value = false
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
+retired = "0.4.0"
+successor = "defaults:NSGlobalDomain:WebAutomaticSpellingCorrectionEnabled"
+tested = { "27.3.1" = "works" }
 
 # Keep the AutoFill of user names and passwords on. Proton Pass fills them, with
 # passkeys and verification codes, through the AutoFill extension of its app
