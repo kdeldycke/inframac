@@ -367,35 +367,36 @@ value = 1
 roles = ["admin", "guest"]
 
 # A report of 2024 says that Reduce motion and Reduce transparency on, and
-# *Auto-play animated images* off, save CPU and battery on an older Mac. On
-# macOS 27.3.1, the Accessibility pane holds that switch, and its binary imports
-# `_AXSSetReduceMotionAutoplayAnimatedImagesEnabled`. The shared cache carries
-# `ReduceMotionAutoplayAnimatedImagesEnabled` beside `ReduceMotionEnabled` and
-# `EnhancedBackgroundContrastEnabled`.
-#
-# ```{todo}
-# On a test Mac with macOS 27.3, turn *Auto-play animated images* off, and read
-# the keys that change in `com.apple.Accessibility` and
-# `com.apple.universalaccess`. Then test them as records for the `admin` and
-# `guest` accounts: an animated image in Safari must stay still.
-# ```
+# *Auto-play animated images* off, save CPU and battery on an older Mac. On a
+# server under macOS 27.3.1, that switch of the Motion settings of the
+# Accessibility pane wrote this key, 0 when off and 1 when on, and nothing in
+# `com.apple.universalaccess`. With the key at 0, Safari showed the first frame
+# of an animated GIF and stayed there. A Safari that ran followed the switch at
+# once. It did not follow a write of the key by `defaults`, even after a reload
+# of the page: the next start of Safari did.
+[[defaults]]
+domain = "com.apple.Accessibility"
+key = "ReduceMotionAutoplayAnimatedImagesEnabled"
+value = 0
+roles = ["admin", "guest"]
 
 # Setup scripts carry a command that sets `showWindowTitlebarIcons` of
 # `com.apple.universalaccess` to `false`, to hide the icon in the title bar of a
-# window. The shared cache of macOS 27.3.1 carries that key: no test checked it.
+# window. On a server under macOS 27.3.1, the switch *Show window title icons*
+# of the Display settings of the Accessibility pane was off in a test account
+# that held no such key. When on, the switch wrote `true` to the key.
 #
 # A setup script of 2025 sets `showToolbarButtonShapes` of the same domain to
-# `true`, to draw the shape of each button of a toolbar. On macOS 27.3.1, the
-# search terms of the Accessibility pane list *Show toolbar button shapes* and
-# *Show window title icons*, and the shared cache carries both keys: no test
-# checked which value each switch writes.
+# `true`, to draw the shape of each button of a toolbar. On the same server, the
+# Display settings named that switch *Show borders*. When on, it wrote
+# `ButtonShapesEnabled` of `com.apple.Accessibility` at 1, and no
+# `showToolbarButtonShapes`.
 
 # A setup of 2026 sets `PrefersNonBlinkingCursorIndicator` of
 # `com.apple.Accessibility` to `true`, so that the text cursor does not blink.
-# On macOS 27.3.1, the Accessibility pane offers *Prefer non-blinking cursor* in
-# its Display settings, and its binary imports
-# `_AXSSetPrefersNonBlinkingCursorIndicator` of libAccessibility. The shared
-# cache carries the key: no test checked which value the switch writes.
+# On a server under macOS 27.3.1, the Accessibility pane offers *Prefer
+# non-blinking cursor* in its Motion settings. The switch wrote that key as an
+# integer, 1 when on and 0 when off, a few seconds after the click.
 
 # A setup script of 2026 copies `reduceLuminance` of
 # `com.apple.universalaccess`, which it calls *Dim flashing lights*. On macOS
