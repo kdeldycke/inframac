@@ -156,7 +156,7 @@ description = "Manages windows and the desktop wallpaper."
 [agent."com.apple.controlcenter"]
 # On macOS 26, Control Center owns the window of each menu bar item, not the app that made the item.
 #
-# On macOS 15.2 and 14.7.1, `NSStatusItemSpacing` and `NSStatusItemSelectionPadding` of the global domain, for the current host, set the space between the menu bar items and the padding of a selected item. To get the defaults back, delete them. An app with menu bar items can show a change only after it starts again. On macOS 27.2.1, the keys still apply: with both set to 0, the next login drew the icons of Wi-Fi, Spotlight and Control Center about 28 points apart, in place of 36.
+# On macOS 15.2 and 14.7.1, `NSStatusItemSpacing` and `NSStatusItemSelectionPadding` of the global domain, for the current host, set the space between the menu bar items and the padding of a selected item. To get the defaults back, delete them. An app with menu bar items can show a change only after it starts again. On macOS 27.2.1, the keys still apply: with both set to 0, the next login drew the icons of Wi-Fi, Spotlight and Control Center about 28 points apart, in place of 36. A setup engine of September 2026 says that from macOS 14, these keys apply only in the domain of the current host. No test checked a write to the domain of any host.
 #
 # On macOS 27.3.1, `com.apple.controlcenter.statusitems` is not the label of a `launchd` job: it is a Mach service of this agent, in the `MachServices` of its property list.
 #

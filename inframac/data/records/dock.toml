@@ -562,6 +562,13 @@ roles = ["workstation", "owner"]
 # labels in Norwegian, like `Kart` for Maps and `Bilder` for Photos: a comment
 # says that this list depends on the language.
 #
+# On a laptop under macOS 27.3.1, the `tile-data` of each tile of
+# `persistent-apps` and `persistent-others` also held a `book` key. Its data
+# starts with the bytes `book`, like the data that `CFURLCreateBookmarkData`
+# returns for an app on that version. A setup engine of November 2025 writes
+# such a bookmark of the app in each tile that it adds. The records write no
+# `book`: no test checked whether the Dock adds one to such a tile.
+#
 # A report of 2026 for macOS 13 and 14 hides the badge of the updates on the
 # tile of System Settings: it sets `dock-extra` to false on the tile whose
 # `bundle-identifier` is `com.apple.systempreferences`, then restarts the Dock.
