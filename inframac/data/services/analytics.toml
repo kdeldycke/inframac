@@ -16,6 +16,8 @@ added = "15.8.2"
 [daemon."com.apple.DumpPanic"]
 # On macOS 27.3.1, its binary carries `/var/db/PanicReporter/current.panic` and `/Library/Logs/DiagnosticReports/`.
 #
+# A report of 2022 says that, from macOS 10.15, a `.panic` file of `/Library/Logs/DiagnosticReports` holds two JSON objects, with the text of the panic in one string. A query tool of 2026 reads that string in `macOSPanicString` on an Intel Mac, and in `panicString` on a Mac with Apple silicon. A report on macOS 11.4 found the log of a test panic as `panic-full-{date}.ips` in `/Library/Logs/DiagnosticReports/ProxiedDevice-Bridge`.
+#
 # A report on macOS 26.4.1 says that a Mac Studio that lost its power left no panic report in `/Library/Logs/DiagnosticReports`. Its kernel log stopped on an ordinary line, with no shutdown sequence. At the next startup, a kernel line that `grep -i "pmu fault"` matches held `por rst uv,vdd_hi_uvlo`, which the report reads as a reset at power-on after an under-voltage. It adds that one startup cannot prove that this flag came from the cut of power.
 program = "/usr/libexec/DumpPanic"
 starts = ["at load", "kept alive"]
@@ -393,6 +395,8 @@ description = "Shows the dialog of an app that quit unexpectedly, with its Repor
 # On a Mac under macOS 27.3.1, `~/Library/Logs/CrashReporter` held no crash report. It held a report of [`com.apple.corespotlightd`](com.apple.corespotlightd.md) on the Spotlight indexes, and an empty `MobileDevice` folder. `MDCrashReportTool`, in the MobileDevice framework, carries the path of that folder beside the names of the iPhone and the iPad.
 #
 # On a desktop under macOS 27.3.1, `~/Library/Application Support/CrashReporter` held no `.crash`, `.ips` or `.log` file. It held a property list per program, `{program}_{UUID}.plist`, named after the `IOPlatformUUID` of the Mac. For each program with a report in `~/Library/Logs/DiagnosticReports`, the `Date` of its list was the time of the newest one. The lists of Finder and Safari held a `ForceQuitDate` instead. `Intervals_{UUID}.plist` held `appRecords`: the name, the bundle ID, the versions and counters of apps, like Safari and Finder.
+#
+# A report of 2022 says that macOS 12 changed the crash reports to `.ips` files of two JSON objects. It also says that macOS moves each report to a `Retired` subfolder soon after it writes it, then deletes it: on macOS 13, that folder held about 4 days of reports. On a laptop under macOS 27.3.1, the first line of a crash report held a JSON header, with the `bug_type` 309, the app, its version and the version of macOS. The rest held the report, with keys like `captureTime`, `bundleInfo` and `coalitionName`. Both `Retired` folders were empty, and the oldest report of `~/Library/Logs/DiagnosticReports` was 7 days old.
 program = "/System/Library/CoreServices/ReportCrash"
 starts = ["on demand"]
 added = "15.8.2"

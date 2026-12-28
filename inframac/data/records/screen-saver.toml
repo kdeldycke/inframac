@@ -64,6 +64,14 @@ roles = ["server", "admin"]
 # macOS 27.3.1, `loginwindow` and `ManagedClient` still carry the string
 # `askForPasswordDelay`.
 #
+# A query tool of 2026 reads the delay with `MKBDeviceGetGracePeriod` of the
+# private framework `MobileKeyBag`, called with an empty dictionary. It takes
+# the `GracePeriod` of the answer as the delay in seconds, and `INT_MAX` as a
+# lock that is off. It says that the call answers only in the session of the
+# account, after a recent login. On a laptop under macOS 27.3.1, a call from a
+# shell of the account gave a `GracePeriod` of 0, while
+# `sysadminctl -screenLock status` printed `screenLock delay is immediate`.
+#
 # On a Mac under macOS 15.7.4, a report found `askForPassword` at 1 and
 # `askForPasswordDelay` at 0, the values of a lock with no delay, while
 # `sysadminctl -screenLock status` gave a delay of 3600 seconds. On macOS 26.7,

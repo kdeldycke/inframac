@@ -475,7 +475,7 @@ Another job than setting up and checking Macs:
 - [NoLive](https://github.com/syscl/NoLive) (~200 stars): hides Protection Override Live Activities and their fallback menu bar icons on macOS 27.3. Read at `26.12.22`.
 - [Dimble](https://github.com/fif7y/dimble) (~1,600 stars): hides menu bar items and keeps selected Live Activities on macOS 27. Read at `1.2.0-beta.4` (prerelease).
 - [Thaw](https://github.com/thaw-app/Thaw) (~13,400 stars): a menu bar manager for macOS 27. Read at `3.1.0-alpha.1` (prerelease).
-- [osquery](https://github.com/osquery/osquery) (~23,800 stars): reads the state of a host with SQL, and changes nothing. Fleet builds on it.
+- [osquery](https://github.com/osquery/osquery) (~23,800 stars): reads the state of a host with SQL, and changes nothing. Fleet builds on it. Read at `5.24.1`, its tables for macOS read the firewall, Gatekeeper, the screen lock, the sharing services, the login items, the system extensions and the known Wi-Fi networks, from files, private frameworks and `system_profiler`.
 - [Lynis](https://github.com/CISOfy/lynis) (~16,900 stars): audits the security of a host, and changes nothing.
 - [mackup](https://github.com/lra/mackup) (~15,400 stars): copies or links the setting files of apps to a synced folder.
 - [mas](https://github.com/mas-cli/mas) (~12,400 stars): installs apps of the Mac App Store.

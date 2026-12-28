@@ -76,8 +76,9 @@ ACTIONS: Final = {"allow": 1, "block": 0}
 """The `action` of a rule of LuLu for each value of the record."""
 
 APPLE_SIGNERS: Final = frozenset({"Software Signing", "macOS Software Signing"})
-"""The first authority of a program that Apple signs: `Software Signing` before
-macOS 27, `macOS Software Signing` on macOS 27.3."""
+"""The first authority of a program that Apple signs: `Software Signing` on
+macOS 15, `macOS Software Signing` on macOS 27.3. A report of 2026 says that
+macOS 26.6 renamed it."""
 
 APP_STORE_SIGNERS: Final = (
     "Apple Mac OS Application Signing",
