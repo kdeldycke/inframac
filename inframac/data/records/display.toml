@@ -201,6 +201,36 @@ roles = ["desktop", "owner", "admin", "guest"]
 # 22:00, and `DayStartHour` and `DayStartMinute` at 7:00. It writes the same
 # dictionary to `CBUser-0` too. On macOS 27.3.1, the shared cache carries these
 # keys, and `CBUser-0` beside `CBColorModule`: no test checked them.
+#
+# A menu bar app of October 2026, tested on macOS 26, changes Night Shift at
+# once, with no restart of `corebrightnessd`. It loads the private
+# CoreBrightness framework when it runs, and calls its class
+# `CBBlueLightClient`. Its `setEnabled:` turns Night Shift on or off, and
+# `setStrength:commit:` sets the strength from 0.0 to 1.0. `setSchedule:` sets
+# the hours of a custom schedule. `setMode:` picks the schedule: 0 for none, 1
+# for sunset to sunrise and 2 for custom hours. The script of 2026 above gives 2
+# to sunset to sunrise instead: no test checked which one holds. `getStrength:`
+# reads the strength back, and `getBlueLightStatus:` reads the state, the mode
+# and the hours into one structure. The class method
+# `supportsBlueLightReduction` tells whether the Mac supports Night Shift. On
+# macOS 27.3.1, the class has these methods, and the type of that structure is
+# `{?=BBBi{?={?=ii}{?=ii}}QB}`, as the app gives it.
+#
+# The app says that each account has its own settings of Night Shift. So its
+# command-line tool runs as the account at the screen. A script that runs as
+# root, like the agent of a device management server, starts it with
+# `launchctl asuser` and `sudo -u`. The app also says that the schedule from
+# sunset to sunrise needs Location Services, with *Setting time zone* on in
+# their System Services, as in System Settings. It reads whether that schedule
+# is allowed from `sunSchedulePermitted` in the structure. The shared cache of
+# macOS 27.3.1 carries that name.
+#
+# The app says that no key of `defaults` sets Night Shift, unlike the two
+# scripts above, and that no configuration profile does. The device management
+# reference of macOS 27.3 holds no payload for Night Shift. The app reads True
+# Tone with the class `CBTrueToneClient` of the same framework, and changes
+# nothing there. On macOS 27.3.1, that class also has `setEnabled:`: no test
+# called it.
 
 # A setup of 2023 raises the brightness of the screen from a script: it sends
 # `key code 144`, the brightness-up key, ten times through System Events. No

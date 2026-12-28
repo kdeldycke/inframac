@@ -133,6 +133,14 @@ their services and their keys, like `kTCCServiceFocusStatus` with
 `NSHomeKitUsageDescription`. The string tables of the Privacy & Security pane
 hold the labels `Focus`, `Home` and `Motion & Fitness`.
 
+A menu bar app of October 2026, tested on macOS 26, runs with the hardened
+runtime. It says that such an app needs the entitlement
+`com.apple.security.automation.apple-events` to send Apple events. Without it,
+macOS refused the events of the app to Finder and to System Events with the
+error `-1743`, `Not authorized to send Apple events`, and showed no prompt. On
+macOS 27.3.1, `tccd` carries that entitlement and
+`NSAppleEventsUsageDescription`, the key that gives the text of that prompt.
+
 A setup script of 2022 for macOS 13.1 opens System Settings, and
 `/opt/homebrew/bin` in Finder, then asks the person to drag two programs into
 the Accessibility list, so that they hold the access before they start: no

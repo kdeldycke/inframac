@@ -50,6 +50,15 @@ roles = ["owner"]
 # Automation, and warns that macOS can then ask to let the terminal control
 # System Events. No test checked it.
 #
+# A menu bar app of October 2026, tested on macOS 26, switches the mode at once
+# with `SLSSetAppearanceThemeNotifying` of the private SkyLight framework. Where
+# that function is missing, it calls `SLSSetAppearanceThemeLegacy`: `true` gives
+# dark mode. It reads the mode with `SLSGetAppearanceThemeLegacy`. It says that
+# the Appearance pane of System Settings makes the same call, which asks for no
+# permission. The app falls back to System Events, which asks to let the app
+# control it. On macOS 27.3.1, SkyLight exports the three functions: no test
+# called them.
+#
 # A LaunchAgent of 2022 from a dotfiles repository waits for the distributed
 # notification `AppleInterfaceThemeChangedNotification`, then reads
 # `AppleInterfaceStyle` again, to follow a change of mode. On macOS 27.3.1, the
