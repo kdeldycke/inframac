@@ -1234,6 +1234,23 @@ roles = ["workstation"]
 # It says that `~/.zshenv` can run before `XDG_CONFIG_HOME` is set: no test
 # checked it either.
 #
+# On macOS 27.3.1, the manual page of `launchctl` also says that
+# `launchctl unsetenv {key}` stops giving the variable to the processes that
+# `launchd` starts later. `launchctl getenv {key}` prints the value that
+# `launchd` would give them. An app of 2026 sets the variables of its list with
+# `launchctl setenv`. It says that they do not survive a restart, so it sets
+# them again from a LaunchAgent at each login. It also says, with no version of
+# macOS, that `launchctl` cannot set a `DYLD_*` variable, as SIP strips them.
+# On macOS 27.3.1, `launchd` logs
+# `Caller not allowed to perform action: {process}.{pid}, action = {action}, code = 1: Operation not permitted`
+# when it refuses a request, with an action like `service enumeration`.
+# Beside the names of such actions, `launchd` carries
+# `set dyld environment variable` and
+# `set system environment variable with System Integrity Protection enabled`.
+# `launchctl` carries `Could not set environment: %d: %s`. No test checked
+# whether the variables survive a restart, or which callers `launchd` lets set
+# a `DYLD_*` variable.
+#
 # The same manual page says that `launchd` no longer runs the subcommands of
 # `/etc/launchd.conf` at startup, for security reasons. It also says that
 # `launchd` never read `$HOME/.launchd.conf` before the session of an account,
