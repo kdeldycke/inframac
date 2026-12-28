@@ -1016,12 +1016,14 @@ gates = ["full-disk-access"]
 # in the login window
 #
 # A setup script of 2020 dropped this key, as it showed no effect on macOS
-# 10.15. On macOS 27.3.1, the shared cache carries `AdminHostInfo`.
-#
-# ```{todo}
-# On a test Mac with macOS 27.3, click the clock of the login window, and check
-# that it shows the host name. Retire this record if it does not.
-# ```
+# 10.15. On a laptop under macOS 27.3.1, without this key, a click on the clock
+# or the date of the login window showed nothing. With the key, the first click
+# showed the item that its value names, in the menu bar. Each next click showed
+# the next item of a cycle: the host name, the version of macOS and its build,
+# then the IP address. The login window read the key when it started, so a new
+# value showed after the next logout. Half a minute after a logout, the notice
+# *Your screen is being observed* of a Screen Sharing viewer still hid the item,
+# but each click counted.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.loginwindow"
 key = "AdminHostInfo"
