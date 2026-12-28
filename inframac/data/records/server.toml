@@ -35,6 +35,13 @@
 # as root when `-h` named a missing host key, where `-G` exited with 0. So these
 # records validate with `-G`: a Mac that applies them to itself before Remote
 # Login is on has no host key yet.
+#
+# On macOS 27.3.1, `/etc/ssh/sshd_config` reads the files of `sshd_config.d`
+# with `Include /etc/ssh/sshd_config.d/*`. A bad value in one of these files
+# stops the whole configuration: `sshd -G` of a main file that included such a
+# file printed nothing on standard output and exited with 255, and its error
+# named the file and the line. A report of 2026 on macOS 26 says that `sshd`
+# then does not start, and Remote Login stops.
 [[file]]
 path = "/etc/ssh/sshd_config.d/010-key-only.conf"
 content = """
@@ -52,6 +59,12 @@ roles = ["server"]
 
 # An SSH session with no traffic for 2 hours closes, like an idle GUI session
 # below. A command that prints nothing for that long loses its session too.
+#
+# On macOS 27.3.1, the manual page of `sshd_config` gives each value of
+# `ChannelTimeout` as a channel type and a time, like `session=5m`. There,
+# `sshd -G` refused `ChannelTimeout 900`, a value with no type: it printed
+# `invalid channel timeout 900` and exited with 255. A report of 2026 on
+# macOS 26 gives the same error.
 [[file]]
 path = "/etc/ssh/sshd_config.d/020-idle-sessions.conf"
 content = """

@@ -48,6 +48,20 @@ no key in both profiles. A report of 2022 sets the keys of an app in a payload
 whose `PayloadType` is the domain of the app, outside
 `com.apple.ManagedClient.preferences`.
 
+A report of 2026 for macOS 26 shows a `com.apple.ManagedClient.preferences`
+payload whose domains sit right under the payload, outside `PayloadContent`,
+`Forced` and `mcx_preference_settings`. It says that macOS installs such a
+profile with no error, but writes nothing to `/Library/Managed Preferences`, so
+none of its keys apply. Another report of 2026 for macOS 26 says that a payload
+for the global domain takes `.GlobalPreferences` as its `PayloadType`. With
+`com.apple.GlobalPreferences`, macOS writes
+`/Library/Managed Preferences/com.apple.GlobalPreferences.plist`, which a read
+of the global domain does not see. On macOS 27.3.1, `ManagedClient` carries
+`mcx_preference_settings` and `.GlobalPreferences`. A compliance tool of 2026
+says that the password policy and FileVault apply only from their own payloads:
+as managed preferences of a `com.apple.ManagedClient.preferences` payload,
+their settings do not apply.
+
 A profile installed by hand that sets `PayloadRemovalDisallowed` to `true` asks
 for an administrator before macOS removes it, the device management reference
 of macOS 27.3 says. With a `com.apple.profileRemovalPassword` payload, macOS

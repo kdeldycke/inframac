@@ -95,6 +95,7 @@ disabled = true
 added = "15.8.2"
 
 [daemon."com.apple.remotemanagementd"]
+# On macOS 27.3.1, the `Info.plist` of `ManagedConfigurationFilesSubscriber`, an XPC service of its framework, names the declarations `com.apple.configuration.services.configuration-files` and `com.apple.configuration.services.background-tasks`. Its binary carries the error `Could not unzip archive.` and the name `ManagedConfigurationFiles.SymbolicLinksNotAllowed`. A compliance tool of December 2026 says that the zip archive of the configuration files of SSH and PAM holds each file at its path from the root of the system, like `etc/ssh/sshd_config` and `etc/pam.d/sudo`.
 program = "/System/Library/PrivateFrameworks/RemoteManagement.framework/remotemanagementd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

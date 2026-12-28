@@ -78,9 +78,12 @@ roles = ["desktop", "owner"]
 # the Monokai Soda profile that the records import. On macOS 27.3.1,
 # `Set 'Window Settings':Red Sands:shellExitAction 1` exited with 1, after
 # `Set: Entry, "Window Settings:Red", Does Not Exist`, and
-# `Set 'Window Settings':'Red Sands':shellExitAction 1` set the key. A setup
-# script of 2022 reads the name of the profile from `Startup Window Settings`,
-# and puts it in the entry with no quotes.
+# `Set 'Window Settings':'Red Sands':shellExitAction 1` set the key. An `Add`
+# took the word after the space as the type:
+# `Add 'Window Settings':Red Sands:shellExitAction integer 1` printed
+# `Unrecognized Type: Sands:shellExitAction`, exited with 1 and changed
+# nothing. A setup script of 2022 reads the name of the profile from
+# `Startup Window Settings`, and puts it in the entry with no quotes.
 #
 # In a profile, `TerminalType` holds *Declare terminal as*, in the Advanced tab.
 # Terminal sets `TERM` in the shell to that value. A setup script of 2023 sets
