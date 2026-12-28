@@ -57,6 +57,20 @@ macOS 14.0 shows an account that logs in with a smart card.
 `Error: Unable to unlock or authenticate to FileVault.`, and took its password.
 A report of May 2025 that names no version of macOS gives the same first error
 for a smart card.
+
+On macOS 27.3.1, the manual page of `fdesetup` says that `-outputplist` writes
+the recovery key to the standard output, in a property list, with other facts
+of the system. A script of 2026 passes it to `fdesetup enable` and to
+`fdesetup changerecovery -personal`, and reads the key from the `RecoveryKey`
+entry of that list, a name that the binary of `fdesetup` carries. The script
+sends the output to a file, and says that the questions of `fdesetup` still
+show in the terminal.
+
+The same script says that on APFS, `fdesetup enable` needs no restart:
+FileVault encrypts the disk in the background, and `fdesetup status` shows the
+progress. On macOS 27.3.1, the manual page says that `-forcerestart` works on
+CoreStorage volumes only, and the binary carries the line
+`Encryption in progress: Percent completed = %s`.
 """
 
 from __future__ import annotations
@@ -502,6 +516,12 @@ class FileVaultUserRecord(Record):
     remove`: they log in once an account of FileVault unlocked the disk. It
     never adds one, which needs the password of the account at the screen, and
     it never takes out the last account of FileVault.
+
+    On macOS 27.3.1, the manual page of `fdesetup` says that
+    `fdesetup add -usertoadd {account}` needs the password of an account of
+    FileVault, or the recovery key. A script of 2026 says that the command also
+    asks for the password of the added account, and the binary of that version
+    carries that question.
 
     A report of 2019 runs `diskutil apfs updatePreboot /` after `fdesetup list`,
     as a fix for a FileVault that fails. On macOS 27.3.1, the usage text of this

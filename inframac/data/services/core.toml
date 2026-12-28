@@ -1840,6 +1840,8 @@ description = "Passes notifications between the processes of each account."
 # On macOS 27.3.1, the manual page of `diskutil` says that `diskutil apfs addVolume` adds an unencrypted volume, unless one of its passphrase options gives it a passphrase. It also says that a Mac with hardware encryption encrypts the data of each local volume on the disk, even without FileVault. It calls this `encrypted at rest`. A setup script of 2026 warns that FileVault on the startup disk does not encrypt such a volume, in the same container.
 #
 # On macOS 27.3.1, the strings of Setup Assistant hold `FDE_AUTO_ENABLED_TITLE`, *Your Mac is Protected by FileVault*. Its subtitle says that the recovery key is in the Passwords app, which each device signed in to iCloud shows. Another string, for FileVault on by default, asks the person to write the key down, and says that System Settings shows it later. The FileVault pane of System Settings still offers *Allow my iCloud account to unlock my disk*. No test checked when each screen shows.
+#
+# A script of 2026 says that the personal recovery key belongs to the volume and to no account, and that macOS does not show it again once FileVault is on: the script makes a new key with `fdesetup changerecovery -personal` to save it in a password manager. On macOS 27.3.1, the manual page of `fdesetup` lists no verb that prints the key that FileVault holds: `fdesetup validaterecovery` only checks a key that the person gives it. No test checked whether System Settings shows a key that `fdesetup` made.
 program = "/usr/libexec/filevaultd"
 starts = ["on an event", "on demand"]
 added = "26.7.2"

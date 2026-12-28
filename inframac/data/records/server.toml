@@ -174,7 +174,10 @@ root = true
 roles = ["server", "admin", "guest"]
 
 # No guest unlocks FileVault at startup: a guest logs in once an administrator
-# unlocked the disk, at the screen or over SSH.
+# unlocked the disk, at the screen or over SSH. The files of the guest stay
+# encrypted: on macOS 27.3.1, the manual page of `fdesetup` says that FileVault
+# locks the whole data volume until an account unlocks it. A script of 2026
+# says that the list of FileVault only decides who unlocks the disk.
 [[filevault-user]]
 enabled = false
 when = ["filevault"]
