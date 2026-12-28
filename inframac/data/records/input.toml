@@ -452,19 +452,20 @@ roles = ["owner"]
 # for *All controls*. A report of 2014 picks *All controls* at the bottom of the
 # Shortcuts tab of the Keyboard pane, and says that Space then presses the
 # button that has the focus in a dialog. On macOS 27.3.1, Keyboard settings call
-# the setting *Keyboard navigation*: no test checked the value that it writes.
+# the setting *Keyboard navigation*.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, turn *Keyboard navigation* on, then off, in the
-# Keyboard settings, and read `AppleKeyboardUIMode` of the global domain after
-# each change. Then give this record the value that the switch writes when on.
-# Also write the value 3 with `defaults write`, log out and in again, and check
-# whether Tab then moves the focus to the buttons of a dialog.
-# ```
+# On a laptop under macOS 27.3.1, the switch *Keyboard navigation* wrote this
+# key as the integer 2 when on, and 0 when off, and wrote no
+# `keyboardNavigation`. The settings showed the switch on with the value 3 too.
+# In a dialog with three buttons, which a new process opened after each
+# `defaults write` of this key, Tab moved the focus from one button to the next,
+# and Space pressed the button that had it, with 2 and with 3. With 0, no button
+# had the focus, and Space pressed none. So this record writes 2, as the switch
+# does, and a new app takes the value with no new login.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleKeyboardUIMode"
-value = 3
+value = 2
 roles = ["owner"]
 
 # Use scroll gesture with the Ctrl (^) modifier key to zoom
