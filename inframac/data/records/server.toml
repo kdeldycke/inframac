@@ -498,7 +498,20 @@ shift $((OPTIND - 1))
 limit=${1:-7200}
 state=/var/run/inframac-idle-logout
 now=$(/bin/date +%s)
-console=$(/usr/bin/stat -f %u /dev/console)
+# The account at the screen, from the sessions of the login window:
+# `/dev/console` can name the account of a virtual Screen Sharing session, even
+# a deleted one.
+users=$(/usr/sbin/ioreg -n Root -d1 -a)
+console=
+i=0
+while at=$(printf '%s' "$users" | /usr/bin/plutil -extract \
+    "IOConsoleUsers.$i.kCGSSessionOnConsoleKey" raw -o - - 2>/dev/null); do
+    if [ "$at" = true ]; then
+        console=$(printf '%s' "$users" | /usr/bin/plutil -extract \
+            "IOConsoleUsers.$i.kCGSSessionUserIDKey" raw -o - -)
+    fi
+    i=$((i + 1))
+done
 idle=$(/usr/sbin/ioreg -c IOHIDSystem -d 4 |
     /usr/bin/awk '/HIDIdleTime/ {print int($NF / 1000000000); exit}')
 idle=${idle:-0}

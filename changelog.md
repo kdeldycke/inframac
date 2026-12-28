@@ -94,6 +94,7 @@
 - Fix the `gui-session` gate, which blocked an account at the screen after a virtual session of another one. Virtual sessions now pass it.
 - Fix the Dock of each new `owner` account of a workstation, which the first login reset to the default apps of macOS.
 - Fix the Aerial records of a second `owner` account of a workstation, which could not read the files that the first one created.
+- Fix the idle logout of servers, which could end the session at the screen while in use, after a virtual Screen Sharing session.
 - Keep automatic typo fixes from changing exact macOS identifiers, quoted output and benchmark data.
 - Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
 - Open each record section of the pages of records with its roles, its lines on GitHub and, once retired, its release, successor and tests.
