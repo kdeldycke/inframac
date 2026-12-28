@@ -306,8 +306,7 @@ roles = ["owner"]
 # fingers. On macOS 27.3.1, the strings of the Trackpad settings name the
 # choices of *Secondary click*: *Click or Tap with Two Fingers*,
 # *Click with Two Fingers*, *Click in Bottom Right Corner* and
-# *Click in Bottom Left Corner*. No test checked which choice the value 2 of
-# this record gives.
+# *Click in Bottom Left Corner*.
 #
 # A setup script of 2026 writes 2 to `TrackpadCornerSecondaryClick` and `false`
 # to `TrackpadRightClick` in `com.apple.AppleMultitouchTrackpad`, with
@@ -315,16 +314,31 @@ roles = ["owner"]
 # the current host. It says that these values give *Click in Bottom Right
 # Corner*.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, pick each choice of *Secondary click* in the
-# Trackpad settings. After each change, read `TrackpadCornerSecondaryClick` and
-# `TrackpadRightClick` in both domains of the trackpad. Then give these records
-# the values of *Click or Tap with Two Fingers*.
-# ```
+# On a laptop under macOS 27.3.1, with *Tap to click* on, *Secondary click*
+# offered four choices. Each one wrote `TrackpadCornerSecondaryClick` and
+# `TrackpadRightClick` in both domains of the trackpad, then
+# `com.apple.trackpad.trackpadCornerClickBehavior` and
+# `com.apple.trackpad.enableSecondaryClick` in the global domain of the current
+# host, with these values:
+# - *Off*: 0, `false`, 0 and `false`
+# - *Click or Tap with Two Fingers*: 0, `true`, 0 and `true`
+# - *Click in Bottom Right Corner*: 2, `false`, 1 and `false`
+# - *Click in Bottom Left Corner*: 1, `false`, 3 and `false`
+#
+# The settings also showed *Click or Tap with Two Fingers* for 2, `true`, 1 and
+# `true`, a mix that no choice writes. With `TrackpadRightClick` at `true` in
+# `com.apple.driver.AppleBluetoothMultitouch.trackpad` alone, they showed
+# *Off*. So these records write both domains, like those of `Clicking`.
 [[defaults]]
 domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
 key = "TrackpadCornerSecondaryClick"
-value = 2
+value = 0
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.AppleMultitouchTrackpad"
+key = "TrackpadCornerSecondaryClick"
+value = 0
 roles = ["owner"]
 
 [[defaults]]
@@ -334,10 +348,16 @@ value = true
 roles = ["owner"]
 
 [[defaults]]
+domain = "com.apple.AppleMultitouchTrackpad"
+key = "TrackpadRightClick"
+value = true
+roles = ["owner"]
+
+[[defaults]]
 domain = "NSGlobalDomain"
 current-host = true
 key = "com.apple.trackpad.trackpadCornerClickBehavior"
-value = 1
+value = 0
 roles = ["owner"]
 
 [[defaults]]
