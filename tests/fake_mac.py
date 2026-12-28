@@ -441,7 +441,7 @@ class FakeMac(Target):
         answer = (
             self._paths(argv, input)
             or self._network(argv)
-            or self._operations(argv, input)
+            or self._operations(argv, input, account)
         )
         if answer is not None:
             return answer
@@ -472,6 +472,21 @@ class FakeMac(Target):
                 *arguments,
             ) if root:
                 return self._pluginkit(argv, tuple(arguments))
+            case (
+                "/bin/launchctl",
+                "asuser",
+                _,
+                "/usr/bin/sudo",
+                "-H",
+                "-u",
+                _,
+                "/usr/bin/osascript",
+                *arguments,
+            ) if root:
+                # System Events answers in the session of the account alone.
+                return self._answer(
+                    ("/usr/bin/osascript", *arguments), False, None, input
+                )
             case ("/usr/bin/plutil", "-convert", "xml1", "-o", "-", path) if (
                 path == CLIENTS
             ):
@@ -1303,7 +1318,7 @@ class FakeMac(Target):
         return CommandResult(argv, code, "", errors)
 
     def _operations(
-        self, argv: tuple[str, ...], input: str | None
+        self, argv: tuple[str, ...], input: str | None, account: str | None
     ) -> CommandResult | None:
         """Answer the keychain, login item, JSON, ACL and checkout commands."""
 
@@ -1352,6 +1367,13 @@ class FakeMac(Target):
                 options = dict(zip(words[2::2], words[3::2], strict=True))
                 self.keychain[options["-s"], options["-a"]] = options["-w"]
                 return ok()
+            case ("/usr/bin/osascript", "-l", "JavaScript", "-e", script, *_) if (
+                script in {READ_SCRIPT, ADD_SCRIPT, DELETE_SCRIPT}
+                and account is not None
+            ):
+                # Outside the session of the account, System Events gets nothing.
+                refusal = "Error: Parameter is missing. (-1701)"
+                return CommandResult(argv, 1, refusal, "")
             case ("/usr/bin/osascript", "-l", "JavaScript", "-e", script) if (
                 script == READ_SCRIPT
             ):

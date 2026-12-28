@@ -13,15 +13,17 @@ from datetime import datetime
 import pytest
 
 from inframac.engine.plan import Status
+from inframac.inventory import Account
 from inframac.ops import favorite_servers
 from inframac.ops.defaults import PGREP
 from inframac.ops.keychain import digest
+from inframac.ops.login_items import READ_SCRIPT
 from inframac.ops.privacy import QUERY
 from inframac.ops.profiles import installed_profiles
 from inframac.secrets import SecretReference
 
 from .fake_mac import FakeFile, FakeMac
-from .test_engine import apply, plan
+from .test_engine import apply, machine, plan
 
 HOME = "/Users/alice"
 
@@ -119,6 +121,48 @@ def test_a_login_item_with_no_path_does_not_open_the_app():
     )
     assert [outcome.status for outcome in apply(mac, LOGIN_ITEM)] == [Status.APPLIED]
     assert mac.login_items == ["/Applications/Weather.app"]
+
+
+def test_the_login_items_of_another_account_go_through_its_session():
+    mac = FakeMac(folders={"/Applications/Weather.app"})
+    two = machine(Account("alice", ("owner",)), Account("bob", ("owner",)))
+    outcomes = apply(mac, LOGIN_ITEM, target_machine=two)
+    assert {outcome.status for outcome in outcomes} == {Status.APPLIED}
+    listings = [call for call in mac.calls if READ_SCRIPT in call.argv]
+    assert [call.argv[0] for call in listings if "bob" in call.argv] == [
+        "/bin/launchctl",
+        "/bin/launchctl",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("console", "status"), [("bob", Status.BLOCKED), ("alice", Status.ERROR)]
+)
+def test_a_login_item_without_a_session_is_blocked(console, status):
+    read = ("/usr/bin/osascript", "-l", "JavaScript", "-e", READ_SCRIPT)
+    refusal = "execution error: Error: Error: Parameter is missing. (-1701)"
+    mac = FakeMac(
+        console=console,
+        folders={"/Applications/Weather.app"},
+        outputs={read: (1, refusal)},
+    )
+    (outcome,) = plan(mac, LOGIN_ITEM)
+    assert outcome.status is status
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        "Not authorized to send Apple events to System Events. (-1743)",
+        "execution error: Error: Error: AppleEvent timed out. (-1712)",
+    ],
+)
+def test_a_login_item_waits_for_the_automation_permission(error):
+    read = ("/usr/bin/osascript", "-l", "JavaScript", "-e", READ_SCRIPT)
+    mac = FakeMac(folders={"/Applications/Weather.app"}, outputs={read: (1, error)})
+    (outcome,) = plan(mac, LOGIN_ITEM)
+    assert outcome.status is Status.BLOCKED
+    assert "Automation" in outcome.note
 
 
 ABSENT_LOGIN_ITEM = """

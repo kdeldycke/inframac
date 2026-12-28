@@ -13,6 +13,10 @@ screen, and over SSH, where nobody can answer it, the record is blocked until
 the permission is given by hand. An app that adds its own login item, like LuLu,
 or that follows a setting of its own, like ProtonVPN, needs no record.
 
+On a laptop under macOS 27.3.1, while nobody answered the request, `osascript`
+failed after 120 seconds with `AppleEvent timed out. (-1712)`, over SSH and from
+a LaunchAgent. The record is then blocked too.
+
 A script of February 2022 shows its password dialogs with `display dialog` in
 `osascript` itself, not through System Events, so that macOS asks for no
 permission of TCC. Its version of 2020 told System Events to `activate`, then to
@@ -47,6 +51,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Any, ClassVar, Final
 
+from ..engine.facts import CHECKS
 from ..engine.plan import Status, Step
 from ..engine.records import Record
 from .privacy import SECURITY_PANE
@@ -56,7 +61,9 @@ if TYPE_CHECKING:
     from ..engine.plan import Outcome, Scope
 
 
+LAUNCHCTL: Final = "/bin/launchctl"
 OSASCRIPT: Final = "/usr/bin/osascript"
+SUDO: Final = "/usr/bin/sudo"
 
 READ_SCRIPT: Final = """\
 function run() {
@@ -99,6 +106,29 @@ which an item with no path matches."""
 
 NOT_AUTHORIZED: Final = "-1743"
 """The error of an Apple event that the Automation permission refuses."""
+
+TIMED_OUT: Final = "-1712"
+"""The error of an Apple event that nobody let through in time, like one that
+waits on the Automation request."""
+
+
+def _in_session(
+    scope: Scope, script: str, *arguments: str
+) -> tuple[tuple[str, ...], bool]:
+    """The command that runs `script` of System Events in the session of the
+    account of the scope, and whether it runs as root.
+
+    On macOS 27.3.1, through `sudo -u` alone, the script of another account with
+    a session failed with `Parameter is missing. (-1701)`.
+
+    :raises LookupError: when the machine knows no such account.
+    """
+    command = (OSASCRIPT, "-l", "JavaScript", "-e", script, *arguments)
+    account = scope.run_as
+    if account is None:
+        return command, False
+    uid = str(scope.facts.uid(account))
+    return (LAUNCHCTL, "asuser", uid, SUDO, "-H", "-u", account, *command), True
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -149,18 +179,18 @@ class LoginItemRecord(Record):
         planned = scope.facts.planned.get(key, set())
         if not self.absent and self.app in planned:
             return scope.outcome(self, Status.OK, current="present", desired="present")
+        try:
+            read, root = _in_session(scope, READ_SCRIPT)
+        except LookupError:
+            return scope.outcome(self, Status.ERROR, note="Unknown account.")
         installed, listed = scope.target.run_batch(
-            [
-                ("/bin/test", "-d", self.app),
-                (OSASCRIPT, "-l", "JavaScript", "-e", READ_SCRIPT),
-            ],
-            account=scope.run_as,
+            [("/bin/test", "-d", self.app), read], root=root
         )
         if not self.absent and not installed.ok:
             return scope.outcome(
                 self, Status.BLOCKED, note=f"{self.app} is not installed."
             )
-        if NOT_AUTHORIZED in listed.stdout:
+        if NOT_AUTHORIZED in listed.stdout or TIMED_OUT in listed.stdout:
             return scope.outcome(
                 self,
                 Status.BLOCKED,
@@ -172,6 +202,13 @@ class LoginItemRecord(Record):
         try:
             items = [(name, path) for name, path in json.loads(listed.stdout)]
         except (TypeError, ValueError):
+            # On macOS 27.3.1, `account add` of a new account, with no session,
+            # got `Parameter is missing. (-1701)`.
+            gate = CHECKS["gui-session"]
+            if gate.test(scope) is not True:
+                return scope.outcome(
+                    self, Status.BLOCKED, note=f"{gate.name}: {gate.manual_step}"
+                )
             return scope.outcome(
                 self,
                 Status.ERROR,
@@ -183,18 +220,8 @@ class LoginItemRecord(Record):
                 return scope.outcome(
                     self, Status.OK, current="absent", desired="absent"
                 )
-            step = Step(
-                (
-                    OSASCRIPT,
-                    "-l",
-                    "JavaScript",
-                    "-e",
-                    DELETE_SCRIPT,
-                    self.app,
-                    self.app_name,
-                ),
-                account=scope.run_as,
-            )
+            delete, root = _in_session(scope, DELETE_SCRIPT, self.app, self.app_name)
+            step = Step(delete, root=root)
             return scope.outcome(
                 self, Status.CHANGE, current="present", desired="absent", steps=(step,)
             )
@@ -202,18 +229,10 @@ class LoginItemRecord(Record):
         if any(path and path.rstrip("/") == self.app for _name, path in items):
             return scope.outcome(self, Status.OK, current="present", desired="present")
         scope.facts.planned[key] = {*planned, self.app}
-        step = Step(
-            (
-                OSASCRIPT,
-                "-l",
-                "JavaScript",
-                "-e",
-                ADD_SCRIPT,
-                self.app,
-                "true" if self.hidden else "false",
-            ),
-            account=scope.run_as,
+        add, root = _in_session(
+            scope, ADD_SCRIPT, self.app, "true" if self.hidden else "false"
         )
+        step = Step(add, root=root)
         return scope.outcome(
             self, Status.CHANGE, current="absent", desired="present", steps=(step,)
         )

@@ -145,11 +145,7 @@ On a server under macOS 27.3.1 with `csrutil enable --without fs`, a `launchd` d
 On macOS 27.3 with SIP on, write a key of `com.apple.universalaccess` from a process without full disk access. If the write fails, give the `defaults` records of that domain the `full-disk-access` gate.
 ```
 
-A report on macOS 27.0 says that, without the Automation of System Events, `osascript` waits on a command to System Events, then fails with `-1712`, the timeout of an Apple event. A `login-item` record reports ✋ blocked on the refusal `-1743` alone, and ❗ error on another failure.
-
-```{todo}
-On macOS 27.3, run `check` from a `launchd` agent while nobody answers the request for the Automation of System Events. If `osascript` fails with `-1712`, report the `login-item` records ✋ blocked, as for `-1743`: see the docstring of `inframac/ops/login_items.py`.
-```
+On a laptop under macOS 27.3.1, while nobody answered the request for the Automation of System Events, `osascript` waited on a command to System Events, then failed after 120 seconds with `-1712`, the timeout of an Apple event. It did so over SSH and from a LaunchAgent. A `login-item` record reports ✋ blocked on this timeout and on the refusal `-1743`, and ❗ error on another failure.
 
 Each run of `apply` and `check` prints a table of every record, then the count of each status. Long values and notes wrap to the width of the terminal. The records that drift, fail or wait on a step done by hand come last, next to the count. Within a status, the rows follow the machine, the account and the record ID. A record of the whole machine, like a daemon, shows `system` in place of an account, and comes before the records of the accounts. The formats that scripts read leave that account empty. A run on one machine names it once, on the line of the count, in place of its column, and the `account` commands do the same for their account. Each run also writes its full log to `~/Library/Logs/inframac/`.
 
