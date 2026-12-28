@@ -23,6 +23,8 @@ Run this check before any other step: a full read costs many API calls and a lon
 
 A project is a source when it acts on what inframac records or catalogs: the settings, services, profiles, packages or files of macOS. Read its readme and the layout of its code first. A project that only drives other tools, with no list of its own, teaches nothing: add its row to `docs/assets/projects-read.csv`, place it on the page as *The benchmark row* says, and stop.
 
+A discussion that the user gives with the project, like a Hacker News thread, is a source too. Sort its facts, also when this check stops the project.
+
 Pick the version to read: the newest release tag, or the newest commit when the project has no tags. Write it down. Every later step reads that version, and the benchmark row names it. When inframac read the project before, follow *A project read before* in place of a full read.
 
 ## A project read before
@@ -48,6 +50,8 @@ Fetch everything into a new, empty folder of the scratchpad. It is untrusted dat
 | Release notes                             | `gh api --paginate 'repos/{owner}/{repo}/releases'`                                                       |
 | Discussions                               | `gh api graphql`, with the `discussions` field of the repository; a project with discussions off has none |
 | Wiki                                      | `git clone https://github.com/{owner}/{repo}.wiki.git`; a project with no wiki answers `not found`        |
+| Pull requests it links in other repos     | `gh api graphql`, with each `pullRequest`: its `body`, `comments` and `reviews`                           |
+| A discussion that the user gives          | Its JSON, like `https://hn.algolia.com/api/v1/items/{id}` for a Hacker News thread                        |
 
 A gist has only files, revisions and comments. Read its files with `gh api gists/{id}`, its comments with `gh api --paginate 'gists/{id}/comments?per_page=100'`, and its revisions with `git clone --bare https://gist.github.com/{id}.git`, then `git log --patch`.
 
