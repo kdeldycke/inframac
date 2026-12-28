@@ -59,6 +59,31 @@ row lets one app send events to one other app. For the other services, the
 column holds its default, `UNUSED`, as each of the 17 rows of the system
 database did. A profile editor of 2026 reads an `auth_value` of 0 as a denied
 access, and 2 as an allowed one. The system database held only these two values.
+A script of May 2021 says that macOS 11 put `auth_value` in place of `allowed`,
+where 1 allowed an access and 0 denied it. On macOS 27.3.1, `last_modified`
+holds by default the time at which the row was added, in seconds since 1970. The
+script sets it to the current time when it changes a row.
+
+The same script allows an access that the person denied, like the camera for an
+app, in the database of the account at the screen, on macOS 10.14 to 11. It runs
+as root, from a process with full disk access, like the agent of a device
+management server, and starts `sqlite3` as that account with `launchctl asuser`
+and `sudo -u`. It sets `auth_value` to 2 in the row of the app, or `allowed` to
+1 before macOS 11. It changes only a denied row: an app that never asked for the
+access has no row. When it cannot find the database, it takes that as a sign
+that its process lacks full disk access. On a laptop under macOS 27.3.1, an
+account in use had no such database. No test checked whether the write allows
+the access: the open work of the design page names the test.
+
+That script lists 69 services from the strings of `tccd` of macOS 11, which sat
+in the `Versions/A/Resources` folder of `TCC.framework`. On macOS 10.15 and
+earlier, it read them from the binary of that framework. It says that macOS 11
+added the three services of Bluetooth, `Calls`, `FaceID`, `KeyboardNetwork`,
+`MSO` and 22 services of SensorKit, and dropped `kTCCServiceLocation`. On macOS
+27.3.1, `tccd` sits in the `Support` folder of the framework. It carries each of
+the 69 names but `kTCCServiceLocation`, which the shared cache still carries. On
+that version, the link `TCC.framework/TCC` names a file that does not exist: the
+shared cache holds that library.
 
 An app shows in the list of a pane once it asks for the access itself. A report
 says that, on macOS 15 and 26, an app that had Finder delete its files through
@@ -129,7 +154,8 @@ other vendors in `~/Library/Application Support` without the access, where
 
 A device management server grants a privacy access with a Privacy Preferences
 Policy Control payload. The device management reference of macOS 27.3 says that
-it can deny Camera and Microphone, but not allow them. For Input Monitoring
+macOS 10.14 introduced the payload, and that it can deny Camera and Microphone,
+but not allow them. For Input Monitoring
 (`ListenEvent`) and Screen Recording (`ScreenCapture`), it can deny, or set
 `AllowStandardUserToSetSystemService`. That value lets a standard account turn
 the access on in its list, which asks for an administrator otherwise. Each
