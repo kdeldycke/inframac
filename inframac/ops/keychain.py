@@ -18,7 +18,9 @@ On macOS 27.3.1, the manual page of `security` says that the app that creates
 an item reads it with no warning, and that `-T ""` removes that access. The
 check reads the password through `/usr/bin/security`, which wrote it. A setup
 script of 2026 adds its items with `-T ""`, so that each later read asks the
-person, `security` included.
+person, `security` included. A screenshot of 2016 shows the dialog of such a
+read: it names `security` and the item, and offers *Always Allow*, *Deny* and
+*Allow*.
 
 Another setup script of December 2026 says that an item that a program signed
 with a self-signed certificate creates trusts that build only: the partition
