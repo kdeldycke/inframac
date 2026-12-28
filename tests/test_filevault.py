@@ -105,7 +105,7 @@ macos_only = pytest.mark.skipif(
     [
         ('password: "trailing "', "trailing ", "trailing "),
         ('password: "deadbeef"', "deadbeef", "deadbeef"),
-        ('password: 0x636166C3A9  "caf\\303\\251"', "636166c3a9", "café"),
+        ('password: 0x636166C3A9  "calf\\303\\251"', "636166c3a9", "café"),
         ('password: 0x6122625C63  "a"b\\134c"', 'a"b\\c', 'a"b\\c'),
         ("password: 0x090D ", "090d", "\t\r"),
         ("password: ", "", ""),

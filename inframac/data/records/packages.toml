@@ -1034,7 +1034,7 @@ roles = ["desktop"]
 # the same, and opens `macappstore://apps.apple.com/app/id{id}` for each app
 # that `mas list` lacks, so that the person gets the app once in the App Store
 # app. On macOS 27.3.1, that app opens the URLs of the schemes `macappstore`,
-# `macappstores`, `itms-apps` and `itms-appss`. `mas open` of 7.0.0 also opens
+# `macappstores`, `items-apps` and `items-appss`. `mas open` of 7.0.0 also opens
 # the page of an app in it.
 #
 # In the source of Homebrew 7.0.22, `brew bundle install` runs one `mas install`

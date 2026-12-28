@@ -1906,7 +1906,7 @@ roles = ["workstation"]
 # it that exists. On a Mac under macOS 27.3.1, `/Library` held no `Python`
 # folder, and belonged to `root:wheel`, with mode 755. So without `sudo`, pip
 # installs for the account, with the message
-# `Defaulting to user installation because normal site-packages is not writeable`,
+# `Defaulting to user installation because normal site-packages is not writable`,
 # and puts the commands in `~/Library/Python/3.9/bin`.
 #
 # In a setup log of 2020 under macOS 10.15, `pip install --user pipenv` failed
