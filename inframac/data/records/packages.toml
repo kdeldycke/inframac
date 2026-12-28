@@ -810,6 +810,14 @@ roles = ["base"]
 # 7.0.22, that command prints `Error: Invalid usage: Unknown command: brew cask`
 # and exits with 1. `brew install --cask` installs a cask.
 #
+# A setup script of 2015 to 2026 runs `brew upgrade --all`, and from 2017
+# `brew linkapps python` and `brew linkapps python3`. In Homebrew 7.0.22, the
+# first stops with `Error: invalid option: --all`, and the others with
+# `Error: Invalid usage: Unknown command: brew linkapps` and
+# `Did you mean linkage?`. Each exits with 1 and changes nothing. With no name,
+# `brew upgrade` upgrades each outdated package that is not pinned, as its help
+# says.
+#
 # A setup guide of 2017, still kept in 2025, runs `brew install cask`, for the
 # tool of Homebrew that installs apps. In Homebrew 7.0.22, `cask` is a formula,
 # version 0.9.1, and no cask has that name. `brew info` describes the formula as

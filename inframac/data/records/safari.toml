@@ -584,6 +584,20 @@ gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Make Safari’s search banners default to Contains instead of Starts With
+#
+# A report of May 2022 says that a write of this key and of `IncludeDevelopMenu`
+# changed nothing in Safari, even with full disk access, while other keys of
+# `com.apple.Safari` changed. It names no version of macOS or of Safari. On
+# macOS 27.3.1, the menu of the find banner of Safari offers *Contains* and
+# *Begins with*.
+#
+# ```{todo}
+# On a test Mac under macOS 27.3, apply this record and that of
+# `IncludeDevelopMenu` while Safari is closed, then open Safari. Read whether
+# the menu of the find banner checks *Contains*, and whether the Advanced
+# settings check *Show features for web developers*. Retire each record that
+# changes nothing, with the result in `tested`.
+# ```
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"

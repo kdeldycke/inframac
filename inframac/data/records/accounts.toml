@@ -11,7 +11,9 @@ roles = ["owner", "admin"]
 # as its home folder. On macOS 27.3.1, that path is a link to
 # `/Library/User Template`, where `English.lproj` holds only
 # `.CFUserTextEncoding` and a `Library` folder: `Desktop`, `Documents`,
-# `Downloads` and the other folders of a home are in `Non_localized`.
+# `Downloads` and the other folders of a home are in `Non_localized`. That
+# folder holds no `Sites`. A setup guide of 2015 for OS X 10.10 says that newer
+# versions of OS X no longer create `~/Sites`, and creates it for a web server.
 #
 # The plan of a setup of 2026 tests it on a new account, which
 # `sudo dscl . -create /Users/test` alone creates. On macOS 27.3.1, the manual

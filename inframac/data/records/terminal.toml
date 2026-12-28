@@ -378,6 +378,20 @@ roles = ["workstation"]
 # the new window read the file that `~/.zshrc` named. With `SHARE_HISTORY` also
 # on, both windows used that file.
 #
+# On macOS 27.3.1, `/usr/share/zsh/5.9/functions` holds `zsh-newuser-install`, a
+# menu that writes settings into `~/.zshrc`, between
+# `# Lines configured by zsh-newuser-install` and
+# `# End of lines configured by zsh-newuser-install`. In a test with zsh 5.9 and
+# an empty `ZDOTDIR`, the first interactive shell showed no such menu, as macOS
+# ships no `newuser` script.
+# `autoload -Uz zsh-newuser-install; zsh-newuser-install -f` opened it. With its
+# defaults for the history, it wrote `HISTFILE=~/.histfile`, `HISTSIZE=1000` and
+# `SAVEHIST=1000`. A `.zshrc` of 2017 to 2026 holds these lines. With them, zsh
+# keeps 1000 events in memory, not the 2000 of `/etc/zshrc`, and saves them in
+# `~/.histfile`, not in `~/.zsh_history`. In Terminal, a new window then reads
+# `~/.histfile`, and the commands of the windows that closed go to
+# `~/.zsh_history`, as the test above shows.
+#
 # The manual page of `zshoptions` of macOS 27.3.1 says that when the history in
 # memory is full, `HIST_EXPIRE_DUPS_FIRST` drops the oldest event that has a
 # duplicate before any unique event. The option needs a `HISTSIZE` larger than
@@ -516,7 +530,11 @@ roles = ["workstation"]
 # terminal that stays in the normal mode, Up goes back one event of the history
 # at a time, with no search for the first word of the line, and Down the same
 # way. A `.zshrc` of 2026 binds `^[[A` and `^[[B` to `history-search-backward`
-# and `history-search-forward`, which search for that word.
+# and `history-search-forward`, which search for that word. A `.zshrc` of 2018
+# to 2026 binds them to `history-beginning-search-backward` and
+# `history-beginning-search-forward`. The manual page of `zshzle` says that
+# these search for a line that starts with the text before the cursor, and leave
+# the cursor in place.
 #
 # On macOS 27.3.1, `/etc/zshrc` binds nothing to Shift+Tab, whose sequence the
 # terminfo entry `xterm-256color` gives as `\E[Z`, in `kcbt`. In a test with
@@ -1447,6 +1465,18 @@ roles = ["workstation"]
 # `~/.zshrc`. In a test, zsh 5.9 read each one as its own `set` command, which
 # made the two words the positional parameters: the options of zsh did not
 # change, and no error showed.
+#
+# In zsh, the `matcher-list` style can make the completion ignore case, as the
+# manual page of `zshcompsys` of macOS 27.3.1 says. Its example,
+# `zstyle ':completion:*' matcher-list '' 'm:{a-zA-Z}={A-Za-z}'`, tries the
+# exact case first. A `.zshrc` of 2017 to 2026 sets `'m:{a-zA-Z}={A-Za-z}'`
+# alone, after `compinit`. In a test with zsh 5.9 under macOS 27.3.1, `cd desk`
+# and Tab completed to `cd Desktop/` with either value, and only rang the bell
+# with no style. With a `dist` folder beside `Desktop`, `Documents` and
+# `Downloads`, `cd d` and Tab completed to `dist/` with the example, and listed
+# the four folders with the value of the `.zshrc`. On a data volume that ignores
+# case, `cd desktop` enters `Desktop` with no completion. `pwd` then printed the
+# path with `desktop`, as typed, and `pwd -P` printed it with `Desktop`.
 #
 # A report on macOS 11.0.1 puts the lines of a `~/.bash_profile` into
 # `~/.zshrc`: the prompt of zsh then shows the `PS1` that they set as text, with
