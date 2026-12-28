@@ -30,11 +30,14 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [daemon."com.apple.lskdd"]
+# On macOS 27.3.1, it runs as the user `_fpsd`, whose full name is *FPS Daemon*. Reports of December 2026 on macOS 27.2.1 say that the player of Safari asks for it at each HTTP Live Streaming video, also one with no protection, and that an ordinary web video plays while it is off. No test played a protected video with it off.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 11 MB, for the system.
 program = "/System/Library/PrivateFrameworks/CoreLSKD.framework/Versions/A/lskdd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "FairPlay Streaming, for the keys of protected videos."
 
 [daemon."com.apple.online-auth-agent.xpc"]
 program = "/usr/libexec/online-auth-agent"

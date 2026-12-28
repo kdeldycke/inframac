@@ -435,6 +435,12 @@ roles = ["admin", "guest"]
 # whole. The shared cache carries the prefix `com.apple.SwiftUI.`, and a scan
 # cannot tell for `DisableSolarium`, a name of 15 bytes.
 #
+# A setup script of December 2026 for macOS 27.2.1 turns off the feature flag
+# `Solarium` of `SwiftUI.plist`, which `/System/Library/FeatureFlags/Domain` of
+# macOS 27.3.1 still declares: no test checked what it changes. It also sets
+# `NSAlertGlassSolariumEnabled` of the global domain to `false`. No system binary
+# of macOS 27.3.1 carries that key, so the write changes nothing there.
+#
 # On a laptop under macOS 27.3.1, `defaults` wrote the four keys of these
 # records in an account. Once the Dock started again, it drew an opaque gray
 # panel in place of a translucent one. After a new login, the menu bar drew an

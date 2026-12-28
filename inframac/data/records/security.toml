@@ -277,6 +277,12 @@ mscp = "system_settings_guest_access_smb_disable"
 # still carries. A report on macOS 15 deletes `autoLoginUserUID` with
 # `autoLoginUser`: the shared cache of macOS 27.3.1 carries that key.
 #
+# Reports of December 2026 on macOS 27.2.1 turn the automatic login on with that
+# file and `autoLoginUser` alone, where `sysadminctl -autologin set` failed with
+# `SACSetAutoLoginPassword error:22`. One of them pads the file to a multiple of 12
+# bytes. Another says that with `autoLoginUserScreenLocked` at 1, the automatic
+# login ends at the lock screen, which hides the menu bar and the Dock.
+#
 # ```{todo}
 # On a test Mac, turn the automatic login on, then off, in System Settings, and
 # check whether macOS deletes `/etc/kcpassword` and `autoLoginUserUID`. Then turn

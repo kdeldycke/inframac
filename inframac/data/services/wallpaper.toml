@@ -33,6 +33,8 @@ description = "Writes a picture of the wallpaper of each account to `/var/db/Wal
 #
 # A report on macOS 27.2.1 shows its cache of drawn pictures in `~/Library/Containers/com.apple.wallpaper.agent/Data/Library/Caches/com.apple.wallpaper.caches`, in a folder for each extension, like `extension-com.apple.wallpaper.extension.image`. A picture set with `NSWorkspace` had a bitmap there, named by a SHA-256 hash and a size in pixels, like `{hash}-3024-1964-0-{hex}.bmp`. A delete of that file did not stop the new picture from going back to the old one. On a laptop under macOS 27.3.1 with an aerial wallpaper, the cache held an empty folder for the aerials of macOS and one for a third-party extension.
 #
+# A report of December 2026 on macOS 27.2.1 says that an aerial wallpaper decodes its video in `VTDecoderXPCService`, an XPC service of the VideoToolbox framework. No property list of `launchd` declares that service, so no record turns it off: only a still wallpaper stops it. On a laptop under macOS 27.3.1 with an aerial wallpaper, it started in the same second as `WallpaperAerialsExtension`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 65 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/WallpaperAgent.app/Contents/MacOS/WallpaperAgent"
 starts = ["kept alive", "on demand"]

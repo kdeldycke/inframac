@@ -395,6 +395,15 @@ that its scheduled runs can ask again. It says that after a refusal, each copy
 fails until the person turns on Network Volumes in Files & Folders. No test
 checked these claims.
 
+A disk installer of December 2026 opens the device of an external drive from a
+terminal app, which brings up the prompt for removable volumes once. It measured
+on macOS 26.6.2 that after *Don't Allow*, the open fails with `EPERM`,
+`Operation not permitted`. After *Allow*, it fails with `EACCES` for an account
+that is not root, which `sudo` gets past. It says that after *Don't Allow*, root
+cannot open the device either, and that macOS asks again only after
+`tccutil reset SystemPolicyRemovableVolumes {bundle ID}`, which needs no
+password. No test checked these claims.
+
 A report of November 2026 says that TCC charges a tmux server that a terminal
 app starts to that app. When the app is updated or replaced, the running server
 can lose the Local Network access until it starts again. A server that a

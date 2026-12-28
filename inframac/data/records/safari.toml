@@ -776,6 +776,13 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
+# A report of December 2026 on macOS 27.2.1 sets
+# `WebKitDebugAcceleratedDrawingEnabled` of `com.apple.Safari` to `false`, so that
+# Safari draws its pages without the GPU. That brought back icons drawn with CSS
+# masks, on hardware that is not a Mac. On macOS 27.3.1, the shared cache carries
+# `WebKitDebug` and `AcceleratedDrawingEnabled` apart, and no system binary carries
+# the key whole: no test checked it on a Mac.
+
 # A setup script of 2017 sets `UserStyleSheetEnabled` of Safari to `true`, and
 # `UserStyleSheetLocationURLString` to the path of a CSS file: a style sheet for
 # each web page. On macOS 27.3.1, the strings of Safari still hold

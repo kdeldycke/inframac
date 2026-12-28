@@ -36,6 +36,8 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.fairplayd"]
+# Music asks it a question at each start. A report of December 2026 on macOS 27.2.1 turned it off, on hardware that is not a Mac. Music 1.7.2 then opened with `An unknown error occurred (-42408)`. After a click on OK, it played a local AAC file, but no protected song. While the daemon was on, it quit there before it answered, and Music waited with no window. The `server` role turns the daemon off: no test opened Music on a server.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/System/Library/PrivateFrameworks/CoreFP.framework/Versions/A/fairplayd"
 starts = ["kept alive", "on demand"]

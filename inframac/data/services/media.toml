@@ -60,11 +60,22 @@ first-seen = "27.2.1"
 description = "Plays the system sounds that apps ask for, like alerts."
 
 [daemon."com.apple.audiomxd"]
+# On macOS 27.2.1 and 27.3.1, it loops while the login window holds the console, as on a server where nobody is logged in at the screen. On a laptop with an M1 chip and SIP on, the power log gives it 79 to 84% of a core during that time, 38 to 39% to [`com.apple.configd`](com.apple.configd.md), and 8 to 9% to [`com.apple.logd`](com.apple.logd.md). The loop stopped when an account logged in at the screen. It started again when the login window came back, then ran for the 3 hours that the log still covered.
+#
+# The loop is in the code of macOS. On macOS 27.3.1, `audiomxd` asks `configd` for the account at the console, and gets the user ID 0 at the login window. `BTAudioRoutingRequest`, of the AudioAccessoryServices framework, reads that ID as a server that died. `MXAudioAccessoryServices`, of the MediaExperience framework, then sends the request again with no delay. A report of December 2026 on macOS 27.2.1 says that both processes also rest while the screen of a session is locked.
+#
+# The `server` role turns the daemon off, which ends the loop. `launchd` keeps it off only without the file system protections of SIP: see [SIP on or off](../tutorials/server.md#sip-on-or-off).
+#
+# ```{todo}
+# On a server with SIP on, turn the feature flag `BluetoothFeatures/SmartRoutingMacOS` off with a file of `/Library/Preferences/FeatureFlags/Domain`, restart, and stay at the login window. In the code of macOS 27.3.1, `audiomxd` then logs `audiomxd feature flag is disabled, exiting` and exits with 255. For 10 minutes, read the CPU time of `audiomxd` and `configd`, and the `runs` line of `launchctl print system/com.apple.audiomxd`. If both processes rest, add the flag to the records of the `server` role.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 12 MB, for the system.
 program = "/usr/libexec/audiomxd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Arbitrates the audio routes between the Mac and nearby devices, like an iPhone."
 
 [daemon."com.apple.avbdeviced"]
 program = "/usr/sbin/avbdeviced"

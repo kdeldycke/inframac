@@ -38,7 +38,9 @@ roles = ["desktop", "owner"]
 # `system_settings_software_update_enforce`) has no record: macOS 27 deletes it
 # after a restart or an update, and checks for updates without it. A hardening
 # tool of 2026 says that, on macOS 26, `softwareupdated` sometimes deleted the
-# key about a minute after a write.
+# key about a minute after a write. In the SoftwareUpdate framework of macOS
+# 27.3.1, the method that tells whether the check is on deletes the key, logs
+# `Removed legacy user default:` with its name, and answers that it is on.
 #
 # On a laptop under macOS 26.7, a report found `AutomaticDownload` at 1 in the
 # domain of the account, while `softwareupdated` logged `autoDownload=NO`, the
@@ -70,6 +72,15 @@ roles = ["desktop", "owner"]
 # `sudo softwareupdate --schedule`. A hardening tool of 2026 says that, on
 # macOS 26, `softwareupdate --schedule on` turned on the check alone: the
 # automatic downloads and installs stayed off.
+#
+# A setup script of December 2026 for macOS 27.2.1 sets
+# `DisableSoftwareUpdateBadging` of `/Library/Preferences/com.apple.SoftwareUpdate`
+# to true, so that System Settings shows no badge for an update. It also deletes
+# `RecommendedUpdates`, which it says the badge counts. It says that
+# `DisableSoftwareUpdateNotifications` acts only from a configuration profile. The
+# SoftwareUpdate framework of macOS 27.3.1 reads both keys, and logs
+# `SoftwareUpdate badging disabled?` and `SoftwareUpdate notifications disabled?`:
+# no test checked them.
 #
 # The manual page of macOS 27.3.1 names no option for the catalog of the
 # updates. The strings of its `softwareupdate` still hold `set-catalog` and

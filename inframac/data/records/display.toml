@@ -70,6 +70,21 @@ roles = ["desktop", "owner", "admin", "guest"]
 # `kIOReturnUnsupported`. On a Mac with Apple silicon under macOS 27.3.1,
 # `ioreg` counts no `IODisplayConnect` or `IOFramebuffer`: its screens run on
 # `IOMobileFramebuffer`.
+
+# The Displays settings show the *Underscan* slider for a screen that crops the
+# picture. A report of December 2026 reads in the code of macOS 27.2.1 that the
+# value goes in the `Underscan` dictionary of
+# `/Library/Preferences/com.apple.windowserver.displays.plist`, one number per
+# screen: 1 is Off, and 0.75 the smallest picture. It says that at the next login,
+# WindowServer writes 1 over that value, so the restart after it shows the full
+# picture again, and that a MacBook Air with an M1 chip did the same. A
+# LaunchDaemon of the report sets the value again before each login: no test
+# checked these claims.
+#
+# Two reports of that month set `CAEnableIOSurfaceCompression` to `false`, one in
+# `/Library/Preferences/com.apple.WindowServer`, so that QuartzCore draws without
+# compressed surfaces on a GPU that cannot read them. The shared cache of macOS
+# 27.3.1 carries that key: no test checked it on a Mac.
 #
 # A report on macOS 15 says that a command-line tool built on
 # `DisplayServicesGetBrightness`, of the private DisplayServices framework,

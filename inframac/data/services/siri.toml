@@ -217,6 +217,8 @@ description = "The sessions between the apps and the intelligence services."
 #
 # On macOS 27, a report says that only a process with Full Disk Access opens `~/Library/IntelligencePlatform`, Terminal included. It also says that macOS turns the personal views on again at each restart, at times a minute or two after the login. With the folder gone, this agent makes a new one when it starts, and fills it again from the logs of Biome. The full-text indexes of the graph use the tokenizer `unicode61wrapper`, which only the processes of macOS register: SQLite refuses to change them without it.
 #
+# A report of December 2026 on macOS 27.2.1 says that it passed its own memory limit during the first indexing after an install, and that jetsam ended it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 21 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/IntelligencePlatformCore.framework/Versions/A/intelligenceplatformd"
 starts = ["on an event", "on demand"]

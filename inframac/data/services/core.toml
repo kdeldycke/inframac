@@ -17,6 +17,8 @@ added = "15.8.2"
 description = "Manages the data containers of sandboxed apps."
 
 [daemon."com.apple.CoreAuthentication.daemon"]
+# A setup script of December 2026 for macOS 27.2.1 says that with this daemon and [`com.apple.CoreAuthentication.agent`](com.apple.CoreAuthentication.agent.md) off, the desktop cannot ask for the password of an administrator, as System Settings and the installers do. `sudo` and SSH still work. So no record turns them off.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 13 MB, for the system.
 program = "/System/Library/Frameworks/LocalAuthentication.framework/Support/coreauthd"
 starts = ["on demand"]
@@ -491,6 +493,10 @@ description = "Color profiles of the displays."
 #
 # A setup tool of 2025 writes `/etc/resolver/localhost` with `nameserver 127.0.0.1`, for a `dnsmasq` on port 53 that answers `127.0.0.1` for each name under `localhost`. macOS 27.3.1 resolves these names with no such file: see [`com.apple.mDNSResponder.reloaded`](com.apple.mDNSResponder.reloaded.md). Until August 2025, the tool used the `launchdns` formula for these names. Homebrew 7.0.22 no longer has it: `brew info --formula launchdns` fails with `Error: No available formula with the name "launchdns".`
 #
+# While the login window of macOS 27.2.1 or 27.3.1 holds the console, [`com.apple.audiomxd`](com.apple.audiomxd.md) asks it in a loop for the account at the console, which takes 38 to 39% of a core.
+#
+# A report of December 2026 on macOS 27.2.1 says that a system set up without Setup Assistant had no network service for its Ethernet interface. `IPConfiguration` then logged `No configured services`, and asked for no address. `networksetup -detectnewhardware` made the missing service at the next startup. On macOS 27.3.1, the manual page of `networksetup` says that this option finds new network hardware and makes a default network service for it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 10 MB, for the system.
 program = "/usr/libexec/configd"
 starts = ["kept alive", "on demand"]
@@ -769,6 +775,7 @@ first-seen = "27.2.1"
 description = "Installs packages and system updates."
 
 [daemon."com.apple.iomfb_fdr_loader"]
+# A report of December 2026 on macOS 27.2.1 says that it loads the factory calibration of the built-in screens of Apple, and exits with 1 when it finds no such screen.
 program = "/usr/bin/IOMFB_FDR_Loader"
 starts = ["at load", "on an event"]
 sessions = ["System"]
@@ -1087,6 +1094,7 @@ first-seen = "27.2.1"
 description = "Accounts, groups and the password check of every login, SSH included."
 
 [daemon."com.apple.peakpowermanagerd"]
+# On macOS 27.3.1, its binary carries `ApplePPM` and `AppleSmartBattery`. A report of December 2026 on macOS 27.2.1 says that with no `ApplePPM` service in the I/O registry, it exits with 1, and `launchd` starts it again every 30 minutes.
 program = "/usr/libexec/peakpowermanagerd"
 starts = ["at load", "every 1800 s", "on demand"]
 added = "26.7.2"
@@ -1690,6 +1698,8 @@ added = "15.8.2"
 description = "Manages the data containers of sandboxed apps."
 
 [agent."com.apple.CoreAuthentication.agent"]
+# With this agent and its daemon off, the desktop cannot ask for the password of an administrator: see [`com.apple.CoreAuthentication.daemon`](com.apple.CoreAuthentication.daemon.md).
+#
 # On a server under macOS 27.2.1, with SIP on, it held 31 MB, in the sessions of 3 accounts.
 program = "/System/Library/Frameworks/LocalAuthentication.framework/Support/coreauthd"
 starts = ["on demand"]

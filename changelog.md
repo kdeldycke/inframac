@@ -91,7 +91,7 @@
 - Add notes to the records of the accounts, Activity Monitor, AdGuard, Amethyst, the App Store, Apple Intelligence, the battery, Calendar, ClamAV, Claude Code, Claude Desktop, Contacts, the displays, the Dock, the dotfiles, Finder, Fork, the general settings and GnuPG.
 - Add notes to the records of Helium, iCloud, IINA, input, iWork, the login items, Mail, the menu bar, Messages, the machine names, onboarding, the packages, Photos and Proton VPN.
 - Add notes to the records of Safari, the screen saver, the screenshots, security, the servers, Spotlight, Stats, telemetry, Terminal, TextEdit, Time Machine, Transmission and UTM.
-- Add notes and open tests to the benchmark, CLI, configuration, design and services pages, and to the bootstrap and server tutorials.
+- Add notes and open tests to the benchmark, CLI, configuration, design and services pages, and to the bootstrap, CI and server tutorials.
 - List 42 more projects as read in the benchmark.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)

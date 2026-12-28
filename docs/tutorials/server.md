@@ -133,6 +133,12 @@ At the first click on the favorite of the status page, Safari 27.2 of macOS 27.2
 
 A report of December 2026 says that, on a Mac behind an IP-KVM, Keyboard Setup Assistant opens at the first login, as macOS does not know the keyboard of the KVM. Its Quit button is dimmed, and the keyboard works while its window stays open.
 
+On macOS 27.3.1, `loginwindow` opens no Keyboard Setup Assistant while `disableKeyboardSetupAssistant` of `/Library/Preferences/com.apple.loginwindow` is true: its code then logs `preference set to disable keyboard setup assistant`. macOS keeps the type of each keyboard that it knows in `keyboardtype` of `/Library/Preferences/com.apple.keyboardtype`. On a laptop under that version, that dictionary held `50475-1133-0` at 40, with the product ID and the vendor ID of the keyboard. A report of December 2026 on macOS 27.2.1 adds such an entry for its own keyboard, so that the assistant stays closed.
+
+```{todo}
+On a server whose keyboard macOS does not know, like that of an IP-KVM, set `disableKeyboardSetupAssistant` of `/Library/Preferences/com.apple.loginwindow` to true, delete the entry of that keyboard from `/Library/Preferences/com.apple.keyboardtype`, and restart. If Keyboard Setup Assistant stays closed, add a `defaults` record for that key to the `server` role.
+```
+
 ## Touch ID
 
 A server keeps Touch ID on, for the password prompts at its screen, like the install of a profile. No account has a finger until someone enrolls one at the Mac, and the enrollment asks for the password of that account. The onboarding profile skips the Touch ID pane of the first login.
@@ -377,6 +383,8 @@ Memory in use is the anonymous memory that is not purgeable, plus the wired and 
 | Processes of the account, in a session               |   420   |   70    |
 
 On the same Mac under macOS 27.3.1, one sample 12 minutes after a startup with SIP on counted 271 processes at the login window, and 3.2 GB of memory in use. With `csrutil enable --without fs` and the records of the role, it counted 168 processes and 2.3 GB. 12 minutes after the login of an `admin` account made for the test, which ran no server, the account ran 370 processes with SIP on, 64 with `--without fs`, and 63 with SIP off.
+
+At the login window with SIP on, `audiomxd` and `configd` also use about 1.2 cores without a pause. A loop of macOS 27.2.1 and 27.3.1 causes it, and stops only while an account is logged in at the screen: see [`com.apple.audiomxd`](../services/com.apple.audiomxd.md). On the same Mac, 12 minutes after a startup, the load average over one minute was 2.2 with SIP on, and 1.1 with `--without fs` and the records of the role.
 
 The column `--without fs` comes from `csrutil status` and `bputil -d` under `csrutil enable --without fs`, and from tests as root: a write to `TCC.db` and to `/Library/Apple` worked. So did a read of the Documents and Desktop folders of an account, by a `launchd` daemon without full disk access.
 
