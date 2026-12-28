@@ -591,6 +591,17 @@ macOS in the Command Line Tools, like `MacOSX26.sdk`, and with
 `CC=/usr/bin/clang`, a path, which keeps the build of pyenv from adding an
 `-isysroot` of its own.
 
+A setup script of 2019 builds an R package that uses OpenMP with the clang of
+the `llvm` formula of Homebrew, which it gives `-fopenmp` in the `CC` of
+`~/.R/Makevars`. On macOS 27.3.1, the clang of the Command Line Tools 27.3,
+Apple clang 21.0.0, stops on that option with
+`clang: error: unsupported option '-fopenmp'`. With `-Xpreprocessor -fopenmp`,
+it stops at `#include <omp.h>` with `fatal error: 'omp.h' file not found`: the
+tools hold no `omp.h` and no OpenMP runtime. In Homebrew 7.0.22, the `llvm`
+formula 23.1.8 builds the `openmp` runtime beside its clang, and the `libomp`
+formula holds that runtime alone, keg-only, since it can override the headers of
+GCC and break builds.
+
 `file` names a file of `inframac/data/packages/`, in the format that
 `mpm snapshot` writes. The fact is the output of `mpm installed`, for the
 managers the file names. The change runs `mpm restore` on the packages the

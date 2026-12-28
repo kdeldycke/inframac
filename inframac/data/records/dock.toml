@@ -313,6 +313,19 @@ restart = ["Dock"]
 # when it starts. A report of 2026 found a window of Finder, with this entry, on
 # each of the five Spaces of its display. On macOS 27.3.1, loginwindow and the
 # shared cache carry `app-bindings`.
+#
+# An AppleScript of 2019, which a setup script for macOS 10.15 compiles, opened
+# Mission Control, then reached its UI elements with System Events, in the
+# process `Dock`. Its comment and its code describe them: the group
+# `Mission Control` holds one group, which holds a group of buttons for the
+# windows of each desktop, named after the titles of the windows, and the group
+# `Spaces Bar`. That group holds a button that adds a Space, and a list with a
+# button for each Space. To move two windows to a new Space, the script dragged
+# their buttons to the end of that list, with mouse events that
+# `/usr/bin/python` posted through the Quartz module of PyObjC, then clicked the
+# last button of the list. The setup dropped this step in March 2020. On
+# macOS 27.3.1, `/usr/bin/python` does not exist, and no test checked these UI
+# elements.
 
 # Setup scripts set `AppleSpacesSwitchOnActivate` of the global domain to
 # `false`, so that a switch to an app does not move to a Space with its open

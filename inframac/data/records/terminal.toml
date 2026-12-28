@@ -2664,6 +2664,15 @@ roles = ["workstation"]
 # imported preset goes to `Custom Color Presets` of `com.googlecode.iterm2`. No
 # test checked iTerm2.
 #
+# A setup script of 2019 imports a color preset with
+# `open -a iTerm {file}.itermcolors`. In the sources of iTerm2 3.7.11, iTerm2
+# imports each file that it opens whose name ends in `.itermcolors`, as a custom
+# preset named after the file without its extension, then shows the alert
+# *Colors Scheme Imported*. When that name is taken, it adds a number, like
+# `{name} (2)`. When a custom preset already holds the same colors, it first
+# shows the alert *Add duplicate color preset?*, with the buttons *Cancel* and
+# *Add it anyway*. The import changes no profile. No test checked iTerm2.
+#
 # In the sources of iTerm2 3.7.11, a profile keeps 1000 lines of scrollback by
 # default, in `Scrollback Lines`. Its option *Unlimited scrollback* sets
 # `Unlimited Scrollback` to true. No test checked iTerm2.
