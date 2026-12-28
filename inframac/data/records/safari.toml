@@ -54,14 +54,19 @@ restart = ["Safari"]
 # macOS 27.3.1 with these records, the global domain held that dictionary at
 # Google, `com.google.www`, beside the top-level key of this record. On that
 # version, the `Info.plist` of Safari adds `Search With %WebSearchProvider@` to
-# the Services menu, and the shared cache carries these names: no test checked
-# which key names the search engine of that item.
+# the Services menu, and the shared cache carries these names.
+#
+# On a laptop under macOS 27.3.1, the Services menu of TextEdit showed *Search
+# With Google* in an account whose global domain held that dictionary at Google.
+# After a write of the key of this record at `com.duckduckgo` and a restart of
+# TextEdit, the item still named Google.
 #
 # ```{todo}
-# In a new account of a test Mac with macOS 27.3 and these records, select a
-# word in TextEdit, and read the *Search With* item of the Services menu. If it
-# names Google, retire this record, with the result in `tested`, and add a
-# record of `NSPreferredWebServices` as its successor.
+# In an account of a test Mac with macOS 27.3, pick DuckDuckGo in the *Search*
+# settings of Safari. Read `NSPreferredWebServices` in the global domain, then
+# the *Search With* item of the Services menu in TextEdit. If the item names
+# DuckDuckGo, retire this record, with the result above in `tested`, and add a
+# record of that dictionary as its successor.
 # ```
 [[defaults]]
 domain = "NSGlobalDomain"
