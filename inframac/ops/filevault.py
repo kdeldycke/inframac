@@ -24,6 +24,26 @@ file, owned by root with mode 600, in a folder that must exist. When a file
 that root does not own, a link or a file with an immutable flag is already at
 that path, the turn-on fails with exit status 38. `fdesetup showdeferralinfo`
 shows the deferral, and `fdesetup disable` removes it, even with FileVault off.
+
+A setup playbook of 2020 creates the keychain of an institutional recovery key
+with `security create-filevaultmaster-keychain`, then writes its certificate to
+a file with `security export -k {keychain} -t certs -o {file}`. Its guide puts
+the certificate alone on each Mac, and keeps the keychain, which holds the
+private key, off the Mac. On macOS 27.3.1, the help of `security` says that
+`create-filevaultmaster-keychain` creates a keychain that holds a key pair for
+the recovery of FileVault, in `~/Library/Keychains/` by default, with a key of
+2048 bits unless `-s` asks for 1024 or 4096. It asks for the password of the
+keychain when `-p` does not give it. The help of `security export` gives
+`openssl` as the default format of a single item, and offers `-f x509`: no
+test checked which one writes a DER file.
+
+The manual page of `fdesetup` of that version says that
+`fdesetup enable -certificate {file}` takes the certificate as a DER file, and
+creates `FileVaultMaster.keychain` from it. With `-keychain`, `fdesetup` reads
+the certificate from `/Library/Keychains/FileVaultMaster.keychain`. The
+certificate must be self-signed, with the common name *FileVault Recovery Key*.
+`fdesetup enable` still returns a personal recovery key, unless
+`-norecoverykey` is given.
 """
 
 from __future__ import annotations

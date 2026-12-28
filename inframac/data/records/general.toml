@@ -95,7 +95,9 @@ roles = ["owner"]
 # Setup scripts set `AppleFontSmoothing` of the global domain to 1 or 2, for
 # subpixel font rendering on screens that Apple did not make. A script of 2026
 # says that macOS 10.14 removed subpixel rendering, and that the key now sets
-# the weight of the strokes. A script of 2023 sets the key to 0 in the global
+# the weight of the strokes. A setup playbook of 2020 gives the key five
+# values: 0 for off, then 1 to 4 for minimal, medium, smoother and strong. No
+# test checked them. A script of 2023 sets the key to 0 in the global
 # domain of the current host, to turn font smoothing off. A setup of 2026 does
 # the same, and deletes the key to turn it on again. It says that an app reads
 # the change when it opens again, and also that the change needs a new login: no

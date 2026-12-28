@@ -14,7 +14,9 @@ roles = ["desktop", "owner", "admin", "guest"]
 # `/Library/Preferences/com.apple.iokit.AmbientLightSensor` to `false`, to turn
 # off automatic brightness. On macOS 27.3.1, the shared cache and `systemstats`
 # carry that key, and the shared cache also carries the path of that file: no
-# test checked it.
+# test checked it. A setup playbook of 2020 writes that key with `dAuto` of
+# `com.apple.BezelServices`, in the domain of the account, for the same setting:
+# a scan cannot tell for a key of 5 bytes.
 #
 # A setup script of 2014 sets `Automatic Keyboard Enabled` of the same file to
 # `false`, for *Adjust keyboard brightness in low light*. The shared cache of

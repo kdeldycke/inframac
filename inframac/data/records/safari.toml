@@ -158,6 +158,10 @@ restart = ["Safari"]
 # and `~/Library/Safari/Configurations.plist.signed`. The shared cache of macOS
 # 27.3.1 still names that last file in the code of Safari: no test checked what
 # it holds.
+#
+# A setup playbook of 2020, for macOS 10.14 and 10.15, gives
+# `NewWindowBehavior` the value 5 for *Tabs for Favorites*, and names 4
+# *Favorites*. No test checked the value 5.
 
 # Open pages in tabs instead of windows:
 # - `0`: Never
@@ -245,6 +249,12 @@ restart = ["Safari"]
 # `com.apple.Safari`, with a lowercase `k`, to `false`. No system binary of
 # macOS 27.3.1 carries that key, or `WebKitHyperlinkAuditingEnabled`, so a write
 # of it changes nothing.
+#
+# A setup playbook of 2020 writes `WebKit2WebGLEnabled` and
+# `WebKit2PlugInSnapshottingEnabled` after the same prefix, to allow WebGL and
+# to stop plug-ins to save power. The shared cache of macOS 27.3.1 carries the
+# first key: no test checked it. No system binary of that version carries the
+# second, so a write of it changes nothing.
 
 # A report of 2024 that names no version of macOS sets keys of
 # `com.apple.Safari` with a profile. No system binary of macOS 27.3.1 carries 11
@@ -559,11 +569,20 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
+# A setup playbook of 2020 sets `TopSitesGridArrangement`, for the number of Top
+# Sites in Safari: 0 for 6, 1 for 12 and 2 for 24. No system binary of macOS
+# 27.3.1 carries that key, so the write changes nothing.
+
 # Open the sidebar of Safari on its bookmarks. Safari 27.2 stores the view of
 # the sidebar as an integer in `SidebarViewModeIdentifierV2`. On macOS 27.2.1, it
 # wrote `0` for the list of tabs, `2` for Bookmarks and `3` for Reading List. It
 # read `1` as Bookmarks too, then wrote `2`. A value written while Safari was
 # closed opened that view at its next start.
+#
+# A setup playbook of 2020 writes the view as a string in
+# `SidebarViewModeIdentifier`, without `V2`, like `Bookmarks` or
+# `Reading List`. The shared cache of macOS 27.3.1 carries that key too: no test
+# checked whether Safari reads it.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -1063,6 +1082,15 @@ restart = ["Safari"]
 # - `0`: Manually
 # - `1`: When Safari Quits
 # - `2`: Upon Successful Download
+#
+# A setup playbook of 2020, for macOS 10.14 and 10.15, lists a fourth choice,
+# *After one day*, with the value 1, and gives 3 to *When Safari quits*.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, pick each choice of *Remove download list
+# items* in the settings of Safari, and read `DownloadsClearingPolicy` after
+# each one. Then correct the list above.
+# ```
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -1119,6 +1147,11 @@ gates = ["full-disk-access"]
 restart = ["Safari"]
 
 # Never use font sizes smaller than
+#
+# A setup playbook of 2020 also writes the size as a real number in
+# `WebKit2MinimumFontSize`, after the prefix
+# `com.apple.Safari.ContentPageGroupIdentifier.`. The shared cache of macOS
+# 27.3.1 carries that key: no test checked whether Safari reads it.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"

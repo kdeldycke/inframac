@@ -223,6 +223,9 @@ roles = ["workstation"]
 # power source. Without `sudo`, even in an account of the `admin` group,
 # `systemsetup -getcomputersleep` prints
 # `You need administrator access to run this tool... exiting!` and exits with 0.
+# A setup playbook of 2020 also runs `systemsetup -setdisplaysleep`, which the
+# same page gives for the idle time before the display sleeps, with the same
+# values.
 #
 # A setup script of 2022 runs `tell application "Finder" to sleep` for its menu
 # item *Lock Screen*. On macOS 27.3.1, the scripting dictionary of Finder says

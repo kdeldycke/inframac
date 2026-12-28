@@ -93,6 +93,21 @@ roles = ["owner"]
 # the trackpad that it writes apply only after a new login or a restart. It
 # also says that tap to click then works while the checkbox *Tap to click*
 # stays off: no test checked it.
+#
+# A setup playbook of 2020, for macOS 10.14 and 10.15, writes `Clicking` and
+# `Dragging` of `com.apple.AppleMultitouchTrackpad` in a new account before its
+# first login. It reports that a process wrote both keys back at that login, as
+# the integer 0. The next day, it marks that bug fixed, and reports that the
+# checkbox *Tap to click* was on while a tap did not click, and names
+# `tapBehavior`. On macOS 27.3.1, the `DefaultMultitouchPreferences` of
+# `AppleBluetoothMultitouch.kext` also give these two keys 0.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, add an account with `inframac account add`,
+# apply the records of the trackpad to it before its first login, then log in
+# once. Read the type and the value of `Clicking` and `Dragging` in both domains
+# of the trackpad, and check that a tap clicks.
+# ```
 [[defaults]]
 domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
 key = "Clicking"
@@ -506,6 +521,10 @@ roles = ["owner"]
 # that the change applies only after a restart. In 2021, the same script says
 # that the key does not change the Touch Bar.
 #
+# A setup playbook of 2020 writes `com.apple.Keyboard_fnState` in the global
+# domain, for the same switch. No system binary of macOS 27.3.1 carries that
+# spelling, so the write changes nothing.
+#
 # A report on macOS 26 sets `AppleFnUsageType` to 0, so that a press of the Fn
 # or Globe key alone does nothing. The report says that a change applies at the
 # next login, and that the Fn key still works as a modifier, like with a
@@ -659,6 +678,12 @@ roles = ["owner", "admin", "guest"]
 # of `KeyRepeat` and 12 the default of `InitialKeyRepeat`. A dotfiles
 # repository of 2026 gives 6 and 25 as these defaults: no test checked either
 # pair.
+#
+# A setup playbook of 2020, for macOS 10.14 and 10.15, gives the ends of the
+# sliders: 120 for *Slow* and 2 for *Fast* in `KeyRepeat`, with 300000 for
+# *Off*, and 120 for *Long* and 15 for *Short* in `InitialKeyRepeat`. It counts
+# `InitialKeyRepeat` in milliseconds, which the measure above contradicts. No
+# test checked these ends.
 #
 # ```{todo}
 # In a new `guest` account on a test Mac with macOS 27.3, type a few hundred
