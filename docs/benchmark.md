@@ -187,9 +187,7 @@ On macOS 27.3.1, `/System/Library/FeatureFlags/Domain/LaunchServices.plist` decl
 
 The same template gives a mail and calendar app the schemes `mailto`, `ical` and `webcal`, and the types `public.vcard`, `com.apple.mail.email`, `com.apple.ical.ics` and `com.apple.ical.ics.event`. On macOS 27.3.1, Mail declares `mailto` and opens `com.apple.mail.email`, the type of `.eml` files. Calendar declares `ical` and `webcal`, and opens `com.apple.ical.ics` and `com.apple.ical.vcs`, the types of `.ics` files and of `.vcs` and `.vcal` files. Calendar also declares `com.apple.ical.ics.event` and `com.apple.ical.ics.todo`, which conform to `com.apple.ical.ics` and name no extension. Contacts opens `public.vcard`.
 
-```{todo}
-On a test Mac with macOS 27.3, put a `com.apple.launchservices.secure.plist` with entries for `http`, `https` and `public.html` in `~/Library/Preferences/com.apple.LaunchServices` of a new account, before its first login. Log in, then open a link and an HTML file. If the app of the entries opens both with no dialog, a `default-app` record kind can set the handlers of each account that `account add` creates.
-```
+On a laptop under macOS 27.3.1, a new account got a `com.apple.launchservices.secure.plist` in `~/Library/Preferences/com.apple.LaunchServices` before its first login, with `LSHandlerRoleAll` entries that gave `http`, `https` and `public.html` to Helium. After the login, a link and an HTML file both opened in Helium with no dialog. So a `default-app` record kind can set the handlers of each account that `account add` creates.
 
 ## Activity
 
