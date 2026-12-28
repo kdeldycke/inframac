@@ -154,6 +154,10 @@ def _sip(result: CommandResult) -> bool | None:
     service reports ✋ blocked: launchd keeps the overrides under that
     configuration, as the docstring of `inframac/ops/services.py` says.
 
+    An audit tool of 2026 reads SIP as on when the output holds `enabled`
+    anywhere. It then reads a custom configuration as on, as the line of each
+    protection that stays on ends with `enabled`.
+
     A report says that, on macOS 15, the custom configuration `0x803` reads as
     unknown too. It sets `CSR_ALLOW_UNTRUSTED_KEXTS`, `CSR_ALLOW_UNRESTRICTED_FS`
     and `CSR_ALLOW_UNAUTHENTICATED_ROOT`. The same report says that root stopped

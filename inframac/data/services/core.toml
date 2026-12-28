@@ -174,7 +174,9 @@ first-seen = "27.2.1"
 description = "Draws the login window and every session, Screen Sharing included."
 
 [daemon."com.apple.XProtect.daemon.scan"]
-# On macOS 27.3, the definitions of XProtect sit in `XProtect.bundle`, beside `XProtect.app` in `/Library/Apple/System/Library/CoreServices`. The `CFBundleShortVersionString` of each names its version: on a desktop, 171 for the app and 5380 for the definitions.
+# On macOS 27.3, the definitions of XProtect sit in `XProtect.bundle`, beside `XProtect.app` in `/Library/Apple/System/Library/CoreServices`. The `CFBundleShortVersionString` of each names its version: on a desktop, 171 for the app and 5380 for the definitions. A report on macOS 27.2 found the app at version 170 and the definitions at 5371.
+#
+# On macOS 27.3.1, the bundle ID of `XProtect.app` is `com.apple.XProtectFramework.XProtect`, and that of `XProtect.bundle` is `com.apple.XProtect`. Beside `XProtect`, the `Contents/MacOS` folder of the app holds 25 remediators, programs whose names start with `XProtectRemediator` and end with the name of a family of malware, like `XProtectRemediatorAdload`.
 #
 # On macOS 27.3.1, a second copy of the definitions sits in `/private/var/protected/xprotect/XProtect.bundle`. A report says that, from macOS 15, macOS also installs the updates of the definitions there. On a desktop, both copies had version 5380, and `xprotect version` printed the date of install of the second copy.
 #
@@ -183,6 +185,8 @@ description = "Draws the login window and every session, Screen Sharing included
 # A report of 2021 says that macOS 11 moved `XProtect.plist` and `XProtect.meta.plist` from `/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources` to `XProtect.bundle`. On a laptop under macOS 27.3.1, `CoreTypes.bundle` held no file of XProtect. The `Resources` folder of `XProtect.bundle` held these two files, the YARA rules `XProtect.yara` and `XPScripts.yr`, `gk.db`, `AppProtectionPolicy.plist` and `LegacyEntitlementAllowlist.plist`. `XProtect.plist` listed 94 signatures, each with a `Description`, a `LaunchServices` type of file and a list of `Matches`. `XProtect.meta.plist` also held `PlugInBlacklist`, `JavaWebComponentVersionMinimum`, `GKChecks` and `Version`.
 #
 # A report on macOS 15.3.2 says that XProtect deleted a test file of EICAR when it ran. `log stream --predicate 'subsystem == "com.apple.xprotect"'` showed that `XprotectService` used `XProtect.meta.plist` and `XProtect.yara` of `/var/protected/xprotect/XProtect.bundle`. No report of the detection came to `~/Library/Logs/DiagnosticReports`, where a query tool reads the files whose names hold `XProtect`. On macOS 27.3.1, `CoreServicesUIAgent` carries `XProtectSignatureName` and `LSQuarantineTimeStamp`, the keys that the tool reads in such a file.
+#
+# On macOS 27.3.1, its property list starts it through three XPC activities: a fast scan every 6 hours, a scan every day and a slow scan every week. The last two do not run on battery.
 program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacOS/XProtect"
 starts = ["on an event"]
 added = "15.8.2"
@@ -249,6 +253,8 @@ description = "XProtect and malware removal checks."
 # On macOS 27.3.1, the Sharing pane of System Settings carries a caption for each sharing service that the firewall blocks, like `Remote Login: Blocked by Firewall` and `Remote Application Scripting: Blocked by Firewall`. A report of 2026 that names no version of macOS says that macOS showed it for Remote Apple Events when the firewall turned on while that service was on. On macOS 27.3.1, with Remote Apple Events on, `sudo socketfilterfw --setglobalstate on` added no caption: the Sharing pane, opened after it, showed Remote Login and Remote Application Scripting on, with no `Blocked by Firewall`. *Automatically allow built-in software to receive incoming connections* was on.
 #
 # On macOS 27.3.1, System Settings shows a help text under *Enable stealth mode*. It says that the Mac then does not answer the test apps that use ICMP, like `ping`.
+#
+# On macOS 27.3.1, with the firewall and its stealth mode on, `sysctl` read `net.inet.tcp.blackhole` at 2 and `net.inet.udp.blackhole` at 1. `sysctl -d` describes them as `Do not send RST when dropping refused connections` and `Do not send port unreachables for refused connects`. The binary of `socketfilterfw` carries `sysctlbyname(net.inet.tcp.blackhole): %d` and the same line for `udp`: no test read the two names with stealth mode off.
 #
 # On macOS 27.3.1, the options of the firewall in System Settings > Network > Firewall also hold *Automatically allow built-in software to receive incoming connections* and *Automatically allow downloaded signed software to receive incoming connections*. The help text of the second option says that it allows the software that a valid certificate authority signed. The usage text of `socketfilterfw` gives `--setallowsigned` for the built-in signed apps, and `--setallowsignedapp` for the downloaded signed apps. `--getallowsigned` prints both states, like `Automatically allow built-in signed software ENABLED.`
 #

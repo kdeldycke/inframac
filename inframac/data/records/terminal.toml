@@ -1490,6 +1490,15 @@ roles = ["workstation"]
 # place of `$(cat <<'EOF' ...)`. That `read` exits with 1 at the end of the
 # heredoc, and keeps the last newline.
 #
+# The same `/bin/bash` ends `$(...)` at the `)` of a pattern of `case`. In a
+# test on macOS 27.3.1, with the pattern `apple | plum)` inside `$(...)`,
+# `/bin/bash` and `/bin/sh` printed `syntax error near unexpected token` for
+# that line, ran the command after the pattern, then stopped on `;;` with the
+# same error and the exit code 2. With a `(` before each pattern, like
+# `(apple | plum)`, both ran the `case`. zsh 5.9, `/bin/dash` and `/bin/ksh` ran
+# both forms. A report on macOS 10.15.5 shows the error on `;;`, and moves the
+# `case` into a function.
+#
 # On macOS 27.3.1, under a UTF-8 locale like `en_US.UTF-8` or `C.UTF-8`,
 # `/bin/bash` and `/bin/sh` read the first byte of a character outside ASCII as
 # a part of the name of a variable right before it. In a test, `printf '%s\n'
@@ -2030,6 +2039,11 @@ roles = ["workstation"]
 # `sudo sed -i -- '2s/^/auth sufficient pam_tid.so\n/' /etc/pam.d/sudo`. In a
 # test on a copy of that file, the command exited with 0, put the new line
 # before `auth include sudo_local`, and kept the old file as `sudo--`.
+#
+# A report of 2015 says that only GNU sed reads `\t` as a tab, and that a script
+# that used it failed on macOS. On macOS 27.3.1, `/usr/bin/sed` read `\t` as a
+# tab, in the pattern and in the replacement of an `s` command. Its manual page
+# names `\t` only as the form in which the `l` command prints a tab.
 #
 # On macOS 27.3.1, `/bin/cp -n` exits with 1 when the target exists, and prints
 # nothing: with `-v`, it prints `{target} not overwritten`. So a script under

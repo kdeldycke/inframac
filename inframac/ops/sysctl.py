@@ -35,6 +35,19 @@ value of 16 GB. The values read match. The same report says that on Apple
 silicon, a write of a `kern.maxproc` above that value fails with `EINVAL`, and
 that `kern.ipc.nmbclusters` is read-only: only the boot argument `ncl` sets it.
 
+An audit tool of 2026 compares names of the kernels of BSD with values of its
+own. On macOS 27.3.1, `sysctl` answers `unknown oid` for 14 of them, like
+`security.bsd.see_other_uids`, `security.bsd.hardlink_check_uid`,
+`net.inet.ip.random_id`, `net.inet.tcp.nolocaltimewait` and
+`hw.kbd.keymap_restrict_change`. On a laptop under that version,
+`net.inet.tcp.drop_synfin`, `net.inet.ip.check_interface`,
+`net.inet.ip.redirect`, `net.inet6.ip6.redirect`,
+`net.inet.icmp.drop_redirect`, `net.inet6.icmp6.rediraccept` and
+`net.inet.icmp.bmcastecho` read 1, and `net.inet.ip.sourceroute`,
+`net.inet.ip.accept_sourceroute`, `net.inet.icmp.timestamp` and
+`kern.sugid_coredump` read 0. The notes of `com.apple.alf` give
+`net.inet.tcp.blackhole` and `net.inet.udp.blackhole` with stealth mode on.
+
 Setup scripts also raise the limit of open files with a LaunchDaemon that runs
 `launchctl limit maxfiles {soft} {hard}`. A report on the source of `launchd`
 842 says that `launchd` sets `kern.maxfilesperproc` to the soft limit and

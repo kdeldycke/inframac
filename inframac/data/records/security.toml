@@ -293,7 +293,11 @@ mscp = "os_bonjour_disable"
 # that macOS 13.0 added the restriction `allowUSBRestrictedMode`: at `false`,
 # new USB and Thunderbolt accessories and SD cards connect without an approval,
 # and Lockdown Mode ignores the value. On macOS 27.3.1, `ManagedClient` carries
-# that key.
+# that key. A report of 2017 names `IOUSBMassStorageClass.kext` and
+# `IOFireWireFamily.kext`, in `/System/Library/Extensions`, as the drivers of
+# USB storage and FireWire. On a laptop under macOS 27.3.1, that folder holds
+# `IOUSBMassStorageDriver.kext` and `IOThunderboltFamily.kext`, and neither of
+# the two.
 
 # The root account has no record. On a laptop under macOS 27.3.1,
 # `dscl . -read /Users/root AuthenticationAuthority` printed
@@ -609,7 +613,12 @@ roles = ["workstation"]
 # start a comment. A report of 2018 says that the `/etc/sudoers` of new Macs
 # lacked the line `#includedir /private/etc/sudoers.d`. On macOS 27.3.1,
 # `/etc/sudoers` has the mode 440, with root as owner and `wheel` as group, so
-# an `admin` account cannot read it without `sudo`.
+# an `admin` account cannot read it without `sudo`. The folder `/etc/sudoers.d`
+# has the mode 755, as in `/System/Library/Templates/Data`, the template of the
+# data volume: each account can list the names of its files, but not read the
+# file of this record, of mode 440. A report on macOS 12.0.1 shows a warning on
+# that folder from an audit tool that warns when other accounts have access to
+# it.
 #
 # The same manual page says that `sudo` reads the files of that folder in sorted
 # lexical order: `1_whoops` comes after `10_second`. When several rules match an

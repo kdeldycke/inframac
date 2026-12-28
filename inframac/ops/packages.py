@@ -34,6 +34,15 @@ Homebrew release, which the machine downloads from GitHub and checks against
 default the account of the connection. `formula` installs one formula with
 `brew`, which never runs as root.
 
+Homebrew 7.0.22 stops a command that root runs with
+`Running Homebrew as root is extremely dangerous and no longer supported.`,
+the error that a report of 2017 shows too. Root can still run `brew services`,
+`brew --prefix` and `brew setup-sandbox`, and two commands that run another
+command as an account: `brew as-brew-user`, as the owner of `HOMEBREW_PREFIX`,
+and `brew as-console-user`, as the account at the screen. Their help says that,
+through `sudo`, they trust the owner of the prefix with root: that owner can
+change `brew` and the code that it loads before the switch of accounts.
+
 `homebrew-tap` adds a tap outside the official ones with `brew tap`, from `url`
 when its repository is not named `homebrew-{name}`. It then trusts the formulae
 and casks of the tap that it names, with `brew trust`: Homebrew 7.0.22 loads no

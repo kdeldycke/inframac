@@ -30,6 +30,8 @@ added = "15.8.2"
 # A report on macOS 10.15 read the state of Internet Sharing in `/Library/Preferences/SystemConfiguration/com.apple.nat.plist`: the `Enabled` key of its `NAT` dictionary, and the `Enabled` keys of the `AirPort` and `PrimaryInterface` dictionaries in it. The report also took `sysctl net.inet.ip.forwarding` at 1 as a sign of Internet Sharing, and says that a write of 0 breaks it.
 #
 # On macOS 27.3.1, `/System/Library/LaunchDaemons` holds no `com.apple.InternetSharing.plist`, which a report on macOS 10.9 unloads to turn Internet Sharing off, and `launchd` knows no `com.apple.InternetSharing` service. The property list of this daemon is `com.apple.NetworkSharing.plist`.
+#
+# On macOS 27.3.1, the binary of `InternetSharing` carries the log lines `ip forwarding set to %d` and `ip6 forwarding set to %d`. On a laptop under that version, with the `Enabled` key of the `NAT` dictionary at 0, `net.inet.ip.forwarding` and `net.inet6.ip6.forwarding` read 1, and `launchctl print` showed `runs = 6` for this daemon since the last startup.
 program = "/usr/libexec/InternetSharing"
 starts = ["on demand"]
 added = "15.8.2"
@@ -70,10 +72,15 @@ description = "The DHCPv6 server of Internet Sharing."
 
 [daemon."com.apple.ftp-proxy"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# On macOS 27.3.1, its property list starts it at each connection to port 8021 of `localhost`, as `_ftp`. The manual page of `ftp-proxy` says that it expects an `rdr` rule of the packet filter, which redirects the FTP control connections to it.
+#
+# On macOS 27.3.1, the binary of `/usr/libexec/InternetSharing`, the program of [`com.apple.NetworkSharing`](com.apple.NetworkSharing.md), carries the label of this daemon, the path of its program and `mis_pf_configure_ftp_proxy`. On a laptop under that version, with Internet Sharing off in `com.apple.nat.plist`, an override turned this daemon on, and `launchd` listened on port 8021 of `127.0.0.1` and `::1` for it. No test found what wrote the override.
 program = "/usr/libexec/ftp-proxy"
 starts = ["on demand"]
 disabled = true
 added = "15.8.2"
+description = "Proxies the FTP control connections that a rule of the packet filter redirects to it."
 
 [daemon."com.apple.gssd"]
 program = "/usr/sbin/gssd"

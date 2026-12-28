@@ -476,7 +476,7 @@ Another job than setting up and checking Macs:
 - [Dimble](https://github.com/fif7y/dimble) (~1,600 stars): hides menu bar items and keeps selected Live Activities on macOS 27. Read at `1.2.0-beta.4` (prerelease).
 - [Thaw](https://github.com/thaw-app/Thaw) (~13,400 stars): a menu bar manager for macOS 27. Read at `3.1.0-alpha.1` (prerelease).
 - [osquery](https://github.com/osquery/osquery) (~23,800 stars): reads the state of a host with SQL, and changes nothing. Fleet builds on it. Read at `5.24.1`, its tables for macOS read the firewall, Gatekeeper, the screen lock, the sharing services, the login items, the system extensions and the known Wi-Fi networks, from files, private frameworks and `system_profiler`.
-- [Lynis](https://github.com/CISOfy/lynis) (~16,900 stars): audits the security of a host, and changes nothing.
+- [Lynis](https://github.com/CISOfy/lynis) (~17,100 stars): audits the security of a host, and changes nothing. Read at `3.1.7`, 9 of its shell tests are for macOS alone: they check SIP, FileVault, the application firewall, the outbound firewalls, the EFI boot file and two `launchd` labels, and list the apps and the ports of MacPorts. Its other 325 tests are for any OS, and read the files and commands of Unix, like `sysctl` names, the files of `sudo` and the configuration of `sshd`.
 - [mackup](https://github.com/lra/mackup) (~15,400 stars): copies or links the setting files of apps to a synced folder.
 - [mas](https://github.com/mas-cli/mas) (~12,400 stars): installs apps of the Mac App Store.
 - [m-cli](https://github.com/rgcr/m-cli) (~9,900 stars): one command per setting, with no desired state.
