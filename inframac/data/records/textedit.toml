@@ -42,6 +42,11 @@ gates = ["full-disk-access"]
 # five keys: no test checked them.
 
 # Open and save files as UTF-8 in TextEdit
+#
+# In the SDK of macOS 27.3, `NSString.h` gives 4 to UTF-8, 5 to ISO Latin 1, 10
+# to UTF-16 and 30 to Mac OS Roman. A preferences app of 2026 gives 5 to UTF-16,
+# 10 to Mac OS Roman and 30 to ISO Latin 1 instead: no test checked which list
+# TextEdit follows.
 [[defaults]]
 domain = "com.apple.TextEdit"
 key = "PlainTextEncoding"

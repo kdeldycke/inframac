@@ -16,9 +16,17 @@ restart = ["Activity Monitor"]
 # - `106`: Inactive Processes
 # - `107`: Windowed Processes
 #
+# On macOS 27.3.1, the View menu of Activity Monitor gives its items these
+# values as tags, and four more: 108 to *Selected Processes*, 109 to
+# *Applications in Last 12 Hours*, 110 to *GPU Processes* and 111 to *Processes,
+# by GPU*.
+#
 # A setup script of 2020 sets this key to 0, and says that 0 shows all the
 # processes. The list above lacks 0: no test checked what Activity Monitor of
-# macOS 27.3.1 shows for it.
+# macOS 27.3.1 shows for it. A preferences app of 2026 also gives 0 to *All
+# Processes*, then 1 to *My Processes*, 2 to *System Processes*, 5 to *Selected
+# Processes* and 100 to *Windowed Processes*: the tags of the View menu
+# contradict its values 1, 2, 5 and 100.
 #
 # On a server under macOS 27.3.1, View > System Processes wrote 103 to this
 # key at once. So the record sets the key once, then leaves it to the person.
@@ -68,6 +76,10 @@ restart = ["Activity Monitor"]
 # - `1`: Very often (1 sec)
 # - `2`: Often (2 sec)
 # - `5`: Normally (5 sec)
+#
+# On macOS 27.3.1, the Update Frequency menu of Activity Monitor gives its items
+# these values as tags. A preferences app of 2026 says that 2 is the default: no
+# test checked it.
 [[defaults]]
 domain = "com.apple.ActivityMonitor"
 key = "UpdatePeriod"
@@ -97,6 +109,11 @@ restart = ["Activity Monitor"]
 # - `3`: Disk Activity
 # - `5`: CPU Usage
 # - `6`: CPU History
+#
+# On macOS 27.3.1, the Dock Icon menu of Activity Monitor offers the five items
+# of this list, and none for the memory. A preferences app of 2026 gives 1 to
+# the network, 2 to the disk, 3 to the memory and 5 to the CPU history: no test
+# checked which value each item writes.
 [[defaults]]
 domain = "com.apple.ActivityMonitor"
 key = "IconType"

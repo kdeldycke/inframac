@@ -512,6 +512,19 @@ roles = ["owner"]
 
 # Menu bar clock. `ShowDate` is a three-state enum, not a boolean: 0 shows the
 # date when the menu bar has room for it, 1 always, 2 never.
+#
+# A preferences app of 2026 restarts Control Center after a write of a key of
+# this domain. It says that from macOS 11, Control Center draws the clock and
+# the battery of the menu bar, and that on macOS 27, a restart of
+# `SystemUIServer` showed no change of the clock. No test checked whether the
+# clock shows a change without a restart.
+#
+# ```{todo}
+# On a test Mac with macOS 27.3, add a record of `ShowSeconds` at `true` to the
+# machine file, and apply `defaults:com.apple.menuextra.clock:ShowSeconds` with
+# `--only`. If the clock shows the seconds only after `killall ControlCenter`,
+# give the records of the clock `restart = ["ControlCenter"]`.
+# ```
 [[defaults]]
 domain = "com.apple.menuextra.clock"
 key = "FlashDateSeparators"

@@ -447,11 +447,12 @@ roles = ["owner"]
 # A setup script of 2026 sets this key to 1, and says that Tab then moves only
 # between text boxes and lists. A setup of 2025 sets it to 2. A dotfiles
 # repository of September 2026 also sets it to 2, and says that macOS 14 and
-# later ignore the value 3. A report of 2014 picks *All controls* at the bottom
-# of the Shortcuts tab of the Keyboard pane, and says that Space then presses
-# the button that has the focus in a dialog. On macOS 27.3.1, Keyboard settings
-# call the setting *Keyboard navigation*: no test checked the value that it
-# writes.
+# later ignore the value 3. A preferences app of 2026 gives 0 to *Text boxes and
+# lists only* and 2 to *All controls*, and says that macOS 12 and earlier used 3
+# for *All controls*. A report of 2014 picks *All controls* at the bottom of the
+# Shortcuts tab of the Keyboard pane, and says that Space then presses the
+# button that has the focus in a dialog. On macOS 27.3.1, Keyboard settings call
+# the setting *Keyboard navigation*: no test checked the value that it writes.
 #
 # ```{todo}
 # On a test Mac with macOS 27.3, turn *Keyboard navigation* on, then off, in the
@@ -562,8 +563,9 @@ roles = ["owner"]
 #
 # In December 2026, a dotfiles repository changed `AppleFnUsageType` from 2 to
 # 3, and `AppleDictationAutoEnable` from 0 to 1, in one change on the Fn key
-# and dictation. No test checked which choice of the Keyboard settings writes
-# the value 2 or 3.
+# and dictation. A preferences app of 2026 gives 0 to *Do Nothing*, 1 to *Change
+# Input Source*, 2 to *Show Emoji & Symbols* and 3 to dictation. No test checked
+# which choice of the Keyboard settings writes the value 2 or 3.
 #
 # A setup script of 2020 sets `AppleDictationAutoEnable` of
 # `com.apple.HIToolbox` to 1, so that a double press of the Fn key starts

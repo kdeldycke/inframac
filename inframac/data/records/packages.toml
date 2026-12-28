@@ -190,6 +190,12 @@
 # with no type flag, so as the string `0`, to hide the welcome window of Xcode.
 # The script marks that write as untested: no test checked it.
 #
+# A preferences app of 2026 lists two more keys of `com.apple.dt.Xcode`.
+# `ShowBuildOperationDuration` at `true` shows the time of each build in the
+# activity viewer of Xcode. `IDEAdditionalCounterpartSuffixes` lists more
+# suffixes of file names, like `ViewModel`, by which Xcode finds the counterpart
+# of a file. No test checked them.
+#
 # A dotfiles repository of 2026 sets `ScreenShotSaveLocation` of
 # `com.apple.iphonesimulator` to a folder of the Desktop, for the screenshots
 # that Simulator takes. Simulator ships with Xcode: no test checked the key.
