@@ -165,6 +165,10 @@ roles = ["desktop", "owner"]
 # keys of the script. Its settings offer *leave archive alone*, *move archive to
 # Trash* and *delete archive* for *After expanding:*: no test checked which keys
 # these choices write.
+#
+# A setup script of 2014 also sets `dearchive-move-after` to `~/.Trash`. Its
+# comments give `/dev/null` to delete the archive, and `.`, the default, to
+# leave it alone.
 
 # A setup script of 2026 sets `hasShownWelcomeScreen` and
 # `AutoSortChecklistAlertShown` of `com.apple.Notes` to `true`, to skip the

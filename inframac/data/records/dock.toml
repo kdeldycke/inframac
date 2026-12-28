@@ -323,7 +323,8 @@ restart = ["Dock"]
 # of the Desktop & Dock pane and the shared cache: no test checked it.
 #
 # To reset Launchpad, setup scripts delete the files `*-*.db` of
-# `~/Library/Application Support/Dock`. On a laptop under macOS 27.3.1, one
+# `~/Library/Application Support/Dock`. A report on macOS 10.12 says that it
+# found no database of Launchpad there. On a laptop under macOS 27.3.1, one
 # account held no such folder. Other setup scripts carry a command that sets
 # `ResetLaunchPad` to `true`, then restarts the Dock: a scan cannot tell for a
 # key of 14 bytes.

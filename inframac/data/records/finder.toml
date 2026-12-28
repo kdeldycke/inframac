@@ -699,6 +699,9 @@ tested = { "27.2.1" = "works" }
 # `InfoWindowOpenWithView`. In the same way, it carries `MetaData` after
 # `InfoWindowMoreInfoView`, `Comments` after `InfoWindowCommentsView` and
 # `Preview` after `InfoWindowPreviewView`. No test checked these three keys.
+# A setup script of 2014 also writes `Comments`, `MetaData` and `Name` at
+# `false`, to keep these panes closed. Finder of macOS 27.3.1 carries
+# `InfoWindowNameView`, but a scan cannot tell for `Name`, a key of 4 bytes.
 [[defaults]]
 domain = "com.apple.finder"
 key = "FXInfoPanesExpanded"

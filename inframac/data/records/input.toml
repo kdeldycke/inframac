@@ -855,7 +855,8 @@ roles = ["owner", "admin", "guest"]
 # that the keyboard of a MacBook lights up in low light, and `kDimTime` to 300,
 # so that the light goes off after 5 minutes without use. No test checked them,
 # and a scan cannot tell for keys of 4 and 8 bytes. A setup script of 2026 calls
-# both keys obsolete, and drops them.
+# both keys obsolete, and drops them. Another one dropped them in 2014, in a
+# commit that says that they did not work on OS X 10.9.
 #
 # A setup script of 2026 sets that delay as root, with `Keyboard Dim Time` at 30
 # in `/var/root/Library/Preferences/com.apple.CoreBrightness.plist`, then

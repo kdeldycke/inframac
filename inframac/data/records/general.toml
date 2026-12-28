@@ -96,8 +96,11 @@ roles = ["owner"]
 # Setup scripts write three keys of the global domain that no system binary of
 # macOS 27.3.1 carries, so a write of them changes nothing. A script of 2013
 # sets `AppleEnableMenuBarTransparency` to `false`, for a menu bar that is not
-# translucent. A script of 2016 writes `AppleInterfaceTheme` with the value
-# `Dark`, for a dark menu bar and Dock. A script of 2019 sets
+# translucent. Another script replaced it in 2014 with `reduceTransparency` of
+# `com.apple.universalaccess` at `true`. Its comment says that on OS X 10.10,
+# this turns off the transparency of the menu bar and of other parts. A script
+# of 2016 writes `AppleInterfaceTheme` with the value `Dark`, for a dark menu
+# bar and Dock. A script of 2019 sets
 # `CGFontRenderingFontSmoothingDisabled` to `false`, to turn subpixel
 # antialiasing back on. A configuration file of 2020 gives that command for
 # screens that are not Retina, on macOS 10.14 and later, and says that it
@@ -109,7 +112,8 @@ roles = ["owner"]
 # macOS 27.3.1 carries that key either, so the write changes nothing.
 #
 # A command-line tool of 2019 set `NSFullScreenDarkMenu` of the global domain to
-# the same value as its dark mode. No system binary of macOS 27.3.1 carries that
+# the same value as its dark mode. A setup script of 2013 sets it to `true`, for
+# a dark menu bar in full screen. No system binary of macOS 27.3.1 carries that
 # key either, so the write changes nothing.
 
 # Setup scripts set `AppleFontSmoothing` of the global domain to 1 or 2, for
@@ -118,8 +122,18 @@ roles = ["owner"]
 # the weight of the strokes. A setup playbook of 2020 gives the key five
 # values: 0 for off, then 1 to 4 for minimal, medium, smoother and strong. A
 # preferences app of 2026 gives it four: 0 for off, then 1 to 3 for light,
-# medium and strong. No test checked them. A script of 2023 sets the key to 0 in
-# the global domain of the current host, to turn font smoothing off. A setup of
+# medium and strong. No test checked them. A report of 2016 on macOS 10.12
+# compared screenshots of each value, in the domain of one app. It says that 1
+# to 3 draw subpixel colors, and that 0 and any value from 4 up draw none. It
+# says that 2 is the default since OS X 10.11, and that 3 was the default
+# before. On OS X 10.11, the General pane holds the box
+# *Use LCD font smoothing when available*. A report on that version found no
+# `AppleFontSmoothing` in the global domain, and `AppleAntiAliasingThreshold` at
+# the value 4. There, a write of 2 in the global domain of the current host
+# showed that box as mixed. The report says that `AppleAntiAliasingThreshold`
+# takes the font size from which text gets antialiasing: no test checked it. A
+# script of 2023 sets the key to 0 in the global domain of the current host, to
+# turn font smoothing off. A setup of
 # 2026 does the same, and deletes the key to turn it on again. It says that an
 # app reads the change when it opens again, and also that the change needs a new
 # login: no test checked which one holds. A script of 2015 sets it to 0 in
@@ -159,7 +173,9 @@ roles = ["owner"]
 # second.
 
 # Setup scripts set `AppleAquaColorVariant` of the global domain to 6, for the
-# Graphite accent color. A setup script of 2015 resets the appearance to Blue,
+# Graphite accent color. A setup script of 2013 pairs it with
+# `0.780400 0.815700 0.858800` in `AppleHighlightColor`, for the Graphite
+# highlight color. A setup script of 2015 resets the appearance to Blue,
 # the default: it writes 1, then deletes the key. On macOS 27.3.1, Music, TV and
 # the shared cache carry that key, and the Dock and WindowManager carry
 # `AppleAccentColor`. A setup script of 2026 sets `AppleAccentColor` to 5, for a
@@ -355,14 +371,18 @@ content = '''
 # with the key at 0, a document renamed in the menu of its window title kept its
 # old name after Return, and that the key seemed to change nothing else. A
 # second setup script stopped writing it in 2020. It says that the key at
-# `false` broke the color inputs of Safari, and names no version of macOS.
+# `false` broke the color inputs of Safari, and names no version of macOS. A
+# third setup script dropped it in 2014, in a commit that says that it did not
+# work on OS X 10.9.
 #
 # ```{todo}
 # In a `guest` account of macOS 27.3 with this record, rename a TextEdit
 # document in the menu of its window title, then press Return. Then click the
 # color input of a web page in Safari, and pick a color. If the file keeps its
 # old name, or the input keeps its old color, retire this record, with the
-# result in `tested`.
+# result in `tested`. Then open a new TextEdit window with the key at `false`,
+# and again with no key. If both windows open the same way, retire this record
+# too.
 # ```
 [[defaults]]
 domain = "NSGlobalDomain"
@@ -458,6 +478,12 @@ roles = ["admin", "guest"]
 # window. On a server under macOS 27.3.1, the switch *Show window title icons*
 # of the Display settings of the Accessibility pane was off in a test account
 # that held no such key. When on, the switch wrote `true` to the key.
+
+# A setup script of 2014 sets `increaseContrast` of `com.apple.universalaccess`
+# to `true`, for high contrast on OS X 10.10. On macOS 27.3.1, the Dock,
+# App Store, Weather and the shared cache carry that key. The Display settings
+# of the Accessibility pane offer *Increase contrast*: no test checked which
+# keys that switch writes.
 
 # Show borders for the `admin` accounts: with the black wallpaper and the
 # reduced transparency, a plain look for an account that serves maintenance
