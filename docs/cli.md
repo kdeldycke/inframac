@@ -64,8 +64,10 @@ The drift checker leaves out 17 keys by name. It says that macOS writes them the
 | `com.apple.screencapture`  | `visual-intelligence-hint-count`            | not set              |
 | `com.apple.systemuiserver` | `last-analytics-stamp`                      | `float`              |
 
+A report of May 2021 says that the Dock raises `mod-count` at a move of one of its icons, even one that changes nothing that matters, at a write of a script that changes none of its items, and when an upgrade of macOS adds apps to the Dock. A Dock library of 2019 to 2024 reads `mod-count`, `recent-apps` and `trash-full`, and never writes them. On a laptop under macOS 27.3.1, the domain of the Dock held the three keys, and the Dock carries them.
+
 ```{todo}
-On a test Mac with macOS 27.3, run `inframac learn --domain com.apple.dock`, and change the size of the Dock. If `learn` prints `mod-count` beside `tilesize`, make `learn` leave out the keys of this table. Two exports before the change do not show a counter that changes only when a setting changes.
+On a test Mac with macOS 27.3, run `inframac learn --domain com.apple.dock`, and change the size of the Dock. If `learn` prints `mod-count` beside `tilesize`, make `learn` leave out the keys of this table. Two exports before the change do not show a counter that changes only when a setting changes. In the same run, put a file in the empty Trash, and open an app that the Dock does not hold while the Dock shows recent apps: if `learn` prints `trash-full` or `recent-apps`, leave them out too.
 ```
 
 ### Scheduled drift runs

@@ -484,6 +484,7 @@ Other tools that do one thing:
 - [Carthage](https://github.com/Carthage/Carthage) (~15,100 stars): builds and downloads dependencies for Cocoa applications. Read at `0.40.0`.
 - [launchd-ui](https://github.com/azu/launchd-ui) (~180 stars): an app that lists the `launchd` jobs that `~/Library` and `/Library` hold, and starts, stops, schedules, edits and creates those of the account. Read at `v1.4.2`.
 - [LaunchManager](https://github.com/Sean10000/LaunchManager) (~140 stars): an app that lists the `launchd` jobs that `~/Library` and `/Library` hold, and loads, starts, stops, edits, imports and creates them. Read at `v1.8.1`, it also edits the crontabs, starts and stops the services of Homebrew, and lists the TCP ports that listen.
+- [docklib](https://github.com/homebysix/docklib) (~120 stars): a Python library that reads and edits the items and the settings of the Dock of the current account. Read at `v2.0.0`.
 - [pylaunchd](https://github.com/glowinthedark/pylaunchd) (~80 stars): an app that lists the `launchd` services of the `system` domain and of the `user` and `gui` domains of the account, with what `launchctl print` says of each. It starts, stops, enables and disables a service, and opens its property list in an editor. Read at `v0.2`.
 
 Setup scripts and collections:

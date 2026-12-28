@@ -43,6 +43,12 @@ first-seen = "27.2.1"
 #
 # On macOS 27.3.1, its manual page says only that it provides the Dock. Its binary also carries the names of Mission Control and of the Spaces, like `enterExitMissionControl` and `ManagedSpace`, and the keys of the hot corners, like `wvous-tl-corner`.
 #
+# A Dock library of 2018 to 2024 writes the domain `com.apple.dock` while this agent is unloaded. It runs `launchctl unload` on `/System/Library/LaunchAgents/com.apple.Dock.plist`, writes the domain, then runs `launchctl load` on that file and `launchctl start com.apple.Dock.agent`. Its comment says that the Dock then cannot change the domain during the write. A report of 2018 says that the unload failed with `Could not find domain for` when a process of root ran the library with `sudo -u` for the account. A report of 2019 says that the Dock did not come back until a restart of the Mac, after the library failed during the write.
+#
+# ```{todo}
+# Test on a Mac that inframac manages, under macOS 27.3.1, whether the Dock writes over a change to `persistent-apps` made while it runs: add a tile with `defaults write`, drag an icon of the Dock, then run `killall Dock`. If the tile is gone, make `apply` stop this agent before it writes a record that restarts the Dock, and start it after.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 80 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock"
 starts = ["kept alive", "on demand"]

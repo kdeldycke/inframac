@@ -91,6 +91,14 @@ restart = ["Dock"]
 # filled the screen on a Mac under macOS 27.0.1 whose global domain held
 # `Fill`, and that `Maximize` is the *Zoom* of System Settings, which often
 # only fits the window to its content.
+#
+# The Dock payload of the device management reference of macOS 27.3 sets this
+# action with `dblclickbehavior`, from macOS 10.15, to `minimize`, `maximize`
+# or `none`, and locks it with `dblclickbehavior-immutable`. A Dock library of
+# 2019 writes `dblclickbehavior` in the domain of the Dock of the account. On
+# macOS 27.3.1, ManagedClient, which applies the profiles, is the only system
+# binary that carries that key, and the Desktop & Dock pane carries the lock:
+# no test checked a write of `dblclickbehavior` with `defaults`.
 
 # Enable spring loading for all Dock items
 [[defaults]]
@@ -142,6 +150,10 @@ restart = ["Dock"]
 # A report of 2018 on macOS 10.14 says the same of each run of the `code`
 # command of Visual Studio Code 1.28.0, and Visual Studio Code closed it as
 # fixed in September 2021.
+#
+# A report of April 2019 says that `show-recents` is not available before
+# macOS 10.14. The Dock payload of the device management reference of
+# macOS 27.3 also gives 10.14 as the version that added that key.
 [[defaults]]
 domain = "com.apple.dock"
 key = "show-recents"
@@ -443,6 +455,14 @@ restart = ["Dock"]
 # then `killall Dock`. The delete also removes `version`: no test checked that
 # the Dock then writes the default apps again.
 #
+# The Dock payload of the device management reference of macOS 27.3 adds
+# `AllowDockFixupOverride`, from macOS 10.12, which only a device profile can
+# set. At `true`, the first login of a new or migrated account uses the file
+# `/Library/Preferences/com.apple.dockfixup.plist`, and the key changes
+# nothing for the other accounts. On macOS 27.3.1, the shared cache and
+# `DockUpdater`, a plugin of `/System/Library/CoreServices/UAUPlugins`, carry
+# that key: no test checked such a file.
+#
 # The tile of Safari names the folder of the app in its cryptex. A setup script
 # of May 2026 does the same, and says that the Dock cannot follow the link
 # `/Applications/Safari.app`, and shows a question mark for its tile. On
@@ -472,8 +492,12 @@ restart = ["Dock"]
 # A setup script of 2026 adds an app to `persistent-apps` only when the app
 # exists, so that the Dock shows no tile with a question mark. That dotfiles
 # repository also removes the tile of an app once it stops installing the app,
-# in a commit that calls that tile a ghost. No test checked what the Dock of
-# macOS 27.3.1 shows for the tile of a missing app.
+# in a commit that calls that tile a ghost. A report on macOS 10.15 says that
+# the Dock showed question marks for the apps of macOS that a script added by
+# their paths in `/Applications`, like System Preferences: from that version,
+# these apps are in `/System/Applications`, though they appear in
+# `/Applications`. No test checked what the Dock of macOS 27.3.1 shows for the
+# tile of a missing app.
 #
 # ```{todo}
 # On a test Mac with macOS 27.3, apply this record in a new account where one of
@@ -510,6 +534,19 @@ roles = ["workstation", "owner"]
 # cannot remove. `contents-immutable` turns off every change to the Dock. A
 # profile installed by hand can hold this payload.
 #
+# The reference locks most settings of the payload with a key of its own, like
+# `size-immutable` for the size slider. A Dock library of 2019 writes
+# `magnification-immutable`, `orientation-immutable`, `show-recents-immutable`
+# and `show-progress-indicators`. No system binary of macOS 27.3.1 carries
+# these four keys, so a write of them changes nothing. The reference names the
+# locks of these settings `magnify-immutable`, `position-immutable` and
+# `showrecents-immutable`, and holds no `show-progress-indicators`, only
+# `show-process-indicators` and its lock `showindicators-immutable`. The
+# Desktop & Dock pane of macOS 27.3.1 carries these four locks. It also carries
+# `minintoapp-immutable`, the lock of `minimize-to-application` in the
+# reference, and the Dock carries `minimize-to-application-immutable`, the name
+# that this library writes.
+#
 # The reference names three tile types: `file-tile`, `directory-tile` and
 # `url-tile`. A report on macOS 10.12 also puts `spacer-tile` items between the
 # apps of `static-apps`, and gives a folder item of `static-others` the path
@@ -522,6 +559,12 @@ roles = ["workstation", "owner"]
 # then restarts the Dock: no test checked it on macOS 27.3.1. A setup of 2017
 # for macOS 10.12 appends them to `persistent-others` too, with an empty
 # `tile-data`.
+#
+# A Dock library of 2019 writes a `url-tile` with a `label` and a `url` table in
+# its `tile-data`, where a file tile holds a `file-label` and a `file-data`
+# table. Both tables hold `_CFURLString` and `_CFURLStringType` at 15. A report
+# of 2019 says that a link added to the Dock by hand became such a tile. The
+# reference gives `url` as a string, for the items of a profile.
 #
 # A report of July 2015, which names no version of macOS, says that a folder
 # added to `persistent-others` with no `tile-type` showed as a plain alias, with
@@ -537,6 +580,17 @@ roles = ["workstation", "owner"]
 # at -1. The Dock of macOS 27.3.1 carries `displayas` and `preferreditemsize`,
 # and the `add-doc` list gives neither to `~/Downloads`: no test checked what
 # they change.
+#
+# A Dock library of 2018 gives the meaning of the values of a folder tile.
+# `arrangement` sorts its items by name (1), date added (2), date modified (3),
+# date created (4) or kind (5). `displayas` shows the folder as a stack (0) or
+# as a folder (1). `showas` opens it as a fan (1), a grid (2), a list (3), or
+# automatically (0). The menu of a folder tile in the Dock of macOS 27.3.1
+# offers these choices under *Sort by*, *Display as* and *View content as*. By
+# these values, the `add-doc` list sorts `~/Downloads` by date added and opens
+# it as a fan. On a laptop under macOS 27.3.1, the Downloads tile also held
+# `displayas` at 0 and `preferreditemsize` at -1. No test checked these values
+# against the menu.
 #
 # A setup script of 2014 names each app of `persistent-apps` by its path, with
 # `_CFURLStringType` at 0, where the records give a `file://` URL with 15: no
@@ -579,6 +633,13 @@ roles = ["workstation", "owner"]
 # returns for an app on that version. A setup engine of November 2025 writes
 # such a bookmark of the app in each tile that it adds. The records write no
 # `book`: no test checked whether the Dock adds one to such a tile.
+#
+# On a laptop under macOS 27.3.1, each tile of these two arrays also held
+# `file-mod-date` and `parent-mod-date`, two integers, and `is-beta` at false.
+# The Dock of that version carries the three keys. A Dock library of April
+# 2024 says that `is-beta` is new in the tiles of macOS 14. The records write
+# none of the three: no test checked whether the Dock adds them to such a
+# tile.
 #
 # Until September 2026, a setup tool gave each tile that it added a `GUID`: a
 # random integer from 1000000000 to 9999999999 that no other tile held. It said
