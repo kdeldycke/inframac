@@ -796,6 +796,67 @@ tested = { "27.2.1" = "works" }
 # picture. So it puts its pictures in a folder whose path changes with their
 # content. No test checked it.
 #
+# An app sets the picture of a display with `setDesktopImageURL(_:for:options:)`
+# of `NSWorkspace`. The SDK of macOS 27.3 declares this call with no
+# deprecation. A report of February 2024 says that a dynamic HEIC picture that a
+# person made, with a light and a dark frame, did not follow a change of the
+# mode after this call. The call worked after the person had picked the picture
+# once in System Settings. A reply of October 2025 says that it still failed on
+# macOS 15.7.1, and worked on macOS 26.0. A report of February 2026 says the
+# same as the dotfiles repository above: a new file at the same path kept the
+# old picture after this call. A new name changed it, and `killall cfprefsd` did
+# not.
+#
+# A reply of December 2020 says that this call needs no access of Privacy &
+# Security. A read of the picture through Finder needs the access to send Apple
+# events to Finder, and a report on macOS 10.15 says that Finder gave a wrong
+# picture, and failed with more than one display. Reports on macOS 10.14.2 and
+# 10.15.6 say that the call changes the active Space only. Replies of 2019 to
+# 2025 say that Apple offers no API for the other Spaces. A report of 2022 says
+# that an app in full screen has a Space of its own: a picture set then stays in
+# that Space, and the display shows its old picture again when the app leaves
+# full screen.
+#
+# A script of May 2022 says that on macOS 12, the call seemed to fail through
+# `sudo -u` beside `launchctl asuser {uid}`. So it runs the call as root through
+# `launchctl asuser {uid}` alone, and says that this still sets the picture of
+# the account.
+#
+# A reply of August 2020 says that the path of a folder makes macOS show the
+# pictures of the folder in turn, in a random order. It found no way to set the
+# interval but the settings pane. A report of November 2023 says that
+# `desktopImageURL(for:)` then returns the folder, not the picture on the
+# screen. On macOS 27.3.1, the strings of `WallpaperImageExtension` name the
+# intervals of *Shuffle*: from *Every 5 Seconds* to *Every Day*, then *On Login*
+# and *On Wakeup*.
+#
+# The options of the call set the scaling and the color around the picture. A
+# tool of 2020 for macOS 10.15 found the `NSImageScaling` value 1 for *Stretch
+# to Fill Screen*, 2 for *Center* and 3 for *Fit to Screen*, and no value for
+# *Fill Screen*. The header of the SDK of macOS 27.3 says that with no value,
+# the picture scales up or down and shows whole, unless an option allows
+# clipping. No value of `NSImageScaling` gives *Tile*, the fifth choice that the
+# strings of `WallpaperImageExtension` of macOS 27.3.1 name. A report on macOS
+# 14.0 to 14.2 says that the options held no color there, and that a set of the
+# color or of the scaling reset the color of the Wallpaper pane to the default
+# blue. A reply says that macOS 15.4 fixed it, and a report on macOS 15.5 read
+# back each color that it set.
+#
+# A report of May 2026 that names no version of macOS says that macOS keeps a
+# scaling for each picture: a change of the picture alone brought back the
+# scaling of that picture. It adds that a set of the scaling from a script did
+# not always apply, or that a read of the options then gave the old scaling. A
+# report on macOS 27.2.1 set the scaling with the current picture, then set a
+# new picture. The new picture showed for a split second, then the old one came
+# back, at the first login of a new account and at later logins.
+# `WallpaperImageExtension` logged that it failed to create the image. A set of
+# the new picture alone worked, and so did the same calls run again a few times.
+#
+# A guide of 2024 says that a file that is not a picture brings back the default
+# wallpaper. A report of May 2025 says that after the call, a script found no
+# path of the picture in the store. On macOS 27.2.1, `WallpaperAgent` writes the
+# store back only when it stops: see the records above.
+#
 # A setup script of 2015 sets the picture of a new account in
 # `~/Library/Application Support/Dock/desktoppicture.db`, with `sqlite3` and
 # `UPDATE data SET VALUE = '{path}'`, then restarts the Dock. A report on OS X
@@ -860,6 +921,13 @@ tested = { "27.2.1" = "works" }
 # holds one folder per account, named by the UUID of the account. Each folder
 # belongs to its account and to the group `_securityagent`, with the mode 750.
 # The folder of one account held no file.
+#
+# A report of October 2022 says that a picture set with `NSWorkspace` also
+# showed on the lock screen. A reply of March 2023 says that the lock screen
+# shows the picture of the account that is logged in, and the default picture of
+# macOS when no account is. On macOS 27.3.1, the daemon
+# `com.apple.wallpaper.export` keeps a picture of the wallpaper of each account
+# in `/var/db/Wallpapers`, and on the Preboot volume.
 #
 # The same setup adds folders of pictures to the Desktop pane of System
 # Preferences: it writes their paths in `UserFolderPaths` of the

@@ -787,7 +787,10 @@ roles = ["workstation"]
 # test with zsh 5.9 under macOS 27.3.1, with `ZDOTDIR` set to a folder whose
 # `.zshenv` printed a line, `zsh -c` ran that file, and `zsh --no-rcs -c` did
 # not. The manual page of `zshoptions` says that with `RCS` off, zsh still reads
-# `/etc/zshenv`, which macOS does not ship.
+# `/etc/zshenv`, which macOS does not ship. A reply of May 2024 says that the
+# `postinstall` script of a package, which the installer runs as root, allowed
+# the same escalation with `#!/bin/zsh`, and that macOS 14.5 changed PackageKit
+# to block it.
 #
 # On macOS 27.3.1, `/etc/paths` lists `/usr/local/bin`,
 # `/System/Cryptexes/App/usr/bin`, `/usr/bin`, `/bin`, `/usr/sbin` and `/sbin`.

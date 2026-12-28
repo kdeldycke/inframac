@@ -13,10 +13,16 @@ removed = "26.7.2"
 description = "Downloads the Aerial wallpapers and screen savers."
 
 [daemon."com.apple.wallpaper.export"]
+# On a laptop under macOS 27.3.1, `/var/db/Wallpapers` held a folder for each account and one for `_mbsetupuser`, named by the `GeneratedUID` of the account. Each held a `Wallpaper.png` and a `Metadata.plist` that root owns. The metadata holds the choice of the account under `Content`, as its store does, with `IsSystemDefault` and the `BuildVersion` of macOS. The Preboot volume held a copy of each folder, in `/System/Volumes/Preboot/{UUID}/var/db/Wallpapers`. The binary logs `Successfully exported wallpaper to %s` and `Updating preboot.`
+#
+# On request, it also marks the files of `/Library/Application Support/com.apple.idleassetsd`, where [`com.apple.idleassetsd`](com.apple.idleassetsd.md) kept the aerials, as purgeable, so that CacheDelete can free their space.
+#
+# On the same laptop, the `Wallpaper.png` of an aerial wallpaper held 3840 by 2160 pixels, in 9.5 MB.
 program = "/usr/libexec/wallpaperexportd"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Writes a picture of the wallpaper of each account to `/var/db/Wallpapers` and to the Preboot volume."
 
 [agent."com.apple.wallpaper.agent"]
 # It writes its store back when it stops: a run that stops it leaves the black wallpaper of the `admin` and `guest` accounts to a second run. So no record turns it off.
@@ -24,6 +30,8 @@ first-seen = "27.2.1"
 # On macOS 27.3, each account keeps the aerial wallpapers and screen savers in `~/Library/Application Support/com.apple.wallpaper/aerials`, in the folders `manifest`, `thumbnails` and `videos`.
 #
 # A report of June 2026 that names no version of macOS says that once a cleaner deleted `thumbnails`, System Settings showed a cloud icon on each aerial wallpaper, until macOS downloaded its picture again.
+#
+# A report on macOS 27.2.1 shows its cache of drawn pictures in `~/Library/Containers/com.apple.wallpaper.agent/Data/Library/Caches/com.apple.wallpaper.caches`, in a folder for each extension, like `extension-com.apple.wallpaper.extension.image`. A picture set with `NSWorkspace` had a bitmap there, named by a SHA-256 hash and a size in pixels, like `{hash}-3024-1964-0-{hex}.bmp`. A delete of that file did not stop the new picture from going back to the old one. On a laptop under macOS 27.3.1 with an aerial wallpaper, the cache held an empty folder for the aerials of macOS and one for a third-party extension.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 65 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/WallpaperAgent.app/Contents/MacOS/WallpaperAgent"
