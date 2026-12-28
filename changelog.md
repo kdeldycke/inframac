@@ -23,6 +23,7 @@
 - Run `capture` and `learn` on this Mac when no HOST and no inventory are given, with no account or host name in their output.
 - Print the fingerprint of the host key that `bootstrap` pins, and whether its SSH session has full disk access.
 - Report the Screen Sharing `remote-access` record ✋ blocked while its agent lacks the permissions that only the switch of System Settings gives.
+- Give the command that opens its list of Privacy & Security in the note of a blocked `privacy` or `login-item` record.
 - Draw the logo of inframac when `inframac --version` prints in color.
 - Show `system` as the account of a record of the whole machine, like a daemon, in the report and on the status page.
 - Add a *macOS default* fact to the page of each service: on, off, or set by a feature flag, from the new `disabled` and `disabled-flags` keys of the catalog.
@@ -67,6 +68,7 @@
 - Fix the `sshd_config.d` records of the `server` role, whose check failed on a Mac with no SSH host key, like one that applies them to itself before Remote Login is on.
 - Fix the secondary click records of the `owner` role, which mixed the values of the bottom right corner into *Click or Tap with Two Fingers*, and wrote one domain of the trackpad alone.
 - Fix `formula` records that name a formula by an alias, like `python`, or by its full name, which `check` read as absent at each run.
+- Fix the note of a blocked `privacy` record of the Accessibility access, which named the list *Accessibility* in place of *System & App Protection Override*.
 - Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
 - Open each record section of the pages of records with its roles, its lines on GitHub and, once retired, its release, successor and tests.
 - Open the features of the readme with the memory that a server frees, and the privacy settings of a single-user laptop.

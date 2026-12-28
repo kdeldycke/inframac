@@ -432,15 +432,28 @@ QUERY: Final = (
 """List each access of the system database, one `service|client|auth_value`
 line each."""
 
+SECURITY_PANE: Final = "x-apple.systempreferences:com.apple.preference.security"
+"""The URL of System Settings > Privacy & Security.
+
+On a laptop under macOS 27.3.1, `open` of this URL, a `?` and the anchor of a
+list, run as the account at the screen, opened that list. The anchor
+`Privacy_AllFiles` showed the row of Full Disk Access, but did not open its list.
+"""
+
 PANES: Final = {
-    "Accessibility": "Accessibility",
-    "DeveloperTool": "Developer Tools",
-    "EndpointSecurityClient": "Full Disk Access",
-    "ListenEvent": "Input Monitoring",
-    "ScreenCapture": "Screen & System Audio Recording",
-    "SystemPolicyAllFiles": "Full Disk Access",
+    "Accessibility": ("System & App Protection Override", "Privacy_Accessibility"),
+    "DeveloperTool": ("Developer Tools", "Privacy_DevTools"),
+    "EndpointSecurityClient": ("Full Disk Access", "Privacy_AllFiles"),
+    "ListenEvent": ("Input Monitoring", "Privacy_ListenEvent"),
+    "ScreenCapture": ("Screen & System Audio Recording", "Privacy_ScreenCapture"),
+    "SystemPolicyAllFiles": ("Full Disk Access", "Privacy_AllFiles"),
 }
-"""The list of System Settings > Privacy & Security that grants each service."""
+"""The list of System Settings > Privacy & Security that grants each service,
+and the anchor of {data}`SECURITY_PANE` that opens it.
+
+On a laptop under macOS 27.3.1, a program that held the Accessibility access
+showed in the list *System & App Protection Override*, not in *Accessibility*.
+"""
 
 SERVICE_RE: Final = re.compile(r"^[A-Za-z]+$")
 
@@ -506,14 +519,20 @@ class PrivacyRecord(Record):
         ))
         if value == ALLOWED:
             return scope.outcome(self, Status.OK, current="allowed", desired="allowed")
-        pane = PANES.get(self.service, f"the list of {self.service}")
+        pane, anchor = PANES.get(self.service, (f"the list of {self.service}", ""))
+        note = (
+            f"At the screen, add {self.client} under System Settings >"
+            f" Privacy & Security > {pane}, and turn it on."
+        )
+        if anchor:
+            note += (
+                " In the session at the screen,"
+                f" open '{SECURITY_PANE}?{anchor}' shows it."
+            )
         return scope.outcome(
             self,
             Status.BLOCKED,
             current="absent" if value is None else "not allowed",
             desired="allowed",
-            note=(
-                f"At the screen, add {self.client} under System Settings >"
-                f" Privacy & Security > {pane}, and turn it on."
-            ),
+            note=note,
         )

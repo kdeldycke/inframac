@@ -156,6 +156,13 @@ def test_an_absent_login_item_leaves_the_others():
             FakeMac(folders={"/Applications/Weather.app"}, automation=False),
             "Privacy & Security > Automation",
         ),
+        (
+            FakeMac(folders={"/Applications/Weather.app"}, automation=False),
+            (
+                "open 'x-apple.systempreferences:com.apple.preference.security"
+                "?Privacy_Automation' shows it."
+            ),
+        ),
     ],
 )
 def test_a_login_item_waits_for_its_app_and_the_permission(mac, note):
@@ -408,6 +415,38 @@ def test_a_privacy_access_waits_to_be_granted_at_the_screen(rows, status, curren
     assert (outcome.status, outcome.current, outcome.steps) == (status, current, ())
     if status is Status.BLOCKED:
         assert "Privacy & Security > Screen & System Audio Recording" in outcome.note
+
+
+@pytest.mark.parametrize(
+    ("service", "pane", "url"),
+    [
+        (
+            "Accessibility",
+            "Privacy & Security > System & App Protection Override,",
+            (
+                "open 'x-apple.systempreferences:com.apple.preference.security"
+                "?Privacy_Accessibility' shows it."
+            ),
+        ),
+        (
+            "SystemPolicyAllFiles",
+            "Privacy & Security > Full Disk Access,",
+            (
+                "open 'x-apple.systempreferences:com.apple.preference.security"
+                "?Privacy_AllFiles' shows it."
+            ),
+        ),
+        ("Camera", "Privacy & Security > the list of Camera,", None),
+    ],
+)
+def test_a_blocked_privacy_access_names_its_list_and_the_url_of_it(service, pane, url):
+    mac = FakeMac(outputs={QUERY: (0, "")})
+    (outcome,) = plan(mac, PRIVACY.replace("ScreenCapture", service))
+    assert pane in outcome.note
+    if url:
+        assert outcome.note.endswith(url)
+    else:
+        assert "open" not in outcome.note
 
 
 def test_the_tcc_database_is_read_once_as_root():

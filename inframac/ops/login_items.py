@@ -49,6 +49,7 @@ from typing import Any, ClassVar, Final
 
 from ..engine.plan import Status, Step
 from ..engine.records import Record
+from .privacy import SECURITY_PANE
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -164,7 +165,9 @@ class LoginItemRecord(Record):
                 self,
                 Status.BLOCKED,
                 note="Allow the process that runs the commands to control System"
-                " Events: System Settings > Privacy & Security > Automation.",
+                " Events: System Settings > Privacy & Security > Automation. In the"
+                f" session at the screen, open '{SECURITY_PANE}?Privacy_Automation'"
+                " shows it.",
             )
         try:
             items = [(name, path) for name, path in json.loads(listed.stdout)]
