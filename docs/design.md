@@ -172,6 +172,10 @@ Evaluate a record that deletes the models of Apple Intelligence, which the profi
 ```
 
 ```{todo}
+On a test Mac with an update of macOS to install, put `/usr/bin/env NSUnbufferedIO=YES` in front of the `softwareupdate` that `install` of `inframac/ops/updates.py` runs, then run `update --install`. If the update installs as before, keep that change, so that the output of a run that `INSTALL_TIMEOUT` stops holds the lines that `softwareupdate` printed: see the docstring of that module.
+```
+
+```{todo}
 Read a `password` reference from Proton Pass through `pass-cli`, beside the keychain. Proton Pass CLI `2.8.0` gives an unattended run a [personal access token](https://github.com/protonpass/pass-cli/blob/2.8.0/docs/public/docs/commands/personal-access-token.md), which always expires.
 ```
 

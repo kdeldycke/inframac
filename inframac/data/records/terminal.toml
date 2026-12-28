@@ -1372,8 +1372,10 @@ roles = ["workstation"]
 # In a test with a script file, `for f in "${fruit[@]}"` stopped the script
 # with `fruit[@]: unbound variable` and the exit code 1. `${#fruit[@]}` gave 0,
 # and `${fruit[@]+"${fruit[@]}"}` gave nothing, with no error. A setup script
-# of 2026 tests `(( ${#fruit[@]} ))` before it expands such an array. zsh 5.9
-# expands an empty array with no error under `set -u`.
+# of 2026 tests `(( ${#fruit[@]} ))` before it expands such an array. A setup
+# tool of 2019 expands it as `"${fruit[@]:-}"`, which gave one empty word with
+# no error: a loop over it ran once. zsh 5.9 expands an empty array with no
+# error under `set -u`.
 #
 # On macOS 27.3.1, `/bin/bash` has no `globstar` option, for the `**` pattern. A
 # `.bashrc` of 2021 runs `shopt -s globstar`, which fails there with

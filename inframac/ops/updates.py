@@ -54,6 +54,19 @@ Command Line Tools had updates at version 27.0 on macOS 26.7, so a version above
 that of macOS does not mark an upgrade of macOS. {func}`install` runs
 `softwareupdate --install --all`: no test checked whether it installs such an
 upgrade.
+
+On macOS 27.3.1, `softwareupdate` keeps the lines of its standard output in a
+buffer when that output is a pipe. In a test, `softwareupdate --list` wrote
+`Software Update Tool` and `Finding available software` into a pipe only as it
+exited, after `No new software available.` on standard error. With
+`NSUnbufferedIO=YES` in its environment, it wrote these two lines at once, and
+the third one as it exited, 19 seconds later. A setup tool of 2020 sets that
+variable so that the lines of `softwareupdate` show while it runs. A technical
+note of Apple, last revised in 2010, says that Foundation then writes the
+standard output with no buffer. It adds that standard error has no buffer by
+default. The shared cache of macOS 27.3.1 carries `NSUnbufferedIO` beside
+`NSZombieEnabled`. {func}`install` sets no such variable, and runs
+`softwareupdate` with no terminal.
 """
 
 from __future__ import annotations
