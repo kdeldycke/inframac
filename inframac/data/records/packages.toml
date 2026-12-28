@@ -48,9 +48,12 @@
 #
 # A dotfiles repository of 2021 runs `xcode-select --install` on macOS 10.14
 # and 11 only when `xcode-select -p` exits with 2. It takes that exit code as
-# the sign that the tools are missing. On macOS 27.3.1, `xcode-select` carries
-# the error `Unable to get active developer directory`: no test checked when
-# `-p` prints it, or with which exit code.
+# the sign that the tools are missing. On a server under macOS 27.3.1 with no
+# Xcode, `xcode-select -p` printed the folder of the tools and exited with 0
+# only while that folder held `usr/lib/libxcrun.dylib`: that file alone was
+# enough. With the folder gone or empty, it printed
+# `xcode-select: error: Unable to get active developer directory` and exited
+# with 2, even after `xcode-select --switch` had named the folder.
 #
 # A dotfiles repository of August 2026, which names no version of macOS, says
 # that on a Mac fresh from the factory, `xcode-select -p` prints the path of a
@@ -59,13 +62,6 @@
 # `pkgutil` finds the receipt `com.apple.pkg.CLTools_Executables` and
 # `/Library/Developer/CommandLineTools/usr/bin/clang` exists. No test on such a
 # Mac checked it.
-#
-# ```{todo}
-# On a test Mac with no Command Line Tools and no Xcode, like one just erased,
-# run `xcode-select -p`, and read its output and its exit code. If it prints a
-# folder and exits with 0, make the `command-line-tools` check also test that
-# `usr/bin/clang` of that folder exists.
-# ```
 #
 # A setup script of 2016, still kept in 2026, runs
 # `sudo xcode-select -switch /usr/bin` when the folder that

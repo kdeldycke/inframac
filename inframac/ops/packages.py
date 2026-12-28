@@ -484,7 +484,10 @@ A dotfiles repository of December 2026 says that after an upgrade of macOS
 deleted the tools, `xcode-select -p` still printed their folder and exited
 with 0. So it counts the tools as installed only when the `usr/bin/git` of
 that folder is a program. It also runs `git`, which it says exits with 69
-while the license of Xcode waits for approval. No test checked these claims.
+while the license of Xcode waits for approval: no test checked that code. On
+a server under macOS 27.3.1, `xcode-select -p` exited with 0 only while the
+folder held `usr/lib/libxcrun.dylib`, the file that the report of 2023 above
+reads.
 
 Homebrew 7.0.22 counts the tools as installed when
 `/Library/Developer/CommandLineTools/usr/bin/clang` exists. Like
