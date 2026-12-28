@@ -17,6 +17,10 @@
 # search. The shared cache of macOS 27.3.1 carries that key: no test checked
 # these values.
 #
+# A report on macOS 26.5 says that this key kept the bundle IDs of two apps of
+# the App Store, which used iCloud, once the apps were deleted, and that the
+# pane still showed a row for each.
+#
 # The pane shows a rule that `defaults write` added when it opens next. The
 # search panel applies the rules when it starts: with this list, a search left
 # out a text file, an image and a CSV file, and kept a PDF and a Python script.

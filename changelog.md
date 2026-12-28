@@ -71,7 +71,7 @@
 - Open each record section of the pages of records with its roles, its lines on GitHub and, once retired, its release, successor and tests.
 - Open the features of the readme with the memory that a server frees, and the privacy settings of a single-user laptop.
 - Add descriptions and notes to the services of the accessibility, analytics, Apple Account, audio and video, Bluetooth, Calendar, core, developer tools, device management, disk, display, Game Center, Home, iCloud, iPhone, location, Messages and Music families.
-- Add descriptions and notes to the services of the notification, Other, Photos, printing, Safari, Screen Time, session apps, Siri, software update, Spotlight, System Settings, text input, Touch ID, UNIX, VPN, Wallet and Wi-Fi families.
+- Add descriptions and notes to the services of the notification, Other, Photos, printing, Safari, Screen Time, session apps, Siri, software update, Spotlight, System Settings, text input, Touch ID, UNIX, VPN, Wallet, wallpaper and Wi-Fi families.
 - Add notes to the records of the accounts, Activity Monitor, AdGuard, Amethyst, the App Store, Apple Intelligence, the battery, Calendar, ClamAV, Claude Code, Claude Desktop, Contacts, the displays, the Dock, the dotfiles, Finder, Fork, the general settings and GnuPG.
 - Add notes to the records of Helium, iCloud, IINA, input, iWork, the login items, Mail, the menu bar, Messages, the machine names, onboarding, the packages, Photos and Proton VPN.
 - Add notes to the records of Safari, the screen saver, the screenshots, security, the servers, Spotlight, Stats, telemetry, Terminal, TextEdit, Time Machine, Transmission and UTM.

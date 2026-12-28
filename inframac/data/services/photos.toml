@@ -10,6 +10,8 @@ first-seen = "27.2.1"
 description = "iCloud Photos."
 
 [agent."com.apple.mediaanalysisd"]
+# On macOS 27.2.1 and 27.3, a report says that Visual Intelligence failed after a cleaner deleted the folders of `Data/tmp` in the container of this agent, with other caches: see [`com.apple.visualintelligenced`](com.apple.visualintelligenced.md).
+#
 # It held 219 MB on a server under macOS 27.2.1. A report on a laptop under macOS 26.7 says that 9 minutes after a restart, it had used 3 seconds of CPU and held 187 MB.
 program = "/System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd"
 starts = ["on an event", "on demand"]
@@ -34,6 +36,8 @@ first-seen = "27.2.1"
 description = "Scans the faces, scenes and objects of Photos."
 
 [agent."com.apple.photolibraryd"]
+# On macOS 27.0.1, a report says that the search index of a Photos library, in `database/search` of `~/Pictures/Photos Library.photoslibrary`, held 10 GB in its `Spotlight` folder. The library used iCloud Photos with *Optimize Mac Storage*, and its `originals` folder held 2.3 MB. With Photos closed, the report deleted `database/search`. Photos built the index again, which held 643 MB a day later, and no photo, edit or album was lost. The results of a search stayed incomplete until the end of the rebuild.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 50 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/PhotoLibraryServices.framework/Versions/A/Support/photolibraryd"
 starts = ["kept alive", "on an event", "on demand"]

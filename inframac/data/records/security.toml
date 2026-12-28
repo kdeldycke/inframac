@@ -527,6 +527,11 @@ roles = ["workstation"]
 # `pam_tid.so` fails unless the third-party module `pam_reattach` comes before
 # it. A report of 2022 says that it also fails in iTerm2 while its setting
 # *Allow sessions to survive logging out and back in* is on.
+# On macOS 27.2.1, a report says that the Touch ID dialog of `sudo` took no
+# finger until a click on it, while the terminal had Secure Keyboard Entry on. A
+# terminal can turn it on while the echo of its input is off, like after
+# `stty -echo`. The report adds that on macOS 27, the dialog also has a field
+# for the password.
 #
 # A page of 2021 says that Touch ID for `sudo` takes no Apple Watch. A setup
 # script of 2026 adds a third-party module after `pam_tid.so`. The module asks

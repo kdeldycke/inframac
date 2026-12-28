@@ -208,6 +208,8 @@ description = "Predicts the discovery of audio accessories."
 [agent."com.apple.sharingd"]
 # A loop that killed it again and again broke the screenshots that go to the clipboard, through XPC time-outs.
 #
+# On a beta of macOS 27.0, a report says that AirDrop failed until a restart of the Mac, after one kill signal to this agent.
+#
 # A tool of 2025 says that a restart of this agent cuts off an AirDrop transfer in progress. It waits for the end of each transfer before it restarts the agent, and finds a transfer in `lsof -c sharingd`, as a regular file open for read or write. On a laptop under macOS 27.3.1, with AirDrop at *No One*, the agent held three regular files open for read: `~/Library/Sharing/AirDropHashDB/AirDropHashDB.airdrop_dbv4`, `~/Library/Group Containers/group.com.apple.sharingd/AirDropIDMSDB/AirDropIDMSDB.idms_db_v1` and the `default.metallib` of `ImageIO.framework`.
 #
 # On macOS 27.2.1, its binary names the `DisableAirDrop` key of `com.apple.NetworkBrowser`. With the key set to `true` and this agent in the session, Finder left AirDrop out of its sidebar at its next start, and its AirDrop window failed: a record sets the key in the `admin` and `guest` accounts. System Settings still offered the AirDrop setting. With the key back to `false`, both came back in Finder.

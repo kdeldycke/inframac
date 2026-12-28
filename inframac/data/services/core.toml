@@ -370,6 +370,8 @@ description = "Tracks login items and third-party daemons, like tailscaled."
 #
 # On macOS 27.3.1, the manual page of `setiopolicy_np` says that the policy `IOPOL_THROTTLE` is for long work in the background, like backups, and that the kernel slows down its input and output so that the input and output of a higher priority keep their speed. The binary of `backupd` of that version carries `setIOPolicyAndPriority(with:)` and `IOPOL_THROTTLE has been disabled`, and `debug.lowpri_throttle_enabled` reads 1. A setup script of 2022 sets it to 0 with `sudo sysctl` while a slow backup runs, then sets it back to 1: no test checked how much faster the backup goes.
 #
+# On macOS 15.8.3, a report says that without full disk access, `ls` of the mount point of a Time Machine disk in APFS failed with `Operation not permitted`. `diskutil apfs list` showed its volume with the role `(Backup)`. A report of December 2025 that names no version of macOS says that `backupd` ran while no backup did: `tmutil status` printed `Running = 0`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 129 MB, for the system.
 program = "/System/Library/CoreServices/TimeMachine/backupd"
 starts = ["on demand"]
@@ -843,6 +845,8 @@ description = "The login window, and the session of each account that is logged 
 #
 # Setup scripts rebuild the database to remove the duplicate apps of the Open With menu. A report on macOS 15 says that a rebuild of the database with `lsregister -kill` can leave System Settings empty, and remove the desktop wallpaper. A report on macOS 10.14 says that the same rebuild, with `-kill -r -domain local -domain system -domain user`, made the icons of the apps disappear. A report on macOS 10.13 says the same, and that the icons came back with the update to macOS 10.13.5. A setup script of January 2026 quotes the message of `lsregister` for `-kill`: `The -kill option has been removed because it was dangerous and no longer useful.` On macOS 27.3.1, the binary of `lsregister` carries that message, and a message of the same form for `-killseed` and `-plugins`.
 #
+# A report on a beta of macOS 27.0 says that a rebuild with `lsregister -r -f -domain local -domain user -domain system` stopped the network extension of a VPN that was connected, with `neagent: Extension {bundle ID}.PacketTunnel died unexpectedly` and `nesessionmanager: plugin disconnected with reason Plugin failed`. The VPN was still off 90 seconds later. A report of May 2026 that names no version of macOS says that a rebuild with `lsregister -r -f` registered each Safari extension again, and so opened the first-run page of an extension.
+#
 # On macOS 27.3.1, `~/Library/Preferences/com.apple.LaunchServices.QuarantineEventsV2` is an SQLite database of the quarantine events of the account, in its table `LSQuarantineEvent`. Its columns hold the time, the app that downloaded the file, the URL of the file and of its origin, and the name and the address of a sender. On a desktop, the last field of the `com.apple.quarantine` attribute of some files named the `LSQuarantineEventIdentifier` of their row. The third behavior rule of XProtect, in [`com.apple.security.syspolicy`](com.apple.security.syspolicy.md), names this file.
 #
 # A report of 2016 on OS X says that `open location` of AppleScript dropped the part of a `file:` URL after `#` when the file carried the `com.apple.quarantine` attribute. The whole URL reached the browser once `xattr -d com.apple.quarantine` removed the attribute, or when the script named the browser with `tell application`.
@@ -866,6 +870,8 @@ description = "Finds and opens apps and documents (Launch Services)."
 # On macOS 27.3.1, the binary of `mDNSResponder` carries the log lines `SIGHUP: Purge cache` and `SIGWINCH: Purge unicast assist cache`. A report on macOS 10.12 sent `HUP` alone from Mac OS X 10.7. On OS X 10.10.0 to 10.10.3, it ran `discoveryutil mdnsflushcache` instead, a command that macOS 27.3.1 does not have. On Mac OS X 10.4 to 10.6, it ran only `dscacheutil -flushcache`.
 #
 # A dotfiles repository of 2019 to 2023 runs `dscacheutil -flushcache` and `killall -HUP mDNSResponder` with no `sudo`. On macOS 27.3.1, `mDNSResponder` runs as the user `_mdnsresponder`. The manual page of `kill(2)` says that a process that is not the super-user can signal only a process of the same user ID: no test ran that `killall` without `sudo`.
+#
+# On macOS 27.0.1 and 27.2, a report says that `launchctl kill SIGHUP system/com.apple.mDNSResponder.reloaded` failed with `Not privileged to signal service.` and the exit code 1, for every caller, root and a LaunchDaemon too. `launchd` logged `Caller not allowed to perform action`, with `action = kill service (com.apple.mDNSResponder.reloaded), code = 1: Operation not permitted`. `killall -HUP mDNSResponder` worked as root. On macOS 27.2, `sudo -u _mdnsresponder /usr/bin/killall -HUP mDNSResponder` worked too, and `mDNSResponder` logged `SIGHUP: Purge cache`.
 #
 # A setup guide says that macOS resolves each name under `localhost`, like `traefik.localhost`, with no setup. On a laptop under macOS 27.3.1, `getaddrinfo` gave `127.0.0.1` and `::1` for `traefik.localhost` and `a.b.localhost`, and `dscacheutil -q host -a name traefik.localhost` answered with the name `localhost`. The DNS server of the network answered `NXDOMAIN` to `dig traefik.localhost`, `scutil --dns` listed no resolver for `localhost`, and `/etc/hosts` named no name under `localhost`. A name under `test`, a domain that no file of `/etc/resolver` named, failed with `nodename nor servname provided, or not known`: see [`com.apple.configd`](com.apple.configd.md).
 #
@@ -1264,6 +1270,8 @@ added = "15.8.2"
 description = "Logs sessions out."
 
 [daemon."com.apple.softwareupdated"]
+# On a laptop under macOS 27.3.1, `/Library/Updates` held `index.plist` and `ProductMetadata.plist`. `/bin/ls -lO` showed the flag `restricted`, which marks a path that SIP protects, on the folder and on both files. A report of December 2025 says that `sudo rm` failed on these files, and on `Rosetta/SoftwareUpdate/RosettaUpdateAuto.pkg` in that folder.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 71 MB, for the system.
 program = "/System/Library/CoreServices/Software Update.app/Contents/Resources/softwareupdated"
 starts = ["on an event", "on demand"]
@@ -2095,6 +2103,8 @@ description = "Registers the login items of apps."
 # On macOS 27.2.1, `atsutil server -ping` and `atsutil server -shutdown` only print `ATS is not supported starting macOS 14.`
 #
 # The manual page of `atsutil` says that `sudo atsutil databases -remove` deletes the font databases and caches of `fontd`, for the system and the current account. With `-removeUser` in place of `-remove`, it deletes those of the current account only. It adds that `fontd` builds them again from the standard font folders at the next logout, restart or start of `fontd`. The removal can lose the fonts turned on outside those folders, the font faces turned off and the font libraries.
+#
+# On macOS 26.1 and 26.5.2, reports say that `atsutil databases -remove` while Firefox ran left the text of its interface garbled, in Firefox 152.0.4 too. A restart of Firefox, a new install or a new profile did not fix it. On macOS 26.5.2, a logout then a new login did. A report of November 2025 that names no version of macOS says that apps built on Chromium or Electron showed `?` in place of text until a restart, after a cleaner deleted `~/Library/Caches/com.apple.FontRegistry` and `~/Library/Caches/com.apple.ATS`. On a laptop under macOS 27.3.1, `~/Library/Caches` held neither folder: `com.apple.FontRegistry` was in the folder that `getconf DARWIN_USER_CACHE_DIR` prints.
 #
 # A setup of 2023 moves its fonts from `~/.fonts` into `~/Library/Fonts`. It says that macOS reads no font from `~/.fonts`, and no font that a symbolic link in `~/Library/Fonts` points to. A setup script of 2026 copies a font into `~/Library/Fonts` in place of a link, and says that CoreText ignores a symbolic link that points into a hidden folder. No test checked either claim.
 #

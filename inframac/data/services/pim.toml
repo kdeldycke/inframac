@@ -24,6 +24,8 @@ added = "15.8.2"
 description = "Shows the backlinks of Notes."
 
 [agent."com.apple.calaccessd"]
+# A report on macOS 12.7.6 says that Calendar crashed at each start, until a logout and a new login, once a cleaner deleted `~/Library/Calendars/Calendar Cache`, an SQLite index that `CalendarAgent` can keep open. On a laptop under macOS 27.3.1, `~/Library/Calendars` did not exist, and Calendar kept its database, `Calendar.sqlitedb`, in `~/Library/Group Containers/group.com.apple.calendar`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 52 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/CalendarDaemon.framework/Support/calaccessd"
 starts = ["on an event", "on demand"]

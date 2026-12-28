@@ -344,6 +344,10 @@ added = "26.7.2"
 
 [agent."com.apple.visualintelligenced"]
 # On macOS 27.2.1, its property list sets `Disabled` while the feature flag `Tamale/DaemonEnabled` is off. A report says that an override of that flag to `false` kept `launchd` from loading it after a restart, with SIP on, on a beta of macOS 27.2. On macOS 27.3.1 with SIP on, that override held too, and the `server` role writes it, in `/Library/Preferences/FeatureFlags/Domain/Tamale.plist`.
+#
+# On macOS 27.2.1 and 27.3, a report says that the shortcut Shift-Command-6 of Visual Intelligence failed with *Siri Unavailable* and *Unable to connect to Siri.*, once a cleaner deleted the folders of `~/Library/Containers/com.apple.mediaanalysisd/Data/tmp`, `~/Library/Caches/SiriEntityCache` and the content of `~/Library/Suggestions`. The log then held `checkRichAnalysisAvailability(.macScreenCapture): unavailable`, with the reason `CoreRecognition: OCR models not yet compiled`, and this agent logged `ocrReady=false` and `OCR recognizers not yet compiled`. A restart did not fix it, and the update to macOS 27.3 did. On macOS 27.3, Siri off, a restart, then Siri on fixed it too: the same steps did not on macOS 27.2.1. The report could not say which deleted item caused it.
+#
+# On a laptop under macOS 27.3.1, `~/Library/Caches/com.apple.visualintelligenced` held a `com.apple.e5rt.e5bundlecache` folder, with one subfolder named after the build of macOS, `26C91`. The caches of [`com.apple.duetexpertd`](com.apple.duetexpertd.md) and [`com.apple.campo`](com.apple.campo.md) held the same. Reports say that this folder holds the Core ML models that a process compiled. A report of July 2026 says that once a cleaner deleted the cache folder of an app that read text with TextRecognition, each later request of the app failed with `E5RT Code 13`, until a restart of the app compiled its models again. On macOS 27.0 and 27.2.1, reports found such a folder of 72 GB for `python`, and one of 37.8 GB for Lightroom Classic.
 program = "/System/Library/PrivateFrameworks/VisualIntelligenceServices.framework/visualintelligenced"
 starts = ["on an event", "on demand"]
 disabled-flags = ["Tamale/DaemonEnabled"]

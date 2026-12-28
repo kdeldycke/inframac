@@ -997,7 +997,9 @@ value = "none"
 roles = ["owner"]
 
 # Delete the crash reports of each account that are more than 30 days old. A
-# search for the root cause of a crash reads the recent ones, which stay.
+# search for the root cause of a crash reads the recent ones, which stay. The
+# sweep keeps the folder itself: on macOS 26.7, a report says that macOS did not
+# create it again once it was gone, and lost the next crash report.
 [[sweep]]
 path = "{home}/Library/Logs/DiagnosticReports"
 roles = ["owner", "admin", "guest"]

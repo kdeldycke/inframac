@@ -438,6 +438,11 @@ roles = ["owner"]
 # the check of a disk image when it opens. No system binary of macOS 27.3.1
 # carries the last two. `skip-verify` is in several system binaries, like
 # `storagekitd`, `asr` and the shared cache: no test checked what it changes.
+# The manual page of `hdiutil` of that version names the three keys, and
+# `skip-previously-verified`, as the preferences of `-[no]verify` of
+# `hdiutil attach`. It says that by default, `attach` checks an image that holds
+# checksums. It stores an attribute on an image that it checked and can write,
+# so that it does not check that image again until its timestamp changes.
 
 # In a setup log of 2020 under macOS 10.15, `hdiutil attach` printed
 # `hdiutil: attach: WARNING: ignoring IDME options (obsolete)` for the disk
@@ -462,6 +467,14 @@ roles = ["owner"]
 # closes the standard output and the standard error, so that no mount point is
 # printed. It also says that a program should read the output of `-plist`
 # rather than parse the text. No test checked that install.
+#
+# A report of 2026 says that macOS 27 deprecates `hdiutil`. On macOS 27.3.1, its
+# manual page opens with a deprecation notice: `diskutil image` is the preferred
+# interface for most of its verbs, like `attach`, `create`, `convert` and
+# `resize`. The notice maps `detach`, `unmount` and `mountvol` to
+# `diskutil eject`, `diskutil unmount` and `diskutil mount`. It adds that
+# `hdiutil` does not support the disk images of the ASIF format, which only
+# `diskutil image` creates and changes.
 
 # A setup of 2026 sets `FKAppearanceMode` of `com.apple.finder` to 1. No system
 # binary of macOS 27.3.1 carries that key, so the write changes nothing.

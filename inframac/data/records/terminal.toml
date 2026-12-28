@@ -1613,8 +1613,10 @@ roles = ["workstation"]
 # lock on a file, with the locks of `flock(2)`, and that it takes an open file
 # as `/dev/fd/{n}`. In a test on that version, while one `lockf` held the lock,
 # a second one with `-s -t 1` exited with 75, `EX_TEMPFAIL`, after a second, and
-# did not run its command. These folders hold no `shuf` either, and a dotfiles
-# repository of 2016 runs `gshuf` in its place on macOS. The `sort` of that
+# did not run its command. A report of August 2026 says that macOS 12 has no
+# `/usr/bin/lockf`, and that macOS 15 is the first version that ships it. These
+# folders hold no `shuf` either, and a dotfiles repository of 2016 runs `gshuf`
+# in its place on macOS. The `sort` of that
 # version puts lines in a random order with `-R`,
 # but keeps equal lines together, as its manual page says. On that version,
 # `/usr/bin/ruby` is Ruby 2.6.10, of April 2022, and `/usr/bin/perl` is
@@ -1623,6 +1625,12 @@ roles = ["workstation"]
 # `java`, `javac` and `jar`. A dotfiles repository of December 2026 says that an
 # `apt` that macOS once had on the `PATH` was the stub of the annotation
 # processing tool of Java, not a package manager.
+#
+# On macOS 27.3.1, the manual page of `/bin/df` says that `-T {types}` selects
+# the file systems of these types, and that `-Y` adds the type of each. GNU `df`
+# prints the types with `-T`. So `/bin/df -T /` printed nothing and exited with
+# 0, as a report on macOS 26.7.3 also says, and `/bin/df -Y /` printed the type
+# `apfs`.
 #
 # On macOS 27.3.1, `/usr/bin/awk` is `awk version 20200816`. A value of `-v`
 # that holds a newline stops it with the exit code 2, after `newline in string`

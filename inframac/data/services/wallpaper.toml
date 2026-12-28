@@ -4,6 +4,8 @@ cost = "The desktop of a session shows no picture."
 
 [daemon."com.apple.idleassetsd"]
 # A report says that it downloaded the aerials to `/Library/Application Support/com.apple.idleassetsd`. macOS 27.3 has no such folder: see [`com.apple.wallpaper.agent`](com.apple.wallpaper.agent.md).
+#
+# On macOS 15.8.1, a report says that it went over its memory limit of 15 MB while it downloaded an aerial, and the kernel killed it, with `idleassetsd [{pid}] exceeded mem limit: InactiveHard 15 MB (fatal)`. `launchd` started it again about every 10 seconds: 89 times in 35 minutes. Each instance that the kernel killed left its download, a `CFNetworkDownload_*.tmp` file of about 1 GB, in the folder `com.apple.idleassetsd` of the temporary folder of root, in `/private/var/folders`. That folder grew to 136 GB, until the disk had 0.3 GB free. A report on macOS 15.7.1 found 221 GB there. A restart empties the folder.
 program = "/System/Library/PrivateFrameworks/TVIdleServices.framework/idleassetsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -20,6 +22,8 @@ first-seen = "27.2.1"
 # It writes its store back when it stops: a run that stops it leaves the black wallpaper of the `admin` and `guest` accounts to a second run. So no record turns it off.
 #
 # On macOS 27.3, each account keeps the aerial wallpapers and screen savers in `~/Library/Application Support/com.apple.wallpaper/aerials`, in the folders `manifest`, `thumbnails` and `videos`.
+#
+# A report of June 2026 that names no version of macOS says that once a cleaner deleted `thumbnails`, System Settings showed a cloud icon on each aerial wallpaper, until macOS downloaded its picture again.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 65 MB, in the sessions of 2 accounts.
 program = "/System/Library/CoreServices/WallpaperAgent.app/Contents/MacOS/WallpaperAgent"
