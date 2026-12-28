@@ -16,6 +16,13 @@ The alias turns public keys off and pins the host key of that `sshd` under a
 `HostKeyAlias`. inframac adds a short keepalive, so that `ssh` returns once
 the Mac drops the session.
 
+A report on a Mac with macOS 27.0.1 found the public host keys in
+`/System/Volumes/Preboot/{UUID}/var/db/sshd/` identical to those of
+`/etc/ssh`, from the files on disk. A tool of 2026 says that the `sshd`
+before the unlock presents the host key of the running system, from tests on
+macOS 26. No test on a Mac of the inventory compared the two keys: the
+`{todo}` of the `unlock` table, on the configuration page, names that test.
+
 On macOS 27.3.1, the manual page of `fdesetup` says that
 `fdesetup enable -defer {file}` turns FileVault on only after an account logs
 in or out, so that the command itself asks for no password: the account types
