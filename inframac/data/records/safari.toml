@@ -399,6 +399,25 @@ restart = ["Safari"]
 # Compact tab bar, with these toolbar buttons: back, the tabs, downloads, website
 # settings, uBlock Origin Lite, AdGuard and a new tab. A running Safari writes
 # its own toolbar back when it quits, so quit it first.
+#
+# On a server under macOS 27.3.1, Settings > Tabs of Safari 27.3.1 offered the
+# tab layouts Separate, Compact and Vertical. Each one wrote `TabBarStyle` as
+# an integer: 0, 1 and 2. None wrote `ShowStandaloneTabBar`. With
+# `ShowStandaloneTabBar` at `false` and no `TabBarStyle`, a new start of Safari
+# showed the compact layout, and wrote no `TabBarStyle`. With `TabBarStyle` at
+# 0 beside it, Safari showed the separate layout. So the record writes
+# `TabBarStyle`, which the layout that a person picks also writes.
+[[defaults]]
+domain = "com.apple.Safari"
+container = "com.apple.Safari"
+key = "TabBarStyle"
+value = 1
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
+
+# The key of the compact tab bar before `TabBarStyle`: see above. Safari 27.3.1
+# reads it only while `TabBarStyle` is absent.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -407,26 +426,21 @@ value = false
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
+retired = "0.4.0"
+successor = "defaults:com.apple.Safari/com.apple.Safari:TabBarStyle"
+tested = { "27.3.1" = "works" }
 
-# In Safari 27.3.1, Settings > Tabs holds the check box *Show color in tab bar*,
-# and Settings > Advanced holds *Show color in compact tab bar*. A setup script
-# of 2026 clears the first with `NeverUseBackgroundColorInToolbar` at `true`.
-# The shared cache of macOS 27.3.1 carries that key: no test checked it.
-#
 # A setup script of 2026 picks the tab layout *Vertical* with `TabBarStyle` at
 # 2, and says that Safari of macOS 27.2 added it. It picks the separate layout
 # with `ShowStandaloneTabBar` at `true`, and turns on *Always show website
-# titles in tabs* with `EnableNarrowTabs` at `false`. On macOS 27.3.1, the
-# shared cache carries `TabBarStyle`, `EnableNarrowTabs` and the name
-# `verticalTabLayoutButton`, but the Tabs settings of Safari 27.3.1 hold buttons
-# for the layouts Separate and Compact alone: no test checked these keys.
-#
-# ```{todo}
-# In Safari of macOS 27.3, read the tab layouts that Settings > Tabs offers.
-# Pick each one, then read `TabBarStyle` and `ShowStandaloneTabBar`. If the
-# compact layout writes `TabBarStyle`, move the record of the compact tab bar to
-# that key.
-# ```
+# titles in tabs* with `EnableNarrowTabs` at `false`. A setup script of 2026
+# clears the check box *Show color in tab bar* with
+# `NeverUseBackgroundColorInToolbar` at `true`. On a server under macOS 27.3.1,
+# Settings > Tabs of Safari 27.3.1 named that check box *Show website color in
+# toolbar*, in each layout, and Settings > Advanced held no check box of color.
+# A clear of the check box wrote `NeverUseBackgroundColorInToolbar` at `true`,
+# and a check of *Always show website titles in tabs* wrote `EnableNarrowTabs`
+# at `false`, both as booleans.
 
 # Compact tab bar, with these toolbar buttons: back, the tabs, website settings,
 # uBlock Origin Lite, AdGuard and a new tab. Safari adds keys of its own to this
