@@ -126,7 +126,7 @@ A `tcc` record kind: test each privacy permission with the action that it protec
 ```
 
 ```{todo}
-On a test Mac with macOS 27.3, deny the camera to an app at its prompt. Then, from a process with full disk access, set `auth_value` to 2 in the row of that app in the database of the account, as a script of 2021 did on macOS 10.14 to 11. If the app then gets the camera with no prompt, let a `privacy` record allow an access of an account: see the docstring of `inframac/ops/privacy.py`.
+On a test Mac with macOS 27.3, deny the camera to an app at its prompt. Then, from a process with full disk access, set `auth_value` to 2 in the row of that app in the database of the account, as a script of 2021 did on macOS 10.14 to 11. If the app then gets the camera with no prompt, let a `privacy` record allow an access of an account: see the docstring of `inframac/ops/privacy.py`. Run the same test with an edited copy of the database, put in place of the original with `cp`, as a TCC editor of 2026 says.
 ```
 
 In an upgrade, Homebrew 7.0.22 keeps the folder of an app only when the terminal has App Management or full disk access, and otherwise deletes the folder, which can cost the app its settings: see the docstring of `inframac/ops/packages.py`.

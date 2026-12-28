@@ -50,6 +50,10 @@ managed Mac. On macOS 27.3.1, a process with full disk access that did not run
 as root still read the database with SQLite. On a Mac that no MDM manages,
 `/usr/bin/tccutil list` printed `tccutil: Usage: tccutil reset SERVICE [BUNDLE_ID]`
 and exited with 64.
+
+A TCC editor of 2026 says that the system database is in `/var/db/TCC`. On
+macOS 27.3.1, that folder does not exist, and `tccd` carries no path in
+`/var/db`.
 """
 
 REMOTE_LOGIN_FULL_DISK_ACCESS: Final = (

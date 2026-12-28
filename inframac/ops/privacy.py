@@ -33,7 +33,12 @@ Contacts, `Calendar`, `Reminders`, and `Ubiquity` for iCloud. Only root could
 write Accessibility, in the system database. The tool says that a database
 appears only once an app asks for one of its services. On macOS 27.3.1, `tccd`
 still carries these five services, and the system database holds the
-Accessibility rows.
+Accessibility rows. A TCC editor of 2026 for macOS 12 and later reads ten
+services in the database of an account: `AddressBook`, `AppleEvents`,
+`BluetoothAlways`, `Calendar`, `Camera`, `Microphone`, `Photos`, and the
+services of the Desktop, Documents and Downloads folders, like
+`SystemPolicyDesktopFolder`. On macOS 27.3.1, the system database held none of
+these ten.
 
 In the `access` table, that tool gave `client_type` 0 to the bundle ID of an
 app, and 1 to the path of a program. On OS X 10.9 and 10.10, its row of type 0
@@ -47,6 +52,10 @@ wrote `prompt_count` 1: macOS asked the person otherwise. On macOS 27.3.1, that
 `version` is 37, and the `access` table has 19 columns, with `auth_value` in
 place of `allowed` and no `prompt_count`. SQLite refuses a row of the 7 values
 of OS X 10.11 there: `table access has 19 columns but 7 values were supplied`.
+A row that names its columns needs a value in six of them only: `service`,
+`client`, `client_type`, `auth_value`, `auth_reason` and `auth_version`. Each
+of the other 13 has a default or takes NULL. Without `auth_version`, SQLite
+refuses the row with `NOT NULL constraint failed: access.auth_version`.
 The tool could also put a database in `Library/Application Support/com.apple.TCC`
 of a `{language}.lproj` folder of `/System/Library/User Template`, so that each
 new account starts with its grants: no test checked it.
@@ -55,10 +64,17 @@ On macOS 27.3.1, four columns key each row of the `access` table: `service`,
 `client`, `client_type` and `indirect_object_identifier`. For Apple Events, the
 last one names the app that receives the events of the client.
 `indirect_object_identifier_type` gives its type, as `client_type` does. So one
-row lets one app send events to one other app. For the other services, the
-column holds its default, `UNUSED`, as each of the 17 rows of the system
-database did. A profile editor of 2026 reads an `auth_value` of 0 as a denied
-access, and 2 as an allowed one. The system database held only these two values.
+row lets one app send events to one other app. A query of `tccd` for an access
+to another app also reads the rows that hold `any` in that column. For the
+other services, the column holds its default, `UNUSED`, as each of the 17 rows
+of the system database did. A profile editor of 2026 reads an `auth_value` of 0
+as a denied access, and 2 as an allowed one. The system database held only
+these two values. Each of its rows held `auth_reason` 4 and `auth_version` 1,
+but a `kTCCServicePostEvent` row held `auth_version` 2. The TCC editor writes
+`auth_reason` 3 in each row that it changes. A row that it adds holds
+`auth_version` 0, no `csreq`, and `UNUSED` in `indirect_object_identifier`,
+even for Apple Events, where that value names no app. No test checked whether
+`tccd` applies such a row.
 A script of May 2021 says that macOS 11 put `auth_value` in place of `allowed`,
 where 1 allowed an access and 0 denied it. On macOS 27.3.1, `last_modified`
 holds by default the time at which the row was added, in seconds since 1970. The
@@ -73,7 +89,10 @@ and `sudo -u`. It sets `auth_value` to 2 in the row of the app, or `allowed` to
 access has no row. When it cannot find the database, it takes that as a sign
 that its process lacks full disk access. On a laptop under macOS 27.3.1, an
 account in use had no such database. No test checked whether the write allows
-the access: the open work of the design page names the test.
+the access: the open work of the design page names the test. The TCC editor
+edits a copy of the database instead. It says to put the copy back with `cp`,
+then start each app again, and that only the system database needs SIP off for
+such a copy. No test checked it: the same open work names the test.
 
 That script lists 69 services from the strings of `tccd` of macOS 11, which sat
 in the `Versions/A/Resources` folder of `TCC.framework`. On macOS 10.15 and
