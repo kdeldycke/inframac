@@ -1090,15 +1090,10 @@ roles = ["admin", "guest"]
 # domain. On macOS 27.3.1, the shared cache carries the key beside the other
 # keys of alert sounds, with no name of a domain. It also names
 # `Library/Preferences/com.apple.systemsound.plist`, in a list of the
-# preferences files of an account. No test checked which domain *Play user
-# interface sound effects* of Sound settings writes.
-#
-# ```{todo}
-# On a test Mac with macOS 27.3, turn off *Play user interface sound effects* in
-# Sound settings, then read `com.apple.sound.uiaudio.enabled` in the global
-# domain and in `com.apple.systemsound`. If only `com.apple.systemsound`
-# changes, move the record of that key to that domain.
-# ```
+# preferences files of an account. On a server under macOS 27.3.1, *Play user
+# interface sound effects* of Sound settings wrote the key in the global
+# domain, 1 when on and 0 when off, and the account held no
+# `com.apple.systemsound` domain before or after.
 #
 # A setup script of 2023 sets the alert sound with `com.apple.sound.beep.sound`
 # of the global domain, to the path of a file of `/System/Library/Sounds`, like
