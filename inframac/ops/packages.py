@@ -724,6 +724,12 @@ no value, in the `brew.env` of the account, hides from Homebrew a `SUDO_ASKPASS`
 that the session sets, and `sudo` asks for the password in the terminal. A
 dotfiles repository of 2026 writes that line.
 
+A setup tool of 2026 points `SUDO_ASKPASS` at a script that reads the password
+from a Unix socket. It says that the variable that held the path of the socket
+did not reach that script under `brew`. So the script gave an empty password,
+and the install of a cask with an installer package, like `karabiner-elements`,
+failed. The tool writes the path into the script instead.
+
 In Homebrew 7.0.22, a cask whose artifact is a manual installer installs no
 app: `brew install --cask` puts the installer in the Caskroom, then prints that
 the cask `only provides a manual installer`, with the `open` command that runs
@@ -1227,6 +1233,17 @@ Homebrew opens again each app that it quit, with `open -b`, once
 into the folder of its version in the Caskroom, then renames that folder to
 `{version}.upgrading`. When the upgrade fails, Homebrew puts the old version
 back from that folder, and installs its app again.
+
+In Homebrew 7.0.22, `brew install --cask` writes the install record of a cask,
+in the `.metadata` folder of the cask in the Caskroom, before it moves the app
+or runs the installer package. When a later step fails with an error, Homebrew
+removes what it installed, then that record. A stop with Ctrl-C skips that
+removal: Homebrew exits with the code 130, and keeps the record. Homebrew then
+takes the cask as installed: `brew list --cask` lists it, and `brew install`
+does not install it again. A cask stays listed too when a person deletes its
+app. A setup tool of 2026 says that `brew reinstall --cask` installs the app of
+such a cask again. mpm 8.4.0 reads the installed casks from `brew list --cask`,
+so the restore does not install such a cask again: no test checked it.
 
 The restore runs with a configuration file of its own, so the configuration of
 mpm on the machine does not change what a role installs.

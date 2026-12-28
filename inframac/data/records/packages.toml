@@ -60,6 +60,15 @@
 # `xcode-select: error: Unable to get active developer directory` and exited
 # with 2, even after `xcode-select --switch` had named the folder.
 #
+# A setup tool of 2026 removes the Command Line Tools from its test runner of
+# macOS 26. It deletes `/Library/Developer/CommandLineTools`, runs
+# `sudo pkgutil --forget` on each receipt whose name holds `CLTools`, then runs
+# `sudo xcode-select --reset`. On macOS 27.3.1, `pkgutil --pkgs` lists 9
+# receipts of the tools 27.3, like `com.apple.pkg.CLTools_Executables`. All of
+# them are in `/Library/Apple/System/Library/Receipts`, a folder with the
+# `restricted` flag of SIP. No test checked whether `pkgutil --forget` removes
+# them there.
+#
 # A dotfiles repository of August 2026, which names no version of macOS, says
 # that on a Mac fresh from the factory, `xcode-select -p` prints the path of a
 # folder that holds only stubs. So it counts the tools as installed only when
@@ -123,12 +132,21 @@
 # `/usr/lib/libxcselect.dylib` and `libSystem`, like the file of these links. No
 # test checked these claims on a Mac with no Command Line Tools.
 #
+# A setup tool of 2026 says that on a new Mac, `command -v` finds `git`,
+# `python3` and `ssh`, though these commands only offer to install the Command
+# Line Tools. On macOS 27.3.1, `/usr/bin/python3` is another of these 78 hard
+# links. `/usr/bin/ssh` is not one of them: it is a program of its own, of
+# 1.6 MB, which does not link `/usr/lib/libxcselect.dylib`. `ssh -V` printed
+# `OpenSSH_10.6p1, LibreSSL 3.3.6`.
+#
 # A setup of 2020 gives Git a `difftool` named `sourcetree`, which runs
 # `opendiff`. On macOS 27.3.1, `/usr/bin/opendiff`, `xcodebuild` and 14 other
 # commands of `/usr/bin`, like `ibtool` and `xed`, are hard links to another
 # file, of 217 KB. With the Command Line Tools 27.3 and no Xcode, `xcrun --find`
 # finds only `stapler` among these 16 commands. For `opendiff`, it fails with
 # `xcrun: error: unable to find utility "opendiff", not a developer tool or in PATH`.
+# A setup tool of 2026 says that the Command Line Tools hold no `actool`,
+# another of these 16 commands.
 #
 # A setup script of 2026 installs Xcode from the App Store, then runs
 # `xcode-select --switch /Applications/Xcode.app`: it says that the active

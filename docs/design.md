@@ -192,6 +192,10 @@ On a desktop that holds a version of Helium older than the one of `desktop.toml`
 ```
 
 ```{todo}
+On a test Mac, move to the Trash the app of a cask that a `packages` record installs, then run `check` on that record. Homebrew 7.0.22 still lists such a cask, like one whose install a Ctrl-C stopped: see the docstring of `inframac/ops/packages.py`. If `check` finds no change to make, make the check also find the app of each cask, and make the change run `brew reinstall --cask` on a cask whose app is missing.
+```
+
+```{todo}
 On a test Mac with the `workstation` role whose `owner` account does not run `brew`, open Terminal in the `owner` account, and read whether the Monokai Soda profile shows its font, `SauceCodeProNF`. The cask `font-sauce-code-pro-nerd-font` puts its fonts in `~/Library/Fonts` of the account that runs `brew`: see the docstring of `inframac/ops/packages.py`. If the profile lacks the font, make the `packages` record of `workstation.toml` put the fonts in `/Library/Fonts`, with `--fontdir=/Library/Fonts` in `HOMEBREW_CASK_OPTS`.
 ```
 

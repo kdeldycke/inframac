@@ -550,6 +550,14 @@ roles = ["workstation"]
 # `/etc/sudoers` has the mode 440, with root as owner and `wheel` as group, so
 # an `admin` account cannot read it without `sudo`.
 #
+# The same manual page says that `sudo` reads the files of that folder in sorted
+# lexical order: `1_whoops` comes after `10_second`. When several rules match an
+# account, `sudo` uses the last one, which is not always the most specific one.
+# A setup tool of 2026 says that on its test runner of macOS 26, a rule lets
+# every admin account run `sudo` with no password. It makes one of these
+# accounts type its password, with a rule in a file whose name starts with
+# `zzz-`, which `sudo` reads last.
+#
 # A setup script of 2023 lets an account run one command as root with no
 # password, through a file of `/etc/sudoers.d` that pins the command with
 # `sha256:` and its digest. After each update of the tool, the script writes the
