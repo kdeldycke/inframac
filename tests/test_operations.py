@@ -543,6 +543,53 @@ def test_json_keys_merge_and_keep_the_others():
     assert [outcome.status for outcome in plan(mac, JSON)] == [Status.OK]
 
 
+def test_a_json_record_sets_the_mode_of_the_file():
+    """A file that every account shares, created as `600`, becomes readable."""
+    path = f"{HOME}/.weather.json"
+    shared = JSON.replace('roles = ["owner"]', 'mode = "644"\nroles = ["owner"]')
+    held = {"unit": "celsius", "alerts": {"rain": True}}
+    mac = FakeMac(files={path: FakeFile(content=json.dumps(held), mode="600")})
+    (outcome,) = apply(mac, shared)
+    assert outcome.status is Status.APPLIED
+    assert mac.files[path].mode == "644"
+    assert json.loads(mac.files[path].content or "") == held
+    assert [outcome.status for outcome in plan(mac, shared)] == [Status.OK]
+
+
+def test_two_json_records_of_one_file_keep_the_mode_of_the_first():
+    path = f"{HOME}/.weather.json"
+    first = RAIN.replace('roles = ["owner"]', 'mode = "644"\nroles = ["owner"]')
+    second = RAIN.replace("rain = true", "hail = true")
+    mac = FakeMac()
+    assert [outcome.status for outcome in apply(mac, first + second)] == [
+        Status.APPLIED,
+        Status.APPLIED,
+    ]
+    assert mac.files[path].mode == "644"
+
+
+def test_two_accounts_write_a_shared_json_file_once():
+    """The first account that the plan changes writes the file, and the next one
+    finds it in sync: only its owner could write it again."""
+    shared = """
+[[json]]
+path = "/Users/Shared/weather.json"
+mode = "644"
+roles = ["owner"]
+
+[json.values]
+unit = "celsius"
+"""
+    owners = machine(Account("alice", ("owner",)), Account("bob", ("owner",)))
+    mac = FakeMac(users={"alice": True, "bob": False})
+    outcomes = apply(mac, shared, owners)
+    assert [(outcome.account, outcome.status) for outcome in outcomes] == [
+        ("alice", Status.APPLIED),
+        ("bob", Status.OK),
+    ]
+    assert mac.files["/Users/Shared/weather.json"].mode == "644"
+
+
 def test_json_keys_wait_for_the_app_that_writes_the_file():
     outcomes = plan(FakeMac(running={"Weather"}), JSON)
     assert outcomes[0].status is Status.BLOCKED

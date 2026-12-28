@@ -1,7 +1,9 @@
 # Aerial 4.2.0 keeps its settings in JSON files of `/Users/Shared/Aerial`, which
 # every account of the Mac shares, and which no `defaults` key reaches. Aerial
-# writes them back while it runs, so the records wait for it to quit. Its login
-# item is in `login-items.toml`, and the exclusion of its cache from backups in
+# writes them back while it runs, so the records wait for it to quit. The records
+# give each file the mode `644`: at the `600` of a file that they create, only
+# the account that created it could read it. Its login item is in
+# `login-items.toml`, and the exclusion of its cache from backups in
 # `time-machine.toml`.
 
 # The companion app: no question at the first launch, no debug mode, no global
@@ -10,6 +12,7 @@
 # Mac runs hot.
 [[json]]
 path = "/Users/Shared/Aerial/companion.json"
+mode = "644"
 closed = ["Aerial"]
 roles = ["workstation", "owner"]
 
@@ -48,6 +51,7 @@ wallpaperModeChosen = true
 # lock screen.
 [[json]]
 path = "/Users/Shared/Aerial/overlay-config.json"
+mode = "644"
 closed = ["Aerial"]
 roles = ["workstation", "owner"]
 
@@ -85,6 +89,7 @@ topRight = [{ fontName = "system", fontSize = 106, fontWeight = "regular", id = 
 # Aerial numbered 3.
 [[json]]
 path = "/Users/Shared/Aerial/screensaver.json"
+mode = "644"
 closed = ["Aerial"]
 roles = ["workstation", "owner"]
 

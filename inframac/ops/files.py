@@ -484,6 +484,11 @@ class JsonRecord(Record):
     values: dict[str, Any]
     """The keys to set. A table merges into the object of its key."""
 
+    mode: str | None = None
+    """The permissions of the file, in octal, like `644` for a file that every
+    account reads. A file of another mode is a change. Without it, a write keeps
+    the mode of the file, or creates it as `600`."""
+
     closed: tuple[str, ...] = ()
     """Processes that write the file themselves: the record waits until they
     stop, rather than see its change undone."""
@@ -497,6 +502,9 @@ class JsonRecord(Record):
             raise ValueError(msg)
         if not self.values:
             msg = "values needs at least one key."
+            raise ValueError(msg)
+        if self.mode is not None and not MODE_RE.match(self.mode):
+            msg = f"mode {self.mode!r} must be 3 or 4 octal digits, like '644'."
             raise ValueError(msg)
 
     @property
@@ -518,11 +526,13 @@ class JsonRecord(Record):
             else self.path
         )
         account = None if self.root else scope.run_as
-        planned = scope.facts.planned.get(("json", scope.account, path))
+        # The path names one file, like one of `/Users/Shared` that the records of
+        # each account write, so the plan of one account shows to the next.
+        planned = scope.facts.planned.get(("json", path))
         link = False
         if planned is not None:
             current = planned
-            mode = "600"
+            mode = scope.facts.planned[("json-mode", path)]
         else:
             stat, cat, kind = scope.target.run_batch(
                 [(STAT, "-f", "%Lp", path), (CAT, path), (STAT, "-f", "%HT", path)],
@@ -544,7 +554,9 @@ class JsonRecord(Record):
                     self, Status.ERROR, note=f"{path} holds no JSON object."
                 )
         part = project(current, self.values)
-        if holds_value(current, self.values):
+        held = holds_value(current, self.values)
+        same_mode = self.mode is None or int(self.mode, 8) == int(mode, 8)
+        if held and same_mode:
             return scope.outcome(
                 self, Status.OK, current=show(part), desired=show(self.values)
             )
@@ -567,12 +579,23 @@ class JsonRecord(Record):
                     note=f"Quit {', '.join(names)}: it writes {path} itself.",
                 )
         merged = deep_merge(current, self.values)
-        scope.facts.planned[("json", scope.account, path)] = merged
+        written_mode = self.mode or mode
+        scope.facts.planned[("json", path)] = merged
+        scope.facts.planned[("json-mode", path)] = written_mode
         content = json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
         folder, name = posixpath.split(path)
         temporary = f"{folder}/.{name}.inframac-{token_hex(4)}"
         step = Step(
-            ("/bin/sh", "-c", WRITE_SCRIPT, "inframac", temporary, path, mode, ""),
+            (
+                "/bin/sh",
+                "-c",
+                WRITE_SCRIPT,
+                "inframac",
+                temporary,
+                path,
+                written_mode,
+                "",
+            ),
             root=self.root,
             account=account,
             input=content,
@@ -582,5 +605,6 @@ class JsonRecord(Record):
             Status.CHANGE,
             current=show(part),
             desired=show(self.values),
+            note=f"The mode of {path} is {mode}, not {self.mode}." if held else "",
             steps=(step,),
         )
