@@ -663,21 +663,27 @@ older than `period` to install. brew and cask cannot enforce a cooldown: the
 `best-effort` policy installs their packages without it.
 
 The version of a package in the file is the lowest one that the machine keeps.
-For a package that is older, or whose installed version is unknown, the change
-runs `mpm upgrade`, which installs the newest version that its manager offers.
-An unknown version cannot prove that the file's minimum is met. mpm runs `brew`
-with `HOMEBREW_NO_AUTO_UPDATE`: without a sync, a restore or an upgrade installs
-the version that its cached Homebrew API knows, which can be older than the one
-of the file. So the change first runs `mpm sync` for the Homebrew managers that
-it installs or upgrades from. mpm 8.4.0 has no `sync` for `mas` and `vscode`, and
-for them `mpm sync` exits with 2 and `No manager selected.`. On Homebrew 7.0.21,
-a cask that the command names upgrades even with `auto_updates`. On Homebrew
-7.0.22, a plain `brew upgrade` upgrades such a cask only when the version of its
-app bundle is older than the one of the tap, and never with
+For a package that is older, the change runs `mpm upgrade`, which installs the
+newest version that its manager offers. mpm runs `brew` with
+`HOMEBREW_NO_AUTO_UPDATE`: without a sync, a restore or an upgrade installs the
+version that its cached Homebrew API knows, which can be older than the one of
+the file. So the change first runs `mpm sync` for the Homebrew managers that it
+installs or upgrades from. mpm 8.4.0 has no `sync` for `mas` and `vscode`, and
+for them `mpm sync` exits with 2 and `No manager selected.`.
+
+A `formula` record installs its formula before that sync, from a catalog that
+can be older than the file, like on a runner of GitHub Actions, whose image sets
+`HOMEBREW_NO_AUTO_UPDATE`. So the change also upgrades each package of the file
+that such a record installs in the same run.
+
+On Homebrew 7.0.21, a cask that the command
+names upgrades even with `auto_updates`. On Homebrew 7.0.22, a plain
+`brew upgrade` upgrades such a cask only when the version of its app bundle is
+older than the one of the tap, and never with
 `HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS` set. So a new version in a file, past
 the cooldown, updates an app like Helium, which turns its own updater off with
-its services. When the read-back finds the package still older, it reports the
-version that the machine reached. A report
+its services. When the read-back finds the
+package still older, it reports the version that the machine reached. A report
 of July 2026 says that an upgrade of a cask marked `auto_updates` fails with
 `It seems there is already an App at`. Homebrew does not uninstall the old
 version of such a cask, then refuses to write over its app, and reverts. The
@@ -1632,24 +1638,35 @@ class PackagesRecord(Record):
             else {}
         )
         missing: dict[str, dict[str, str]] = {}
-        older: dict[str, dict[str, tuple[str | None, str]]] = {}
+        older: dict[str, dict[str, tuple[str, str]]] = {}
+        # The packages of the file that a formula record installs in this run.
+        formulae: dict[str, str] = {}
         for manager, packages in wanted.items():
             planned = scope.facts.planned.get(("package", manager), set())
             found = installed.get(manager, {})
             for package, version in sorted(packages.items()):
-                if package in planned and package not in found:
+                if package in planned:
+                    if manager == "brew" and scope.facts.planned.get((
+                        "formula",
+                        package,
+                    )):
+                        formulae[package] = version
                     continue
                 if package not in found:
                     missing.setdefault(manager, {})[package] = version
                     continue
-                # A formula record can plan an install while mpm lists the
-                # formula with no version. The package record must still
-                # upgrade it.
                 have = found[package]
-                if not have or release_key(have) < release_key(version):
+                if have and release_key(have) < release_key(version):
                     older.setdefault(manager, {})[package] = (have, version)
         total = sum(len(packages) for packages in wanted.values())
-        if not missing and not older:
+        # The version of the file for each package to upgrade, by manager.
+        upgrades = {
+            manager: {package: version for package, (_, version) in packages.items()}
+            for manager, packages in older.items()
+        }
+        if formulae:
+            upgrades.setdefault("brew", {}).update(formulae)
+        if not missing and not upgrades:
             return scope.outcome(
                 self,
                 Status.OK,
@@ -1660,13 +1677,15 @@ class PackagesRecord(Record):
             scope.facts.planned.setdefault(("package", manager), set()).update(packages)
         count = total - sum(len(packages) for packages in missing.values())
         current = f"{count} installed" + "".join(
-            f", {package} ({manager}) at {have or 'an unknown version'}"
+            f", {package} ({manager}) at {have}"
             for manager, packages in older.items()
             for package, (have, _) in packages.items()
         )
         wishes = []
         steps = []
-        synced = [name for name in SYNCED_MANAGERS if name in missing or name in older]
+        synced = [
+            name for name in SYNCED_MANAGERS if name in missing or name in upgrades
+        ]
         if synced:
             steps.append(
                 Step(
@@ -1695,11 +1714,11 @@ class PackagesRecord(Record):
                     timeout=RESTORE_TIMEOUT,
                 )
             )
-        if older:
+        if upgrades:
             names = ", ".join(
                 f"{package} ({manager}) to {version}"
-                for manager, packages in older.items()
-                for package, (_, version) in packages.items()
+                for manager, packages in upgrades.items()
+                for package, version in packages.items()
             )
             wishes.append(f"upgrade {names}")
             steps.extend(
@@ -1716,7 +1735,7 @@ class PackagesRecord(Record):
                     ),
                     timeout=RESTORE_TIMEOUT,
                 )
-                for manager, packages in older.items()
+                for manager, packages in upgrades.items()
             )
         return scope.outcome(
             self,

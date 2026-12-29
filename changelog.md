@@ -97,7 +97,7 @@
 - Fix the `sshd_config.d` records of the `server` role, which `apply` could not write on a Mac with no SSH host key.
 - Fix the secondary click records of the `owner` role, which mixed the values of the bottom right corner into *Click or Tap with Two Fingers*, and wrote one domain of the trackpad alone.
 - Fix `formula` records that name a formula by an alias, like `python`, or by its full name, which `check` read as absent at each run.
-- Fix `packages` records, which used an outdated Homebrew catalog, skipped unknown versions, and could not upgrade `mas` apps or `vscode` extensions.
+- Fix `packages` records, which installed from an outdated Homebrew catalog, and could not upgrade `mas` apps or `vscode` extensions.
 - Fix the note of a blocked `privacy` record of the Accessibility access, which named the list *Accessibility* in place of *System & App Protection Override*.
 - Fix `defaults` records that `check` reported in sync while apps read another value from the domain of the current host: `apply` now deletes the key there.
 - Fix `defaults` records that `apply` failed to write over an equal number of another type, like `true` over the integer `1`.

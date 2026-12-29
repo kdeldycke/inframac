@@ -703,6 +703,13 @@ class FakeMac(Target):
                 self.executables.add(f"/opt/homebrew/bin/{name}")
                 if name == "meta-package-manager":
                     self.executables.add(MPM)
+                # `mpm installed` then lists the formula, at the version that the
+                # catalog of Homebrew held.
+                listed = self.installed.setdefault("brew", [])
+                if name not in listed:
+                    listed.append(name)
+                if version := self._catalog("brew", name):
+                    self.package_versions.setdefault("brew", {})[name] = version
                 return ok()
             case (
                 "/bin/sh",
