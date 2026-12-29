@@ -402,6 +402,10 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+    env:
+      # The runner image turns off the cleanup of `brew`, which a Mac keeps on. An empty value turns it on again, so an
+      # upgrade of mpm removes the version of mpm that runs it, as on a Mac.
+      HOMEBREW_NO_INSTALL_CLEANUP: ""
     strategy:
       fail-fast: false
       matrix:
@@ -467,3 +471,7 @@ jobs:
         run: >
           uv --no-progress run --frozen --
           inframac --inventory "${RUNNER_TEMP}/inventory" check orchard-mac
+      - name: List the versions of mpm that Homebrew keeps
+        # One version alone after an upgrade shows that the cleanup of `brew` ran.
+        if: ${{ !cancelled() }}
+        run: brew list --versions meta-package-manager
