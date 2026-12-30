@@ -186,6 +186,8 @@ description = "Draws the login window and every session, Screen Sharing included
 #
 # On macOS 27.3.1, a second copy of the definitions sits in `/private/var/protected/xprotect/XProtect.bundle`. A report says that, from macOS 15, macOS also installs the updates of the definitions there. On a desktop, both copies had version 5380, and `xprotect version` printed the date of install of the second copy.
 #
+# On a laptop under macOS 27.3.1, the install history of `system_profiler SPInstallHistoryDataType` named the updates of the definitions `XProtectPlistConfigData`, and those of the app `XProtectPayloads`, with their version, like 5380 and 171. Version 5377 of the definitions also came as `XProtectCloudKitUpdate`, 11 seconds before its `XProtectPlistConfigData`. The history dated version 5380 about 15 hours before the install of macOS 27.3, and held no `XProtectCloudKitUpdate` for it. `xprotect version` dated it 11 minutes after that install.
+#
 # The `ExtensionBlacklist` of `XProtect.meta.plist`, in the `Resources` folder of each copy, lists Safari extensions to block, each with its `CFBundleIdentifier` and `Developer Identifier`. On a desktop under macOS 27.3.1, it listed 129 of them.
 #
 # A report of 2021 says that macOS 11 moved `XProtect.plist` and `XProtect.meta.plist` from `/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources` to `XProtect.bundle`. On a laptop under macOS 27.3.1, `CoreTypes.bundle` held no file of XProtect. The `Resources` folder of `XProtect.bundle` held these two files, the YARA rules `XProtect.yara` and `XPScripts.yr`, `gk.db`, `AppProtectionPolicy.plist` and `LegacyEntitlementAllowlist.plist`. `XProtect.plist` listed 94 signatures, each with a `Description`, a `LaunchServices` type of file and a list of `Matches`. `XProtect.meta.plist` also held `PlugInBlacklist`, `JavaWebComponentVersionMinimum`, `GKChecks` and `Version`.
@@ -454,6 +456,8 @@ description = "Part of Software Update installs."
 # On macOS 27.2.1, its property list starts it each day at 03:35, with `CLEAN_FILES_OLDER_THAN_DAYS` set to 3.
 #
 # On macOS 27.3.1, `launchd` carries a boot task that runs `/usr/libexec/dirhelper -machineBoot` at each startup, and again after a userspace reboot. The binary of `dirhelper` carries the strings `Cleanup At Startup`, `sandboxed process asked for translocation directory` and `Skipping %s%s: multiple hard links (%u)`.
+#
+# A cleanup script of 2017 deleted all of `/private/var/folders` as root, to delete the files of Quick Look: the thumbnail cache of [`com.apple.quicklook.ThumbnailsAgent`](com.apple.quicklook.ThumbnailsAgent.md) sits there. Its rewrite of 2026 no longer deletes the folder, and says that the delete breaks the system, with no version of macOS. No test checked it.
 #
 # ```{todo}
 # On a desktop under macOS 27.3, stop Helium with `kill -9`, restart the Mac, and write here whether its copy in `X` remains, with the hard link of its program. Then correct the docstring of `inframac/ops/chromium.py`, which says that this hard link stays until someone deletes it.
@@ -1634,6 +1638,12 @@ description = "Runs the services of the system role accounts."
 # A `launchd` GUI of November 2026 names the error that `register()` reports while its daemon waits for an approval in System Settings > General > Login Items & Extensions. The error is `EPERM`, with the message `Operation not permitted`, or `kSMErrorLaunchDeniedByUser`. The `SMAppService.h` header of the SDK of macOS 27.3 names that second error for a service that the user did not approve, and `SMErrors.h` gives it the value 11. The header says that macOS loads such a daemon only once an administrator approves it, then at each startup, if the app is available before a person logs in. It advises to keep the app in `/Applications`. It also says that `unregister()` kills the service when it runs, and returns before the service ends. It adds that a legacy daemon of `/Library/LaunchDaemons` still loads with no approval in System Settings, since the permissions of the file system protect `/Library`.
 #
 # The same GUI says that `launchd` can fail to start the daemon after a new build of the app, as the manager above says of a move. The header of the SDK says that `BundleProgram`, a path relative to the bundle, lets a person move the app after the registration. The GUI says that an unregistration, then a new registration, update the code requirement that `launchd` keeps. It also says that [`com.apple.backgroundtaskmanagementd`](com.apple.backgroundtaskmanagementd.md) keeps a record for each label of such a daemon, and that the record outlives `unregister()`. The record holds the launch constraint that macOS computed at the first registration. After a change of the signature of the app, `launchd` refused each new build of the daemon with `Launch Constraint Violation`. A new label gave the daemon a new record. While `launchd` cannot start the daemon, each message to its Mach service waits with no answer. No test checked these claims. On a laptop under macOS 27.3.1, each item of the database of `backgroundtaskmanagementd` held a `designatedRequirement` and a `lightweightRequirement`. `launchd` carries the log lines `Requesting repair LWCR update: runs=%d` and `Unable to apply LWCR (spawn constraint) - %d %s`.
+#
+# The `ServiceManagement.h` header of the SDK of macOS 27.3 marks `SMJobBless` as deprecated since macOS 13, for `SMAppService`. That call installs a helper tool of an app as a job of the `system` domain of `launchd`. The helper sits in the `Contents/Library/LaunchServices` folder of the app, and its name is its label. The `SMPrivilegedExecutables` dictionary of the `Info.plist` of the app gives the code requirement of each helper, by label. The `Info.plist` that the helper embeds lists, in `SMAuthorizedClients`, the code requirements of the apps that can add or remove it. The helper also embeds its property list of `launchd`, which macOS writes to disk with `ProgramArguments` set to a standard location. The call needs the right `com.apple.ServiceManagement.blesshelper`.
+#
+# On macOS 27.3.1, `smd` carries `/Library/PrivilegedHelperTools`, and the errors `App has no SMPrivilegedExecutables entry or it is invalid.` and `Helper has no SMAuthorizedClients entry or it is invalid.` On a laptop under that version, the authorization database gave the right `com.apple.ServiceManagement.blesshelper` to a member of the `admin` group who authenticates. `/Library/PrivilegedHelperTools` held one helper, which the `postinstall` script of the package of an app had copied there, as the notes of [`com.apple.installd`](com.apple.installd.md) say.
+#
+# The `SMLoginItem.h` header of the same SDK marks `SMLoginItemSetEnabled` as deprecated since macOS 13 too. That call starts a helper app of the `Contents/Library/LoginItems` folder of an app for the account that is logged in, at once and at each later login, and keeps it running.
 program = "/usr/libexec/smd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
@@ -2145,6 +2155,8 @@ added = "15.8.2"
 description = "Mounts network shares, like the Time Machine NAS."
 
 [agent."com.apple.nsurlsessiond"]
+# On a laptop under macOS 27.3.1, `~/Library/Caches/com.apple.nsurlsessiond` held a `Cache.db` database with no row, an empty `fsCachedData` folder and a `Downloads` folder. In `Downloads`, each client of the service had a folder named by its bundle ID, like `com.apple.Music`, `com.apple.appstoreagent` or `com.apple.cloudd`. Only the folder of Music held files, in three `.movpkg` packages. A cleanup tool of 2026 empties this folder as a cache that macOS builds again. No test checked what that does to a download in progress.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 34 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/nsurlsessiond"
 starts = ["on a path", "on demand"]

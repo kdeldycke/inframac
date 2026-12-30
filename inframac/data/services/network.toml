@@ -143,6 +143,8 @@ first-seen = "27.2.1"
 #
 # On macOS 27.3.1, the scripting dictionary of System Events still holds this Network Preferences Suite. `/Library/Preferences/SystemConfiguration/preferences.plist` lists each VPN of an app as a network service of type `VPN`, with the bundle ID of the app as its subtype. `scutil --nc help` lists `start`, `stop` and `status` for a service of that name. No test checked `connect` or `scutil --nc start` on such a VPN.
 #
+# On a laptop under macOS 27.3.1, `scutil --nc list` printed one line for each VPN of an app, like `* (Connected) {service ID} VPN ({bundle ID}) "{name}" [VPN:{bundle ID}]`. A `*` marks a service that is enabled.
+#
 # A dotfiles repository of December 2026 shows a VPN as on while a `utun` interface has an IPv4 address. It says that macOS keeps several `utun` interfaces up for its own use, each with an IPv6 link-local address only. On a laptop under macOS 27.3.1, `ifconfig` listed 11 `utun` interfaces. Of these, 8 had only an IPv6 link-local address, 1 had no address, and the 2 that VPN apps had added had an IPv4 address.
 #
 # On a laptop under macOS 27.3.1, with a VPN app connected, `scutil --nwi` listed the `utun` interface of that VPN first among the IPv4 interfaces, with a `VPN server` line, then `en0`. A report of 2022 takes the first of these interfaces as the one that the Mac uses, and skips the `utun` lines to find the Wi-Fi or Ethernet port.

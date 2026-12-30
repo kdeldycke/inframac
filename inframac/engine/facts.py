@@ -135,6 +135,12 @@ def _filevault(result: CommandResult) -> bool | None:
     change that waits for a restart, like `FileVault is Off, but will be enabled
     after the next restart.`
 
+    The same binary carries the lines of a conversion of the disk, like
+    `Encryption in progress: Percent completed = %s` and
+    `Decryption in progress: Pending`. A cleanup tool of 2026 reads FileVault
+    as on when the output of `fdesetup status` holds `on`, in any case. It then
+    reads `Decryption in progress: Pending` as on too.
+
     A report of 2021 shows `Error: FileVault is already On.` from
     `fdesetup enable` on a Mac with FileVault on. The `fdesetup` of macOS 27.3.1
     carries that sentence too.

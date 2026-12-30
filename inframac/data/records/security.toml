@@ -489,6 +489,10 @@ authenticate-user = true
 session-owner = false
 group = "admin"
 
+# On macOS 27.3.1, the manual page of `networksetup` says that the tool needs
+# an administrator to change the network settings, and root while *Require an
+# administrator password to access system-wide preferences* is on, as the
+# `base` role sets it. No test checked it.
 [[authorization]]
 right = "system.preferences.network"
 root = true
