@@ -600,11 +600,10 @@ roles = ["admin", "guest"]
 # a beta of macOS 14, gives 0 as the default of the two keys, and says that a
 # change of either one with `defaults` had no effect.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, add a widget to the desktop of an `admin`
-# account, then apply these two records. If the widget still shows, retire
-# both records, with that result in `tested`.
-# ```
+# On a laptop under macOS 27.3.1, a new `owner` account showed three widgets on
+# its desktop: a calendar, the weather and Photos. These two keys at `true`,
+# with a restart of `WindowManager`, hid the three widgets, and the widgets came
+# back once the keys were gone.
 [[defaults]]
 domain = "com.apple.WindowManager"
 key = "StandardHideWidgets"
