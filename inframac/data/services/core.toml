@@ -2281,7 +2281,7 @@ added = "15.8.2"
 description = "Part of Screen Sharing in a session."
 
 [agent."com.apple.screensharing.agent"]
-# On macOS 27.3.1, its program carries `RestoreMachineState`, beside the name of the domain `com.apple.RemoteManagement` and the log line `pref set to not restore state`. A setup of December 2026 sets that key to `false` in `/Library/Preferences/com.apple.RemoteManagement.plist`. It says that, on macOS 27.3, a session of Screen Sharing that found the screen locked then leaves it unlocked when it ends, and that System Settings has no switch for it. No test checked it.
+# The key `RestoreMachineState` of `/Library/Preferences/com.apple.RemoteManagement.plist` sets what a viewer leaves when it found the screen locked and unlocked it. On a server under macOS 27.3.1, without the key, the agent locked the screen as the viewer left. With the key at `false`, the agent logged `pref set to not restore state`, and the screen stayed unlocked. A setup of December 2026 sets it to `false`, and says that System Settings has no switch for it.
 program = "/System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/MacOS/ScreensharingAgent"
 starts = ["on a path", "on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
@@ -2289,6 +2289,11 @@ added = "15.8.2"
 description = "Part of Screen Sharing in a session."
 
 [agent."com.apple.screensharing.liveactivityextra"]
+# Keep it on: Screen Sharing fails without it. On a server under macOS 27.3.1, with this agent off in a session, a viewer of that session logged in, then got a black screen, and lost the connection after about 30 seconds, in 3 runs of 3. `ScreensharingAgent` and `screensharingd` looked for the agent again and again, and wrote about 487,000 log lines in 50 seconds.
+#
+# The agent shows the Live Activity of Screen Sharing in the menu bar while a viewer is connected to the session. On the same server, the end of such a viewer also cut the viewers of the other sessions, at the screen or virtual, 0.25 seconds later, in 6 runs of 6. The log gives the cause. The agent ends its Live Activity as the viewer leaves, and takes that end for a click on the button that disconnects. It then asks [`com.apple.screensharing.agent`](com.apple.screensharing.agent.md) to disconnect all viewers. The sessions stay open, and each viewer can connect again.
+#
+# The way around it is to turn off [`com.apple.liveactivitiesd`](com.apple.liveactivitiesd.md) in the session, as the `admin` and `guest` roles do. The session then shows no Live Activity, and the end of its viewer cut no other viewer, in 3 runs of 3. Its menu bar keeps the purple dot, which macOS shows while a program captures the screen.
 program = "/System/Library/CoreServices/RemoteManagement/ScreenSharingLiveActivityAgent.app/Contents/MacOS/ScreenSharingLiveActivityAgent"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow"]

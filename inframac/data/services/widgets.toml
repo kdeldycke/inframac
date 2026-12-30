@@ -78,6 +78,8 @@ first-seen = "27.2.1"
 description = "The Do Not Disturb mode and its settings."
 
 [agent."com.apple.liveactivitiesd"]
+# On macOS 27.3.1, while this agent is on in a session, the end of a viewer of that session cuts the Screen Sharing viewers of every other session: see [`com.apple.screensharing.liveactivityextra`](com.apple.screensharing.liveactivityextra.md).
+#
 # On a server under macOS 27.2.1, with SIP on, it held 27 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/SessionCore.framework/Support/liveactivitiesd"
 starts = ["kept alive", "on an event", "on demand"]

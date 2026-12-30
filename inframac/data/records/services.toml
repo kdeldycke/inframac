@@ -1886,6 +1886,8 @@ label = "com.apple.donotdisturbd"
 enabled = true
 roles = ["admin", "guest"]
 
+# With this agent on, the end of a Screen Sharing viewer cuts the viewers of
+# every other session of the Mac (macOS 27.3.1).
 [[service]]
 label = "com.apple.liveactivitiesd"
 enabled = false
