@@ -711,7 +711,11 @@ package still older, it reports the version that the machine reached. A report
 of July 2026 says that an upgrade of a cask marked `auto_updates` fails with
 `It seems there is already an App at`. Homebrew does not uninstall the old
 version of such a cask, then refuses to write over its app, and reverts. The
-report adds that `--force` makes Homebrew replace the app. In Homebrew 7.0.22,
+report adds that `--force` makes Homebrew replace the app. On a server under
+macOS 27.3.1 with Homebrew 7.0.24, the app of `helium-browser` 0.23.3.1 and a
+Caskroom record of that version, `mpm upgrade` reached 0.23.4.1 with no such
+error: Homebrew backed up the old app in the Caskroom, removed it, then moved the
+new one in. So the upgrade passes no `--force`. In Homebrew 7.0.22,
 `brew upgrade --greedy`, or `HOMEBREW_UPGRADE_GREEDY`, also upgrades the casks
 with `version :latest`, and the casks marked `auto_updates` that a plain upgrade
 skips. A shell alias of 2023 gives `-g`, its short form, to

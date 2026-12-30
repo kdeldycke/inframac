@@ -182,10 +182,6 @@ Read a `password` reference from Proton Pass through `pass-cli`, beside the keyc
 ```
 
 ```{todo}
-On a desktop that holds a version of Helium older than the one of `desktop.toml`, run `apply` with the `packages` record that names that file. A report says that an upgrade of a cask marked `auto_updates` stops with `It seems there is already an App at`. If `mpm upgrade` stops so, make the change upgrade such a cask with `--force`: see the docstring of `inframac/ops/packages.py`.
-```
-
-```{todo}
 On a test Mac with the `workstation` role whose `owner` account does not run `brew`, open Terminal in the `owner` account, and read whether the Monokai Soda profile shows its font, `SauceCodeProNF`. The cask `font-sauce-code-pro-nerd-font` puts its fonts in `~/Library/Fonts` of the account that runs `brew`: see the docstring of `inframac/ops/packages.py`. If the profile lacks the font, make the `packages` record of `workstation.toml` put the fonts in `/Library/Fonts`, with `--fontdir=/Library/Fonts` in `HOMEBREW_CASK_OPTS`.
 ```
 
