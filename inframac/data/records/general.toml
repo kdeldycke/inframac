@@ -995,10 +995,15 @@ tested = { "27.2.1" = "works" }
 #
 # A setup script of 2023 sets `ApplePersistence` to `false` in the global
 # domain, so that no app opens again at the next startup. On macOS 27.3.1,
-# `loginwindow` and the shared cache carry that key. `loginwindow` also carries
-# the log line
-# `%s | ApplePersistence = -1 or 0 setting returnAppsEnabled to NO prefValue:%ld`:
-# no test checked it.
+# `loginwindow` and the shared cache carry that key. In a new `guest` account
+# of a server under that version, without this record, the key at `false` made
+# `loginwindow` log
+# `ApplePersistence = -1 or 0 setting returnAppsEnabled to NO prefValue:0` at
+# each login, and open no app again. But at each of two logins, `loginwindow`
+# then waited about 15 seconds before the transition to the desktop, until it
+# logged `transition timed out, starting transition`. Without the key, it
+# waited 0.2 to 2.8 seconds. With this record and no such key, no app opened
+# again, and it waited 0.2 seconds.
 #
 # A pull request of 2016 for a command-line tool sets `ApplePersistence` to
 # `false` and `AutosavingDelay` to 0 in the global domain, to turn off the
@@ -1008,7 +1013,8 @@ tested = { "27.2.1" = "works" }
 #
 # A setup script of 2012 says that with this record, the logout dialog still
 # shows its checkbox as on. On macOS 27.3.1, that checkbox reads
-# *Reopen windows when logging in*. The same script also sets
+# *Reopen windows when logging in*, and it showed off with this record in a
+# `guest` account of a server. The same script also sets
 # `LoginwindowLaunchesRelaunchApps` of `com.apple.loginwindow` to `false`. No
 # system binary of macOS 27.3.1 carries that key, so the write changes nothing:
 # `loginwindow` carries `LoginwindowLaunchesRelaunchAppsStopped` alone.
@@ -1023,6 +1029,13 @@ tested = { "27.2.1" = "works" }
 # folder. On macOS 27.3.1, `loginwindow` carries `LoginHook` and
 # `TALAppsToRelaunchAtLogin`. On a desktop under that version, that ByHost file
 # of an account held no key: no test checked the hook.
+#
+# On macOS 27.3.1, `loginwindow` keeps the apps to open again in the file
+# `persistentApps`, so spelled, of the group container
+# `group.com.apple.loginwindow.persistent-apps`: an XML property list with the
+# bundle ID and the path of each app. A new `guest` account had no
+# `com.apple.loginwindow` file in `~/Library/Preferences/ByHost`. A logout with
+# this record wrote the list with no app.
 #
 # A setup script of 2023 makes these ByHost files belong to root, with the mode
 # 000, so that the account can no longer read or write them: no test checked it.
@@ -1046,13 +1059,6 @@ tested = { "27.2.1" = "works" }
 # choice of the user. A setup script of 2022 restarts and shuts down the Mac
 # with these commands and no parameter: no test checked whether the apps then
 # open again at the next login, with this record.
-#
-# ```{todo}
-# In a new `guest` account of macOS 27.3, set `ApplePersistence` to `false` in
-# the global domain without this record. Open an app, log out, then log in
-# again. If the app does not open again and saves no state of its windows, add
-# a record of that key for the `admin` and `guest` accounts.
-# ```
 #
 # ```{todo}
 # In a `guest` account of macOS 27.3 with this record, force a restart of the
