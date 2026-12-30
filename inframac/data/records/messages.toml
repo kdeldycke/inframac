@@ -1,70 +1,111 @@
-# A setup script of 2020 says that the keys of the domains
-# `com.apple.messageshelper.AlertsController` and
-# `com.apple.messageshelper.MessageController` went away with the Mac Catalyst
-# version of Messages, on macOS 11. On macOS 27.3.1, `imagent` carries the
-# first domain in the log line
-# `read: [%@] FROM PlaySoundsKey com.apple.messageshelper.AlertsController`,
-# beside the same line for `com.apple.iChat` and for `com.apple.MobileSMS`, and
-# the name `migrateCatalystPreferencesIfNeeded`. By these names, it copies the
-# old settings to `com.apple.MobileSMS`, where it also reads
-# `AddressMeInGroupchat`. No system binary of that version carries the second
-# domain or `automaticEmojiSubstitutionEnablediMessage`: the shared cache
-# carries `automaticEmojiSubstitutionEnabled`, with no `iMessage` at its end.
+# The settings of Messages, in the domains `com.apple.MobileSMS` and
+# `com.apple.messages.text`. The entitlements of Messages let its sandbox write
+# both in `~/Library/Preferences`, so these records need no `container`.
 #
-# The same script sets `SmartQuotes` of `com.apple.messages.text` to `false`.
-# It says that Messages of macOS 11 and later does not follow the setting of
-# smart quotes of the system. The shared cache of macOS 27.3.1 carries that
-# domain and that key.
+# On macOS 27.3.1, the General tab of the settings of Messages reads and writes
+# *Play sound effects* in `PlaySoundsKey`, *Notify me when my name is mentioned*
+# in `AddressMeInGroupchat`, and *Auto-play message effects* in
+# `autoPlayMessageEffects`, all of `com.apple.MobileSMS`. The first two are on
+# without a key. With both keys at `false`, Messages opened with the two boxes
+# off, and the menu *Message received sound* gray.
 #
-# A setup script of 2026 sets `MeCardSharingEnabled` of
-# `com.apple.messages.nicknames` to `false`, so that Messages shares the name
-# and photo of the account with nobody. On macOS 27.3.1, the shared cache
-# carries that key, beside `MeCardSharingAudience` and `MeCardSharingName`: no
-# test checked it.
-#
-# ```{todo}
-# In a new `owner` account of a desktop under macOS 27.3, apply the three
-# records below, then check in Messages its sound effects, the notification of
-# a mention, the emoji substitution, the smart quotes and the spell checking.
-# If none of them changed, test `PlaySoundsKey` and `AddressMeInGroupchat` of
-# `com.apple.MobileSMS`, and `SmartQuotes` of `com.apple.messages.text`, then
-# move the records or retire them.
-# ```
+# At the first login of an account, `imagent` copies the first two keys,
+# `KeepMessageForDays` and `NotifyAboutMessagesFromUnknownContacts` from
+# `com.apple.iChat`, the domain of Messages before macOS 11, where
+# `com.apple.MobileSMS` lacks them. It then sets
+# `CatalystPreferenceMigrationVersion` to 1, and copies nothing again.
 
 # Play sound effects
 [[defaults]]
-domain = "com.apple.messageshelper.AlertsController"
+domain = "com.apple.MobileSMS"
 key = "PlaySoundsKey"
 value = false
 roles = ["desktop", "owner"]
 
 # Notify me when my name is mentioned
 [[defaults]]
+domain = "com.apple.MobileSMS"
+key = "AddressMeInGroupchat"
+value = false
+roles = ["desktop", "owner"]
+
+# Disable the replacement of smileys with emoji, smart quotes, which spoil
+# messages that contain code, and spell checking while typing: *Emoji
+# Replacement* and *Smart Quotes* in Edit > Substitutions, and *Check Spelling
+# While Typing* in Edit > Spelling and Grammar.
+#
+# On macOS 27.3.1, the ChatKit framework of Messages reads each item as an integer
+# of this domain, where 1 is off and 2 is on. A test program that loaded ChatKit
+# got the three items off with 1, and on with 2. With no key, emoji replacement
+# and spell checking were on. Smart quotes then follow the system, and so do they
+# with 0: a setup script of 2020 writes `false` there, which is 0. ChatKit reads
+# `Autocapitalization`, `Autocorrection`, `SmartDashes` and `SmartInsertDelete`
+# the same way. No test typed a message: the items stayed gray in an account that
+# was not signed in to iMessage, where a sign-in window blocks the app.
+[[defaults]]
+domain = "com.apple.messages.text"
+key = "EmojiReplacement"
+value = 1
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.apple.messages.text"
+key = "SmartQuotes"
+value = 1
+roles = ["desktop", "owner"]
+
+[[defaults]]
+domain = "com.apple.messages.text"
+key = "SpellChecking"
+value = 1
+roles = ["desktop", "owner"]
+
+# The keys of Messages before macOS 11. On macOS 27.3.1, Messages opened with
+# *Play sound effects* and *Notify me when my name is mentioned* on, with these
+# three records in place. `imagent` reads the first key in the container of
+# `com.apple.soagent` alone. No system binary carries the domain of the third, or
+# its key `automaticEmojiSubstitutionEnablediMessage`.
+[[defaults]]
+domain = "com.apple.messageshelper.AlertsController"
+key = "PlaySoundsKey"
+value = false
+roles = ["desktop", "owner"]
+retired = "0.4.0"
+successor = "defaults:com.apple.MobileSMS:PlaySoundsKey"
+tested = { "27.3.1" = "ignored" }
+
+[[defaults]]
 domain = "com.apple.messageshelper.AlertsController"
 key = "SOAlertsAddressMeKey"
 value = false
 roles = ["desktop", "owner"]
+retired = "0.4.0"
+successor = "defaults:com.apple.MobileSMS:AddressMeInGroupchat"
+tested = { "27.3.1" = "ignored" }
 
-# Disable automatic emoji substitution (use plain text smileys), smart quotes,
-# which spoil messages that contain code, and continuous spell checking
 [[defaults]]
 domain = "com.apple.messageshelper.MessageController"
 key = "SOInputLineSettings"
 merge = true
 roles = ["desktop", "owner"]
+retired = "0.4.0"
+successor = "defaults:com.apple.messages.text:SmartQuotes"
+tested = { "27.3.1" = "ignored" }
 
 [defaults.value]
 automaticEmojiSubstitutionEnablediMessage = false
 automaticQuoteSubstitutionEnabled = false
 continuousSpellCheckingEnabled = false
 
+# A setup script of 2026 sets `MeCardSharingEnabled` of
+# `com.apple.messages.nicknames` to `false`, so that Messages shares the name
+# and photo of the account with nobody. On macOS 27.3.1, the shared cache
+# carries that key, beside `MeCardSharingAudience` and `MeCardSharingName`: no
+# test checked it.
+#
 # Setup scripts carry a command that sets `MMSShowSubject` of
 # `com.apple.MobileSMS` to `true`, to show a subject field in Messages. The
-# shared cache of macOS 27.3.1 carries that key: no test checked it. Messages of
-# that version runs in a sandbox, and its entitlements hold a read-write
-# exception for the shared domain `com.apple.MobileSMS`. On a desktop under that
-# version, the file of that domain was in `~/Library/Preferences`, not in the
-# container of Messages, so a record of that domain needs no `container`.
+# shared cache of macOS 27.3.1 carries that key: no test checked it.
 #
 # A setup script of 2020 writes `NSUserKeyEquivalents` of Messages to
 # `~/Library/Preferences/com.apple.MobileSMS.plist`, by the path of the file.
