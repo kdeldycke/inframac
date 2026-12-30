@@ -340,9 +340,12 @@ port445=no_netbios
 # `Restart`. With `loggedIn` there, it logged in. The same report sets
 # `autoLoginUserScreenLocked` to false, a key that `loginwindow` of macOS 27.3.1
 # still carries. A report on macOS 15 deletes `autoLoginUserUID` with
-# `autoLoginUser`: the shared cache of macOS 27.3.1 carries that key. A tool of
-# 2026 says that with FileVault on, a startup already needs a password. No test
-# checked it.
+# `autoLoginUser`: the shared cache of macOS 27.3.1 carries that key. With
+# FileVault on, macOS 27.3.1 turns the automatic login off: `sysadminctl
+# -autologin status` reports that FileVault disables it, `sysadminctl -autologin
+# off` and `set` fail with `SACSetAutoLoginPassword error:22`, and System Settings
+# greys the control. So this record removes `autoLoginUser` where a `desktop` runs
+# FileVault off, or clears a key left from before FileVault.
 #
 # Reports of December 2026 on macOS 27.2.1 turn the automatic login on with that
 # file and `autoLoginUser` alone, where `sysadminctl -autologin set` failed with
@@ -353,10 +356,14 @@ port445=no_netbios
 # login.
 #
 # ```{todo}
-# On a test Mac, turn the automatic login on, then off, in System Settings, and
-# check whether macOS deletes `/etc/kcpassword` and `autoLoginUserUID`. Then turn
-# it on again and apply this record, which deletes `autoLoginUser` alone. If the
-# file or the key stays, add a record that deletes it.
+# On a Mac with FileVault off, turn the automatic login on, then off, in System
+# Settings, and check whether macOS deletes `/etc/kcpassword` and
+# `autoLoginUserUID`. FileVault on blocks the automatic login, so the check needs
+# a Mac with FileVault off. Then turn the login on again and apply this record,
+# which deletes `autoLoginUser` alone. If `autoLoginUserUID` stays, delete it here
+# with a second `defaults` record. If `/etc/kcpassword` stays, add a way to delete
+# one file: the `file` record writes a file but deletes none, and `sweep` clears a
+# folder, not a named file.
 # ```
 [[defaults]]
 domain = "/Library/Preferences/com.apple.loginwindow"
