@@ -1245,11 +1245,9 @@ description = "Part of the app sandbox."
 #
 # On a desktop under macOS 27.3.1, with Screen Sharing off, `launchctl list` in the session of an account listed four of its agents with no PID: `com.apple.screensharing.agent`, `com.apple.screensharing.menuextra`, `com.apple.screensharing.liveactivityextra` and `com.apple.screensharing.MessagesAgent`. A search there for `screensharing` then does not tell whether Screen Sharing is on.
 #
-# A setup script of 2026 says that on macOS 26, `launchctl bootout` of this daemon ended the GUI session at the screen, like a restart: the screen went black, and the apps quit and started again. That version turned Screen Sharing off with `launchctl disable` and `pkill -x screensharingd` only, and only while no Screen Sharing session ran. A later version of the same script runs `launchctl bootout` again. A `remote-access` record turns Screen Sharing off with `launchctl bootout`, then `launchctl disable`.
+# A setup script of 2026 says that on macOS 26, `launchctl bootout` of this daemon ended the GUI session at the screen, like a restart: the screen went black, and the apps quit and started again. That version turned Screen Sharing off with `launchctl disable` and `pkill -x screensharingd` only, and only while no Screen Sharing session ran. A later version of the same script runs `launchctl bootout` again. A `remote-access` record turns Screen Sharing off with `launchctl bootout`, then `launchctl disable`. On a server under macOS 27.3.1, that record kept the session at the screen in 3 runs, one while it was locked and two with a viewer connected to it: the window server, the login window and the apps kept their process IDs. The virtual session of another account kept running too, and its guest came back to it once Screen Sharing was on again.
 #
-# ```{todo}
-# On a test Mac under macOS 27, with Screen Sharing on and an account logged in at the screen, apply a `remote-access` record that turns Screen Sharing off. Read whether the session of that account ends. If it does, make the record stop the daemon without `launchctl bootout`, and write the result here.
-# ```
+# On the same server, a viewer that found the screen locked, and unlocked it, left it locked within a second of its disconnect. When the record turned Screen Sharing off under such a viewer, the screen stayed unlocked, in 2 runs of 2. A viewer that found the screen unlocked left it unlocked.
 program = "/System/Library/CoreServices/RemoteManagement/screensharingd.bundle/Contents/MacOS/screensharingd"
 starts = ["on demand"]
 disabled = true
