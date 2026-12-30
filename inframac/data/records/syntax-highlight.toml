@@ -18,7 +18,7 @@
 #
 # ```{todo}
 # Retire this record once a release of Syntax Highlight declares `.toml` in the
-# `Info.plist` of the app.
+# `Info.plist` of the app: https://github.com/sbarex/SourceCodeSyntaxHighlight/issues/399
 # ```
 [[defaults]]
 domain = "{home}/Library/Preferences/org.sbarex.SourceCodeSyntaxHighlight"
