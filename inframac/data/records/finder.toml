@@ -397,16 +397,18 @@ roles = ["owner"]
 # place of the folder under the pointer, and names no version of macOS. On
 # macOS 27.3.1, the shared cache carries `com.apple.springing.delay`.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3 and this key at 0, drag a file over a folder in
-# Finder, then over a folder inside it, and check that the second folder opens.
-# Retire this record if the drag springs back to an earlier folder.
-# ```
+# On a server under macOS 27.3.1, with this key at 0, a file held over a folder
+# in the list view of Finder opened that folder at once, and a move to a folder
+# inside it opened that one too. No drag sprang back to an earlier folder. But
+# each folder that came under the pointer opened at once: as the list puts the
+# folders on top, a hold on a folder whose first row is a folder went down to
+# the deepest such folder within a second.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.springing.delay"
 value = 0.0
 roles = ["owner"]
+tested = { "27.3.1" = "works" }
 
 # Avoid creating .DS_Store files on network volumes. No key covers a USB volume:
 # on macOS 27.3.1, no binary carries `DSDontWriteUSBStores`, where

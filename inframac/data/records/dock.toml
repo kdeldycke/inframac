@@ -124,18 +124,17 @@ restart = ["Dock"]
 # macOS 13, as the items of the Dock acted that way each time, whatever its
 # value. The Dock of macOS 27.3.1 carries the key.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, delete this key, restart the Dock, and hold a
-# file over the icon of Preview while Preview is not open. If Preview opens and
-# shows its dialog to open a file, retire this record, with that result in
-# `tested`.
-# ```
+# On a server under macOS 27.3.1, the key still worked. In an account without
+# it, a file held 8 seconds over the icon of Preview, which was not open, did
+# not open Preview. With `true`, Preview opened within 2 seconds of the hold and
+# came to the front, but showed no window and no dialog to open a file.
 [[defaults]]
 domain = "com.apple.dock"
 key = "enable-spring-load-actions-on-all-items"
 value = true
 roles = ["owner"]
 restart = ["Dock"]
+tested = { "27.3.1" = "works" }
 
 # Show indicator lights for open applications in the Dock
 [[defaults]]
