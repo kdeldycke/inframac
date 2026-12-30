@@ -1052,7 +1052,10 @@ roles = ["base"]
 # 2024-04-18, as unmaintained, disabled it from 2025-04-22, and removed it on
 # 2026-04-23. Homebrew 7.0.24 deprecates `hydra` from 2026-12-12, as its
 # upstream repository is archived, and gives 2027-12-12 as the estimated date of
-# its disable.
+# its disable. In that version, `binutils` 2.47 is keg-only, as the Command Line
+# Tools provide the same tools: Homebrew links none of its commands into
+# `/opt/homebrew/bin`. The Command Line Tools 27.3 lack some of them, like
+# `readelf`, `objcopy` and `addr2line`.
 [[packages]]
 file = "desktop.toml"
 roles = ["desktop"]

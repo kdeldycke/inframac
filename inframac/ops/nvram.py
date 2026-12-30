@@ -83,12 +83,19 @@ the packet scheduler `fq_codel` at 65536 entries in place of 256. It stops the
 kernel from migrating timers to another CPU, and turns the queue of long-term
 timers off.
 
+The source of macOS 26 has two more settings, which that of macOS 15.6 lacks.
+From macOS 26.0, the argument sets `mbuf_limit` to 0, as the boot argument of
+that name can: the kernel then puts no limit on the number of its network
+buffers. From macOS 26.2, it also sets `net.inet.tcp.syncookie` to 1 in place of
+0: the kernel then uses SYN cookies when the backlog of a socket is full.
+
 On macOS 27.3.1, a laptop with 128 GB and no argument read 128 for
-`kern.ipc.somaxconn`. It read 116823110451 for `vm.global_user_wire_limit`, which
-is 85% of its memory. `sysctl -d` printed no description for
-`kern.serverperfmode`, which the source of macOS 15.6 declares read-only. The
-docstring of `inframac/ops/sysctl.py` gives the other limits with no argument. No
-test set the argument.
+`kern.ipc.somaxconn`. It read 1 for `net.inet.tcp.syncookie`, so that version
+uses SYN cookies without the argument. It read 116823110451 for
+`vm.global_user_wire_limit`, which is 85% of its memory. `sysctl -d` printed no
+description for `kern.serverperfmode`, which the source of macOS 15.6 declares
+read-only. The docstring of `inframac/ops/sysctl.py` gives the other limits with
+no argument. No test set the argument.
 
 Apple documents `BootPreference` for the laptops with Apple silicon, from macOS
 15: `%00` keeps the Mac off when its lid opens or when it gets power, `%01` only

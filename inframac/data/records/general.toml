@@ -48,9 +48,11 @@ roles = ["owner"]
 # On macOS 27.3.1, the scripting dictionary of System Events gives its
 # `appearance preferences` a `dark mode` property, which it describes as
 # `use dark menu bar and dock`. A script of 2019 switches between light and
-# dark mode with `set dark mode to not dark mode`: no test checked it. A setup
-# script of 2017 runs `dark-mode on`. The `dark-mode` formula 3.0.2 of Homebrew
-# 7.0.24 runs an AppleScript that sets that property to `true`: no test ran it.
+# dark mode with `set dark mode to not dark mode`. A setup script of December
+# 2018 runs that line to turn on the dark mode of macOS 10.14. No test checked it.
+# A setup script of 2017 runs `dark-mode on`. The `dark-mode` formula 3.0.2 of
+# Homebrew 7.0.24 runs an AppleScript that sets that property to `true`: no test
+# ran it.
 #
 # A setup script of 2022 for macOS 12.5 turns auto mode off with a delete of
 # this key, then writes `Dark` to `AppleInterfaceStyle`. It says that the
@@ -758,7 +760,9 @@ tested = { "27.2.1" = "works", "27.3.1" = "works" }
 # picture of every desktop with System Events. On macOS 27.3.1, the Dock carries
 # the class `WallpaperAgentDesktopPictureManager`, and the log line
 # `Bypassing wallpaper window creation in the Dock`. No test checked whether the
-# restart changes the picture.
+# restart changes the picture. The script gives System Events a path that starts
+# with a quoted `~`, which the shell leaves as it is. On macOS 27.3.1, the code of
+# System Events expands that `~` to the home folder: no test ran the script.
 #
 # A setup of 2023 gives each Space its own picture. It moves to each Space in
 # turn with a window manager, then sets `desktop picture` of Finder. A report of

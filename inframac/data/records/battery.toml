@@ -75,6 +75,10 @@ roles = ["base"]
 # Setup scripts also set `autopoweroff`, `sms` and `thermalstate` to 0. On Apple
 # silicon with macOS 27.3.1, neither `pmset -g custom` nor `pmset -g cap` lists
 # the first two, and the manual page of `pmset` names no `thermalstate`.
+# A server setup script lists the values of `pmset` on an Intel Mac mini of 2018
+# under macOS 15.7.3. It gives none for `autopoweroff`. On macOS 27.3.1, the
+# manual page of `pmset` says that this setting is on by default on supported
+# platforms.
 # A dotfiles repository of 2024 sets `gpuswitch` to 2, and `autopoweroffdelay`
 # on battery. On Apple silicon with macOS 27.3.1, neither `pmset -g custom` nor
 # `pmset -g cap` lists them. The binary of `pmset` carries both names. Its

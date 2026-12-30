@@ -52,6 +52,11 @@ restart. As a workaround, it adds their labels to
 adds that from macOS 10.15, where `/System` is a read-only volume, the file can
 only change from recoveryOS, with the Data volume mounted.
 
+A server setup script for macOS 15.7.3 turns off services of the `system` and
+`gui` domains. It says that `launchctl disable` holds over a restart only while
+SIP is off. The Mac of that script had SIP off: no test checked the claim on
+that version.
+
 A report on a laptop under macOS 26.7 says that after `launchctl disable` of the
 agents `com.apple.photoanalysisd` and `com.apple.mediaanalysisd` of an account,
 and a restart, `launchctl print-disabled` still listed both as disabled. launchd

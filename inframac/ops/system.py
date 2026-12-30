@@ -49,7 +49,11 @@ the setting stays unset.
 `sleep` line ended with `(sleep prevented by` and the names of processes, like
 `caffeinate` and `sharingd`. `pmset -g custom` printed no such note. A server
 setup script for macOS 15.7.3 says that a value of `pmset -g` can read like
-`1 (charged)`.
+`1 (charged)`. `pmset -g` also prints header lines, which end with a colon. On
+macOS 15.7.3 and on macOS 27.3.1, the settings in use come after the line
+`Currently in use:`. On a laptop under macOS 27.3.1, the line
+`System-wide power settings:` came before it, with `DestroyFVKeyOnStandby`
+below.
 
 `pmset` lists the energy mode as `powermode` on a Mac with High Power Mode: `0`
 for Automatic, `1` for Low Power and `2` for High Power. On a Mac without it,
