@@ -281,19 +281,20 @@ but not allow them. For Input Monitoring
 `AllowStandardUserToSetSystemService`. That value lets a standard account turn
 the access on in its list, which asks for an administrator otherwise. Each
 entry names an app with `Identifier`, `IdentifierType` and `CodeRequirement`,
-and takes `Allowed` or `Authorization`, never both. `StaticCode` checks the
-requirement on the file, for a process that invalidates its own dynamic
-signature. An entry of `AppleEvents` also names the app that receives the
-events, with `AEReceiverIdentifier`, `AEReceiverIdentifierType` and
-`AEReceiverCodeRequirement`. When two profiles disagree, the denial wins. The
-reference says that only an MDM that the user approved installs the payload,
-through its device channel: not through its user channel, not in a user
-enrollment and not by hand. The payload has no service for Location Services
-or Local Network. On macOS 27.3.1, `tccd` carries these keys and the 24
-services of the payload. A profile editor of 2026 for macOS 15 and later says
-that macOS ignores an entry with an empty or a wrong code requirement. It also
-says that a profile cannot allow an unsigned app. A report of July 2026 on macOS
-26.5.1 shows a profile refused with
+and takes `Allowed` or `Authorization`, never both. A profile toolkit of 2026
+says that macOS 11 deprecates `Allowed` for `Authorization`. The reference does
+not mark it so. `StaticCode` checks the requirement on the file, for a process
+that invalidates its own dynamic signature. An entry of `AppleEvents` also
+names the app that receives the events, with `AEReceiverIdentifier`,
+`AEReceiverIdentifierType` and `AEReceiverCodeRequirement`. When two profiles
+disagree, the denial wins. The reference says that only an MDM that the user
+approved installs the payload, through its device channel: not through its user
+channel, not in a user enrollment and not by hand. The payload has no service
+for Location Services or Local Network. On macOS 27.3.1, `tccd` carries these
+keys and the 24 services of the payload. A profile editor of 2026 for macOS 15
+and later says that macOS ignores an entry with an empty or a wrong code
+requirement. It also says that a profile cannot allow an unsigned app. A report
+of July 2026 on macOS 26.5.1 shows a profile refused with
 `the key 'CodeRequirement' has an invalid value.`, for an entry with an
 `IdentifierType` of `path` and an empty code requirement, which named an
 unsigned script. No test checked these claims.
@@ -305,8 +306,10 @@ are `Camera`, `Microphone`, `BluetoothAlways` and `SpeechRecognition`. When it
 applies the key, macOS 27.0 shows a notification for each app, and lets the
 person change the access. macOS 27.3 keeps the person from changing it. In its
 place, the reference names the `Privacy` key of the declarative configuration
-`com.apple.configuration.app.settings`, for a supervised Mac from macOS 27.0.
-That key only suggests the accesses: the app asks the person, who can decline.
+`com.apple.configuration.app.settings`, for a supervised Mac from macOS 27.0. A
+profile toolkit of 2026 gives that key to macOS 26 or later: no test checked
+it. That key only suggests the accesses: the app asks the person, who can
+decline.
 
 In the reference of macOS 27.3, the `PermissionDefaults` of that key name each
 app on macOS by its bundle ID and its designated requirement in braces, like
@@ -317,11 +320,14 @@ app whose code signature matches. The keys are `Accessibility`, `Bluetooth`,
 macOS reads `WhileUsing` as `Always`. So the key denies nothing, and it has no
 default for Full Disk Access, Screen Recording, Input Monitoring, Apple Events
 or the folders. On macOS, the `Privacy` key applies in the user scope only, and
-only apps built on AppKit support it. Each app needs an
-`OrganizationJustification`, a text that a prompt shows at the launch of the
-app. The prompt lists only the accesses that the person did not see before:
-`Allow` sets them, and `Not Now` leaves the usual prompts. The bundle inspector
-of September 2026 reads `Dictation` as the Speech Recognition access.
+only apps built on AppKit support it. A profile toolkit of 2026 says that macOS
+ignores it on the device channel. It also says that an app named with a wrong
+requirement gets nothing, while the declaration still reports as valid. No test
+checked these claims. Each app needs an `OrganizationJustification`, a text
+that a prompt shows at the launch of the app. The prompt lists only the
+accesses that the person did not see before: `Allow` sets them, and `Not Now`
+leaves the usual prompts. The bundle inspector of September 2026 reads
+`Dictation` as the Speech Recognition access.
 
 The Privacy Preferences Policy Control payload also takes
 `SystemPolicySysAdminFiles`. On macOS 27.3.1, `tccd` carries

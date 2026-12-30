@@ -30,7 +30,9 @@ profiles as root.
 
 `uuid` is the `PayloadUUID` of the profile. A new version of a profile takes a
 new one, so the record tells the version it names from another one that the Mac
-holds.
+holds. A profile toolkit of 2026 once gave two certificates of one profile the
+same `PayloadIdentifier` and `PayloadUUID`. macOS then kept only the last one,
+with no error. No test checked that claim.
 
 macOS refuses the whole of a profile installed by hand when it holds a key that
 only a device management server may set. In the device management reference of
@@ -47,9 +49,10 @@ that manage the same domain can conflict, and keeps the managed keys of each
 domain in one profile. A report of 2024 that names no version of macOS says
 that two profiles that set different keys of one domain both apply: macOS
 merges their keys in the managed preferences of the domain. That report puts
-no key in both profiles. A report of 2022 sets the keys of an app in a payload
-whose `PayloadType` is the domain of the app, outside
-`com.apple.ManagedClient.preferences`.
+no key in both profiles. A profile toolkit of 2026 says that macOS does not
+reliably merge two profiles of one payload type. No test checked it. A report
+of 2022 sets the keys of an app in a payload whose `PayloadType` is the domain
+of the app, outside `com.apple.ManagedClient.preferences`.
 
 A report of 2026 for macOS 26 shows a `com.apple.ManagedClient.preferences`
 payload whose domains sit right under the payload, outside `PayloadContent`,

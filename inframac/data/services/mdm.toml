@@ -10,6 +10,8 @@ added = "15.8.2"
 [daemon."com.apple.AppSSODaemon"]
 # At a login, `loginwindow` asks for its Mach service `com.apple.PlatformSSO.daemon-xpc`. On a server under macOS 27.3.1 where a record turns the daemon off, `launchd` answered `3: No such process` at once, and the accounts still logged in. A report of December 2026 on macOS 27.2.1 says that the login window waits with no time limit when the daemon is on but crashes at each start.
 #
+# From macOS 27.0, a device management server sets Platform SSO with the `com.apple.configuration.extensible-sso` declaration. The reference of macOS 27.3 says that with `RequireAuthentication` and no grace period, an offline Mac gets no access. An account that is not registered gets none either. `NonPlatformSSOAccounts` lists the local accounts that the policies of this declaration leave alone. A profile toolkit of 2026 says that Authenticated Guest Mode and Tap to Login wipe the home folder at logout. With `TemporarySessionQuickLogin`, the reference says that macOS wipes only some folders after each session. It wipes the whole home folder once every eight hours. No test ran such a declaration.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 29 MB, for the system.
 program = "/System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSODaemon"
 starts = ["on an event", "on demand"]
@@ -141,6 +143,10 @@ added = "15.8.2"
 
 [daemon."com.apple.remotemanagementd"]
 # On macOS 27.3.1, the `Info.plist` of `ManagedConfigurationFilesSubscriber`, an XPC service of its framework, names the declarations `com.apple.configuration.services.configuration-files` and `com.apple.configuration.services.background-tasks`. Its binary carries the error `Could not unzip archive.` and the name `ManagedConfigurationFiles.SymbolicLinksNotAllowed`. A compliance tool of December 2026 says that the zip archive of the configuration files of SSH and PAM holds each file at its path from the root of the system, like `etc/ssh/sshd_config` and `etc/pam.d/sudo`.
+#
+# The device management reference of macOS 27.3 gives the `configuration-files` declaration to a supervised Mac from macOS 14. Its built-in services are SSH, `sudo`, PAM, CUPS, Apache, bash, zsh, smart cards, authorization and the SMB client. Each one then uses only the files of the archive, and ignores those of its default folders. The Mac keeps these files read-only, in a tamper-proof place.
+#
+# A profile toolkit of 2026 warns that an archive with only a drop-in file removes the main configuration. It says that with paths from another root, the declaration reports as valid and changes nothing. It says that a service type of another vendor delivers its files too. A program then reads them only if it calls `mcf_service_path_for_service_type` of `libManagedConfigurationFiles.dylib`, or follows a link to them. The toolkit adds that an app that writes back its own configuration fails against these files. On macOS 27.3.1, `sshd` imports that function, and `zsh`, `bash` and `httpd` carry paths below `/private/var/db/ManagedConfigurationFiles`. The toolkit says that SIP protects that folder. On a laptop under macOS 27.3.1 with no enrollment, it had no `restricted` flag. No test ran such a declaration on a managed Mac.
 #
 # Declarative device management sends status reports to the server. A change of September 2026 says that a report carries only the status items that changed, each item whole, and that a cleared item comes as an empty value. A change of October 2026 says that a device sends a full report, with `FullReport` at `true`, about once a day, and that the server replaces the whole state with it. The schema of Apple gives `FullReport` from macOS 14: a Mac under macOS 13 runs declarative management, but never marks a report as full. On macOS 27.3.1, `remotemanagementd` and [`com.apple.RemoteManagementAgent`](com.apple.RemoteManagementAgent.md) carry `FullReport` and `StatusItems`.
 #

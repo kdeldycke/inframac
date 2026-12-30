@@ -148,6 +148,8 @@ first-seen = "27.2.1"
 # A dotfiles repository of December 2026 shows a VPN as on while a `utun` interface has an IPv4 address. It says that macOS keeps several `utun` interfaces up for its own use, each with an IPv6 link-local address only. On a laptop under macOS 27.3.1, `ifconfig` listed 11 `utun` interfaces. Of these, 8 had only an IPv6 link-local address, 1 had no address, and the 2 that VPN apps had added had an IPv4 address.
 #
 # On a laptop under macOS 27.3.1, with a VPN app connected, `scutil --nwi` listed the `utun` interface of that VPN first among the IPv4 interfaces, with a `VPN server` line, then `en0`. A report of 2022 takes the first of these interfaces as the one that the Mac uses, and skips the `utun` lines to find the Wi-Fi or Ethernet port.
+#
+# The device management reference of macOS 27.3 lets a Mac take several content filter profiles of the `com.apple.webcontent-filter` payload. It orders them by their `FilterGrade`: `firewall` filters see the traffic before `inspector` ones. A profile toolkit of 2026 says instead that macOS honors only one of them. It says that a second one cuts the connection of the Mac. No test installed two of them.
 program = "/usr/libexec/nesessionmanager"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

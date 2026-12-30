@@ -402,6 +402,12 @@ transcriptShareDismissed = true
 # Another of its messages sets `"enableArtifact": false` in the managed settings
 # to turn Artifacts off. No test checked the key in this file.
 #
+# Claude Code 2.1.358 carries
+# `/Library/Managed Preferences/com.anthropic.claudecode.plist`, which it calls
+# device-level managed preferences. A profile toolkit of 2026 writes managed
+# settings there with a configuration profile. It says that a user cannot
+# override them. No test installed such a profile.
+#
 # A dotfiles repository of December 2026 says that Claude Code opens each
 # artifact that it publishes in the default browser. It sets
 # `CLAUDE_CODE_ARTIFACT_AUTO_OPEN` to `0` in `env` of this file to stop that.
