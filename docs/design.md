@@ -186,7 +186,7 @@ On a test Mac with the `workstation` role whose `owner` account does not run `br
 ```
 
 ```{todo}
-On a test Mac, export `XDG_CONFIG_HOME` from the `~/.zshrc` of an account, apply the `homebrew-tap` records over SSH to that account, then run `brew trust` in Terminal. Homebrew 7.0.22 keeps the trust in `$XDG_CONFIG_HOME/homebrew/trust.json` when that variable is set, and in `~/.homebrew/trust.json` when it is not: see the docstring of `inframac/ops/packages.py`. A command over SSH runs in a zsh that reads `~/.zshenv` alone. If Terminal lists none of the packages that the records trust, make the records trust them in the file that the shells of the account read.
+Decide whether `homebrew-tap` records read `XDG_CONFIG_HOME` from an interactive login shell of the account before they trust a package. On a server under macOS 27.3.1, an account that exported it from `~/.zshrc` got the trust of the records in a file that its Terminal does not read: see the docstring of `inframac/ops/packages.py`. The docstring now asks for the export in `~/.zshenv`. A read of the interactive shell would also cover `~/.zshrc`, at the cost of a run of the startup files of the account at each `check`.
 ```
 
 ```{todo}

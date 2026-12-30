@@ -56,6 +56,19 @@ which that tap adds. Homebrew keeps that trust for each account, in
 `orchard/tap/cider`, or, for a tap with a URL of its own, under that URL and
 the name. The facts are the output of `brew tap` and of `brew trust --json=v1`.
 
+A step over SSH runs in the login shell of the account of the connection,
+which reads `~/.zshenv` alone, and a step as another account runs through
+`sudo`, with no shell. On a server under macOS 27.3.1 with Homebrew 7.0.24, an
+account exported `XDG_CONFIG_HOME` from its `~/.zshrc`, and a `homebrew-tap`
+record trusted a formula for it in `~/.homebrew/trust.json`. An interactive
+login zsh, like the one of Terminal, then listed no trust, while a zsh that
+reads `~/.zshenv` alone listed the formula. With the export in `~/.zshenv`,
+both read `~/.config/homebrew/trust.json`. So an account that sets
+`XDG_CONFIG_HOME` sets it in `~/.zshenv`, for the records to trust in the file
+of its Terminal. On the same server, `brew trust` as an account that did not
+own the prefix wrote the trust, then exited with 1, as it could not lock the
+download of the API data in `/opt/homebrew/var/homebrew/locks`.
+
 In Homebrew 7.0.22, `brew install`, `brew reinstall` and `brew upgrade` load
 a formula of a tap that the account does not trust when the command names it
 in full. A dependency of that formula from the same tap gets no such
