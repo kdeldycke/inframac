@@ -221,7 +221,7 @@ Every 10 minutes, the LaunchDaemon `inframac.idle-logout` ends each GUI session 
 - A session in the background, behind the one at the screen, is idle since the daemon first saw it there.
 - A Screen Sharing connection counts as input in every session, since the daemon cannot tell which session it drives.
 
-Then the daemon ends the services of macOS that each account with no GUI session keeps, with `launchctl bootout user/UID`. On macOS 27.3.1, an ended session left about 20 of them, with 85 to 226 MB in two tests. The daemon keeps them while the account runs any other process, like an SSH session, which would lose these services.
+Then the daemon ends the services of macOS that each account with no GUI session keeps, with `launchctl bootout user/UID`. On macOS 27.3.1, an ended session left about 20 of them, with 85 to 284 MB in three tests. The daemon keeps them while the account runs any other process, like an SSH session, which would lose these services.
 
 To see what the daemon would do now, run its script with `-n`:
 

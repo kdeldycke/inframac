@@ -567,22 +567,26 @@ $uid $since"
 done
 # The launchd domain of an account keeps the services of macOS that its GUI
 # session started after the session ends. End the domain of each account with no
-# GUI session that runs nothing else: the processes of an SSH session lose these
-# services when the domain ends.
-for uid in $(/bin/ps -axo uid= |
-    /usr/bin/awk '$1 >= 500 {print $1}' | /usr/bin/sort -un); do
-    if printf '%s\n' "$sessions" | /usr/bin/grep -qx "$uid"; then
-        continue
-    fi
-    macos=1
-    for pid in $(/usr/bin/pgrep -U "$uid"); do
-        /bin/launchctl procinfo "$pid" 2>/dev/null |
-            /usr/bin/grep -q "^user/$uid/com\.apple\.[^ ]* = {\$" || {
-            macos=0
-            break
+# GUI session whose processes are all such services: programs of /System,
+# /usr/libexec or /usr/sbin that launchd started. The processes of an SSH
+# session would lose these services. `launchctl procinfo` crashes on some
+# processes, like sshd-session, so the script reads `ps` alone.
+services=$(/bin/ps -axo uid=,ppid=,comm= | /usr/bin/awk '
+    $1 >= 500 {
+        seen[$1] = 1
+        if ($2 != 1 || $3 !~ /^\/(System|usr\/libexec|usr\/sbin)\//) {
+            other[$1] = 1
         }
-    done
-    if [ "$macos" = 0 ]; then
+    }
+    END {
+        for (uid in seen) {
+            if (!(uid in other)) {
+                print uid
+            }
+        }
+    }' | /usr/bin/sort -n)
+for uid in $services; do
+    if printf '%s\n' "$sessions" | /usr/bin/grep -qx "$uid"; then
         continue
     fi
     name=$(/usr/bin/id -un "$uid" 2>/dev/null || echo "$uid")
