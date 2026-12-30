@@ -391,8 +391,9 @@ roles = ["owner"]
 # Notification Center, Launchpad and Show Desktop. It also says that the
 # built-in trackpad and a Magic Trackpad read these keys at login. On macOS
 # 27.3.1, `DefaultMultitouchPreferences` gives 2 to each of the six keys of
-# three, four and five fingers, and the shared cache carries them: no test
-# checked which gesture each value sets.
+# three, four and five fingers, and the shared cache carries them. The note of
+# the swipe between pages below gives the values of
+# `TrackpadThreeFingerHorizSwipeGesture`: no test checked those of the other keys.
 #
 # A setup script of 2016 sets `TrackpadFourFingerHorizSwipeGesture` to 2 and
 # `TrackpadFourFingerVertSwipeGesture` to 0 in
@@ -487,6 +488,26 @@ value = true
 roles = ["owner"]
 
 # Trackpad: swipe between pages with three fingers
+#
+# On a laptop under macOS 27.3.1, *Swipe between pages* of the Trackpad settings
+# offered four choices. Each one wrote `TrackpadThreeFingerHorizSwipeGesture` in
+# both domains of the trackpad, the same number in
+# `com.apple.trackpad.threeFingerHorizSwipeGesture` of the global domain of the
+# current host, and `AppleEnableSwipeNavigateWithScrolls` in the global domain:
+# - *Off*: 0 and `false`
+# - *Scroll Left or Right with Two Fingers*: 0 and `true`
+# - *Swipe with Three Fingers*: 1 and `false`
+# - *Swipe with Two or Three Fingers*: 1 and `true`
+#
+# The settings show the two keys of the global domain. With 2 in both domains of
+# the trackpad, they showed *Swipe with Two or Three Fingers*, while the driver of
+# the trackpad held 2, the default. So these records write the four keys.
+#
+# At the first login of an account, `activateSettings` set
+# `TrackpadThreeFingerHorizSwipeGesture` to 2 in each domain of the trackpad with
+# no `version` key, then added that key. At a later login, the value 1 stayed. So
+# a new account needs an `apply` after its first login, which
+# `inframac account add --wait` runs.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleEnableSwipeNavigateWithScrolls"
@@ -528,6 +549,12 @@ roles = ["owner"]
 
 [[defaults]]
 domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
+key = "TrackpadThreeFingerHorizSwipeGesture"
+value = 1
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.AppleMultitouchTrackpad"
 key = "TrackpadThreeFingerHorizSwipeGesture"
 value = 1
 roles = ["owner"]

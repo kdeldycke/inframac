@@ -117,6 +117,7 @@
 - Fix `lint-records`, which reported a key as likely gone when only a daemon of a framework or a plugin bundle of macOS carries it.
 - Fix the `sshd_config.d` records of the `server` role, which `apply` could not write on a Mac with no SSH host key.
 - Fix the secondary click records of the `owner` role, which mixed the values of the bottom right corner into *Click or Tap with Two Fingers*, and wrote one domain of the trackpad alone.
+- Fix the *Swipe between pages* records of the `owner` role, which set a Bluetooth trackpad alone, and not the built-in trackpad of a laptop.
 - Fix `formula` records that name a formula by an alias, like `python`, or by its full name, which `check` read as absent at each run.
 - Fix `packages` records, which installed from an outdated Homebrew catalog, could not upgrade `mas` apps or `vscode` extensions, and failed to upgrade `mpm` with the cleanup of Homebrew on.
 - Fix the note of a blocked `privacy` record of the Accessibility access, which named the list *Accessibility* in place of *System & App Protection Override*.
