@@ -184,11 +184,15 @@ roles = ["desktop", "owner"]
 # `ShowComponentsWhenTabHasCustomTitle`.
 #
 # In a profile, *Ask before closing* offers *Always*, *Never* and *Only if there
-# are processes other than the login shell and:*, with a list of processes.
-# Terminal 2.15 carries the keys `warnOnShellCloseAction` and `noWarnProcesses`,
-# which no profile of `Initial Settings` holds. A setup script of 2022 sets
-# `noWarnProcesses` of the Pro profile to dictionaries whose `ProcessName` is
-# `screen`, `tmux` and `-bash`: no test checked which key holds which choice.
+# are processes other than the login shell and:*, with a list of processes. On
+# macOS 27.3.1, a click on each choice in Terminal 2.15 set
+# `warnOnShellCloseAction` a few seconds later: 0 for *Never*, 1 for *Only if*
+# and 2 for *Always*. `noWarnProcesses` holds the list, as dictionaries whose
+# `ProcessName` is the name of a process. No profile of `Initial Settings` holds
+# the two keys. Without the second one, the list shows `screen`, `tmux`, `less`,
+# `more`, `view`, `mandoc`, `tail`, `log`, `top` and `htop`. The first process
+# that a person adds writes the whole list. A setup script of 2022 sets the list
+# of the Pro profile to `screen`, `tmux` and `-bash`, which drops the other names.
 #
 # That script edits the keys of a profile in
 # `~/Library/Preferences/com.apple.Terminal.plist` with `plutil`. On macOS
@@ -217,26 +221,19 @@ roles = ["desktop", "owner"]
 # Keyboard tab. On macOS 27.3.1, `TTAppPreferences.nib` binds that menu to the
 # tag of its items: 0 for *None*, 1 for *Both Option keys*, 2 for
 # *Left Option only*, and 3 for *Right Option only*. No profile of
-# `Initial Settings` holds the key, and the profile that this record imports
-# holds `true`. With *None*, Option types a character of the input source: with
-# the U.S. and ABC layouts of that version, Option-C types `ç`, and Option-B
-# types `∫`. fzf 0.76.0 binds Alt-C, as `\ec`, to its widget that changes the
-# working folder, in bash, in zsh and in fish. A dotfiles repository of 2016
-# also binds that widget to `ç`, in bash, and one of 2025 in the vi insert mode
-# of fish. With the Czech and Czech-QWERTY layouts of that version, the digit
-# keys type `+ěščřžýáíé`, and Shift with them types the digits. Option with them
-# types `@`, `#`, `$`, `~`, `^`, `&`, `*`, `{`, `}` and a grave accent. A
-# dotfiles repository of 2026 leaves Option as Option in Terminal for these
-# layouts. With the British layout of that version, Shift-3 types `£`, and
-# Option-3 types `#`. Another dotfiles repository of 2026 leaves Option as
-# Option in Terminal, so that Option still types `#`.
-#
-# ```{todo}
-# On a desktop under macOS 27.3.1, apply this record, then check that the
-# settings of Terminal show *Both Option keys* for *Use Option as Meta* in the
-# Monokai Soda profile. If they show *None*, write 1 in place of `true` for
-# `useOptionAsMetaKey` in `terminal-monokai-soda.plist`.
-# ```
+# `Initial Settings` holds the key. The profile that this record imports holds
+# `true`, which the tab shows as *Both Option keys*. With *None*, Option types a
+# character of the input source: with the U.S. and ABC layouts of that version,
+# Option-C types `ç`, and Option-B types `∫`. fzf 0.76.0 binds Alt-C, as `\ec`,
+# to its widget that changes the working folder, in bash, in zsh and in fish. A
+# dotfiles repository of 2016 also binds that widget to `ç`, in bash, and one of
+# 2025 in the vi insert mode of fish. With the Czech and Czech-QWERTY layouts of
+# that version, the digit keys type `+ěščřžýáíé`, and Shift with them types the
+# digits. Option with them types `@`, `#`, `$`, `~`, `^`, `&`, `*`, `{`, `}` and
+# a grave accent. A dotfiles repository of 2026 leaves Option as Option in
+# Terminal for these layouts. With the British layout of that version, Shift-3
+# types `£`, and Option-3 types `#`. Another dotfiles repository of 2026 leaves
+# Option as Option in Terminal, so that Option still types `#`.
 #
 # ```{todo}
 # On a desktop under macOS 27.3.1, open Terminal with the Monokai Soda profile,
@@ -255,8 +252,8 @@ roles = ["desktop", "owner"]
 # The profile of new windows, and of the window that Terminal opens at launch.
 #
 # On macOS 27.3.1, `Default Settings` in the `settings.plist` file of
-# `Initial Settings` names Clear Dark. The binary of Terminal 2.15 carries that
-# key. No test checked that a new account opens its windows with that profile.
+# `Initial Settings` names Clear Dark. In two new accounts without these records,
+# the first launch of Terminal 2.15 wrote `Clear Dark` to both keys.
 #
 # A setup script of 2018 changes the default profile while Terminal runs. It
 # opens the `.terminal` file of the profile, which it says opens two more
