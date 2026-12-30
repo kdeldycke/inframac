@@ -37,10 +37,18 @@ roles = ["owner", "admin", "guest"]
 # with the disk away. On a laptop under macOS 27.3.1, each destination of its
 # `Destinations` held such a list.
 #
+# On a server under macOS 27.3.1 with `csrutil enable --without fs`, root ran
+# `tmutil enable` and `tmutil disable` over SSH from a second `sshd` that
+# `launchd` started. TCC named that `sshd` as the responsible process, and it
+# had no full disk access. Both commands worked, and `defaults export` read
+# `AutoBackup`. `tmutil` asked `cfprefsd` alone: no request reached `tccd`. The
+# same session also read the system TCC database, so that Mac does not enforce
+# the access.
+#
 # ```{todo}
-# Run `apply` with Time Machine off on a Mac whose SSH sessions lack full disk
-# access. If `tmutil enable` fails there, add the `full-disk-access` gate to the
-# records of this file.
+# On a Mac with SIP on, run `apply` with Time Machine off over SSH sessions that
+# lack full disk access. If `tmutil enable` fails there, add the
+# `full-disk-access` gate to the records of this file.
 # ```
 [[time-machine]]
 enabled = true
