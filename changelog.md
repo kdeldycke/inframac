@@ -111,6 +111,7 @@
 - Fix the wallpaper of each new `admin` and `guest` account, and of each new `owner` account of a workstation, which `WallpaperAgent` replaced with the default one at the first login.
 - Fix the icon views of Finder in the `owner` accounts of workstations, which showed small text and no previews in windows, and lost their settings on the desktop.
 - Fix *Warn when visiting a fraudulent website* of Safari in the `owner` account of each desktop, which stayed off after a run when the person had turned it off.
+- Fix the AutoFill of *User names and passwords* of Safari in the `owner` account of each desktop, which stayed off after a run when the person had turned it off.
 - Fix `apply` and `account add`, which failed when the key agent of the controller signed no test connection after a change as root.
 - Fix `update --install`, which failed on a laptop with the `server` role, waited too long after a restart or a failed update, hid its error, and kept the woken daemons on.
 - Fix `reboot` and `unlock`, which blamed the password when no `sshd` answered after an unlock that worked, like behind the block-all firewall of Lockdown Mode.

@@ -872,6 +872,12 @@ tested = { "27.3.1" = "works" }
 # Keep the AutoFill of user names and passwords on. Proton Pass fills them, with
 # passkeys and verification codes, through the AutoFill extension of its app
 # since version 1.46.0: `proton-pass.toml` turns that extension on.
+#
+# On macOS 27.3.1, two keys hold it. The switch *AutoFill Passwords and Passkeys*
+# of System Settings > General > AutoFill & Passwords writes `AutoFillPasswords`.
+# The check box *User names and passwords* of the AutoFill pane of Safari writes
+# `AutoFillPasswordsInSafari`. While the first key is `false`, that check box is
+# off and dimmed, whatever the second key holds.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -881,7 +887,18 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
-# `System Settings` writes this one when `AutoFill from` > `Passwords` goes off.
+[[defaults]]
+domain = "com.apple.Safari"
+container = "com.apple.Safari"
+key = "AutoFillPasswordsInSafari"
+value = true
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+restart = ["Safari"]
+
+# *Passwords*, under *AutoFill from* in the same pane of System Settings. On
+# macOS 27.3.1, the switch *AutoFill Passwords and Passkeys* writes this key too:
+# a person who turns it off, then on again, sets the key to `true`.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
