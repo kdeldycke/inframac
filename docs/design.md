@@ -167,10 +167,6 @@ A setup script of 2020 lists the IDs of 29 panes of System Preferences, to hide 
 Apply a `time-machine-destination` record with a `password` to a share of another Mac or of a NAS, then check that a backup starts. On macOS 27.2.1, `tmutil` failed on a share of the Mac itself, which `mount_smbfs` mounted: it printed `Failed to open session. (error 65)`, and `NetAuthSysAgent` logged `GetServerInfo failed 65`.
 ```
 
-```{todo}
-When a `profile` record finds its profile missing while Lockdown Mode is on, name Lockdown Mode in its note. On macOS 27.3.1, the install then fails with `Lockdown Mode prevented the installation of this profile.` A gate cannot do it: a gate needs a fact to be true, and it would also block a profile that is already installed. First make the `lockdown-mode` fact see Lockdown Mode that another account turned on. The fact reads `LDMGlobalEnabled` as the connection account, and macOS writes that key only for the account that turns Lockdown Mode on.
-```
-
 On a laptop under macOS 27.3.1, a standard account cannot remove a profile of the system that a `profile` record installed. In *Device Management*, the *−* button asked for a confirmation, then for the name and password of an administrator. So the profiles of the records keep `PayloadRemovalDisallowed` at its default.
 
 ```{todo}

@@ -448,6 +448,28 @@ def test_profiles_are_read_once_as_root():
     assert reads == [True]
 
 
+@pytest.mark.parametrize(
+    ("installed", "state", "status", "named"),
+    [
+        ({}, "1", Status.BLOCKED, True),
+        ({}, "0", Status.BLOCKED, False),
+        (
+            {"org.example.orchard": "5D3A6F1C-2B47-4E8A-9C0D-7E1F2A3B4C5D"},
+            "1",
+            Status.OK,
+            False,
+        ),
+    ],
+)
+def test_a_missing_profile_names_lockdown_mode(installed, state, status, named):
+    mac = FakeMac(
+        profiles=installed, sysctls={"security.mac.lockdown_mode_state": state}
+    )
+    (outcome,) = plan(mac, PROFILE)
+    assert outcome.status is status
+    assert ("Lockdown Mode" in (outcome.note or "")) is named
+
+
 def test_a_listing_that_is_no_property_list_holds_no_profile():
     sentence = "There are no configuration profiles installed in the system domain\n"
     assert installed_profiles(sentence) == {}

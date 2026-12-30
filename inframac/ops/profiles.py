@@ -99,6 +99,13 @@ asks for the `RemovalPassword` of that payload instead. A report on macOS 10.12
 puts both in each of its profiles of the system. On macOS 27.3.1, `mdmclient`
 carries both keys.
 
+While Lockdown Mode is on, a profile still opens, and Device Management lists
+it under *Downloaded*. On macOS 27.3.1, its install then failed with the alert
+`Lockdown Mode prevented the installation of this profile.` So a record whose
+profile is missing names Lockdown Mode in its note while the `lockdown-mode`
+check holds. A gate would not do: it would also block a profile that is
+already installed.
+
 A report of 2022 signs a profile on macOS with
 `security cms -S -N '{certificate}' -i {profile} -o {signed profile}`, where
 `-N` names a certificate of the keychain, with its private key. On macOS
@@ -114,6 +121,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, ClassVar, Final
 
+from ..engine.facts import CHECKS
 from ..engine.plan import Status
 from ..engine.records import Record
 
@@ -126,6 +134,8 @@ PROFILES: Final = "/usr/bin/profiles"
 
 SHOW: Final = (PROFILES, "show", "-output", "stdout-xml")
 """List the profiles as a property list. Only root sees those of the system."""
+
+LOCKDOWN_MODE: Final = CHECKS["lockdown-mode"]
 
 UUID_RE: Final = re.compile(
     r"^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$"
@@ -201,13 +211,19 @@ class ProfileRecord(Record):
             return scope.outcome(
                 self, Status.OK, current="installed", desired="installed"
             )
+        note = (
+            f"Open {self.path}, then install it in System Settings > General >"
+            " Device Management."
+        )
+        if LOCKDOWN_MODE.test(scope):
+            note = (
+                "Lockdown Mode is on, and macOS installs no profile while it is:"
+                f" turn it off first. {note}"
+            )
         return scope.outcome(
             self,
             Status.BLOCKED,
             current="absent" if found is None else "another version",
             desired="installed",
-            note=(
-                f"Open {self.path}, then install it in System Settings > General >"
-                " Device Management."
-            ),
+            note=note,
         )

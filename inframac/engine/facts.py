@@ -204,7 +204,8 @@ def _sip(result: CommandResult) -> bool | None:
 
 
 def _flag(result: CommandResult) -> bool:
-    """A `defaults read` of a boolean key: absent reads as false."""
+    """A state that a command prints as `1`: a failure or another value reads
+    as false."""
     return result.ok and result.stdout.strip() == "1"
 
 
@@ -257,7 +258,10 @@ BASIC_FACTS: Final[
     "gui-accounts": (SESSIONS, _gui_accounts),
     "home": (("/usr/bin/printenv", "HOME"), _text),
     "homebrew": (("/bin/test", "-x", f"{HOMEBREW_PREFIX}/bin/brew"), _success),
-    "lockdown-mode": (("/usr/bin/defaults", "read", "-g", "LDMGlobalEnabled"), _flag),
+    "lockdown-mode": (
+        ("/usr/sbin/sysctl", "-n", "security.mac.lockdown_mode_state"),
+        _flag,
+    ),
     "macos-version": (("/usr/bin/sw_vers", "-productVersion"), _text),
     "mpm": (("/bin/test", "-x", MPM), _success),
     "sip": (("/usr/bin/csrutil", "status"), _sip),
@@ -280,6 +284,13 @@ that `xcode-select --switch` selects. On a desktop with the Command Line Tools
 and no Xcode, the link did not exist, and `xcode-select -p` printed
 `/Library/Developer/CommandLineTools`, from the default search that its manual
 page names. A read of the link alone misses these tools.
+
+The `lockdown-mode` fact reads the state of Lockdown Mode from the kernel. On
+macOS 27.3.1, Lockdown Mode wrote `LDMGlobalEnabled` only in the global domain
+of the account that turned it on, so a read of that key as the account of the
+connection missed Lockdown Mode that another account turned on.
+`sysctl -n security.mac.lockdown_mode_state` printed `1` without root while
+Lockdown Mode was on, and `0` while it was off.
 
 A report says that macOS has no public call that tells whether a process has
 full disk access, so an app lists a folder that this access guards, like
