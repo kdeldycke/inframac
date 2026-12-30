@@ -1489,6 +1489,28 @@ def test_packages_keep_a_cask_whose_app_is_there():
     assert outcome.status is Status.OK
 
 
+def test_packages_adopt_the_app_of_a_cask_installed_by_hand():
+    # mpm 8.4.0 stops with `It seems there is already an App at` on such an app.
+    mac = FakeMac(cask_apps={"helium-browser": HELIUM_APP}, folders={HELIUM_APP})
+    (outcome,) = plan(mac, DESKTOP_PACKAGES)
+    assert (outcome.status, outcome.current, outcome.desired) == (
+        Status.CHANGE,
+        "0 installed, helium-browser (cask) installed by hand",
+        "adopt helium-browser (cask)",
+    )
+    sync, adopt = outcome.steps
+    assert sync.argv[3:] == ("inframac", "cask")
+    assert adopt.argv[-4:] == ("install", "--cask", "--adopt", "helium-browser")
+    (applied,) = apply(mac, DESKTOP_PACKAGES)
+    assert applied.status is Status.APPLIED, applied.note
+
+
+def test_packages_restore_a_cask_with_no_app():
+    mac = FakeMac(cask_apps={"helium-browser": HELIUM_APP})
+    (outcome,) = plan(mac, DESKTOP_PACKAGES)
+    assert outcome.desired == "install helium-browser (cask)"
+
+
 def test_packages_report_an_upgrade_that_stays_older():
     # The manager offers a release older than the file, like a stale tap.
     mac = base_mac(

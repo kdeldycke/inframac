@@ -182,10 +182,6 @@ Read a `password` reference from Proton Pass through `pass-cli`, beside the keyc
 ```
 
 ```{todo}
-On a desktop where Helium was installed by hand, without Homebrew, run `apply` with the `packages` record that names `desktop.toml`. If `mpm restore` stops with `It seems there is already an App at`, make the change take over the app with `--adopt`, or report the app as a step done by hand: see the docstring of `inframac/ops/packages.py`.
-```
-
-```{todo}
 On a desktop that holds a version of Helium older than the one of `desktop.toml`, run `apply` with the `packages` record that names that file. A report says that an upgrade of a cask marked `auto_updates` stops with `It seems there is already an App at`. If `mpm upgrade` stops so, make the change upgrade such a cask with `--force`: see the docstring of `inframac/ops/packages.py`.
 ```
 

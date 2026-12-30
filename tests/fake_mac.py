@@ -1120,6 +1120,18 @@ class FakeMac(Target):
                 _,
                 "HOMEBREW_NO_AUTO_UPDATE=1",
                 program,
+                "install",
+                "--cask",
+                "--adopt",
+                *casks,
+            ) if program == BREW:
+                self.installed.setdefault("cask", []).extend(casks)
+                return ok()
+            case (
+                "/usr/bin/env",
+                _,
+                "HOMEBREW_NO_AUTO_UPDATE=1",
+                program,
                 "reinstall",
                 "--cask",
                 *casks,
