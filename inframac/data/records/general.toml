@@ -1,28 +1,36 @@
-# Enable ctrl+option+cmd to drag windows.
+# Drag a window from any point of it with Control-Command.
 #
-# A report on macOS 27.0 drags a window from any point with Control-Command, and
-# says that AppKit reads the key when an app starts: an app that runs keeps its
-# old behavior until it starts again.
+# On macOS 27.3.1, AppKit reads the key once in the life of an app, from the
+# domain of the app, then from the global domain. So an app that runs keeps its
+# old behavior until it starts again. A click with Control and Command then
+# starts the drag, also with other modifier keys held.
 #
-# A setup script of 2022 writes this key as `true` in `NSGlobalDomain`: no test
-# checked it there.
+# On a laptop under that version, with this key at `true`, Control-Command moved
+# a window of TextEdit from the middle of its text. Control or Command alone did
+# not. Control-Option-Command moved the window and tiled it, as Option does in a
+# drag of the title bar.
 #
-# A report of 2024 says that AppKit also reads
-# `NSWindowShouldDragOnGestureFeedback`, which makes a window bounce a little at
-# such a drag, and turns it off with `false` in the global domain. The shared
-# cache of macOS 27.3.1 carries that key beside this one: no test checked it.
-#
-# ```{todo}
-# In an `owner` session of macOS 27.3, start an app after this record, and
-# check which keys drag its window from any point: Control-Command, as a report
-# on macOS 27.0 says, or Control-Option-Command. Correct the first line of this
-# note to match. If no keys drag it, test the key in `NSGlobalDomain`.
-# ```
+# AppKit reads `NSWindowShouldDragOnGestureFeedback` the same way, with `true` as
+# its default. A report of 2024 says that this key makes a window bounce a little
+# at such a drag, and turns it off with `false` in the global domain. No test
+# checked the bounce.
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "NSWindowShouldDragOnGesture"
+value = true
+roles = ["owner"]
+
+# The same key in the domain of the accessibility settings, which AppKit of macOS
+# 27.3.1 does not read. On that laptop, TextEdit started after this record, and
+# neither Control-Command nor Control-Option-Command moved its window.
 [[defaults]]
 domain = "com.apple.universalaccess"
 key = "NSWindowShouldDragOnGesture"
 value = "YES"
 roles = ["owner"]
+retired = "0.4.0"
+successor = "defaults:NSGlobalDomain:NSWindowShouldDragOnGesture"
+tested = { "27.3.1" = "ignored" }
 
 # Enable auto dark mode: macOS then sets `AppleInterfaceStyle` itself.
 #
