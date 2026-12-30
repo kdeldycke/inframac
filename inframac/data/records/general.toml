@@ -670,9 +670,13 @@ roles = ["admin", "guest"]
 # A black wallpaper, on every space and display and for new ones, instead of a
 # picture or a moving landscape that `WallpaperAgent` renders. The value is what
 # `WallpaperAgent` of macOS 27.2.1 stores for the color Black of System Settings >
-# Wallpaper, with fixed dates in `LastSet` and `LastUse`. `WallpaperAgent` keeps
-# the store in memory and writes it back when it stops, so the change waits for
-# the end of the session.
+# Wallpaper, with fixed dates in `LastSet` and `LastUse`. `WallpaperAgent` reads
+# the store when it starts, and keeps it in memory. On a laptop under macOS
+# 27.3.1, a write of the store left the screen as it was. After
+# `killall WallpaperAgent`, `launchd` started the agent again within a second,
+# and the new agent painted the picture of the store: the stopped agent did not
+# write its own copy back. So these records restart the agent, and the
+# wallpaper changes at once.
 #
 # The store of a new account holds only the keys of these records. When a key
 # was missing, like the dates or `Displays` and `Spaces`, `WallpaperAgent` of
@@ -686,36 +690,36 @@ domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.pli
 key = "AllSpacesAndDisplays"
 value-file = "wallpaper-black.plist"
 merge = true
-closed = ["WallpaperAgent"]
+restart = ["WallpaperAgent"]
 roles = ["admin", "guest"]
-tested = { "27.2.1" = "works" }
+tested = { "27.2.1" = "works", "27.3.1" = "works" }
 
 [[defaults]]
 domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"
 key = "SystemDefault"
 value-file = "wallpaper-black.plist"
 merge = true
-closed = ["WallpaperAgent"]
+restart = ["WallpaperAgent"]
 roles = ["admin", "guest"]
-tested = { "27.2.1" = "works" }
+tested = { "27.2.1" = "works", "27.3.1" = "works" }
 
 [[defaults]]
 domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"
 key = "Displays"
 value = {}
 once = true
-closed = ["WallpaperAgent"]
+restart = ["WallpaperAgent"]
 roles = ["admin", "guest"]
-tested = { "27.2.1" = "works" }
+tested = { "27.2.1" = "works", "27.3.1" = "works" }
 
 [[defaults]]
 domain = "{home}/Library/Application Support/com.apple.wallpaper/Store/Index.plist"
 key = "Spaces"
 value = {}
 once = true
-closed = ["WallpaperAgent"]
+restart = ["WallpaperAgent"]
 roles = ["admin", "guest"]
-tested = { "27.2.1" = "works" }
+tested = { "27.2.1" = "works", "27.3.1" = "works" }
 
 # A profile can also set the desktop picture. The desktop payload of the device
 # management reference of macOS 27.3 shows the picture at
@@ -790,22 +794,14 @@ tested = { "27.2.1" = "works" }
 # reads the store and paints every Space. Without this restart, the other
 # Spaces show the picture at the next login, and after it, the first switch to
 # each Space can stall for several seconds. The script names no version of
-# macOS, and its claim goes against the black wallpaper of this file, which
-# waits for the end of the session.
+# macOS. On macOS 27.3.1, the black wallpaper of this file showed at once after
+# such a restart, on a Mac with one Space: no test checked other Spaces.
 #
 # A command-line tool of January 2026 sets the picture of every desktop with
 # System Events, then empties the `Spaces` and `Displays` dictionaries of the
 # store and stops `WallpaperAgent`, so that the picture reaches each Space. A
 # report of the same month says that the new picture then showed for less than a
 # second, and the old one came back.
-#
-# ```{todo}
-# In an `admin` session of macOS 27.3, write a picture in the store while
-# `WallpaperAgent` runs, then stop the agent with `killall`. Check whether the
-# store and the screen keep the picture, or whether the agent writes its own
-# copy back. If they keep it, restart the agent in the wallpaper records, in
-# place of `closed`.
-# ```
 #
 # A dotfiles repository of July 2026 sets a dynamic HEIC picture with System
 # Events, at login and each hour, from a launch agent. It says that the picture

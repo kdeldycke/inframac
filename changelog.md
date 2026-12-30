@@ -58,6 +58,7 @@
 - Turn off Auto-play animated images in the Accessibility settings of the `admin` and `guest` accounts, so that Safari keeps animated images still.
 - Turn on Show borders in the Accessibility settings of the `admin` accounts, so that buttons draw an outline in place of Liquid Glass.
 - Turn off the three agents that macOS 27.3.1 adds in the `admin` and `guest` accounts: AirPlay Receiver, `agentmanagerd` and `siriusergroundingd`.
+- Show the black wallpaper of the `admin` and `guest` accounts at once in an open session: `apply` restarts `WallpaperAgent` in place of waiting for the next login.
 - Show the columns Name, Date Added and Size in the list views of Finder, in every account.
 - Set the view of Finder windows, the processes that Activity Monitor shows and the sidebar of new Safari windows once in each `owner` account, then leave them to the person.
 - Turn `lockdownmoded` on again in the `admin` and `guest` accounts, so that an administrator can turn Lockdown Mode on.

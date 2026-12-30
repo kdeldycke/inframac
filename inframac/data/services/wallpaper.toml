@@ -25,7 +25,7 @@ first-seen = "27.2.1"
 description = "Writes a picture of the wallpaper of each account to `/var/db/Wallpapers` and to the Preboot volume."
 
 [agent."com.apple.wallpaper.agent"]
-# It writes its store back when it stops: a run that stops it leaves the black wallpaper of the `admin` and `guest` accounts to a second run. So no record turns it off.
+# It paints the wallpaper of each account from its store, which it reads when it starts. On a laptop under macOS 27.3.1, `killall` of the agent left its store as it was, and `launchd` started it again within a second, so the wallpaper records restart it after a change. No record turns it off.
 #
 # On macOS 27.3, each account keeps the aerial wallpapers and screen savers in `~/Library/Application Support/com.apple.wallpaper/aerials`, in the folders `manifest`, `thumbnails` and `videos`.
 #
