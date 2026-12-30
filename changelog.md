@@ -132,7 +132,7 @@
 - Fix the *Swipe between pages* records of the `owner` role, which set a Bluetooth trackpad alone, and not the built-in trackpad of a laptop.
 - Fix `formula` records that name a formula by an alias, like `python`, or by its full name, which `check` read as absent at each run.
 - Fix `packages` records, which installed from an outdated Homebrew catalog, could not upgrade `mas` apps or `vscode` extensions, and failed to upgrade `mpm` with the cleanup of Homebrew on.
-- Fix `packages` records, which stopped on the app of a cask installed by hand, and kept a cask whose app was deleted: they now adopt the app, or install the cask again.
+- Fix `packages` records, which stopped on the app of a cask installed by hand, and kept a cask whose app was deleted or emptied: they now adopt the app, or install the cask again.
 - Fix the note of a blocked `privacy` record of the Accessibility access, which named the list *Accessibility* in place of *System & App Protection Override*.
 - Fix `defaults` records that `check` reported in sync while apps read another value from the domain of the current host: `apply` now deletes the key there.
 - Fix `defaults` records that `apply` failed to write over an equal number of another type, like `true` over the integer `1`.

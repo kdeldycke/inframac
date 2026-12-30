@@ -1459,12 +1459,23 @@ roles = ["base"]
 
 HELIUM_APP = "/Applications/Helium.app"
 
+HELIUM_INFO = f"{HELIUM_APP}/Contents/Info.plist"
 
-def test_packages_reinstall_a_cask_whose_app_is_gone():
-    # Homebrew 7.0.24 still lists a cask whose app a person moved to the Trash.
+
+@pytest.mark.parametrize(
+    "folders",
+    [
+        # Homebrew 7.0.24 still lists a cask whose app a person moved to the Trash.
+        pytest.param(set(), id="no app"),
+        # `test -e` passes on the empty folder of an app.
+        pytest.param({HELIUM_APP}, id="empty folder"),
+    ],
+)
+def test_packages_reinstall_a_cask_whose_app_is_gone(folders):
     mac = FakeMac(
         installed={"cask": ["helium-browser"]},
         cask_apps={"helium-browser": HELIUM_APP},
+        folders=folders,
     )
     (outcome,) = plan(mac, DESKTOP_PACKAGES)
     assert (outcome.status, outcome.current, outcome.desired) == (
@@ -1483,7 +1494,7 @@ def test_packages_keep_a_cask_whose_app_is_there():
     mac = FakeMac(
         installed={"cask": ["helium-browser"]},
         cask_apps={"helium-browser": HELIUM_APP},
-        folders={HELIUM_APP},
+        folders={HELIUM_APP, HELIUM_INFO},
     )
     (outcome,) = plan(mac, DESKTOP_PACKAGES)
     assert outcome.status is Status.OK
@@ -1491,7 +1502,9 @@ def test_packages_keep_a_cask_whose_app_is_there():
 
 def test_packages_adopt_the_app_of_a_cask_installed_by_hand():
     # mpm 8.4.0 stops with `It seems there is already an App at` on such an app.
-    mac = FakeMac(cask_apps={"helium-browser": HELIUM_APP}, folders={HELIUM_APP})
+    mac = FakeMac(
+        cask_apps={"helium-browser": HELIUM_APP}, folders={HELIUM_APP, HELIUM_INFO}
+    )
     (outcome,) = plan(mac, DESKTOP_PACKAGES)
     assert (outcome.status, outcome.current, outcome.desired) == (
         Status.CHANGE,

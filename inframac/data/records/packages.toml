@@ -1437,12 +1437,11 @@ roles = ["desktop"]
 # Google Chrome while it ran, Chrome opened no new tab until it started again.
 # No test checked these claims.
 #
-# ```{todo}
-# On a test Mac with the `workstation` role, delete the contents of
-# `/Applications/Visual Studio Code.app` and keep the folder, then run `check`.
-# If the `packages` record still finds `visual-studio-code` installed, make it
-# also test that each app of a cask holds `Contents/Info.plist`.
-# ```
+# On a server under macOS 27.3.1 with Homebrew 7.0.24, the `packages` record of
+# `desktop.toml` found `helium-browser` installed while
+# `/Applications/Helium.app` was an empty folder. So the record tests the
+# `Contents/Info.plist` of each app of a cask, and installs the cask again when
+# that file is missing: see the docstring of `inframac/ops/packages.py`.
 #
 # ```{todo}
 # On a test Mac with the `workstation` role and a new install of macOS 27.3, run

@@ -1410,6 +1410,9 @@ On a server under macOS 27.3.1 with Homebrew 7.0.24, `check` found nothing to
 change once the app of `helium-browser` had moved out of `/Applications`. So the
 record reads the path of each app of a cask, which `brew info --cask --json=v2`
 gives in `target`, and runs `brew reinstall --cask` on a cask whose app is gone.
+On the same server, `check` also found nothing to change once the folder
+`Helium.app` was empty, as `test -e` passed on that folder. So the record
+tests the `Contents/Info.plist` of each app, which macOS needs to open it.
 
 The restore runs with a configuration file of its own, so the configuration of
 mpm on the machine does not change what a role installs.
@@ -1442,6 +1445,9 @@ BREW: Final = f"{HOMEBREW_PREFIX}/bin/brew"
 
 ACCOUNT_RE: Final = re.compile(r"^[a-z_][a-z0-9_.-]*$")
 """A short name of a macOS account."""
+
+APP_INFO: Final = "Contents/Info.plist"
+"""The file of an app bundle that tells it from an empty folder of the same name."""
 
 SHA256_RE: Final = re.compile(r"^[0-9a-f]{64}$")
 """A SHA-256 digest, in lowercase hexadecimal digits."""
@@ -1696,8 +1702,10 @@ class PackagesRecord(Record):
         whose app `brew info` names.
 
         Homebrew 7.0.24 gives in `target` the path of each artifact that it
-        moves, like an app. A failure of `brew info`, like on a cask that
-        Homebrew no longer knows, leaves every cask out.
+        moves, like an app. An app is in place when it holds
+        `Contents/Info.plist`: an empty folder at its path is not. A failure of
+        `brew info`, like on a cask that Homebrew no longer knows, leaves every
+        cask out.
         """
         if not casks:
             return {}
@@ -1727,7 +1735,9 @@ class PackagesRecord(Record):
         paths = sorted(set().union(*apps.values()))
         if not paths:
             return {}
-        tests = scope.target.run_batch([("/bin/test", "-e", path) for path in paths])
+        tests = scope.target.run_batch([
+            ("/bin/test", "-e", f"{path}/{APP_INFO}") for path in paths
+        ])
         gone = {path for path, test in zip(paths, tests, strict=True) if not test.ok}
         return {cask: not targets & gone for cask, targets in apps.items() if targets}
 

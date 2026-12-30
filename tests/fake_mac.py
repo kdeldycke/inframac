@@ -37,6 +37,7 @@ from inframac.ops.lulu import PREFERENCES as LULU_PREFERENCES
 from inframac.ops.lulu import RULES as LULU_RULES
 from inframac.ops.lulu import WRITE_SCRIPT as LULU_WRITE_SCRIPT
 from inframac.ops.packages import (
+    APP_INFO,
     BREW,
     COMMAND_LINE_TOOLS_SCRIPT,
     HOMEBREW_SCRIPT,
@@ -216,7 +217,7 @@ class FakeMac(Target):
     """The managers that `mpm sync` refreshed."""
     cask_apps: dict[str, str] = field(default_factory=dict)
     """The path of the app of some casks, which `brew info` gives in `target`.
-    The app is there while `folders` holds its path."""
+    The app is there while `folders` holds its `Contents/Info.plist`."""
     files: dict[str, FakeFile] = field(default_factory=dict)
     refuse_validation: bool = False
     disabled: dict[str, bool] = field(default_factory=dict)
@@ -1137,7 +1138,9 @@ class FakeMac(Target):
                 *casks,
             ) if program == BREW:
                 self.folders.update(
-                    self.cask_apps[cask] for cask in casks if cask in self.cask_apps
+                    f"{self.cask_apps[cask]}/{APP_INFO}"
+                    for cask in casks
+                    if cask in self.cask_apps
                 )
                 return ok()
             case ("/bin/test", "-x", path):
