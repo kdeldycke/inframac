@@ -6,10 +6,11 @@
 
 # Color the `.toml` files in Quick Look. On a laptop under macOS 27.3.1, no app
 # declared a type for them, so macOS gave them a dynamic one. Syntax Highlight
-# 2.1.32 then looks for the extension in its own `Info.plist`, does not find it,
-# and shows the file as plain text. This rule of its *Plain* tab names the
-# language. The tab says that its rules apply to files without an extension, but
-# the app also tries them on each file whose type it does not find:
+# 2.1.32 then looks for the extension in its `Info.plist`, and for the type in
+# its `settings.yaml`. It finds neither, and shows the file as plain text. This
+# rule of its *Plain* tab names the language. The tab says that its rules apply
+# to files without an extension, but the app also tries them on each file whose
+# type it does not find:
 # https://github.com/sbarex/SourceCodeSyntaxHighlight/blob/2.1.32/SyntaxHighlightRenderXPC/SCSHBaseXPCService.swift#L337-L408
 #
 # The value is the whole list of the tab: add each other rule here, or `apply`
@@ -17,8 +18,11 @@
 # the app quits. Each preview reads the settings again, so nothing restarts.
 #
 # ```{todo}
-# Retire this record once a release of Syntax Highlight declares `.toml` in the
-# `Info.plist` of the app: https://github.com/sbarex/SourceCodeSyntaxHighlight/issues/399
+# Retire this record once a release of Syntax Highlight colors these files by
+# itself: https://github.com/sbarex/SourceCodeSyntaxHighlight/issues/399
+#
+# Test that in Quick Look. The `syntax_highlight_cli` tool of the app does not
+# read `settings.yaml`, so it can still show these files as plain text.
 # ```
 [[defaults]]
 domain = "{home}/Library/Preferences/org.sbarex.SourceCodeSyntaxHighlight"
