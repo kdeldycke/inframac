@@ -26,6 +26,12 @@ The run follows the session that macOS 27.2.1 gives the account:
   session for the new account and logs it in by itself, with the credentials of
   the Screen Sharing login. The run types nothing.
 
+On macOS 27.3.1, a first login once ended in a panic of the Secure Enclave,
+`SEP Panic: :sks`, 11 seconds into the session of the new account. The viewer
+got a black screen and no update. The Mac restarted and waited at its FileVault
+screen for the unlock, then wrote a `panic-full` report in
+`/Library/Logs/DiagnosticReports`.
+
 Run it only against a Mac that its owner names as a test machine: a login at
 the login window takes the console of the Mac. See *Tests on a Mac that
 inframac manages* in `AGENTS.md`.
