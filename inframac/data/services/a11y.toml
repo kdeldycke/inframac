@@ -151,9 +151,7 @@ description = "Text to speech, on Intel and under Rosetta."
 [agent."com.apple.speech.synthesisserver"]
 # A script of 2020 for macOS 10.15, which turns off many agents, leaves this one on, with [`com.apple.speech.speechdatainstallerd`](com.apple.speech.speechdatainstallerd.md) and `com.apple.speech.speechsynthesisd`: it says that the Edit menus freeze when these agents are off. On macOS 27.3.1, two labels run the program `com.apple.speech.speechsynthesisd`: [`com.apple.speech.speechsynthesisd.arm64`](com.apple.speech.speechsynthesisd.arm64.md) and [`com.apple.speech.speechsynthesisd.x86_64`](com.apple.speech.speechsynthesisd.x86_64.md).
 #
-# ```{todo}
-# In a guest account, where the records turn the speech agents off, open the Edit menu of TextEdit, then its Speech submenu. If a menu freezes, turn these agents back on in the `admin` and `guest` accounts.
-# ```
+# On a server under macOS 27.3.1, in a `guest` account where the records turn these agents off, the Edit menu of TextEdit and its Speech submenu opened at once. The Edit menu also opened at once after *Start Speaking*. The text went to `SpeechSynthesisServerXPC`, an XPC service of the framework, which runs without these agents. After *Start Speaking*, that service asked `launchd` for `com.apple.speech.synthesis.SpeakingHotKeyPort` about 4 times a second for 100 seconds. That Mach service belongs to [`com.apple.accessibility.AXVisualSupportAgent`](com.apple.accessibility.AXVisualSupportAgent.md), which a record turns off for `guest`. In that account, `say -o` wrote the spoken text to a sound file. On a server, a record turns `coreaudiod` off, so no test heard the speech.
 program = "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/System Speech.app/Contents/MacOS/System Speech"
 starts = ["on demand"]
 sessions = ["Aqua"]

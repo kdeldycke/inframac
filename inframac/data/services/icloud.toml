@@ -70,11 +70,7 @@ first-seen = "27.2.1"
 #
 # A report on macOS 10.12 read files in `~/Library/Mobile Documents/com~apple~CloudDocs/Desktop` and `Documents` as the sign that iCloud Drive synced the Desktop and Documents folders of the account.
 #
-# A script of 2020 for macOS 10.15, which turns off many agents, leaves this one on: it says that the save dialog of the apps does not show without it.
-#
-# ```{todo}
-# In a guest account, where a record turns this agent off, save a new document of TextEdit. If no save dialog shows, turn the agent back on in the `admin` and `guest` accounts.
-# ```
+# A script of 2020 for macOS 10.15, which turns off many agents, leaves this one on: it says that the save dialog of the apps does not show without it. On a server under macOS 27.3.1, in a `guest` account where a record turns this agent off and no `bird` process ran, Command-S on a new document of TextEdit showed the save dialog. The document went to `~/Documents`.
 #
 # A setup of 2024, which names no version of macOS, finds the files of iCloud Drive that are not on the Mac by their placeholders, named `.{name}.icloud`, and downloads each one with `brctl download {name}`. It restarts the sync with `killall bird` and `killall cloudd`. In April 2025, it added a function that downloads a file by reading its first byte, with `head -c 1`. On macOS 27.3.1, the manual page of `brctl` gives `download` and `evict`, which download and evict the local copy of the document at a path: no test checked these commands.
 #
