@@ -964,16 +964,18 @@ viewOptionsVersion = 1
 # view, also with `NSNavPanelFileListModeForOpenMode2` of the global domain at
 # `1`.
 #
-# ```{todo}
-# Change the icon size of this record, then check which view of macOS shows it,
-# like Finder or an open or save dialog. Retire the record if no view does.
-# ```
+# The open and save dialogs read this dictionary. On a server under macOS
+# 27.3.1, the icon view of the open dialog of TextEdit took the layout of this
+# record: icons of 32 points, their names at their right, and the item count of
+# a folder. In an account with no such key, the dialog showed icons of 64 points
+# with their names below them, then wrote the dictionary with these defaults.
 [[defaults]]
 domain = "com.apple.finder"
 key = "FK_StandardViewSettings"
 merge = true
 roles = ["workstation", "owner"]
 restart = ["Finder"]
+tested = { "27.3.1" = "works" }
 
 [defaults.value.IconViewSettings]
 showItemInfo = true
