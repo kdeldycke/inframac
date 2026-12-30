@@ -676,6 +676,13 @@ can be older than the file, like on a runner of GitHub Actions, whose image sets
 `HOMEBREW_NO_AUTO_UPDATE`. So the change also upgrades each package of the file
 that such a record installs in the same run.
 
+An upgrade of mpm runs inside mpm. With the cleanup of Homebrew on, `brew upgrade`
+then deletes the files of the mpm that runs, and that mpm fails at its next import,
+which `click-extra` reports as a missing optional dependency. So the upgrade script
+names mpm in `HOMEBREW_NO_CLEANUP_FORMULAE`: Homebrew keeps the old version until a
+later cleanup. The runner image of GitHub Actions sets `HOMEBREW_NO_INSTALL_CLEANUP`,
+which turns the cleanup off there, so the deploy jobs of `tests.yaml` set it back on.
+
 On Homebrew 7.0.21, a cask that the command
 names upgrades even with `auto_updates`. On Homebrew 7.0.22, a plain
 `brew upgrade` upgrades such a cask only when the version of its app bundle is
@@ -1460,6 +1467,7 @@ gigabyte."""
 FORMULA_FACTS: Final = {"meta-package-manager": "mpm"}
 """The basic fact that a formula makes true, for the records that wait on it."""
 
+
 MPM_PATH: Final = f"{HOMEBREW_PREFIX}/bin:{HOMEBREW_PREFIX}/sbin:{SYSTEM_PATH}"
 """The `PATH` of mpm: it finds a package manager by its command, and an SSH
 session that runs no login shell has no Homebrew folder in its `PATH`."""
@@ -1491,6 +1499,11 @@ trap '/bin/rm -rf "$dir"' EXIT
 printf '[mpm.cooldown]\\nperiod = "%s"\\npolicy = "%s"\\n' "$1" "$2" > "$dir/mpm.toml"
 manager=$3
 shift 3
+if [ "$manager" = brew ] && [ "$*" = meta-package-manager ]; then
+  # Homebrew must keep the mpm that runs this upgrade.
+  # HOMEBREW_NO_CLEANUP_FORMULAE spares it until a later cleanup.
+  export HOMEBREW_NO_CLEANUP_FORMULAE=meta-package-manager
+fi
 """ + (
     f'{MPM} --config "$dir/mpm.toml" --no-progress --no-color --verbosity INFO'
     ' "--$manager" upgrade "$@"\n'

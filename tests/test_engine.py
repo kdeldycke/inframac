@@ -1323,6 +1323,23 @@ def test_packages_upgrade_a_package_that_a_formula_record_installs(cached):
     assert packages.status is Status.APPLIED, packages.note
 
 
+def test_packages_upgrade_mpm_from_inside_mpm():
+    # Homebrew deletes the mpm that runs the upgrade when its cleanup is on. The
+    # fake fails the upgrade, as the runner did, when the script spares nothing.
+    mac = base_mac(
+        package_versions={"brew": {"meta-package-manager": "8.3.1"}},
+        offered={"brew": {"meta-package-manager": "8.4.0"}},
+    )
+    (outcome,) = plan(mac, BASE_PACKAGES)
+    sync, upgrade = outcome.steps
+    assert sync.argv[3:] == ("inframac", "brew")
+    assert upgrade.argv[-1] == "meta-package-manager"
+    assert "HOMEBREW_NO_CLEANUP_FORMULAE=meta-package-manager" in upgrade.argv[2]
+    (applied,) = apply(mac, BASE_PACKAGES)
+    assert applied.status is Status.APPLIED, applied.note
+    assert mac.package_versions["brew"]["meta-package-manager"] == "8.4.0"
+
+
 def test_packages_sync_a_manager_before_they_install_from_it():
     # The catalog that mpm reads is older than the one Homebrew publishes, like
     # on a Mac that has not synced for a week.

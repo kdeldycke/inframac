@@ -1042,6 +1042,24 @@ class FakeMac(Target):
                     versions[package] = self._catalog(manager, package) or versions.get(
                         package, ""
                     )
+                # The upgrade of mpm runs inside mpm. Like Homebrew with its
+                # cleanup on, it deletes the mpm that runs unless the script
+                # names it in `HOMEBREW_NO_CLEANUP_FORMULAE`, and that mpm fails
+                # at its next import.
+                given = argv[2]
+                if (
+                    manager == "brew"
+                    and "meta-package-manager" in packages
+                    and "HOMEBREW_NO_CLEANUP_FORMULAE=meta-package-manager" not in given
+                ):
+                    self.executables.discard(MPM)
+                    return CommandResult(
+                        argv,
+                        1,
+                        "",
+                        "Error: rounded-outline output requires an optional"
+                        " dependency.",
+                    )
                 return ok()
             case ("/bin/sh", "-c", script, "inframac", _, _, data, _) | (
                 base.LAUNCHCTL,
