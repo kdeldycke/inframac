@@ -107,6 +107,16 @@ value = [
 roles = ["owner"]
 
 # Menu bar.
+#
+# A setup tool of May 2026 says that on macOS 15, the Control Center pane of
+# System Settings gave Sound three choices. *Always Show in Menu Bar* wrote 18
+# to `Sound` in the domain of the current host, *Show When Active* 2, and
+# *Don't Show in Menu Bar* 8. `Sound` with no current host kept its value.
+# With no key, Sound showed when it was active, and a write of 18 with no
+# current host changed nothing. The tool says that Bluetooth, Wi-Fi and
+# Battery had a box in place of the menu, and that Bluetooth held 24 once
+# hidden. For the values on macOS 27.3.1, see the test under
+# `AccessibilityShortcuts`.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true

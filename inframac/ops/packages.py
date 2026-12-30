@@ -420,6 +420,12 @@ formulae of third-party taps, like `oven-sh/bun/bun`, which stay installed.
 With Homebrew 7.0.22 on macOS 27.3.1, the dump listed the formula of a
 third-party tap that the Mac had.
 
+A report of March 2026 says that a setup tool failed to install `bun`, as
+Homebrew found no package of that name. The reply says that `homebrew/core`
+had moved bun to the `oven-sh/bun` tap, and the tool then changed to
+`oven-sh/bun/bun`. The history of `homebrew/core` shows `bun` first as a new
+formula of 2026-05-27, at version 1.3.14.
+
 In Homebrew 7.0.22, `brew bundle dump` writes the description of each package
 as a comment above its line, unless `--no-describe` or
 `HOMEBREW_BUNDLE_NO_DESCRIBE` is set. A setup of 2026 says that Homebrew 7.0.9

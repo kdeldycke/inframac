@@ -581,6 +581,15 @@ roles = ["base"]
 # outside a container. A setup of 2025 ran the installer as root at first, then
 # as the account.
 #
+# In the same source, each run gives the prefix of Homebrew, `/opt/homebrew` on
+# Apple silicon, to the account again with `chown -R`, also when Homebrew is
+# already installed. The installer runs that command as the account first,
+# then with `sudo` when it fails. A failure of the second try stops the
+# installer with `Failed during:` and the command. A setup tool of April 2026
+# says that a second run stopped there, with `Operation not permitted` on the
+# signed app of a cask in the Caskroom, like that of `wetype`. No test checked
+# whether App Management or SIP refused the change.
+#
 # In the same source, the installer stops with
 # `Homebrew on macOS is only supported on Apple Silicon processors!` when
 # `/usr/bin/uname -m` prints anything but `arm64`. A change merged on
@@ -599,6 +608,13 @@ roles = ["base"]
 # its source, that script installs the newest release of Homebrew in
 # `/usr/local`, with its repository in `/usr/local/Homebrew`. No test checked
 # it on an Intel Mac.
+#
+# From September 2026, the same support tiers put an Apple silicon Mac under
+# macOS 11 to 14 in Tier 3, where the page says that bottles are rarely built.
+# It plans to move macOS 15 there in or after September 2027, and to drop
+# macOS 11. A setup tool of September 2026 says that Homebrew built no new
+# bottles for macOS 14, so the first install test on its Apple silicon runner
+# of that version built formulae from source.
 #
 # When the network cannot reach GitHub, a setup guide of 2022 clones the
 # installer from a mirror in China. It runs the `install.sh` of that clone.

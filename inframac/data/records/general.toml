@@ -637,7 +637,8 @@ roles = ["admin", "guest"]
 # Desktop & Dock offers *Always* and *Only in Stage Manager* for *Click
 # wallpaper to show desktop*. On macOS 14.0, that pane names it *Click
 # wallpaper to reveal desktop*. A dotfiles repository of 2026 says that `false`
-# stands for *Only in Stage Manager*.
+# stands for *Only in Stage Manager*. A setup tool of May 2026 says that
+# `false` is the default from macOS 14: no test checked it.
 
 # A setup script of 2026 sets `GloballyEnabled` of `com.apple.WindowManager` to
 # `false`, to turn Stage Manager off. On macOS 27.3.1, WindowManager carries

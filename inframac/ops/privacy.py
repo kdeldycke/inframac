@@ -108,9 +108,12 @@ An app shows in the list of a pane once it asks for the access itself. A report
 says that, on macOS 15 and 26, an app that had Finder delete its files through
 Apple Events never showed in the Full Disk Access list: TCC took Finder as the
 client. Another report says that a check of metadata, like `isReadableFile`,
-does not add the app to the list, where a read of a protected file does. TCC
-also ties a grant to the code signature of the app: a report says that, on
-macOS 26.5.2, an app signed again ad hoc lost its grants, and macOS asked again.
+does not add the app to the list, where a read of a protected file does. A
+setup tool of May 2026 that names no version of macOS says that a check with
+`CGPreflightScreenCaptureAccess()` added its test program to the list of
+Screen & System Audio Recording: no test checked it. TCC also ties a grant to
+the code signature of the app: a report says that, on macOS 26.5.2, an app
+signed again ad hoc lost its grants, and macOS asked again.
 
 An app gives the text of each prompt in a key of its `Info.plist`. On macOS
 27.3.1, `tccd` carries 41 such keys beside its services, like
