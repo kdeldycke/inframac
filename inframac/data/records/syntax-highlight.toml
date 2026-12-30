@@ -22,7 +22,8 @@
 # itself: https://github.com/sbarex/SourceCodeSyntaxHighlight/issues/399
 #
 # Test that in Quick Look. The `syntax_highlight_cli` tool of the app does not
-# read `settings.yaml`, so it can still show these files as plain text.
+# read `settings.yaml`, so it can still show these files as plain text:
+# https://github.com/sbarex/SourceCodeSyntaxHighlight/issues/400
 # ```
 [[defaults]]
 domain = "{home}/Library/Preferences/org.sbarex.SourceCodeSyntaxHighlight"
