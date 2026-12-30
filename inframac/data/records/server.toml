@@ -461,8 +461,10 @@ roles = ["server"]
 # Each GUI session idle for 2 hours ends, of any account, administrators
 # included: an idle session holds gigabytes of memory, and an open session is a
 # risk. The built-in automatic logout watches only the session at the screen,
-# and an app with unsaved work stops it. SSH sessions are no GUI session. `launchd`
-# loads the LaunchDaemon at the next restart.
+# and an app with unsaved work stops it. SSH sessions are no GUI session. The
+# services of macOS that an account keeps after its GUI session ends stop too,
+# unless the account still runs an SSH session or a process of its own: see the
+# notes of `loginwindow`. `launchd` loads the LaunchDaemon at the next restart.
 [[file]]
 path = "/Library/Application Support/inframac/idle-logout"
 mode = "755"
@@ -474,11 +476,12 @@ roles = ["server"]
 content = '''
 #!/bin/sh
 # End each GUI session idle for longer than a limit, of any account, with
-# `launchctl bootout gui/UID`. The LaunchDaemon inframac.idle-logout runs it
-# every 10 minutes.
+# `launchctl bootout gui/UID`. Then end the services of macOS that an account
+# with no GUI session keeps, with `launchctl bootout user/UID`. The LaunchDaemon
+# inframac.idle-logout runs it every 10 minutes.
 #
 # Usage: idle-logout [-n] [LIMIT]
-#   -n     Print each session with its idle time, and end none.
+#   -n     Print what the script would end, and end nothing.
 #   LIMIT  The idle time that ends a session, in seconds: 7200 by default.
 #
 # The session at the screen is idle since the last input of a keyboard or a
@@ -557,6 +560,35 @@ $uid $since"
         /bin/launchctl bootout "gui/$uid" ||
             /usr/bin/logger -t inframac.idle-logout \
                 "The session of $name did not end."
+    fi
+done
+# The launchd domain of an account keeps the services of macOS that its GUI
+# session started after the session ends. End the domain of each account with no
+# GUI session that runs nothing else: the processes of an SSH session lose these
+# services when the domain ends.
+for uid in $(/bin/ps -axo uid= |
+    /usr/bin/awk '$1 >= 500 {print $1}' | /usr/bin/sort -un); do
+    if printf '%s\n' "$sessions" | /usr/bin/grep -qx "$uid"; then
+        continue
+    fi
+    macos=1
+    for pid in $(/usr/bin/pgrep -U "$uid"); do
+        /bin/launchctl procinfo "$pid" 2>/dev/null |
+            /usr/bin/grep -q "^user/$uid/com\.apple\.[^ ]* = {\$" || {
+            macos=0
+            break
+        }
+    done
+    if [ "$macos" = 0 ]; then
+        continue
+    fi
+    name=$(/usr/bin/id -un "$uid" 2>/dev/null || echo "$uid")
+    if [ "$dry" = 1 ]; then
+        echo "$name: no session, would end its services."
+    else
+        /usr/bin/logger -t inframac.idle-logout \
+            "Ending the services of $name, which has no session."
+        /bin/launchctl bootout "user/$uid"
     fi
 done
 if [ "$dry" = 0 ]; then

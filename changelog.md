@@ -51,6 +51,7 @@
 - Turn on the automatic install of Background Security Improvements on every Mac, servers included.
 - Refuse every SSH login of root in each server, with a key too.
 - Skip the onboarding of each new account of a server with an empty `.skipbuddy` file in its home folder, even without the onboarding profile.
+- End the services of macOS that an account keeps after its GUI session ends, in each server, unless the account runs an SSH session or another process.
 - Turn off Live Text in the `admin` and `guest` accounts.
 - Turn off AirDrop in Finder in the `admin` and `guest` accounts.
 - Turn off In-App Ratings & Reviews in the App Store settings of the `admin` and `guest` accounts.
