@@ -1176,22 +1176,37 @@ key = "NSTextShowsControlCharacters"
 value = true
 roles = ["owner"]
 
-# Keep all windows open from previous session.
-#
-# Setup scripts carry a command that sets the same key to `true` in the global
-# domain, so that each app keeps its windows when it quits. The Desktop & Dock
-# pane of macOS 27.3.1 carries that key. Its string table holds the checkbox
-# *Close windows when quitting an application*, with a help text that says
-# that, when it is on, an app does not restore its documents and windows when
-# it opens again. A dotfiles repository of 2026 writes `true` in the global
-# domain to turn that checkbox off: no test checked it. A list of `defaults`
-# commands says that on macOS 15, a write of the key in the global domain
-# applies only after a restart or a new login.
+# Keep all windows open from previous session, in the domain of System Settings.
 #
 # A setup script of 2016, still kept in 2026, sets the key to `false` in this
 # domain, and says that this turns Resume off for the whole system. On macOS
-# 27.3.1, `com.apple.systempreferences` is the bundle ID of System Settings. No
-# test checked whether other apps read the key in this domain.
+# 27.3.1, `com.apple.systempreferences` is the bundle ID of System Settings. On
+# a server under that version, with the key at `true` in this domain alone,
+# TextEdit opened none of its documents again after a quit and a new start, as
+# with no key. After a new start, System Settings still showed *Close windows
+# when quitting an application* on.
+[[defaults]]
+domain = "com.apple.systempreferences"
+key = "NSQuitAlwaysKeepsWindows"
+value = true
+roles = ["owner"]
+retired = "0.4.0"
+successor = "defaults:NSGlobalDomain:NSQuitAlwaysKeepsWindows"
+tested = { "27.3.1" = "ignored" }
+
+# Keep all windows open from previous session: *Close windows when quitting an
+# application* off in the Desktop & Dock settings.
+#
+# The Desktop & Dock pane of macOS 27.3.1 carries this key. Its string table
+# holds that checkbox, with a help text that says that, when it is on, an app
+# does not restore its documents and windows when it opens again. Setup scripts
+# and a dotfiles repository of 2026 set the key to `true` here, so that each app
+# keeps its windows when it quits. A list of `defaults` commands says that on
+# macOS 15, a write of the key here applies only after a restart or a new login.
+#
+# On a server under macOS 27.3.1, in a `guest` account with the key at `true`
+# here, TextEdit opened its documents again after a quit and a new start, with
+# no new login. The Desktop & Dock settings showed the checkbox off.
 #
 # In the sources of Ghostty 1.4.0, its option `window-save-state` writes this
 # key in the domain of the app, `com.mitchellh.ghostty`: `true` for `always`,
@@ -1201,13 +1216,6 @@ roles = ["owner"]
 # the option says that with `default`, Ghostty saves its windows only when it is
 # forced to quit, or when that save is on for the whole system in System
 # Settings. A setup playbook of 2026 sets `always`.
-#
-# ```{todo}
-# On a test Mac, in an account where this record applied, open a document in
-# TextEdit, quit TextEdit, then open it again. Delete the key, log out and in,
-# and do the same. When TextEdit acts the same both times, the key changes
-# System Settings alone: make this record write the global domain.
-# ```
 #
 # Setup scripts also set `ApplePersistenceIgnoreState` of `com.apple.Preview`
 # to `YES`, so that Preview opens a file without the files of its last session.
@@ -1219,7 +1227,7 @@ roles = ["owner"]
 # domain, with no `s` at the end. No system binary of macOS 27.3.1 carries that
 # key, so a write of it changes nothing.
 [[defaults]]
-domain = "com.apple.systempreferences"
+domain = "NSGlobalDomain"
 key = "NSQuitAlwaysKeepsWindows"
 value = true
 roles = ["owner"]
