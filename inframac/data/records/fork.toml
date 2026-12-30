@@ -30,17 +30,19 @@ roles = ["workstation", "owner"]
 # Homebrew, CoreText found no font named `SauceCodeProNerdFontComplete-Regular`,
 # and gave Helvetica in its place. The PostScript names of the fonts of that
 # cask start with `SauceCodeProNF`, like `SauceCodeProNFM` for the regular style
-# of its Mono variant.
+# of its Mono variant. On a server under macOS 27.3.1, Fork 2.70.2 showed its
+# diffs in another monospaced font, with a slashed zero, when this key named
+# `SauceCodeProNerdFontComplete-Regular`. With `SauceCodeProNFM`, it showed them
+# in Source Code Pro.
 #
-# ```{todo}
-# On a workstation under macOS 27.3.1, open a diff in Fork, and read the font
-# that it shows. If it is not Source Code Pro, write `SauceCodeProNFM` in place
-# of `SauceCodeProNerdFontComplete-Regular`.
-# ```
+# On the same server, Fork showed its *Welcome to Fork* window at each start,
+# with `welcomeCompleted` at `true` in its domain and a name and an email in the
+# Git settings of the account. `revisionDetailsActiveTab` at `1` opens the
+# *Changes* tab of a commit, which shows its diff.
 [[defaults]]
 domain = "com.DanPristupov.Fork"
 key = "diffFontName"
-value = "SauceCodeProNerdFontComplete-Regular"
+value = "SauceCodeProNFM"
 roles = ["workstation", "owner"]
 
 [[defaults]]
