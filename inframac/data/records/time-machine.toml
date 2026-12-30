@@ -83,7 +83,10 @@ roles = ["base"]
 # destination on a local disk in the preferences of Time Machine held
 # `LastKnownEncryptionState` at `Encrypted`. The entry of a destination on an SMB
 # share held `DiskImageKeychainUUID` and no `LastKnownEncryptionState`. Neither
-# entry held a quota.
+# entry held a quota. The shared cache of macOS 27.3.1 carries `NotEncrypted`
+# beside `Encrypted`, among the strings of the TimeMachinePrivate framework. An
+# audit tool of 2026 reads `NotEncrypted` in the preferences of Time Machine as
+# the sign of a destination with no encryption: no test saw that value.
 #
 # ```{todo}
 # On a test Mac with macOS 27.3, add a destination with a

@@ -27,7 +27,7 @@ description = "Runs the biometric operations of Touch ID, with the fingerprints 
 #
 # On macOS 27.3.1, with Lockdown Mode on, `sysctl -n security.mac.lockdown_mode_state` printed `1` without root, and so did `security.mac.lockdown_mode_state_public`. A guide of 2026 reads the first value to tell whether Lockdown Mode is on.
 #
-# Hardening scripts write keys in place of a turn-on of Lockdown Mode: `LockdownModeEnabled` in `com.apple.Safari`, `com.apple.WebKit` and the global domain, `EnablePersistentConversions` and `LoadRemoteContent` in `com.apple.Messages`, and `blockUnknownCallers` in `com.apple.facetime`. On macOS 27.3.1, the shared cache carries `LockdownModeEnabled`, and Mail alone carries `LoadRemoteContent`. No system binary carries the other two keys.
+# Hardening scripts write keys in place of a turn-on of Lockdown Mode: `LockdownModeEnabled` in `com.apple.Safari`, `com.apple.WebKit` and the global domain, `EnablePersistentConversions` and `LoadRemoteContent` in `com.apple.Messages`, and `blockUnknownCallers` in `com.apple.facetime`. On macOS 27.3.1, the shared cache carries `LockdownModeEnabled`, and Mail alone carries `LoadRemoteContent`. No system binary carries the other two keys. An audit tool of 2026 reads `LockdownModeEnabled` in `/Library/Preferences/com.apple.security.lockdown`, a domain whose name no system binary carries either.
 #
 # While Lockdown Mode is on, a profile still opens, and Device Management lists it under *Downloaded*. Its install then fails with the alert `Lockdown Mode prevented the installation of this profile.` The extension of System Settings in the session, `ProfilesSettingsExt`, logs that decision.
 #

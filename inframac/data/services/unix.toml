@@ -24,6 +24,8 @@ added = "15.8.2"
 # On a desktop under macOS 27.3.1, with `auditd` running, `audit -c` without root printed `Error querying audit condition: Operation not permitted`, then `audit condition: 0`, and exited with 1. Its manual page says that `-c` exits with 0 only while the kernel audits: a check without root reads the audit as off. The binary of `audit` carries the names `(AUC_AUDITING)` and `(AUC_NOAUDIT)`, beside the format `audit condition: %d`.
 #
 # A report of 2026 that names no version of macOS turns the audit on with no restart, as root: `launchctl enable system/com.apple.auditd`, then `launchctl bootstrap system /System/Library/LaunchDaemons/com.apple.auditd.plist` and `audit -i`. On macOS 27.3.1, the manual page of `audit` says that `-i` starts the audit, and needs `auditd` set to run under `launchd`.
+#
+# An audit tool of 2026 says that macOS 26 removed `auditd` and `/etc/security/audit_control`. It looks for the daemon with `launchctl list com.apple.auditd`, which lists only the services of the account when it runs without root. On a laptop under macOS 27.3.1, `/usr/sbin/auditd`, its property list in `/System/Library/LaunchDaemons` and `/etc/security/audit_control.example` were there.
 program = "/usr/sbin/auditd"
 starts = ["kept alive", "on demand"]
 disabled = true

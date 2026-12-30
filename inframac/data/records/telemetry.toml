@@ -14,6 +14,12 @@
 # On macOS 27.2.1, with these records, `SubmitDiagInfo` logs `optIn: OUT` at each
 # run. A beta of macOS sends the diagnostics whatever `AutoSubmit` says, a report
 # says: see the notes of `com.apple.SubmitDiagInfo` on the services page.
+#
+# On a laptop under macOS 27.3.1, `DiagnosticMessagesHistory.plist` had the
+# mode 664, with root as owner and `admin` as group, so each account could read
+# it without root. A report on macOS 26.4.1 shows the same mode, and says that
+# *Share Mac Analytics* writes `AutoSubmit`, and *Share with App Developers*
+# `ThirdPartyDataSubmit`.
 [[defaults]]
 domain = "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory"
 key = "AutoSubmitVersion"
@@ -108,6 +114,11 @@ mscp = "system_settings_improve_assistive_voice_disable"
 # 27.3.1, Control Center, Siri, the Accessibility settings and the shared cache
 # carry the first key, and Siri, the Siri settings and the shared cache carry
 # the second: no test checked these keys.
+#
+# An audit tool of 2026 writes `SiriProfessionalEnabled` at `false` in
+# `com.apple.Siri` to turn Siri off, and reads that key as the state of Siri.
+# No system binary of macOS 27.3.1 carries the key, so the write changes
+# nothing.
 [[defaults]]
 domain = "com.apple.assistant.support"
 key = "Assistant Enabled"

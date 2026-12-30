@@ -109,6 +109,18 @@ roles = ["desktop", "owner"]
 # of the pending updates. On a laptop under that version, the file held no such
 # key.
 #
+# On a laptop under macOS 27.3.1, `LastFullSuccessfulDate` and
+# `LastSuccessfulDate` of that file held the time of a background check for
+# updates, a week after the last install. `InstallDateDictionary` held the date
+# of each install, keyed by the build of macOS. An audit tool of 2026 reads
+# `LastFullSuccessfulDate` as the date of the last update.
+#
+# An audit tool of 2026 writes `enforcedSoftwareUpdateDelay` in
+# `/Library/Preferences/com.apple.SoftwareUpdate`, to delay the updates by a
+# number of days. In the shared cache of macOS 27.3.1, the key sits among the
+# restrictions of a configuration profile, beside `forceDelayedSoftwareUpdates`:
+# no test checked whether `softwareupdated` reads it from that file.
+#
 # Setup scripts set `ScheduleFrequency` of `com.apple.SoftwareUpdate` to 1 in
 # the domain of the account, to check for updates each day and not each week.
 # That write changes nothing, as above. The shared cache of macOS 27.3.1

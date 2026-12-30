@@ -156,6 +156,16 @@ without its first line. The policy of FileVault held
 `policyAttributePassword matches '.{4,}+'`. No test checked whether `passwd` or
 `sysadminctl` then takes a shorter password.
 
+A report of October 2026 says that `pwpolicy -setglobalpolicy minChars=15`
+writes a global policy whose identifier is `com.apple.policy.legacy.minChars`,
+the same for any length. The shared cache of macOS 27.3.1 carries that
+identifier, beside others of the same form, like
+`com.apple.policy.legacy.maxFailedLoginAttempts`. A report on macOS 26.4.1
+found two rules of length in `pwpolicy -getaccountpolicies`:
+`policyAttributePassword matches '.{15,}?'`, from a policy of 15 characters,
+and the `'.{4,}+'` of FileVault. A password must match each rule, so the
+largest minimum applies.
+
 A report on macOS 10.10 read the lockout threshold of the accounts from the
 `policyAttributeMaximumFailedAuthentications` key in the output of
 `pwpolicy -getaccountpolicies`. On a laptop under macOS 27.3.1, that output held

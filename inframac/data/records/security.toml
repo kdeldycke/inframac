@@ -40,6 +40,12 @@ mscp = "system_settings_internet_sharing_disable"
 # `/Library/Preferences/com.apple.Bluetooth.plist` held no
 # `PrefKeyServicesEnabled`, and the current-host domain of the account held it
 # at `0`. An audit tool of 2026 reads the key from that system file.
+# A report on macOS 26.4.1 says that the current-host domain holds no such key
+# until Bluetooth Sharing is turned on once. On a Mac where it never was,
+# `defaults -currentHost read com.apple.Bluetooth PrefKeyServicesEnabled`
+# printed
+# `The domain/default pair of (com.apple.Bluetooth, PrefKeyServicesEnabled) does not exist`
+# and exited with 1.
 [[defaults]]
 domain = "com.apple.Bluetooth"
 current-host = true
@@ -201,6 +207,11 @@ roles = ["base"]
 # no such key and no guest access, and `sysadminctl -smbGuestAccess` read and
 # wrote the key.
 #
+# On a laptop under macOS 27.3.1, `sysadminctl -smbGuestAccess status` read the
+# state without root. It printed `SMB guest access disabled.` as a log line on
+# the standard error, and nothing on the standard output. A report on macOS
+# 15.8.1 got the same.
+#
 # The guest access of AFP has no record: macOS 27.2.1 ships no AFP server, and
 # `sysadminctl -afpGuestAccess status` prints
 # `NetFSServer:nsc_server_guest_access failed.` before its answer.
@@ -347,6 +358,12 @@ mscp = "os_bonjour_disable"
 # root is off. The manual page of `dsenableroot` of macOS 27.3.1 says that
 # `dsenableroot -d` removes the passwords of root and turns the account off. It
 # asks for the password of an administrator unless `-p` gives it.
+#
+# On that laptop, the `UserShell` of root was `/usr/bin/false`. A report on
+# macOS 27.0 found `/bin/sh` there, with the same `Password` and no
+# `AuthenticationAuthority`, and says that `/bin/sh` is the default. A report
+# of March 2026 for macOS 26 says that `dsenableroot -d` leaves `UserShell` as
+# it is.
 #
 # A report on macOS 15 turns root off with `;DisabledUser;` as its
 # `AuthenticationAuthority`, written with `dscl . -create`, then runs
@@ -658,6 +675,14 @@ roles = ["workstation"]
 # Apple's notes for macOS 15 say that `sudo` keeps no log there by default, and
 # that a removal of the line `Defaults !log_allowed` from the sudoers file turns
 # it on.
+#
+# On macOS 27.3.1, the manual page of `sudo` says that `sudo -V` prints the
+# versions of `sudo` and of its plugins. When root runs it, it also prints the
+# options of the build, and the plugins can print more, like their default
+# options. A report of March 2026 says that on macOS 26, `sudo -V` printed 5
+# lines. A report of October 2026 says that for another account, it printed no
+# line `Log when a command is allowed by sudoers`, while a file of
+# `/etc/sudoers.d` set `Defaults log_allowed`, which `sudo -l` listed.
 #
 # On macOS 27.3.1, `visudo -c -f` checks only the syntax of the file. It printed
 # `parsed OK` for a file of mode 644 that an account other than root owned. Its

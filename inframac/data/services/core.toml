@@ -195,6 +195,8 @@ description = "Draws the login window and every session, Screen Sharing included
 # A report on macOS 15.3.2 says that XProtect deleted a test file of EICAR when it ran. `log stream --predicate 'subsystem == "com.apple.xprotect"'` showed that `XprotectService` used `XProtect.meta.plist` and `XProtect.yara` of `/var/protected/xprotect/XProtect.bundle`. No report of the detection came to `~/Library/Logs/DiagnosticReports`, where a query tool reads the files whose names hold `XProtect`. On macOS 27.3.1, `CoreServicesUIAgent` carries `XProtectSignatureName` and `LSQuarantineTimeStamp`, the keys that the tool reads in such a file.
 #
 # On macOS 27.3.1, its property list starts it through three XPC activities: a fast scan every 6 hours, a scan every day and a slow scan every week. The last two do not run on battery.
+#
+# On a laptop under macOS 27.3.1, `xprotect status` printed `XProtect launch scans: enabled` and `XProtect background scans: enabled`, without root. An audit tool of 2026 looks for `enabled: true` in that output.
 program = "/Library/Apple/System/Library/CoreServices/XProtect.app/Contents/MacOS/XProtect"
 starts = ["on an event"]
 added = "15.8.2"

@@ -67,7 +67,9 @@ roles = ["base"]
 # `systemsetup` says that these verbs set a wake at a network admin packet and
 # at the activity of a modem. The manual page of `pmset` says that `womp` is
 # the same as *Wake for network access* in System Settings, and gives `ring`
-# for a wake at the ring of a modem. A setup script of August 2018 dropped
+# for a wake at the ring of a modem. A report on macOS 27.0, on a laptop with
+# an M2 Pro, read `womp` at 1 on the charger and at 0 on battery in
+# `pmset -g custom`. A setup script of August 2018 dropped
 # `systemsetup -setwakeonmodem off` after its first run, with a comment that the
 # command was not supported.
 # Setup scripts also set `autopoweroff`, `sms` and `thermalstate` to 0. On Apple
