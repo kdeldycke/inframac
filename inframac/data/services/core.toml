@@ -777,6 +777,10 @@ description = "Updates the version of macOS that the Mac left the factory with."
 #
 # A receipt lists only the paths of the payload. On macOS 27.3.1, the `postinstall` script of the package of AdGuard copied a helper of the app to `/Library/PrivilegedHelperTools`, and loaded it as the LaunchDaemon `/Library/LaunchDaemons/com.adguard.mac.adguard.helper.plist`. The receipt of that package listed only the app, and `pkgutil --file-info` named no package for these two files. A receipt can also list only a file of a temporary folder: see [`com.apple.system_installd`](com.apple.system_installd.md).
 #
+# A packaging script of 2014 to 2016 builds a second package beside each package, to remove it. `pkgbuild --nopayload` builds that second one, with the same identifier as the first, and its `postinstall` script runs `pkgutil --forget`. The readme of the script says that the second package removes the files of the first one. It names OS X 10.8 to 10.10, and no test checked that removal.
+#
+# In June 2014, the script wrote its package into the folder that it gave to `pkgbuild --root`. The payload then held an empty `.pkg` file at its root. No test checked it.
+#
 # A report on macOS 27.0 says that the install of a newer package of a daemon replaced its files, and left the old process running: `launchctl print` showed the same `pid` after the install. The scripts of that package stop the daemon before the install and start it after. Its `preinstall` script ran `launchctl list` with the name of the property list file, which differs from the label of the daemon, so it stopped no service. `launchctl kickstart -k system/{label}` then started the new version.
 #
 # A report on macOS 26.4.1 and 26.5.1 says that `+[PKReceipt receiptsOnVolumeAtPath:]` of the private PackageKit framework gives a list that a long-running process does not refresh. After `sudo pkgutil --forget` and a delete of the files of a receipt, such a process still listed it. It also missed a package installed after its start. `pkgutil --pkg-info` and a new process gave the right list. On macOS 27.3.1, the shared cache carries `receiptsOnVolumeAtPath:`.
@@ -965,6 +969,8 @@ description = "The login window, and the session of each account that is logged 
 # A report on macOS 26 says that `open` passes the environment of its caller to the app that it starts. An app that the script of a package opened with `launchctl asuser {uid} open -a {app}` ran as the account, with the `HOME` and the `TMPDIR` of the script: see [`com.apple.installd`](com.apple.installd.md). The app did not find the login keychain of the account, and failed with `EACCES` on its writes under `/var/root`. With `/usr/bin/env -i` before `open`, the app got the environment of the session of the account. The report says that a change of `HOME` alone, with `sudo -H` or `open --env HOME={path}`, still leaves the `TMPDIR` of the caller. `ps eww -o command= -p {pid}` prints the environment of a process.
 #
 # On a laptop under macOS 27.3.1, root over SSH ran the command of a `container` record, `launchctl asuser {uid} sudo -H -u {account} /usr/bin/open -g -j -b com.apple.TextEdit`, for the account at the screen. `launchctl procinfo` of TextEdit showed the `HOME` of the account and no `TMPDIR`, though the SSH session had one: `sudo` dropped it. `ps eww` showed no environment of TextEdit, even as root. The environment also held the `SUDO_` variables, and the `MAIL` of root.
+#
+# A tool of 2014 found that an app can lack `CFBundleName` in its `Info.plist`. On a laptop under macOS 27.3.1, 5 of the 217 apps at the top of `/Applications`, `/System/Applications` and `/System/Library/CoreServices` had none. Three of them, FaceTime, Maps and Clock, set `CFBundleDisplayName` instead.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 92 MB, for the system and in the sessions of 3 accounts.
 program = "/usr/libexec/lsd"
@@ -1918,6 +1924,8 @@ description = "Tracks login items and third-party daemons, like tailscaled."
 # A cleanup script of July 2026 reads the use of the disk with `df -h /System/Volumes/Data`, and says that `df /` shows the snapshot of the sealed system volume. On macOS 27.3.1, `df /` showed about 13 GiB used, and `df /System/Volumes/Data` showed the files of the accounts and the apps. Both showed the same free space, which the volumes of an APFS container share.
 #
 # A setup of 2016 shows how full the disk is from *Capacity*, the 5th column of the line of `/` in `df -h`. On a Mac under macOS 27.3.1, that line showed 16%, and the line of `/System/Volumes/Data` showed 97%. There, `df` prints the counts of inodes by default, as its manual page says, so the mount point comes in the 9th column, and `-I` leaves these counts out.
+#
+# A Python library of 2015 says that *Capacity* of `df -P -k` is the used blocks divided by the total. It also says that the used and the available blocks add up to the total. Its readme names OS X 10.8 to 10.10, and no test checked it there. On a laptop under macOS 27.3.1, `/bin/df -P -k` divided the used blocks by the used and available ones, and rounded up. On `/`, `/System/Volumes/Data` and `/System/Volumes/Preboot`, the two added up to less than the total.
 #
 # A cleanup script of 2017 overwrote the free space of the startup volume with `diskutil secureErase freespace 0`, to make deleted files harder to recover. On macOS 27.3.1, the manual page of `diskutil` says that this kind of erase is no longer safe: the wear leveling, spare blocks and caches of modern drives keep data that it cannot erase. It points to the encryption of FileVault instead, since data without its key cannot be read.
 #

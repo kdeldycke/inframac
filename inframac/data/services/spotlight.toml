@@ -44,6 +44,8 @@ description = "Tracks the activity for proactive features."
 #
 # Reports of 2021 to 2025 say that Spotlight finds no app that a folder of `/Applications` or `~/Applications` holds as a symbolic link, where Launchpad lists it. On macOS 27.3.1, `/Applications/Safari.app` is such a link, as the notes of [`com.apple.security.cryptexd`](com.apple.security.cryptexd.md) say, and `mdfind 'kMDItemFSName == "Safari.app"'` found it at that path. No test checked a link to an app of another vendor.
 #
+# A Python tool of 2014 to 2016 finds the path of an app from its bundle ID with `mdfind kMDItemCFBundleIdentifier = {bundle ID}`. Its readme gives `mdls -name kMDItemCFBundleIdentifier -r {path}` to read that ID from an app. On a laptop under macOS 27.3.1, the first command printed `/Applications/Safari.app` for `com.apple.Safari`, and the second one printed that ID.
+#
 # A comment of December 2026, which names no version of macOS, says that coding agents that work in many Git worktrees keep Spotlight reindexing on a whole core. Its author keeps each code folder out of the index with *Search Privacy*. On macOS 27.3.1, the Spotlight settings hold that button.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 132 MB, for the system.
