@@ -67,6 +67,7 @@
 - Turn on *Warn before connecting to a website over HTTP* in Safari, in every account of each desktop.
 - Turn on *Require password to view locked tabs* in Safari, in every account.
 - Turn off *Show Related Content* in Spotlight in every account, so that Spotlight and Look Up show local results only.
+- Turn on *On-Device Mode* of translation in every account, so that macOS translates with the languages on the Mac. Safari still translates pages online, after it asks.
 - Turn off the telemetry of Fork and AdGuard in every account.
 - Turn off the telemetry of Wrangler in every account of each desktop.
 - Delete the entries of the caches of Helium and Safari, and the crash reports, that changed more than 30 days ago, in every account.

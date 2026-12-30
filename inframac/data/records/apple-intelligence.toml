@@ -90,6 +90,11 @@
 # the install, it still read 1 on macOS 27.2.1. Its file kept the date it had
 # before the install, so the restriction does not write that key. A report says
 # that `gamed` still starts with `allowGameCenter` off.
+#
+# On a server under macOS 27.3.1, with this profile, Safari still translated a
+# page online, after the consent of the account: `forceOnDeviceOnlyTranslation`
+# does not stop it. With the profile alone, the check box *On-Device Mode* of an
+# account was clear: see the record of `OnDeviceOnly` in `telemetry.toml`.
 [[file]]
 path = "/Library/Application Support/Apple Intelligence off.mobileconfig"
 mode = "644"

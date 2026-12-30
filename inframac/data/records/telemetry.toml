@@ -155,16 +155,24 @@ mscp = "system_settings_personalized_advertising_disable"
 # dictation and translation on the Mac: its notes say what macOS 27.2.1 does
 # with each key.
 
-# No record sets *On-Device Translation* for the other roles. With *Automatic*,
-# the servers of Apple may translate a language that is not on the Mac: see the
-# notes of `com.apple.translationd` on the services page.
-#
-# ```{todo}
-# On a test Mac with macOS 27.3, set On-Device Translation to *Always*, and read
-# which key changes, like `OnDeviceOnly`, and in which domain. Then give that
-# key to every account, as it protects privacy, and check that Safari then
-# translates a page with no connection of `translationd` to Apple.
-# ```
+# Translate offline, with the languages that the person downloads, in System
+# Settings > General > Language & Region > Translation Languages > On-Device
+# Mode. Without it, the servers of Apple may translate a language that is not on
+# the Mac. On macOS 27.3.1, the check box writes this key, and its text says
+# that Siri and Safari always translate online. With this key, and the
+# `forceOnDeviceOnlyTranslation` restriction of the server profile, Safari asked
+# *Enable Translation?* before it translated a page, as the address and
+# contents of the page go to Apple. After the consent, `translationd` sent the
+# text of the page over HTTPS, for Safari, and the page showed in English.
+# Safari also tried to translate the text in the images of the page, which
+# failed with `Offline models not available`: no language was on the Mac. See
+# the notes of `com.apple.translationd` on the services page.
+[[defaults]]
+domain = "{home}/Library/Group Containers/group.com.apple.private.translation/Library/Preferences/group.com.apple.private.translation"
+key = "OnDeviceOnly"
+value = true
+roles = ["owner", "admin", "guest"]
+gates = ["full-disk-access"]
 
 # Setup scripts for macOS 26.6.2 set `Autogather` of
 # `com.apple.appleseed.FeedbackAssistant` to `false`, so that Feedback Assistant
