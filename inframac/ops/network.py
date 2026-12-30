@@ -487,6 +487,23 @@ TAILSCALE: Final = f"{HOMEBREW_PREFIX}/bin/tailscale"
 TAILSCALE_SERVICE: Final = "sh.brew.tailscale"
 """The launchd label that `brew services` gives `tailscaled` as root."""
 
+TAILSCALE_OLD_SERVICE: Final = "homebrew.mxcl.tailscale"
+"""The label that Homebrew 6.0.21 and earlier gave the same service.
+
+The source of Homebrew 7.0.24 shows that `brew services start` prints `a service
+label migration is pending` for a service that `launchd` holds under this label,
+and changes nothing. So the record reads this label too: otherwise it would plan
+a start that never moves the service, and each `apply` would fail.
+"""
+
+TAILSCALE_MIGRATION: Final = (
+    f"tailscaled runs under the label {TAILSCALE_OLD_SERVICE} of Homebrew 6.0.21"
+    f" or earlier. To move it to {TAILSCALE_SERVICE}, run `sudo brew services"
+    " restart tailscale` at the screen of the machine: the restart cuts the"
+    " tailnet for a moment."
+)
+"""The note of a service that still runs under {data}`TAILSCALE_OLD_SERVICE`."""
+
 TAILSCALE_LOGIN: Final = (
     "Log the node in: run `sudo tailscale up` on the machine, with the tags of its"
     " role, open the page it prints, then sign the node from a signing node if"
@@ -516,9 +533,10 @@ class TailscaleRecord(Record):
         return "tailscale"
 
     def resolve(self, scope: Scope) -> Outcome:
-        installed, service, status = scope.target.run_batch([
+        installed, service, old_service, status = scope.target.run_batch([
             ("/bin/test", "-x", TAILSCALE),
             ("/bin/launchctl", "print", f"system/{TAILSCALE_SERVICE}"),
+            ("/bin/launchctl", "print", f"system/{TAILSCALE_OLD_SERVICE}"),
             (TAILSCALE, "status", "--json"),
         ])
         planned = scope.facts.planned.get(("formula", "tailscale"))
@@ -530,7 +548,7 @@ class TailscaleRecord(Record):
                 desired="logged in",
                 note="Install the formula tailscale first, with a formula record.",
             )
-        if not service.ok:
+        if not service.ok and not old_service.ok:
             return scope.outcome(
                 self,
                 Status.CHANGE,
@@ -542,16 +560,21 @@ class TailscaleRecord(Record):
             state = json.loads(status.stdout).get("BackendState", "")
         except ValueError:
             state = ""
+        migration = "" if service.ok else TAILSCALE_MIGRATION
         if state == "Running":
             return scope.outcome(
-                self, Status.OK, current="logged in", desired="logged in"
+                self,
+                Status.OK,
+                current="logged in",
+                desired="logged in",
+                note=migration,
             )
         return scope.outcome(
             self,
             Status.BLOCKED,
             current=state or "unknown",
             desired="logged in",
-            note=TAILSCALE_LOGIN,
+            note=f"{TAILSCALE_LOGIN} {migration}".rstrip(),
         )
 
 

@@ -1194,6 +1194,9 @@ class FakeMac(Target):
             case ("/usr/bin/profiles", "show", "-output", "stdout-xml"):
                 return ok(profiles_listing(self.profiles if root else {}))
             case (program, "services", "start", "tailscale") if program == BREW:
+                if "homebrew.mxcl.tailscale" in self.loaded:
+                    # Homebrew 7.0.24 leaves a service under its old label.
+                    return ok("a service label migration is pending.\n")
                 self.loaded.add("sh.brew.tailscale")
                 self.tailnet = self.tailnet or "NeedsLogin"
                 return ok()

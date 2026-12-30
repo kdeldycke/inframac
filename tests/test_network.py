@@ -182,6 +182,22 @@ def test_a_node_out_of_its_tailnet_is_blocked():
     assert (outcomes[1].status, outcomes[1].current) == (Status.BLOCKED, "NeedsLogin")
 
 
+@pytest.mark.parametrize(
+    ("tailnet", "status"), [("Running", Status.OK), ("NeedsLogin", Status.BLOCKED)]
+)
+def test_tailscaled_under_its_old_label_runs(tailnet, status):
+    mac = FakeMac(
+        executables={BREW, TAILSCALE_COMMAND},
+        formulae={"tailscale"},
+        loaded={"homebrew.mxcl.tailscale"},
+        tailnet=tailnet,
+    )
+    outcomes = apply(mac, TAILSCALE, server())
+    assert outcomes[1].status is status
+    assert "sudo brew services restart tailscale" in outcomes[1].note
+    assert "sh.brew.tailscale" not in mac.loaded
+
+
 PAGE = "/Library/WebServer/Documents/recipes.html"
 
 SERVE = f"""

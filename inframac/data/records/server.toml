@@ -229,14 +229,15 @@ roles = ["server"]
 # The source of Homebrew 7.0.22 shows that `brew services start` changes nothing
 # for a service that `launchd` still holds under the old label. It prints
 # `a service label migration is pending`, and gives `brew services restart` to
-# move the service to the new label. This record checks the service with
-# `launchctl print system/sh.brew.tailscale` alone.
+# move the service to the new label. Homebrew 7.0.24 does the same. So the
+# record reads both labels: under the old one, it finds the service running,
+# and its note gives that restart. The record does not run it, as the restart
+# stops `tailscaled`, which carries a run over the tailnet.
 #
 # ```{todo}
 # On a server whose `tailscaled` runs under `homebrew.mxcl.tailscale`, run
-# `check` and `apply` with `--only tailscale`. If the record still reports
-# `stopped`, make it also read the old label, or restart the service so that it
-# moves to the new label.
+# `check` and `apply` with `--only tailscale` over a link outside the tailnet.
+# Read that both report `ok` with the note of the old label.
 # ```
 [[tailscale]]
 root = true

@@ -145,6 +145,7 @@
 - Fix the Dock of each new `owner` account of a workstation, which its first login reset to the apps of macOS, even with `account add --wait`.
 - Fix the Aerial records of a second `owner` account of a workstation, which could not read the files that the first one created.
 - Fix the idle logout of servers, which could end the session at the screen while in use, after a virtual Screen Sharing session.
+- Fix the `tailscale` record, which failed at each `apply` on a server whose `tailscaled` still runs under the label that Homebrew 6.0.21 or earlier gave it.
 - Add one-line commands that run on this Mac to the pages of the services and the records, and an *On for* fact to each service that a role turns on.
 - Open each record section of the pages of records with its roles, its lines on GitHub and, once retired, its release, successor and tests.
 - Open the features of the readme with the memory that a server frees, and the privacy settings of a single-user laptop.
