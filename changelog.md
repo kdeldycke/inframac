@@ -83,6 +83,7 @@
 - Write the icon size and the magnification size of the Dock as floats in each `owner` account, the type that the sliders of Desktop & Dock write.
 - Allow the notifications of Secretive in the `owner` account of each workstation.
 - Keep the transcripts of Claude Code 10 years in the `owner` account of each workstation.
+- Color `.toml` files in the Quick Look previews of Syntax Highlight `2.1.32`, in the `owner` account of each workstation.
 - Remove SwiftBar from the login items of the `owner` account of each workstation, where `mpm.app` replaces it.
 - Retire the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates` and `service:com.apple.diagnosticextensionsd`, which have no effect on macOS 27.2.1.
 - Retire the record `defaults:com.apple.universalaccess:HIDScrollZoomModifierMask`, which macOS 27.3.1 ignores: the zoom of the screen takes the Control key by default.

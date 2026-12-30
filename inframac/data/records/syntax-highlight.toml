@@ -1,0 +1,30 @@
+# Syntax Highlight 2.1.32 adds a Quick Look extension and a Shortcuts action,
+# and updates itself. Its window and its previews share one file of settings,
+# `~/Library/Preferences/org.sbarex.SourceCodeSyntaxHighlight.plist`. The app is
+# sandboxed, so `defaults` looks for the domain by name in the container of the
+# app, which holds none of these settings. A record names the path of the file.
+
+# Color the `.toml` files in Quick Look. On a laptop under macOS 27.3.1, no app
+# declared a type for them, so macOS gave them a dynamic one. Syntax Highlight
+# 2.1.32 then looks for the extension in its own `Info.plist`, does not find it,
+# and shows the file as plain text. This rule of its *Plain* tab names the
+# language. The tab says that its rules apply to files without an extension, but
+# the app also tries them on each file whose type it does not find:
+# https://github.com/sbarex/SourceCodeSyntaxHighlight/blob/2.1.32/SyntaxHighlightRenderXPC/SCSHBaseXPCService.swift#L337-L408
+#
+# The value is the whole list of the tab: add each other rule here, or `apply`
+# drops it. The app writes its settings from memory, so the record waits until
+# the app quits. Each preview reads the settings again, so nothing restarts.
+#
+# ```{todo}
+# Retire this record once a release of Syntax Highlight declares `.toml` in the
+# `Info.plist` of the app.
+# ```
+[[defaults]]
+domain = "{home}/Library/Preferences/org.sbarex.SourceCodeSyntaxHighlight"
+key = "plain-settings"
+value = [
+    { pattern = '\.toml$', mime = "", uti = "auto", syntax = "toml", re = 1, cs = 0 },
+]
+roles = ["workstation", "owner"]
+closed = ["Syntax Highlight"]
