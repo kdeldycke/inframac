@@ -838,3 +838,44 @@ group = "wheel"
 validate = ["/usr/sbin/visudo", "-c", "-q", "-f", "{path}"]
 root = true
 roles = ["workstation"]
+
+# The limits of the logs of the BSM audit, for a workstation with the audit on.
+# This file alone starts no audit. On macOS 27.3.1, the manual page of
+# `audit_control(5)` says that the audit is off since macOS 14.0, and that
+# turning it on also takes `launchctl enable system/com.apple.auditd` as root
+# and a restart. The lines are the defaults that this page lists, with one
+# change: `expire-after` goes from `10M` to the value of the CIS baselines of
+# mSCP. `auditd` then deletes a log once it is older than 60 days, or once the
+# logs take more than 5 GB.
+#
+# A change of this file waits for two commands, as root: `audit -s` makes
+# `auditd` read the file again, and `audit -e` deletes the logs past the new
+# limits.
+#
+# On a laptop under macOS 27.3.1, the logs took about 14 GB a day with
+# `flags:lo,aa,ad,fd,fm,-all,^-fa,^-fc,^-cl`. `expire-after:30d`, with no limit
+# on the size, left 433 GB of them in `/var/audit`. With `14d OR 200G`, the two
+# commands freed about 200 GB in under three minutes.
+#
+# The file of older versions of macOS also holds four lines for the masks of the
+# audit sessions, like `member-clear-sflags-mask:has_authenticated`. The SDK of
+# macOS 27.3 marks the functions that read them as no longer implemented, and
+# neither `auditd` nor the shared cache of the libraries of macOS 27.3.1 holds
+# their names. So this file leaves them out.
+[[file]]
+path = "/etc/security/audit_control"
+content = """
+dir:/var/audit
+flags:lo,aa
+minfree:5
+naflags:lo,aa
+policy:cnt,argv
+filesz:2M
+expire-after:60d OR 5G
+"""
+mode = "440"
+owner = "root"
+group = "wheel"
+root = true
+roles = ["workstation"]
+mscp = "audit_retention_configure"

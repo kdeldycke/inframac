@@ -135,7 +135,7 @@ nix-darwin turns the application firewall on with `networking.applicationFirewal
 
 ### Security baseline
 
-mSCP compiles a baseline, like the CIS Benchmark or NIST 800-53 moderate, into a check and fix script, configuration profiles and DDM declarations. inframac names the mSCP rule of 36 records, but generates no baseline yet: see the [open work of the design page](design.md#open-work).
+mSCP compiles a baseline, like the CIS Benchmark or NIST 800-53 moderate, into a check and fix script, configuration profiles and DDM declarations. inframac names the mSCP rule of 37 records, but generates no baseline yet: see the [open work of the design page](design.md#open-work).
 
 ### Apple Intelligence
 
