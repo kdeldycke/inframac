@@ -55,15 +55,9 @@ The controller is the Mac that runs inframac, like your laptop.
 
 A setup script of 2026 says that from macOS 15, an app needs the Local Network access to reach an address of the local network, and that a terminal app without it fails to reach a Mac there with `No route to host`. It also says that the list of System Settings shows a new app only after System Settings starts again. A report on macOS 27 says that `arp -an` and the routing socket gave an empty ARP table to a program whose parent process was Python, while the TCP connections of that program worked. No test checked these claims with inframac.
 
-Apple's [Intro to FileVault](https://support.apple.com/guide/deployment/intro-to-filevault-dep82064ec40/web) says that the unlock over SSH needs a network connection, and links to the FileVault network requirements of [Platform Single Sign-on for Mac](https://support.apple.com/guide/deployment/platform-sso-for-mac-dep7bbb05313/web). These say that macOS connects before the data volume is available, so the Mac must reach the identity provider without a VPN, a network relay or 802.1X authentication. A tool of 2026 says that before the unlock, the Mac joins an Ethernet network with no authentication, or a Wi-Fi network that it joined before, open or with WPA2 Personal. It also says that the `.local` name of the Mac no longer resolves there: see [`com.openssh.sshd`](../services/com.openssh.sshd.md). So give the unlock alias the address that you reserved in your router, not that name.
+Apple's [Intro to FileVault](https://support.apple.com/guide/deployment/intro-to-filevault-dep82064ec40/web) says that the unlock over SSH needs a network connection, and links to the FileVault network requirements of [Platform Single Sign-on for Mac](https://support.apple.com/guide/deployment/platform-sso-for-mac-dep7bbb05313/web). These say that macOS connects before the data volume is available, so the Mac must reach the identity provider without a VPN, a network relay or 802.1X authentication. A tool of 2026 says that before the unlock, the Mac joins an Ethernet network with no authentication, or a Wi-Fi network that it joined before, open or with WPA2 Personal. It also says that the `.local` name of the Mac no longer resolves there: see [`com.openssh.sshd`](../services/com.openssh.sshd.md).
 
-```{todo}
-Test the `sshd` that unlocks FileVault on a Mac of the inventory:
-
-- Check whether it answers over Wi-Fi: users report that only Ethernet is up before the unlock.
-- With Private Wi-Fi address on, check which MAC address the Mac uses before the unlock: a reservation in the router names the MAC address that the running system uses.
-- Check whether the `.local` name of the Mac resolves before the unlock. When it does not, make the check before a restart refuse an unlock alias whose host name ends in `.local`.
-```
+On a laptop under macOS 27.3.1, the `sshd` before the unlock answered over Wi-Fi, on a network that the laptop had joined before. The laptop used its private Wi-Fi address for that network, the same MAC address as the running system, so a reservation in the router holds before the unlock too. Its `.local` name resolved from another Mac of the network. The unlock alias can name either one: the address that you reserved is the one that does not depend on Bonjour.
 
 ## A Mac that sets itself up
 

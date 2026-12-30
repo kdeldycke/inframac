@@ -82,11 +82,7 @@ The same manual page says that `-delayminutes` delays the restart by a number of
 
 A report on macOS 26.0.1 shows the messages of the `sshd` before the unlock. Before its `Password:` prompt, it printed `This system is locked. To unlock it, use a local account name and password. Once successfully unlocked, you will be able to connect normally.` After the password, it printed `System successfully unlocked. You may now use SSH to authenticate normally.`, refused the login and closed the connection. A later report on macOS 26 shows an `sshd` that gave its version as `OpenSSH_10.2`, with the `Password:` prompt alone. Another report says that the Mac did not always print the message of success before that `sshd` stopped answering. `unlock` reads the result from the probes that follow the login, and ignores the output of `ssh`.
 
-A report on a Mac with macOS 27.0.1 found the public host keys in `/System/Volumes/Preboot/{UUID}/var/db/sshd/` identical to those of `/etc/ssh`. It compared the files on disk, not the keys that the `sshd` before the unlock presents. A tool of 2026 says that this `sshd` presents the host key of the running system, from tests on macOS 26. On a desktop with macOS 27.3.1 and Remote Login off, the Preboot volume held no such folder.
-
-```{todo}
-On a Mac of the inventory, compare the host key that `ssh-keyscan` reads from the `sshd` before the unlock with `/etc/ssh/ssh_host_ed25519_key.pub` of the running system. Then write the result in the docstring of `inframac/ops/filevault.py`, which says that this `sshd` has its own host key.
-```
+On a laptop under macOS 27.3.1 with Remote Login on, the `sshd` before the unlock presented the host keys of the running system: `ssh-keyscan` read the same ED25519, ECDSA and RSA keys there as in `/etc/ssh` once the Mac started. `/System/Volumes/Preboot/{UUID}/var/db/sshd/` held the same public keys, beside the private keys in `.enc` files. On a desktop with macOS 27.3.1 and Remote Login off, the Preboot volume held no such folder.
 
 A `status-page` table puts steps above the report on the [status page](cli.md#status-page) of the machine, for someone at its screen, like the steps of [Desktop access for a third party](tutorials/server.md#desktop-access-for-a-third-party). `title` is the heading of the steps, and `steps` lists them in order. Text between backticks shows as code:
 

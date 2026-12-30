@@ -2,9 +2,9 @@
 
 macOS 26 and later run an `sshd` before FileVault unlocks the volume (see
 `man apple_ssh_and_filevault`). A password login there unlocks it, then the Mac
-drops the session without closing it, and goes on to start. That `sshd` has its
-own host key and takes no SSH key, so it has an SSH alias of its own, which the
-`unlock` table of the inventory names:
+drops the session without closing it, and goes on to start. That `sshd` takes
+no SSH key, so it has an SSH alias of its own, which the `unlock` table of the
+inventory names:
 
 ```{code-block} toml
 [unlock]
@@ -16,12 +16,9 @@ The alias turns public keys off and pins the host key of that `sshd` under a
 `HostKeyAlias`. inframac adds a short keepalive, so that `ssh` returns once
 the Mac drops the session.
 
-A report on a Mac with macOS 27.0.1 found the public host keys in
-`/System/Volumes/Preboot/{UUID}/var/db/sshd/` identical to those of
-`/etc/ssh`, from the files on disk. A tool of 2026 says that the `sshd`
-before the unlock presents the host key of the running system, from tests on
-macOS 26. No test on a Mac of the inventory compared the two keys: the
-`{todo}` of the `unlock` table, on the configuration page, names that test.
+On a laptop under macOS 27.3.1, that `sshd` presented the host keys of the
+running system, which `/System/Volumes/Preboot/{UUID}/var/db/sshd/` keeps a copy
+of, so the alias can pin the same key as the alias of the running system.
 
 On macOS 27.3.1, the manual page of `fdesetup` says that
 `fdesetup enable -defer {file}` turns FileVault on only after an account logs
