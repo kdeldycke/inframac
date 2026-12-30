@@ -15,6 +15,9 @@
 # a change of the idle time in System Preferences, which then wrote `idleTime`
 # there. That domain also held `moduleDict`, with the `moduleName` and the
 # `path` of the screen saver.
+#
+# A hardening checklist for macOS 11 and 14 gives 20 minutes as the default
+# delay of a new account. No test checked it.
 [[defaults]]
 domain = "com.apple.screensaver"
 current-host = true

@@ -20,6 +20,8 @@
 # it without root. A report on macOS 26.4.1 shows the same mode, and says that
 # *Share Mac Analytics* writes `AutoSubmit`, and *Share with App Developers*
 # `ThirdPartyDataSubmit`.
+# A hardening checklist for macOS 14 says that *Share with App Developers* needs
+# *Share Mac Analytics*. No test checked it.
 [[defaults]]
 domain = "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory"
 key = "AutoSubmitVersion"

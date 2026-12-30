@@ -167,6 +167,9 @@ roles = ["server", "admin"]
 
 # The home folder of each account of a server is private: no other account
 # lists it, the admin's included.
+# A hardening checklist for macOS 14 says that by default, each account can list
+# other home folders. Only their standard folders, like Documents, stay closed.
+# No test checked it.
 [[file]]
 path = "{home}"
 mode = "700"

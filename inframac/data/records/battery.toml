@@ -102,6 +102,10 @@ roles = ["base"]
 # in November 2016, says that on macOS 10.12 the pair still put the Mac in a bad
 # state. A report of April 2016 says that these settings turn some laptops off
 # in place of sleep.
+# A hardening checklist for macOS 14 says that with `hibernatemode` at 25, Touch
+# ID is not available at the wake. It also says that once
+# `destroyfvkeyonstandby` destroys the FileVault key, the wake needs the
+# password, not Touch ID. No test checked these claims.
 # Hardening scripts also set `hibernatemode` to 25, which `pmset -g cap` still
 # lists there: `pmset -g custom` read 3 on a MacBook.
 # The manual page of `pmset` of macOS 27.3.1 says that `hibernatemode` takes 0,
@@ -179,6 +183,14 @@ setting = "powernap"
 value = 0
 roles = ["workstation"]
 
+# A hardening checklist of 2021 for macOS 11 says that without `womp`, Find My
+# Mac has problems. No test checked it.
+#
+# ```{todo}
+# On a laptop under macOS 27 with these records, play a sound on it from Find My
+# while it sleeps on battery. If it stays silent, run the test again with `womp`
+# at 1. Then decide on this record.
+# ```
 [[power]]
 supply = "all"
 setting = "womp"
@@ -229,6 +241,9 @@ roles = ["workstation"]
 # silicon under that version, the file did not exist. The same folder held
 # `com.apple.AutoWake.plist`, which the page names for the scheduled power
 # events.
+#
+# A hardening checklist of 2021 for macOS 11 says that the default display sleep
+# is 10 minutes on the charger. On battery, it gives 2. No test checked it.
 #
 # ```{todo}
 # On a laptop under macOS 27.3.1, read what `pmset` prints when `apply` sets

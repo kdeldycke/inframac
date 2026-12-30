@@ -41,6 +41,8 @@ roles = ["desktop", "owner"]
 # key about a minute after a write. In the SoftwareUpdate framework of macOS
 # 27.3.1, the method that tells whether the check is on deletes the key, logs
 # `Removed legacy user default:` with its name, and answers that it is on.
+# A hardening checklist for macOS 14 says that without the automatic check, no
+# XProtect or Gatekeeper data arrives. No test checked it.
 #
 # On a laptop under macOS 26.7, a report found `AutomaticDownload` at 1 in the
 # domain of the account, while `softwareupdated` logged `autoDownload=NO`, the
@@ -164,6 +166,10 @@ roles = ["desktop", "owner"]
 #
 # A report on macOS 10.11 says that with this key on, the Mac also downloaded
 # the installer of macOS 10.12 by itself.
+#
+# A hardening checklist for macOS 14 says that *Install macOS updates* needs
+# this box. So does *Install app updates from the App Store*. No test checked
+# it.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "AutomaticDownload"
@@ -200,6 +206,11 @@ roles = ["server"]
 # 27.3.1, it is in `/Library/Apple/System/Library/Extensions`, a folder of the
 # Data volume with the `restricted` flag, and its `Info.plist` holds an
 # `OSKextExcludeList`. The resources of PackageKit still hold `shove`.
+#
+# A hardening checklist of 2021 for macOS 11 writes `ConfigDataInstall` and
+# `CriticalUpdateInstall` to `/Library/Preferences/com.apple.commerce`. On a
+# laptop under macOS 27.3.1, that file held neither of them. No test checked
+# whether `softwareupdated` reads them there.
 [[defaults]]
 domain = "/Library/Preferences/com.apple.SoftwareUpdate"
 key = "CriticalUpdateInstall"

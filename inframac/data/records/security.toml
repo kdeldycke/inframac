@@ -188,6 +188,11 @@ mscp = "system_settings_password_hints_disable"
 # `dontAllowPasswordResetUI` at `true`. On macOS 27.3.1, the Users & Groups and
 # Touch ID & Password panes of System Settings carry both keys, and
 # ManagedClient carries the first one.
+#
+# A hardening checklist of 2021 sets `DisableUsingiCloudPassword` of
+# `/Library/Preferences/com.apple.preference.users` to `true`, to keep local
+# accounts from the iCloud password. On macOS 27.3.1, no system binary carries
+# that key.
 
 # Disable guest account login. The guest account is off by default: macOS 14.5
 # shipped without the key.

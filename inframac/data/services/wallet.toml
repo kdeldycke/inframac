@@ -58,6 +58,8 @@ added = "15.8.2"
 [agent."com.apple.passd"]
 # Reports say that Apple Pay stops working while SIP is off, on macOS 13.5 and 15.3.
 #
+# A hardening checklist for macOS 14 says that Apple Pay and Wallet on a Mac need Touch ID. No test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 52 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/PassKitCore.framework/passd"
 starts = ["on an event", "on demand"]

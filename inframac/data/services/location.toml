@@ -48,7 +48,7 @@ added = "15.8.2"
 #
 # On a desktop under macOS 27.3.1, `system_profiler SPHardwareDataType` printed `Activation Lock Status: Enabled`, and `/Library/Preferences/com.apple.FindMyMac.plist` held `FMMEnabled` at 1. Each account can read that file. `defaults read com.apple.FindMyMac`, which reads the domain of the account, found no such domain. `findmydeviced`, `searchpartyd` and `loginwindow` carry the key.
 #
-# A report of 2026 for macOS 12 and later reads Find My Mac as on while `nvram -x -p` lists the variable `fmm-mobileme-token-FMM`. On the same desktop, `nvram -x -p` without root listed no variable whose name starts with `fmm-`. The shared cache carries `fmm-mobileme-token`, `fmm-computer-name` and `fmm-recovery-message`.
+# A report of 2026 for macOS 12 and later reads Find My Mac as on while `nvram -x -p` lists the variable `fmm-mobileme-token-FMM`. On the same desktop, `nvram -x -p` without root listed no variable whose name starts with `fmm-`. The shared cache carries `fmm-mobileme-token`, `fmm-computer-name` and `fmm-recovery-message`. A hardening checklist of 2021 for macOS 11 checks Find My Mac with `nvram -p`. With the service on, it expects two lines with `fmm-mobileme-token-FMM`. No test checked it.
 program = "/usr/libexec/findmydeviced"
 starts = ["on an event", "on demand"]
 added = "15.8.2"

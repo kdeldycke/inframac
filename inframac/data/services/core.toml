@@ -1329,6 +1329,8 @@ description = "Mounts the cryptexes of Safari and of security responses."
 #
 # A report that names no version of macOS says that Gatekeeper checks only a file that carries the quarantine attribute, `com.apple.quarantine`. Apps that download files, like Safari, Mail and Messages, add it. A command typed in Terminal, or a script that `curl` pipes into a shell, carries no such attribute and meets no check. The same report reads the address of a download with `mdls -name kMDItemWhereFroms {file}`. The bundle inspector says that an app that an MDM installs carries no quarantine attribute either. A tool of 2026 says that once the checks are on, unsigned and Homebrew-built apps need an approval. No test checked it.
 #
+# A hardening checklist for macOS 14 says otherwise: from macOS 13, Gatekeeper checks every app at every launch. That includes apps with no quarantine attribute. No test checked either claim.
+#
 # The installer of a `launchd` GUI of September 2026 downloads a zip archive of its app with `curl`, then deletes the attribute from the app with `xattr -dr com.apple.quarantine`. It says that a download carries the attribute, and that Gatekeeper would otherwise ask to approve the app in System Settings. On macOS 27.3.1, the binary of `curl` carries no text `quarantine`, and neither it nor `libcurl` imports a function of the quarantine API. The manual page of `curl` says that `--xattr` keeps the URL and the content type of a download in extended attributes, and names no quarantine attribute. The `Info.plist` of Terminal sets no `LSFileQuarantineEnabled`, the key that makes macOS quarantine the files that an app creates, where that of Safari sets it to true. No test checked whether a file that `curl` downloads carries the attribute.
 #
 # A setup script of 2022 updated an app with `brew upgrade --cask {cask} --no-quarantine`, an option of Homebrew that leaves the quarantine attribute off the app. Homebrew 5.0.0 deprecated the option, 5.1.0 made it an error, and 6.0.0 removed it: in Homebrew 7.0.22, the help of `brew install` and of `brew upgrade` lists no such option.
@@ -1592,6 +1594,8 @@ description = "Thermal limits of the hardware."
 # A setup script of 2020 sets the NTP server with `systemsetup -setnetworktimeserver {server}`, then turns on network time with `systemsetup -setusingnetworktime on`. On macOS 27.3.1, the manual page of `systemsetup` lists both verbs, with `time.apple.com` as its example of a server. The usage text of `sysadminctl` of that version lists `-automaticTime`, with `on`, `off` and `status`. No test checked whether `-setnetworktimeserver` writes `/etc/ntp.conf`.
 #
 # A report of December 2026 on macOS 27.2.1 names another server in `/etc/ntp.conf`. `timed` then corrected a clock that was three days off in 3 seconds.
+#
+# A hardening checklist for macOS 14 says that Kerberos can fail with a clock more than 5 minutes off. Active Directory logins then fail too. No test checked it.
 program = "/usr/libexec/timed"
 starts = ["at load", "kept alive", "every 3600 s", "on an event", "on demand"]
 added = "15.8.2"
@@ -1744,6 +1748,8 @@ description = "Runs a shell of root on the console."
 # A setup playbook of 2019 sets `PubkeyAuthentication yes` and `UseDNS no` in `/etc/ssh/sshd_config`, then unloads and loads this daemon with `launchctl`. On macOS 27.3.1, the manual page of `sshd_config` gives both values as the defaults. The property list of this daemon sets `Wait` of `inetdCompatibility` to `false`: the manual page of `launchd.plist` says that `launchd` then accepts each connection for the job, and passes it on the standard descriptors. So `launchd` starts the program of this daemon for each connection. On macOS 27.3.1, `inetdCompatibility` also holds `Instances` at 42, a key that the manual page does not name. The binary of `launchd` carries that name next to `inetdCompatibility` and `Wait`. No test checked what it sets.
 #
 # On macOS 27.3.1, the `Listeners` socket of its property list sets `Bonjour` to `ssh` and `sftp-ssh`, and the manual page of `launchd.plist` says that this key registers the service with Bonjour. A tool of 2026 says that a Mac with Remote Login on advertises `_ssh._tcp` and `_sftp-ssh._tcp`. It also says that at its FileVault screen, the Mac can answer on port 22 and advertise neither service, and that its `.local` name no longer resolves.
+#
+# A hardening checklist for macOS 14 says that macOS has no TCP Wrappers anymore. On macOS 27.3.1, `/usr/libexec/tcpd` does not exist, and the shared cache carries no `hosts_access`. The programs of `sshd` carry no `hosts.allow` either.
 program = "/usr/libexec/sshd-keygen-wrapper"
 starts = ["on demand"]
 disabled = true
@@ -1840,6 +1846,8 @@ description = "XProtect and malware removal checks."
 # On macOS 27.3.1, `ARDAgent` carries the Bonjour type `_net-assistant._udp`, and `/etc/services` names `net-assistant` as port 3283, over TCP and UDP. The property list of this agent has no `Sockets` key. A setup app of July 2026 takes a listener on TCP port 3283 as the sign that Remote Management is on. No test checked it.
 #
 # A change of 2020 to a device management server adds the commands `EnableRemoteDesktop` and `DisableRemoteDesktop` of Apple's reference, which turn Remote Management on and off. On macOS 27.3.1, `mdmclient` carries `EnableRemoteDesktop`, `Calling CP_EnableRemoteDesktop(true)` and `Calling CP_EnableRemoteDesktop(false)`. No test checked which settings of Remote Management these commands set.
+#
+# A hardening checklist for macOS 14 says that Screen Sharing cannot be set while Remote Management is on. No test checked it.
 program = "/System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/MacOS/ARDAgent"
 starts = ["kept alive", "on demand"]
 sessions = ["Aqua", "LoginWindow"]

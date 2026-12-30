@@ -39,6 +39,8 @@ description = "Sets up Internet Sharing."
 
 [daemon."com.apple.ODSAgent"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
+#
+# A hardening checklist for macOS 14 says that DVD or CD Sharing stays on for a drive connected again. No test checked it.
 program = "/System/Library/CoreServices/ODSAgent.app/Contents/MacOS/ODSAgent"
 starts = ["kept alive"]
 added = "15.8.2"
@@ -215,6 +217,8 @@ added = "15.8.2"
 # A setup script of August 2018 dropped its `launchctl unload -w` of `com.apple.smbd.plist` and `com.apple.AppleFileServer.plist`, the AFP server, after its first run, with a comment that it found neither service. On macOS 27.3.1, the property list of this daemon sets `Disabled`, so `launchd` does not load it until an override turns it on.
 #
 # On macOS 27.3.1, the `Sockets` key of its property list makes `launchd` listen on TCP for the `microsoft-ds` service, once `launchd` loads the daemon. `/etc/services` names that service as port 445. `launchd` also registers it with Bonjour as `smb`. A setup app of July 2026 takes a listener on TCP port 445 as the sign that File Sharing is on. No test checked it.
+#
+# On macOS 27.3.1, the Sharing pane gives this warning for the Windows sharing of an account: `Sharing files with some Windows computers requires storing the user’s account password on this computer in a less secure manner.` A hardening checklist for macOS 14 says that anyone with access to the system can then get that password. No test checked it.
 program = "/usr/sbin/smbd"
 starts = ["on demand"]
 disabled = true

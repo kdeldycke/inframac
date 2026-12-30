@@ -373,6 +373,9 @@ restart = ["Safari"]
 #
 # A report of September 2019, on a beta of macOS 10.15, says that the key is
 # absent until the person turns this setting off in Safari.
+#
+# A hardening checklist for macOS 14 says that these *safe* files can include
+# installers. No test checked it.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -935,6 +938,19 @@ restart = ["Safari"]
 # checked what the key changes.
 
 # Warn about fraudulent websites
+#
+# A hardening checklist of November 2024 also sets `SafeBrowsingEnabled` of
+# `com.apple.Safari.SafeBrowsing` to `true`. On macOS 27.3.1, the shared cache
+# carries that key, beside `HasMigratedSafeBrowsingEnabledDefaults` and
+# `WarnAboutFraudulentWebsites`. On a laptop under that version, the domain held
+# the migration key at 1 and no `SafeBrowsingEnabled`. No test checked which key
+# Safari reads.
+#
+# ```{todo}
+# On a Mac under macOS 27, turn off *Warn when visiting a fraudulent website* in
+# the settings of Safari, then read both domains. If Safari writes
+# `SafeBrowsingEnabled`, decide which key this record sets.
+# ```
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"

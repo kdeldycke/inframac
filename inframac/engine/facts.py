@@ -104,6 +104,8 @@ ACCOUNTS_DATABASE: Final = "Library/Accounts/Accounts4.sqlite"
 
 The iCloud and App Store sign-ins are rows in it: macOS 27 keeps neither in
 the `MobileMeAccounts` domain anymore.
+A hardening checklist of 2021 for macOS 11 reads the iCloud sign-in from
+that domain, at `Accounts:0:LoggedIn`.
 """
 
 ACTIVE_ACCOUNTS_QUERY: Final = (
