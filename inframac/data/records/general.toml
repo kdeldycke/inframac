@@ -1305,18 +1305,20 @@ roles = ["owner", "admin", "guest"]
 # 2023 that the key no longer works from macOS 14. A scan cannot tell for a key
 # of 7 bytes.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, in an `owner` account where this record
-# applied, open a page of the Help menu of Finder, then click a window of
-# Finder. If the help window stays above it, retire this record, with that
-# result in `tested`.
-# ```
+# On a laptop under macOS 27.3.1, the Help menu of Finder opened its pages in a
+# window of Tips, and a click on a window of Finder put that window above it.
+# Before the first start of Tips, this record wrote the key in
+# `~/Library/Preferences`. Once Tips had made its container, `defaults` read
+# and wrote the domain in that container, and found no key there. With the key
+# in the container too, the help window still went behind Finder.
 [[defaults]]
 domain = "com.apple.helpviewer"
 key = "DevMode"
 value = true
 roles = ["owner"]
 gates = ["full-disk-access"]
+retired = "0.4.0"
+tested = { "27.3.1" = "ignored" }
 
 # Reveal IP address, hostname, OS version, etc. when clicking the clock
 # in the login window
