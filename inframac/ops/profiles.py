@@ -28,45 +28,69 @@ account or of the device, with `-forced` to confirm each request. The binary
 still carries the older usage text, where `-D` deletes the configuration
 profiles as root.
 
+On a laptop under macOS 27.3.1, root removed profiles over SSH with no dialog:
+one of the system with `profiles remove -identifier {identifier}`, and one of an
+account with `-user {account}` added. When an account that is an administrator
+ran the first command for its own profile, macOS asked for its password at the
+screen.
+
 `uuid` is the `PayloadUUID` of the profile. A new version of a profile takes a
 new one, so the record tells the version it names from another one that the Mac
-holds. A profile toolkit of 2026 once gave two certificates of one profile the
-same `PayloadIdentifier` and `PayloadUUID`. macOS then kept only the last one,
-with no error. No test checked that claim.
+holds. Each payload of a profile takes a `PayloadIdentifier` and a `PayloadUUID`
+of its own. On macOS 27.3.1, System Settings refused a profile with one UUID in
+two payloads: `Invalid profile: The PayloadUUID “{uuid}” is used more than once
+in the profile.` It refused one identifier in two payloads with the same words
+for `PayloadIdentifier`. A profile toolkit of 2026 once gave two certificates of
+one profile the same two values. It says that macOS kept only the last one, with
+no error.
 
 macOS refuses the whole of a profile installed by hand when it holds a key that
 only a device management server may set. In the device management reference of
 macOS 27.0, such keys of the restrictions payload are
 `allowSafariPrivateBrowsing`, `allowSafariHistoryClearing`,
 `allowRosettaUsageAwareness`, `forceBypassScreenCaptureAlert` and
-`allowedExternalIntelligenceWorkspaceIDs`.
+`allowedExternalIntelligenceWorkspaceIDs`. On macOS 27.3.1, a profile with
+`allowSafariPrivateBrowsing` failed with `The 'Restrictions' payload could not be
+installed. One or more keys in the payload must be installed from a Mobile Device
+Management server.`, and its payload of preferences did not apply either.
 
 A `com.apple.ManagedClient.preferences` payload sets the keys of each domain
 under `Forced`, or under `Set-Once`, which the device management reference of
-macOS 27.3 calls one-time settings. On macOS 27.3.1, `ManagedClient` and
-`mdmclient` carry `Set-Once`. A report on macOS 10.11 says that two profiles
-that manage the same domain can conflict, and keeps the managed keys of each
-domain in one profile. A report of 2024 that names no version of macOS says
-that two profiles that set different keys of one domain both apply: macOS
-merges their keys in the managed preferences of the domain. That report puts
-no key in both profiles. A profile toolkit of 2026 says that macOS does not
-reliably merge two profiles of one payload type. No test checked it. A report
-of 2022 sets the keys of an app in a payload whose `PayloadType` is the domain
-of the app, outside `com.apple.ManagedClient.preferences`.
+macOS 27.3 calls one-time settings. On a laptop under macOS 27.3.1, with keys of
+`com.apple.Safari`:
 
-A report of 2026 for macOS 26 shows a `com.apple.ManagedClient.preferences`
-payload whose domains sit right under the payload, outside `PayloadContent`,
-`Forced` and `mcx_preference_settings`. It says that macOS installs such a
-profile with no error, but writes nothing to `/Library/Managed Preferences`, so
-none of its keys apply. Another report of 2026 for macOS 26 says that a payload
-for the global domain takes `.GlobalPreferences` as its `PayloadType`. With
-`com.apple.GlobalPreferences`, macOS writes
-`/Library/Managed Preferences/com.apple.GlobalPreferences.plist`, which a read
-of the global domain does not see. On macOS 27.3.1, `ManagedClient` carries
-`mcx_preference_settings` and `.GlobalPreferences`. A compliance tool of 2026
-says that the password policy and FileVault apply only from their own payloads:
-as managed preferences of a `com.apple.ManagedClient.preferences` payload,
-their settings do not apply.
+- macOS wrote the `Forced` keys to the folder of the account under
+  `/Library/Managed Preferences`. Safari followed them in place of the values
+  that the account stored, and went back to these once the profile was gone.
+- macOS wrote the `Set-Once` keys to the container of Safari, over the stored
+  values. The account could then change them, and its change was still there after
+  its next login. The keys stayed once the profile was gone.
+- A profile whose `PayloadScope` is `System` did both within seconds for each
+  account with an open session. It did both for a new account at its first login,
+  before Safari first ran.
+
+Two profiles can set keys of one domain. On macOS 27.3.1, both applied: macOS
+merged their keys in one file, and a key in both took the value of the profile
+installed last. A report on macOS 10.11 says that two profiles that manage the
+same domain can conflict, and keeps the managed keys of each domain in one
+profile. A profile toolkit of 2026 says that macOS does not reliably merge two
+profiles of one payload type.
+
+The shape of a payload of preferences decides whether its keys apply. On macOS
+27.3.1:
+
+- Under a `com.apple.ManagedClient.preferences` payload, a domain outside
+  `PayloadContent`, `Forced` and `mcx_preference_settings` had no effect, and the
+  profile installed with no error.
+- A payload whose `PayloadType` is a domain, with the keys right under it, applied
+  them to that domain.
+- For the global domain, that type is `.GlobalPreferences`. With
+  `com.apple.GlobalPreferences`, macOS wrote `com.apple.GlobalPreferences.plist`,
+  which a read of the global domain does not see.
+
+A compliance tool of 2026 says that the password policy and FileVault apply only
+from their own payloads: as managed preferences of a
+`com.apple.ManagedClient.preferences` payload, their settings do not apply.
 
 A profile installed by hand that sets `PayloadRemovalDisallowed` to `true` asks
 for an administrator before macOS removes it, the device management reference

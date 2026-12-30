@@ -935,24 +935,25 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Safari"]
 
-# A report of 2024 that names no version of macOS shows the AutoFill pane of
-# Safari under a profile that sets `AutoFillFromAddressBook`,
-# `AutoFillPasswords`, `AutoFillCreditCardData` and `AutoFillMiscellaneousForms`
-# of `com.apple.Safari` to false: its four checkboxes are off and dimmed.
+# A configuration profile can also set the keys of Safari, with no
+# `full-disk-access` gate. On a laptop under macOS 27.3.1, Safari followed the
+# keys of `com.apple.Safari` that a profile installed by hand forced, whatever
+# the account stored. With `AutoFillFromAddressBook`, `AutoFillPasswords`,
+# `AutoFillCreditCardData` and `AutoFillMiscellaneousForms` at `false`, the four
+# check boxes of its AutoFill pane were off and dimmed. With
+# `WBSEnableGlobalPrivacyControl` at `false`, *Use Global Privacy Control* was
+# off, but not dimmed, and Safari sent no `Sec-GPC` header. Once the profile was
+# gone and Safari had started again, it sent `Sec-GPC: 1`, as the account stored
+# it. The docstring of `inframac/ops/profiles.py` says which accounts such a
+# profile reaches, and how it sets a key that the person can still change.
 #
-# ```{todo}
-# Test on macOS 27 whether Safari reads the keys of `com.apple.Safari` that a
-# profile installed by hand forces, like these four. If it does, a profile
-# record can set the privacy settings of Safari in every account, without the
-# `full-disk-access` gate.
-# ```
+# The records keep the gate. A person gives full disk access once, for the records
+# of every sandboxed app, but installs a profile again for each change of its
+# keys.
 #
-# A dotfiles repository of 2026 sets `AutoFillPasswordsInSafari` of
-# `com.apple.Safari` to `false`. On macOS 27.3.1, the shared cache carries that
-# key beside `AutoFillPasswords`, among the keys of Safari. The binary of
-# `ManagedClient` carries it beside the four keys of that profile and the
-# restrictions `safariAllowAutoFill` and `allowPasswordAutoFill`. No test
-# checked what the key changes.
+# On macOS 27.3.1, the binary of `ManagedClient` carries the five keys of these
+# check boxes beside the restrictions `safariAllowAutoFill` and
+# `allowPasswordAutoFill`.
 
 # Warn about fraudulent websites
 #
