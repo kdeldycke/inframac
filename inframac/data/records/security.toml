@@ -294,22 +294,38 @@ root = true
 roles = ["base"]
 mscp = "system_settings_guest_access_smb_disable"
 
-# The SMB client has no record. On macOS 27.3.1, the manual page of `nsmb.conf`
-# says that `/etc/nsmb.conf` holds the settings of the client for all accounts,
-# and `~/Library/Preferences/nsmb.conf` those of one account, which the first
-# file overrides. In the `[default]` section, `protocol_vers_map` is a bitmap of
-# the versions of SMB that the client uses: 7 by default, for SMB 1, 2 and 3,
-# and 6 for SMB 2 and 3. With `port445` at `no_netbios`, the client no longer
-# tries NetBIOS when port 445 fails, where the default, `both`, tries it. A
-# report of 2017 sets these two values to turn off SMB 1 and NetBIOS. On a
-# laptop under macOS 27.3.1, `/etc/nsmb.conf` did not exist.
+# No SMB 1 and no NetBIOS in the SMB client, which mounts the shares of other
+# machines. The manual page of `nsmb.conf` says that this file holds the settings
+# of all accounts, and overrides the `~/Library/Preferences/nsmb.conf` of one
+# account. In the `[default]` section, `protocol_vers_map` is a bitmap of the
+# versions of SMB: 7 by default, for SMB 1, 2 and 3, and 6 for SMB 2 and 3. With
+# `port445` at `no_netbios`, the client no longer tries NetBIOS when port 445
+# fails. A report of 2017 sets the same two values.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, write `/etc/nsmb.conf` with
-# `protocol_vers_map=6` and `port445=no_netbios` in its `[default]` section,
-# then mount a share of an SMB 3 server. If the mount works, add a record that
-# writes this file.
-# ```
+# On macOS 27.3.1, with no such file, the client offered SMB 1 in its first
+# packet, and opened a session with a server that answered in SMB 1. It also
+# tried port 139 beside port 445, and looked up an unknown name with NetBIOS, on
+# UDP port 137. With this file, it offered SMB 2.0.2 to 3.1.1 on port 445 only,
+# and sent no packet to the two other ports. A share of the SMB server of macOS
+# mounted with and without the file, over SMB 3.0.2. The output of
+# `smbutil statshares -a` listed `SMBV_NEG_SMB1_ENABLED` without the file only.
+#
+# A server that speaks SMB 1 alone, like an old NAS, no longer mounts. For a Mac
+# that needs one, name `file:/etc/nsmb.conf` in the `skip` list of its machine
+# file.
+[[file]]
+path = "/etc/nsmb.conf"
+mode = "644"
+owner = "root"
+group = "wheel"
+root = true
+roles = ["base"]
+tested = { "27.3.1" = "works" }
+content = """
+[default]
+protocol_vers_map=6
+port445=no_netbios
+"""
 
 # Disable automatic login. A report that names no version of macOS says that
 # the automatic login reads the password of the account from `/etc/kcpassword`,

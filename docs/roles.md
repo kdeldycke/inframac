@@ -151,6 +151,7 @@ print(
 | Screen locked after a few idle minutes                             |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
 | AirPlay receiver and Bluetooth sharing off                         |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
 | AirDrop off                                                        |             |                |                    |               |           |              |      ✔️      |      ✔️      |
+| SMB 1 and NetBIOS off in the SMB client                            |     ✔️      |       ✔️       |         ✔️         |      ✔️       |    ✔️     |              |              |              |
 | Bonjour advertising off                                            |             |       ✔️       |         ✔️         |               |           |              |              |              |
 | **Interface**                                                      |             |                |                    |               |           |              |              |              |
 | Animations, motion and transparency off                            |             |                |                    |               |           |              |      ✔️      |      ✔️      |

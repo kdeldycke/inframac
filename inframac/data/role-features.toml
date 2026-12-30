@@ -122,6 +122,11 @@ records = ["defaults:com.apple.NetworkBrowser:DisableAirDrop"]
 
 [[feature]]
 theme = "Security"
+name = "SMB 1 and NetBIOS off in the SMB client"
+records = ["file:/etc/nsmb.conf"]
+
+[[feature]]
+theme = "Security"
 name = "Bonjour advertising off"
 records = ["defaults:*com.apple.mDNSResponder:NoMulticastAdvertisements"]
 
