@@ -46,11 +46,13 @@ from ..ops.accounts import (
     DSCL,
     LAUNCHCTL,
     NO_PROCESS,
+    NO_RECORD,
     NO_SESSION,
     PKILL,
     PREFERENCES_DAEMON,
     SYSADMINCTL,
     AccountRecord,
+    share_group_commands,
 )
 from ..ops.defaults import DEFAULTS, parse_export
 from ..ops.network import TAILSCALE
@@ -737,8 +739,10 @@ def remove(
     First the share with its tailnet login is revoked, and the account leaves the
     access lists of Remote Login and Screen Sharing, so the guest loses the
     machine at once. Then the session and the processes of the account stop,
-    `sysadminctl` deletes it, with its home folder unless --keep-home, and
-    launchd ends the domain of its user ID, with the agents that run there. Last,
+    `sysadminctl` deletes it, with its home folder unless --keep-home. Then
+    `dscl` deletes the group of the share of its Public folder, which each
+    account is a member of, and launchd ends the domain of its user ID, with the
+    agents that run there. Last,
     launchd restarts the daemon of preferences, which kept a source for the
     account. The files stay in the backups and the snapshots until those expire. The
     signatures of its devices stay in the tailnet: without the share, they
@@ -767,6 +771,8 @@ def remove(
             exists = target.run((DSCL, ".", "-read", f"/Users/{name}", "UniqueID"))
             if exists.ok:
                 uid = exists.stdout.rpartition(":")[2].strip()
+                # Read before the delete, which removes the share that names it.
+                share_groups = share_group_commands(target, name)
                 steps = [
                     *((argv, frozenset({0})) for argv in leave_commands(target, name)),
                     ((LAUNCHCTL, "bootout", f"gui/{uid}"), NO_SESSION),
@@ -780,6 +786,7 @@ def remove(
                         ),
                         frozenset({0}),
                     ),
+                    *((argv, NO_RECORD) for argv in share_groups),
                     # On macOS 27.3.1, launchd keeps the domain `user/{uid}` of a
                     # deleted account, and agents of it, like `trustd --agent`,
                     # run on as that user ID. The bootout ends them, and exits 0

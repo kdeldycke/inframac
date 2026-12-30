@@ -674,6 +674,30 @@ def test_remove_ends_the_launchd_domain_of_the_user_id(invoke, guest_inventory):
     assert commands.index(("/bin/launchctl", "bootout", "user/501")) > deletion
 
 
+def test_remove_deletes_the_group_of_the_share_of_the_public_folder(
+    invoke, guest_inventory
+):
+    """sysadminctl removes the share of the Public folder of the account, and
+    keeps its group, which holds `everyone`: remove deletes the group."""
+    path, mac = guest_inventory
+    path.write_text(
+        with_block(ORCHARD, "bob", block(share=None, node_keys=())), encoding="UTF-8"
+    )
+    mac.users["bob"] = False
+    mac.users["carol"] = False
+    mac.shares.update({
+        "bob": "com.apple.sharepoint.group.2",
+        "carol": "com.apple.sharepoint.group.3",
+    })
+    result = invoke(inframac, "account", "remove", "orchard", "bob", "--yes")
+    assert result.exit_code == 0, result.output
+    assert mac.shares == {"carol": "com.apple.sharepoint.group.3"}
+    commands = [call.argv for call in mac.calls if call.root]
+    deletion = commands.index(("/usr/sbin/sysadminctl", "-deleteUser", "bob"))
+    group = ("/usr/bin/dscl", ".", "-delete", "/Groups/com.apple.sharepoint.group.2")
+    assert commands.index(group) > deletion
+
+
 def test_remove_restarts_the_preferences_daemon(invoke, guest_inventory):
     """The `cfprefsd` daemon keeps a source for the deleted account, and looks
     its name up again at each comparison: remove restarts the daemon last."""

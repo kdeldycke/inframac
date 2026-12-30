@@ -257,8 +257,10 @@ without root. The record never locks the account that the run connects as.
 
 from __future__ import annotations
 
+import plistlib
 from dataclasses import dataclass
 from typing import Any, ClassVar, Final
+from xml.parsers.expat import ExpatError
 
 from ..engine.plan import Status, Step
 from ..engine.records import Record
@@ -267,6 +269,7 @@ from ..transport.base import LAUNCHCTL
 TYPE_CHECKING = False
 if TYPE_CHECKING:
     from ..engine.plan import Outcome, Scope
+    from ..transport.base import CommandResult, Target
 
 
 DSCL: Final = "/usr/bin/dscl"
@@ -293,6 +296,14 @@ answered 112: `Could not find domain for user gui: {uid}`."""
 
 NO_PROCESS: Final = frozenset({0, 1})
 """Exit codes of `pkill`: 1 when no process matched."""
+
+NO_RECORD: Final = frozenset({0, 185})
+"""Exit codes of `dscl . -delete` of a record. On macOS 27.3.1, it answered 185
+for a record that did not exist, with `DS Error: -14009 (eDSUnknownNodeName)`."""
+
+SHARE_KEYS: Final = ("directory_path", "sharepoint_group_id")
+"""The keys of a share in `/SharePoints` that name its folder and the
+`GeneratedUID` of its group."""
 
 PREFERENCES_DAEMON: Final = "system/com.apple.cfprefsd.xpc.daemon"
 """The service of the `cfprefsd` daemon, which `account remove` restarts after
@@ -494,6 +505,55 @@ def lock_steps(name: str, uid: str) -> tuple[Step, ...]:
         Step((LAUNCHCTL, "bootout", f"gui/{uid}"), root=True, ok_codes=NO_SESSION),
         Step((PKILL, "-u", name), root=True, ok_codes=NO_PROCESS),
     )
+
+
+def share_group_commands(target: Target, name: str) -> list[tuple[str, ...]]:
+    """The commands that delete the group of the share of the Public folder of
+    the account `name`, to run after the delete of the account.
+
+    On macOS 27.3.1, `sysadminctl -addUser` shares the Public folder of the new
+    account, with a group `com.apple.sharepoint.group.{n}` that holds the group
+    `everyone`. `sysadminctl -deleteUser` removes the share but keeps the group,
+    so each account stays a member of the group of each deleted account: on a
+    server with 156 such groups, `id -G` listed 171 groups for an account.
+
+    :raises LookupError: when `dscl` prints no property list.
+    """
+    home, shares, groups = target.run_batch([
+        (DSCL, ".", "-read", f"/Users/{name}", "NFSHomeDirectory"),
+        (DSCL, "-plist", ".", "-readall", "/SharePoints", *SHARE_KEYS),
+        (DSCL, "-plist", ".", "-readall", "/Groups", "GeneratedUID"),
+    ])
+    if not home.ok:
+        return []
+    folder = f"{home.stdout.partition(':')[2].strip()}/Public"
+    ids = {
+        group_id
+        for record in _records(shares)
+        if folder in record.get(f"dsAttrTypeNative:{SHARE_KEYS[0]}", [])
+        for group_id in record.get(f"dsAttrTypeNative:{SHARE_KEYS[1]}", [])
+    }
+    return [
+        (DSCL, ".", "-delete", f"/Groups/{group}")
+        for record in _records(groups)
+        if ids & set(record.get("dsAttrTypeStandard:GeneratedUID", []))
+        for group in record.get("dsAttrTypeStandard:RecordName", [])[:1]
+    ]
+
+
+def _records(result: CommandResult) -> list[dict[str, list[str]]]:
+    """The records that `dscl -plist . -readall` printed, or none when it failed.
+
+    :raises LookupError: when `dscl` exited with 0 and printed no property list.
+    """
+    if not result.ok:
+        return []
+    try:
+        records = plistlib.loads(result.stdout.encode("UTF-8"))
+    except (plistlib.InvalidFileException, ValueError, ExpatError):
+        msg = f"dscl printed no property list: {result.stdout.strip()[:200]}"
+        raise LookupError(msg) from None
+    return [record for record in records if isinstance(record, dict)]
 
 
 def new_uid(scope: Scope, name: str) -> int:

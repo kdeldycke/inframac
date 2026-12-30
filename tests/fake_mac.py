@@ -339,6 +339,11 @@ class FakeMac(Target):
     """The direct members of each access list of remote access, by group. A group
     missing from it does not exist, and each group that exists holds the
     administrators, as a nested group."""
+    shares: dict[str, str] = field(default_factory=dict)
+    """The group of the share of the Public folder of each account, by account.
+    As on macOS 27.3.1, `sysadminctl -deleteUser` removes the share and keeps the
+    group, which `dscl . -delete` deletes. The `GeneratedUID` of a group is its
+    name with the prefix `ID-`."""
     software: list[str] = field(default_factory=list)
     """The update lines that `softwareupdate --list` prints, each a label line and
     a details line."""
@@ -951,6 +956,42 @@ class FakeMac(Target):
                 members = sorted(self.access_lists[group])
                 listing = {"dsAttrTypeStandard:GroupMembership": members}
                 return ok(plistlib.dumps(listing if members else {}).decode("UTF-8"))
+            case ("/usr/bin/dscl", "-plist", ".", "-readall", "/SharePoints", *_):
+                records = [
+                    {
+                        "dsAttrTypeNative:directory_path": [f"/Users/{account}/Public"],
+                        "dsAttrTypeNative:sharepoint_group_id": [f"ID-{group}"],
+                    }
+                    for account, group in self.shares.items()
+                    if self.users is None or account in self.users
+                ]
+                return ok(plistlib.dumps(records).decode("UTF-8"))
+            case (
+                "/usr/bin/dscl",
+                "-plist",
+                ".",
+                "-readall",
+                "/Groups",
+                "GeneratedUID",
+            ):
+                records = [
+                    {
+                        "dsAttrTypeStandard:GeneratedUID": [f"ID-{group}"],
+                        "dsAttrTypeStandard:RecordName": [group],
+                    }
+                    for group in self.shares.values()
+                ]
+                return ok(plistlib.dumps(records).decode("UTF-8"))
+            case ("/usr/bin/dscl", ".", "-delete", path) if root and (
+                path.removeprefix("/Groups/") in self.shares.values()
+            ):
+                group = path.removeprefix("/Groups/")
+                self.shares = {
+                    account: kept
+                    for account, kept in self.shares.items()
+                    if kept != group
+                }
+                return ok()
             case (
                 "/usr/sbin/dseditgroup",
                 "-o",
