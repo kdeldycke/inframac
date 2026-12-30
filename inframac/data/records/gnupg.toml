@@ -12,15 +12,21 @@
 # starts. So it also reads them in its own domain, `org.gpgtools.pinentry-mac`,
 # which it never writes. A setup script of 2023 writes `DisableKeychain` at
 # `false` in that domain, to keep the passphrases in the keychain.
-#
-# ```{todo}
-# On a Mac that holds `DisableKeychain` at `false` in
-# `org.gpgtools.pinentry-mac`, apply this record, then have pinentry-mac ask for
-# a passphrase. If its window shows *Save in Keychain*, add a record that sets
-# `DisableKeychain` to `true` in that domain too.
-# ```
 [[defaults]]
 domain = "org.gpgtools.common"
+key = "DisableKeychain"
+value = true
+roles = ["workstation", "owner"]
+
+# On a server under macOS 27.3.1, pinentry-mac 1.3.1.1 got a request with
+# `OPTION allow-external-password-cache` and `SETKEYINFO`, as gpg-agent sends.
+# With `DisableKeychain` at `false` in `org.gpgtools.pinentry-mac` and at `true`
+# in `org.gpgtools.common`, its window showed *Save in Keychain*: its own domain
+# comes before the suite. With the key gone from its own domain, or at `true`
+# there, the window showed no such box. So this record sets the key in that
+# domain too.
+[[defaults]]
+domain = "org.gpgtools.pinentry-mac"
 key = "DisableKeychain"
 value = true
 roles = ["workstation", "owner"]
