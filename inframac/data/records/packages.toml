@@ -114,14 +114,16 @@
 # with 0, and `git --version` failed with
 # `xcrun: error: missing DEVELOPER_DIR path:` and the folder.
 #
-# ```{todo}
-# On a test Mac with Xcode, select it with
-# `sudo xcode-select --switch /Applications/Xcode.app`, move Xcode to the
-# Trash, then run `check` on this record. If the check of the Command Line
-# Tools passes while `git --version` fails, make that check also test that the
-# folder that `xcode-select -p` prints exists, and make this record run
-# `xcode-select -r` when it does not.
-# ```
+# A selected folder that is gone acts another way. On a server under macOS
+# 27.3.1 with the Command Line Tools, `sudo xcode-select --switch` named a test
+# `Xcode.app`, whose `Contents/Developer` held only `usr/lib/libxcrun.dylib`.
+# `/var/db/xcode_select_link` then named that folder, and `git --version`
+# failed with
+# `git: error: couldn't stat Xcode's Info.plist (errno=No such file or directory)`.
+# Once the app moved away, `xcode-select -p` printed
+# `/Library/Developer/CommandLineTools` and exited with 0, and `git --version`
+# worked: macOS went back to the tools by itself. So this record runs no
+# `xcode-select -r`.
 #
 # uv 0.14.0 runs `install_name_tool -id` on the library of each Python that it
 # installs. When it cannot run that tool, it stops with a message that the tool
