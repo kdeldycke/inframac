@@ -1159,24 +1159,19 @@ roles = ["owner"]
 # app dragged to the Applications folder from a downloaded disk image still
 # showed the dialog.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, in an account where this record applied,
-# download a disk image with Safari, drag its app to the Applications folder,
-# and open it. If the dialog shows, retire this record, with that result in
-# `tested`.
-# ```
-#
-# ```{todo}
-# On a test Mac, in an account where this record applied, download the disk
-# image of VMware Fusion with Safari, and install the app from it. Remove the
-# app, delete the key, and do the same again. When only the first install
-# fails, retire this record, with that failure in `tested`.
-# ```
+# On a laptop under macOS 27.3.1, with the `server` role, Safari still put the
+# `com.apple.quarantine` attribute on a disk image that it downloaded in a new
+# `owner` account where this key was `false`. The app copied from that image to
+# the Applications folder kept the attribute, and opened with no dialog. Once
+# the key was gone, two other versions of that app, never opened before, also
+# opened with no dialog: one from `open`, one from Finder.
 [[defaults]]
 domain = "com.apple.LaunchServices"
 key = "LSQuarantine"
 value = false
 roles = ["owner"]
+retired = "0.4.0"
+tested = { "27.3.1" = "ignored" }
 
 # Display ASCII control characters using caret notation in standard text views
 # Try e.g. `cd /tmp; unidecode "\x{0000}" > cc.txt; open -e cc.txt`
