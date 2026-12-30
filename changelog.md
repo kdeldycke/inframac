@@ -82,6 +82,7 @@
 - Fix `account remove` and `account lock` on macOS 27.3.1, for an account with no session since the last restart.
 - Fix `account remove`, which left the launchd domain of the deleted account, where some of its agents ran on.
 - Fix `account remove`, after which the preferences daemon looked the deleted account up again and again, which slowed down each later login.
+- Fix the records of a new account, which left a launchd domain for each user ID that `check` and `apply` read, where an agent failed every 10 seconds.
 - Fix `apply`, which left a service loaded when it turned off a service that did not run, so a client could start it.
 - Fix the `container` records of each account but the one of the connection, which failed to open their app.
 - Fix `screen-sharing-connection` records, which failed on a list that holds a connection that never reached its Mac.

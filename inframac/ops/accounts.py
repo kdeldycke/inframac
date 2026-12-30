@@ -503,6 +503,13 @@ def new_uid(scope: Scope, name: str) -> int:
     accounts of the run, for which launchd keeps no overrides. The plan keeps it,
     so two new accounts of one run take two user IDs.
 
+    On macOS 27.3.1, `launchctl print-disabled user/{uid}` creates the domain of
+    the user ID that it reads. launchd then starts the agents that it keeps alive
+    there, like `com.apple.distnoted.xpc.agent`. With no account, each start
+    fails, and launchd tries again every 10 seconds until the domain ends. No
+    account has the user IDs of the probe yet, so the probe ends each domain that
+    it read, in the same round trip.
+
     :raises LookupError: when `launchctl` fails, or when launchd keeps overrides
         for each user ID that `UID_RANGE` allows.
     """
@@ -518,9 +525,13 @@ def new_uid(scope: Scope, name: str) -> int:
     for first in range(start, start + UID_RANGE, UID_PROBES):
         uids = range(first, first + UID_PROBES)
         results = scope.target.run_batch(
-            [(LAUNCHCTL, "print-disabled", f"user/{uid}") for uid in uids], root=True
+            [
+                *((LAUNCHCTL, "print-disabled", f"user/{uid}") for uid in uids),
+                *((LAUNCHCTL, "bootout", f"user/{uid}") for uid in uids),
+            ],
+            root=True,
         )
-        for uid, result in zip(uids, results, strict=True):
+        for uid, result in zip(uids, results[: len(uids)], strict=True):
             if not result.ok:
                 msg = (
                     f"launchctl print-disabled user/{uid} failed:"

@@ -121,6 +121,22 @@ def test_a_new_account_skips_the_user_ids_that_launchd_keeps_overrides_for(keych
     assert create.argv[3:5] == ("-UID", "503")
 
 
+def test_a_new_account_ends_the_launchd_domains_that_it_probes(keychain):
+    # `launchctl print-disabled user/{uid}` creates the domain that it reads.
+    mac = FakeMac(
+        users={"alice": True},
+        uids={"alice": 501},
+        disabled={"user/502/com.apple.Siri.agent": True},
+    )
+    apply(mac, ACCOUNTS, orchard())
+    expected = [
+        ("/bin/launchctl", verb, f"user/{uid}")
+        for verb in ("print-disabled", "bootout")
+        for uid in range(502, 506)
+    ]
+    assert [call.argv for call in mac.calls if call.argv in expected] == expected
+
+
 def test_two_new_accounts_of_one_run_take_two_user_ids(keychain):
     carol = Account("carol", ("guest",), PASSWORD, "Carol Apple")
     machine = orchard()
