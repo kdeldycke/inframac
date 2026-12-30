@@ -141,6 +141,7 @@ print(
 | Personalized ads off                                               |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
 | Apple Intelligence off, by a profile                               |             |                |                    |      ✔️       |    ✔️     |              |              |              |
 | Global Privacy Control in Safari, and no Private Click Measurement |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
+| Mail hides the IP address from senders                             |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
 | **Security**                                                       |             |                |                    |               |           |              |              |              |
 | Settings panes locked to administrators                            |     ✔️      |       ✔️       |         ✔️         |      ✔️       |    ✔️     |              |              |              |
 | Touch ID for sudo                                                  |             |                |         ✔️         |               |           |              |              |              |

@@ -162,13 +162,11 @@ added = "26.7.2"
 #
 # On a server under macOS 27.3.1, with *Hide IP address from trackers* on in the Privacy settings of Safari, as it is by default, Safari sent some connections of a news page through relays of this agent. Its log named relays of Apple, Akamai, Fastly and Cloudflare. With the setting off, Safari sent none. In a guest account, the relays also needed [`com.apple.FeatureAccessAgent`](com.apple.FeatureAccessAgent.md) and [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md). With each agent that the `guest` role turns off on again but `com.apple.generativeexperiencesd` and `com.apple.swtransparencyd`, Safari sent no connection through a relay in 2 loads of the page, then 8 and 12 per load once `com.apple.generativeexperiencesd` ran. With only `com.apple.generativeexperiencesd` on again, Safari sent 2 connections in 3 loads, then 4 and 9 per load once `com.apple.FeatureAccessAgent` ran.
 #
+# On a server under macOS 27.3.1, with *Protect Mail Activity* on in the Privacy settings of Mail, Mail loaded the pictures of a message through relays of Akamai and Fastly, in an `owner` account and in a `guest` account. In a guest account that logged in with this agent off, no picture loaded: Mail showed *Your network preferences prevent content from loading privately.* and a *Load Content Directly* button. When the agent ended during a session, its relays stayed in use.
+#
 # On macOS 27.3.1, its binary adds network policies for Safari and for Mail: it carries `adding policies for Safari Bundles` and `adding policies for Mail App`. Its strings also name the Oblivious DNS over HTTPS (ODoH) servers of Private Relay, like `private_relay_ODoH_server_authentication_failure`. It waits for the end of an ODoH outage to install its policies.
 #
 # A script of October 2021 blocks Private Relay: it adds lines to `/etc/hosts` that send `mask.icloud.com` and `mask-h2.icloud.com` to the loopback address, then runs `dscacheutil -flushcache` and `killall -HUP mDNSResponder`. A profile of the same month turns Private Relay off with `allowCloudPrivateRelay`. On macOS 27.3.1, the shared cache carries both host names. No test checked whether Private Relay then stays off.
-#
-# ```{todo}
-# In a guest account with a mail account, check whether Mail loads remote content through the relays of *Protect Mail Activity*: Safari needed two more agents for its relays. If Mail needs another agent, turn it back on in the `admin` and `guest` accounts.
-# ```
 #
 # On a server under macOS 27.2.1, with SIP on, it held 58 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/networkserviceproxy"

@@ -73,6 +73,11 @@ name = "Global Privacy Control in Safari, and no Private Click Measurement"
 records = ["defaults:com.apple.Safari/com.apple.Safari:*Privacy*", "defaults:com.apple.Safari/com.apple.Safari:*rivateClick*"]
 
 [[feature]]
+theme = "Privacy"
+name = "Mail hides the IP address from senders"
+records = ["defaults:*/group.com.apple.mail:LoadRemoteContent-v2"]
+
+[[feature]]
 theme = "Security"
 name = "Settings panes locked to administrators"
 records = ["authorization:system.preferences*"]

@@ -19,6 +19,7 @@
 - **Breaking:** Retire the three records `defaults:com.apple.messageshelper.*`, which Messages of macOS 27.3.1 ignores, for records of `com.apple.MobileSMS` and `com.apple.messages.text`. Update each `skip` and `after` pattern that names an old ID.
 - **Breaking:** Rename the records `defaults:com.apple.TextEdit:*` to `defaults:com.apple.TextEdit/com.apple.TextEdit:*`, so that the first document of a new account is plain text. Update each `skip`, `after` and `--only` pattern that names one of them.
 - **Breaking:** Rename the records `defaults:com.apple.mail:*` to `defaults:com.apple.mail/com.apple.mail:*`, which write in the container of Mail, so that Mail reads them. Update each `skip`, `after` and `--only` pattern that names one of them.
+- **Breaking:** Retire the record `defaults:com.apple.mail:DraftsViewerAttributes`, which the inbox of Mail ignores, for its successor `defaults:com.apple.mail/com.apple.mail:InboxViewerAttributes`, so that the inbox shows conversations by date, newest first. Update each `skip` and `after` pattern that names the old ID.
 - **Breaking:** Refuse a `closed` process name with a character that `pgrep` reads as a pattern, like a parenthesis, which matched no process.
 - **Breaking:** Replace the `console-user` fact of `facts` with `gui-accounts`, which lists each account with a graphical session.
 - Retire a record that a test proved wrong with the new `retired`, `successor` and `tested` keys, and run retired records again with `revive` in a machine file.
@@ -76,6 +77,7 @@
 - Set the privacy settings of Safari in every account.
 - Turn on *Warn before connecting to a website over HTTP* in Safari, in every account of each desktop.
 - Turn on *Require password to view locked tabs* in Safari, in every account.
+- Turn on *Protect Mail Activity* in Mail, in every account.
 - Turn off *Show Related Content* in Spotlight in every account, so that Spotlight and Look Up show local results only.
 - Turn on *On-Device Mode* of translation in every account, so that macOS translates with the languages on the Mac. Safari still translates pages online, after it asks.
 - Stop Feedback Assistant from gathering the diagnostic files of a report by itself, in every account.

@@ -198,6 +198,9 @@ default.extend-ignore-identifiers-re = [
   "^settingProccessName$",
   # The base64 of a CRX header starts with `Q3IyNA`, the magic `Cr24`.
   "^Q3IyNA",
+  # Mail names the key of its *Increase quote level* setting with this
+  # misspelling: the notes of the Mail records quote it.
+  "^SupressQuoteBarsInComposeWindows$",
 ]
 # Check hidden files and directories too, which typos skips by default: the
 # `.github/` workflows and the `.claude/` agents and skills live there.

@@ -1,33 +1,9 @@
-# On macOS 27.3.1, the Privacy settings of Mail hold *Protect Mail Activity*,
-# *Hide IP Address* and *Block All Remote Content*.
-#
-# A setup script of 2026 sets `DisableURLLoading` of `com.apple.mail` to
-# `true`, to block the remote content of messages. Until 2020, it wrote that
-# key to `com.apple.mail-shared`. On macOS 27.3.1, Mail carries
-# `DisableURLLoading`, and the shared cache carries both that key and the name
-# `com.apple.mail-shared`: no test checked which domain Mail reads.
-#
-# A hardening tool of 2018 to 2020 wrote the key to `com.apple.mail-shared`. On
-# a beta of macOS 10.14, `fs_usage` showed that `cfprefsd` wrote
-# `~/Library/Preferences/com.apple.mail-shared.plist` when the box changed in
-# Mail. Without Full Disk Access for Terminal, `defaults read` of that domain
-# printed `Domain com.apple.mail-shared does not exist`, and `defaults write`
-# printed `Could not write domain com.apple.mail-shared; exiting`. With that
-# access, the read still failed until Mail had run once. On macOS 10.15, Mail
-# applied the key only after it restarted.
-#
-# ```{todo}
-# Find the keys of these settings on macOS 27.3.1 and their values in a new
-# account, then give *Protect Mail Activity* to every account, as it protects
-# privacy. Start with `DisableURLLoading`, for *Block All Remote Content*.
-# ```
-
 # A hardening tool of 2016 sets `JunkMailBehavior` of `com.apple.mail`, in the
 # container of Mail, to 2, to move junk mail to the Junk mailbox. On macOS
-# 27.3.1, the Junk Mail settings of Mail offer *Mark as junk mail, but leave it
-# in my Inbox* and *Move it to the Junk mailbox* under *When junk mail
-# arrives:*, and the shared cache carries `JunkMailBehavior`: no test checked
-# which value each option writes.
+# 27.3.1, the frameworks of Mail hold that name only as a method. The Junk Mail
+# settings write no preference key: they write a rule named `Junk` to
+# `~/Library/Mail/V10/MailData/UnsyncedRules.plist`. In a new account, *Enable
+# junk mail filtering* is off.
 
 # The `com.apple.domains` payload of a profile lists the domains of an
 # organization in `EmailDomains`. The device management reference of macOS 27.3
@@ -69,6 +45,38 @@ launch = false
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 
+# Turn on *Protect Mail Activity* in the Privacy settings of Mail
+#
+# At the first start of Mail with a mail account, a panel asks for this choice,
+# with no answer selected. On a server under macOS 27.3.1, a new account that
+# had this record before its first login got no panel, and the box was on.
+#
+# The key holds the three boxes of these settings, as a sum:
+# - `1`: a choice was made
+# - `2`: *Block All Remote Content* is on
+# - `4`: *Hide IP Address* is off
+# - `8`: *Protect Mail Activity* is off
+#
+# With the box on, Mail loaded the pictures of a message through relays, in an
+# `owner` account and in a `guest` account. The log shows it: each request had
+# `private_relay=true` in the `Summary` category of `com.apple.CFNetwork`. These
+# relays need the `com.apple.networkserviceproxy` agent.
+#
+# Setup scripts set `DisableURLLoading` to `true`, to block all remote content.
+# The code of Mail reads it only while this key is 0 or absent, so it acts at the
+# first start of Mail in an account, and never after. In `com.apple.mail-shared`,
+# it gave this key the value 11, with no panel. In `com.apple.mail`, in the
+# container, the panel still asked, and *Don't protect Mail activity* gave 11 in
+# place of 9. The value 11 blocks all remote content, and turns *Protect Mail
+# Activity* off.
+[[defaults]]
+domain = "{home}/Library/Group Containers/group.com.apple.mail/Library/Preferences/group.com.apple.mail"
+key = "LoadRemoteContent-v2"
+value = 1
+roles = ["owner", "admin", "guest"]
+gates = ["full-disk-access"]
+restart = ["Mail"]
+
 # Disable inline attachments (just show the icons)
 [[defaults]]
 domain = "com.apple.mail"
@@ -81,13 +89,14 @@ restart = ["Mail"]
 
 # Disable automatic spell checking
 #
-# A setup script of 2026 sets this key to `InlineSpellCheckingEnabled`, to check
-# the spelling during typing, with `WebContinuousSpellCheckingEnabled` at
-# `true`. Mail of macOS 27.3.1 carries both names: no test checked them.
+# On macOS 27.3.1, *Check spelling* in the Composing settings of Mail writes
+# this key:
+# - `InlineSpellCheckingEnabled`: As I Type
+# - `SpellCheckingOnSendEnabled`: when the message is sent
+# - `NoSpellCheckingEnabled`: Never
 #
-# A setup script of 2020 gives the third value, `SpellCheckingOnSendEnabled`,
-# which checks the spelling when the message is sent. Mail of macOS 27.3.1
-# carries that value too.
+# A setup script of 2026 also sets `WebContinuousSpellCheckingEnabled` to
+# `true`. Mail of macOS 27.3.1 carries that name: no test checked it.
 [[defaults]]
 domain = "com.apple.mail"
 container = "com.apple.mail"
@@ -97,7 +106,7 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Mail"]
 
-# Show To/Cc label in message list
+# Show To/Cc label in message list: View > Show To/Cc Label
 [[defaults]]
 domain = "com.apple.mail"
 container = "com.apple.mail"
@@ -108,6 +117,11 @@ gates = ["full-disk-access"]
 restart = ["Mail"]
 
 # Add the keyboard shortcut ⌘ + Enter to send an email in `Mail.app`
+#
+# On a server under macOS 27.3.1, with this record, Command-Return sent a new
+# message before any menu of Mail opened, and `com.apple.universalaccess` held no
+# `com.apple.custommenu.apps`. In an account without this record, the same keys
+# did nothing.
 [[defaults]]
 domain = "com.apple.mail"
 container = "com.apple.mail"
@@ -175,30 +189,33 @@ Send = "@\u21a9"
 # `com.apple.custommenu.apps` of `com.apple.universalaccess`, an array of bundle
 # IDs. It says that the shortcuts of an app need its entry there, and that the
 # global domain needs none. On macOS 27.3.1, the Keyboard pane of System
-# Settings carries that key. On a laptop under that version, with this record
-# applied, `com.apple.universalaccess` held no such key. In 2025, the same
-# script drops the shortcut of `Send`: it says that a bug of macOS often stops
-# the shortcuts of Mail until the Message menu opens once.
-#
-# ```{todo}
-# In Mail of macOS 27.3 with this record, press Command-Return in a new message
-# before you open the Message menu. If Mail does not send the message, add
-# `com.apple.mail` to `com.apple.custommenu.apps` and test again, then write the
-# result here.
-# ```
+# Settings carries that key, but the shortcut of `Send` worked without it. In
+# 2025, the same script drops that shortcut: it says that a bug of macOS often
+# stops the shortcuts of Mail until the Message menu opens once.
 
-# Display emails in threaded mode, sorted by date
+# Sort the inbox by date, newest first, with each conversation in one row
 #
-# A setup script of 2024 writes the same three keys into
-# `InboxViewerAttributes`. The shared cache of macOS 27.3.1 carries
-# `InboxViewerAttributes`, `DraftsViewerAttributes` and
-# `SentMessagesViewerAttributes`: no test checked which mailbox each key sets.
-#
-# ```{todo}
-# On a test Mac with macOS 27.3, change the view of the inbox in Mail, then read
-# which of these keys changes. If it is `InboxViewerAttributes`, write this
-# record to that key.
-# ```
+# On macOS 27.3.1, the View menu of Mail writes these three keys for the open
+# mailbox, once the person leaves it: in this dictionary for the inbox, and in
+# `SentMessagesViewerAttributes` for the sent messages. `SortOrder` takes
+# `received-date` or `from`, among others. On a server under that version, this
+# record brought that view back after a sort by sender with no conversations.
+[[defaults]]
+domain = "com.apple.mail"
+container = "com.apple.mail"
+key = "InboxViewerAttributes"
+merge = true
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
+restart = ["Mail"]
+
+[defaults.value]
+DisplayInThreadedMode = "YES"
+SortedDescending = "YES"
+SortOrder = "received-date"
+
+# The same three keys for the view of the drafts. The inbox takes its view from
+# `InboxViewerAttributes`: see above. No test checked the view of the drafts.
 [[defaults]]
 domain = "com.apple.mail"
 container = "com.apple.mail"
@@ -207,6 +224,9 @@ merge = true
 roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 restart = ["Mail"]
+retired = "0.4.0"
+successor = "defaults:com.apple.mail/com.apple.mail:InboxViewerAttributes"
+tested = { "27.3.1" = "ignored" }
 
 [defaults.value]
 DisplayInThreadedMode = "yes"
@@ -232,90 +252,97 @@ SortOrder = "received-date"
 # messages. No system binary of macOS 27.3.1 carries that key, so the write
 # changes nothing.
 
-# Setup scripts of 2014 and 2018 write seven keys of `com.apple.mail` that Mail
-# of macOS 27.3.1 carries. `MailSound` at an empty string and `PlayMailSounds`
-# at `false` turn off the sound of new mail and of the other actions of Mail.
-# `ConversationViewMarkAllAsRead` at `true` marks the messages of a conversation
-# as read when it opens, and `ConversationViewSortDescending` at `true` puts the
-# newest message first. `IndexTrash` at `false` keeps the messages of the Trash
-# out of a search. `AutoFetch` at `true`, with `PollTime` at `-1`, checks for
-# new messages automatically, in place of every 5 minutes. No test checked these
-# keys. A setup script of 2026 says that `PollTime` at `-1` makes Mail check for
-# new messages only on request: no test checked which claim holds.
+# On a server under macOS 27.3.1, a person changed each setting below in Mail,
+# and its key was read after. Each key is in `com.apple.mail`, in the container of
+# Mail. A key marked *group* is in `group.com.apple.mail`, like
+# `LoadRemoteContent-v2`. A key marked *shared* is in `com.apple.mail-shared`, in
+# the preferences folder of the account.
 #
-# The settings of Mail of macOS 27.3.1 list Trash, Junk and Encrypted Messages
-# under *When searching all mailboxes, include results from*, each with a
-# checkbox. Their pane binds the third checkbox to `IndexDecryptedMessages` of
-# `com.apple.mail`, and the first two to `shouldIndexTrash` and
-# `shouldIndexJunk`, two properties of its controller. Mail of that version also
-# carries `IndexJunk`. A dotfiles repository of 2026 sets `IndexJunk` and
-# `IndexDecryptedMessages` to `false`: no test checked whether the Junk checkbox
-# writes `IndexJunk`.
-
-# A setup script of 2026 writes 12 more keys of `com.apple.mail` that Mail of
-# macOS 27.3.1 carries. `AddLinkPreviews` at `false` shows a link in a message
-# without its preview. `BottomPreview` at `true` shows the message below the
-# list, and at `false` beside it. `ColumnLayoutMessageList` at `false` gives
-# each message of the list one line. `EnableContactPhotos` at `true` shows the
-# photos of the contacts in the list. `ThreadingDefault` at `true` groups the
-# messages by conversation. `MailShowFlags` at `false` hides the column of
-# flags, and `FlagColorToDisplay` sets the color of the flags to show.
-# `ShowCcHeader`, `ShowBccHeader`, `ShowReplyToHeader` and `ShowPriorityControl`
-# show or hide these fields in a new message. `MessageListNextMessageDirection`
-# sets the direction of the move to the next message. No test checked these
-# keys.
+# General settings:
+# - `PollTime`: *Check for new messages*, in minutes, with -1 for *Automatically*,
+#   the default. *Manually* writes 0, and `AutoFetch` at `false`.
+# - `NewMessagesSoundName`: *New messages sound*. An empty string is *None*.
+# - `PlayMailSounds`: *Play sounds for other mail actions*.
+# - `MailDockBadge`: *Unread count*. 1 is *Inbox Only*, 2 *All Mailboxes*,
+#   4 *Today*, and 5 *Unread Messages in Primary*, the default.
+# - `MailUserNotificationScope`: *New message notifications*. 1 is *Inbox Only*,
+#   2 *VIPs*, 3 *Contacts*, 4 *Today*, 5 *All Mailboxes*, and 6 *Primary Inbox*,
+#   the default.
+# - `DeleteAttachmentsEnabled`: *Remove unedited downloads*. `false` is *Never*.
+#   `true`, with `DeleteAttachmentsAfterHours` at 0, is *When Mail Quits*. No key
+#   is *After Message is Deleted*, the default.
+# - `HideUnfiredReadLaterFromInbox` (group): *Remind Me behavior*. `true` is
+#   *Move to "Remind Me"*, `false` *Keep in Inbox*.
+# - `DisableFollowUp` (group): `true` turns *Follow Up Suggestions* off.
+# - `ArchiveOrDeleteMutedMessagesKey`: *Archive or delete muted messages*.
+# - `SuppressDeliveryFailure`: *Automatically try sending later if outgoing server
+#   is unavailable*.
+# - `FullScreenPreferSplit`: *Prefer opening messages in split view when in full
+#   screen*.
+# - `IndexTrash`, `IndexJunk` and `IndexDecryptedMessages`: the three boxes of
+#   *When searching all mailboxes, include results from*.
 #
-# The same script sets `HeaderDetail` to `Default`, and the fonts of messages
-# with `NSFont`, `NSFontSize`, `NSFixedPitchFont` and `NSFixedPitchFontSize`.
-# The shared cache of macOS 27.3.1 carries these five keys: no test checked them
-# in Mail.
-
-# Another setup script of 2026 sets `SendFormat` of `com.apple.mail` to
-# `Plain`, so that Mail writes each new message as plain text. The shared cache
-# of macOS 27.3.1 carries `SendFormat`: no test checked it. A setup script of
-# 2020 gives `MIME` as the value for rich text.
-
-# A dotfiles repository of 2026 sets `CategoriesEnabledByDefault` of
-# `com.apple.mail` to `false`. On macOS 27.3.1, the binary of Mail carries that
-# key with the viewing options of its message list, beside `CategoriesEnabled`,
-# `SelectedBucket` and `DisplayInThreadedMode`. No test checked what it changes.
-
-# From 2020 to 2026, a setup script writes eight more keys that Mail of macOS
-# 27.3.1 carries, with the setting of each. `MailDockBadge` at 2 counts the
-# unread messages of all mailboxes in the badge of the Dock: the script says
-# that by default, the badge counts only the Primary category.
-# `MailUserNotificationScope` at 5 posts a notification for the new messages of
-# all mailboxes. `ReplyToSelf` at `false` clears *Automatically Cc myself*.
-# `AlwaysIncludeOriginalMessage` at `true` quotes all of the original message in
-# a reply, and `IncludeOriginalAttachments` at `true` adds its attachments.
-# `CustomHeaders` lists the header fields that a message shows with the custom
-# headers, like `List-ID`. In `com.apple.mail-shared`,
-# `AlertForNonmatchingDomains` at `true` marks each address that ends with no
-# domain of the `DomainForMatching` list. No test checked these keys.
-
-# A setup script of 2020 writes 11 more keys of `com.apple.mail` that Mail of
-# macOS 27.3.1 carries. `NewMessagesSoundName` at an empty string plays no
-# sound for new messages. `DeleteAttachmentsEnabled` at `true`, with
-# `DeleteAttachmentsAfterHours` at 0, removes the unedited downloads when Mail
-# quits. `SuppressDeliveryFailure` at `true` tries to send a message again later
-# when the outgoing server is not available. `FullScreenPreferSplit` at `true`
-# opens messages in split view in full screen. `NumberOfSnippetLines` sets the
-# lines of the preview in the list, from 0 to 5.
-# `ShouldShowUnreadMessagesInBold` at `true` shows the unread messages in bold.
-# `ConversationViewSpansMailboxes` at `true` includes the related messages in a
-# conversation. `BccSelf` at `false` clears *Automatically Bcc myself*.
-# `AutoReplyFormat` at `false` does not use the format of the original message
-# in a reply, and `ReplyQuotesOriginal` at `true` quotes its text. No test
-# checked these keys.
+# Viewing settings and Fonts & Colors:
+# - `NumberOfSnippetLines`: *List preview*, in lines.
+# - `SwipeAction`: *Move discarded messages into*. 1 is *Archive*.
+# - `DeleteOrMoveMessageAction` (group): 1 turns *Automatically view next message
+#   after discarding or archiving a message* off.
+# - `HeaderDetail`: *Show message headers*, like `Default`.
+# - `ShouldShowUnreadMessagesInBold`: *Display unread messages with bold font*.
+# - `DisableAutomaticMessageSummarization` (group): `true` turns *Summarize Message
+#   Previews* off.
+# - `AddressDisplayMode` (shared): *Use Smart Addresses*. 4 is on, 0 off.
+# - `ViewMessagesWithDarkBackgrounds`: *Use dark backgrounds for messages*, on by
+#   default.
+# - `HighlightCurrentThread`: *Highlight messages with color when not grouped*.
+# - `ConversationViewSpansMailboxes`: *Include related messages*.
+# - `ConversationViewSortDescending`: *Show most recent message at the top*.
+# - `MarkAsReadBehavior` (group): *Mark as Read Behavior*. 0 is *Default*,
+#   2 *Never* and 3 *All Messages*.
+# - `AutoSelectFont`: *Use fixed-width font for plain text messages*.
+# - `ColorQuoterColorIncoming`: *Color quoted text*.
 #
-# The same script sets `AutoSelectFont` at `true`, for a fixed-width font in
-# plain text messages, `ColorQuoterColorIncoming` at `true`, to color the quoted
-# text, and `ViewMessagesWithDarkBackgrounds` at `true`, for dark backgrounds.
-# Of the system binaries of macOS 27.3.1, only the shared cache carries these
-# three keys: no test checked them in Mail.
+# Composing settings:
+# - `SendFormat`: *Message format*. `Plain` is *Plain Text*.
+# - `ReplyToSelf` and `BccSelf`: *Automatically Cc myself* and *Automatically Bcc
+#   myself*.
+# - `AddLinkPreviews`: *Add link previews*.
+# - `ExpandPrivateAliases` (shared): *When sending to a group, show all member
+#   addresses*.
+# - `AlertForNonmatchingDomains` (shared): *Mark addresses not ending with*.
+# - `UndoSendDelayTime` (group): *Undo send delay*. 0 is *Off*. A new account waits
+#   10 seconds.
+# - `PersonalizedSmartReplies` (group): *Personalize Smart Replies*.
+# - `AutoReplyFormat`: *Use the same message format as the original message*.
+# - `ReplyQuotesOriginal`: *Quote the text of the original message*.
+# - `SupressQuoteBarsInComposeWindows`, spelled this way: `true` turns *Increase
+#   quote level* off.
+# - `AlwaysIncludeOriginalMessage`: `true` is *Include all of the original message
+#   text*.
 #
-# The same script gives the other values of `MailDockBadge` and
-# `MailUserNotificationScope`. `MailDockBadge` at 1 counts the inbox only, and
-# at 4 the messages of today. `MailUserNotificationScope` at 1 posts for the
-# inbox only, at 2 for the VIPs, at 3 for the contacts and at 4 for the
-# messages of today.
+# View menu:
+# - `ColumnLayoutMessageList`: *Use Column Layout*, one line for each message.
+# - `BottomPreview`: `true` is *Show Bottom Preview*, `false` *Show Side Preview*.
+# - `MessageListShowDateTime`, `MessageListShowSize` and `EnableContactPhotos`:
+#   *Show Date and Time*, *Show Message Size* and *Show Contact Photo*.
+# - `ShouldHideHighlights`: `true` turns *Show Priority Messages* off.
+# - `HighlightClosedThreads`: *Highlight Conversations*.
+# - `ThreadingDefault`: *Organize by Conversation*, as in the last mailbox that the
+#   person opened.
+# - `ShowCcHeader`, `ShowBccHeader`, `ShowReplyToHeader` and
+#   `ShowPriorityControl`: the *Cc*, *Bcc*, *Reply-To* and *Priority* fields of a
+#   new message.
+#
+# *Show Mail Categories* of that menu is on in a new account. *Turn Off* in the
+# banner of the inbox writes `CategoriesEnabledByDefault` at `false`, and
+# `CategoriesEnabled` at `NO` in `InboxViewerAttributes`. It also moves
+# `MailUserNotificationScope` from 6 to 1. With the categories on, the list of
+# *Primary* left out two test messages, which Mail had put in another category.
+
+# Setup scripts write more keys that Mail of macOS 27.3.1 carries: `MailSound`,
+# `ConversationViewMarkAllAsRead`, `MailShowFlags`, `FlagColorToDisplay`,
+# `IncludeOriginalAttachments` and `CustomHeaders`. They also set the fonts of
+# messages with `NSFont`, `NSFontSize`, `NSFixedPitchFont` and
+# `NSFixedPitchFontSize`. No test checked these keys. Mail writes
+# `MessageListNextMessageDirection` by itself, when the person moves in the list
+# of messages.

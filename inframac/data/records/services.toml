@@ -1394,9 +1394,9 @@ enabled = false
 roles = ["admin", "guest"]
 
 # Without this agent, Safari sends no connection through the relays of *Hide IP
-# address from trackers*, on by default, and Weather connects to its servers
-# direct (macOS 27.3.1). The record enables the agent, which clears a `disabled`
-# override.
+# address from trackers*, on by default, Mail loads no remote content with
+# *Protect Mail Activity* on, and Weather connects to its servers direct (macOS
+# 27.3.1). The record enables the agent, which clears a `disabled` override.
 [[service]]
 label = "com.apple.networkserviceproxy"
 enabled = true
