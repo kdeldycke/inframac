@@ -213,8 +213,9 @@ html_static_path = [
 ]
 html_css_files = ["custom.css"]
 
-# Copied verbatim to the root of the build: see the comment in `404.html`.
-html_extra_path = ["404.html", "robots.txt"]
+# Copied verbatim to the root of the build: see the comments in `404.html` and
+# `_headers`.
+html_extra_path = ["404.html", "_headers", "robots.txt"]
 # sphinx-sitemap defaults to a `{lang}{version}{link}` layout meant for sites
 # publishing translations or versions side by side. This one publishes a single
 # tree, so anything but the bare link yields sitemap entries that 404.
