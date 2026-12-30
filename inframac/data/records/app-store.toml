@@ -184,7 +184,9 @@ roles = ["server"]
 # On macOS 27.3.1, the strings of the Software Update pane of System Settings
 # hold the box *Install system data files and security updates*: no test checked
 # which of these two keys it sets. A reply of 2016 names `CriticalUpdateInstall`
-# as the key of that box.
+# as the key of that box. A report of January 2019 on macOS 10.14 names
+# `ConfigDataInstall` instead, for data like that of XProtect, MRT and
+# Gatekeeper, and says that no box sets `CriticalUpdateInstall`.
 #
 # A report of 2016 on OS X says that with that box on, `softwareupdated` updated
 # `AppleKextExcludeList.kext` by itself, with the `shove` helper of PackageKit.
@@ -266,6 +268,12 @@ roles = ["base"]
 # of the App Store. On macOS 10.14.6, the Install macOS updates box follows
 # this key instead. The shared cache of macOS 27.3.1 still carries
 # `AutoUpdateRestartRequired`.
+#
+# A report of January 2019 on macOS 10.14 says that when the person turned off
+# *Automatically keep my Mac up to date*, macOS also turned off *Install macOS
+# updates* and *Install app updates from the App Store*. It kept *Check for
+# updates*, *Download new updates when available* and *Install system data files
+# and security updates* on.
 #
 # A setup script of 2026 says that on macOS 26, with this key at `true`, macOS
 # installed a downloaded update and restarted while the script ran. It says that

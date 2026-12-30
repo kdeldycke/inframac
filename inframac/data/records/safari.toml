@@ -370,6 +370,9 @@ restart = ["Safari"]
 #
 # A setup script of 2024 says that when Safari opens such a file by itself, it
 # also moves the downloaded file to the Trash.
+#
+# A report of September 2019, on a beta of macOS 10.15, says that the key is
+# absent until the person turns this setting off in Safari.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"

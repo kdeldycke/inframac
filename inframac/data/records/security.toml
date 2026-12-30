@@ -469,7 +469,9 @@ roles = ["desktop"]
 # in 2015 that this part of the tool stopped working with OS X 10.9. On macOS
 # 27.3.1, `/etc/authorization` does not exist. The manual page of `security`
 # says that `authorizationdb write` with no rule name reads a dictionary from
-# stdin, as a property list.
+# stdin, as a property list. A hardening tool of 2018 for macOS 10.13 wrote the
+# right `system.preferences` in this way, with `sudo`: without it, macOS asked
+# for a password in a dialog.
 #
 # On a laptop under macOS 27.3.1, each of the 204 rights and rules that the
 # defaults name held the time of the install of macOS 27.2 as `created` in the
@@ -537,7 +539,9 @@ group = "admin"
 # On macOS 27.3.1, the manual page of `networksetup` says that the tool needs
 # an administrator to change the network settings, and root while *Require an
 # administrator password to access system-wide preferences* is on, as the
-# `base` role sets it. No test checked it.
+# `base` role sets it. A hardening tool for macOS 10.15 says in May 2020 that
+# macOS enforces this check since the fix of CVE-2020-9824, and runs
+# `networksetup -setv6off` with `sudo` for that reason. No test checked it.
 [[authorization]]
 right = "system.preferences.network"
 root = true

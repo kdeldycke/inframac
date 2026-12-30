@@ -7,6 +7,15 @@
 # `DisableURLLoading`, and the shared cache carries both that key and the name
 # `com.apple.mail-shared`: no test checked which domain Mail reads.
 #
+# A hardening tool of 2018 to 2020 wrote the key to `com.apple.mail-shared`. On
+# a beta of macOS 10.14, `fs_usage` showed that `cfprefsd` wrote
+# `~/Library/Preferences/com.apple.mail-shared.plist` when the box changed in
+# Mail. Without Full Disk Access for Terminal, `defaults read` of that domain
+# printed `Domain com.apple.mail-shared does not exist`, and `defaults write`
+# printed `Could not write domain com.apple.mail-shared; exiting`. With that
+# access, the read still failed until Mail had run once. On macOS 10.15, Mail
+# applied the key only after it restarted.
+#
 # ```{todo}
 # Find the keys of these settings on macOS 27.3.1 and their values in a new
 # account, then give *Protect Mail Activity* to every account, as it protects
