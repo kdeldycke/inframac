@@ -1251,7 +1251,11 @@ class FakeMac(Target):
             case ("/usr/sbin/scutil", "--set", name, value):
                 self.names[name] = value
                 return ok()
-            case ("/usr/bin/killall", _) | ("/sbin/shutdown", "-r", "now"):
+            case (
+                ("/usr/bin/killall", _)
+                | ("/sbin/shutdown", "-r", "now")
+                | (base.ACTIVATE_SETTINGS, "-u")
+            ):
                 return ok()
         return failure
 

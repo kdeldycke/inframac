@@ -46,6 +46,7 @@
 - Scan macOS 27.3.1 into the catalog of services, which adds three agents to the Bluetooth and Siri families.
 - Move 31 services of the catalog from the *Other* family to named families.
 - Apply the `app-extension` records of every account, not only the one of the connection.
+- Apply a change of the key repeat, the pointer speeds or the trackpad at once for the account at the screen, in place of waiting for its next login.
 - Turn off the startup chime of each server.
 - Turn off App Nap for the apps of the `admin` account of each server.
 - Keep `mobileassetd` on in each server, which brings the trust store, revoked keys and time zone data between macOS updates.

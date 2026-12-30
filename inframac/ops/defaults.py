@@ -142,6 +142,31 @@ if TYPE_CHECKING:
 DEFAULTS: Final = "/usr/bin/defaults"
 """The `defaults` command of the system."""
 
+GLOBAL_DOMAIN: Final = "NSGlobalDomain"
+"""The domain that every app of an account reads."""
+
+INPUT_DOMAINS: Final = frozenset({
+    "com.apple.AppleMultitouchTrackpad",
+    "com.apple.driver.AppleBluetoothMultitouch.trackpad",
+    "com.apple.symbolichotkeys",
+})
+"""The domains whose keys `activateSettings` gives to the drivers: the built-in
+trackpad, a Bluetooth trackpad, and the shortcuts of the Keyboard settings."""
+
+INPUT_KEYS: Final = frozenset({
+    "InitialKeyRepeat",
+    "KeyRepeat",
+    "com.apple.keyboard.fnState",
+    "com.apple.mouse.scaling",
+    "com.apple.scrollwheel.scaling",
+    "com.apple.trackpad.scaling",
+})
+"""The keys of the global domain that `activateSettings` gives to the drivers."""
+
+MODIFIER_MAPPING: Final = "com.apple.keyboard.modifiermapping."
+"""How the name of a key that maps the modifier keys of one keyboard starts, in
+the global domain of the current host. `activateSettings` gives it to the driver."""
+
 PGREP: Final = "/usr/bin/pgrep"
 
 PATTERN_CHARACTERS: Final = frozenset("[]()*+?{}|^$\\")
@@ -775,6 +800,20 @@ class DefaultsRecord(Record):
     def key_name(self) -> str:
         """The key, followed by `{suffix}` when `suffix_of` completes it."""
         return self.key + SUFFIX_PLACEHOLDER if self.suffix_of else self.key
+
+    @property
+    def is_input(self) -> bool:
+        """Whether the drivers of the keyboard, the mouse or the trackpad take the
+        key, at a login or from {func}`inframac.engine.run.activate_settings`."""
+        if self.root or self.container:
+            return False
+        if self.current_host:
+            return self.domain == GLOBAL_DOMAIN and self.key.startswith(
+                MODIFIER_MAPPING
+            )
+        return self.domain in INPUT_DOMAINS or (
+            self.domain == GLOBAL_DOMAIN and self.key in INPUT_KEYS
+        )
 
     @property
     def identity(self) -> tuple[Any, ...]:

@@ -43,7 +43,7 @@ from inframac.inventory import Account, Machine, StatusPage
 from inframac.ops.defaults import KEEP_MODE_SCRIPT, DefaultsRecord
 from inframac.ops.packages import BREW, package_file, release_key
 from inframac.pages import DOCS_URL
-from inframac.transport.base import CommandResult
+from inframac.transport.base import ACTIVATE_SETTINGS, CommandResult
 
 from .fake_mac import FakeMac, parse_typed
 
@@ -997,6 +997,80 @@ def test_a_virtual_session_counts_as_a_session():
     two = machine(Account("alice", ("owner",)), Account("bob", ("owner",)))
     outcomes = apply(mac, target_machine=two)
     assert {outcome.status for outcome in outcomes} == {Status.APPLIED}
+
+
+KEY_REPEAT = """
+[[defaults]]
+domain = "NSGlobalDomain"
+key = "KeyRepeat"
+value = 2
+roles = ["owner"]
+"""
+
+
+def activations(mac: FakeMac) -> list[str | None]:
+    """The account of each run of `activateSettings`, `None` for the connection."""
+    return [call.account for call in mac.calls if call.argv[0] == ACTIVATE_SETTINGS]
+
+
+@pytest.mark.parametrize(
+    ("console", "accounts"),
+    [("alice", [None]), ("bob", ["bob"]), ("carol", []), ("root", [])],
+    ids=["connection", "another account", "no record", "login window"],
+)
+def test_an_input_setting_applies_to_the_account_at_the_screen(console, accounts):
+    """The drivers belong to the Mac, so a run for the account of a virtual
+    session would change the keyboard of the person at the screen."""
+    mac = FakeMac(console=console, virtual_sessions={"alice", "bob"} - {console})
+    two = machine(Account("alice", ("owner",)), Account("bob", ("owner",)))
+    outcomes = apply(mac, KEY_REPEAT, two)
+    assert {outcome.status for outcome in outcomes} == {Status.APPLIED}
+    assert activations(mac) == accounts
+
+
+def test_only_a_change_of_an_input_setting_reaches_the_drivers():
+    mac = FakeMac()
+    apply(mac)
+    assert activations(mac) == []
+    apply(mac, KEY_REPEAT)
+    apply(mac, KEY_REPEAT)
+    assert activations(mac) == [None]
+
+
+def test_a_failed_activation_keeps_the_change(caplog):
+    mac = FakeMac()
+    mac.outputs[ACTIVATE_SETTINGS, "-u"] = (1, "")
+    assert statuses(apply(mac, KEY_REPEAT)) == [
+        ("defaults:NSGlobalDomain:KeyRepeat", Status.APPLIED)
+    ]
+    assert "the input settings of alice apply at its next login" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("domain", "key", "flag", "expected"),
+    [
+        ("NSGlobalDomain", "KeyRepeat", "", True),
+        ("NSGlobalDomain", "KeyRepeat", "current-host = true", False),
+        ("NSGlobalDomain", "AppleLocale", "", False),
+        (
+            "NSGlobalDomain",
+            "com.apple.keyboard.modifiermapping.1-2-0",
+            "current-host = true",
+            True,
+        ),
+        ("com.apple.AppleMultitouchTrackpad", "Clicking", "", True),
+        (
+            "/var/root/Library/Preferences/.GlobalPreferences",
+            "KeyRepeat",
+            "root = true",
+            False,
+        ),
+    ],
+)
+def test_the_drivers_take_the_input_settings_of_an_account(domain, key, flag, expected):
+    text = KEY_REPEAT.replace("NSGlobalDomain", domain).replace("KeyRepeat", key)
+    (record,) = records(f"{text}{flag}\n")
+    assert record.is_input is expected
 
 
 def test_a_container_without_launch_needs_no_session():

@@ -31,6 +31,13 @@ if TYPE_CHECKING:
     from typing import Self
 
 
+ACTIVATE_SETTINGS: Final = (
+    "/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources"
+    "/activateSettings"
+)
+"""The program of macOS that gives the input settings of an account to the drivers
+of the Mac: see {func}`inframac.engine.run.activate_settings`."""
+
 ALLOWED_PREFIXES: Final = (
     "/bin/",
     "/opt/homebrew/bin/",
@@ -46,10 +53,12 @@ The system folders, plus Homebrew's prefix on Apple silicon for `brew` and
 """
 
 ALLOWED_PROGRAMS: Final = frozenset({
+    ACTIVATE_SETTINGS,
     "/Applications/Tailscale.app/Contents/MacOS/Tailscale",
 })
-"""Programs outside {data}`ALLOWED_PREFIXES` that an argv may start with: the
-command of the Tailscale app, which signs nodes on the controller."""
+"""Programs outside {data}`ALLOWED_PREFIXES` that an argv may start with:
+{data}`ACTIVATE_SETTINGS`, and the command of the Tailscale app, which signs nodes
+on the controller."""
 
 LAUNCHCTL: Final = "/bin/launchctl"
 """The `launchctl` of the system."""

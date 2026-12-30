@@ -9,11 +9,13 @@ An apply runs the changes that create an account first, then plans again, so
 the records of a new account apply in the same run. Then it runs the steps of
 each change in plan order. Neighbor steps that share
 their account and need no stdin run as one script, in one round trip. After the
-steps, the processes that the records name restart, then the engine forgets
-every fact, reads the state again and resolves each applied record: a change
-whose state differs from its record fails, whatever the exit code of its
-commands said. A change that leaves its record blocked on a step done by hand,
-like a node that waits for its login, reports blocked, with that step.
+steps, the processes that the records name restart, and the drivers take the
+changed input settings of the account at the screen: see
+{func}`activate_settings`. Then the engine forgets every fact, reads the state
+again and resolves each applied record: a change whose state differs from its
+record fails, whatever the exit code of its commands said. A change that leaves
+its record blocked on a step done by hand, like a node that waits for its login,
+reports blocked, with that step.
 
 After a change as root, like a hardening rule, the engine opens a new connection
 to the machine: a change that refuses new connections fails the run while the
@@ -98,10 +100,15 @@ from ..ops.time_machine import (
     TimeMachineRecord,
 )
 from ..ops.time_zone import TimeZoneRecord
-from ..transport.base import SUDO, CommandResult, TransportError
+from ..transport.base import (
+    ACTIVATE_SETTINGS,
+    SUDO,
+    CommandResult,
+    TransportError,
+)
 from ..transport.local import LocalTarget
 from ..transport.ssh import SSHTarget, agent_refusal
-from .facts import Facts
+from .facts import Facts, screen_account
 from .plan import (
     NEEDS_ROOT,
     Outcome,
@@ -394,6 +401,43 @@ def restart(target: Target, applied: Sequence[Outcome], connection: str | None) 
                 )
 
 
+def activate_settings(
+    target: Target, applied: Sequence[Outcome], connection: str | None
+) -> None:
+    """Give the changed input settings of the account at the screen to the drivers.
+
+    On macOS 27.3.1, `loginwindow` runs {data}`ACTIVATE_SETTINGS` at each login,
+    and a write with `defaults` alone changed nothing in the drivers of the
+    keyboard and the trackpad. With `-u`, the program gave them the changes at
+    once. It ran over SSH, as the account. As root, it applies the preferences of
+    root.
+
+    ```{caution}
+    The drivers belong to the Mac, not to a session. A run for the account of a
+    virtual session of Screen Sharing changed the keyboard of the person at the
+    screen. So the changes of every other account wait for its next login.
+    ```
+    """
+    accounts = {
+        outcome.account
+        for outcome in applied
+        if isinstance(outcome.record, DefaultsRecord) and outcome.record.is_input
+    }
+    if not accounts:
+        return
+    account = screen_account(target)
+    if account not in accounts:
+        return
+    result = target.run(
+        (ACTIVATE_SETTINGS, "-u"), account=None if account == connection else account
+    )
+    if not result.ok:
+        logging.warning(
+            f"{target.name}: the input settings of {account} apply at its next"
+            f" login: {describe(result)}"
+        )
+
+
 def prime_sudo() -> bool:
     """Ask for the `sudo` password once, on the terminal, before a local run.
 
@@ -610,7 +654,9 @@ def _run(
         controller=facts.controller,
     )
     applied = [outcome for outcome in changes if outcome.status is Status.CHANGE]
-    restart(target, applied, facts.basics().get("whoami"))
+    connection = facts.basics().get("whoami")
+    restart(target, applied, connection)
+    activate_settings(target, applied, connection)
     if applied:
         read_back(machine, target, facts, applied, roles)
     if any(step.root for outcome in applied for step in outcome.steps):

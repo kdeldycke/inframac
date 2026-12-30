@@ -93,6 +93,12 @@ as the read creates it again. {data}`TCC_DATABASE` keeps a rollback journal
 in place of a WAL.
 """
 
+SESSIONS: Final = ("/usr/sbin/ioreg", "-n", "Root", "-d1", "-a")
+"""Prints the graphical sessions of the Mac, in `IOConsoleUsers`."""
+
+SESSION_ACCOUNT: Final = "kCGSSessionUserNameKey"
+"""The key of a session of {data}`SESSIONS` that names its account."""
+
 SYSTEM_PROFILER: Final = "/usr/sbin/system_profiler"
 """The hardware report of the system."""
 
@@ -202,6 +208,17 @@ def _flag(result: CommandResult) -> bool:
     return result.ok and result.stdout.strip() == "1"
 
 
+def _sessions(result: CommandResult) -> list[dict[str, Any]] | None:
+    """The sessions of {data}`SESSIONS` that finished a login."""
+    if not result.ok:
+        return None
+    try:
+        sessions = plistlib.loads(result.stdout.encode()).get("IOConsoleUsers", [])
+    except (ValueError, ExpatError):
+        return None
+    return [session for session in sessions if session.get("kCGSessionLoginDoneKey")]
+
+
 def _gui_accounts(result: CommandResult) -> frozenset[str] | None:
     """The accounts with a graphical session, from the `IOConsoleUsers` of
     `ioreg -n Root -d1 -a`: at the screen, a virtual session of Screen Sharing,
@@ -214,17 +231,19 @@ def _gui_accounts(result: CommandResult) -> frozenset[str] | None:
     `stat` named the deleted user ID `(544)` while an account was at the
     screen.
     """
-    if not result.ok:
+    sessions = _sessions(result)
+    if sessions is None:
         return None
-    try:
-        sessions = plistlib.loads(result.stdout.encode()).get("IOConsoleUsers", [])
-    except (ValueError, ExpatError):
-        return None
-    return frozenset(
-        str(session.get("kCGSSessionUserNameKey"))
-        for session in sessions
-        if session.get("kCGSessionLoginDoneKey")
-    )
+    return frozenset(str(session.get(SESSION_ACCOUNT)) for session in sessions)
+
+
+def screen_account(target: Target) -> str | None:
+    """The account whose session is at the screen, or `None` when no account is,
+    as at the login window."""
+    for session in _sessions(target.run(SESSIONS)) or []:
+        if session.get("kCGSSessionOnConsoleKey"):
+            return str(session.get(SESSION_ACCOUNT))
+    return None
 
 
 BASIC_FACTS: Final[
@@ -235,7 +254,7 @@ BASIC_FACTS: Final[
     # head opens the file, which TCC refuses without full disk access. BSD head
     # refuses a count of 0 as illegal, so it reads one byte.
     "full-disk-access": (("/usr/bin/head", "-c", "1", TCC_DATABASE), _success),
-    "gui-accounts": (("/usr/sbin/ioreg", "-n", "Root", "-d1", "-a"), _gui_accounts),
+    "gui-accounts": (SESSIONS, _gui_accounts),
     "home": (("/usr/bin/printenv", "HOME"), _text),
     "homebrew": (("/bin/test", "-x", f"{HOMEBREW_PREFIX}/bin/brew"), _success),
     "lockdown-mode": (("/usr/bin/defaults", "read", "-g", "LDMGlobalEnabled"), _flag),
