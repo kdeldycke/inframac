@@ -356,6 +356,17 @@ and `--with-iri` for `wget`. The `wget` formula 1.25.0 has no option either.
 Its `wget` links `libidn2`, and carries `+iri` in its list of features, so it
 has the IRI support that the option asked for.
 
+A setup script of 2017 and 2018 gives `brew install` the option
+`--with-default-names` for `gnu-sed`, and `--with-webp` for `imagemagick`. It
+also gives the two options above for `vim` and `wget`. Homebrew 7.0.24 lists no
+option for `gnu-sed` and `imagemagick` either. No test ran `brew install` with
+the options of these two. The `gnu-sed` formula 4.10 installs its tool as `gsed`,
+and its caveats give the `libexec/gnubin` folder that holds `sed`. The
+`imagemagick` formula 7.1.2-39 depends on `webp`. On macOS 27.3.1,
+`magick -version` lists `webp` among its delegates. `magick -list format` gives
+WebP as a format that it reads and writes. So it has the WebP support that the
+option asked for.
+
 In Homebrew 7.0.22, the caveats of the `nvm` formula 0.42.0 say that the nvm
 project does not support nvm installed with Homebrew. They also say that while
 `NVM_DIR` names the folder of the formula in the Cellar, an upgrade or a

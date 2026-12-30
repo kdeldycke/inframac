@@ -1040,6 +1040,19 @@ roles = ["base"]
 # deprecates `speedtest-cli` from 2026-01-18, as unmaintained, and gives
 # 2027-01-18 as the estimated date of its disable. The `sshfs` formula of that
 # release needs Linux.
+#
+# A setup script of 2017 and 2018 gives 51 formulae to `brew install`, one
+# command for each. `brew info --formula` of Homebrew 7.0.24 fails on three of
+# them, `bash-completion2`, `hashpump` and `tcptrace`, with
+# `Error: No available formula with the name "{name}".` The formula
+# `bash-completion@2` holds bash-completion 2.19.0, and no alias or rename of
+# Homebrew maps `bash-completion2` to it. Homebrew deprecated `hashpump` from
+# 2023-10-02, as its upstream repository was removed, disabled it from
+# 2024-09-16, and removed it on 2025-09-17. It deprecated `tcptrace` from
+# 2024-04-18, as unmaintained, disabled it from 2025-04-22, and removed it on
+# 2026-04-23. Homebrew 7.0.24 deprecates `hydra` from 2026-12-12, as its
+# upstream repository is archived, and gives 2027-12-12 as the estimated date of
+# its disable.
 [[packages]]
 file = "desktop.toml"
 roles = ["desktop"]
