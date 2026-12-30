@@ -2526,7 +2526,11 @@ roles = ["workstation"]
 # `/usr/bin/opensnoop` is a shell script that runs `dtrace` too. For `-n`, it
 # keeps a process when one of the two names starts with the other, so that
 # name also takes `cfprefsd`, the daemon of the preferences: no test checked
-# what it shows with SIP on.
+# what it shows with SIP on. A preferences tool of October 2017 waited for such
+# a line of `opensnoop`, like
+# `501 271 cfprefsd 5 {home}/Library/Preferences/com.apple.Safari.plist`, to
+# know that the file of a domain changed: the user ID, the process ID, the
+# program, the file descriptor and the path.
 #
 # On a Mac with Apple silicon under macOS 27.3.1, `machdep.cpu.core_count` and
 # `machdep.cpu.thread_count` printed the same number. There, `vm_stat` counts

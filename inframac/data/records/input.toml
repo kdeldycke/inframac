@@ -149,6 +149,14 @@ roles = ["owner"]
 # also says that tap to click then works while the checkbox *Tap to click*
 # stays off: no test checked it.
 #
+# A preferences tool says in notes of May 2018 that the Trackpad pane of System
+# Preferences writes the settings of the built-in trackpad, of a Bluetooth
+# trackpad, and keys of the global domain. The notes say that with `Clicking` in
+# both domains of the trackpad, a tap clicked, but the pane showed
+# *Tap to click* off until `com.apple.mouse.tapBehavior` was 1 in the global
+# domain of the current host. They also say that the same key in the global
+# domain of any host was not needed: no test checked these claims.
+#
 # A report of December 2023 on macOS 13 says that `Clicking` of
 # `com.apple.AppleMultitouchTrackpad` at 1 turns tap to click on, with 0 as the
 # default. It says that *Tap to click* of the Trackpad settings, when turned
@@ -1274,6 +1282,11 @@ roles = ["owner", "admin", "guest"]
 # `DefaultShortcutsTable.xml` of the Keyboard settings gives 260 to
 # *Game Overlay*, in the Mission Control group, with the key code 53 of Escape
 # and the mask 1048576 of Command. An account held no entry for 260.
+#
+# A preferences tool quotes in notes of May 2018 a guide that turns off 73, the
+# shortcut of Front Row, with the `parameters` 65535, 53 and 1048576: no
+# character, the key code of Escape and the mask of Command. On macOS 27.3.1,
+# the table lists no 73.
 #
 # On macOS 27.3.1, the same table gives 7 to 13 and 57 to the keyboard
 # navigation, like *Move focus to the menu bar* for 7 and *Move focus to status

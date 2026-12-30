@@ -126,6 +126,12 @@ Send = "@\u21a9"
 # 2024 gives `Minimize` the shortcut `\0` in the global domain, to take
 # Command-M off that item in every app. No test checked these claims.
 #
+# A report of August 2023 says that a shortcut that the Keyboard settings give
+# an item of a submenu of Mail takes that form too, in the preferences file of
+# Mail in its container, like `\033Message\033Move to\033{mailbox}`: no test
+# checked it. `check` reads each escape character of such a key as U+FFFD, so a
+# record of such a shortcut is never in sync.
+#
 # Another setup script of 2016 writes the keys F1 to F12 in these shortcuts as
 # `\UF704` to `\UF70F`, and the arrow keys as the arrow characters `\U2190` to
 # `\U2193`: Left, Up, Right and Down. The `NSEvent.h` header of the SDK of
