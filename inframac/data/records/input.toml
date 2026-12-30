@@ -796,16 +796,24 @@ roles = ["owner", "admin", "guest"]
 
 # A fast key repeat in every account: a repeat every 1/60 s, after 10/60 s. The
 # person who manages a Mac types in its `admin` account too, and at its login
-# window, which the `base` role sets to the same rate. A report on macOS 26 says
-# that a change of these keys applies at the next login.
+# window, which the `base` role sets to the same rate. A change of these keys
+# applies at the next login. A report on macOS 26 says so, and on a laptop under
+# macOS 27.3.1, a write during a session changed neither the values of `hidutil`
+# nor the sliders of the Keyboard settings until the next login.
 #
 # On a desktop under macOS 27.3.1, with these values, `hidutil property --get`
 # gave 16666666 for `HIDKeyRepeat` and 166666666 for `HIDInitialKeyRepeat`, in
-# nanoseconds, for each service: each unit of the two keys is 1/60 s. Setup
-# scripts of 2020 and 2025 count 15 ms for each unit, like 225 ms for an
-# `InitialKeyRepeat` of 15, which is 250 ms. They also call 2 the normal
-# minimum of `KeyRepeat`, and 15 that of `InitialKeyRepeat`: no test checked
-# these minimums.
+# nanoseconds, for each service: each unit of the two keys is 1/60 s. A new
+# `guest` account on a laptop under that version gave the same values, and
+# 33333333 and 250000000 with 2 and 15. Setup scripts of 2020 and 2025 count
+# 15 ms for each unit, like 225 ms for an `InitialKeyRepeat` of 15, which is
+# 250 ms. They also call 2 the normal minimum of `KeyRepeat`, and 15 that of
+# `InitialKeyRepeat`.
+#
+# On that laptop, 2 and 15 put the sliders at *Fast* and *Short*, their fastest
+# steps. The values of this record are below these steps, and put the sliders
+# at *Slow* and *Long*, their slowest steps, while the keyboard repeats faster
+# than at 2 and 15.
 #
 # A setup script of 2018 raised these values to 3 and 15, so that a key no
 # longer typed twice, as it did at 1 and 10.
@@ -835,8 +843,9 @@ roles = ["owner", "admin", "guest"]
 # A setup playbook of 2020, for macOS 10.14 and 10.15, gives the ends of the
 # sliders: 120 for *Slow* and 2 for *Fast* in `KeyRepeat`, with 300000 for
 # *Off*, and 120 for *Long* and 15 for *Short* in `InitialKeyRepeat`. It counts
-# `InitialKeyRepeat` in milliseconds, which the measure above contradicts. No
-# test checked these ends.
+# `InitialKeyRepeat` in milliseconds, which the measure above contradicts. On
+# macOS 27.3.1, 2 and 15 gave *Fast* and *Short*: no test checked the other
+# ends.
 #
 # ```{todo}
 # In a new `guest` account on a test Mac with macOS 27.3, type a few hundred
@@ -860,14 +869,11 @@ roles = ["owner", "admin", "guest"]
 # cache of that version carries the two keys, beside `KeyRepeatEnabled`, which
 # that Mac held at 1.
 #
-# ```{todo}
-# In a new `guest` account on a test Mac with macOS 27.3, set
-# `KeyRepeatInterval` to 0.5 and `KeyRepeatDelay` to 1 in
-# `com.apple.Accessibility`, then log out and in. Hold a key, and read
-# `hidutil property --get HIDKeyRepeat` and the sliders of the Keyboard
-# settings. If the keyboard follows these keys, add records for them beside
-# `KeyRepeat` and `InitialKeyRepeat`.
-# ```
+# In a new `guest` account on a laptop under macOS 27.3.1, `KeyRepeatInterval`
+# at 0.5 and `KeyRepeatDelay` at 1 changed nothing at the next login. With
+# `KeyRepeat` at 2 and `InitialKeyRepeat` at 15, `hidutil` gave each service
+# 33333333 and 250000000 nanoseconds, and the sliders showed *Fast* and
+# *Short*. So no record sets the two keys of `com.apple.Accessibility`.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "KeyRepeat"
