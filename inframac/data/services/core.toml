@@ -1605,7 +1605,9 @@ description = "Sets the clock over the network (NTP)."
 [daemon."com.apple.tmp_cleaner"]
 # On macOS 27.3.1, its manual page says that it removes old content from `/tmp` each day, and that it first appeared in macOS 14.0.
 #
-# On macOS 27.3.1, the binary carries the shell script that it runs, which sets `daily_clean_tmps_dirs="/tmp"` and `daily_clean_tmps_days="3"`. In `/tmp`, without crossing into another volume, the script deletes each file whose times of access, change and modification are all more than 3 days old, then each empty folder that changed more than 3 days ago. It keeps the lock files and the sockets of X11, like `.X11-unix`, and the files `quota.user` and `quota.group`. It does not clean `/private/var/tmp`.
+# On macOS 27.3.1, the binary carries the shell script that it runs, which sets `daily_clean_tmps_dirs="/tmp"` and `daily_clean_tmps_days="3"`. In `/tmp`, the script deletes each file whose times of access, change and modification are all at least 4 days old. Then it deletes each empty folder that changed at least 4 days ago. It does not cross into another volume. It keeps the lock files and the sockets of X11, like `.X11-unix`, and the files `quota.user` and `quota.group`. It does not clean `/private/var/tmp`.
+#
+# The limit is 4 days, as the script passes `+3` to `find`, which rounds the age of a file down to full days. The manual page of `find` says that it rounds up. On macOS 27.3.1, `find -mtime +3` skipped a file of 95 hours and matched one of 97 hours.
 #
 # On macOS 27.3.1, the `periodic` command and its daily, weekly and monthly maintenance scripts are gone: `/usr/sbin/periodic`, `/etc/periodic` and `/etc/defaults/periodic.conf` do not exist. No scan of the catalog, from macOS 15.8.2 on, found a `com.apple.periodic-*` daemon. A report says that, on macOS 26.5.2, a cleaner that runs these scripts gets `/bin/sh: /usr/sbin/periodic: No such file or directory`.
 program = "/usr/libexec/tmp_cleaner"
