@@ -939,18 +939,16 @@ restart = ["Safari"]
 
 # Warn about fraudulent websites
 #
-# A hardening checklist of November 2024 also sets `SafeBrowsingEnabled` of
-# `com.apple.Safari.SafeBrowsing` to `true`. On macOS 27.3.1, the shared cache
-# carries that key, beside `HasMigratedSafeBrowsingEnabledDefaults` and
-# `WarnAboutFraudulentWebsites`. On a laptop under that version, the domain held
-# the migration key at 1 and no `SafeBrowsingEnabled`. No test checked which key
-# Safari reads.
-#
-# ```{todo}
-# On a Mac under macOS 27, turn off *Warn when visiting a fraudulent website* in
-# the settings of Safari, then read both domains. If Safari writes
-# `SafeBrowsingEnabled`, decide which key this record sets.
-# ```
+# A new account holds no key of this setting. On a laptop under macOS 27.3.1, a
+# clear of the check box *Warn when visiting a fraudulent website* wrote two
+# keys at `false`: `WarnAboutFraudulentWebsites` of `com.apple.Safari`, in the
+# container of Safari, and `SafeBrowsingEnabled` of
+# `com.apple.Safari.SafeBrowsing`, in `~/Library/Preferences`. The check box
+# shows the first key. The second key stops the lookups of
+# `com.apple.Safari.SafeBrowsing.Service`, from the next start of Safari.
+# Safari showed its warning on the test pages of Google Safe Browsing only with
+# both keys at `true`, so this record and the next one set both. A hardening
+# checklist of November 2024 also sets the second key.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -960,10 +958,20 @@ roles = ["desktop", "owner"]
 gates = ["full-disk-access"]
 mscp = "os_safari_warn_fraudulent_website_enable"
 restart = ["Safari"]
+tested = { "27.3.1" = "works" }
 
-# On macOS 27.3.1, the Security pane of the settings of Safari holds two
-# checkboxes: *Warn when visiting a fraudulent website* and *Enable JavaScript*.
-# *Enable JavaScript* applies to every website. The shared cache holds a name
+[[defaults]]
+domain = "com.apple.Safari.SafeBrowsing"
+key = "SafeBrowsingEnabled"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Safari"]
+tested = { "27.3.1" = "works" }
+
+# On macOS 27.3.1, the Security pane of the settings of Safari holds three
+# check boxes: *Warn when visiting a fraudulent website*, *Enable JavaScript*
+# and *Warn before connecting to a website over HTTP*. *Enable JavaScript*
+# applies to every website. The shared cache holds a name
 # for each setting that Safari keeps for one website, like
 # `WBSPerSitePreferenceNameCamera`, and none of these names is for JavaScript.
 
