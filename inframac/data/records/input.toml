@@ -188,11 +188,17 @@ roles = ["owner"]
 # `tapBehavior`. On macOS 27.3.1, the `DefaultMultitouchPreferences` of
 # `AppleBluetoothMultitouch.kext` also give these two keys 0.
 #
+# On a laptop under macOS 27.3.1, `inframac account add` wrote `Clicking` as the
+# boolean `true` in both domains, before the first login of a new `owner`
+# account. At that login, a process wrote `Dragging` and `DragLock` as the
+# integer 0, and `TrackpadThreeFingerDrag` as `false`, in both domains, and left
+# `Clicking` at `true`. Then `ioreg -l` showed `"Clicking"=Yes` in the
+# preferences of the trackpad driver.
+#
 # ```{todo}
-# On a test Mac with macOS 27.3, add an account with `inframac account add`,
-# apply the records of the trackpad to it before its first login, then log in
-# once. Read the type and the value of `Clicking` and `Dragging` in both domains
-# of the trackpad, and check that a tap clicks.
+# On a test Mac with macOS 27.3, add an `owner` account with
+# `inframac account add`, log in once at the screen, and tap the trackpad. If a
+# tap does not click, read `Clicking` in both domains of the trackpad.
 # ```
 #
 # Reports on OS X 10.8 say that a tap did not click at the login window, with
