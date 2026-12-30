@@ -76,6 +76,7 @@
 - Stop Feedback Assistant from gathering the diagnostic files of a report by itself, in every account.
 - Turn off the telemetry of Fork and AdGuard in every account.
 - Turn off the telemetry of Wrangler in every account of each desktop.
+- Block the usage events that Stocks sends to Apple, with two lines in `/etc/hosts` on every Mac.
 - Delete the entries of the caches of Helium and Safari, and the crash reports, that changed more than 30 days ago, in every account.
 - Upgrade Helium to `0.23.4.1` on each desktop.
 - Upgrade meta-package-manager to `8.4.0` on every Mac.

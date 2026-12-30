@@ -231,6 +231,11 @@ restart = ["Feedback Assistant"]
 # above at `0.0.0.0` and `::` in `/etc/hosts`, the uploads of Stocks failed, and
 # those of Weather still succeeded.
 #
+# Stocks waits for its welcome window, which says that Apple collects the
+# activity in Stocks, and has one button, *Continue*. The first upload came one
+# second after a click on it. Notes uploaded nothing in a session where a note
+# was written: with *Share Mac Analytics* off, it logged `D&U check result: NO`.
+#
 # On a server under macOS 27.3.1, in an account where the
 # `com.apple.networkserviceproxy` agent runs, each connection of Weather went
 # through a proxy of Apple: its log said
@@ -255,12 +260,25 @@ restart = ["Feedback Assistant"]
 # WeatherAnalytics framework did not stop the uploads, in the domain of the app
 # or in `com.apple.weather.internal`.
 #
-# ```{todo}
-# Add a record kind that adds lines to `/etc/hosts`, not one that replaces the
-# file. Then block the hosts of the events of Stocks and Notes. The events of
-# Weather go through the proxy of `com.apple.networkserviceproxy`, which stays on
-# in every account, as Safari needs it to hide the IP address from trackers.
-# ```
+# So no record blocks the events of Weather: every account keeps that proxy, as
+# Safari needs `com.apple.networkserviceproxy` to hide the IP address from
+# trackers.
+
+# No events of Stocks for Apple, in any account: the name of the host that takes
+# them leads nowhere, over IPv4 and IPv6. On macOS 27.3.1, each upload then failed
+# with `Upload URLError; will retry`, in a few tries at the launch of the app, and
+# the quotes, the charts and the news still loaded.
+[[line]]
+path = "/etc/hosts"
+line = "0.0.0.0 stocks-analytics-events.apple.com"
+root = true
+roles = ["base"]
+
+[[line]]
+path = "/etc/hosts"
+line = ":: stocks-analytics-events.apple.com"
+root = true
+roles = ["base"]
 
 # No location in the analytics of the Mac either: the row Mac Analytics of the
 # System Services of Location Services.
