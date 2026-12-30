@@ -724,7 +724,10 @@ roles = ["owner"]
 # the switch of an app in the Menu Bar pane set `isAllowed` of its entry to
 # `false`, then back to `true`. The value is a property list in a data value,
 # which reached the file about 10 seconds after the click. The pane listed no
-# app signed ad hoc, and its write dropped the entry of such an app.
+# app signed ad hoc, and its write dropped the entry of such an app. On macOS
+# 27.3.1, a `defaults write` of the value, through the path of its file, hid the
+# item of such an app at once, and the item stayed hidden after `MenuBarAgent`
+# started again.
 #
 # Order of the menu bar icons, left to right. macOS 27 keeps it in the group
 # container of its menu bar agent, one number per icon: the distance from the

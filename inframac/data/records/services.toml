@@ -17,9 +17,13 @@ label = "com.apple.accessibility.axassetsd"
 enabled = false
 roles = ["admin", "guest"]
 
+# Without this agent, the menu bar shows no sign that an app controls the Mac
+# through *System & App Protection Override*. *Speak selection*, and *Start
+# Speaking* of the Edit menus, do nothing and show no error (macOS 27.3.1). The
+# record enables the agent, which clears a `disabled` override.
 [[service]]
 label = "com.apple.accessibility.AXVisualSupportAgent"
-enabled = false
+enabled = true
 roles = ["admin", "guest"]
 
 [[service]]

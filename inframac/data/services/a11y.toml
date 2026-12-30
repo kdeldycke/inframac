@@ -63,35 +63,29 @@ added = "15.8.2"
 description = "The screen reader of macOS."
 
 [agent."com.apple.accessibility.AXVisualSupportAgent"]
-# On macOS 27.3, reports say that this agent shows the Live Activity of System & App Protection Override, and the menu bar item that replaces it. On macOS 27.3.1, its property list starts it on `com.apple.coregraphics.eventTapAdded` and on demand.
+# While an app controls the Mac through *System & App Protection Override*, this agent shows an indicator in the menu bar: a Live Activity, or a plain icon in its place. A click on either one names the app and what it controlled last. `tccd` reports the app to the agent. On macOS 27.3.1, the property list of the agent starts it on the notification `com.apple.coregraphics.eventTapAdded` and on demand. In a new `guest` session, it ran once at login and exited. After a first report it stayed, at 16 MB, and at 60 MB after it spoke a text.
 #
-# From macOS 27.3, reports say that System Settings lists under System & App Protection Override the grant that it listed under Accessibility. On macOS 27.3, the user can limit a grant to chosen apps. Reports say that an app needs `Control Your Entire Mac and All Apps` to control the whole menu bar. On macOS 27.3.1, the notes of a release say that macOS creates the menu bar icon of Protection Override again at wake, unlock and startup. Another report says that the icon can stay after a display sleep and a login.
+# From macOS 27.3, reports say that System Settings lists under *System & App Protection Override* the grant that it listed under *Accessibility*. The user can limit a grant to chosen apps. Reports say that an app needs `Control Your Entire Mac and All Apps` to control the whole menu bar.
 #
-# A report on macOS 27.3 (26C62) says that an app with both Protection Override and Accessibility access turns the indicator into a Live Activity. MenuBarAgent creates the indicator again when an app uses Accessibility. The report names `APIUsageLiveActivityHiddenClients` as the list of the clients whose Live Activity macOS hides. It says that the agent reads the list again at each notification `com.apple.accessibility.api-usage.live-activity-hidden-clients.changed`, and that `cfprefsd` accepts a write of the list only with Full Disk Access or a grant for the preferences file.
+# `ScreensharingAgent` of macOS counts as such an app. On macOS 27.3.1, each key that a viewer typed through Screen Sharing showed the indicator, and a click alone did not. The agent dropped the app about 15 seconds after its last key, and the plain icon stayed until the screen locked. The indicator showed in the session on the console, and not in a virtual session of Screen Sharing.
 #
-# On macOS 27.3.1, `DisplayInUseState` of `com.apple.universalaccess` is a binary property list, with the keys `clients`, `session`, `usage` and `version`.
+# The records keep this agent on for `admin` and `guest` accounts. On macOS 27.3.1, in a `guest` session without it, nothing showed that Screen Sharing controlled the Mac. The records turn the Live Activities off for these accounts, so they see the plain icon.
 #
-# On macOS 27.3, reports say that the key `NSStatusItem VisibleCC Item-0` of `com.apple.accessibility.AXVisualSupportAgent` shows or hides the menu bar item that replaces the Live Activity, in the preferences of the current host and of any host. On macOS 27.3.1, a local scan found the same key in `com.apple.TextInputMenuAgent`: which domain holds it is unknown.
+# `APIUsageLiveActivityHiddenClients` of `com.apple.universalaccess` names the apps whose Live Activity becomes the plain icon: an array of bundle IDs, or of full paths for the programs without one. On macOS 27.3.1, `defaults write` of the array, then `notifyutil -p com.apple.accessibility.api-usage.live-activity-hidden-clients.changed`, replaced the Live Activity of Screen Sharing at once. The code of the agent keeps the Live Activity while an app outside the array controls the Mac. For the access that the write needs, see [Scheduled drift runs](../cli.md#scheduled-drift-runs).
 #
-# On macOS 27.3.1, `trackedApplications` of `group.com.apple.controlcenter` is a binary property list: an array of keys and values, where each value has `isAllowed`, `location` and `menuItemLocations`. On macOS 27.3 and 27.4, reports say that MenuBarAgent reads this list to show or hide the items of each app, and that an App Data grant for this one file allows its write without Full Disk Access.
+# No key hid the plain icon for good on macOS 27.3.1:
 #
-# On macOS 27.3.1, this agent carries `SpokenUIUseSpeakingHotKeyFlag`, `SpokenUIUseSpeakingHotKeyCombo` and the domain `com.apple.speech.synthesis.general.prefs`. A setup script of 2020 sets the first key to `true` in that domain, to speak the selected text with Option-Escape. The shared cache carries that key too, and the Accessibility settings carry the second one. Those settings offer *Speak selection*, with a *Keyboard shortcut*, under Spoken Content. A setup script of 2026 also sets `SpeakThisEnabled` of `com.apple.Accessibility` to 1, and says that the two domains must agree, or the panes of System Settings show different states. The shared cache carries `com.apple.accessibility.SpeakThisEnabled` and `_AXSSetSpeakThisEnabled`: no test checked the key.
+# - AppKit keeps `NSStatusItem VisibleCC Item-0` in the domain of the agent, `com.apple.accessibility.AXVisualSupportAgent`. With the key at `false`, the agent logged `AppKit restored the menu extra as hidden (autosave name Item-0); showing it anyway`.
+# - MenuBarAgent adds no entry for this agent to `trackedApplications` of `group.com.apple.controlcenter`, the list that hides the items of other apps. An entry written by hand, with `isAllowed` at `false`, hid the icon at once, and still after a display sleep. The icon came back when MenuBarAgent started again, so it comes back at the next login.
+#
+# This agent also speaks a selected text, for the keyboard shortcut of *Speak selection*, Option-Escape by default, and for *Start Speaking* in the Edit menu of an app. On macOS 27.3.1, without this agent, both did nothing and showed no error. In the *Read & Speak* pane, the *Speak selection* switch writes only `SpokenUIUseSpeakingHotKeyFlag` of `com.apple.speech.synthesis.general.prefs`. A `defaults write` of that key at `true` turned the shortcut on at once. A setup script of 2026 also sets `SpeakThisEnabled` of `com.apple.Accessibility` to 1, which that switch leaves alone. The agent and the Accessibility settings carry `SpokenUIUseSpeakingHotKeyCombo`, for the keys of the shortcut.
 #
 # A pull request of 2016 writes `TalkingAlertsSpeakTextFlag`, to speak the text of alerts, and `SpokenNotificationAppActivationFlag`, to say when an app needs attention, in that domain. It also writes `StartSpeakableItems` of `com.apple.speech.recognition.AppleSpeechRecognition.prefs`, for Speakable Items. On macOS 27.3.1, `com.apple.speech.speechsynthesisd` and the shared cache carry the first key, and no system binary carries the other two, so their writes change nothing.
-#
-# ```{todo}
-# Test on a Mac that inframac manages:
-#
-# - Whether a client added to `APIUsageLiveActivityHiddenClients` hides its Live Activity, and whether that write needs Full Disk Access or a grant for the preferences file.
-# - Whether a change of `isAllowed`, with an App Data grant for the file, hides the menu bar item that replaces the Live Activity. Also which domain holds the key of that item, and whether the item comes back after a wake.
-# - Whether this agent, turned off for `admin` and `guest`, removes the indicator of Protection Override. If it does, keep the agent on for those roles.
-# - Whether the keyboard shortcut of *Speak selection* still speaks the selected text in a `guest` account, where this agent is off.
-# ```
 program = "/System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/A/Resources/AXVisualSupportAgent.app/Contents/MacOS/AXVisualSupportAgent"
 starts = ["on an event", "on demand"]
 sessions = ["Aqua", "LoginWindow"]
 added = "15.8.2"
-description = "Shows the indicators of accessibility and of Protection Override."
+description = "Shows in the menu bar which app controls the Mac, and speaks a selected text."
 
 [agent."com.apple.accessibility.LiveTranscriptionAgent"]
 program = "/System/Library/PrivateFrameworks/AccessibilitySharedSupport.framework/Versions/A/Resources/Live Captions.app/Contents/MacOS/Live Captions"
@@ -161,7 +155,7 @@ description = "Text to speech, on Intel and under Rosetta."
 [agent."com.apple.speech.synthesisserver"]
 # A script of 2020 for macOS 10.15, which turns off many agents, leaves this one on, with [`com.apple.speech.speechdatainstallerd`](com.apple.speech.speechdatainstallerd.md) and `com.apple.speech.speechsynthesisd`: it says that the Edit menus freeze when these agents are off. On macOS 27.3.1, two labels run the program `com.apple.speech.speechsynthesisd`: [`com.apple.speech.speechsynthesisd.arm64`](com.apple.speech.speechsynthesisd.arm64.md) and [`com.apple.speech.speechsynthesisd.x86_64`](com.apple.speech.speechsynthesisd.x86_64.md).
 #
-# On a server under macOS 27.3.1, in a `guest` account where the records turn these agents off, the Edit menu of TextEdit and its Speech submenu opened at once. The Edit menu also opened at once after *Start Speaking*. The text went to `SpeechSynthesisServerXPC`, an XPC service of the framework, which runs without these agents. After *Start Speaking*, that service asked `launchd` for `com.apple.speech.synthesis.SpeakingHotKeyPort` about 4 times a second for 100 seconds. That Mach service belongs to [`com.apple.accessibility.AXVisualSupportAgent`](com.apple.accessibility.AXVisualSupportAgent.md), which a record turns off for `guest`. In that account, `say -o` wrote the spoken text to a sound file. On a server, a record turns `coreaudiod` off, so no test heard the speech.
+# On a server under macOS 27.3.1, in a `guest` account where the records turn these agents off, the Edit menu of TextEdit and its Speech submenu opened at once. The Edit menu also opened at once after *Start Speaking*. The text went to `SpeechSynthesisServerXPC`, an XPC service of the framework, which runs without these agents and passes it to [`com.apple.accessibility.AXVisualSupportAgent`](com.apple.accessibility.AXVisualSupportAgent.md). That agent spoke the text. Without it, nothing spoke, and the XPC service asked `launchd` for `com.apple.speech.synthesis.SpeakingHotKeyPort` about 4 times a second for 100 seconds. In the same account, `say -o` wrote the spoken text to a sound file. On a server, a record turns `coreaudiod` off, so no test heard the speech: the log of the agent showed it.
 program = "/System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/SpeechSynthesis.framework/Versions/A/System Speech.app/Contents/MacOS/System Speech"
 starts = ["on demand"]
 sessions = ["Aqua"]
