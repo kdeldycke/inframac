@@ -12,6 +12,11 @@
 # HTTP, like `http://example.com`, so that the portal can redirect it. A browser
 # opens a site with HSTS, like `google.com`, over HTTPS only, so the portal
 # cannot redirect that site.
+#
+# A setup script of 2019 opens `http://captive.apple.com/hotspot-detect.html`
+# in Safari, when macOS shows no login window for the portal. On macOS 27.3.1,
+# `/usr/libexec/captiveagent` and the `CaptiveNetworkSupport` bundle of
+# `/System/Library/SystemConfiguration` carry that URL.
 [[defaults]]
 domain = "/Library/Preferences/SystemConfiguration/com.apple.captive.control"
 key = "Active"

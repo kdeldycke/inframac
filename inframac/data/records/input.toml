@@ -122,6 +122,14 @@ roles = ["owner"]
 # the shared cache carries that key, and the Accessibility settings hold the
 # slider *Pointer size*. A laptop under that version held no such key: no test
 # checked which values the slider writes.
+#
+# A setup script of 2022, updated in 2025 for System Settings, moves that slider
+# through System Events, to a value from 1, the smallest pointer, to 4, the
+# largest. It opens the slider with the anchor `Seeing_Cursor` of
+# `com.apple.preference.universalaccess`. On macOS 27.3.1, the
+# `UniversalAccess.searchTerms` file of the Accessibility settings lists the key
+# `AX_CURSOR_SIZE`, with the title *Pointer size*: no test checked which of the
+# two anchors opens the slider.
 
 # Trackpad: enable tap to click for this user and for the login screen
 #

@@ -47,6 +47,22 @@ roles = ["base"]
 # backs up on battery. The shared cache of macOS 27.3.1 carries that key: no
 # test checked it.
 #
+# A setup script of 2025 sets `RequiresACPower` to `true`, also to back up on
+# battery. Another script of that year sets `StartInterval` in
+# `/System/Library/LaunchDaemons/com.apple.backupd-auto`, to the number of
+# seconds between two automatic backups. macOS 27.3.1 ships no such file, and
+# that folder is on the sealed system volume, which macOS mounts read-only.
+# There, `com.apple.backupd-auto` is an XPC activity of `backupd-helper`: see
+# the notes of `com.apple.backupd-helper` on the services page.
+#
+# On macOS 27.3.1, the options of the Time Machine settings hold *Back up on
+# battery power*, and a *Backup Frequency* of *Manually*, *Automatically Every
+# Hour*, *Automatically Every Day* or *Automatically Every Week*. On a laptop
+# under that version, `/Library/Preferences/com.apple.TimeMachine` held
+# `RequiresACPower` at `false` and `AutoBackupInterval` at 3600, and
+# `backupd-helper` logged `Autobackup interval is 1 hours`. No test checked
+# which values these options write.
+#
 # A setup script of 2020 sets two more keys of this domain: `SkipSystemFiles`,
 # to leave the system files out of the backups, and
 # `AlwaysShowDeletedBackupsWarning`, to notify the deletion of old backups. On

@@ -30,6 +30,8 @@ first-seen = "27.2.1"
 #
 # From 2020 to 2025, a setup script kept a shell alias to fix the sound. It stops `coreaudiod` with `sudo pkill coreaudiod`, then [`com.apple.bluetoothaudiod`](com.apple.bluetoothaudiod.md) with `sudo pkill -9 bluetoothaudiod`. It names no symptom. In 2021, another setup script added a shell function to fix the sound. It runs `sudo launchctl stop com.apple.audio.coreaudiod`, then `sudo launchctl start com.apple.audio.coreaudiod`, and names no symptom either. A command-line tool added the same two commands in March 2021, for sound that gets choppy.
 #
+# A setup script of 2016 stops `coreaudiod` as root when AirPlay stops responding. In 2021, it added `sudo pkill -9 -f coreaudio`, for a Mac that plays no sound now and then. It names no version of macOS.
+#
 # Since 2018, a dotfiles repository keeps a shell function to reload the sound driver. It runs `sudo kextunload`, then `sudo kextload`, on `/System/Library/Extensions/AppleHDA.kext`, and names no symptom. On a laptop under macOS 27.3.1, `/System/Library/Extensions` holds no `AppleHDA.kext`. The manual pages of `kextunload` and `kextload` mark both commands as deprecated, and name `kmutil unload` and `kmutil load` in their place.
 #
 # The header `AudioHardware.h` of the SDK of macOS 27.3 says that `kAudioHardwarePropertyProcessObjectList` lists an object for each client process of Core Audio. On that object, `kAudioProcessPropertyIsRunningInput` is 1 while the process runs IO with at least one active input stream. A tool of 2026 reads these properties to find a call in any app, and says that the read needs no access to the microphone.

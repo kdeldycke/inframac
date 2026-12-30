@@ -189,10 +189,14 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.diskspaced"]
+# A setup script of 2018 says that on macOS 10.14, `diskspaced` warned of low disk space every few minutes on a laptop. It sets `minFreeSpace` of `com.apple.diskspaced` to a number of gigabytes, the free space under which the warning shows. It then runs `launchctl unload -w` and `launchctl load -w` on the property list of the agent. It expects the unload to fail with a message on System Integrity Protection while SIP is on, and then asks for a restart.
+#
+# On macOS 27.3.1, the binary of `diskspaced` carries `LastDiskSpaceNotificationDate`, `RecentNotificationCount` and the log lines `low space notification posted: %@ free on '%@'`, `low space message skipped because user was recently notified` and `low space message ignored because not on home volume`. The shared cache of that version carries `minFreeSpace`: no test checked the key.
 program = "/System/Library/PrivateFrameworks/StorageManagement.framework/Resources/diskspaced"
 starts = ["on demand"]
 sessions = ["Aqua"]
 added = "15.8.2"
+description = "Warns the account when the volume of its home folder runs low on free space."
 
 [agent."com.apple.fskit.fskit_agent"]
 # On a server under macOS 27.3.1, with the 4 daemons of FSKit and UserFS turned on by hand, no disk image in exFAT or FAT mounted while an account with this agent off held the console. That held also for an image that another account attached over SSH: `hdiutil attach` printed `attach failed - no mountable file systems`, and `diskarbitrationd` logged `Unable to retrieve FSModules for uid {uid}`, with the user ID of the account at the console. Once the agent of that account was on, each image mounted through FSKit, `mounted by` that account.

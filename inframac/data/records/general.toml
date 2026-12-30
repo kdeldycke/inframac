@@ -840,6 +840,14 @@ tested = { "27.2.1" = "works" }
 # intervals of *Shuffle*: from *Every 5 Seconds* to *Every Day*, then *On Login*
 # and *On Wakeup*.
 #
+# On macOS 27.3.1, the scripting dictionary of System Events gives each
+# `desktop` the properties `change interval`, in seconds, `picture rotation`,
+# `pictures folder` and `random order`, and marks none of them read-only. The
+# values of `picture rotation` are never, using interval, using login and after
+# sleep. A setup script of 2017 makes the desktop show its next picture at once:
+# it sets the `change interval` of the `current desktop` to -1, then back to its
+# value. No test checked these properties.
+#
 # The options of the call set the scaling and the color around the picture. A
 # tool of 2020 for macOS 10.15 found the `NSImageScaling` value 1 for *Stretch
 # to Fill Screen*, 2 for *Center* and 3 for *Fit to Screen*, and no value for

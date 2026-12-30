@@ -44,6 +44,12 @@
 # cache carries `AllSignatures`, `SignatureUniqueId`, `SignatureIsRich` and
 # `mailsignature`: no test checked a signature written this way.
 
+# To make Mail faster, a setup script of 2016 quits Mail, runs `sqlite3` with
+# `vacuum` on the `Envelope Index` file of `~/Library/Mail/V3/MailData`, then
+# opens Mail again. It picks `V2` before OS X 10.10. On macOS 27.3.1, Mail keeps
+# its data in `~/Library/Mail/V10`, and the shared cache carries
+# `Envelope Index`: no test checked the vacuum.
+
 # A setup script of 2026 says that on macOS 26, `defaults write` failed for
 # `com.apple.mail` until Mail had its container, as `defaults` refuses the
 # domain of Contacts. The records of Mail name no container.

@@ -422,6 +422,8 @@ description = "Tracks login items and third-party daemons, like tailscaled."
 #
 # On macOS 15.8.3, a report says that without full disk access, `ls` of the mount point of a Time Machine disk in APFS failed with `Operation not permitted`. `diskutil apfs list` showed its volume with the role `(Backup)`. A report of December 2025 that names no version of macOS says that `backupd` ran while no backup did: `tmutil status` printed `Running = 0`.
 #
+# On a laptop under macOS 27.3.1, `log show --info --predicate 'subsystem == "com.apple.TimeMachine"'` printed the messages of `backupd`, `backupd-helper`, `TMHelperAgent` and `tmutil`, in categories like `BackupScheduling`, `Mounting` and `LocalThinning`. There, with the disk of one destination not connected and the SMB share of the other not reachable, each automatic backup failed with `Backup failed: BACKUP_FAILED_TARGETVOL_NOT_FOUND (18)`. Before that line, `backupd` logged `Destination {name} could not be found` for the disk, or `NAConnectToServerSync failed with error: 60 (Operation timed out)` for the share. Setup scripts of 2021 and 2025 follow the backups with `log stream` on that subsystem.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 129 MB, for the system.
 program = "/System/Library/CoreServices/TimeMachine/backupd"
 starts = ["on demand"]
@@ -430,6 +432,8 @@ first-seen = "27.2.1"
 description = "Time Machine backups to the NAS."
 
 [daemon."com.apple.backupd-helper"]
+# On macOS 27.3.1, its property list sets the XPC activity `com.apple.backupd-auto` to repeat every 1800 seconds, with `AllowBattery` and `PowerNap` at true, and `com.apple.backupd-auto.dryspell` to repeat every 86400 seconds. On a laptop under that version, it logged `Skipping scheduled Time Machine backup:` with a reason, like `Backup already running`, `In sleep`, or `Autobackup interval is 1 hours but only 0.5 hours have elapsed since last auto backup attempt at {date}`. The notes of `time-machine.toml` give the settings of that interval.
+#
 # A report says that its `CacheDelete` service, `com.apple.TMCacheDelete`, reports the space of the local snapshots of Time Machine about a minute after a snapshot, and still reports it for a while after their delete, on a beta of macOS 27.2. On macOS 27.2.1, `com.apple.TMCacheDeleteService.plist` of `/System/Library/CacheDelete` defines that service.
 #
 # On macOS 27.2.1, the manual page of `tmutil` says that `tmutil thinlocalsnapshots {volume} {bytes} {urgency}` deletes local snapshots of the volume to try to free that many bytes, at an urgency from 1 to 4. It also says that `tmutil deletelocalsnapshots {volume}` deletes all of them.
@@ -1224,6 +1228,8 @@ description = "Part of the app sandbox."
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
 # A report on macOS 10.11 read the `Disabled` key of its property list as the state of Screen Sharing. On macOS 27.3.1, that file sets the key to true, and the override that `launchctl print-disabled system` lists holds the state. A report on OS X 10.11.5 says that `launchctl load` of that property list, run without root while Screen Sharing was on, printed `/System/Library/LaunchDaemons/com.apple.screensharing.plist: Service is disabled`, and that `launchctl unload` stopped the daemon only as root.
+#
+# A setup script of 2016 says that Screen Sharing hung now and then on a Mac with no display, under OS X 10.9 to 10.11. It restarts the daemon over SSH with `sudo launchctl unload`, then `sudo launchctl load`, of its property list.
 #
 # On a desktop under macOS 27.3.1, with Screen Sharing off, `launchctl list` in the session of an account listed four of its agents with no PID: `com.apple.screensharing.agent`, `com.apple.screensharing.menuextra`, `com.apple.screensharing.liveactivityextra` and `com.apple.screensharing.MessagesAgent`. A search there for `screensharing` then does not tell whether Screen Sharing is on.
 #
