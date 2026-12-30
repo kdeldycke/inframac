@@ -103,6 +103,12 @@ On that laptop, in use, two reads of the files of `~/Library/Preferences`, 30 mi
 
 `learn` leaves out the dates, and each key that this list names.
 
+A report of December 2025 lists more of what macOS 15.7.1 wrote in the background, on a new install. Its author found them with a tool that compares the output of `defaults read` each second. It names 86 whole domains of macOS, like `com.apple.madrid`, `com.apple.identityservicesd` and `com.apple.sharingd`, and keys of 23 other domains, like `FXRecentFolders` of `com.apple.finder`, `CacheTime` and `Date` of `com.apple.imessage.bag`, and `Offline Dictation Status` of `com.apple.assistant.support`. Three of these domains also hold settings that records set: `com.apple.controlcenter`, `com.apple.helpviewer` and `com.apple.WindowManager`. `learn` leaves out by name 3 of these domains and 5 of these keys.
+
+```{todo}
+On a test Mac with macOS 27.3 in use, run `learn` with no `--domain`, and press a key a day later with no change of a setting. Add to `SELF_WRITTEN` each key that it prints and that holds no choice.
+```
+
 ### Scheduled drift runs
 
 A `launchd` agent can run `check --table-format json` once a day. For the privacy controls of macOS, it is a new process: at its first run, macOS asks again for each permission that its records need. macOS gives each permission to the program that `launchd` starts, and each other job that starts the same program gets it too.
