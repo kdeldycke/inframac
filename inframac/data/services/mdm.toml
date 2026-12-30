@@ -164,6 +164,8 @@ disabled = true
 added = "15.8.2"
 
 [agent."com.apple.AppSSOAgent"]
+# On macOS 27.3.1, the shared cache carries the names `temporary_session`, `temporary_session1` and `temporary_session2`, beside `Platform SSO Temporary User`. A script of May 2026 skips the Touch ID step when `stat -f "%Su" /dev/console` prints `temporary_session`. No test started such a session.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 33 MB, in the session of 1 account.
 program = "/System/Library/PrivateFrameworks/AppSSO.framework/Support/AppSSOAgent.app/Contents/MacOS/AppSSOAgent"
 starts = ["on an event", "on demand"]

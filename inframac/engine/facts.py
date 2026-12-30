@@ -51,7 +51,16 @@ database directly, and the notes for enterprise name `tccutil list` for a
 managed Mac. On macOS 27.3.1, a process with full disk access that did not run
 as root still read the database with SQLite. On a Mac that no MDM manages,
 `/usr/bin/tccutil list` printed `tccutil: Usage: tccutil reset SERVICE [BUNDLE_ID]`
-and exited with 64.
+and exited with 64. That answer comes from a check in the binary: it offers
+`list` only on a Mac that a server manages. It asks `CP_IsEnrolledWithMDMv1`
+and `CP_DeviceIsEnrolledViaDEP` of ConfigurationProfiles. In its full usage,
+`list -s {service} -b {bundle ID}` exits with 0 for granted. It exits with 1
+for denied, and with 2 for limited.
+
+A first-login app of 2026 reads the Screen Recording access of a managed Mac
+with `tccutil list`. It does so from beta 5 of macOS 27, and needs no full disk
+access then. It also says that macOS 27.2 changed `tccutil`, so that its
+earlier version saw no new grant. No test checked these claims.
 
 A TCC editor of 2026 says that the system database is in `/var/db/TCC`. On
 macOS 27.3.1, that folder does not exist, and `tccd` carries no path in

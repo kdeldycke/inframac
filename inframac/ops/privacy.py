@@ -111,9 +111,11 @@ client. Another report says that a check of metadata, like `isReadableFile`,
 does not add the app to the list, where a read of a protected file does. A
 setup tool of May 2026 that names no version of macOS says that a check with
 `CGPreflightScreenCaptureAccess()` added its test program to the list of
-Screen & System Audio Recording: no test checked it. TCC also ties a grant to
-the code signature of the app: a report says that, on macOS 26.5.2, an app
-signed again ad hoc lost its grants, and macOS asked again.
+Screen & System Audio Recording: no test checked it. A first-login app of 2026
+says that from macOS 26, that list leaves out apps that might need it. The
+person adds one with the + button at the bottom of the list. TCC also ties a
+grant to the code signature of the app: a report says that, on macOS 26.5.2,
+an app signed again ad hoc lost its grants, and macOS asked again.
 
 An app gives the text of each prompt in a key of its `Info.plist`. On macOS
 27.3.1, `tccd` carries 41 such keys beside its services, like
@@ -279,7 +281,11 @@ macOS 10.14 introduced the payload, and that it can deny Camera and Microphone,
 but not allow them. For Input Monitoring
 (`ListenEvent`) and Screen Recording (`ScreenCapture`), it can deny, or set
 `AllowStandardUserToSetSystemService`. That value lets a standard account turn
-the access on in its list, which asks for an administrator otherwise. Each
+the access on in its list, which asks for an administrator otherwise. A
+first-login app of 2026 says that such an entry also puts the app in the list
+at once. The list then shows *This setting has been configured by a profile.*,
+to administrators too. On macOS 27.3.1, the strings of the pane hold that
+sentence. No test installed such a profile. Each
 entry names an app with `Identifier`, `IdentifierType` and `CodeRequirement`,
 and takes `Allowed` or `Authorization`, never both. A profile toolkit of 2026
 says that macOS 11 deprecates `Allowed` for `Authorization`. The reference does

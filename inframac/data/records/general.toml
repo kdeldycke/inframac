@@ -485,7 +485,8 @@ roles = ["admin", "guest"]
 # `com.apple.universalaccess`. With the key at 0, Safari showed the first frame
 # of an animated GIF and stayed there. A Safari that ran followed the switch at
 # once. It did not follow a write of the key by `defaults`, even after a reload
-# of the page: the next start of Safari did.
+# of the page: the next start of Safari did. A first-login app of 2026, which
+# runs on macOS 15 and later, places the switch under Accessibility > Display.
 [[defaults]]
 domain = "com.apple.Accessibility"
 key = "ReduceMotionAutoplayAnimatedImagesEnabled"
@@ -814,6 +815,13 @@ tested = { "27.2.1" = "works" }
 # picture. So it puts its pictures in a folder whose path changes with their
 # content. No test checked it.
 #
+# A first-login app of 2026 names three kinds of dynamic pictures. One holds a
+# light and a dark frame, and one holds frames by time of day. The third follows
+# the position of the sun, from the location, the time of day and the season. On
+# macOS 27.3.1, `WallpaperAgent`, `WallpaperDynamicExtension` and
+# `WallpaperImageExtension` also carry `apple_desktop:h24` and
+# `apple_desktop:solar`.
+#
 # An app sets the picture of a display with `setDesktopImageURL(_:for:options:)`
 # of `NSWorkspace`. The SDK of macOS 27.3 declares this call with no
 # deprecation. A report of February 2024 says that a dynamic HEIC picture that a
@@ -824,6 +832,13 @@ tested = { "27.2.1" = "works" }
 # same as the dotfiles repository above: a new file at the same path kept the
 # old picture after this call. A new name changed it, and `killall cfprefsd` did
 # not.
+#
+# A first-login app of 2026 set a picture with this call on a beta of macOS
+# 27.0. System Settings > Wallpaper then named the picture after the app, a
+# report says. Its maintainer said that the call gives macOS no other name. On
+# macOS 27.2.1, a report says, a program that is not an app keeps the file name.
+# It did so even from inside `Contents/Resources` of an app. No test checked
+# these claims.
 #
 # A reply of December 2020 says that this call needs no access of Privacy &
 # Security. A read of the picture through Finder needs the access to send Apple

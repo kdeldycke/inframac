@@ -1416,6 +1416,9 @@ roles = ["owner", "admin", "guest"]
 # Language & Region. On macOS 27.3.1, these settings carry the question *Your
 # primary language has changed. Do you want to restart your computer now?* and
 # the text *Some applications may not use the new language until you restart.*
+#
+# A first-login app of 2026 changes the language, then quits Finder, the Dock
+# and SystemUIServer so that they use it. No test checked it.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleLanguages"
