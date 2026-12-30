@@ -18,6 +18,10 @@ description = "Downloads the Aerial wallpapers and screen savers."
 # On request, it also marks the files of `/Library/Application Support/com.apple.idleassetsd`, where [`com.apple.idleassetsd`](com.apple.idleassetsd.md) kept the aerials, as purgeable, so that CacheDelete can free their space.
 #
 # On the same laptop, the `Wallpaper.png` of an aerial wallpaper held 3840 by 2160 pixels, in 9.5 MB.
+#
+# Later, both volumes of that laptop still held the folders of 7 deleted accounts.
+#
+# `loginwindow` also writes the clock format of the account there, in `ClockSettings.plist`, but it makes no folder. With this daemon off, the write failed for an account that had none.
 program = "/usr/libexec/wallpaperexportd"
 starts = ["on demand"]
 added = "15.8.2"

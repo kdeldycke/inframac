@@ -1562,34 +1562,48 @@ root = true
 roles = ["base"]
 
 # A 24-hour clock in each session, even one whose own locale has 12 hours, like
-# `en_US`. The login window ignores it, and the locale too, even with an
-# @hours=h23 tag and after a restart, the language and the menu bar clock: its
-# clock keeps 12 hours (macOS 27.2.1). So does the FileVault screen, even with
-# en-GB as the language in NVRAM.
+# `en_US`.
+#
+# The login window follows this key only when it shows a list of users. On macOS
+# 27.3.1, with an account picked and the locale `en_US`, its clock read 17:03
+# with the key and 5:03 without it. With *Name and password*, the clock kept 12
+# hours, even with the key in the domains of root and of `_securityagent`. On
+# macOS 27.2.1, neither the language nor a locale with an @hours=h23 tag changed
+# it. The code of the LoginUIKit framework gives the cause: the Liquid Glass
+# clock starts with 12 hours, and takes its format when an account is picked.
+#
+# The FileVault screen kept 12 hours too, even with en-GB as the language in
+# NVRAM (macOS 27.2.1). By the same code, it reads `ClockSettings.plist` in
+# `var/db/Wallpapers/{GeneratedUID}` of the Preboot volume, where
+# `shows24HourTime` gives the format. On macOS 27.3.1, `loginwindow` wrote that
+# file in `/var/db/Wallpapers` when `AppleTimePreferencesChangedNotification`
+# was posted in the session, and `diskutil apfs updatePreboot /` copied it to
+# the Preboot volume. The folder of the account must exist: without it,
+# `loginwindow` logged `Failed to save clock settings to {path}, result 4`. The
+# daemon `com.apple.wallpaper.export` makes that folder, and is off on a server.
 #
 # A setup script of 2014 also sets `AppleICUTimeFormatStrings` of the global
 # domain: its keys 1 to 4 give the patterns of the times in the short, medium,
 # long and full styles, like `H:mm` and `H:mm:ss zzzz`. In such a pattern, `H`
-# gives the hour from 0 to 23 with no leading zero, and `HH` adds the zero. The
-# shared cache of macOS 27.3.1 carries that key and
-# `AppleICUDateFormatStrings`: no test checked them.
+# gives the hour from 0 to 23 with no leading zero, and `HH` adds the zero. On
+# macOS 27.3.1, `NSDateFormatter` followed them, and `AppleICUDateFormatStrings`
+# for the dates, but not for a format built from a template, like `jmm`. With
+# this key at `true`, it drew a pattern of 12 hours with 24 hours.
 #
 # A setup script of 2025 also sets `AppleICUForce12HourTime` of the global
-# domain to `false`, beside `AppleICUForce24HourTime` at `true`. The shared
-# cache of macOS 27.3.1 carries both keys: no test checked which one wins when
-# both are `true`.
+# domain to `false`, beside `AppleICUForce24HourTime` at `true`. On macOS
+# 27.3.1, with both at `true`, the times had 24 hours.
 #
 # A report of 2024 names a switch *Show 24-hour time on Lock Screen* in the
-# Date & Time pane. On macOS 27.3.1, the Lock Screen pane holds *Show 24-hour
-# time*. Its binary names `_usesTwelveHourClockForLoginWindow` of `NSLocale` and
-# `use12HourClockForLoginWindow:` of `UserUtilities`. By their names, they read
-# and set the clock format of the login window.
+# Date & Time pane. On macOS 27.3.1, the binary of the Lock Screen pane holds
+# *Show large clock* and *Show 24-hour time*, but builds the two rows only on a
+# Mac without Liquid Glass. The switch reads this key, `AppleICUForce12HourTime`
+# and `AppleLocale` of `/Library/Preferences/.GlobalPreferences`.
 #
 # ```{todo}
-# On a test Mac with macOS 27.3, turn on Show 24-hour time in the Lock Screen
-# pane, and read which keys change under `/Library/Preferences`. Then test them
-# as a record: after 13:00, the login window and the FileVault screen must show
-# a 24-hour clock.
+# On a test Mac with FileVault, set `shows24HourTime` to `true` in the
+# `ClockSettings.plist` of an account on the Preboot volume, and restart. After
+# 13:00, read the clock of the FileVault screen.
 # ```
 [[defaults]]
 domain = "/Library/Preferences/.GlobalPreferences"

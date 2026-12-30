@@ -220,8 +220,8 @@ SortOrder = "received-date"
 # A setup script of 2016 sets `PreferPlainText` of `com.apple.mail` to `true`.
 # In 2023, it sets `MarkAsReadDelay` to 10, so that a message stays unread until
 # it is selected for 10 seconds, and says that this delay does not work on
-# macOS 12 and later. No test checked these keys, and a scan cannot tell for
-# keys of 15 bytes.
+# macOS 12 and later. No system binary of macOS 27.3.1 carries either key, so a
+# write of them changes nothing.
 
 # Setup scripts set `AddressesIncludeNameOnPasteboard` of `com.apple.mail` to
 # `false`, so that Mail copies an address without the name before it. No system
