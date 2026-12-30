@@ -48,6 +48,7 @@ from ..ops.accounts import (
     NO_PROCESS,
     NO_SESSION,
     PKILL,
+    PREFERENCES_DAEMON,
     SYSADMINCTL,
     AccountRecord,
 )
@@ -737,8 +738,9 @@ def remove(
     access lists of Remote Login and Screen Sharing, so the guest loses the
     machine at once. Then the session and the processes of the account stop,
     `sysadminctl` deletes it, with its home folder unless --keep-home, and
-    launchd ends the domain of its user ID, with the agents that run there. The
-    files stay in the backups and the snapshots until those expire. The
+    launchd ends the domain of its user ID, with the agents that run there. Last,
+    launchd restarts the daemon of preferences, which kept a source for the
+    account. The files stay in the backups and the snapshots until those expire. The
     signatures of its devices stay in the tailnet: without the share, they
     reach nothing. Exit with 1 when a step fails.
     """
@@ -783,6 +785,13 @@ def remove(
                     # run on as that user ID. The bootout ends them, and exits 0
                     # for a domain that is gone.
                     ((LAUNCHCTL, "bootout", f"user/{uid}"), NO_SESSION),
+                    # The daemon of preferences keeps a source for the deleted
+                    # account, which slows down each later login: see
+                    # `PREFERENCES_DAEMON`.
+                    (
+                        (LAUNCHCTL, "kickstart", "-k", PREFERENCES_DAEMON),
+                        frozenset({0}),
+                    ),
                 ]
                 for argv, codes in steps:
                     result = target.run(argv, root=True)

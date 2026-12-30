@@ -294,6 +294,13 @@ answered 112: `Could not find domain for user gui: {uid}`."""
 NO_PROCESS: Final = frozenset({0, 1})
 """Exit codes of `pkill`: 1 when no process matched."""
 
+PREFERENCES_DAEMON: Final = "system/com.apple.cfprefsd.xpc.daemon"
+"""The service of the `cfprefsd` daemon, which `account remove` restarts after
+the deletion. On macOS 27.3.1, the daemon kept a source of preferences for each
+deleted account whose session had run, and looked its name up again, in vain, at
+each comparison with it. The notes of the service in the catalog give the
+measures."""
+
 ADMIN_GROUP: Final = "admin"
 """The group of the administrators of a Mac.
 

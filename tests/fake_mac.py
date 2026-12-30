@@ -832,6 +832,8 @@ class FakeMac(Target):
             case ("/bin/launchctl", "bootout", service):
                 self.loaded.discard(service.removeprefix("system/"))
                 return ok()
+            case ("/bin/launchctl", "kickstart", "-k", _):
+                return ok()
             case ("/usr/sbin/nvram", assignment) if "=" in assignment:
                 name, _, value = assignment.partition("=")
                 self.nvram[name] = value

@@ -481,6 +481,8 @@ first-seen = "27.2.1"
 description = "Creates and cleans the temporary folders."
 
 [daemon."com.apple.cfprefsd.xpc.daemon"]
+# On a server under macOS 27.3.1, the daemon kept a source of preferences for each account whose session had run. Once `sysadminctl -deleteUser` had deleted such an account, each comparison with its source looked the name up again with `getpwnam`, and each lookup failed with `record not found`. In the 90 seconds of a first login after the deletion of 3 accounts that had sessions, the daemon made 51,225 of these lookups and used 25 seconds of CPU. After `launchctl kickstart -k system/com.apple.cfprefsd.xpc.daemon`, the first login of another new account cost the daemon 9 seconds, with no failed lookup. With the daemon that had run since the start of the Mac, through the deletion of about 40 test accounts, a first login started up to 20 minutes at 80% of a core, and the connections of Screen Sharing timed out. The `account remove` command restarts the daemon after the deletion.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 16 MB, for the system.
 program = "/usr/sbin/cfprefsd"
 starts = ["on demand"]

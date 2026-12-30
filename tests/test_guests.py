@@ -674,6 +674,27 @@ def test_remove_ends_the_launchd_domain_of_the_user_id(invoke, guest_inventory):
     assert commands.index(("/bin/launchctl", "bootout", "user/501")) > deletion
 
 
+def test_remove_restarts_the_preferences_daemon(invoke, guest_inventory):
+    """The `cfprefsd` daemon keeps a source for the deleted account, and looks
+    its name up again at each comparison: remove restarts the daemon last."""
+    path, mac = guest_inventory
+    path.write_text(
+        with_block(ORCHARD, "bob", block(share=None, node_keys=())), encoding="UTF-8"
+    )
+    mac.users["bob"] = False
+    result = invoke(inframac, "account", "remove", "orchard", "bob", "--yes")
+    assert result.exit_code == 0, result.output
+    commands = [call.argv for call in mac.calls if call.root]
+    assert commands[-1] == (
+        "/bin/launchctl",
+        "kickstart",
+        "-k",
+        "system/com.apple.cfprefsd.xpc.daemon",
+    )
+    deletion = commands.index(("/usr/sbin/sysadminctl", "-deleteUser", "bob"))
+    assert len(commands) - 1 > deletion
+
+
 def test_remove_deletes_an_account_with_no_session(invoke, guest_inventory):
     path, mac = guest_inventory
     path.write_text(
