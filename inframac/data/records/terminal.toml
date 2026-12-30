@@ -334,24 +334,17 @@ roles = ["desktop", "owner"]
 
 # Terminal is a developer tool: the programs that it starts skip the security
 # checks of Gatekeeper, as System Settings > Privacy & Security > Developer Tools
-# describes. The access waits for a person at the screen. A report that names no
-# version of macOS says that these programs also get the other privacy
-# permissions of Terminal, like Full Disk Access.
+# describes. The record adds Terminal to that list, then waits for a person to
+# turn its switch on. A report that names no version of macOS says that these
+# programs also get the other privacy permissions of Terminal, like Full Disk
+# Access.
 #
 # On macOS 27.3.1, the usage of `spctl` lists `developer-mode enable-terminal`,
-# to `Add Terminal as a developer tool.` Its binary carries the messages
-# `Terminal added as a developer tool. Enable in the Privacy & Security Settings.`
-# and `failed to add Terminal as a developer tool.` Its manual page names no
+# to `Add Terminal as a developer tool.` Its manual page names no
 # `developer-mode`. A setup script of 2026 runs that command so that System
-# Settings shows the list of Developer Tools.
-#
-# ```{todo}
-# On a test Mac with the `workstation` role and macOS 27.3, where Privacy &
-# Security shows no list of Developer Tools, run
-# `spctl developer-mode enable-terminal` as the account at the screen. If the
-# list then shows Terminal, with its switch off, make the `privacy` record of
-# `DeveloperTool` run that command before it waits.
-# ```
+# Settings shows the list of Developer Tools. On a server under macOS 27.3.1
+# with the Command Line Tools, Privacy & Security showed that list before the
+# command too, with no item in it.
 [[privacy]]
 service = "DeveloperTool"
 client = "com.apple.Terminal"

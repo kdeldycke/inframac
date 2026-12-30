@@ -44,6 +44,7 @@ from inframac.ops.packages import (
     UPGRADE_SCRIPT,
 )
 from inframac.ops.paths import APPEND_SCRIPT, GLOB_SCRIPT, LINK_SCRIPT
+from inframac.ops.privacy import QUERY as PRIVACY_QUERY
 from inframac.ops.remote_access import SERVICES
 from inframac.ops.services import ROOTLESS_PLIST, WAIT_SCRIPT
 from inframac.ops.system import CHARGING_READ_SCRIPT, CHARGING_WRITE_SCRIPT
@@ -304,6 +305,9 @@ class FakeMac(Target):
     """The names that `scutil` holds, like `ComputerName`."""
     rights: dict[str, dict] = field(default_factory=dict)
     """The definitions of the authorization database, by right."""
+    grants: dict[tuple[str, str], str] | None = None
+    """The `auth_value` of each row of the system TCC database, by service and
+    client. `None` leaves its query unanswered."""
     profiles: dict[str, str] = field(default_factory=dict)
     """The configuration profiles of the system: the UUID of each, by identifier."""
     tailnet: str | None = None
@@ -839,6 +843,20 @@ class FakeMac(Target):
                 return ok()
             case ("/bin/launchctl", "kickstart", "-k", _):
                 return ok()
+            case ("/usr/sbin/spctl", "developer-mode", "enable-terminal") if (
+                self.grants is not None
+            ):
+                # Like `spctl`, the fake keeps the switch of a row that exists.
+                key = ("kTCCServiceDeveloperTool", "com.apple.Terminal")
+                self.grants.setdefault(key, "0")
+                return ok()
+            case _ if argv == PRIVACY_QUERY and self.grants is not None:
+                return ok(
+                    "".join(
+                        f"{service}|{client}|{value}\n"
+                        for (service, client), value in self.grants.items()
+                    )
+                )
             case ("/usr/sbin/nvram", assignment) if "=" in assignment:
                 name, _, value = assignment.partition("=")
                 self.nvram[name] = value

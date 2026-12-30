@@ -522,6 +522,37 @@ def test_a_blocked_privacy_access_names_its_list_and_the_url_of_it(service, pane
         assert "open" not in outcome.note
 
 
+DEVELOPER_TOOL = """
+[[privacy]]
+service = "DeveloperTool"
+client = "com.apple.Terminal"
+roles = ["desktop"]
+"""
+
+
+def test_terminal_enters_the_list_of_developer_tools_then_waits_for_its_switch():
+    mac = FakeMac(grants={})
+    (outcome,) = apply(mac, DEVELOPER_TOOL)
+    assert (outcome.status, outcome.current) == (Status.BLOCKED, "not allowed")
+    assert outcome.note.startswith(
+        "The change ran. At the screen, turn on com.apple.Terminal under"
+    )
+    adds = [call.root for call in mac.calls if call.argv[0] == "/usr/sbin/spctl"]
+    assert adds == [False]
+    (outcome,) = plan(mac, DEVELOPER_TOOL)
+    assert (outcome.status, outcome.steps) == (Status.BLOCKED, ())
+    mac.grants["kTCCServiceDeveloperTool", "com.apple.Terminal"] = "2"
+    assert [outcome.status for outcome in plan(mac, DEVELOPER_TOOL)] == [Status.OK]
+
+
+def test_another_developer_tool_waits_to_be_added_at_the_screen():
+    mac = FakeMac(grants={})
+    text = DEVELOPER_TOOL.replace("com.apple.Terminal", "org.example.weather")
+    (outcome,) = plan(mac, text)
+    assert (outcome.status, outcome.steps) == (Status.BLOCKED, ())
+    assert outcome.note.startswith("At the screen, add org.example.weather under")
+
+
 def test_the_tcc_database_is_read_once_as_root():
     text = PRIVACY + PRIVACY.replace("weather-cam", "tide-cam")
     rows = "kTCCServiceScreenCapture|/usr/local/bin/tide-cam|2\n"

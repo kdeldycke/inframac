@@ -39,6 +39,7 @@
 - Print the fingerprint of the host key that `bootstrap` pins, and whether its SSH session has full disk access.
 - Report the Screen Sharing `remote-access` record ✋ blocked while its agent lacks the permissions that only the switch of System Settings gives.
 - Give the command that opens its list of Privacy & Security in the note of a blocked `privacy` or `login-item` record.
+- Add Terminal to the *Developer Tools* list of Privacy & Security on each workstation, where a person then turns its switch on.
 - Draw the logo of inframac when `inframac --version` prints in color.
 - Show `system` as the account of a record of the whole machine, like a daemon, in the report and on the status page.
 - Add a *macOS default* fact to the page of each service: on, off, or set by a feature flag, from the new `disabled` and `disabled-flags` keys of the catalog.

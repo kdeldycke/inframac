@@ -9,12 +9,14 @@ roles = ["server"]
 
 macOS grants an access of System Settings > Privacy & Security, like Screen
 Recording, only at the screen: SIP protects the TCC database, and no
-configuration profile can allow Screen Recording. So the record
-never changes the Mac. It reads the system TCC database as root, and stays
-blocked until someone grants the access to `client`. Opening that database
-needs full disk access, so the record names the `full-disk-access` gate. With
-SIP off, root can write the database: the open work of the design page says
-what such a write did on macOS 27.2.1.
+configuration profile can allow Screen Recording. So the record grants
+nothing. It reads the system TCC database as root, and stays blocked until
+someone grants the access to `client`. For Terminal in the list of Developer
+Tools, it first puts the app in the list, with its switch off: see
+{data}`LIST_COMMANDS`. Opening the database needs full disk access, so the
+record names the `full-disk-access` gate. With SIP off, root can write the
+database: the open work of the design page says what such a write did on macOS
+27.2.1.
 
 `service` is the name of the TCC service without its `kTCCService` prefix, like
 `ScreenCapture`, `Accessibility` or `SystemPolicyAllFiles`. `client` is the path
@@ -113,9 +115,11 @@ setup tool of May 2026 that names no version of macOS says that a check with
 `CGPreflightScreenCaptureAccess()` added its test program to the list of
 Screen & System Audio Recording: no test checked it. A first-login app of 2026
 says that from macOS 26, that list leaves out apps that might need it. The
-person adds one with the + button at the bottom of the list. TCC also ties a
-grant to the code signature of the app: a report says that, on macOS 26.5.2,
-an app signed again ad hoc lost its grants, and macOS asked again.
+person adds one with the + button at the bottom of the list. On a server under
+macOS 27.3.1, a denied row of Accessibility, for the path of `AEServer`, did not
+show in the list *System & App Protection Override*. TCC also ties a grant to
+the code signature of the app: a report says that, on macOS 26.5.2, an app
+signed again ad hoc lost its grants, and macOS asked again.
 
 An app gives the text of each prompt in a key of its `Info.plist`. On macOS
 27.3.1, `tccd` carries 41 such keys beside its services, like
@@ -476,7 +480,7 @@ from dataclasses import dataclass
 from typing import Any, ClassVar, Final
 
 from ..engine.facts import SQLITE, TCC_DATABASE
-from ..engine.plan import Status
+from ..engine.plan import Status, Step
 from ..engine.records import Record
 
 TYPE_CHECKING = False
@@ -486,6 +490,24 @@ if TYPE_CHECKING:
 
 ALLOWED: Final = "2"
 """The `auth_value` of an access that the TCC database allows."""
+
+LIST_COMMANDS: Final = {
+    ("DeveloperTool", "com.apple.Terminal"): (
+        "/usr/sbin/spctl",
+        "developer-mode",
+        "enable-terminal",
+    ),
+}
+"""The command that puts a client in the list of a service, with its switch off.
+
+On a server under macOS 27.3.1, `spctl developer-mode enable-terminal` printed
+`Terminal added as a developer tool. Enable in the Privacy & Security Settings.`
+It added a row for `com.apple.Terminal` with an `auth_value` of 0, and the list
+*Developer Tools* then showed `Terminal.app` with its switch off. Over SSH, with
+no session at the screen, it worked as root, as an administrator and as `nobody`,
+which is no administrator. A second run kept the row, and a run on an allowed row
+kept it allowed.
+"""
 
 QUERY: Final = (
     SQLITE,
@@ -584,14 +606,26 @@ class PrivacyRecord(Record):
         if value == ALLOWED:
             return scope.outcome(self, Status.OK, current="allowed", desired="allowed")
         pane, anchor = PANES.get(self.service, (f"the list of {self.service}", ""))
+        place = f"System Settings > Privacy & Security > {pane}"
+        command = LIST_COMMANDS.get((self.service, self.client))
         note = (
-            f"At the screen, add {self.client} under System Settings >"
-            f" Privacy & Security > {pane}, and turn it on."
+            f"At the screen, turn on {self.client} under {place}."
+            if command
+            else f"At the screen, add {self.client} under {place}, and turn it on."
         )
         if anchor:
             note += (
                 " In the session at the screen,"
                 f" open '{SECURITY_PANE}?{anchor}' shows it."
+            )
+        if command and value is None:
+            return scope.outcome(
+                self,
+                Status.CHANGE,
+                current="absent",
+                desired="allowed",
+                note=note,
+                steps=(Step(command),),
             )
         return scope.outcome(
             self,
