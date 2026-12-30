@@ -541,7 +541,7 @@ def test_terminal_enters_the_list_of_developer_tools_then_waits_for_its_switch()
     assert adds == [False]
     (outcome,) = plan(mac, DEVELOPER_TOOL)
     assert (outcome.status, outcome.steps) == (Status.BLOCKED, ())
-    mac.grants["kTCCServiceDeveloperTool", "com.apple.Terminal"] = "2"
+    mac.grants = {("kTCCServiceDeveloperTool", "com.apple.Terminal"): "2"}
     assert [outcome.status for outcome in plan(mac, DEVELOPER_TOOL)] == [Status.OK]
 
 
