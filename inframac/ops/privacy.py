@@ -89,12 +89,29 @@ management server, and starts `sqlite3` as that account with `launchctl asuser`
 and `sudo -u`. It sets `auth_value` to 2 in the row of the app, or `allowed` to
 1 before macOS 11. It changes only a denied row: an app that never asked for the
 access has no row. When it cannot find the database, it takes that as a sign
-that its process lacks full disk access. On a laptop under macOS 27.3.1, an
-account in use had no such database. No test checked whether the write allows
-the access: the open work of the design page names the test. The TCC editor
-edits a copy of the database instead. It says to put the copy back with `cp`,
-then start each app again, and that only the system database needs SIP off for
-such a copy. No test checked it: the same open work names the test.
+that its process lacks full disk access.
+
+On macOS 27.3.1, the database of an account is no longer at
+`~/Library/Application Support/com.apple.TCC/TCC.db`, which the script reads: an
+account in use had no file there. It sits in a `ProtectedSystem` folder instead,
+at
+`/private/var/containers/Data/ProtectedSystem/{UUID}/Data/Library/Application Support/com.apple.TCC/TCC.db`.
+The `tccd` of the account holds it open, so `lsof` of that process names its
+path. A test with SIP file protections off wrote `auth_value` 2 in a denied
+camera row there, with `sqlite3`, as root. The app then read the camera as
+allowed (`AVAuthorizationStatus` 3) at its next start, with no prompt. The
+change held with no restart of `tccd`, and after a restart of it. So a write to
+that file allows an account access, where SIP lets root write the file. The TCC
+editor edits a copy of the database and puts it back with `cp`: this test wrote
+the file in place, so it did not need the copy.
+
+```{todo}
+Let a `privacy` record allow an account access, like the camera, by a write of
+`auth_value` 2 in the `ProtectedSystem` database of the account. It reads the
+system database today. The write grants an access that macOS otherwise asks the
+person for, so it is a choice for the owner, not a default. It needs SIP file
+protections off, like the write of the system database.
+```
 
 That script lists 69 services from the strings of `tccd` of macOS 11, which sat
 in the `Versions/A/Resources` folder of `TCC.framework`. On macOS 10.15 and
