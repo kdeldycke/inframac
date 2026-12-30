@@ -5,7 +5,7 @@ cost = "VoiceOver, Zoom, Live Captions, spoken content and dictation stop, also 
 [agent."com.apple.AccessibilityUIServer"]
 # On macOS 27.3.1, it loads its parts from `/System/Library/AccessibilityBundles`, like `AXMotionCuesServer`, `BrailleUI` and `AXNameRecognitionPluginService`. On a laptop, [`com.apple.universalaccessd`](com.apple.universalaccessd.md) started it at each login, for `AXGuestPassServer`. 4 to 15 minutes later, it loaded `AXAggregateStatisticsServer`. This part carries an event name for each accessibility feature, like `com.apple.accessibility.reduce.motion`, and calls `AnalyticsSendEvent`.
 #
-# On that laptop, `footprint` gave 15 to 18 MB for it in each of 5 sessions.
+# On that laptop, `footprint` gave 15 to 18 MB for it in each of 5 sessions. In a `guest` session without it, `com.apple.universalaccessd` logged one failed registration at login, `Could not register end point`, and did not try again in 29 minutes.
 program = "/System/Library/CoreServices/AccessibilityUIServer.app/Contents/MacOS/AccessibilityUIServer"
 starts = ["on demand"]
 added = "27.3.1"

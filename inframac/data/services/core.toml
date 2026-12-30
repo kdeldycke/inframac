@@ -2355,6 +2355,7 @@ added = "15.8.2"
 description = "Part of Screen Sharing in a session."
 
 [agent."com.apple.tcc.AuthorizationPromptService"]
+# No record turns it off, as each account needs the privacy prompts.
 program = "/System/Library/CoreServices/AuthorizationPromptService.app/Contents/MacOS/AuthorizationPromptService"
 starts = ["on demand"]
 added = "27.3.1"

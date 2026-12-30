@@ -43,6 +43,11 @@ enabled = false
 roles = ["admin", "guest"]
 
 [[service]]
+label = "com.apple.AccessibilityUIServer"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
 label = "com.apple.AccessibilityVisualsAgent"
 enabled = false
 roles = ["admin", "guest"]
@@ -521,6 +526,11 @@ enabled = false
 roles = ["admin", "guest"]
 
 [[service]]
+label = "com.apple.ServicesPaymentAngel"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
 label = "com.apple.storeaccountd"
 enabled = false
 roles = ["admin", "guest"]
@@ -698,6 +708,11 @@ enabled = false
 roles = ["admin", "guest"]
 
 [[service]]
+label = "com.apple.MediaRemoteUI"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
 label = "com.apple.MENotificationService"
 enabled = false
 roles = ["admin", "guest"]
@@ -837,6 +852,11 @@ roles = ["admin", "guest"]
 
 [[service]]
 label = "com.apple.sensingpredictd"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
+label = "com.apple.sharing.airdropui"
 enabled = false
 roles = ["admin", "guest"]
 
@@ -1186,6 +1206,11 @@ enabled = false
 roles = ["admin", "guest"]
 
 [[service]]
+label = "com.apple.GameOverlayUI"
+enabled = false
+roles = ["admin", "guest"]
+
+[[service]]
 label = "com.apple.GamePolicyAgent"
 enabled = false
 roles = ["admin", "guest"]
@@ -1205,6 +1230,11 @@ roles = ["server"]
 label = "com.apple.threadradiod"
 enabled = false
 roles = ["server"]
+
+[[service]]
+label = "com.apple.ClockAngel"
+enabled = false
+roles = ["admin", "guest"]
 
 [[service]]
 label = "com.apple.homed"
