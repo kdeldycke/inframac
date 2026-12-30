@@ -1451,6 +1451,44 @@ def test_packages_keep_a_package_newer_than_its_file():
     assert outcome.status is Status.OK
 
 
+DESKTOP_PACKAGES = """
+[[packages]]
+file = "desktop.toml"
+roles = ["base"]
+"""
+
+HELIUM_APP = "/Applications/Helium.app"
+
+
+def test_packages_reinstall_a_cask_whose_app_is_gone():
+    # Homebrew 7.0.24 still lists a cask whose app a person moved to the Trash.
+    mac = FakeMac(
+        installed={"cask": ["helium-browser"]},
+        cask_apps={"helium-browser": HELIUM_APP},
+    )
+    (outcome,) = plan(mac, DESKTOP_PACKAGES)
+    assert (outcome.status, outcome.current, outcome.desired) == (
+        Status.CHANGE,
+        "0 installed, helium-browser (cask) with no app",
+        "reinstall helium-browser (cask)",
+    )
+    sync, reinstall = outcome.steps
+    assert sync.argv[3:] == ("inframac", "cask")
+    assert reinstall.argv[-3:] == ("reinstall", "--cask", "helium-browser")
+    (applied,) = apply(mac, DESKTOP_PACKAGES)
+    assert applied.status is Status.APPLIED, applied.note
+
+
+def test_packages_keep_a_cask_whose_app_is_there():
+    mac = FakeMac(
+        installed={"cask": ["helium-browser"]},
+        cask_apps={"helium-browser": HELIUM_APP},
+        folders={HELIUM_APP},
+    )
+    (outcome,) = plan(mac, DESKTOP_PACKAGES)
+    assert outcome.status is Status.OK
+
+
 def test_packages_report_an_upgrade_that_stays_older():
     # The manager offers a release older than the file, like a stale tap.
     mac = base_mac(

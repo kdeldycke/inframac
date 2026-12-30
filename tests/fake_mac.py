@@ -214,6 +214,9 @@ class FakeMac(Target):
     installs them in place of the offered ones until a sync of the manager."""
     synced: set[str] = field(default_factory=set)
     """The managers that `mpm sync` refreshed."""
+    cask_apps: dict[str, str] = field(default_factory=dict)
+    """The path of the app of some casks, which `brew info` gives in `target`.
+    The app is there while `folders` holds its path."""
     files: dict[str, FakeFile] = field(default_factory=dict)
     refuse_validation: bool = False
     disabled: dict[str, bool] = field(default_factory=dict)
@@ -1083,8 +1086,48 @@ class FakeMac(Target):
                 return self._defaults(argv, arguments, self.host_domains)
             case ("/usr/bin/defaults", *arguments):
                 return self._defaults(argv, arguments, self.domains)
-            case ("/bin/test", "-d", path):
+            case ("/bin/test", "-d" | "-e", path):
                 return ok() if path in self.folders else failure
+            case (
+                "/usr/bin/env",
+                _,
+                program,
+                "info",
+                "--cask",
+                "--json=v2",
+                *casks,
+            ) if program == BREW:
+                return ok(
+                    json.dumps({
+                        "casks": [
+                            {
+                                "token": cask,
+                                "artifacts": [
+                                    {
+                                        "app": [posixpath.basename(path)],
+                                        "target": path,
+                                    }
+                                    for path in (self.cask_apps.get(cask),)
+                                    if path
+                                ],
+                            }
+                            for cask in casks
+                        ]
+                    })
+                )
+            case (
+                "/usr/bin/env",
+                _,
+                "HOMEBREW_NO_AUTO_UPDATE=1",
+                program,
+                "reinstall",
+                "--cask",
+                *casks,
+            ) if program == BREW:
+                self.folders.update(
+                    self.cask_apps[cask] for cask in casks if cask in self.cask_apps
+                )
+                return ok()
             case ("/bin/test", "-x", path):
                 return ok() if path in self.executables else failure
             case ("/bin/mkdir", "-p", path):

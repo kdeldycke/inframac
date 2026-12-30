@@ -1371,8 +1371,11 @@ removal: Homebrew exits with the code 130, and keeps the record. Homebrew then
 takes the cask as installed: `brew list --cask` lists it, and `brew install`
 does not install it again. A cask stays listed too when a person deletes its
 app. A setup tool of 2026 says that `brew reinstall --cask` installs the app of
-such a cask again. mpm 8.4.0 reads the installed casks from `brew list --cask`,
-so the restore does not install such a cask again: no test checked it.
+such a cask again. mpm 8.4.0 reads the installed casks from `brew list --cask`.
+On a server under macOS 27.3.1 with Homebrew 7.0.24, `check` found nothing to
+change once the app of `helium-browser` had moved out of `/Applications`. So the
+record reads the path of each app of a cask, which `brew info --cask --json=v2`
+gives in `target`, and runs `brew reinstall --cask` on a cask whose app is gone.
 
 The restore runs with a configuration file of its own, so the configuration of
 mpm on the machine does not change what a role installs.
@@ -1654,6 +1657,45 @@ class PackagesRecord(Record):
 
         return scope.facts.value(("packages", scope.account, tuple(managers)), read)
 
+    def _gone_apps(self, scope: Scope, casks: list[str]) -> set[str]:
+        """The casks of `casks` whose app is gone, though Homebrew lists them.
+
+        Homebrew 7.0.24 gives in `target` the path of each artifact that it
+        moves, like an app. A failure of `brew info`, like on a cask that
+        Homebrew no longer knows, leaves every cask out.
+        """
+        if not casks:
+            return set()
+        result = scope.target.run([
+            "/usr/bin/env",
+            f"PATH={MPM_PATH}",
+            BREW,
+            "info",
+            "--cask",
+            "--json=v2",
+            *casks,
+        ])
+        try:
+            document = json.loads(result.stdout) if result.ok else {}
+        except ValueError:
+            document = {}
+        apps = {
+            str(cask.get("token")): {
+                artifact["target"]
+                for artifact in cask.get("artifacts", ())
+                if isinstance(artifact, dict)
+                and "app" in artifact
+                and isinstance(artifact.get("target"), str)
+            }
+            for cask in document.get("casks", ())
+        }
+        paths = sorted(set().union(*apps.values()))
+        if not paths:
+            return set()
+        tests = scope.target.run_batch([("/bin/test", "-e", path) for path in paths])
+        gone = {path for path, test in zip(paths, tests, strict=True) if not test.ok}
+        return {cask for cask, targets in apps.items() if targets & gone}
+
     def resolve(self, scope: Scope) -> Outcome:
         gate = CHECKS["mpm"]
         if gate.test(scope) is not True:
@@ -1667,8 +1709,13 @@ class PackagesRecord(Record):
             if scope.facts.basics().get("mpm")
             else {}
         )
+        gone = self._gone_apps(
+            scope, sorted(set(wanted.get("cask", {})) & set(installed.get("cask", {})))
+        )
         missing: dict[str, dict[str, str]] = {}
         older: dict[str, dict[str, tuple[str, str]]] = {}
+        # The casks of the file that Homebrew lists with no app.
+        reinstall: set[str] = set()
         # The packages of the file that a formula record installs in this run.
         formulae: dict[str, str] = {}
         for manager, packages in wanted.items():
@@ -1685,6 +1732,9 @@ class PackagesRecord(Record):
                 if package not in found:
                     missing.setdefault(manager, {})[package] = version
                     continue
+                if manager == "cask" and package in gone:
+                    reinstall.add(package)
+                    continue
                 have = found[package]
                 if have and release_key(have) < release_key(version):
                     older.setdefault(manager, {})[package] = (have, version)
@@ -1696,7 +1746,7 @@ class PackagesRecord(Record):
         }
         if formulae:
             upgrades.setdefault("brew", {}).update(formulae)
-        if not missing and not upgrades:
+        if not missing and not upgrades and not reinstall:
             return scope.outcome(
                 self,
                 Status.OK,
@@ -1705,16 +1755,28 @@ class PackagesRecord(Record):
             )
         for manager, packages in (*missing.items(), *older.items()):
             scope.facts.planned.setdefault(("package", manager), set()).update(packages)
-        count = total - sum(len(packages) for packages in missing.values())
-        current = f"{count} installed" + "".join(
-            f", {package} ({manager}) at {have}"
-            for manager, packages in older.items()
-            for package, (have, _) in packages.items()
+        if reinstall:
+            scope.facts.planned.setdefault(("package", "cask"), set()).update(reinstall)
+        count = (
+            total - sum(len(packages) for packages in missing.values()) - len(reinstall)
+        )
+        current = (
+            f"{count} installed"
+            + "".join(
+                f", {package} ({manager}) at {have}"
+                for manager, packages in older.items()
+                for package, (have, _) in packages.items()
+            )
+            + "".join(
+                f", {package} (cask) with no app" for package in sorted(reinstall)
+            )
         )
         wishes = []
         steps = []
         synced = [
-            name for name in SYNCED_MANAGERS if name in missing or name in upgrades
+            name
+            for name in SYNCED_MANAGERS
+            if name in missing or name in upgrades or (name == "cask" and reinstall)
         ]
         if synced:
             steps.append(
@@ -1741,6 +1803,24 @@ class PackagesRecord(Record):
                         self.policy,
                     ),
                     input=restore_file(missing),
+                    timeout=RESTORE_TIMEOUT,
+                )
+            )
+        if reinstall:
+            wishes.append(
+                "reinstall " + ", ".join(f"{cask} (cask)" for cask in sorted(reinstall))
+            )
+            steps.append(
+                Step(
+                    (
+                        "/usr/bin/env",
+                        f"PATH={MPM_PATH}",
+                        "HOMEBREW_NO_AUTO_UPDATE=1",
+                        BREW,
+                        "reinstall",
+                        "--cask",
+                        *sorted(reinstall),
+                    ),
                     timeout=RESTORE_TIMEOUT,
                 )
             )
