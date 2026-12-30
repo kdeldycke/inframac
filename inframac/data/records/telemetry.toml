@@ -231,10 +231,36 @@ restart = ["Feedback Assistant"]
 # above at `0.0.0.0` and `::` in `/etc/hosts`, the uploads of Stocks failed, and
 # those of Weather still succeeded.
 #
+# On a server under macOS 27.3.1, in an account where the
+# `com.apple.networkserviceproxy` agent runs, each connection of Weather went
+# through a proxy of Apple: its log said
+# `Adding proxy masque Proxy: https://tether.edge.apple:443`. The configuration
+# of that agent holds a rule `edgetether_weather` for the app
+# `com.apple.weather`, which names `weather-analytics-events.apple.com` among 9
+# hosts. The proxy looks up the name of the host, so `/etc/hosts` does not
+# apply. The configuration also holds four IP addresses of the proxy. With
+# `tether.edge.apple` blocked too, Weather still uploaded its events, with
+# `status=204`. The rule for Stocks names 4 hosts of its data, not the host of its
+# events, and no rule names Notes.
+#
+# In a guest account, where a record turns that agent off, Weather connected
+# direct. With `weather-analytics-events.apple.com` blocked in `/etc/hosts`, each
+# upload failed with `Upload URLError; will retry`, and the forecasts still
+# loaded.
+#
+# No setting stopped the events of Weather. With *Share Mac Analytics* off, the
+# app logged `diagnostics consent is not given` and left out only the data of
+# the session. Its log said `TrackingConsent: has been allowed`, and its defaults
+# held no decision of the user. The key
+# `Settings.WeatherAnalytics.debugging.disable_analytics` of the
+# WeatherAnalytics framework did not stop the uploads, in the domain of the app
+# or in `com.apple.weather.internal`.
+#
 # ```{todo}
-# Find the host that Weather sends its events to, or a setting that stops the
-# events of the three apps. A block in `/etc/hosts` needs a record that adds
-# lines to that file, not one that replaces it.
+# Add a record kind that adds lines to `/etc/hosts`, not one that replaces the
+# file. Then block the hosts of the events of the three apps. The block of the
+# host of Weather works only in the accounts where
+# `com.apple.networkserviceproxy` is off.
 # ```
 
 # No location in the analytics of the Mac either: the row Mac Analytics of the
