@@ -16,6 +16,7 @@
 - **Breaking:** Retire the record `defaults:com.apple.Safari:WebAutomaticSpellingCorrectionEnabled` for its successor `defaults:NSGlobalDomain:WebAutomaticSpellingCorrectionEnabled`, which needs no full disk access. Update each `skip` and `after` pattern that names the old ID.
 - **Breaking:** Retire the record `defaults:com.apple.systempreferences:NSQuitAlwaysKeepsWindows`, which macOS 27.3.1 ignores, for its successor `defaults:NSGlobalDomain:NSQuitAlwaysKeepsWindows`, so that the apps of the `owner` accounts keep their windows when they quit. Update each `skip` and `after` pattern that names the old ID.
 - **Breaking:** Rename the records `defaults:com.apple.TextEdit:*` to `defaults:com.apple.TextEdit/com.apple.TextEdit:*`, so that the first document of a new account is plain text. Update each `skip`, `after` and `--only` pattern that names one of them.
+- **Breaking:** Rename the records `defaults:com.apple.mail:*` to `defaults:com.apple.mail/com.apple.mail:*`, which write in the container of Mail, so that Mail reads them. Update each `skip`, `after` and `--only` pattern that names one of them.
 - **Breaking:** Refuse a `closed` process name with a character that `pgrep` reads as a pattern, like a parenthesis, which matched no process.
 - **Breaking:** Replace the `console-user` fact of `facts` with `gui-accounts`, which lists each account with a graphical session.
 - Retire a record that a test proved wrong with the new `retired`, `successor` and `tested` keys, and run retired records again with `revive` in a machine file.

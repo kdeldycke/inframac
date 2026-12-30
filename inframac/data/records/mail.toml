@@ -50,19 +50,29 @@
 # its data in `~/Library/Mail/V10`, and the shared cache carries
 # `Envelope Index`: no test checked the vacuum.
 
-# A setup script of 2026 says that on macOS 26, `defaults write` failed for
+# Mail runs in a sandbox, and reads its preferences in its container alone. A
+# setup script of 2026 says that on macOS 26, `defaults write` failed for
 # `com.apple.mail` until Mail had its container, as `defaults` refuses the
-# domain of Contacts. The records of Mail name no container.
-#
-# ```{todo}
-# On a test Mac with macOS 27.3, apply the records of Mail in a new account
-# before Mail first opens. If they fail, give Mail a `container` record, like
-# the one of Contacts, and name that container in its records.
-# ```
+# domain of Contacts. On a laptop under macOS 27.3.1, the first login of a new
+# `owner` account created the container folder of Mail with no preferences
+# file. A record of `com.apple.mail` without `container` then wrote
+# `~/Library/Preferences/com.apple.mail.plist`. At its first start, Mail wrote
+# its preferences in its container with none of these keys, and `defaults` read
+# the container from then on. With this container record and the `container`
+# key, the records wrote the preferences folder of the container before the
+# first login. macOS took that folder as the container at that login, and Mail
+# kept the keys at its first start.
+[[container]]
+app = "com.apple.mail"
+process = "Mail"
+launch = false
+roles = ["desktop", "owner"]
+gates = ["full-disk-access"]
 
 # Disable inline attachments (just show the icons)
 [[defaults]]
 domain = "com.apple.mail"
+container = "com.apple.mail"
 key = "DisableInlineAttachmentViewing"
 value = true
 roles = ["desktop", "owner"]
@@ -80,6 +90,7 @@ restart = ["Mail"]
 # carries that value too.
 [[defaults]]
 domain = "com.apple.mail"
+container = "com.apple.mail"
 key = "SpellCheckingBehavior"
 value = "NoSpellCheckingEnabled"
 roles = ["desktop", "owner"]
@@ -89,6 +100,7 @@ restart = ["Mail"]
 # Show To/Cc label in message list
 [[defaults]]
 domain = "com.apple.mail"
+container = "com.apple.mail"
 key = "EnableToCcInMessageList"
 value = true
 roles = ["desktop", "owner"]
@@ -98,6 +110,7 @@ restart = ["Mail"]
 # Add the keyboard shortcut ⌘ + Enter to send an email in `Mail.app`
 [[defaults]]
 domain = "com.apple.mail"
+container = "com.apple.mail"
 key = "NSUserKeyEquivalents"
 merge = true
 roles = ["desktop", "owner"]
@@ -188,6 +201,7 @@ Send = "@\u21a9"
 # ```
 [[defaults]]
 domain = "com.apple.mail"
+container = "com.apple.mail"
 key = "DraftsViewerAttributes"
 merge = true
 roles = ["desktop", "owner"]
