@@ -704,6 +704,13 @@ roles = ["workstation"]
 # one that is not a link aside, before it writes its links again. No test
 # checked a restart.
 #
+# A change of 2015 to a configuration tool adds a final newline to its file of
+# `/etc/paths.d`, and says that without it, OS X set a wrong `PATH`. On macOS
+# 27.3.1, `path_helper -s` read the last line of a file of `paths` or `paths.d`
+# that had no final newline, as it read a line with one. The test set
+# `PATH_HELPER_ROOT` to a test folder, so that `path_helper` read these files
+# there in place of `/etc`.
+#
 # A setup script of 2013 renamed `/etc/zshenv` to `/etc/zshrc` when that file
 # existed, to fix what it calls a bug of the zsh environment of OS X: that file
 # ran `path_helper`, and every zsh reads it. The script dropped that step in

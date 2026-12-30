@@ -542,6 +542,25 @@ roles = ["owner"]
 # `hdiutil detach` prints the same warning with `diskutil eject`. With `-quiet`,
 # `hdiutil attach` printed nothing. The usage of `diskutil image attach` also
 # lists a `--nobrowse` option of its own.
+#
+# A report of November 2026 says that this warning broke the install of an app
+# from a disk image on macOS 27.2.1. The tool read the output of
+# `hdiutil mount -plist -nobrowse -readonly -mountrandom /tmp` with its standard
+# error, and the parse failed with
+# `Malformed XML: Extra content at the end of the document`. A reply says that
+# before macOS 27.2, `diskutil image attach` waits on a prompt of the GUI for a
+# disk image with a license agreement. In Homebrew 7.0.24, a comment of its code
+# says the same, and that `diskutil image` ignores its standard input before
+# that version. So Homebrew attaches a disk image with `diskutil image attach`
+# from macOS 27.2 only. No test checked it.
+#
+# The manual page of `diskutil` of macOS 27.3.1 says that macOS 13.0 added its
+# `image` verb, which attaches disk images, and that macOS 14.0 added the
+# creation and the resize of disk images. It gives `diskutil image attach` no
+# option like `-mountrandom` of `hdiutil`. With `--mountPoint`, the attach fails
+# for a disk image that holds more than one volume to mount. A reply says that
+# the manual page of macOS 13 gives the options of `diskutil image` with one
+# dash, like `-readOnly`.
 
 # A setup of 2026 sets `FKAppearanceMode` of `com.apple.finder` to 1. No system
 # binary of macOS 27.3.1 carries that key, so the write changes nothing.
