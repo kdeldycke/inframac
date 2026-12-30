@@ -719,6 +719,48 @@ def test_remove_restarts_the_preferences_daemon(invoke, guest_inventory):
     assert len(commands) - 1 > deletion
 
 
+def test_remove_takes_the_account_out_of_the_lists_of_the_login_window(
+    invoke, guest_inventory
+):
+    """`sysadminctl -deleteUser` leaves the name in `RecentUsers` and in
+    `FirstLogins` of the login window: remove writes each list without it, after
+    the deletion, and keeps the other keys."""
+    path, mac = guest_inventory
+    path.write_text(
+        with_block(ORCHARD, "bob", block(share=None, node_keys=())), encoding="UTF-8"
+    )
+    mac.users["bob"] = False
+    domain = "/Library/Preferences/com.apple.loginwindow"
+    mac.domains[domain] = {
+        "AccountInfo": {
+            "FirstLogins": {"alice": 1, "bob": 1},
+            "MaximumUsers": 6,
+            "OnConsole": {},
+        },
+        "RecentUsers": ["bob", "alice"],
+    }
+    result = invoke(inframac, "account", "remove", "orchard", "bob", "--yes")
+    assert result.exit_code == 0, result.output
+    assert mac.domains[domain] == {
+        "AccountInfo": {
+            "FirstLogins": {"alice": 1},
+            "MaximumUsers": 6,
+            "OnConsole": {},
+        },
+        "RecentUsers": ["alice"],
+    }
+    commands = [call.argv for call in mac.calls if call.root]
+    deletion = commands.index(("/usr/sbin/sysadminctl", "-deleteUser", "bob"))
+    writes = [
+        index
+        for index, argv in enumerate(commands)
+        if argv[:3] == ("/usr/bin/defaults", "write", domain)
+    ]
+    assert len(writes) == 2
+    assert min(writes) > deletion
+    assert commands[-1][:2] == ("/bin/launchctl", "kickstart")
+
+
 def test_remove_deletes_an_account_with_no_session(invoke, guest_inventory):
     path, mac = guest_inventory
     path.write_text(

@@ -52,6 +52,7 @@ from ..ops.accounts import (
     PREFERENCES_DAEMON,
     SYSADMINCTL,
     AccountRecord,
+    login_window_commands,
     share_group_commands,
 )
 from ..ops.defaults import DEFAULTS, parse_export
@@ -742,9 +743,9 @@ def remove(
     `sysadminctl` deletes it, with its home folder unless --keep-home. Then
     `dscl` deletes the group of the share of its Public folder, which each
     account is a member of, and launchd ends the domain of its user ID, with the
-    agents that run there. Last,
-    launchd restarts the daemon of preferences, which kept a source for the
-    account. The files stay in the backups and the snapshots until those expire. The
+    agents that run there. `defaults` takes its name out of the lists of the
+    login window. Last, launchd restarts the daemon of preferences, which kept a
+    source for the account. The files stay in the backups and the snapshots until those expire. The
     signatures of its devices stay in the tailnet: without the share, they
     reach nothing. Exit with 1 when a step fails.
     """
@@ -792,23 +793,23 @@ def remove(
                     # run on as that user ID. The bootout ends them, and exits 0
                     # for a domain that is gone.
                     ((LAUNCHCTL, "bootout", f"user/{uid}"), NO_SESSION),
-                    # The daemon of preferences keeps a source for the deleted
-                    # account, which slows down each later login: see
-                    # `PREFERENCES_DAEMON`.
-                    (
-                        (LAUNCHCTL, "kickstart", "-k", PREFERENCES_DAEMON),
-                        frozenset({0}),
-                    ),
                 ]
                 for argv, codes in steps:
-                    result = target.run(argv, root=True)
-                    if result.returncode not in codes:
-                        echo(
-                            f"{machine.name}: {argv[0]} failed:"
-                            f" {(result.stdout + result.stderr).strip()[:300]}",
-                            err=True,
-                        )
-                        ctx.exit(1)
+                    _run_step(ctx, target, machine.name, argv, codes)
+                # Read after the delete, so that each list holds what the logout
+                # of the account wrote.
+                for argv in login_window_commands(target, name):
+                    _run_step(ctx, target, machine.name, argv, frozenset({0}))
+                # The daemon of preferences keeps a source for the deleted
+                # account, which slows down each later login: see
+                # `PREFERENCES_DAEMON`.
+                _run_step(
+                    ctx,
+                    target,
+                    machine.name,
+                    (LAUNCHCTL, "kickstart", "-k", PREFERENCES_DAEMON),
+                    frozenset({0}),
+                )
                 echo(f"{machine.name}: deleted the account {name}.", err=True)
             else:
                 echo(f"{machine.name}: no account {name} to delete.", err=True)
@@ -821,6 +822,25 @@ def remove(
         raise UsageError(str(ex), ctx=ctx) from None
     echo(f"{path.name}: removed the block of {name}.", err=True)
     if failed:
+        ctx.exit(1)
+
+
+def _run_step(
+    ctx: Context,
+    target: Target,
+    machine: str,
+    argv: tuple[str, ...],
+    codes: frozenset[int],
+) -> None:
+    """Run one step of `remove` as root, and exit with 1 when it ends with a code
+    out of `codes`."""
+    result = target.run(argv, root=True)
+    if result.returncode not in codes:
+        echo(
+            f"{machine}: {argv[0]} failed:"
+            f" {(result.stdout + result.stderr).strip()[:300]}",
+            err=True,
+        )
         ctx.exit(1)
 
 

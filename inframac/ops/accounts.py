@@ -265,6 +265,7 @@ from xml.parsers.expat import ExpatError
 from ..engine.plan import Status, Step
 from ..engine.records import Record
 from ..transport.base import LAUNCHCTL
+from .defaults import DEFAULTS, parse_export, typed_value
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -304,6 +305,16 @@ for a record that did not exist, with `DS Error: -14009 (eDSUnknownNodeName)`.""
 SHARE_KEYS: Final = ("directory_path", "sharepoint_group_id")
 """The keys of a share in `/SharePoints` that name its folder and the
 `GeneratedUID` of its group."""
+
+LOGIN_WINDOW: Final = "/Library/Preferences/com.apple.loginwindow"
+"""The domain where the login window lists the accounts that logged in.
+
+On macOS 27.3.1, the name of each account that logs in goes to the head of
+`RecentUsers`. The account tracking of the login window, which feeds Core
+Analytics, adds it to `FirstLogins` of `AccountInfo` at its first login.
+`sysadminctl -deleteUser` leaves the name in both lists, in a file that each
+account can read: on a server, `RecentUsers` held 124 names, most of them of
+deleted accounts."""
 
 PREFERENCES_DAEMON: Final = "system/com.apple.cfprefsd.xpc.daemon"
 """The service of the `cfprefsd` daemon, which `account remove` restarts after
@@ -554,6 +565,45 @@ def _records(result: CommandResult) -> list[dict[str, list[str]]]:
         msg = f"dscl printed no property list: {result.stdout.strip()[:200]}"
         raise LookupError(msg) from None
     return [record for record in records if isinstance(record, dict)]
+
+
+def login_window_commands(target: Target, name: str) -> list[tuple[str, ...]]:
+    """The commands that take the account `name` out of the lists of
+    `LOGIN_WINDOW`, to run after the delete of the account.
+
+    Each command writes a copy of a list that names the account, without its
+    name. The other keys of `AccountInfo` stay as the login window wrote them.
+    """
+    result = target.run((DEFAULTS, "export", LOGIN_WINDOW, "-"), root=True)
+    if not result.ok:
+        return []
+    try:
+        domain = parse_export(result.stdout)
+    except (TypeError, ValueError):
+        return []
+    commands: list[tuple[str, ...]] = []
+    recent = domain.get("RecentUsers")
+    if isinstance(recent, list) and name in recent:
+        kept = [user for user in recent if user != name]
+        commands.append((
+            DEFAULTS,
+            "write",
+            LOGIN_WINDOW,
+            "RecentUsers",
+            *typed_value(kept),
+        ))
+    info = domain.get("AccountInfo")
+    first = info.get("FirstLogins") if isinstance(info, dict) else None
+    if isinstance(info, dict) and isinstance(first, dict) and name in first:
+        others = {user: value for user, value in first.items() if user != name}
+        commands.append((
+            DEFAULTS,
+            "write",
+            LOGIN_WINDOW,
+            "AccountInfo",
+            *typed_value({**info, "FirstLogins": others}),
+        ))
+    return commands
 
 
 def new_uid(scope: Scope, name: str) -> int:
