@@ -7,7 +7,14 @@
 # up to 3, and writes 5: no test checked what a value above 3 changes.
 #
 # A setup script of 2025 writes 3, and says that the change applies only after a
-# restart: no test checked it.
+# restart. On a laptop under macOS 27.3.1, `hidutil property --get
+# HIDMouseAcceleration` gave 65536 times the value of this key for most HID
+# services, at the next login, or at once after `activateSettings -u`.
+#
+# The keys of the keyboard, the mouse and the trackpad act on the drivers of the
+# Mac, not on one session. On that laptop, an account that held no key for the
+# speeds and the key repeat kept the values of the account before it, across a
+# logout and a new login at the screen: no test checked a restart.
 #
 # A list of `defaults` commands gives the ten stops of the slider
 # *Tracking speed* of the Mouse settings: 0, 0.125, 0.5, 0.6875, 0.875, 1, 1.5,
@@ -31,10 +38,10 @@
 # shared cache carry `HIDMouseAcceleration`.
 #
 # ```{todo}
-# On a test Mac with macOS 27.3, in an `owner` account, move the slider
-# *Tracking speed* of the Mouse settings to its first stop, then apply this
-# record, and log out and in. If the pointer still moves at the speed of the
-# first stop, retire this record, with that result in `tested`.
+# On a Mac with macOS 27.3 and a mouse, in the `owner` account at the screen, move
+# the slider *Tracking speed* of the Mouse settings to its first stop, then apply
+# this record. If the pointer still moves at the speed of the first stop, retire
+# this record, with that result in `tested`.
 # ```
 [[defaults]]
 domain = "NSGlobalDomain"
@@ -141,6 +148,20 @@ roles = ["owner"]
 # these records. `check` compares the types, so it reports a change for the
 # integer 1: no test checked which type the Trackpad settings write.
 #
+# On a laptop under macOS 27.3.1, the driver of the trackpad took `Clicking`
+# alone, and the switch *Tap to click* of the Trackpad settings showed
+# `com.apple.mouse.tapBehavior` alone, from the global domain of the current host,
+# then from that of any host. With `Clicking` at `false` and `tapBehavior` at 1, a
+# new System Settings showed the switch on. With `Clicking` at `true` and no
+# `tapBehavior`, or with 0 for the current host, it showed the switch off, and
+# *Click with Two Fingers* for *Secondary click*. So these records write both keys.
+#
+# A write of `Clicking` changed nothing in the driver after 2 seconds, and
+# `activateSettings -u` applied it at once. The switch of open Trackpad settings
+# did not move. When a guest with tap to click off logged in to a virtual session
+# of Screen Sharing, the driver turned it off for the account at the screen too,
+# and an unlock of its session did not turn it on again.
+#
 # From 2019 to 2020, the same script also writes `Clicking` to
 # `com.apple.AppleBluetoothMultitouch.trackpad`, with no `driver` in the
 # domain. No system binary of macOS 27.3.1 carries that domain, so the write
@@ -155,7 +176,7 @@ roles = ["owner"]
 # the trackpad, and no `com.apple.mouse.tapBehavior`. It says that the keys of
 # the trackpad that it writes apply only after a new login or a restart. It
 # also says that tap to click then works while the checkbox *Tap to click*
-# stays off: no test checked it.
+# stays off, as measured above.
 #
 # A preferences tool says in notes of May 2018 that the Trackpad pane of System
 # Preferences writes the settings of the built-in trackpad, of a Bluetooth
@@ -163,22 +184,16 @@ roles = ["owner"]
 # both domains of the trackpad, a tap clicked, but the pane showed
 # *Tap to click* off until `com.apple.mouse.tapBehavior` was 1 in the global
 # domain of the current host. They also say that the same key in the global
-# domain of any host was not needed: no test checked these claims.
+# domain of any host was not needed.
 #
 # A report of December 2023 on macOS 13 says that `Clicking` of
 # `com.apple.AppleMultitouchTrackpad` at 1 turns tap to click on, with 0 as the
 # default. It says that *Tap to click* of the Trackpad settings, when turned
 # off, also sets `Dragging` and `DragLock` to 0, the keys of the drag with a
-# tap and of the drag lock in the trackpad options of Accessibility. It also
-# says that a write of these keys with `defaults` changed nothing before a
-# restart. A reply of March 2026 says that `activateSettings -u`, in the
-# `Resources` of the private framework `SystemAdministration`, applies them at
-# once, while the Trackpad settings keep showing the old state. On macOS
-# 27.3.1, `activateSettings` carries `TrackpadThreeFingerDrag`, and a scan
-# cannot tell for `Clicking`, a key of 8 bytes: no test checked the reply. A
-# report of June 2023 says that on a MacBook with no battery, the Trackpad
-# settings can show only a search for Bluetooth trackpads, so that `defaults`
-# is the only way to set tap to click.
+# tap and of the drag lock in the trackpad options of Accessibility. A report of
+# June 2023 says that on a MacBook with no battery, the Trackpad settings can show
+# only a search for Bluetooth trackpads, so that `defaults` is the only way to set
+# tap to click.
 #
 # A setup playbook of 2020, for macOS 10.14 and 10.15, writes `Clicking` and
 # `Dragging` of `com.apple.AppleMultitouchTrackpad` in a new account before its
@@ -190,10 +205,11 @@ roles = ["owner"]
 #
 # On a laptop under macOS 27.3.1, `inframac account add` wrote `Clicking` as the
 # boolean `true` in both domains, before the first login of a new `owner`
-# account. At that login, a process wrote `Dragging` and `DragLock` as the
-# integer 0, and `TrackpadThreeFingerDrag` as `false`, in both domains, and left
-# `Clicking` at `true`. Then `ioreg -l` showed `"Clicking"=Yes` in the
-# preferences of the trackpad driver.
+# account. At that login, `activateSettings`, which `loginwindow` runs at each
+# login, wrote `Dragging` and `DragLock` as the integer 0, and
+# `TrackpadThreeFingerDrag` as `false`, in both domains, and left `Clicking` at
+# `true`. Then `ioreg -l` showed `"Clicking"=Yes` in the preferences of the
+# trackpad driver.
 #
 # ```{todo}
 # On a test Mac with macOS 27.3, add an `owner` account with
@@ -445,10 +461,10 @@ roles = ["owner"]
 # The settings also showed *Click or Tap with Two Fingers* for 2, `true`, 1 and
 # `true`, a mix that no choice writes. With `TrackpadRightClick` at `true` in
 # `com.apple.driver.AppleBluetoothMultitouch.trackpad` alone, they showed
-# *Off*. So these records write both domains, like those of `Clicking`. After
-# `apply` wrote them, the settings showed their choice at once, but the
+# *Off*. So these records write both domains, like those of `Clicking`. After a
+# write of these keys, the settings showed their choice at once, but the
 # IORegistry kept the values of the last choice until the next login of the
-# account.
+# account, or until `activateSettings -u` ran.
 [[defaults]]
 domain = "com.apple.driver.AppleBluetoothMultitouch.trackpad"
 key = "TrackpadCornerSecondaryClick"
@@ -565,9 +581,9 @@ roles = ["owner"]
 # trackpad, so that no setting of macOS gives them opposite directions.
 #
 # Setup scripts of 2020 and 2026 apply a change of this key with no new login,
-# with `activateSettings -u`. On macOS 27.3.1, that program carries the keys of
-# the trackpad, the mouse and the modifier keys, but not this key, which the
-# Mouse and Trackpad panes and Control Center carry: no test checked the claim.
+# with `activateSettings -u`. On macOS 27.3.1, that program applies the keys of
+# the trackpad, the mouse and the modifier keys, but does not carry this key, which
+# the Mouse and Trackpad panes and Control Center carry: no test checked the claim.
 #
 # A setup script of August 2026 for shared Macs under macOS 15.7.4 writes this
 # key to `false` with `defaults write -g`. It says that an app that was open
@@ -829,10 +845,11 @@ roles = ["owner", "admin", "guest"]
 
 # A fast key repeat in every account: a repeat every 1/60 s, after 10/60 s. The
 # person who manages a Mac types in its `admin` account too, and at its login
-# window, which the `base` role sets to the same rate. A change of these keys
-# applies at the next login. A report on macOS 26 says so, and on a laptop under
-# macOS 27.3.1, a write during a session changed neither the values of `hidutil`
-# nor the sliders of the Keyboard settings until the next login.
+# window, which the `base` role sets to the same rate. A report on macOS 26 says
+# that a change of these keys applies at the next login. On a laptop under macOS
+# 27.3.1, a write during a session changed neither the values of `hidutil` nor the
+# sliders of the Keyboard settings until then, and `activateSettings -u` gave both
+# values to `hidutil` at once.
 #
 # On a desktop under macOS 27.3.1, with these values, `hidutil property --get`
 # gave 16666666 for `HIDKeyRepeat` and 166666666 for `HIDInitialKeyRepeat`, in
@@ -880,10 +897,17 @@ roles = ["owner", "admin", "guest"]
 # macOS 27.3.1, 2 and 15 gave *Fast* and *Short*: no test checked the other
 # ends.
 #
+# On a server under macOS 27.3.1, with these two values, no key that a viewer of
+# Screen Sharing held repeated: from 80 ms to 2 s, each gave one letter, in the
+# virtual session of a guest and in the session at the screen. Six key-down
+# messages in a row gave six letters. So the viewer repeats a held key itself,
+# and the two values act on a keyboard of the Mac alone. A text of 127
+# characters, typed at the pace of a hand, came out with no double letter.
+#
 # ```{todo}
-# In a new `guest` account on a test Mac with macOS 27.3, type a few hundred
-# characters at a normal pace, and count the letters that appear twice. If some
-# do, give the `guest` role slower values.
+# In a new `guest` account, at the keyboard of a test Mac with macOS 27.3, type
+# a few hundred characters at a normal pace, and count the letters that appear
+# twice. If some do, give the `guest` role slower values.
 # ```
 #
 # A dotfiles repository of December 2026 says that on macOS 27, the keyboard
@@ -953,17 +977,22 @@ roles = ["owner", "admin", "guest"]
 # page of HID, plus the usage ID of the key: `0x700000039` for Caps Lock,
 # `0x700000029` for Escape, `0x7000000E7` for the right Command key and
 # `0x7000000E4` for the right Control key. On macOS 27.3.1, the manual page of
-# `hidutil` calls it a debug utility of the HID event system, and the shared
-# cache carries `UserKeyMapping`: no test checked the mapping. On macOS 27.3.1,
-# `hidutil property --get UserKeyMapping` prints the mapping of each service of
-# the HID event system, by its registry ID, and `(null)` for a service with no
-# mapping.
+# `hidutil` calls it a debug utility of the HID event system.
+#
+# On a laptop under macOS 27.3.1, `hidutil property --set` with Caps Lock mapped to
+# Escape set the mapping on 169 of 177 services of the HID event system: from the
+# session of the account, over SSH with no session, and as root. Then
+# `hidutil property --get UserKeyMapping` printed a header line of `RegistryID`,
+# `Key` and `Value`, and each service by its registry ID, with an array over
+# several lines, or `(null)` for the 8 others. The mapping lasted across a logout
+# and a new login. An empty array cleared it, and each service then printed `(` and
+# `)` on two lines. No test pressed the key.
 #
 # Another setup script of 2026 maps Caps Lock to the left Control key,
 # `0x7000000E0`, with a launch agent of the same kind. To check the mapping, it
 # searches the output of `hidutil property --get UserKeyMapping` for
-# `HIDKeyboardModifierMappingDst = 30064771296`, the same value in decimal: no
-# test checked that output.
+# `HIDKeyboardModifierMappingDst = 30064771296`, the same value in decimal, which
+# macOS 27.3.1 prints in this form.
 #
 # A dotfiles repository of July 2026 converted that output with
 # `plutil -convert json`, to keep the other mappings when it set its own. On
@@ -1006,11 +1035,8 @@ roles = ["owner", "admin", "guest"]
 #
 # A setup tool of 2026 also says that a restart clears the mapping. It clears
 # the mapping itself with an empty array. It says that `hidutil` prints either
-# one value or a table with one value per service. It takes both `(null)` and
-# an empty array, which prints as `(` and `)` on two lines, as no mapping. On a
-# laptop under macOS 27.3.1, the output started with a header line of
-# `RegistryID`, `Key` and `Value`, then held one line per service, each with
-# `(null)`. No test checked the output after a write.
+# one value or a table with one value per service, and it takes both `(null)` and
+# an empty array as no mapping.
 #
 # A setup of 2024 sets its mapping again at each wake and unlock, and every 600
 # seconds from a LaunchDaemon. It says that a keyboard connected after
@@ -1028,13 +1054,21 @@ roles = ["owner", "admin", "guest"]
 #
 # A setup script of 2014 sets Caps Lock to *No Action* in the *Modifier Keys*
 # sheet of the Keyboard pane. It drives System Preferences with System Events:
-# it types keys, with fixed delays between them. The Keyboard settings of macOS
-# 27.3.1 hold both names. On that version, the shared cache carries
-# `com.apple.keyboard.modifiermapping`, in a list of keys of the mouse, the
-# trackpad and the keyboard that also holds `com.apple.keyboard.fnState`,
-# `InitialKeyRepeat` and `KeyRepeat`. On a Mac under that version, neither the
-# global domain nor that of the current host held a key that starts with that
-# name: no test checked where the sheet writes its mapping.
+# it types keys, with fixed delays between them.
+#
+# On a laptop under macOS 27.3.1, that sheet, in Keyboard > Keyboard Shortcuts,
+# offered Caps Lock, Control, Option, Command, Globe, Escape and No Action for each
+# key. It wrote Caps Lock as Control to
+# `com.apple.keyboard.modifiermapping.1452-835-0`, in the global domain of the
+# current host: an array of one dictionary, with `HIDKeyboardModifierMappingSrc` at
+# 30064771129 and `HIDKeyboardModifierMappingDst` at 30064771300. In
+# `hidutil list`, the internal keyboard of that laptop had the vendor ID `0x5ac`
+# and the product ID `0x343`: 1452 and 835. The same key written with
+# `defaults -currentHost` reached the driver at the next login, or at once after
+# `activateSettings -u`, which also applied its removal. `ioreg -l` showed the
+# mapping in `HIDKeyboardModifierMappingPairs`, where
+# `hidutil property --get HIDKeyboardModifierMappingPairs` printed `(null)` for
+# each service.
 #
 # A dotfiles repository of 2026 keeps Caps Lock as *Caps Lock* in that sheet.
 # It says that otherwise, an app cannot make Caps Lock a Hyper key, which
@@ -1063,7 +1097,7 @@ roles = ["owner", "admin", "guest"]
 # already holds a key of that kind, it writes to that key. Else, it reads the
 # product ID from the line of `Apple Internal Keyboard` in `hidutil list` with
 # the usage page 1 and the usage 6. It puts 0 in place of the location ID, as
-# it says that macOS does. On a laptop under macOS 27.3.1, that line showed
+# it says that macOS does. On another laptop under macOS 27.3.1, that line showed
 # `0x0` as the product ID, so the script writes `1452-0-0`. The I/O registry of
 # that laptop held no `VendorID` and no `ProductID` for that keyboard: no test
 # checked which key macOS reads for it.
@@ -1100,18 +1134,16 @@ roles = ["owner", "admin", "guest"]
 # Globe in place. On macOS 26.7.1, it says, `hidutil property --set` with
 # `HIDKeyboardModifierMappingPairs` changed nothing, while `UserKeyMapping` took
 # effect at once, and the keyboard filter of HID applies `UserKeyMapping` after
-# the modifier mapping. On macOS 27.3.1, `IOHIDKeyboardFilter.plugin`,
-# `/usr/libexec/hidd`, `activateSettings` and `KeyboardSettings.appex` carry
-# `HIDKeyboardModifierMappingPairs`. On a laptop under that version, with no
-# modifier mapping, `hidutil property --get HIDKeyboardModifierMappingPairs`
-# printed `(null)` for each service. No test checked a write.
+# the modifier mapping: no test checked these claims.
 #
 # The same repository says that a change of `UserKeyMapping` while a modifier
 # key is down leaves that key down, as its release then comes from another key.
 # It also says that a restart of the keyboard service, like at a wake, drops the
 # mapping that `hidutil` set. It says that the keyboard filter drops the mapping
 # of a process that has neither the Input Monitoring access nor an entitlement
-# of Apple, while `hidutil` still exits with 0. No test checked these claims.
+# of Apple, while `hidutil` still exits with 0. On macOS 27.3.1, a mapping that
+# `hidutil` set over SSH reached the services, as above: no test checked the other
+# claims.
 
 # A setup of 2023 writes `~/Library/KeyBindings/DefaultKeyBinding.dict`, which
 # adds to the key bindings of the Cocoa text system. It stops the alert sound of
@@ -1186,7 +1218,10 @@ roles = ["owner", "admin", "guest"]
 # an arrow key. It applies a change with no new login through
 # `activateSettings -u`, in
 # `/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources`.
-# On macOS 27.3.1, that program carries `AppleSymbolicHotKeys`.
+# On a laptop under macOS 27.3.1, that program turned the shortcut 28 off at once,
+# after a write of its entry with `enabled` at `false`. After a removal of the
+# entry, the shortcut stayed off until the next login.
+#
 # A setup of 2026 measured on macOS 26.6.2 that the window server keeps the
 # shortcuts that it loaded at login: after a write of 61, the old shortcut
 # stayed until `activateSettings -u` ran. Its test reads the shortcuts that the
