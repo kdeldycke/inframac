@@ -124,9 +124,21 @@ roles = ["base"]
 # first start of a mail client by 5 to 30 seconds, and each start while
 # offline.
 #
+# On a laptop under macOS 27.3.1, on Wi-Fi with 3 search domains and 5
+# resolvers, `getaddrinfo` on the bare `LocalHostName` of the Mac returned in
+# 11 ms and sent 4 unicast DNS queries, the name under each search domain. On
+# the same name with `.local`, it returned in 3 ms and sent no packet: the mDNS
+# responder of the Mac answered for its own name. So `.local` drops the unicast
+# DNS queries that would each wait for a timeout with no network. A bare name
+# that no zone holds failed in 77 ms with 12 DNS queries and no mDNS; the same
+# name with `.local` failed in 5002 ms, the full mDNS wait, since no responder
+# answered. So a `.local` lookup of a name that the Mac does not advertise is
+# slow, where a lookup of its own name is not.
+#
 # ```{todo}
 # On a Mac with macOS 27.3 and no network, time `getaddrinfo` on the `HostName`
-# of the Mac, with and without `.local` at its end. If the name without
+# of the Mac, with and without `.local` at its end: the online test did not
+# show the wait, which needs the DNS queries to time out. If the name without
 # `.local` waits for seconds, end each `HostName` with `.local`.
 # ```
 [[machine-name]]
