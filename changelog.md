@@ -80,7 +80,7 @@
 - Turn off the telemetry of Wrangler in every account of each desktop.
 - Block the usage events that Stocks sends to Apple, with two lines in `/etc/hosts` on every Mac.
 - Delete the entries of the caches of Helium and Safari, and the crash reports, that changed more than 30 days ago, in every account.
-- Delete the logs of the macOS audit after 60 days, or once they take more than 5 GB, on each workstation that has the audit on.
+- Delete the logs of the macOS audit after 30 days, or once they take more than 200 GB, on each workstation that has the audit on.
 - Upgrade Helium to `0.23.4.1` on each desktop.
 - Upgrade meta-package-manager to `8.4.0` on every Mac.
 - Upgrade Aerial to `4.2.0`, CodexBar to `0.87.0`, IINA to `1.5.2` and mpm.app to `0.2.0` on each workstation.

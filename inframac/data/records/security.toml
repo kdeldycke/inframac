@@ -844,18 +844,19 @@ roles = ["workstation"]
 # `audit_control(5)` says that the audit is off since macOS 14.0, and that
 # turning it on also takes `launchctl enable system/com.apple.auditd` as root
 # and a restart. The lines are the defaults that this page lists, with one
-# change: `expire-after` goes from `10M` to the value of the CIS baselines of
-# mSCP. `auditd` then deletes a log once it is older than 60 days, or once the
-# logs take more than 5 GB.
+# change: `expire-after` goes from `10M` to `30d OR 200G`. `auditd` then deletes
+# a log once it is older than 30 days, or once the logs take more than 200 GB.
 #
 # A change of this file waits for two commands, as root: `audit -s` makes
 # `auditd` read the file again, and `audit -e` deletes the logs past the new
 # limits.
 #
-# On a laptop under macOS 27.3.1, the logs took about 14 GB a day with
-# `flags:lo,aa,ad,fd,fm,-all,^-fa,^-fc,^-cl`. `expire-after:30d`, with no limit
-# on the size, left 433 GB of them in `/var/audit`. With `14d OR 200G`, the two
-# commands freed about 200 GB in under three minutes.
+# The CIS baselines of mSCP ask for `60d OR 5G`. On a laptop under macOS 27.3.1
+# with `flags:lo,aa,ad,fd,fm,-all,^-fa,^-fc,^-cl`, the logs took about 2 GB an
+# hour in use, so 5 GB would hold less than three hours of them. There,
+# `expire-after:30d`, with no limit on the size, left 433 GB in `/var/audit`.
+# With `14d OR 200G`, the two commands freed about 200 GB in under three
+# minutes.
 #
 # The file of older versions of macOS also holds four lines for the masks of the
 # audit sessions, like `member-clear-sflags-mask:has_authenticated`. The SDK of
@@ -871,7 +872,7 @@ minfree:5
 naflags:lo,aa
 policy:cnt,argv
 filesz:2M
-expire-after:60d OR 5G
+expire-after:30d OR 200G
 """
 mode = "440"
 owner = "root"
