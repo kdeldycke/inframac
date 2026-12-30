@@ -2354,6 +2354,12 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 description = "Part of Screen Sharing in a session."
 
+[agent."com.apple.tcc.AuthorizationPromptService"]
+program = "/System/Library/CoreServices/AuthorizationPromptService.app/Contents/MacOS/AuthorizationPromptService"
+starts = ["on demand"]
+added = "27.3.1"
+description = "Draws the prompt of an app that asks to track the person, and the privacy prompts that carry a recommendation of an organization."
+
 [agent."com.apple.tccd"]
 # On a server under macOS 27.2.1, with SIP on, it held 41 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/TCC.framework/Support/tccd"

@@ -24,6 +24,8 @@ from inframac.catalog import (
 )
 from inframac.engine.run import bundled_records
 from inframac.ops.launchd import (
+    KINDS,
+    SURVEY_SCRIPT,
     Plist,
     Process,
     Survey,
@@ -471,6 +473,12 @@ def test_service_is_running_reads_only_the_top_level_state(
         ("/bin/launchctl", "print", "system/org.example"), returncode, output, ""
     )
     assert service_is_running(result) is expected
+
+
+def test_each_folder_of_the_scan_has_a_kind():
+    """The scan would list the services of a folder with no kind as daemons."""
+    folders = re.findall(r"/(?:Library/Apple/)?System/Library/Launch\w+", SURVEY_SCRIPT)
+    assert sorted(folders) == sorted(KINDS)
 
 
 def test_parse_survey_splits_the_parts_of_the_script():

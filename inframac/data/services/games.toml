@@ -30,6 +30,12 @@ starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
 
+[agent."com.apple.GameOverlayUI"]
+program = "/System/Library/CoreServices/GameOverlayUI.app/Contents/MacOS/GameOverlayUI"
+starts = ["on demand"]
+added = "27.3.1"
+description = "Draws the Game Overlay, with the friends, the controls and Game Mode."
+
 [agent."com.apple.GamePolicyAgent"]
 program = "/usr/libexec/GamePolicyAgent"
 starts = ["on an event", "on demand"]

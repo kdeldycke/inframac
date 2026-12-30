@@ -2,6 +2,16 @@ name = "Accessibility and speech"
 does = "Accessibility features, speech recognition, and speech synthesis with its voices."
 cost = "VoiceOver, Zoom, Live Captions, spoken content and dictation stop, also for a Screen Sharing user."
 
+[agent."com.apple.AccessibilityUIServer"]
+# On macOS 27.3.1, it loads its parts from `/System/Library/AccessibilityBundles`, like `AXMotionCuesServer`, `BrailleUI` and `AXNameRecognitionPluginService`. On a laptop, [`com.apple.universalaccessd`](com.apple.universalaccessd.md) started it at each login, for `AXGuestPassServer`. 4 to 15 minutes later, it loaded `AXAggregateStatisticsServer`. This part carries an event name for each accessibility feature, like `com.apple.accessibility.reduce.motion`, and calls `AnalyticsSendEvent`.
+#
+# On that laptop, `footprint` gave 15 to 18 MB for it in each of 5 sessions.
+program = "/System/Library/CoreServices/AccessibilityUIServer.app/Contents/MacOS/AccessibilityUIServer"
+starts = ["on demand"]
+added = "27.3.1"
+first-seen = "27.3.1"
+description = "Loads the accessibility features that draw on the screen, like the motion cues, and reports which features are in use."
+
 [agent."com.apple.AccessibilityVisualsAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 72 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/AccessibilitySupport.framework/Versions/A/Resources/AccessibilityVisualsAgent.app/Contents/MacOS/AccessibilityVisualsAgent"

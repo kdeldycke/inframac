@@ -211,6 +211,12 @@ sessions = ["Aqua"]
 added = "27.0.1"
 description = "Predicts the discovery of audio accessories."
 
+[agent."com.apple.sharing.airdropui"]
+program = "/System/Library/CoreServices/AirDropUI.app/Contents/MacOS/AirDropUI"
+starts = ["on demand"]
+added = "27.3.1"
+description = "Shows the progress and the prompts of an AirDrop transfer, like the AirDrop code."
+
 [agent."com.apple.sharingd"]
 # A loop that killed it again and again broke the screenshots that go to the clipboard, through XPC time-outs.
 #

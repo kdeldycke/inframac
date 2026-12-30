@@ -196,6 +196,12 @@ program = "/System/Library/Frameworks/MediaExtension.framework/Versions/A/Helper
 starts = ["on an event"]
 added = "15.8.2"
 
+[agent."com.apple.MediaRemoteUI"]
+program = "/System/Library/CoreServices/MediaRemoteUI.app/Contents/MacOS/MediaRemoteUI"
+starts = ["on demand"]
+added = "27.3.1"
+description = "Shows the prompts to join a SharePlay session of music, and to connect to a speaker nearby."
+
 [agent."com.apple.PIPAgent"]
 program = "/System/Library/CoreServices/PIPAgent.app/Contents/MacOS/PIPAgent"
 starts = ["on demand"]

@@ -98,6 +98,13 @@ sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
 description = "Shows the follow-up prompts of the Apple Account, like its setup."
 
+[agent."com.apple.ServicesPaymentAngel"]
+# On macOS 27.3.1, its binary carries the names of payment scenes, like `com.apple.ServicesPaymentAngel.presenter.3ds`. It also carries the log line `%{public}s requested%{public}s, but the angel does not present on macOS`.
+program = "/System/Library/CoreServices/ServicesPaymentAngel.app/Contents/MacOS/ServicesPaymentAngel"
+starts = ["on demand"]
+added = "27.3.1"
+description = "Fetches the rating assets of AppleMediaServices."
+
 [agent."com.apple.UserPictureSyncAgent"]
 program = "/System/Library/CoreServices/UserPictureSyncAgent"
 starts = ["on an event"]

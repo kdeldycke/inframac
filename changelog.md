@@ -45,6 +45,7 @@
 - Show `system` as the account of a record of the whole machine, like a daemon, in the report and on the status page.
 - Add a *macOS default* fact to the page of each service: on, off, or set by a feature flag, from the new `disabled` and `disabled-flags` keys of the catalog.
 - Scan macOS 27.3.1 into the catalog of services, which adds three agents to the Bluetooth and Siri families.
+- Read the services of `/System/Library/LaunchAngels` into the catalog, like those that draw the Game Overlay and the transfers of AirDrop.
 - Move 31 services of the catalog from the *Other* family to named families.
 - Apply the `app-extension` records of every account, not only the one of the connection.
 - Apply a change of the key repeat, the pointer speeds or the trackpad at once for the account at the screen, in place of waiting for its next login.

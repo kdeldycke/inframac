@@ -3,8 +3,8 @@
 {func}`survey` reads, as root, in one round trip:
 
 - each launchd property list of the `LaunchDaemons` and `LaunchAgents` folders
-  of `/System/Library` and `/Library/Apple/System/Library`, the services of
-  macOS;
+  of `/System/Library` and `/Library/Apple/System/Library`, and of
+  `/System/Library/LaunchAngels`, the services of macOS;
 - the services of the `system` domain, and of the `gui` and `user` domains of
   each account, with the process of each one that runs;
 - every process, with its memory.
@@ -39,6 +39,7 @@ echo "$marker version"
 /usr/bin/sw_vers -productVersion
 /usr/bin/sw_vers -buildVersion
 for folder in /System/Library/LaunchDaemons /System/Library/LaunchAgents \
+  /System/Library/LaunchAngels \
   /Library/Apple/System/Library/LaunchDaemons \
   /Library/Apple/System/Library/LaunchAgents; do
   for file in "$folder"/*.plist; do
@@ -69,11 +70,13 @@ marker, a word and an argument opens each part."""
 KINDS: Final = {
     "/System/Library/LaunchDaemons": "daemon",
     "/System/Library/LaunchAgents": "agent",
+    "/System/Library/LaunchAngels": "agent",
     "/Library/Apple/System/Library/LaunchDaemons": "daemon",
     "/Library/Apple/System/Library/LaunchAgents": "agent",
 }
 """The kind of the services of each folder. Apple installs some services, like
-`usbmuxd`, outside the sealed system volume, in `/Library/Apple`."""
+`usbmuxd`, outside the sealed system volume, in `/Library/Apple`. The angels of
+`LaunchAngels` load in the `gui` domain of each account, as agents do."""
 
 SERVICE_RE: Final = re.compile(r"^\t\t *(\d+) +(\S+)\s+(\S.*)$")
 """A service in the `services` block of `launchctl print`: its process, the
