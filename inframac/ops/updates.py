@@ -35,6 +35,14 @@ key `MSU_UPDATE_21C52_patch_12.1`, with no such end. On a laptop under macOS
 From macOS 26, the tool reads this file in place of `softwareupdate --list`:
 see the notes of `com.apple.softwareupdated`.
 
+In December 2026, a tracker of the updates of Apple gives two keys for each
+build of an update, one with `_patch_` and one with `_full_`, like
+`MSU_UPDATE_26C91_patch_27.3.1_minor` and `MSU_UPDATE_26C91_full_27.3.1_minor`.
+It gives the same keys with `_major` for the upgrade from the major version
+before, and keys that end with `_rsr` for a Background Security Improvement,
+like `MSU_UPDATE_25D771280a_patch_26.3.1_rsr`. It says that these keys come from
+what Apple does, not from a document of Apple.
+
 Software Update refuses to install while the Mac waits to boot another snapshot
 of its system volume: `A snapshot is currently set to boot that is not the
 currently booted snapshot. Reboot to boot to the new snapshot to allow
@@ -240,7 +248,9 @@ November 3 over those 2 days. A report of August 2026 on a beta of macOS 27
 shows `mdmclient AvailableOSUpdates` stop with
 `[ERROR] Unrecognized command: AvailableOSUpdates`. On macOS 27.3.1, `mdmclient`
 carries `Unrecognized command: %@`, and of the binaries that inframac scans,
-only `dmd` and the shared cache carry `AvailableOSUpdates`.
+only `dmd` and the shared cache carry `AvailableOSUpdates`. The device
+management reference of macOS 27.3 says that macOS 27.0 removed that command of
+device management: see the notes of `com.apple.softwareupdated`.
 """
 
 from __future__ import annotations

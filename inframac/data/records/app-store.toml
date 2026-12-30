@@ -60,6 +60,17 @@ roles = ["desktop", "owner"]
 # shared cache carries it, with the log line
 # `AllowPreReleaseInstallation: %{public}@`.
 #
+# The device management reference of macOS 27.3 gives three deferrals of 1 to 90
+# days to the declaration `com.apple.configuration.softwareupdate.settings` on
+# macOS: `MajorPeriodInDays` for an upgrade to a new major version,
+# `MinorPeriodInDays` for the other updates of macOS, and `SystemPeriodInDays`
+# for the system or non-OS updates. It says that no deferral holds back the
+# Background Security Improvements, and gives `CombinedPeriodInDays` to the
+# other systems of Apple only. A web page of December 2026 says that
+# `SystemPeriodInDays` holds back Safari, XProtect and the Command Line Tools.
+# The shared cache of macOS 27.3.1 carries `%@: Using minor OS deferral: %hhd`,
+# `%@: Using major OS deferral: %hhd` and `%@: Using non OS deferral: %hhd`.
+#
 # On a desktop under macOS 27.3.1, with no `AutomaticCheckEnabled` key,
 # `softwareupdate --schedule` printed
 # `Automatic checking for updates is turned on`. Its manual page says that this
@@ -91,8 +102,10 @@ roles = ["desktop", "owner"]
 # `/Library/Preferences/com.apple.SoftwareUpdate` to the URL of an update
 # server of the organization, and deletes the key to use the servers of Apple
 # again. On macOS 27.3.1, the shared cache still carries `CatalogURL` beside
-# `CriticalUpdateInstall`, `ConfigDataInstall` and other keys of that file: no
-# test checked whether `softwareupdated` still reads it.
+# `CriticalUpdateInstall`, `ConfigDataInstall` and other keys of that file, and
+# the log line `Invalid CatalogURL found: %@ from preference setting`: no test
+# checked whether `softwareupdated` still reads it. The notes of
+# `com.apple.softwareupdated` give the address of the catalog of Apple.
 #
 # A completion file of zsh reads the updates that the Mac ignores with
 # `softwareupdate --ignored`. On macOS 27.3.1, `softwareupdate` rejects that
@@ -269,6 +282,34 @@ roles = ["base"]
 # `EnforcedInstallDate:2026-11-21T00:00:00|VersionString:27.2.1`, in local time
 # with no time zone, and that macOS logs the account out about a minute before
 # the restart of the install. No test checked these claims.
+#
+# A web page of December 2026 says that *Update Tonight* in System Settings
+# writes the product key of the update to `AutoInstallProductKeys`, a key that
+# macOS 15 added, and that root can write the same list. It says that the Mac
+# then downloads the update before the rollout reaches it, arms the install at
+# the next unlock with the password, not with Touch ID, and installs it at night
+# while the screen is locked. It says that the install needs the automatic
+# download, that the key of a release that a newer one replaced never arms, and
+# that a key that does not match the Mac changes nothing. It says that from
+# macOS 26, the list also takes the key of an upgrade, and that with the keys
+# of an update and an upgrade, a Mac under macOS 26 prepares only the upgrade.
+# The shared cache of macOS 27.3.1 carries the log line
+# `%@: Only the minor update will auto-install, preferring it over the major for background download.`
+#
+# The same page says that `softwareupdate -l` as root, a restart from the Apple
+# menu, or an app that does not quit, cancels the install of the night. It gives
+# the command `notifyutil -p com.apple.SoftwareUpdate.TriggerBackgroundCheck`,
+# which makes `softwareupdated` check for updates at once, not within about 6
+# hours, and says that it cancels nothing. It also says that when a device
+# management server removes a declaration of
+# `com.apple.configuration.softwareupdate.enforcement.specific` before the Mac
+# installs the update, `ManagedProductMarketingVersion` stays in the same file,
+# and the Mac asks Apple for that version for about three months. The shared
+# cache of macOS 27.3.1 carries the name of that notification,
+# `ManagedProductMarketingVersion`, and the log lines
+# `%@: %@ is enabled for auto-install-tonight.`,
+# `%@: Found open app: %@ (uid = %@, pid = %@)` and
+# `%@: Tonight activity fired!`. No test checked these claims.
 #
 # ```{todo}
 # When macOS 28 ships, read the version of a desktop with this key at `true`
