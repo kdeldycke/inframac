@@ -1193,17 +1193,16 @@ roles = ["owner"]
 # Control-A characters as ten carets, and that an edit of such a file broke the
 # display. The shared cache of macOS 27.3.1 carries the key.
 #
-# ```{todo}
-# In an `owner` account of a test Mac with macOS 27.3, with this record applied,
-# scroll a long list of messages in Mail, and open in TextEdit a file of four
-# Control-A characters. If Mail freezes, or TextEdit shows more carets than the
-# file holds characters, retire this record, with that result in `tested`.
-# ```
+# In a new `owner` account on a laptop under macOS 27.3.1, TextEdit showed a
+# file of four Control-A characters as an empty line, with this key and without
+# it. No test scrolled Mail.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSTextShowsControlCharacters"
 value = true
 roles = ["owner"]
+retired = "0.4.0"
+tested = { "27.3.1" = "ignored" }
 
 # Keep all windows open from previous session, in the domain of System Settings.
 #
