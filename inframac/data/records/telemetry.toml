@@ -174,20 +174,34 @@ value = true
 roles = ["owner", "admin", "guest"]
 gates = ["full-disk-access"]
 
-# Setup scripts for macOS 26.6.2 set `Autogather` of
-# `com.apple.appleseed.FeedbackAssistant` to `false`, so that Feedback Assistant
-# does not gather large files by itself when it sends a report. The shared cache
-# of macOS 27.3.1 carries that key. A list of `defaults` commands says that the
-# key is `true` by default, and that the gathering can slow down the Mac and
-# send large uploads. It found in August 2023 that the key no longer works from
-# macOS 13.
+# Feedback Assistant gathers the diagnostic files that a report needs by
+# itself, like a sysdiagnose. Setup scripts for macOS 26.6.2 set `Autogather` of
+# `com.apple.appleseed.FeedbackAssistant` to `false` to stop it. A list of
+# `defaults` commands says that the key is `true` by default, and that the
+# gathering can slow down the Mac and send large uploads. It found in August
+# 2023 that the key no longer works from macOS 13.
 #
-# ```{todo}
-# On a test Mac with macOS 27.3, find the setting of Feedback Assistant that
-# writes `Autogather`, and check that `false` turns off the automatic gathering
-# of large files. If it does, give the key to every account, as it protects
-# privacy.
-# ```
+# On macOS 27.3.1, the FeedbackCore framework registers `Autogather` as `true`.
+# Before it gathers the files of a report, it reads the key in the domain of the
+# app, and with `false` it gathers none. The app runs in a sandbox, so it reads
+# that domain in its container. Its settings show no choice for the key: its
+# strings keep the three texts of a choice *Gather Automatically* (always, never
+# or ask first), and no code uses them.
+[[container]]
+app = "com.apple.appleseed.FeedbackAssistant"
+process = "Feedback Assistant"
+launch = false
+roles = ["owner", "admin", "guest"]
+gates = ["full-disk-access"]
+
+[[defaults]]
+domain = "com.apple.appleseed.FeedbackAssistant"
+container = "com.apple.appleseed.FeedbackAssistant"
+key = "Autogather"
+value = false
+roles = ["owner", "admin", "guest"]
+gates = ["full-disk-access"]
+restart = ["Feedback Assistant"]
 
 # A setup script of 2024 replaces `/etc/hosts` with a block list of ad and
 # analytics hosts. The list names the hosts of the analytics events of Notes,
