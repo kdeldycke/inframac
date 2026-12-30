@@ -736,7 +736,8 @@ def remove(
     First the share with its tailnet login is revoked, and the account leaves the
     access lists of Remote Login and Screen Sharing, so the guest loses the
     machine at once. Then the session and the processes of the account stop,
-    and `sysadminctl` deletes it, with its home folder unless --keep-home. The
+    `sysadminctl` deletes it, with its home folder unless --keep-home, and
+    launchd ends the domain of its user ID, with the agents that run there. The
     files stay in the backups and the snapshots until those expire. The
     signatures of its devices stay in the tailnet: without the share, they
     reach nothing. Exit with 1 when a step fails.
@@ -777,6 +778,11 @@ def remove(
                         ),
                         frozenset({0}),
                     ),
+                    # On macOS 27.3.1, launchd keeps the domain `user/{uid}` of a
+                    # deleted account, and agents of it, like `trustd --agent`,
+                    # run on as that user ID. The bootout ends them, and exits 0
+                    # for a domain that is gone.
+                    ((LAUNCHCTL, "bootout", f"user/{uid}"), NO_SESSION),
                 ]
                 for argv, codes in steps:
                     result = target.run(argv, root=True)

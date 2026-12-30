@@ -659,6 +659,21 @@ def test_remove_deletes_the_account_and_its_block(invoke, guest_inventory):
     assert deleted == [("/usr/sbin/sysadminctl", "-deleteUser", "bob")]
 
 
+def test_remove_ends_the_launchd_domain_of_the_user_id(invoke, guest_inventory):
+    """launchd keeps the domain `user/{uid}` of a deleted account, with agents
+    that run on as that user ID: remove ends it once the account is gone."""
+    path, mac = guest_inventory
+    path.write_text(
+        with_block(ORCHARD, "bob", block(share=None, node_keys=())), encoding="UTF-8"
+    )
+    mac.users["bob"] = False
+    result = invoke(inframac, "account", "remove", "orchard", "bob", "--yes")
+    assert result.exit_code == 0, result.output
+    commands = [call.argv for call in mac.calls if call.root]
+    deletion = commands.index(("/usr/sbin/sysadminctl", "-deleteUser", "bob"))
+    assert commands.index(("/bin/launchctl", "bootout", "user/501")) > deletion
+
+
 def test_remove_deletes_an_account_with_no_session(invoke, guest_inventory):
     path, mac = guest_inventory
     path.write_text(
