@@ -106,6 +106,10 @@ tested = { "27.3.1" = "works" }
 # says the login window payload of the device management reference of macOS
 # 27.3. ManagedClient of macOS 27.3.1 carries that key.
 #
+# A readme of 2018, when macOS 10.13 was the current release, says that the
+# FileVault screen at startup always shows the icons of the accounts, whatever
+# this key holds. No test checked it on macOS 27.3.1.
+#
 # A setup script of 2016 writes `SHOWFULLNAME` at 1 and `GuestEnabled` at
 # `false` with `defaults write com.apple.loginwindow` and no `sudo`. So it
 # writes them to `~/Library/Preferences` of the account that runs it, not to
@@ -119,6 +123,12 @@ tested = { "27.3.1" = "works" }
 # can write there. `loginwindow` of that version carries that key. On a laptop
 # under that version, a record of a machine file wrote it as root, and the
 # domain held it.
+#
+# The security payload of the same reference, `com.apple.preference.security`,
+# keeps the person from changing that message with `dontAllowLockMessageUI` at
+# `true`. A profile of 2018 sets it beside the message. On macOS 27.3.1, the
+# Lock Screen pane of System Settings and `LockScreenIntentsExtension` carry the
+# key.
 #
 # A pull request of 2016 also writes that message to the NVRAM variable
 # `good-samaritan-message`. It then touches the folder
@@ -163,6 +173,17 @@ root = true
 roles = ["base"]
 mscp = "system_settings_password_hints_disable"
 
+# No record keeps an account from changing its password. A profile of 2018 turns
+# off the Change Password button of System Preferences with
+# `ChangePasswordDisabled` at `true` in `com.apple.loginwindow`. Its readme says
+# that an administrator can still reset the password with `sysadminctl` or a
+# device management server. The login window payload of the device management
+# reference of macOS 27.3 lists no such key. The security payload of the
+# reference keeps the person from changing the password with
+# `dontAllowPasswordResetUI` at `true`. On macOS 27.3.1, the Users & Groups and
+# Touch ID & Password panes of System Settings carry both keys, and
+# ManagedClient carries the first one.
+
 # Disable guest account login. The guest account is off by default: macOS 14.5
 # shipped without the key.
 #
@@ -181,6 +202,13 @@ mscp = "system_settings_password_hints_disable"
 # and blames a bug of Parental Controls. A later report says the same of OS X
 # 10.11. On macOS 27.3.1, `loginwindow`, `sysadminctl` and Control Center carry
 # the key.
+#
+# The accounts payload of the device management reference of macOS 27.3, of the
+# type `com.apple.MCX`, turns the guest account off with `DisableGuestAccount`
+# at `true`, from macOS 10.7. It says that this key does nothing while
+# `EnableGuestAccount` is `true`. A profile of 2018 sets both, with
+# `EnableGuestAccount` at `false`. On macOS 27.3.1, ManagedClient and the Users
+# & Groups pane of System Settings carry both keys.
 #
 # A setup script of June 2018, when macOS 10.13 was the current release, says
 # that the guest account often turned itself back on, with no action of a user:

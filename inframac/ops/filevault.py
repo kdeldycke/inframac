@@ -535,6 +535,16 @@ class FileVaultUserRecord(Record):
     command says that it matches the crypto users of an APFS volume with the
     accounts of Open Directory. It then updates the Preboot volume with their
     data, like the graphics of the login screen that unlocks FileVault.
+
+    A script of January 2019 for macOS 10.14 brings the FileVault password of a
+    mobile account of Active Directory in line with its new password. It runs
+    `sysadminctl -secureTokenOff`, then `-secureTokenOn`, for the account, with
+    its new password and the password of an administrator. It then runs
+    `diskutil apfs updatePreboot /`, and restarts the Mac. Its readme says that
+    on macOS 10.14, still on 10.14.3, a password changed off the Mac never
+    reached FileVault, and that a restart did not fix it. The login window then
+    took the old or the new password, by whether the Mac reached the network of
+    the organization.
     """
 
     kind: ClassVar[str] = "filevault-user"

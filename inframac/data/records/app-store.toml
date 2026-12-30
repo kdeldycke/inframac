@@ -134,6 +134,16 @@ roles = ["desktop", "owner"]
 # restrictions of a configuration profile, beside `forceDelayedSoftwareUpdates`:
 # no test checked whether `softwareupdated` reads it from that file.
 #
+# In the restrictions payload of the device management reference of macOS 27.3,
+# `forceDelayedSoftwareUpdates` at `true`, from macOS 10.13, hides each update
+# from the person until some days after its release: 30, or the number of
+# `enforcedSoftwareUpdateDelay`, from macOS 10.13.4. The reference says that the
+# delay never applied to the seed builds. It marks both keys deprecated from
+# macOS 26.0 and removed from macOS 27.0, for the declaration
+# `com.apple.configuration.softwareupdate.settings`. A profile of 2018 delays
+# the updates by 30 days with both keys. Its readme says that Apple can still
+# push a critical security fix during the delay.
+#
 # Setup scripts set `ScheduleFrequency` of `com.apple.SoftwareUpdate` to 1 in
 # the domain of the account, to check for updates each day and not each week.
 # That write changes nothing, as above. The shared cache of macOS 27.3.1

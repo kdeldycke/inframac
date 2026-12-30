@@ -7,6 +7,14 @@
 # on the Mac, and the profile record stays blocked until someone installs it. A
 # new version of the profile takes a new `PayloadUUID`, in both records.
 # https://github.com/apple/device-management/blob/09f249a06e7e/other/skipkeys.yaml
+#
+# Before macOS 15.0 added `SkipSetupItems`, the payload took one key for each
+# pane. The device management reference of macOS 27.3 marks these keys
+# deprecated from macOS 15.0. A profile of 2018 skips the Data & Privacy pane
+# with `SkipPrivacySetup`, from macOS 10.13.4, and the Choose Your Look pane
+# with `SkipAppearance`, from macOS 10.14. On macOS 27.3.1, Setup Assistant,
+# `MiniLauncherPlugin` and the shared cache carry `SkipAppearance`, and only the
+# shared cache carries `SkipPrivacySetup`.
 [[file]]
 path = "/Library/Application Support/New account onboarding.mobileconfig"
 mode = "644"

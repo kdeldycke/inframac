@@ -162,6 +162,15 @@ local account, and one of the type `PersonalRecovery`, all three with
 `VolumeOwner` true. A report says that on Apple silicon, this list holds the
 local accounts with FileVault off too.
 
+A script of 2018 erases a Mac under macOS 10.13 or later and installs macOS
+again, from an installer of macOS 10.13.4 or later on an external disk. In an
+administrator account, it runs the `startosinstall` of that installer with
+`sudo`, `--agreetolicense`, `--nointeraction`, `--eraseinstall`,
+`--newvolumename "Macintosh HD"`, and one `--installpackage {path}` for each
+package to install after macOS. It says that the disk must stay connected until
+the install ends. Its readme says that `createinstallmedia` takes none of these
+options, so the disk is not a startup disk.
+
 On macOS 27.3.1, `softwareupdate` keeps the lines of its standard output in a
 buffer when that output is a pipe. In a test, `softwareupdate --list` wrote
 `Software Update Tool` and `Finding available software` into a pipe only as it

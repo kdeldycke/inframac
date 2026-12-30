@@ -18,6 +18,19 @@ roles = ["owner"]
 # reads the key from the managed preferences of `com.apple.applicationaccess`.
 # ManagedClient carries that key too.
 #
+# The same payload turns off iCloud Mail with `allowCloudMail`, the sync of
+# Safari bookmarks with `allowCloudBookmarks` and iCloud Photos with
+# `allowCloudPhotoLibrary`, from macOS 10.12, and Private Relay with
+# `allowCloudPrivateRelay`, from macOS 12.0. At `false`,
+# `allowCloudPhotoLibrary` also removes from the Mac each photo that it did not
+# fully download. The reference marks the keys of the sync of documents, iCloud
+# Keychain, iCloud Photos and Private Relay deprecated on a Mac that no device
+# management server supervises. A profile of October 2021 for macOS 12 sets
+# these keys and those above to `false`, with `allowCloudBTMM` and
+# `allowCloudFMM`, two keys that the reference does not list. ManagedClient of
+# macOS 27.3.1 carries `allowCloudMail`, `allowCloudBookmarks`,
+# `allowCloudPhotoLibrary` and `allowCloudPrivateRelay`.
+#
 # A setup script of 2026 sets `FXICloudDriveDesktop` of `com.apple.finder` to
 # `false`, to keep the desktop and the documents out of iCloud Drive. On a Mac
 # under macOS 27.3.1, `com.apple.finder` held `FXICloudDriveDesktop` and

@@ -56,6 +56,29 @@ The script checks each password first with
 password is right. On macOS 27.3.1, the manual page of `dscl` says that
 `authonly` asks for the password when the command gives none.
 
+A readme of 2018 for macOS 10.13 says that root holds no secure token, so it
+cannot give one to a new account. It names three ways that gave a token on that
+version: an account that a device management server creates during the
+enrollment in Setup Assistant, an account created in Setup Assistant or in
+System Preferences, and `sysadminctl` with `interactive`. It says that
+`sysadminctl -addUser` with the `-adminUser` and `-adminPassword` of an
+administrator, run as root, gave no token. No test checked these claims.
+
+The mobile accounts payload of the device management reference of macOS 27.3, of
+the type `com.apple.MCX`, skips the dialog that asks to give a secure token to a
+mobile account at its first login, with
+`cachedaccounts.askForSecureTokenAuthBypass` at `true`. It says that this dialog
+shows only on an APFS volume. A profile of 2018 sets the key for the accounts of
+Active Directory. ManagedClient of macOS 27.3.1 carries it.
+
+The usage text of `sysadminctl` of macOS 27.3.1 gives two ways to set a
+password: `-newPassword` with the `-oldPassword` of the account, and
+`-resetPasswordFor {name} -newPassword` with `interactive` or the `-adminUser`
+and `-adminPassword` of an administrator. The readme of 2018 says that
+`-resetPasswordFor` always creates a new login keychain. A script of 2019 says
+that a change of the password with `dscl` caused problems with the secure token
+on macOS 10.13 and 10.14. No test checked these claims.
+
 A guide of 2022 says that macOS 10.15 added the bootstrap token, which a Mac
 escrows to its device management server. Once the server holds it, each account
 gets a secure token at its first login. macOS also uses it for the updates that
@@ -104,6 +127,15 @@ an approval, and that the access must go to the program that starts the tool,
 like `sshd` or Terminal. No record changes either attribute of an account that
 exists.
 
+A script of May 2026 for macOS 26.4 and later renames an account: it changes its
+`RecordName` and its `NFSHomeDirectory` with `dscl . -change`, then moves its
+home folder and leaves a symbolic link at the old path. It says that from macOS
+15, macOS asks for a consent of TCC before a change of `NFSHomeDirectory`, and
+that a privacy profile must first allow Apple events for `/usr/bin/dscl`. It
+also says that the rename keeps the `GeneratedUID` of the account, and that
+macOS creates `metadata.keychain-db` again at the next login, so the script
+deletes that file from `~/Library/Keychains`. No test checked these claims.
+
 A test of the same tool says that its account changes take about a minute, as
 `dscl readall` also returns the picture of each account. On a laptop under macOS
 27.3.1, `dscl -plist . readall /Users` read 134 accounts in 0.14 seconds,
@@ -130,6 +162,17 @@ more. `pwpolicy -getaccountpolicies` prints it, and
 that names no version of macOS says that a global policy that set
 `maxMinutesUntilChangePassword` locked out each account whose password was
 already older than that limit.
+
+A script of 2019 for macOS 10.13 and 10.14 says that when a configuration
+profile limits the age of the local passwords, macOS warns of an expiry at the
+login window at most, never in a session. So the script warns the person itself,
+opens the Users & Groups pane and clicks its button `Change Password…`, whose
+name ends with the character U+2026, not with three dots. Its readme reads the
+time of the last change of the password in `accountPolicyData`. On a laptop
+under macOS 27.3.1, an account read that time without root, in seconds since
+1970, with `dscl . readpl /Users/{name} accountPolicyData passwordLastSetTime`.
+Its `accountPolicyData` held `creationTime`, `failedLoginCount`,
+`failedLoginTimestamp` and `passwordLastSetTime`.
 
 A hardening tool of December 2015 for OS X 10.11 set the global policy
 `maxFailedLoginAttempts=5` with `pwpolicy -setglobalpolicy`. Its readme says
@@ -180,6 +223,12 @@ FileVault on, a password of three characters gave that message: `sysadminctl
 -addUser` exited with 0 and created no account. The read-back of `apply` then
 reports the record of the account ❌ failed, with `Read back absent, not
 standard.`
+
+A report on macOS 10.13.6 ran `sysadminctl -addUser` with the `-adminUser` and
+`-adminPassword` of an administrator, from a script that did not run as root. It
+printed
+`sysadminctl should be run as root, or in interactive mode! (Error Domain=NSOSStatusErrorDomain Code=-60007 "errAuthorizationInteractionNotAllowed: The authorization was denied since no user interaction was possible. ")`,
+then exited with 0, and the account got no home folder.
 
 `apply` creates the missing accounts first, then plans the other records again,
 so the records of a new account apply in the same run, before its first login.

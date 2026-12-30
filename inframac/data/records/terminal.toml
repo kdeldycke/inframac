@@ -1879,6 +1879,9 @@ roles = ["workstation"]
 # when a program ran Python 2.7, and logged a line that names the app to update
 # and starts with `pythonprompt: Showing alert to user because`.
 #
+# A profile of October 2021 hides that alert with `DisablePythonAlert` at `true`
+# in `com.apple.python`. No system binary of macOS 27.3.1 carries the key.
+#
 # A setup playbook of 2026 installs Python with `uv python install --default`,
 # and puts `~/.local/bin` first in `PATH` from `~/.zshrc`. The help of the uv
 # 0.14.0 of Homebrew says that `--default` also installs the commands `python3`

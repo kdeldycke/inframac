@@ -158,6 +158,8 @@ added = "26.7.2"
 #
 # On macOS 27.3.1, its binary adds network policies for Safari and for Mail: it carries `adding policies for Safari Bundles` and `adding policies for Mail App`. Its strings also name the Oblivious DNS over HTTPS (ODoH) servers of Private Relay, like `private_relay_ODoH_server_authentication_failure`. It waits for the end of an ODoH outage to install its policies.
 #
+# A script of October 2021 blocks Private Relay: it adds lines to `/etc/hosts` that send `mask.icloud.com` and `mask-h2.icloud.com` to the loopback address, then runs `dscacheutil -flushcache` and `killall -HUP mDNSResponder`. A profile of the same month turns Private Relay off with `allowCloudPrivateRelay`. On macOS 27.3.1, the shared cache carries both host names. No test checked whether Private Relay then stays off.
+#
 # ```{todo}
 # In a guest account, where a record turns this agent off, check whether Safari hides the IP address from trackers and whether Mail protects its activity. If either one needs the agent, turn it back on in the `admin` and `guest` accounts, as both protect privacy.
 # ```

@@ -543,6 +543,13 @@ roles = ["owner"]
 #
 # A setup script of 2020 also lists `Displays.menu` in `menuExtras`. On macOS
 # 27.3.1, `/System/Library/CoreServices/Menu Extras` holds no `Displays.menu`.
+#
+# A profile of 2018 forces `menuExtras` and the `NSStatusItem Visible` keys of
+# `com.apple.systemuiserver`, to show menus like `Bluetooth.menu`,
+# `Volume.menu`, `User.menu` and `VPN.menu`. Its readme says that macOS hides
+# the Bluetooth, volume and VPN menus by default. A report on macOS 10.14.3 says
+# that the menus changed only after a logout or a restart. A reply of October
+# 2019 says that on macOS 10.15, they did not show, even after a restart.
 
 # Three keys macOS still stores here and no menu bar process reads any more,
 # left behind by earlier releases. `Spotlight` and `VPN` were module codes

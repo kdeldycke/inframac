@@ -44,6 +44,8 @@ added = "15.8.2"
 [daemon."com.apple.icloud.findmydeviced"]
 # On macOS 27.3.1, the shared cache carries `DisableFMMiCloudSetting`, a key of the domain `com.apple.icloud.managed` that setup profiles set to true. Its log lines say that a profile with this key blocks a change of the Find My Mac switch. The shared cache lists it beside one such key for each feature of iCloud, like `DisableMailiCloudSetting`, `DisablePhotosiCloudSetting` and `DisableKeychainCloudSync`.
 #
+# The restrictions payload of the device management reference of macOS 27.3 turns off Find My Device and Find My Friends in the Find My app with `allowFindMyDevice` and `allowFindMyFriends`, from macOS 10.15. A profile of October 2021 for macOS 12 sets both to `false`, beside `DisableFMMiCloudSetting` at `true`. ManagedClient of macOS 27.3.1 carries both keys.
+#
 # On a desktop under macOS 27.3.1, `system_profiler SPHardwareDataType` printed `Activation Lock Status: Enabled`, and `/Library/Preferences/com.apple.FindMyMac.plist` held `FMMEnabled` at 1. Each account can read that file. `defaults read com.apple.FindMyMac`, which reads the domain of the account, found no such domain. `findmydeviced`, `searchpartyd` and `loginwindow` carry the key.
 #
 # A report of 2026 for macOS 12 and later reads Find My Mac as on while `nvram -x -p` lists the variable `fmm-mobileme-token-FMM`. On the same desktop, `nvram -x -p` without root listed no variable whose name starts with `fmm-`. The shared cache carries `fmm-mobileme-token`, `fmm-computer-name` and `fmm-recovery-message`.
