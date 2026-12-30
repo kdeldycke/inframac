@@ -83,7 +83,9 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [daemon."com.apple.SubmitDiagInfo"]
-# On macOS 27.2.1, with the records of `telemetry.toml`, it logged `Initiating submission for 'Primary' optIn: OUT` 22 times in 4 days, in the subsystem `com.apple.osanalytics.daFlow`, and never `optIn: IN`. In that time, `LastFullSubmissionSuccess` of `/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist` still moved: that date proves no upload.
+# On macOS 27.2.1, with the records of `telemetry.toml`, it logged `Initiating submission for 'Primary' optIn: OUT` 22 times in 4 days, in the subsystem `com.apple.osanalytics.daFlow`, and never `optIn: IN`. In that time, `LastFullSubmissionSuccess` of `/Library/Application Support/CrashReporter/DiagnosticMessagesHistory.plist` still moved.
+#
+# On a desktop under macOS 27.3.1, with the records of `telemetry.toml`, the runs that `analyticsd` and `ReportCrash` started logged `optIn: OUT` and `0 job(s)`, and opened no connection. The `diagnostics_agent` of the session also started `legacy` runs, through the XPC activity `com.apple.osanalytics.submissions.submit`. In one of them, this daemon logged `optIn: OUT` and `0 job(s)`, read `OverrideSubmissionURL`, then sent a request with a body of 42,245 bytes over HTTPS, to a host that the log hides. The server answered 304, and the daemon logged `Legacy submission results: SUCCEEDED` and moved `LastFullSubmissionSuccess`. The program carries `https://iphonesubmissions.apple.com/convert.jsp` and `https://radarsubmissions.apple.com/submit` as its default addresses.
 #
 # A report says that a beta of macOS 27.2 sets `SeedAutoSubmit` in that file, then sends the diagnostics whatever `AutoSubmit` says, with `optIn: IN`. A profile that forces `AutoSubmit` of `com.apple.SubmitDiagInfo` and the restriction `allowDiagnosticSubmission` turned the decision to `optIn: OUT`. The binaries of macOS 27.2.1 carry both keys. A report of 2016 says that on a beta of OS X, each update turned the sending of diagnostics on again.
 #
@@ -92,7 +94,7 @@ first-seen = "27.2.1"
 # A setup of December 2026 writes `OverrideSubmissionURL` in `DiagnosticMessagesHistory.plist`, with `https://127.0.0.1:9/submit`, a closed port of the Mac, as it says that macOS sends the diagnostics even with the switch off. On macOS 27.3.1, the program of this daemon carries `OverrideSubmissionURL`, beside `SubmitToLocalFolder` and `AutomatedDeviceGroup`, and the log line `Using custom URL for data submission %@`. The scan of `lint-records` does not read this program, and no test checked which file it reads the key from.
 #
 # ```{todo}
-# On a test Mac with macOS 27.3, write `OverrideSubmissionURL` in `DiagnosticMessagesHistory.plist` beside the records of `telemetry.toml`, then read the log of this daemon at its next run. If it logs `Using custom URL for data submission` while it reports `optIn: OUT`, give the `base` role a record of that key.
+# On a desktop with macOS 27.3, write `OverrideSubmissionURL` in `DiagnosticMessagesHistory.plist` beside the records of `telemetry.toml`, then read the log of this daemon at its next `legacy` run. If it logs `Using custom URL for data submission` while it reports `optIn: OUT`, give the `base` role a record of that key. On a server under macOS 27.3.1, with this daemon on again, the `diagnostics_agent` of a new `owner` account registered the activity at its first login, with an interval of one day. In the 52 hours after that login, `dasd` did not start it: its network quality policy read a Wi-Fi quality of 0, under the 50 that it needs.
 # ```
 program = "/System/Library/CoreServices/SubmitDiagInfo"
 starts = ["on demand"]
