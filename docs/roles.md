@@ -150,6 +150,7 @@ print(
 | No FileVault unlock at startup                                     |             |                |                    |               |           |              |              |      ✔️      |
 | Screen locked after a few idle minutes                             |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
 | AirPlay receiver and Bluetooth sharing off                         |             |                |                    |               |           |      ✔️      |      ✔️      |      ✔️      |
+| AirDrop off                                                        |             |                |                    |               |           |              |      ✔️      |      ✔️      |
 | Bonjour advertising off                                            |             |       ✔️       |         ✔️         |               |           |              |              |              |
 | **Interface**                                                      |             |                |                    |               |           |              |              |              |
 | Animations, motion and transparency off                            |             |                |                    |               |           |              |      ✔️      |      ✔️      |

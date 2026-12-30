@@ -117,6 +117,11 @@ records = [
 
 [[feature]]
 theme = "Security"
+name = "AirDrop off"
+records = ["defaults:com.apple.NetworkBrowser:DisableAirDrop"]
+
+[[feature]]
+theme = "Security"
 name = "Bonjour advertising off"
 records = ["defaults:*com.apple.mDNSResponder:NoMulticastAdvertisements"]
 
