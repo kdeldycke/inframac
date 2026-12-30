@@ -29,6 +29,8 @@ added = "15.8.2"
 first-seen = "27.2.1"
 
 [agent."com.apple.FeatureAccessAgent"]
+# On a server under macOS 27.3.1, Safari sent no connection through the relays of *Hide IP address from trackers* while this agent was off, even with [`com.apple.networkserviceproxy`](com.apple.networkserviceproxy.md) and [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md) on. For the feature `networking.privacy.subscriber`, the agent answered `canUse: false`, in an account where the relays worked too.
+#
 # On macOS 27.3.1, its framework, CloudSubscriptionFeatures, carries `com.apple.CloudSubscriptionFeatures.geoCache`. In an account, that domain held 3 data values, each named with the bundle ID of System Settings and a feature, like `mail.hide-my-email.create`: see [`learn`](../cli.md#commands).
 #
 # On a server under macOS 27.2.1, with SIP on, it held 34 MB, in the sessions of 2 accounts.
@@ -156,14 +158,16 @@ added = "26.7.2"
 #
 # A report says that on macOS 27.3, its configuration sends the requests of the ChatGPT extension of Apple Intelligence through a relay of Apple to an Oblivious HTTP gateway of Cloudflare, `oai-gateway.cloudflare.com`. These requests go to `api.chatgpt.com`, `auth.openai.com` and `api.openai.com`. The extension encrypts them with HPKE first, so `/etc/hosts` and a local certificate authority cannot redirect or read them.
 #
-# On macOS 27.3.1, its configuration, the `NSPConfiguration` data of the `com.apple.networkserviceproxy` domain of the account, also names a MASQUE proxy of Apple, `https://tether.edge.apple:443`, with rules named `edgetether_` for apps of Apple, like Weather, Stocks, News and Maps. Most rules name an app and the hosts that it reaches through the proxy. On a server under macOS 27.3.1, each connection of Weather went through that proxy, and `/etc/hosts` did not apply to the hosts behind it. In a guest account, where a record turns this agent off, Weather connected direct, and its forecasts still loaded.
+# On macOS 27.3.1, its configuration, the `NSPConfiguration` data of the `com.apple.networkserviceproxy` domain of the account, also names a MASQUE proxy of Apple, `https://tether.edge.apple:443`, with rules named `edgetether_` for apps of Apple, like Weather, Stocks, News and Maps. Most rules name an app and the hosts that it reaches through the proxy. On a server under macOS 27.3.1, each connection of Weather went through that proxy, and `/etc/hosts` did not apply to the hosts behind it. In a guest account where this agent was off, Weather connected direct, and its forecasts still loaded.
+#
+# On a server under macOS 27.3.1, with *Hide IP address from trackers* on in the Privacy settings of Safari, as it is by default, Safari sent some connections of a news page through relays of this agent. Its log named relays of Apple, Akamai, Fastly and Cloudflare. With the setting off, Safari sent none. In a guest account, the relays also needed [`com.apple.FeatureAccessAgent`](com.apple.FeatureAccessAgent.md) and [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md). With each agent that the `guest` role turns off on again but `com.apple.generativeexperiencesd` and `com.apple.swtransparencyd`, Safari sent no connection through a relay in 2 loads of the page, then 8 and 12 per load once `com.apple.generativeexperiencesd` ran. With only `com.apple.generativeexperiencesd` on again, Safari sent 2 connections in 3 loads, then 4 and 9 per load once `com.apple.FeatureAccessAgent` ran.
 #
 # On macOS 27.3.1, its binary adds network policies for Safari and for Mail: it carries `adding policies for Safari Bundles` and `adding policies for Mail App`. Its strings also name the Oblivious DNS over HTTPS (ODoH) servers of Private Relay, like `private_relay_ODoH_server_authentication_failure`. It waits for the end of an ODoH outage to install its policies.
 #
 # A script of October 2021 blocks Private Relay: it adds lines to `/etc/hosts` that send `mask.icloud.com` and `mask-h2.icloud.com` to the loopback address, then runs `dscacheutil -flushcache` and `killall -HUP mDNSResponder`. A profile of the same month turns Private Relay off with `allowCloudPrivateRelay`. On macOS 27.3.1, the shared cache carries both host names. No test checked whether Private Relay then stays off.
 #
 # ```{todo}
-# In a guest account, where a record turns this agent off, check whether Safari hides the IP address from trackers and whether Mail protects its activity. If either one needs the agent, turn it back on in the `admin` and `guest` accounts, as both protect privacy.
+# In a guest account with a mail account, check whether Mail loads remote content through the relays of *Protect Mail Activity*: Safari needed two more agents for its relays. If Mail needs another agent, turn it back on in the `admin` and `guest` accounts.
 # ```
 #
 # On a server under macOS 27.2.1, with SIP on, it held 58 MB, in the sessions of 2 accounts.

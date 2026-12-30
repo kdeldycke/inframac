@@ -63,6 +63,9 @@
 - Show the columns Name, Date Added and Size in the list views of Finder, in every account.
 - Set the view of Finder windows, the processes that Activity Monitor shows and the sidebar of new Safari windows once in each `owner` account, then leave them to the person.
 - Turn `lockdownmoded` on again in the `admin` and `guest` accounts, so that an administrator can turn Lockdown Mode on.
+- Turn `networkserviceproxy`, `FeatureAccessAgent` and `generativeexperiencesd` on again in the `admin` and `guest` accounts, so that *Hide IP address from trackers* of Safari works.
+- Turn `webprivacyd` on again in the `admin` and `guest` accounts, so that Safari removes tracking parameters from the links that it opens.
+- Turn `Safari.SafeBrowsing.Service` on again in the `admin` and `guest` accounts, so that *Warn when visiting a fraudulent website* of Safari works.
 - Set the privacy settings of Safari in every account.
 - Turn on *Warn before connecting to a website over HTTP* in Safari, in every account of each desktop.
 - Turn on *Require password to view locked tabs* in Safari, in every account.

@@ -8,6 +8,8 @@ starts = ["on demand"]
 added = "15.8.2"
 
 [agent."com.apple.Safari.SafeBrowsing.Service"]
+# On a server under macOS 27.3.1, in a guest account where this agent was off, Safari showed the test page `https://testsafebrowsing.appspot.com/s/phishing.html` of Google Safe Browsing with no warning. Once the agent ran, the second load of the page showed the *Deceptive Website Warning* page. The agent then made the folders `~/Library/SafariSafeBrowsing` and `~/Library/Caches/com.apple.Safari.SafeBrowsing`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 52 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/SafariSafeBrowsing.framework/com.apple.Safari.SafeBrowsing.Service"
 starts = ["on an event", "on demand"]
@@ -58,6 +60,8 @@ added = "15.8.2"
 description = "The web push notifications of Safari."
 
 [agent."com.apple.webprivacyd"]
+# On a server under macOS 27.3.1, Safari removed `fbclid`, `gclid`, `msclkid`, `mc_eid`, `dclid` and `twclid` from a link that it opened, and kept `igshid` and `utm_source`. Its history, `~/Library/Safari/History.db`, kept the link as opened and as loaded. In a guest account where this agent was off, Safari kept every parameter and logged `Failed to request tracker block list rules with error: DecodingFailure`.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 19 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/WebPrivacy.framework/webprivacyd"
 starts = ["on an event", "on demand"]

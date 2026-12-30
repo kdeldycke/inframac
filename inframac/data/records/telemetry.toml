@@ -243,10 +243,9 @@ restart = ["Feedback Assistant"]
 # `status=204`. The rule for Stocks names 4 hosts of its data, not the host of its
 # events, and no rule names Notes.
 #
-# In a guest account, where a record turns that agent off, Weather connected
-# direct. With `weather-analytics-events.apple.com` blocked in `/etc/hosts`, each
-# upload failed with `Upload URLError; will retry`, and the forecasts still
-# loaded.
+# In a guest account where that agent was off, Weather connected direct. With
+# `weather-analytics-events.apple.com` blocked in `/etc/hosts`, each upload
+# failed with `Upload URLError; will retry`, and the forecasts still loaded.
 #
 # No setting stopped the events of Weather. With *Share Mac Analytics* off, the
 # app logged `diagnostics consent is not given` and left out only the data of
@@ -258,9 +257,9 @@ restart = ["Feedback Assistant"]
 #
 # ```{todo}
 # Add a record kind that adds lines to `/etc/hosts`, not one that replaces the
-# file. Then block the hosts of the events of the three apps. The block of the
-# host of Weather works only in the accounts where
-# `com.apple.networkserviceproxy` is off.
+# file. Then block the hosts of the events of Stocks and Notes. The events of
+# Weather go through the proxy of `com.apple.networkserviceproxy`, which stays on
+# in every account, as Safari needs it to hide the IP address from trackers.
 # ```
 
 # No location in the analytics of the Mac either: the row Mac Analytics of the

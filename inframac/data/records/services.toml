@@ -1322,9 +1322,13 @@ label = "com.apple.EscrowSecurityAlert"
 enabled = false
 roles = ["admin", "guest"]
 
+# Without this agent, Safari sends no connection through the relays of *Hide IP
+# address from trackers*, even with `com.apple.networkserviceproxy` and
+# `com.apple.generativeexperiencesd` on (macOS 27.3.1). The record enables the
+# agent, which clears a `disabled` override.
 [[service]]
 label = "com.apple.FeatureAccessAgent"
-enabled = false
+enabled = true
 roles = ["admin", "guest"]
 
 # Without this agent, Finder retries its lookup of the agent and uses about 65%
@@ -1355,9 +1359,13 @@ label = "com.apple.icloudwebd"
 enabled = false
 roles = ["admin", "guest"]
 
+# Without this agent, Safari sends no connection through the relays of *Hide IP
+# address from trackers*, on by default, and Weather connects to its servers
+# direct (macOS 27.3.1). The record enables the agent, which clears a `disabled`
+# override.
 [[service]]
 label = "com.apple.networkserviceproxy"
-enabled = false
+enabled = true
 roles = ["admin", "guest"]
 
 [[service]]
@@ -1971,9 +1979,12 @@ label = "com.apple.Safari.History"
 enabled = false
 roles = ["admin", "guest"]
 
+# Without this agent, Safari opens a page that Safe Browsing lists as phishing
+# with no warning, and shows no sign that the check is off (Safari 27.3.1). The
+# record enables the agent, which clears a `disabled` override.
 [[service]]
 label = "com.apple.Safari.SafeBrowsing.Service"
-enabled = false
+enabled = true
 roles = ["admin", "guest"]
 
 [[service]]
@@ -2006,9 +2017,13 @@ label = "com.apple.webkit.webpushd"
 enabled = false
 roles = ["admin", "guest"]
 
+# Without this agent, Safari keeps the tracking parameters of the links that it
+# opens, like `fbclid` and `gclid`, and logs `Failed to request tracker block
+# list rules with error: DecodingFailure` (macOS 27.3.1). The record enables the
+# agent, which clears a `disabled` override.
 [[service]]
 label = "com.apple.webprivacyd"
-enabled = false
+enabled = true
 roles = ["admin", "guest"]
 
 # Screen Time and family.
@@ -2134,9 +2149,14 @@ label = "com.apple.corespeechd"
 enabled = false
 roles = ["admin", "guest"]
 
+# Without this agent, Safari sends no connection through the relays of *Hide IP
+# address from trackers*, even with `com.apple.networkserviceproxy` and
+# `com.apple.FeatureAccessAgent` on (macOS 27.3.1). `com.apple.campo` stays off,
+# so nothing retries the agent at full CPU. The record enables the agent, which
+# clears a `disabled` override.
 [[service]]
 label = "com.apple.generativeexperiencesd"
-enabled = false
+enabled = true
 roles = ["admin", "guest"]
 
 [[service]]

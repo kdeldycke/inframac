@@ -152,7 +152,7 @@ first-seen = "27.2.1"
 description = "The core of Siri."
 
 [agent."com.apple.campo"]
-# On macOS 27.2.1, Command-Space opens nothing while it is off, and a report says that the Spotlight icon of the menu bar is gone too. So it goes off with Spotlight, and in the same run as [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md) and [`com.apple.GenerativeFunctions.agentstored`](com.apple.GenerativeFunctions.agentstored.md): Siri AI retries them at full CPU while it runs without them.
+# On macOS 27.2.1, Command-Space opens nothing while it is off, and a report says that the Spotlight icon of the menu bar is gone too. So it goes off with Spotlight. It also goes off before [`com.apple.generativeexperiencesd`](com.apple.generativeexperiencesd.md) or [`com.apple.GenerativeFunctions.agentstored`](com.apple.GenerativeFunctions.agentstored.md) goes off: Siri AI retries them at full CPU while it runs without them.
 #
 # On macOS 27, the four-finger pinch that opens Apps needs it too. With the Spotlight index off, Command-Space still finds an app from its typed name, through Launch Services, and the empty panel lists no app.
 #
@@ -177,7 +177,9 @@ first-seen = "27.2.1"
 description = "The speech engine of Siri and dictation."
 
 [agent."com.apple.generativeexperiencesd"]
-# Siri AI, [`com.apple.campo`](com.apple.campo.md), retries this service at full CPU while it runs without it. So it goes off in the same run as Siri AI.
+# Siri AI, [`com.apple.campo`](com.apple.campo.md), retries this service at full CPU while it runs without it. So this service never goes off while Siri AI runs.
+#
+# On a server under macOS 27.3.1, Safari sent no connection through the relays of *Hide IP address from trackers* while this agent was off, even with [`com.apple.networkserviceproxy`](com.apple.networkserviceproxy.md), [`com.apple.FeatureAccessAgent`](com.apple.FeatureAccessAgent.md) and each other agent that the `guest` role turns off on again, but `com.apple.swtransparencyd`. With Siri AI off, this agent used under 1 s of CPU in 12 minutes and held 18 MB.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 46 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/GenerativeExperiencesRuntime.framework/Versions/A/generativeexperiencesd"
