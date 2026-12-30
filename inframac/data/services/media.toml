@@ -38,6 +38,12 @@ first-seen = "27.2.1"
 #
 # On a server under macOS 27.3.1 where a record turns it off, eight processes of a session asked `launchd` for its Mach service `com.apple.audio.audiohald` about once a second each, like `ControlCenter`, `heard`, `corespeechd` and `universalaccessd`. `launchd` logged each call as a `failed lookup`, with `3: No such process`. The eight processes used 0.5% of a core together.
 #
+# A server setup script for macOS 15.7.3 says that some apps crash without it. It names no app.
+#
+# ```{todo}
+# Read the crash reports of a server where a record turns it off, in `/Library/Logs/DiagnosticReports` and in `~/Library/Logs/DiagnosticReports` of each account. If an app that the role needs stops without it, turn it back on in its record. Name the app in a comment.
+# ```
+#
 # On a server under macOS 27.2.1, with SIP on, it held 63 MB, for the system.
 program = "/usr/sbin/coreaudiod"
 starts = ["on demand"]
@@ -225,6 +231,7 @@ program = "/System/Library/PrivateFrameworks/MediaRemote.framework/Support/media
 starts = ["kept alive", "on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Tracks the active Now Playing sessions and the active calls."
 
 [agent."com.apple.midiserver"]
 program = "/System/Library/Frameworks/CoreMIDI.framework/MIDIServer"

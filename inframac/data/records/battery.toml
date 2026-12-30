@@ -223,6 +223,13 @@ roles = ["workstation"]
 # `powerd` then gave 1 minute to the sleep of the system and 10 minutes to that
 # of the display.
 #
+# A server setup script for macOS 15.7.3 says that `pmset` keeps its settings in
+# `/Library/Preferences/SystemConfiguration/com.apple.PowerManagement.plist`. The
+# manual page of `pmset` of macOS 27.3.1 names that file too. On a Mac with Apple
+# silicon under that version, the file did not exist. The same folder held
+# `com.apple.AutoWake.plist`, which the page names for the scheduled power
+# events.
+#
 # ```{todo}
 # On a laptop under macOS 27.3.1, read what `pmset` prints when `apply` sets
 # these records, then time the idle sleep on battery. If the Mac sleeps later

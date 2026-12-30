@@ -34,6 +34,8 @@ two thirds of them to one user. From 12 GB, it allows 30720 open files for each
 value of 16 GB. The values read match. The same report says that on Apple
 silicon, a write of a `kern.maxproc` above that value fails with `EINVAL`, and
 that `kern.ipc.nmbclusters` is read-only: only the boot argument `ncl` sets it.
+The boot argument `serverperfmode` sets higher limits on a Mac with 16 GB or
+more: see `inframac/ops/nvram.py`.
 
 An audit tool of 2026 compares names of the kernels of BSD with values of its
 own. On macOS 27.3.1, `sysctl` answers `unknown oid` for 14 of them, like
@@ -127,7 +129,49 @@ stack, while `getrlimit` in it still read the limits of the shell.
 
 Setup scripts also set `net.inet.tcp.delayed_ack` to 0. On macOS 27.3.1, it is
 3 by default, and `sysctl -d` describes it as
-`Delay ACK to try and piggyback it onto a data packet`.
+`Delay ACK to try and piggyback it onto a data packet`. A server setup script
+for macOS 15.7.3 gives the meaning of each value, from the source of the kernel.
+With 0, the kernel sends each ACK at once, and with 1, it delays the ACKs. With
+2, it delays them too, but not for a segment with the PUSH flag. With 3, it
+adapts the delay to each connection, with stretch ACKs. The script adds that
+Apple does not document these values: no test checked them.
+
+The same script sets the TCP buffers and the window with
+`net.inet.tcp.sendspace`, `net.inet.tcp.recvspace`,
+`net.inet.tcp.autorcvbufmax`, `net.inet.tcp.autosndbufmax`,
+`kern.ipc.maxsockbuf`, `net.inet.tcp.mssdflt`, `net.inet.tcp.win_scale_factor`,
+`net.inet.tcp.slowstart_flightsize` and
+`net.inet.tcp.local_slowstart_flightsize`. It also sets `net.inet.tcp.sack` and
+`net.inet.tcp.always_keepalive`. It says that larger buffers keep more data in
+flight on a fast network: no test checked it on a Mac.
+
+On macOS 27.3.1, a laptop with 128 GB read 131072 for `net.inet.tcp.sendspace`
+and `net.inet.tcp.recvspace`, and 4194304 for `net.inet.tcp.autorcvbufmax` and
+`net.inet.tcp.autosndbufmax`. It read 8388608 for `kern.ipc.maxsockbuf`, 512 for
+`net.inet.tcp.mssdflt`, 3 for `net.inet.tcp.win_scale_factor` and 8 for
+`net.inet.tcp.local_slowstart_flightsize`. It read 1 for `net.inet.tcp.sack` and
+0 for `net.inet.tcp.always_keepalive`. `sysctl -d` describes
+`net.inet.tcp.sendspace` as `Maximum outgoing TCP datagram size`,
+`net.inet.tcp.recvspace` as `Maximum incoming TCP datagram size` and
+`net.inet.tcp.autosndbufmax` as `Maximum send socket buffer size`.
+
+The script lists the defaults of macOS 15.6. They match these values for
+`net.inet.tcp.mssdflt`, `net.inet.tcp.autorcvbufmax`,
+`net.inet.tcp.autosndbufmax` and `net.inet.tcp.always_keepalive`. The script
+gives 131702 for `net.inet.tcp.sendspace` and `net.inet.tcp.recvspace`, where an
+earlier version of it gave 131072. It gives 4 for
+`net.inet.tcp.local_slowstart_flightsize`, a name that `sysctl` reads but that
+`sysctl -a` does not list. It gives 1 for `net.inet.tcp.slowstart_flightsize`,
+for which `sysctl` answers `unknown oid` on macOS 27.3.1. On the Mac of the
+script, under macOS 15.7.3, `kern.ipc.maxsockbuf` read 8388608 too.
+
+On macOS 15.7.3 and on macOS 27.3.1, `sysctl` answers
+`sysctl: unknown oid 'net.inet.tcp.rfc1323'`. The script says that OS X 10.11
+removed that name. It adds that the kernel turns window scaling and timestamps
+on with no setting: no test checked either claim. On macOS 27.3.1, the only
+names of `net.inet.tcp` that start with `rfc` are `rfc3465` and `rfc3465_lim2`.
+`net.inet.tcp.randomize_timestamps` read 1, which `sysctl -d` describes as
+`Randomize TCP timestamps to prevent tracking (on: 1, off: 0)`.
 
 A setup script of 2025 sets `net.inet.tcp.msl` to 2000, so that a closed TCP
 connection leaves `TIME_WAIT` sooner: it stays there for twice that time. On

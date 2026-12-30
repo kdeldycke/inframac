@@ -2193,6 +2193,8 @@ description = "Mounts network shares, like the Time Machine NAS."
 [agent."com.apple.nsurlsessiond"]
 # On a laptop under macOS 27.3.1, `~/Library/Caches/com.apple.nsurlsessiond` held a `Cache.db` database with no row, an empty `fsCachedData` folder and a `Downloads` folder. In `Downloads`, each client of the service had a folder named by its bundle ID, like `com.apple.Music`, `com.apple.appstoreagent` or `com.apple.cloudd`. Only the folder of Music held files, in three `.movpkg` packages. A cleanup tool of 2026 empties this folder as a cache that macOS builds again. No test checked what that does to a download in progress.
 #
+# A server setup script for macOS 15.7.3 says that it cannot be turned off for good, as it starts again by itself. No test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 34 MB, in the sessions of 2 accounts.
 program = "/usr/libexec/nsurlsessiond"
 starts = ["on a path", "on demand"]

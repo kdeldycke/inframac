@@ -45,6 +45,12 @@ settings: there, a `battery` record is skipped. So is a setting that the list
 leaves out, like `womp` in a virtual machine: `pmset` accepts the change, and
 the setting stays unset.
 
+`pmset -g` with no `custom` can add a note after a value. On macOS 27.3.1, its
+`sleep` line ended with `(sleep prevented by` and the names of processes, like
+`caffeinate` and `sharingd`. `pmset -g custom` printed no such note. A server
+setup script for macOS 15.7.3 says that a value of `pmset -g` can read like
+`1 (charged)`.
+
 `pmset` lists the energy mode as `powermode` on a Mac with High Power Mode: `0`
 for Automatic, `1` for Low Power and `2` for High Power. On a Mac without it,
 `pmset` lists the same setting as `lowpowermode`, and a `powermode` record is

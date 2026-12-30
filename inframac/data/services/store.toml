@@ -308,3 +308,4 @@ program = "/System/Library/PrivateFrameworks/CommerceKit.framework/Versions/A/Re
 starts = ["on demand"]
 sessions = ["LoginWindow", "Aqua"]
 added = "15.8.2"
+description = "Handles the requests of apps for an App Store review, through StoreKit, and keeps them in a database."

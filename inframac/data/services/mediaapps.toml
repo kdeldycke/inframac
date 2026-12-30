@@ -29,6 +29,7 @@ description = "The media library of Music and TV."
 program = "/System/Library/Frameworks/iTunesLibrary.framework/Versions/A/Support/AMPSystemPlayerAgent"
 starts = ["on demand"]
 added = "15.8.2"
+description = "Manages the system player of the MediaPlayer framework, and relays its commands to the Music app."
 
 [agent."com.apple.amp.mediasharingd"]
 # On macOS 27.3.1, its binary carries the keys `home-sharing-enabled` and `public-sharing-enabled`. A report on macOS 10.15 read them in the `com.apple.amp.mediasharingd` domain of the account: at 0, or with no key, Home Sharing and the public sharing of the media library were off. By the same report, a write of 0 takes effect after a restart.
@@ -90,6 +91,7 @@ description = "The remote control of an Apple TV."
 program = "/usr/libexec/videosubscriptionsd"
 starts = ["on demand"]
 added = "15.8.2"
+description = "Keeps in a Core Data store the user accounts that apps link to a TV provider."
 
 [agent."com.apple.voicememod"]
 program = "/System/iOSSupport/System/Library/PrivateFrameworks/VoiceMemos.framework/Support/voicememod"

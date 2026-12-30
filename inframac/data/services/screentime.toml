@@ -41,6 +41,7 @@ program = "/System/Library/PrivateFrameworks/ScreenTimeCore.framework/Versions/A
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Handles the usage of apps, notifications and websites that Screen Time records."
 
 [agent."com.apple.ScreenTimeSettingsAgent"]
 # On a server under macOS 27.2.1, with SIP on, it held 44 MB, in the sessions of 2 accounts.
@@ -83,6 +84,7 @@ description = "Family Sharing."
 program = "/System/Library/PrivateFrameworks/FamilyControls.framework/Resources/ParentalControls.app/Contents/MacOS/ParentalControls"
 starts = ["on demand"]
 added = "15.8.2"
+description = "Counts down to the logout that the parental controls set."
 
 [agent."com.apple.familynotificationd"]
 program = "/System/Library/PrivateFrameworks/FamilyNotification.framework/familynotificationd"

@@ -105,6 +105,7 @@ description = "The catalog of the models of Apple Intelligence, for the account.
 program = "/System/Library/CoreServices/Siri.app/Contents/MacOS/Siri"
 starts = ["kept alive", "on demand"]
 added = "15.8.2"
+description = "Starts Siri from its keyboard shortcut and its voice trigger, and shows its window."
 
 [agent."com.apple.SiriTTSTrainingAgent"]
 program = "/System/Library/PrivateFrameworks/SiriTTSTraining.framework/SiriTTSTrainingAgent"
@@ -285,11 +286,14 @@ added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.siriinferenced"]
+# On macOS 27.3.1, its binary logs `Siri is off. Disabling background tasks and deleting data...`, and names `SiriRemembersDB`, `RunTimeDataDB` and `InteractionStore` among the data to delete. No test checked it.
+#
 # On a server under macOS 27.2.1, with SIP on, it held 78 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/SiriInference.framework/Versions/A/siriinferenced"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Collects the app intents and the engagement signals for the suggestions of Siri."
 
 [agent."com.apple.siriknowledged"]
 # Its service `com.apple.siri.uaf.service` passes the operations on the models of Apple Intelligence to [`com.apple.assetsubscriptiond`](com.apple.assetsubscriptiond.md), with no check of the signature of the client, on macOS 27.2.1 and 27.3.
@@ -301,6 +305,7 @@ program = "/usr/libexec/siriknowledged"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Updates the knowledge that Siri keeps when the contacts change or an app registers or unregisters."
 
 [agent."com.apple.sirittsd"]
 # On a server under macOS 27.2.1, with SIP on, it held 213 MB, in the sessions of 2 accounts.

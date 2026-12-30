@@ -59,6 +59,37 @@ Apple silicon under macOS 27.3.1, `boot-args` was not set. A setup script of
 *Reduced Security* set in Startup Security Utility, in recoveryOS, and that the
 Mac ignores it under *Full Security*: no test checked it.
 
+A server setup script for macOS 15.7.3 runs on an Intel Mac with 64 GB and SIP
+off, with `serverperfmode=1` in `boot-args`. It says that Apple supports the
+argument on Intel Macs only, and that a reset of the NVRAM clears it: no test
+checked either claim. The source of the kernel of macOS 15.6,
+`xnu-11417.140.69`, reads the argument in code that does not test the processor.
+It also reads the property `kern.serverperfmode` of the device tree. The source
+of macOS 26, `xnu-12377.121.6`, does the same.
+
+With the argument and 16 GB or more, the kernel takes a scale: the memory
+divided by 8 GB, at most 16. It sets `kern.maxproc` to 2500 times the scale, and
+`kern.maxprocperuid` to three quarters of that. It sets `kern.maxfiles` and
+`kern.maxvnodes` to 150000 times the scale, and `kern.maxfilesperproc` to half of
+that. It sets `kern.ipc.somaxconn` to 512 times the scale up to a scale of 4, and
+to 2048 above it. The script reads the values of 64 GB: 20000, 15000, 1200000,
+1200000, 600000 and 2048.
+
+The same source sets `net.inet.tcp.autorcvbufmax` and
+`net.inet.tcp.autosndbufmax` to 8 MB in place of 4 MB, on a Mac with 4 GB or
+more. On a Mac with 32 GB or more, it sets `vm.global_user_wire_limit`, the
+memory that `mlock` can lock, to 95% of the memory. It sizes the hash table of
+the packet scheduler `fq_codel` at 65536 entries in place of 256. It stops the
+kernel from migrating timers to another CPU, and turns the queue of long-term
+timers off.
+
+On macOS 27.3.1, a laptop with 128 GB and no argument read 128 for
+`kern.ipc.somaxconn`. It read 116823110451 for `vm.global_user_wire_limit`, which
+is 85% of its memory. `sysctl -d` printed no description for
+`kern.serverperfmode`, which the source of macOS 15.6 declares read-only. The
+docstring of `inframac/ops/sysctl.py` gives the other limits with no argument. No
+test set the argument.
+
 Apple documents `BootPreference` for the laptops with Apple silicon, from macOS
 15: `%00` keeps the Mac off when its lid opens or when it gets power, `%01` only
 when its lid opens, and `%02` only when it gets power. `nvram -d BootPreference`

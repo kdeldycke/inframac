@@ -3,10 +3,12 @@ does = "Collects crash, hang, panic, power, network and usage reports for Apple,
 cost = "Local crash, hang and panic reports, the power logs and the experiments stop. The system log (`logd`) is in the core family."
 
 [daemon."com.apple.CrashReporterSupportHelper"]
+# On macOS 27.3.1, its binary names `https://internalcheck.apple.com` and the page `If you can see this page you are on the internal Apple network.` It also names the cache `/Library/Caches/com.apple.DiagnosticReporting.Networks.plist`, which a laptop under that version lacked. No test checked when the helper asks that host.
 program = "/System/Library/CoreServices/CrashReporterSupportHelper"
 starts = ["on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "The XPC service of the CrashReporterSupport framework: it checks whether the Mac is on the internal network of Apple, and sets up the `DiagnosticReports` folders."
 
 [daemon."com.apple.DumpGPURestart"]
 program = "/System/Library/Frameworks/OpenGL.framework/Versions/A/Libraries/DumpGPURestart"
@@ -201,6 +203,7 @@ program = "/usr/libexec/dprivacyd"
 starts = ["on an event"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Maintains the storage, the report files and the transparency log of differential privacy, in tasks that run while the screen sleeps."
 
 [daemon."com.apple.ecosystemanalyticsd"]
 program = "/System/Library/PrivateFrameworks/EcosystemAnalytics.framework/Support/ecosystemanalyticsd"
@@ -312,6 +315,7 @@ program = "/usr/libexec/symptomsd-diag"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Runs the diagnostic pipeline: tasks that exchange data with CloudKit while the screen sleeps, off battery, on an inexpensive network."
 
 [daemon."com.apple.sysdiagnose"]
 # On macOS 27.3.1, the manual page of `sysdiagnose` says that the command needs root, that it stores its data in `/var/tmp`, and that the key chord Control-Option-Command-Shift-Period starts it. A setup of January 2024 remaps that chord to another key, so that a key which presses the four modifier keys at once does not start a sysdiagnose. It does the same for Control-Option-Command-Shift-Comma, which it says starts the logging of Wi-Fi.
@@ -377,6 +381,7 @@ program = "/usr/libexec/wifianalyticsd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Samples the signal strength of the Wi-Fi peers through IOReport, and runs a daily background task."
 
 [agent."com.apple.DiagnosticsReporter"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
@@ -461,6 +466,7 @@ program = "/usr/libexec/dprivacyd"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
 first-seen = "27.2.1"
+description = "Differential privacy, through the private framework `DifferentialPrivacy`."
 
 [agent."com.apple.enhancedloggingd"]
 program = "/usr/libexec/enhancedloggingd"
