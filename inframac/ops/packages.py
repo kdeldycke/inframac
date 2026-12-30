@@ -75,8 +75,20 @@ in full. A dependency of that formula from the same tap gets no such
 exception: its load stops the command with an error that starts with
 `Refusing to load formula`. A setup of 2026 says that a Brewfile stopped this
 way on a dependency, with an empty trust store, until the line of each
-formula held `trusted: true`. No test checked whether a `homebrew-tap` record
-must name each formula of its tap that a named formula depends on.
+formula held `trusted: true`.
+
+On a server under macOS 27.3.1 with Homebrew 7.0.24, a `homebrew-tap` record
+of `mongodb/brew` trusted `mongodb-community@7.0` alone. That formula names
+`mongodb-database-tools` as a dependency by its short name, and
+`homebrew/core` holds no formula of that name. A `formula` record of
+`mongodb/brew/mongodb-community@7.0` then failed with
+`Refusing to load formula mongodb/brew/mongodb-database-tools from untrusted tap mongodb/brew.`,
+before any download, and `brew deps` of it stopped with the same error. Once
+the record also named `mongodb-database-tools`, `brew deps` listed the whole
+tree, and `brew install --dry-run` planned the install. So a `homebrew-tap`
+record names in `formulae` each formula of its tap that a named formula
+depends on, then each formula that these depend on in turn. `brew info --json=v2`
+of a trusted formula gives the names of its dependencies, with no load of them.
 
 The source of Homebrew 7.0.22 shows that these three commands first add the
 formula, or a cask that they name in full, to the trust of the account. They
@@ -2021,7 +2033,9 @@ class HomebrewTapRecord(Record):
     """The Git URL of a tap whose repository is not named `homebrew-{name}`."""
 
     formulae: tuple[str, ...] = ()
-    """The formulae of the tap that Homebrew trusts."""
+    """The formulae of the tap that Homebrew trusts. They include each formula
+    of the tap that another one depends on: the trust of a formula does not
+    cover its dependencies."""
 
     casks: tuple[str, ...] = ()
     """The casks of the tap that Homebrew trusts."""

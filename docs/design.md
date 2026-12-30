@@ -190,10 +190,6 @@ Decide whether `homebrew-tap` records read `XDG_CONFIG_HOME` from an interactive
 ```
 
 ```{todo}
-On a test Mac, add a `homebrew-tap` record that names one formula of its tap, where that formula depends on another formula of the same tap, then install it with a `formula` record. Homebrew 7.0.22 loads no dependency from a tap that the account does not trust: see the docstring of `inframac/ops/packages.py`. If `apply` stops with `Refusing to load formula`, make the record also trust the formulae of its tap that each named formula depends on.
-```
-
-```{todo}
 Once a Magic Keyboard with Touch ID is at hand, test its Touch ID on its cable, on a server with SIP off. The records keep `bluetoothd` off there, and the Apple Platform Security guide does not say whether the cable carries the Touch ID data. Write the result in the server tutorial: a Mac mini or a Mac Studio has no sensor of its own.
 ```
 
