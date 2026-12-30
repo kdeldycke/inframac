@@ -119,7 +119,6 @@ records = ["defaults:*com.apple.mDNSResponder:NoMulticastAdvertisements"]
 theme = "Interface"
 name = "Animations, motion and transparency off"
 records = [
-  "defaults:NSGlobalDomain:NSAutomaticWindowAnimationsEnabled",
   "defaults:com.apple.universalaccess:reduceMotion",
   "defaults:com.apple.universalaccess:reduceTransparency",
 ]

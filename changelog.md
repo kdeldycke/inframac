@@ -76,6 +76,7 @@
 - Remove SwiftBar from the login items of the `owner` account of each workstation, where `mpm.app` replaces it.
 - Retire the records `defaults:/Library/Preferences/com.apple.SoftwareUpdate:AutomaticallyInstallAppUpdates` and `service:com.apple.diagnosticextensionsd`, which have no effect on macOS 27.2.1.
 - Retire the record `defaults:com.apple.universalaccess:HIDScrollZoomModifierMask`, which macOS 27.3.1 ignores: the zoom of the screen takes the Control key by default.
+- Retire the record `defaults:NSGlobalDomain:NSAutomaticWindowAnimationsEnabled`: Reduce motion, which the `admin` and `guest` accounts turn on, already stops the animation of new windows.
 - Fix `account remove`, which left the account in the access lists of Remote Login and Screen Sharing.
 - Fix `account remove` and `account lock` on macOS 27.3.1, for an account with no session since the last restart.
 - Fix `apply`, which left a service loaded when it turned off a service that did not run, so a client could start it.

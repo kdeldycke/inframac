@@ -353,8 +353,8 @@ content = '''
 </plist>
 '''
 
-# No window animations and no smooth scrolling for the `admin` and `guest`
-# accounts: less to draw, in a Screen Sharing session too.
+# No window animations for the `admin` and `guest` accounts: less to draw, in a
+# Screen Sharing session too.
 #
 # A report says that macOS 26 added an animation to open and close a document
 # window, which `NSAutomaticWindowAnimationsEnabled` at `false` does not stop.
@@ -383,21 +383,24 @@ content = '''
 # third setup script dropped it in 2014, in a commit that says that it did not
 # work on OS X 10.9.
 #
-# ```{todo}
-# In a `guest` account of macOS 27.3 with this record, rename a TextEdit
-# document in the menu of its window title, then press Return. Then click the
-# color input of a web page in Safari, and pick a color. If the file keeps its
-# old name, or the input keeps its old color, retire this record, with the
-# result in `tested`. Then open a new TextEdit window with the key at `false`,
-# and again with no key. If both windows open the same way, retire this record
-# too.
-# ```
+# On a server under macOS 27.3.1, in a `guest` account with this record, a
+# TextEdit document renamed in the menu of its window title took the new name
+# after Return. A color input of a web page in Safari took the color picked in
+# its popover and in the Colors panel. With Reduce motion off, a new window of
+# TextEdit moved for about 0.1 seconds after it showed, and showed whole with
+# this key at `false`. With Reduce motion on, as the records below set for these
+# roles, a new window showed whole and a closed window went in one frame, with
+# the key at `false` and with no key. So this record changes nothing there.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticWindowAnimationsEnabled"
 value = false
 roles = ["admin", "guest"]
+retired = "0.4.0"
+tested = { "27.3.1" = "works" }
 
+# No smooth scrolling for the `admin` and `guest` accounts: less to draw, in a
+# Screen Sharing session too.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSScrollAnimationEnabled"
