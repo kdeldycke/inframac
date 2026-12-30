@@ -69,7 +69,10 @@ roles = ["server", "admin"]
 # macOS 27.3.1, `loginwindow` and `ManagedClient` still carry the string
 # `askForPasswordDelay`. A report of May 2016 says that `askForPassword`,
 # written as root in `/Library/Preferences/com.apple.screensaver`, did not stay
-# set over time.
+# set over time. A tool of 2026 says that from macOS 13, `defaults read` usually
+# finds neither `askForPassword` nor `askForPasswordDelay`. It says that the
+# setting moved to a protected domain. It still writes both keys with `defaults`
+# to set the lock. No test checked these claims.
 #
 # A query tool of 2026 reads the delay with `MKBDeviceGetGracePeriod` of the
 # private framework `MobileKeyBag`, called with an empty dictionary. It takes

@@ -319,7 +319,9 @@ mscp = "system_settings_guest_access_smb_disable"
 # `Restart`. With `loggedIn` there, it logged in. The same report sets
 # `autoLoginUserScreenLocked` to false, a key that `loginwindow` of macOS 27.3.1
 # still carries. A report on macOS 15 deletes `autoLoginUserUID` with
-# `autoLoginUser`: the shared cache of macOS 27.3.1 carries that key.
+# `autoLoginUser`: the shared cache of macOS 27.3.1 carries that key. A tool of
+# 2026 says that with FileVault on, a startup already needs a password. No test
+# checked it.
 #
 # Reports of December 2026 on macOS 27.2.1 turn the automatic login on with that
 # file and `autoLoginUser` alone, where `sysadminctl -autologin set` failed with
@@ -691,7 +693,10 @@ roles = ["workstation"]
 # keeps that task in a comment. On macOS 27.3.1, that file has the mode 444, and
 # its first line, `auth include sudo_local`, reads this file before its other
 # modules. A setup of 2022 says that each update of macOS writes
-# `/etc/pam.d/sudo` again, and so drops a `pam_tid.so` line added to it.
+# `/etc/pam.d/sudo` again, and so drops a `pam_tid.so` line added to it. A tool
+# of 2026 says that `/etc/pam.d/sudo` includes `sudo_local` from macOS 14. On
+# macOS 12 and 13, the line then goes in `/etc/pam.d/sudo`. No test checked
+# those versions.
 [[file]]
 path = "/etc/pam.d/sudo_local"
 content = """

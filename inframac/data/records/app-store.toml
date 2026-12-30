@@ -84,6 +84,12 @@ roles = ["desktop", "owner"]
 # macOS 26, `softwareupdate --schedule on` turned on the check alone: the
 # automatic downloads and installs stayed off.
 #
+# A tool of 2026 reads a missing `AutomaticCheckEnabled` key as a check that is
+# off, and writes the key back. It reads the pending updates from
+# `PendingUpdateCount` of the same file. No system binary of macOS 27.3.1
+# carries that key, and a laptop under that version held no such key. So on that
+# version, the tool reads no pending update.
+#
 # A setup script of December 2026 for macOS 27.2.1 sets
 # `DisableSoftwareUpdateBadging` of `/Library/Preferences/com.apple.SoftwareUpdate`
 # to true, so that System Settings shows no badge for an update. It also deletes
@@ -239,7 +245,9 @@ roles = ["server"]
 # 1, and logs `Migrating existing splat setting to SplatEnabled` in
 # `/var/log/install.log`. Later updates keep the value that they find, so a
 # setting turned off by hand stays off. On a server under macOS 27.3.1, the
-# framework followed each write of the key at once.
+# framework followed each write of the key at once. A tool of 2026 calls these
+# fixes small, and says that a person can undo them. It also says that a write
+# of `AutomaticCheckEnabled` turns their install on.
 #
 # The mSCP rule `os_background_security_improvement_install_enable` asks for a
 # declaration of device management in place of this key.

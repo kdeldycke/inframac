@@ -29,7 +29,7 @@ added = "15.8.2"
 [daemon."com.apple.NetworkSharing"]
 # A report on macOS 10.15 read the state of Internet Sharing in `/Library/Preferences/SystemConfiguration/com.apple.nat.plist`: the `Enabled` key of its `NAT` dictionary, and the `Enabled` keys of the `AirPort` and `PrimaryInterface` dictionaries in it. The report also took `sysctl net.inet.ip.forwarding` at 1 as a sign of Internet Sharing, and says that a write of 0 breaks it.
 #
-# On macOS 27.3.1, `/System/Library/LaunchDaemons` holds no `com.apple.InternetSharing.plist`, which a report on macOS 10.9 unloads to turn Internet Sharing off, and `launchd` knows no `com.apple.InternetSharing` service. The property list of this daemon is `com.apple.NetworkSharing.plist`.
+# On macOS 27.3.1, `/System/Library/LaunchDaemons` holds no `com.apple.InternetSharing.plist`, which a report on macOS 10.9 unloads to turn Internet Sharing off, and `launchd` knows no `com.apple.InternetSharing` service. A tool of 2026 still reads Internet Sharing from that label. The property list of this daemon is `com.apple.NetworkSharing.plist`.
 #
 # On macOS 27.3.1, the binary of `InternetSharing` carries the log lines `ip forwarding set to %d` and `ip6 forwarding set to %d`. On a laptop under that version, with the `Enabled` key of the `NAT` dictionary at 0, `net.inet.ip.forwarding` and `net.inet6.ip6.forwarding` read 1, and `launchctl print` showed `runs = 6` for this daemon since the last startup.
 program = "/usr/libexec/InternetSharing"
