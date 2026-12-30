@@ -714,19 +714,25 @@ roles = ["owner"]
 # property list of `com.apple.ODSAgent`, a label that the Sharing settings and
 # `writeconfig` still carry.
 
-# Turn off AirDrop in Finder, in the accounts that share no files. On macOS
-# 27.2.1, with `sharingd` in the session, Finder left AirDrop out of its sidebar
-# at its next start, and its AirDrop window failed with "The operation can't be
-# completed because the item can't be found." System Settings still offered the
-# AirDrop setting. With the key back to `false`, both came back at the next
-# start of Finder.
+# Turn off AirDrop, in the accounts that share no files. On macOS 27.2.1, with
+# `sharingd` in the session, Finder left AirDrop out of its sidebar at its next
+# start, and its AirDrop window failed with "The operation can't be completed
+# because the item can't be found." System Settings still offered the AirDrop
+# setting. With the key back to `false`, both came back at the next start of
+# Finder.
+#
+# On macOS 27.3.1, with AirDrop at *Everyone* and Bluetooth on, the record also
+# took AirDrop out of the share sheet, and hid the Mac from the other devices.
+# `sharingd` reads the key at its start, so the record restarts it. The notes of
+# `com.apple.sharingd` hold the test.
 [[defaults]]
 domain = "com.apple.NetworkBrowser"
 key = "DisableAirDrop"
 value = true
 roles = ["admin", "guest"]
-restart = ["Finder"]
-tested = { "27.2.1" = "works" }
+mscp = "os_airdrop_disable"
+restart = ["Finder", "sharingd"]
+tested = { "27.2.1" = "works", "27.3.1" = "works" }
 
 # Expand the following File Info panes:
 # “General”, “Open with”, and “Sharing & Permissions”

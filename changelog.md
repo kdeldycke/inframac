@@ -60,7 +60,7 @@
 - Skip the onboarding of each new account of a server with an empty `.skipbuddy` file in its home folder, even without the onboarding profile.
 - End the services of macOS that an account keeps after its GUI session ends, in each server, unless the account runs an SSH session or another process.
 - Turn off Live Text in the `admin` and `guest` accounts.
-- Turn off AirDrop in Finder in the `admin` and `guest` accounts.
+- Turn off AirDrop in the `admin` and `guest` accounts.
 - Turn off In-App Ratings & Reviews in the App Store settings of the `admin` and `guest` accounts.
 - Turn off Auto-play animated images in the Accessibility settings of the `admin` and `guest` accounts, so that Safari keeps animated images still.
 - Turn on Show borders in the Accessibility settings of the `admin` accounts, so that buttons draw an outline in place of Liquid Glass.
