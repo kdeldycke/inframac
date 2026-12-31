@@ -4,19 +4,22 @@
 macOS version that the records target:
 
 - A key of an Apple domain that no system binary carries is likely gone: Apple's
-  apps and frameworks store their preference keys as literal strings. It is a
-  warning, since a binary that `lint-records` does not scan can read the key. A
-  third-party app can build its keys at run time, so its keys are not checked,
-  nor the keys that AppKit builds, like `NSStatusItem Visible …`, nor those of
-  an app that is not installed, which a domain in camel case names. On macOS
-  27.2.1, no system binary carries the domains `com.apple.liquidglass`,
-  `com.apple.LiveText`, `com.apple.VKCImageAnalyzer` and
-  `com.apple.iCloudServices`, nor the keys `VKCImageAnalysisEnabled`,
-  `disable-text-detection`, `NSAllowCloudDocumentSync` and
-  `NSAllowCloudKeychainSync`, which setup scripts write to turn off Liquid
-  Glass, Live Text, Visual Look Up and iCloud. The binaries carry
-  `AppleLiveTextEnabled`, and `allowCloudDocumentSync`, a key of configuration
-  profiles.
+  apps and frameworks store their preference keys as literal strings. `strings`
+  finds them, and {func}`keys_in_code` finds a key of 15 bytes or less that
+  Swift builds in the instructions that use it. It is a warning, since a binary
+  that `lint-records` does not scan can read the key. A third-party app can
+  build its keys at run time, so its keys are not checked, nor the keys that
+  AppKit builds, like `NSStatusItem Visible …`, nor those of an app that is not
+  installed, which a domain in camel case names. On macOS 27.2.1, no system
+  binary carries the domains `com.apple.liquidglass`, `com.apple.LiveText`,
+  `com.apple.VKCImageAnalyzer` and `com.apple.iCloudServices`, nor the keys
+  `VKCImageAnalysisEnabled`, `disable-text-detection`,
+  `NSAllowCloudDocumentSync` and `NSAllowCloudKeychainSync`, which setup scripts
+  write to turn off Liquid Glass, Live Text, Visual Look Up and iCloud. The
+  binaries carry `AppleLiveTextEnabled`, and `allowCloudDocumentSync`, a key of
+  configuration profiles. On macOS 27.3.1, no scanned binary holds `Show24Hour`
+  of `com.apple.menuextra.clock` or `disableHotPlug` of `com.apple.ImageCapture`
+  in a form that the scan reads, and no test checked whether macOS reads them.
 - A domain that differs only in case from the bundle ID of an installed app
   splits its keys between two names, and hides conflicts from the engine.
 - Two records that set the same key of the same domain, whatever the case of
@@ -60,6 +63,7 @@ from typing import Final
 
 from ..catalog import VERSION_RE, version_key
 from ..ops.defaults import DefaultsRecord
+from .macho import SMALL_STRING_BYTES, small_strings
 from .plan import covers
 from .run import bundled_roles
 
@@ -141,14 +145,6 @@ COMPOSED_KEY_RE: Final = re.compile(
 )
 """The keys that AppKit builds from a name, which no binary holds whole."""
 
-SMALL_STRING_BYTES: Final = 15
-"""The longest key that the scan cannot judge.
-
-Swift stores a string of up to 15 bytes inside the instructions that use it,
-not in the string table that `strings` reads, and `strings` skips any string
-under 4 bytes. A short key that no binary shows can still be read.
-"""
-
 APP_DOMAIN_RE: Final = re.compile(r"^com\.apple\.[A-Z][A-Za-z]*$")
 """A domain in camel case, which names an app rather than a framework."""
 
@@ -172,6 +168,9 @@ STRINGS: Final = "/usr/bin/strings"
 On macOS 27.3.1, it is the same file as `/usr/bin/git`, a stub that runs the tool
 of the Command Line Tools: see {data}`~inframac.engine.facts.BASIC_FACTS`.
 """
+
+STRINGS_MIN_BYTES: Final = 4
+"""The shortest string that `strings` prints."""
 
 SW_VERS: Final = "/usr/bin/sw_vers"
 """The tool that prints the version and the build of macOS."""
@@ -236,13 +235,13 @@ def apple_key(record: DefaultsRecord) -> bool:
 def judged(record: DefaultsRecord, by_lower: Mapping[str, str]) -> bool:
     """Whether a scan of this Mac can tell that no binary carries the key.
 
-    `strings` can miss a key of {data}`SMALL_STRING_BYTES` or less, and the scan
-    reads no binary of an app that is not installed.
+    `strings` skips a key under {data}`STRINGS_MIN_BYTES`, and the scan reads no
+    binary of an app that is not installed.
 
     :param by_lower: the bundle IDs of the installed apps, by their lower case.
     """
     domain = bare_domain(record)
-    return len(record.key.encode("UTF-8")) > SMALL_STRING_BYTES and (
+    return len(record.key.encode("UTF-8")) >= STRINGS_MIN_BYTES and (
         not APP_DOMAIN_RE.match(domain) or domain.lower() in by_lower
     )
 
@@ -336,11 +335,32 @@ def keys_in_binary(path: Path, keys: set[str]) -> set[str]:
     return found
 
 
+def keys_in_code(path: Path, keys: set[str]) -> set[str]:
+    """The keys that the arm64 code of `path` builds as small strings.
+
+    Only a key of {data}`~inframac.engine.macho.SMALL_STRING_BYTES` or less can be
+    one: see {mod}`inframac.engine.macho`.
+    """
+    texts = {key.encode("UTF-8"): key for key in keys}
+    short = {
+        text: key for text, key in texts.items() if len(text) <= SMALL_STRING_BYTES
+    }
+    if not short:
+        return set()
+    found = small_strings(path, {len(text) for text in short})
+    return {short[text] for text in found & short.keys()}
+
+
 def scan_keys(keys: set[str], binaries: Sequence[Path]) -> set[str]:
-    """The keys that at least one of `binaries` carries."""
+    """The keys that at least one of `binaries` carries.
+
+    In each binary, `strings` looks for the keys, then {func}`keys_in_code` for
+    the short keys that `strings` did not find.
+    """
     carried: set[str] = set()
     for index, path in enumerate(binaries, 1):
         carried |= keys_in_binary(path, keys - carried)
+        carried |= keys_in_code(path, keys - carried)
         logging.info(f"Scanned {index}/{len(binaries)} binaries.")
         if carried == keys:
             break

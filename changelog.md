@@ -27,6 +27,7 @@
 - Add a form to report the result of a test of a retired record on another version of macOS.
 - Add a settings report form, for the output of the `capture` line that the page of each file of `defaults` records gives, and of the `learn` line of the records page.
 - Add `--save`, `--load`, `--update` and `--keys` to `lint-records`, and note in the reports of `check` and `apply` each record whose key no scanned binary of the macOS of the machine carries.
+- Warn in `lint-records` about a missing key of 4 to 15 bytes too, as the scan reads the arm64 code where Swift builds it.
 - Add the `nvram` record kind, which sets a variable of the firmware.
 - Add `age`, `folders`, `keep` and `closed` to `sweep` records, which delete old files or whole folders, like the `node_modules` of old projects.
 - Add `launch` to `container` records: `false` creates the folder of the container without opening the app.

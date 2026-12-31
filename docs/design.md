@@ -49,11 +49,7 @@ Each group of the diagram calls these commands, by their absolute path:
 | Files            | `sh`, `cat`, `stat`, `chmod`, `chown`, `mv`, `find`, `readlink`, `ls`, `git`, `xattr`, `codesign`                                                               | Write a file through a checked temporary file, set modes and owners, sweep folders, check a checkout, read the quarantine and the signature of an app.                  |
 | Apps and session | `osascript`, `open`, `pgrep`, `xcrun swift`, `system_profiler`, `python3`                                                                                       | Login items, the first launch of a sandboxed app, the favorite servers of Finder, displays, Chromium extensions.                                                        |
 
-`lint-records` also runs `strings` on the controller, to look for each key in the binaries of macOS, and `pack-extension` runs `openssl` there, to sign the zip of an extension release.
-
-```{todo}
-Let `lint-records` judge the keys of 15 bytes or less, which `strings` cannot find. Swift builds such a string in two 64-bit words: its bytes, then `0xE0` plus its length in the last byte. On arm64, a `movz` and up to three `movk` instructions load each word, 16 bits at a time. A scan of these instructions read 11.3 GB of binaries of macOS 27.3 in 17 seconds, and found the key `UserFolderPaths` in the code of `WallpaperAgent`.
-```
+`lint-records` also runs `strings` on the controller, to look for each key in the binaries of macOS, and `pack-extension` runs `openssl` there, to sign the zip of an extension release. `lint-records` reads the arm64 code of these binaries itself, for a key of 15 bytes or less, which Swift builds in the instructions that use it: see `inframac/engine/macho.py`.
 
 Most of these commands ship with macOS, and its version and build stand for theirs. `inframac versions HOST` prints them, with the version of each tool that has one of its own, like `ssh`, `sudo`, Homebrew and mpm.
 

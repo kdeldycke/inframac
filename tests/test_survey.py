@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from inframac.catalog import version_key
 from inframac.cli.main import inframac
 from inframac.engine import lint as lint_module
 from inframac.engine.lint import (
@@ -27,6 +28,7 @@ from inframac.engine.lint import (
     load_key_scan,
     macos_build,
     merge_keys,
+    scan_keys,
     scanned_keys,
 )
 from inframac.engine.run import RECORD_KINDS, bundled_records, bundled_roles
@@ -225,7 +227,7 @@ roles = ["owner"]
 
 [[defaults]]
 domain = "com.apple.finder"
-key = "ShowStatusBar"
+key = "Fig"
 value = true
 roles = ["owner"]
 """
@@ -237,6 +239,23 @@ roles = ["owner"]
 
     assert lint(records(text), scan=scan, bundle_ids=set(), containers=set()) == []
     assert asked == [set()]
+
+
+def test_lint_checks_a_key_of_4_bytes():
+    """A key of 4 bytes counts: `strings` and the read of the code can find it."""
+    text = """
+[[defaults]]
+domain = "com.apple.finder"
+key = "Pear"
+value = true
+roles = ["owner"]
+"""
+    findings = lint(
+        records(text), scan=lambda keys: set(), bundle_ids=set(), containers=set()
+    )
+    assert [(finding.record, finding.problem) for finding in findings] == [
+        ("defaults:com.apple.finder:Pear", "No scanned binary carries this key.")
+    ]
 
 
 @pytest.mark.parametrize(
@@ -354,6 +373,32 @@ def test_the_key_scan_reads_the_panes_of_system_settings():
     assert keys_in_binary(pane, {key}) == {key}
 
 
+@pytest.mark.skipif(sys.platform != "darwin", reason="Reads the binaries of macOS.")
+@pytest.mark.parametrize(
+    ("binary", "key"),
+    [
+        (
+            (
+                "/System/Library/CoreServices/WallpaperAgent.app/Contents/MacOS"
+                "/WallpaperAgent"
+            ),
+            "UserFolderPaths",
+        ),
+        ("/System/Library/CoreServices/Dock.app/Contents/MacOS/Dock", "mru-spaces"),
+        ("/usr/sbin/screencapture", "disable-shadow"),
+    ],
+)
+def test_the_key_scan_reads_the_small_strings_of_swift(binary, key):
+    """On macOS 27.3, the code of these binaries builds the key, which `strings`
+    misses."""
+    version, _ = macos_build()
+    if version_key(version)[:2] != (27, 3):
+        pytest.skip("These binaries of macOS 27.3 hold the key as a small string.")
+    path = Path(binary)
+    assert not keys_in_binary(path, {key})
+    assert scan_keys({key}, [path]) == {key}
+
+
 def test_collect_binaries_reads_only_the_mach_o_files_of_resources(tmp_path):
     """A resource counts when it is a Mach-O file, and not a Metal library."""
     resources = tmp_path / "Orchard.framework" / "Resources"
@@ -399,6 +444,18 @@ roles = ["owner"]
 
 [[defaults]]
 domain = "com.apple.weather"
+key = "Humidity"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.weather"
+key = "Fog"
+value = true
+roles = ["owner"]
+
+[[defaults]]
+domain = "com.apple.weather"
 key = "LegacyForecastSource"
 absent = true
 roles = ["owner"]
@@ -427,7 +484,8 @@ roles = ["owner"]
     ("bundle_ids", "alerts"), [(set(), None), ({"com.apple.Weather"}, False)]
 )
 def test_a_key_scan_tells_carried_missing_and_unknown_keys(bundle_ids, alerts):
-    """A short key, or one of an app that is not installed, is unknown when missing.
+    """A key of an app that is not installed is unknown when missing, and so is a
+    key under 4 bytes.
 
     A key that AppKit builds, and a domain of another vendor, are left out.
     """
@@ -440,6 +498,8 @@ def test_a_key_scan_tells_carried_missing_and_unknown_keys(bundle_ids, alerts):
     found = key_scan(records(KEY_SCAN_RECORDS), scan, bundle_ids)
     assert found == {
         "Days": True,
+        "Fog": None,
+        "Humidity": False,
         "LegacyForecastSource": False,
         "PrecipitationAlerts": alerts,
         "ShowRadarOverlay": False,
