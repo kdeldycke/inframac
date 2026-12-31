@@ -41,12 +41,16 @@ roles = ["owner", "admin"]
 # A setup script of July 2026 creates `~/.ssh` before it runs
 # `ssh-keygen -f ~/.ssh/id_ed25519`, and says that `ssh-keygen` otherwise fails
 # with `No such file or directory`. On macOS 27.3.1, `ssh -V` prints
-# `OpenSSH_10.6p1`. In the source of that version, `ssh-keygen` creates
-# `~/.ssh` with the mode 700 when the key file is directly in that folder. It
-# takes the home folder from the user database, not from `HOME`, then prints
+# `OpenSSH_10.6p1`. In the source of that version, `ssh-keygen` creates `~/.ssh`
+# with the mode 700 when the key file is directly in that folder. It takes the
+# home folder from the user database, not from `HOME`, then prints
 # `Created directory '%s'.`, which `/usr/bin/ssh-keygen` carries. `ssh` also
 # creates the folder, with no message, before it adds a host key to
-# `~/.ssh/known_hosts`. No test checked it on an account with no `~/.ssh`.
+# `~/.ssh/known_hosts`. In a new account on a server under macOS 27.3.1, both
+# tools made `~/.ssh` with the mode 700. Only `ssh-keygen` printed a message.
+# With `HOME` at another folder, it made the folder in the home folder from the
+# user database. For a key in a subfolder of `~/.ssh`, it made no folder and
+# failed.
 #
 # A setup tool of 2026 tests the SSH key of the account with
 # `ssh -T git@github.com`, and adds `-o StrictHostKeyChecking=no`.
@@ -84,8 +88,11 @@ roles = ["owner", "admin"]
 # these folders in one language, like `ja.lproj` for Japanese. A dotfiles
 # repository of January 2026 deletes these files from the home folder, and from
 # `/Applications` and `/Library` with `sudo`. It says that Finder then shows the
-# names of these folders in English: no test checked it, nor whether an update
-# of macOS adds the files again.
+# names of these folders in English. On a server under macOS 27.3.1, Finder in
+# Japanese showed `Documents` in English once its `.localized` file was gone.
+# The other folders of the home kept their Japanese names. No test checked
+# `/Applications` and `/Library`, nor whether an update of macOS adds the files
+# again.
 #
 # A setup script of 2021 creates a hidden administrator with `dscl`. It sets
 # `Hide500Users` of `/Library/Preferences/com.apple.loginwindow` to `true`, and

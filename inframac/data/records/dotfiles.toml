@@ -40,8 +40,11 @@ roles = ["owner"]
 # `~/Library/Stickies/` and names of `.rtfd` files. Its `StickiesMigration`
 # service names `~/Library/StickiesDatabase` and
 # `~/Library/Containers/com.apple.Stickies/Data/Library/Stickies/`, with the
-# error `*** Error: Unrecognized format of Stickies database.`: no test checked
-# a migration.
+# error `*** Error: Unrecognized format of Stickies database.`. On a server
+# under macOS 27.3.1, a file of one byte at `~/Library/StickiesDatabase` made
+# Stickies run that service at each launch. Stickies logged
+# `Stickies migration failed` with the code -1, and left the file in place: no
+# test checked a migration of a real database.
 #
 # A report of April 2015 says that Stickies wrote `~/Library/StickiesDatabase`
 # anew at each save, so that a symbolic link in its place became a regular file.

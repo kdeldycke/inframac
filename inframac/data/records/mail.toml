@@ -138,7 +138,9 @@ Send = "@\u21a9"
 # shortcut applies to the menu item of its title in every app. They give `Zoom`,
 # an item of the Window menu, the shortcut `@~^f`: Command, Option, Control and
 # F. Of the system binaries of macOS 27.3.1, only the shared cache carries that
-# key: no test checked the global domain.
+# key. On a server under macOS 27.3.1, that entry gave `@~^f` to each item
+# titled `Zoom` of a small AppKit program, in any of its menus. The keys then
+# chose the item.
 #
 # A setup script of 2014 adds each shortcut of Mail twice: under the English
 # title of its menu item, like `Send`, and under the Czech one, like `Odeslat`.
@@ -166,7 +168,12 @@ Send = "@\u21a9"
 # `NSUserKeyEquivalents` replaces the one shortcut of its item, so it cannot add
 # a second one, and that it acts only on the menus of Cocoa apps. A report of
 # 2024 gives `Minimize` the shortcut `\0` in the global domain, to take
-# Command-M off that item in every app. No test checked these claims.
+# Command-M off that item in every app. On a server under macOS 27.3.1, in a
+# small AppKit program, U+200B and `\0` each took Command-M off `Minimize`.
+# `defaults write` stored `\0` as the character U+0000. A shortcut of `@~m`
+# replaced Command-M. The path form gave its shortcut to `Bold` of Format >
+# Font, and not to an item `Bold` of another menu. No test checked the menus of
+# apps that are not Cocoa apps.
 #
 # A report of August 2023 says that a shortcut that the Keyboard settings give
 # an item of a submenu of Mail takes that form too, in the preferences file of
@@ -176,10 +183,12 @@ Send = "@\u21a9"
 #
 # Another setup script of 2016 writes the keys F1 to F12 in these shortcuts as
 # `\UF704` to `\UF70F`, and the arrow keys as the arrow characters `\U2190` to
-# `\U2193`: Left, Up, Right and Down. The `NSEvent.h` header of the SDK of
-# macOS 27.3 gives the codes `0xF704` to `0xF70F` to F1 to F12, and `0xF700` to
-# `0xF703` to the arrow keys. No test checked whether a shortcut of an arrow key
-# takes the arrow character, the code of `NSEvent.h`, or both.
+# `\U2193`: Left, Up, Right and Down. The `NSEvent.h` header of the SDK of macOS
+# 27.3 gives the codes `0xF704` to `0xF70F` to F1 to F12, and `0xF700` to
+# `0xF703` to the arrow keys. On a server under macOS 27.3.1, both worked in a
+# small AppKit program. AppKit turned the arrow character into the code
+# `0xF702`, and Command-Left chose an item with either shortcut.
+# `defaults write` read `\U2190` as an escape, in quotes or not.
 #
 # A setup script of 2020 says that System Preferences does not list the
 # shortcuts that `defaults write` adds to the global domain, and that a new

@@ -22,11 +22,12 @@ restart = ["Activity Monitor"]
 # by GPU*.
 #
 # A setup script of 2020 sets this key to 0, and says that 0 shows all the
-# processes. The list above lacks 0: no test checked what Activity Monitor of
-# macOS 27.3.1 shows for it. A preferences app of 2026 also gives 0 to *All
-# Processes*, then 1 to *My Processes*, 2 to *System Processes*, 5 to *Selected
-# Processes* and 100 to *Windowed Processes*: the tags of the View menu
-# contradict its values 1, 2, 5 and 100.
+# processes. The list above lacks 0. On a server under macOS 27.3.1, Activity
+# Monitor showed *All Processes* for 0 and for 1, and wrote 100 to the key at
+# launch. A preferences app of 2026 also gives 0 to *All Processes*, then 1 to
+# *My Processes*, 2 to *System Processes*, 5 to *Selected Processes* and 100 to
+# *Windowed Processes*: the tags of the View menu contradict its values 1, 2, 5
+# and 100.
 #
 # On a server under macOS 27.3.1, View > System Processes wrote 103 to this
 # key at once. So the record sets the key once, then leaves it to the person.

@@ -51,8 +51,10 @@ macos = ">=27.2.1"
 # A setup of 2026 sets `target` to `clipboard`, or to `preview` to open each
 # screenshot in Preview, and deletes the key to save files again. On macOS
 # 27.3.1, `screencapture` and `screencaptureui` carry `clipboard`, `file`,
-# `mail`, `preview` and `messages` in one list of strings: no test checked the
-# value `preview`.
+# `mail`, `preview` and `messages` in one list of strings. On a server under
+# macOS 27.3.1, `screencapture -p` saved a file with `target` at `preview` or
+# `clipboard`, and opened no Preview: no test checked the value `preview` with a
+# shortcut.
 #
 # A setup of December 2026 writes `target-screenshot` beside `target`, as the
 # newer key of that setting. On macOS 27.3.1, `screencapture` and
@@ -61,8 +63,9 @@ macos = ">=27.2.1"
 #
 # A setup of October 2026 read `target-screenshot` at `file` and `style` at
 # `window` in this domain, in an account under macOS 27.0.1 that held no
-# `location` and no `type`. No test checked what `style` changes, and a scan
-# cannot tell for a key of 5 bytes.
+# `location` and no `type`. On a server under macOS 27.3.1, the Screenshot
+# toolbar opened with *Capture Selected Window* chosen while `style` was
+# `window`, and with *Capture Selected Portion* chosen with no key.
 #
 # A setup of March 2026, which names no version of macOS, says that each
 # account keeps the *Clipboard* choice of the Options menu of Cmd+Shift+5, and
@@ -103,7 +106,8 @@ macos = ">=27.2.1"
 # Save screenshots in PNG format (other options: BMP, GIF, JPG, PDF, TIFF)
 #
 # A preferences app of 2026 also lists `heic`. On macOS 27.3.1, `screencapture`
-# carries that string: no test checked it as a value of this key.
+# carries that string. On a server under macOS 27.3.1, `screencapture -p` saved
+# a HEIF image, with the extension `.heic`, for that value.
 #
 # A report of July 2026, which names no version of macOS, says that macOS saves
 # an HDR screenshot as HEIC whatever `type` says, until `captureHDR` of this
@@ -130,9 +134,11 @@ roles = ["owner"]
 
 # Setup scripts set `showsCursor` of this domain to `true`, to show the pointer
 # in screenshots, and `name` to a word that replaces `Screenshot` in the names
-# of the files. No test checked them, and a scan cannot tell for keys of 11 and
-# 4 bytes. On macOS 27.3.1, `screencaptureui` carries the label
-# *Show Mouse Pointer* and the method `optionsShowMouseCursor:`.
+# of the files. On a server under macOS 27.3.1, `screencapture -p` named its
+# files `Probe {date} at {time}.png` with `name` at `Probe`, and showed the
+# pointer with `showsCursor` at `true`. On macOS 27.3.1, `screencaptureui`
+# carries the label *Show Mouse Pointer* and the method
+# `optionsShowMouseCursor:`.
 #
 # A setup script of 2022 also sets `showsClicks` to `true`, to show the clicks
 # in screen recordings. On macOS 27.3.1, `screencaptureui` carries the label

@@ -49,9 +49,10 @@
 # On macOS 27.3.1, `xcode-select` carries the note
 # `Command line tools are already installed`, which `--install` prints when the
 # tools are in place. A setup script of 2026 says that `xcode-select --install`
-# then exits with a status other than 0: no test checked it.
-# A report on OS X 10.9 says that a second `xcode-select --install`, with the
-# tools in place, failed with the message
+# then exits with a status other than 0. On a server under macOS 27.3.1, with
+# the Command Line Tools 27.3 in place, it printed that note and exited with the
+# status 1. A report on OS X 10.9 says that a second `xcode-select --install`,
+# with the tools in place, failed with the message
 # `Can't install the software because it is not currently available from the Software Update server`.
 #
 # A report of October 2025 on macOS 15.6.1 shows that on a Mac with no tools,
@@ -282,7 +283,8 @@
 # `store` wrote it to `~/.git-credentials` as
 # `https://{user}:{password}@{host}`, in plain text, with the mode 600. So with
 # such a line, Git keeps each password that works in the keychain and in that
-# file. No test checked the write to the keychain.
+# file. On a server under macOS 27.3.1, `git credential approve` wrote one item
+# to the login keychain of the account, and one line to that file.
 #
 # A dotfiles repository of 2022 to 2026 sets `credential.helper` to `cache` in
 # the same way. The manual page of `git-credential-cache` says that this helper
@@ -342,10 +344,14 @@
 # `git status` listed the file.
 #
 # With no `GIT_EDITOR`, `core.editor`, `VISUAL` or `EDITOR`, the same `git`
-# opens `vi` for the message of a commit, and `/usr/bin/vi` of macOS 27.3.1 is
-# a link to `vim`. A setup guide of 2016 says that on OS X, `git commit` failed
-# with `error: There was a problem with the editor 'vi'`, and sets
-# `core.editor` to `/usr/bin/vim`: no test checked the error.
+# opens `vi` for the message of a commit, and `/usr/bin/vi` of macOS 27.3.1 is a
+# link to `vim`. A setup guide of 2016 says that on OS X, `git commit` failed
+# with `error: There was a problem with the editor 'vi'`, and sets `core.editor`
+# to `/usr/bin/vim`. On a server under macOS 27.3.1, a message typed in `vi`
+# made the commit. After an unknown command in the same session, `vi` exited
+# with a status other than 0, and `git` stopped with
+# `error: there was a problem with the editor 'vi'`. With `core.editor` at
+# `/usr/bin/vim`, the same steps made the commit.
 #
 # A dotfiles repository of 2026 sets `core.editor` to `code --wait`, the command
 # of Visual Studio Code. In a test with no `code` in `PATH`, the same `git` and

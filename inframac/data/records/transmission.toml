@@ -274,7 +274,9 @@ restart = ["Transmission"]
 # A setup script of 2021 sets `NSRequiresAquaSystemAppearance` of this domain to
 # 0, and says that this forces a dark interface. In the source of Transmission
 # 4.1.5, no file of the Mac app names that key. The shared cache of macOS 27.3.1
-# carries it: no test checked whether macOS reads it from the domain of an app.
+# carries it. On a server under macOS 27.3.1, AppKit read the key from the
+# domain of an app. In dark mode, `true` there gave TextEdit a light window, and
+# `false` in light mode left the window light.
 #
 # A setup of 2025 lists keys of the session settings of Transmission for this
 # domain, like `download-dir`, `incomplete-dir`, `watch-dir` and
