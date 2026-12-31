@@ -17,6 +17,7 @@
 "Active" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "ActivityAdvertisingAllowed" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "ActivityReceivingAllowed" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"AddressMeInGroupchat" = { carried = ["27.3.1"] }
 "AdminHostInfo" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "AirDrop" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "AirPlayReceiverEnabled" = { carried = ["27.3.1"] }
@@ -51,6 +52,8 @@
 "AutoFillFromiCloudKeychain" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "AutoFillMiscellaneousForms" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "AutoFillPasswords" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"AutoFillPasswordsInSafari" = { carried = ["27.3.1"] }
+"Autogather" = { carried = ["27.3.1"] }
 "autohide" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "autohide-delay" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "autohide-time-modifier" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -99,6 +102,7 @@
 "DesktopViewSettings" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "DevMode" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "DialogType" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"disable-shadow" = { carried = ["27.3.1"] }
 "DisableAirDrop" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "DisableAllAnimations" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "DisableFDEAutoLogin" = { carried = ["27.3.1"], missing = ["15.8.3", "26.7.3", "27.0.1"] }
@@ -109,6 +113,7 @@
 "DownloadsPath" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "DraftsViewerAttributes" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "DSDontWriteNetworkStores" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"EmojiReplacement" = { carried = ["27.3.1"] }
 "enable-spring-load-actions-on-all-items" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "EnabledPreferenceRules" = { carried = ["26.7.3", "27.0.1", "27.3.1"], missing = ["15.8.3"] }
 "EnableEnhancedPrivacyInRegularBrowsing" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -135,6 +140,7 @@
 "IconType" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "idleTime" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "InAppReviewEnabled" = { carried = ["27.3.1"] }
+"InboxViewerAttributes" = { carried = ["27.3.1"] }
 "IncludeDevelopMenu" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "IncludeInternalDebugMenu" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "InitialKeyRepeat" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -146,6 +152,7 @@
 "LastSeenAgeRangeSelectionProductVersion" = { carried = ["26.7.3", "27.0.1", "27.3.1"], missing = ["15.8.3"] }
 "launchanim" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "location" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"location-last" = { carried = ["27.3.1"] }
 "location-screenrecording" = { carried = ["27.0.1", "27.3.1"], missing = ["15.8.3", "26.7.3"] }
 "location-screenshot" = { carried = ["27.0.1", "27.3.1"], missing = ["15.8.3", "26.7.3"] }
 "LSQuarantine" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -155,8 +162,10 @@
 "mineffect" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "minimize-to-application" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "mouse-over-hilite-stack" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"mru-spaces" = { carried = ["27.3.1"] }
 "MusicRecognition" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "n days of week" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"NAT" = { carried = ["27.3.1"] }
 "NetworkGraphType" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "NewTabBehavior" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "NewWindowBehavior" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -198,6 +207,7 @@
 "PlainTextEncodingForWrite" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "PlaySoundsKey" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "PMPrintingExpandedStateForPrint" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"PreferencesVersion" = { carried = ["27.3.1"] }
 "PrefKeyServicesEnabled" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "PreloadTopHit" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "PrintHeadersAndFooters" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -212,6 +222,7 @@
 "RemoteNotifications.isEnabled" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "RetriesUntilHint" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "RichText" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"SafeBrowsingEnabled" = { carried = ["27.3.1"] }
 "SavePanelFileFormat" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "ScreenMirroring" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "scroll by weeks in week view" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -224,9 +235,11 @@
 "Show Week Numbers" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "show-process-indicators" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "show-recents" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"Show24Hour" = { missing = ["27.3.1"] }
 "ShowBackgroundImageInFavorites" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "ShowCategory" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "ShowDate" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"ShowDayOfWeek" = { carried = ["27.3.1"] }
 "ShowDebugMenu" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "ShowDevelopMenu" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "ShowExternalHardDrivesOnDesktop" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -243,6 +256,7 @@
 "ShowPathbar" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "ShowRecentTags" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "ShowRemovableMediaOnDesktop" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"ShowSeconds" = { carried = ["27.3.1"] }
 "ShowSidebarInNewWindows" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "ShowSidebarInTopSites" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "ShowStandaloneTabBar" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -252,11 +266,13 @@
 "SidebarShowAllDevices" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "SidebarViewModeIdentifierV2" = { carried = ["26.7.3", "27.0.1", "27.3.1"], missing = ["15.8.3"] }
 "Siri Data Sharing Opt-In Status" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"SmartQuotes" = { carried = ["27.3.1"] }
 "SOAlertsAddressMeKey" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "SOInputLineSettings" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "SortColumn" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "SortDirection" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "Sound" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"SpellChecking" = { carried = ["27.3.1"] }
 "SpellCheckingBehavior" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "SplatEnabled" = { carried = ["27.3.1"] }
 "Spotlight" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
@@ -294,6 +310,7 @@
 "version" = { carried = ["27.3.1"] }
 "visible" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "VoiceControl" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
+"VPN" = { carried = ["27.3.1"] }
 "WarnAboutFraudulentWebsites" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "WarnBeforeSendingInvitations" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
 "WarnOnEmptyTrash" = { carried = ["15.8.3", "26.7.3", "27.0.1", "27.3.1"] }
