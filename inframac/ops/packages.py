@@ -1285,22 +1285,27 @@ the folders of the current `HOMEBREW_CASK_OPTS`. No test checked such a Mac.
 
 A setup script of 2026 for macOS 26.0.1 says that `NSFont` may not find a font
 that a cask has just installed, until the account logs out and in, or opens Font
-Book once: no test checked it. Another
-setup script of 2026 says that on new installs of macOS 27.0,
+Book once. On a server under macOS 27.3.1, in a session open since before the
+install, `NSFont` found the fonts of the cask in `/Library/Fonts` as soon as
+`apply` ended, with no logout and no Font Book. A run of
+`system_profiler SPFontsDataType` that started one minute later listed them.
+Another setup script of 2026 says that on new installs of macOS 27.0,
 `system_profiler SPFontsDataType` often listed none of the font files that a
 cask had put in `~/Library/Fonts`, until the next login: its two runs on two new
-virtual machines both showed it.
-That script then registers each file with `CTFontManagerRegisterFontsForURL`, in
-the scope `kCTFontManagerScopeUser`, and says that the list then shows the files
-within 30 seconds. It also says that the call can answer that a file is
-registered already, while the list lacks the file, and still loads it. In the
-SDK of macOS 27.3, that scope has the value of `kCTFontManagerScopePersistent`,
-which keeps a font for each process of the account, in this session and the next
-ones. A dotfiles repository of 2026 says that `system_profiler SPFontsDataType`
-listed the fonts of a cask 14 seconds after Homebrew put their files in
-`~/Library/Fonts`, and that macOS also reads the fonts of a subfolder, like
-`~/Library/Fonts/Licensed`: no test checked these claims. On a laptop under
-macOS 27.3.1, that command took 8.8 seconds, and listed 274 font files.
+virtual machines both showed it. That script then registers each file with
+`CTFontManagerRegisterFontsForURL`, in the scope `kCTFontManagerScopeUser`, and
+says that the list then shows the files within 30 seconds. It also says that the
+call can answer that a file is registered already, while the list lacks the
+file, and still loads it. In the SDK of macOS 27.3, that scope has the value of
+`kCTFontManagerScopePersistent`, which keeps a font for each process of the
+account, in this session and the next ones. A dotfiles repository of 2026 says
+that `system_profiler SPFontsDataType` listed the fonts of a cask 14 seconds
+after Homebrew put their files in `~/Library/Fonts`, and that macOS also reads
+the fonts of a subfolder, like `~/Library/Fonts/Licensed`. On the server,
+`NSFont` found a font 5 seconds after its copy into `~/Library/Fonts/Licensed`,
+as fast as after a copy into `~/Library/Fonts`. No test timed the list of
+`system_profiler`. On a laptop under macOS 27.3.1, that command took 8.8
+seconds, and listed 274 font files.
 
 The `--appdir` option picks the folder of the apps as `--fontdir` does. A setup
 guide gives `--appdir=~/Applications` to each cask, for an account that is not

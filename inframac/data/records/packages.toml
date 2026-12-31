@@ -1461,13 +1461,15 @@ roles = ["desktop"]
 #
 # ```{todo}
 # On a test Mac with the `workstation` role and a new install of macOS 27.3, run
-# `apply` while the account that runs `brew` is logged in at the screen. Then
-# read whether `system_profiler SPFontsDataType`, run as that account, lists
-# `SauceCodeProNF` before the account logs out: setup scripts of 2026 say that
-# macOS 26 and 27.0 missed the fonts of a cask until the next login. If it does
-# not, add a record that registers each font file of
-# `font-sauce-code-pro-nerd-font` with `CTFontManagerRegisterFontsForURL` after
-# the install.
+# `apply` while an account is logged in at the screen. Then read whether
+# `system_profiler SPFontsDataType`, run as that account, lists
+# `SauceCodeProNFM` before the account logs out: setup scripts of 2026 say that
+# new installs of macOS 26 and 27.0 missed the fonts of a cask until the next
+# login. On a server under macOS 27.3.1 in use for days, a session open during
+# the install found the fonts at once: see the docstring of
+# `inframac/ops/packages.py`. If the list lacks them, add a record that
+# registers each font file of `font-sauce-code-pro-nerd-font` with
+# `CTFontManagerRegisterFontsForURL` after the install.
 # ```
 [[packages]]
 file = "workstation.toml"
