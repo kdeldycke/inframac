@@ -144,16 +144,15 @@ roles = ["desktop", "owner"]
 # box in place of the first one.
 #
 # The Monokai Soda profile uses `SauceCodeProNFM` at 13 points. The cask
-# `font-sauce-code-pro-nerd-font` 3.5.1 of Homebrew puts three variants of that
-# font in `~/Library/Fonts`, each in 14 styles. In the regular style, with 1000
-# units per em, `SauceCodeProNF` gives each glyph an advance of 600, but draws
-# U+F0805 from 0 to 832, over the next cell. `SauceCodeProNFM`, the Mono
-# variant, draws it within 600, and `SauceCodeProNFP` gives it an advance of
-# 832. On a server under macOS 27.3.1, Terminal 2.15 drew that icon of
-# `SauceCodeProNF` over the left part of the next character, and the one of
-# `SauceCodeProNFM` within its cell. A dotfiles repository of 2026 sets the Mono
-# variant of another Nerd Font in Terminal, and says that it keeps the icons in
-# one cell.
+# `font-sauce-code-pro-nerd-font` 3.5.1 of Homebrew installs three variants of
+# that font, each in 14 styles. In the regular style, with 1000 units per em,
+# `SauceCodeProNF` gives each glyph an advance of 600, but draws U+F0805 from 0
+# to 832, over the next cell. `SauceCodeProNFM`, the Mono variant, draws it
+# within 600, and `SauceCodeProNFP` gives it an advance of 832. On a server
+# under macOS 27.3.1, Terminal 2.15 drew that icon of `SauceCodeProNF` over the
+# left part of the next character, and the one of `SauceCodeProNFM` within its
+# cell. A dotfiles repository of 2026 sets the Mono variant of another Nerd Font
+# in Terminal, and says that it keeps the icons in one cell.
 #
 # A setup of May 2026 says that U+F0399 and U+E725, the icons of Node.js and of
 # a Git branch in its prompt, showed as boxes with the Sauce Code Pro Nerd Font,

@@ -182,10 +182,6 @@ Read a `password` reference from Proton Pass through `pass-cli`, beside the keyc
 ```
 
 ```{todo}
-On a test Mac with the `workstation` role whose `owner` account does not run `brew`, open Terminal in the `owner` account, and read whether the Monokai Soda profile shows its font, `SauceCodeProNF`. The cask `font-sauce-code-pro-nerd-font` puts its fonts in `~/Library/Fonts` of the account that runs `brew`: see the docstring of `inframac/ops/packages.py`. If the profile lacks the font, make the `packages` record of `workstation.toml` put the fonts in `/Library/Fonts`, with `--fontdir=/Library/Fonts` in `HOMEBREW_CASK_OPTS`.
-```
-
-```{todo}
 Decide whether `homebrew-tap` records read `XDG_CONFIG_HOME` from an interactive login shell of the account before they trust a package. On a server under macOS 27.3.1, an account that exported it from `~/.zshrc` got the trust of the records in a file that its Terminal does not read: see the docstring of `inframac/ops/packages.py`. The docstring now asks for the export in `~/.zshenv`. A read of the interactive shell would also cover `~/.zshrc`, at the cost of a run of the startup files of the account at each `check`.
 ```
 

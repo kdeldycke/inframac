@@ -783,15 +783,16 @@ then adds the name in the download to the attribute
 `com.apple.metadata:kMDItemAlternateNames` of the app. No test checked the
 failure.
 
-A font cask meets the same check in `~/Library/Fonts`. A dotfiles repository of
-August 2026 says that a cask of a font failed at each run, as that folder held
-older files of the same font, put there by hand in 2024, which Homebrew did not
-adopt. It also says that an older copy of a font can register the same family
-as the cask, and that macOS then picks one of the two by itself. No test
-checked these claims. The source of Homebrew 7.0.22 shows the errors of the
-check. Without `--adopt`, it stops with `It seems there is already a Font at`
-and the path of the file. With `--adopt`, it compares the two files with
-`diff`, as a font holds no `Info.plist`, and stops with
+A font cask meets the same check in the folder of its fonts. A dotfiles
+repository of August 2026 says that a cask of a font failed at each run, as the
+`~/Library/Fonts` folder held older files of the same font, put there by hand in
+2024, which Homebrew did not adopt. It also says that an older copy of a font
+can register the same family as the cask, and that macOS then picks one of the
+two by itself. No test checked these claims. The source of Homebrew 7.0.22 shows
+the errors of the check. Without `--adopt`, it stops with
+`It seems there is already a Font at` and the path of the file. With `--adopt`,
+it compares the two files with `diff`, as a font holds no `Info.plist`, and
+stops with
 `It seems the existing Font is different from the one being installed.` when
 they differ. `brew bundle install` gives `--adopt` to each cask that it
 installs, unless `--force` is set.
@@ -1264,12 +1265,27 @@ with 1.
 
 Homebrew 7.0.22 installs each artifact of a cask in its folder of
 `Cask::Config::DEFAULT_DIRS`: an app in `/Applications`, but a font in
-`~/Library/Fonts` of the account that runs `brew`. Of the casks of the package
-files, only `font-sauce-code-pro-nerd-font` 3.5.1 puts files in a home folder:
-its 42 font files. The Monokai Soda profile of Terminal names the regular style
-of its Mono variant, `SauceCodeProNFM`. A setup script of 2026 for macOS 26.0.1
-says that `NSFont` may not find a font that a cask has just installed, until the
-account logs out and in, or opens Font Book once: no test checked it. Another
+`~/Library/Fonts` of the account that runs `brew`. The `--fontdir` option, which
+`HOMEBREW_CASK_OPTS` gives to each cask command, picks another folder. The base
+record of `/etc/homebrew/brew.env` gives `--fontdir=/Library/Fonts`, so that
+each account of the Mac finds the fonts: its comment holds the test. Of the
+casks of the package files, only `font-sauce-code-pro-nerd-font` 3.5.1 installs
+fonts: 42 files. The Monokai Soda profile of Terminal names the regular style of
+its Mono variant, `SauceCodeProNFM`. On macOS 27.3.1, `/Library/Fonts` belongs
+to root and to the group `admin`, with the mode `drwxrwxr-t`, so an
+administrator writes there without `sudo`. The template of the data volume puts
+one file there: `Arial Unicode.ttf`, a link to the copy in
+`/System/Library/Fonts/Supplemental`.
+
+A Mac that installed a font cask before that record keeps the fonts in the home
+folder until the next upgrade of the cask. In the source of Homebrew 7.0.24, the
+`config.json` file of a cask in the Caskroom holds the folders of its install.
+An upgrade removes the old files from these folders, and puts the new files in
+the folders of the current `HOMEBREW_CASK_OPTS`. No test checked such a Mac.
+
+A setup script of 2026 for macOS 26.0.1 says that `NSFont` may not find a font
+that a cask has just installed, until the account logs out and in, or opens Font
+Book once: no test checked it. Another
 setup script of 2026 says that on new installs of macOS 27.0,
 `system_profiler SPFontsDataType` often listed none of the font files that a
 cask had put in `~/Library/Fonts`, until the next login: its two runs on two new
@@ -1284,14 +1300,9 @@ ones. A dotfiles repository of 2026 says that `system_profiler SPFontsDataType`
 listed the fonts of a cask 14 seconds after Homebrew put their files in
 `~/Library/Fonts`, and that macOS also reads the fonts of a subfolder, like
 `~/Library/Fonts/Licensed`: no test checked these claims. On a laptop under
-macOS 27.3.1, that command took 8.8 seconds, and listed 274 font files. The
-`--fontdir` option, which `HOMEBREW_CASK_OPTS` gives to each cask command, picks
-another folder, like `/Library/Fonts`.
-On macOS 27.3.1, that folder belongs to root and to the group `admin`, with the
-mode `drwxrwxr-t`, so an administrator writes there without `sudo`. The
-template of the data volume puts one file there: `Arial Unicode.ttf`, a link to
-the copy in `/System/Library/Fonts/Supplemental`.
-The `--appdir` option picks the folder of the apps in the same way. A setup
+macOS 27.3.1, that command took 8.8 seconds, and listed 274 font files.
+
+The `--appdir` option picks the folder of the apps as `--fontdir` does. A setup
 guide gives `--appdir=~/Applications` to each cask, for an account that is not
 an administrator. On macOS 27.3.1, `/Applications` belongs to root and to the
 group `admin`, with the mode `drwxrwxr-x`, so such an account cannot write

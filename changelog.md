@@ -85,6 +85,7 @@
 - Turn off the telemetry of Wrangler in every account of each desktop.
 - Block the usage events that Stocks sends to Apple, with two lines in `/etc/hosts` on every Mac.
 - Turn off SMB 1 and NetBIOS in the SMB client of every Mac. For a server that speaks SMB 1 alone, name `file:/etc/nsmb.conf` in the `skip` list of the machine file.
+- Install the fonts of Homebrew casks in `/Library/Fonts` of every Mac, so that each account finds them, not only the account that runs `brew`. The `HOMEBREW_CASK_OPTS` of an account no longer applies: put its options in the record `file:/etc/homebrew/brew.env`.
 - Delete the entries of the caches of Helium and Safari, and the crash reports, that changed more than 30 days ago, in every account.
 - Delete the logs of the macOS audit after 30 days, or once they take more than 200 GB, on each workstation that has the audit on.
 - Upgrade Helium to `0.23.4.1` on each desktop.

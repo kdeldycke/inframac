@@ -678,9 +678,25 @@ roles = ["base"]
 # and says that it turns off the updates of the formulae. In Homebrew 7.0.22,
 # its description says that Homebrew then runs no `brew update` before these
 # commands. It warns that a new tap can then leave a broken configuration.
+#
+# The fonts of each cask go to `/Library/Fonts`, for every account. Without
+# `--fontdir`, Homebrew 7.0.24 puts them in `~/Library/Fonts` of the account
+# that runs `brew`. On a server under macOS 27.3.1, with the Mono variant of the
+# Sauce Code Pro Nerd Font in that folder of one account, another account found
+# no font of that name: its Terminal drew the Monokai Soda profile in another
+# font, with a box for each icon. With this line, the cask
+# `font-sauce-code-pro-nerd-font` 3.5.1 put its 42 files in `/Library/Fonts`.
+# An account with a session open during the install found the fonts once the
+# install ended, and an account created after found them too.
+#
+# `bin/brew` exports each line of this file over the value of the environment,
+# so it replaces the `HOMEBREW_CASK_OPTS` that an account exports, like
+# `--require-sha`: on that server, `brew config` then gave
+# `["--fontdir=/Library/Fonts"]` alone. Put each other cask option on this line.
 [[file]]
 path = "/etc/homebrew/brew.env"
 content = """
+HOMEBREW_CASK_OPTS=--fontdir=/Library/Fonts
 HOMEBREW_NO_ANALYTICS=1
 HOMEBREW_SYSTEM_ENV_TAKES_PRIORITY=1
 """
