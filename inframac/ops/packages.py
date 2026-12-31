@@ -65,7 +65,9 @@ login zsh, like the one of Terminal, then listed no trust, while a zsh that
 reads `~/.zshenv` alone listed the formula. With the export in `~/.zshenv`,
 both read `~/.config/homebrew/trust.json`. So an account that sets
 `XDG_CONFIG_HOME` sets it in `~/.zshenv`, for the records to trust in the file
-of its Terminal. On the same server, `brew trust` as an account that did not
+of its Terminal. The records start no interactive shell to read the variable
+from `~/.zshrc`: that shell would run the startup files of the account at each
+`check`. On the same server, `brew trust` as an account that did not
 own the prefix wrote the trust, then exited with 1, as it could not lock the
 download of the API data in `/opt/homebrew/var/homebrew/locks`.
 

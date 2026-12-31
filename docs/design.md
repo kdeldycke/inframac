@@ -186,10 +186,6 @@ Read a `password` reference from Proton Pass through `pass-cli`, beside the keyc
 ```
 
 ```{todo}
-Decide whether `homebrew-tap` records read `XDG_CONFIG_HOME` from an interactive login shell of the account before they trust a package. On a server under macOS 27.3.1, an account that exported it from `~/.zshrc` got the trust of the records in a file that its Terminal does not read: see the docstring of `inframac/ops/packages.py`. The docstring now asks for the export in `~/.zshenv`. A read of the interactive shell would also cover `~/.zshrc`, at the cost of a run of the startup files of the account at each `check`.
-```
-
-```{todo}
 Once a Magic Keyboard with Touch ID is at hand, test its Touch ID on its cable, on a server with SIP off. The records keep `bluetoothd` off there, and the Apple Platform Security guide does not say whether the cable carries the Touch ID data. Write the result in the server tutorial: a Mac mini or a Mac Studio has no sensor of its own.
 ```
 
