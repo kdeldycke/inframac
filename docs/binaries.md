@@ -20,7 +20,7 @@ Share of antivirus engine verdicts flagging the binaries of each release, at sca
 <div style="height: 320px;"><canvas id="vt-trend"></canvas></div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js" integrity="sha384-XcdcwHqIPULERb2yDEM4R0XaQKU3YnDsrTmjACBZyfdVVqjh6xQ4/DCMd7XLcA6Y" crossorigin="anonymous"></script>
 <script>
-const VT_TREND = [{"date": "2026-12-08", "flagged": 21, "pct": 5.5, "tag": "v0.1.1", "total": 385}, {"date": "2026-12-18", "flagged": 14, "pct": 3.6, "tag": "v0.2.0", "total": 388}];
+const VT_TREND = [{"date": "2026-12-08", "flagged": 21, "pct": 5.5, "tag": "v0.1.1", "total": 385}, {"date": "2026-12-18", "flagged": 14, "pct": 3.6, "tag": "v0.2.0", "total": 388}, {"date": "2026-12-31", "flagged": 22, "pct": 5.6, "tag": "v0.4.0", "total": 394}];
 const VT_DANGER_PCT = 10;
 const vtCss = getComputedStyle(document.documentElement);
 const vtColor = (name, fallback) =>
