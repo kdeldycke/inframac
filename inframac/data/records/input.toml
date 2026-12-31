@@ -88,11 +88,16 @@ roles = ["owner"]
 #
 # The same pull request turns the momentum of scrolling on or off with
 # `TrackpadMomentumScroll` in both domains of the trackpad, and
-# `MouseMomentumScroll` in `com.apple.driver.AppleBluetoothMultitouch.mouse`.
-# In `com.apple.AppleMultitouchTrackpad`, it writes the key with a space at its
+# `MouseMomentumScroll` in `com.apple.driver.AppleBluetoothMultitouch.mouse`. In
+# `com.apple.AppleMultitouchTrackpad`, it writes the key with a space at its
 # end, a name that no system binary carries. On macOS 27.3.1, the Trackpad
 # settings carry `TrackpadMomentumScroll`, and the Accessibility settings carry
-# `MouseMomentumScroll`: no test checked them.
+# `MouseMomentumScroll`. On a server under that version, the Accessibility
+# switch *Use inertia when scrolling* of the trackpad followed another key. It
+# showed off with `com.apple.trackpad.momentumScroll` at 0, in the global domain
+# of the current host. `TrackpadMomentumScroll` at `false` in either domain of
+# the trackpad left it on. No test checked `MouseMomentumScroll`, since that Mac
+# had no mouse.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "com.apple.scrollwheel.scaling"
@@ -112,7 +117,10 @@ roles = ["owner"]
 # then sets `HIDMouseAcceleration` or `HIDTrackpadAcceleration` with
 # `IOHIDSetParameter`. The SDK of macOS 27.3 marks both calls as deprecated from
 # macOS 10.12. The shared cache of macOS 27.3.1 carries the names of both
-# parameters: no test checked the program.
+# parameters. On a server under that version, a process in a user session got a
+# handle from `NXOpenEventStatus`. `IOHIDGetParameter` then read both parameters
+# as 196608, the value that the drivers held. No test checked
+# `IOHIDSetParameter`, which acts on the whole Mac.
 #
 # A setup script of 2026 sets `com.apple.mouse.doubleClickThreshold` of the
 # global domain to 0.8, for the speed of a double click. On macOS 27.3.1,
@@ -129,8 +137,10 @@ roles = ["owner"]
 # A setup script of 2015 sets `CGDisableCursorLocationMagnification` of the
 # global domain to `true`, so that a shake of the mouse no longer makes the
 # pointer larger, a feature of OS X 10.11. The shared cache of macOS 27.3.1
-# carries that key: no test checked it. On that version, the Accessibility
-# settings hold the switch *Shake mouse pointer to locate*.
+# carries that key. On that version, the Accessibility settings hold the switch
+# *Shake mouse pointer to locate*. On a server under that version, that switch
+# showed off with the key at `true`, and on with no key. No test checked the
+# effect of a shake, which needs a mouse that moves.
 #
 # A setup script of 2026 sets `mouseDriverCursorSize` of
 # `com.apple.universalaccess` to 1.48, for a larger pointer. On macOS 27.3.1,
@@ -143,8 +153,10 @@ roles = ["owner"]
 # largest. It opens the slider with the anchor `Seeing_Cursor` of
 # `com.apple.preference.universalaccess`. On macOS 27.3.1, the
 # `UniversalAccess.searchTerms` file of the Accessibility settings lists the key
-# `AX_CURSOR_SIZE`, with the title *Pointer size*: no test checked which of the
-# two anchors opens the slider.
+# `AX_CURSOR_SIZE`, with the title *Pointer size*. On a server under that
+# version, both anchors opened the *Display* page, with the *Pointer size*
+# slider in view. The anchor `AX_CURSOR_SIZE` of
+# `com.apple.Accessibility-Settings.extension` did the same.
 
 # Trackpad: enable tap to click for this user and for the login screen
 #
@@ -283,38 +295,53 @@ roles = ["owner"]
 # beside `com.apple.trackpad.forceClick` at `false`, to turn off Look Up and
 # data detectors. On macOS 27.3.1, the shared cache carries that key in a list
 # of keys of the trackpad, beside `TrackpadCornerSecondaryClick`. A laptop under
-# that version held no such key: no test checked what it changes.
+# that version held no such key. On a server under that version, the key at 1
+# changed nothing in the *Point & Click* tab of the Trackpad settings. There,
+# `com.apple.trackpad.forceClick` at `false` alone set *Look up & data
+# detectors* to *Off*. The switch *Force Click and haptic feedback* stayed on.
+# No test checked what `ContextMenuGesture` changes for a click.
 #
 # A setup of 2026 sets `SecondClickThreshold` of
 # `com.apple.AppleMultitouchTrackpad` to 0, beside `FirstClickThreshold` at 0.
 # On a Mac under macOS 27.3.1, that domain held both keys at 1. The shared cache
 # of that version carries them beside `ClickPressureLevel` and
 # `DeepClickPressureLevel`, and the Trackpad pane offers *Light*, *Medium* and
-# *Firm* for *Click*: no test checked which keys each choice writes. A list of
-# `defaults` commands gives 0 to *Light*, 1 to *Medium* and 2 to *Firm* for
-# `FirstClickThreshold`. A report of August 2023 found 1, the default, in a
-# guest account under macOS 13.3.1.
+# *Firm* for *Click*. On a server under that version, the slider *Click*
+# followed `FirstClickThreshold` of that domain alone. It ignored
+# `SecondClickThreshold` and the domain of the Bluetooth trackpad. No test
+# checked which keys each choice writes. A list of `defaults` commands gives 0
+# to *Light*, 1 to *Medium* and 2 to *Firm* for `FirstClickThreshold`. That
+# server showed the three values the same way. A report of August 2023 found 1,
+# the default, in a guest account under macOS 13.3.1.
 #
 # A setup of December 2026 sets `FirstClickThreshold` and `SecondClickThreshold`
 # to 2, for a firm click and a firm force click. It turns off the tap of three
 # fingers with `TrackpadThreeFingerTapGesture` at 0 in both domains of the
 # trackpads, and with `com.apple.trackpad.threeFingerTapGesture` at 0 in the
 # global domain of the current host. The shared cache of macOS 27.3.1 carries
-# that last key: no test checked these values.
+# that last key. On a server under that version, the Trackpad settings showed
+# *Firm* for `FirstClickThreshold` at 2. Their popup *Look up & data detectors*
+# followed only that last key. It showed *Tap with Three Fingers* for 2, and
+# *Force Click with One Finger* for 0. No test checked what these values change
+# for a click or a tap.
 #
 # A setup script of 2023 sets `ActuationStrength` of
 # `com.apple.AppleMultitouchTrackpad` to 0, for silent clicking. The shared
-# cache of macOS 27.3.1 carries that key: no test checked it. A report of August
-# 2023 says that the Trackpad settings offer *Silent clicking* on a MacBook Pro
-# of 2015 under macOS 12, but not on a MacBook Pro with M1 under macOS 12.6 or
-# macOS 13.
+# cache of macOS 27.3.1 carries that key. On a laptop with Apple silicon under
+# that version, the Trackpad settings had no *Silent clicking* control. The key
+# at 0 changed nothing there, and no driver node held it. No test checked the
+# sound of a click. A report of August 2023 says that the Trackpad settings
+# offer *Silent clicking* on a MacBook Pro of 2015 under macOS 12, but not on a
+# MacBook Pro with M1 under macOS 12.6 or macOS 13.
 #
 # A setup script of 2019 writes `ActuateDetents` at 1 and `ForceSuppressed` at
 # `false` to `com.apple.AppleMultitouchTrackpad`. On a Mac under macOS 27.3.1,
 # that domain held both keys with these values. The Trackpad settings of that
 # version offer *Force Click and haptic feedback*, and their extension carries
 # the methods `setForceSuppressed:`, `setActuateDetents:` and
-# `setActuationStrength:`: no test checked which value each choice writes.
+# `setActuationStrength:`. On a server under that version, that switch showed
+# off with `ForceSuppressed` at `true`. `ActuateDetents` at 0 left it on. No
+# test checked which values a click on the switch writes.
 #
 # On macOS 27.3.1, the trackpad options of the Pointer Control settings of
 # Accessibility offer three styles of dragging: *without drag lock*, *with drag
@@ -341,7 +368,15 @@ roles = ["owner"]
 # the drag on, it writes `TrackpadThreeFingerDrag` at `true`, and 0 to
 # `TrackpadThreeFingerHorizSwipeGesture` and
 # `TrackpadThreeFingerVertSwipeGesture`, in both domains of the trackpad. With
-# the drag off, it writes `false` and 2: no test checked these values.
+# the drag off, it writes `false` and 2. On a server under macOS 27.3.1, the
+# Trackpad settings showed their defaults with `true` and 0 in both domains.
+# They followed the keys of the current host instead, like
+# `com.apple.trackpad.threeFingerVertSwipeGesture`. With 0 there, they showed
+# four fingers for *Swipe between spaces* and *Mission Control*.
+# `com.apple.trackpad.threeFingerDragGesture` at 1 alone changed nothing there.
+# In Accessibility > Pointer Control, *Trackpad Options...* showed *Use trackpad
+# for dragging* off in each case, like the driver. No test checked what System
+# Settings writes when it turns on the drag.
 #
 # A setup script of 2013 sets four more gesture keys to 0 in
 # `com.apple.driver.AppleBluetoothMultitouch.trackpad`: `TrackpadPinch`, for
@@ -360,8 +395,11 @@ roles = ["owner"]
 # `trackpadRightClick`, `trackpadTwoFingerDoubleTapGesture` or
 # `trackpadThreeFingerTapGesture` whole: a write of these keys changes nothing.
 # A scan cannot tell for `trackpadPinch` and `trackpadRotate`, names of 13 and
-# 14 bytes. No test checked whether a key of the right case, like `Clicking`,
-# reaches the built-in trackpad from the domain of the wrong case.
+# 14 bytes. On a server under that version, a write of `Clicking` to the domain
+# of the wrong case changed the file of the right case. The volume of that file
+# ignores case, as APFS does by default. The domain of the right case read the
+# new value at once. No test checked whether the built-in trackpad then follows
+# it.
 #
 # A setup script of 2026 turns off the gestures of Launchpad and Show Desktop.
 # It sets `TrackpadFiveFingerPinchGesture` of
@@ -417,7 +455,13 @@ roles = ["owner"]
 # 27.3.1, `DefaultMultitouchPreferences` gives 2 to each of the six keys of
 # three, four and five fingers, and the shared cache carries them. The note of
 # the swipe between pages below gives the values of
-# `TrackpadThreeFingerHorizSwipeGesture`: no test checked those of the other keys.
+# `TrackpadThreeFingerHorizSwipeGesture`. On a server under that version, the
+# Trackpad settings showed their defaults with these values in both domains.
+# They followed the keys of the current host instead, like
+# `com.apple.trackpad.fourFingerVertSwipeGesture`. With the same values there,
+# they showed four fingers for *Swipe between spaces* and *Mission Control*.
+# They also showed *Notification Center*, *Apps* and *Show Desktop* off. No test
+# checked what the trackpad reads at login.
 #
 # A setup script of 2016 sets `TrackpadFourFingerHorizSwipeGesture` to 2 and
 # `TrackpadFourFingerVertSwipeGesture` to 0 in
@@ -436,8 +480,10 @@ roles = ["owner"]
 # key turns off the trackpad of a laptop with its lid closed. On a laptop under
 # macOS 27.3.1, both domains held the key at 0, and the shared cache carries it.
 # The Accessibility settings of that version offer *Ignore built-in trackpad
-# when mouse or wireless trackpad is present*: no test checked whether that
-# switch writes the key.
+# when mouse or wireless trackpad is present*. On a server under that version,
+# that switch followed `USBMouseStopsTrackpad` of
+# `com.apple.AppleMultitouchTrackpad` alone. No test checked whether a click on
+# the switch writes the key, or what the key does with the lid closed.
 
 # Trackpad: right-click by tapping with two fingers
 #
@@ -679,8 +725,11 @@ roles = ["owner"]
 # `com.apple.universalaccess` to `false`, so that the zoom of the screen
 # enlarges the pixels without smoothing. On macOS 27.3.1, the shared cache
 # carries that key beside the other keys of the zoom, and the Accessibility
-# settings carry the label *Smooth images* for the zoom: no test checked that
-# this setting writes the key.
+# settings carry the label *Smooth images* for the zoom. On a server under that
+# version, *Smooth images* is a switch in the sheet of *Advanced...*, in
+# Accessibility > Zoom. A click that turned it off wrote `closeViewSmoothImages`
+# at `false` at once, before a click on OK. The switch showed off with the key
+# at `false`, and on with no key.
 #
 # A setup of December 2026 writes five more keys of the zoom in that domain:
 # `closeViewZoomMode` at 0, for the zoom of the full screen,
@@ -706,7 +755,11 @@ roles = ["owner"]
 # `false`, so that the keys of the top row run the features printed on them.
 # They set `AppleFnUsageType` of `com.apple.HIToolbox` to 1, so that the Fn or
 # Globe key changes the input source. The shared cache of macOS 27.3.1 carries
-# both keys: no test checked them.
+# both keys. On a server under that version, the Keyboard settings showed
+# *Change Input Source* for `AppleFnUsageType` at 1. Their switch *Use F1, F2,
+# etc. keys as standard function keys* showed the value of the keyboard driver,
+# not of `com.apple.keyboard.fnState`. No test checked what the keys of the top
+# row run.
 #
 # A setup script of 2022 sets `com.apple.keyboard.fnState` to 1, so that the top
 # row of an external keyboard acts as F1, F2 and so on. On macOS 27.3.1, the
@@ -730,10 +783,11 @@ roles = ["owner"]
 # that key, and dictation for a double press.
 #
 # In December 2026, a dotfiles repository changed `AppleFnUsageType` from 2 to
-# 3, and `AppleDictationAutoEnable` from 0 to 1, in one change on the Fn key
-# and dictation. A preferences app of 2026 gives 0 to *Do Nothing*, 1 to *Change
-# Input Source*, 2 to *Show Emoji & Symbols* and 3 to dictation. No test checked
-# which choice of the Keyboard settings writes the value 2 or 3.
+# 3, and `AppleDictationAutoEnable` from 0 to 1, in one change on the Fn key and
+# dictation. A preferences app of 2026 gives 0 to *Do Nothing*, 1 to *Change
+# Input Source*, 2 to *Show Emoji & Symbols* and 3 to dictation. On a server
+# under macOS 27.3.1, the Keyboard settings showed the choices of that list for
+# 0 to 3. With no key, they showed *Show Emoji & Symbols*, as for 2.
 #
 # A setup script of 2020 sets `AppleDictationAutoEnable` of
 # `com.apple.HIToolbox` to 1, so that a double press of the Fn key starts
@@ -767,10 +821,12 @@ roles = ["owner"]
 # icon of the same name. On a Mac under macOS 27.3.1, that folder is empty and
 # belongs to root, with the mode 755, and `pkgutil --file-info` names its
 # package, `com.apple.files.data-template`. The shared cache carries its path
-# and `~/Library/Keyboard Layouts/`: no test checked such a layout. A dotfiles
-# repository of 2021 links its own layout into `~/Library/Keyboard Layouts/`
-# instead, with `ln -sf` and no `sudo`: no test checked that macOS reads a
-# layout through a link.
+# and `~/Library/Keyboard Layouts/`. On a server under that version, a layout in
+# `~/Library/Keyboard Layouts/` showed among the input sources after a new
+# login, not before. No test checked a layout in `/Library/Keyboard Layouts`. A
+# dotfiles repository of 2021 links its own layout into
+# `~/Library/Keyboard Layouts/` instead, with `ln -sf` and no `sudo`. On that
+# server, a layout reached through a link loaded the same way.
 #
 # A dotfiles repository of 2026, tested on macOS 26, also links its own layout
 # into `~/Library/Keyboard Layouts/`. It says that the Keyboard settings list
@@ -970,14 +1026,16 @@ roles = ["owner", "admin", "guest"]
 #
 # A setup script of 2026 sets that delay as root, with `Keyboard Dim Time` at 30
 # in `/var/root/Library/Preferences/com.apple.CoreBrightness.plist`, then
-# restarts `corebrightnessd`. The shared cache of macOS 27.3.1 carries that key:
-# no test checked it. The notes of `display.toml` give the keys of Night Shift
-# in the same file.
+# restarts `corebrightnessd`. The shared cache of macOS 27.3.1 carries that key.
+# On a laptop under that version, that file held `Keyboard Dim Time` at 0. Its
+# `KeyboardBacklight` dictionary held `KeyboardBacklightIdleDimTime` at 0 too.
+# No test checked what a write of the key changes. The notes of `display.toml`
+# give the keys of Night Shift in the same file.
 #
 # A setup script of 2023 writes `Keyboard Dim Time` at 60 in another file,
 # `/Library/Preferences/com.apple.iokit.AmbientLightSensor`, beside
-# `Automatic Keyboard Enabled`: no test checked which of the two files macOS
-# reads.
+# `Automatic Keyboard Enabled`. On a laptop under macOS 27.3.1, that file did
+# not exist. No test checked which of the two files macOS reads.
 
 # A setup script of 2026 maps Caps Lock to Escape and the right Command key to
 # the right Control key. Its launch agent runs `/usr/bin/hidutil property --set`
@@ -1196,8 +1254,10 @@ roles = ["owner", "admin", "guest"]
 # actions: Control-O gives `insertNewlineIgnoringFieldEditor:`, then
 # `moveBackward:`. The sandbox profile of the apps of that version,
 # `/System/Library/Sandbox/Profiles/application.sb`, lets an app read
-# `~/Library/KeyBindings`: no test checked whether a sandboxed app reads the
-# file there when it is a link to a file in another folder.
+# `~/Library/KeyBindings`. On a server under that version, an app in the sandbox
+# read the file there as a regular file. It ignored the file when it was a link
+# to a file in another folder of the home. An app with no sandbox followed the
+# link.
 #
 # A dotfiles repository of December 2026, tested on macOS 26.7.1, binds
 # Control-C, Control-V, Control-X, Control-A, Control-Z and Control-Y in that
@@ -1292,7 +1352,12 @@ roles = ["owner", "admin", "guest"]
 #
 # A setup script of 2026 turns off 164, which it calls the hot corner of Quick
 # Note, with the `parameters` 65535, 65535 and 0. On macOS 27.3.1, an account
-# held 164 turned off, with these `parameters`: no test checked what it sets.
+# held 164 turned off, with these `parameters`. On a server under that version,
+# the window server of a session held 164 turned off, with no key. The
+# `DefaultShortcutsTable.xml` of the Keyboard settings lists no 164. A test
+# turned 164 on in the account, as a double press of Control, with no new login.
+# The *Dictation* shortcut then still showed the microphone key. No test checked
+# what 164 sets.
 #
 # A setup script of August 2026 for shared Macs under macOS 15.7.4 holds
 # exports of this dictionary from another Mac, under macOS 26.6. In July, 164
@@ -1349,13 +1414,16 @@ roles = ["owner", "admin", "guest"]
 # writes the entry in the old text format of property lists, which stores each
 # number as a string: see the configuration page.
 #
-# A setup script of 2026, in versions of August and September 2026, turns 60
-# and 61 off and writes `TISRomanSwitchState` at 1 in the global domain, so that
+# A setup script of 2026, in versions of August and September 2026, turns 60 and
+# 61 off and writes `TISRomanSwitchState` at 1 in the global domain, so that
 # Caps Lock switches the input source. The version of September then runs
 # `activateSettings -u`. On macOS 27.3.1, the shared cache carries that key, and
 # the strings of the Keyboard settings hold the option
-# `Use the Caps Lock key to switch to and from %@`. No test checked whether the
-# key turns that option on.
+# `Use the Caps Lock key to switch to and from %@`. On a server under that
+# version, with a Russian layout, the option showed on for 1 and off for 0.
+# Neither value needed `activateSettings` or a new login. In a new process,
+# `TISIsRomanSwitchEnabled` of HIToolbox returned `true` for 1, and `false` for
+# 0 or no key.
 #
 # A setup script of 2015 turns off 32 to 37, 52, 59, 62, 63, 65 and 79 to 82. It
 # gives 61 the `parameters` 32, 49 and 1048576, for Command-Space, and 64 the
@@ -1464,7 +1532,10 @@ roles = ["owner", "admin", "guest"]
 # Keyboard Shortcuts > Mission Control. On macOS 27.3.1, the
 # `DefaultShortcutsTable.xml` of the Keyboard settings lists no *Switch to
 # Desktop* shortcut, only 79 to 82, which move to the Desktop on the left or the
-# right: no test checked whether *Switch to Desktop 1* is on by default.
+# right. On a server under that version, a new account held no entry for 118 to
+# 121. The window server of its session held them off, with the keys Control-1
+# to Control-4 that the script names. A number with no shortcut, like 999, gave
+# an error instead.
 #
 # A setup of 2026 turns SIP partly off for such a window manager on Apple
 # silicon, with `csrutil enable --without fs --without debug --without nvram` in
@@ -1507,7 +1578,10 @@ roles = ["owner", "admin", "guest"]
 # the text *Some applications may not use the new language until you restart.*
 #
 # A first-login app of 2026 changes the language, then quits Finder, the Dock
-# and SystemUIServer so that they use it. No test checked it.
+# and SystemUIServer so that they use it. On a server under macOS 27.3.1, the
+# menus of Finder stayed in English after a write of `AppleLanguages` alone.
+# When the three quit, `launchd` started them again, and each new process used
+# French. Control Center, which did not restart, kept English.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleLanguages"
@@ -1537,9 +1611,12 @@ roles = ["owner"]
 
 # Setup scripts also set `AppleTemperatureUnit` of the global domain to
 # `Celsius`. On macOS 27.3.1, the shared cache carries that key beside
-# `AppleMetricUnits` and `AppleMeasurementUnits`: no test checked it.
-# A dotfiles repository of December 2026 says that Setup Assistant writes
-# these three keys from the region that the person picks: no test checked it.
+# `AppleMetricUnits` and `AppleMeasurementUnits`. On a server under that
+# version, `MeasurementFormatter` of Foundation used the unit of that key over
+# the unit of the region. With the region `en_US` and the key at `Celsius`, a
+# new process wrote 20°C, not 68°F. A dotfiles repository of December 2026 says
+# that Setup Assistant writes these three keys from the region that the person
+# picks: no test checked it.
 
 # Show language menu in the top right corner of the boot screen
 [[defaults]]

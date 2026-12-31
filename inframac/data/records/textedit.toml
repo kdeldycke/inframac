@@ -46,14 +46,19 @@ gates = ["full-disk-access"]
 # A setup script of 2021 sets five more keys of this domain to `false`:
 # `ShowPageBreaks`, `ShowRuler`, `SmartDashes`, `CorrectSpellingAutomatically`
 # and `AddExtensionToNewPlainTextFiles`. TextEdit of macOS 27.3.1 carries the
-# five keys: no test checked them.
+# five keys. On a server under that version, `ShowRuler` at `false` hid the
+# ruler of a new document and of an RTF file. With no `ShowPageBreaks`, a new
+# document wrapped its text to the window, and `true` showed it as a page. An
+# RTF file with no view setting of its own kept the window view. No test checked
+# the other three keys, which act only on typing or on a save.
 
 # Open and save files as UTF-8 in TextEdit
 #
 # In the SDK of macOS 27.3, `NSString.h` gives 4 to UTF-8, 5 to ISO Latin 1, 10
 # to UTF-16 and 30 to Mac OS Roman. A preferences app of 2026 gives 5 to UTF-16,
-# 10 to Mac OS Roman and 30 to ISO Latin 1 instead: no test checked which list
-# TextEdit follows.
+# 10 to Mac OS Roman and 30 to ISO Latin 1 instead. On a server under macOS
+# 27.3.1, TextEdit followed the list of `NSString.h`. With 30, it opened a test
+# file as Mac OS Roman, and with 5, as ISO Latin 1.
 [[defaults]]
 domain = "com.apple.TextEdit"
 container = "com.apple.TextEdit"
@@ -83,7 +88,10 @@ gates = ["full-disk-access"]
 # TextEdit binds its checkboxes *Display RTF files as RTF code instead of
 # formatted text* to `IgnoreRichText`, *Display HTML files as HTML code instead
 # of formatted text* to `IgnoreHTML`, and *Text replacement* to
-# `TextReplacement`: no test checked these keys.
+# `TextReplacement`. On a server under that version, `IgnoreRichText` at `true`
+# opened an RTF file as its code, and `false` showed it formatted. `IgnoreHTML`
+# at `true` opened an HTML file as its code, and with no key it showed formatted
+# text. No test checked `TextReplacement`, which acts only on typing.
 
 # Setup scripts also set `TabWidth` of this domain to the string `4`, for tabs
 # of 4 characters and not 8. TextEdit of macOS 27.3.1 carries that key: no test
@@ -115,12 +123,15 @@ roles = ["desktop", "owner"]
 #
 # A pull request of 2016 also writes `DUShowEveryPartition` and
 # `DUShowUnsupportedNetworks` of that domain, to show hidden partitions and
-# unsupported networks, and `expert-mode` of `com.apple.diskcopy`. No
-# system binary of macOS 27.3.1 carries the first two keys or that domain. The
-# same pull request turns on the debug menus of Photo Booth, with
-# `EnableDebugMenu` of `com.apple.PhotoBooth`, and of Books, with
-# `BKShowDebugMenu` of `com.apple.iBooksX`. Photo Booth and Books of that
-# version carry these keys: no test checked them.
+# unsupported networks, and `expert-mode` of `com.apple.diskcopy`. No system
+# binary of macOS 27.3.1 carries the first two keys or that domain. The same
+# pull request turns on the debug menus of Photo Booth, with `EnableDebugMenu`
+# of `com.apple.PhotoBooth`, and of Books, with `BKShowDebugMenu` of
+# `com.apple.iBooksX`. Photo Booth and Books of that version carry these keys.
+# On a server under that version, Photo Booth showed no *Debug* menu at two
+# launches with `EnableDebugMenu` at `true`. It wrote its own keys in the same
+# file, so it reads that domain. No test checked Books, which reaches the
+# servers of Apple at launch.
 
 # QuickTime Player is sandboxed: it keeps its settings in its container.
 [[container]]
@@ -157,7 +168,11 @@ roles = ["desktop", "owner"]
 #
 # The same script sets `ATSAutoActivation` of `com.apple.ATS` to the string
 # `ATSAutoActivationEnable`, for the automatic activation of fonts. The shared
-# cache of macOS 27.3.1 carries both strings: no test checked them.
+# cache of macOS 27.3.1 carries both strings. On a server under that version,
+# `CTFontManagerGetAutoActivationSetting` returned 1, the value for off, with no
+# key and with each value of the key. A restart of the font server of the
+# account changed nothing. No test checked a document that needs a font that is
+# not active.
 
 # A setup script of 2026 sets three keys of `com.apple.archiveutility`:
 # `dearchive-into` to `.`, `dearchive-move-after` to `~/.Trash` and
