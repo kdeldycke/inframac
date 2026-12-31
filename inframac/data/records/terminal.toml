@@ -143,14 +143,17 @@ roles = ["desktop", "owner"]
 # dotfiles repository of 2026 shows. That repository says that Terminal showed a
 # box in place of the first one.
 #
-# The Monokai Soda profile uses `SauceCodeProNF` at 13 points. The cask
+# The Monokai Soda profile uses `SauceCodeProNFM` at 13 points. The cask
 # `font-sauce-code-pro-nerd-font` 3.5.1 of Homebrew puts three variants of that
 # font in `~/Library/Fonts`, each in 14 styles. In the regular style, with 1000
 # units per em, `SauceCodeProNF` gives each glyph an advance of 600, but draws
 # U+F0805 from 0 to 832, over the next cell. `SauceCodeProNFM`, the Mono
 # variant, draws it within 600, and `SauceCodeProNFP` gives it an advance of
-# 832. A dotfiles repository of 2026 sets the Mono variant of another Nerd Font
-# in Terminal, and says that it keeps the icons in one cell.
+# 832. On a server under macOS 27.3.1, Terminal 2.15 drew that icon of
+# `SauceCodeProNF` over the left part of the next character, and the one of
+# `SauceCodeProNFM` within its cell. A dotfiles repository of 2026 sets the Mono
+# variant of another Nerd Font in Terminal, and says that it keeps the icons in
+# one cell.
 #
 # A setup of May 2026 says that U+F0399 and U+E725, the icons of Node.js and of
 # a Git branch in its prompt, showed as boxes with the Sauce Code Pro Nerd Font,
@@ -234,13 +237,6 @@ roles = ["desktop", "owner"]
 # Terminal for these layouts. With the British layout of that version, Shift-3
 # types `£`, and Option-3 types `#`. Another dotfiles repository of 2026 leaves
 # Option as Option in Terminal, so that Option still types `#`.
-#
-# ```{todo}
-# On a desktop under macOS 27.3.1, open Terminal with the Monokai Soda profile,
-# and run `printf '\U000F0805x\n'` in zsh. If the icon covers the `x`, put
-# `SauceCodeProNFM` in place of `SauceCodeProNF` in the font of the profile, in
-# `terminal-monokai-soda.plist`.
-# ```
 [[defaults]]
 domain = "com.apple.Terminal"
 key = "Window Settings"

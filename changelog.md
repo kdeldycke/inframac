@@ -125,6 +125,7 @@
 - Fix `keychain` records, which reported a missing item while the login keychain of the account was locked: that is now an error.
 - Fix the GnuPG records of a workstation owner, which left *Save in Keychain* in the window of pinentry-mac when its own settings kept the keychain on.
 - Fix the diff font of Fork for a workstation owner, which named a font that the Sauce Code Pro Nerd Font cask no longer installs.
+- Fix the Monokai Soda profile of Terminal, whose Nerd Font icons covered the next character: it now uses the Mono variant of the font.
 - Fix the records that wait for an app to quit, which read the app as closed when `pgrep` failed: that is now an error.
 - Fix controller passwords with a character outside ASCII, read and stored in hex: `apply` now corrects `keychain` items. Reset an account password that 0.3.0 set from one.
 - Fix the page of each service whose daemon and agent share a paragraph of notes, which showed it twice.

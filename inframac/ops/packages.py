@@ -1266,13 +1266,14 @@ Homebrew 7.0.22 installs each artifact of a cask in its folder of
 `Cask::Config::DEFAULT_DIRS`: an app in `/Applications`, but a font in
 `~/Library/Fonts` of the account that runs `brew`. Of the casks of the package
 files, only `font-sauce-code-pro-nerd-font` 3.5.1 puts files in a home folder:
-its 42 font files. The Monokai Soda profile of Terminal names the regular one,
-`SauceCodeProNF`. A setup script of 2026 for macOS 26.0.1 says that `NSFont`
-may not find a font that a cask has just installed, until the account logs out
-and in, or opens Font Book once: no test checked it. Another setup script of
-2026 says that on new installs of macOS 27.0, `system_profiler SPFontsDataType`
-often listed none of the font files that a cask had put in `~/Library/Fonts`,
-until the next login: its two runs on two new virtual machines both showed it.
+its 42 font files. The Monokai Soda profile of Terminal names the regular style
+of its Mono variant, `SauceCodeProNFM`. A setup script of 2026 for macOS 26.0.1
+says that `NSFont` may not find a font that a cask has just installed, until the
+account logs out and in, or opens Font Book once: no test checked it. Another
+setup script of 2026 says that on new installs of macOS 27.0,
+`system_profiler SPFontsDataType` often listed none of the font files that a
+cask had put in `~/Library/Fonts`, until the next login: its two runs on two new
+virtual machines both showed it.
 That script then registers each file with `CTFontManagerRegisterFontsForURL`, in
 the scope `kCTFontManagerScopeUser`, and says that the list then shows the files
 within 30 seconds. It also says that the call can answer that a file is
