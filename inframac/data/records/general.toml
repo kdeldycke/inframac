@@ -78,8 +78,9 @@ tested = { "27.3.1" = "ignored" }
 # dark mode. It reads the mode with `SLSGetAppearanceThemeLegacy`. It says that
 # the Appearance pane of System Settings makes the same call, which asks for no
 # permission. The app falls back to System Events, which asks to let the app
-# control it. On macOS 27.3.1, SkyLight exports the three functions: no test
-# called them.
+# control it. On macOS 27.3.1, SkyLight exports the three functions. On a server
+# under that version, a test app called both setters. Each switched the mode at
+# once, with no prompt. The getter then read the new mode.
 #
 # A LaunchAgent of 2022 from a dotfiles repository waits for the distributed
 # notification `AppleInterfaceThemeChangedNotification`, then reads
@@ -1620,8 +1621,9 @@ roles = ["admin", "guest"]
 # of the global domain, to the path of a file of `/System/Library/Sounds`, like
 # `Tink.aiff`. On macOS 27.3.1, that folder holds 14 sounds, and Sound settings
 # give each one another name, like *Boop* for `Tink` and *Funky* for `Funk`. The
-# shared cache carries the key, followed by the path of `Tink.aiff`: no test
-# checked whether that sound is the default.
+# shared cache carries the key, followed by the path of `Tink.aiff`. On a server
+# under that version, with no such key, Sound settings showed *Boop* as the
+# alert sound.
 #
 # A setup script of 2019 sets `com.apple.sound.beep.flash` of the global domain
 # to 0. On macOS 27.3.1, the shared cache carries that key beside
