@@ -21,7 +21,10 @@
 # *Share Mac Analytics* writes `AutoSubmit`, and *Share with App Developers*
 # `ThirdPartyDataSubmit`.
 # A hardening checklist for macOS 14 says that *Share with App Developers* needs
-# *Share Mac Analytics*. No test checked it.
+# *Share Mac Analytics*. On a server under macOS 27.3.1, with `AutoSubmit` at
+# `false`, the Analytics pane showed *Share with app developers* off and dimmed.
+# *Share Mac Analytics* was off and not dimmed. No test checked the pane with
+# `AutoSubmit` at `true`.
 [[defaults]]
 domain = "/Library/Application Support/CrashReporter/DiagnosticMessagesHistory"
 key = "AutoSubmitVersion"
@@ -89,8 +92,11 @@ mscp = "system_settings_improve_assistive_voice_disable"
 #
 # A setup script of 2023 also turns off the voice answers of Siri, with
 # `Use device speaker for TTS` at 3 in `com.apple.assistant.backedup`. The
-# shared cache of macOS 27.3.1 carries that key: no test checked what each
-# value sets.
+# shared cache of macOS 27.3.1 carries that key. On a server under macOS 27.3.1,
+# the choice *Spoken Responses* of Accessibility > Siri followed that key. It
+# showed *Prefer Silent Responses* for 3 and with no key, *Prefer Spoken
+# Responses* for 2, and *Automatic* for 1 and 0. No test checked what Siri says
+# with each value.
 #
 # A setup playbook of 2026 writes `Session Siri Started For Keyboards` at
 # `false` in `com.apple.assistant.backedup`. No system binary of macOS 27.3.1

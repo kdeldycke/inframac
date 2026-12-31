@@ -10,12 +10,17 @@
 #   `Domain.IMAGES`, `Domain.MOVIES`, `Domain.MUSIC`, `Domain.MENU_OTHER` for
 #   Others, `Domain.PDF`, `Domain.PRESENTATIONS` and `Domain.SPREADSHEETS`.
 #
-# A setup of December 2026 also adds the bundle IDs of 16 apps to that key,
-# like `com.apple.mail`, `com.apple.Notes` and `com.apple.Safari`, to turn off
-# the results of each app. It also sets `PasteboardHistoryEnabled` of this
-# domain to `false`, so that Spotlight keeps no history of the clipboard to
-# search. The shared cache of macOS 27.3.1 carries that key: no test checked
-# these values.
+# A setup of December 2026 also adds the bundle IDs of 16 apps to that key, like
+# `com.apple.mail`, `com.apple.Notes` and `com.apple.Safari`, to turn off the
+# results of each app. It also sets `PasteboardHistoryEnabled` of this domain to
+# `false`, so that Spotlight keeps no history of the clipboard to search. The
+# shared cache of macOS 27.3.1 carries that key. On a server under macOS 27.3.1,
+# the switch *Results from Clipboard* of the Spotlight pane followed that key.
+# It was on with `true`, and off with `false` or with no key. With
+# `com.apple.mail` and `com.apple.Notes` in `EnabledPreferenceRules`, the pane
+# did not load its switches. It showed progress indicators for 30 seconds, in
+# two runs, and loaded with `Custom.relatedContents` alone. No test checked a
+# search with these values.
 #
 # A report on macOS 26.5 says that this key kept the bundle IDs of two apps of
 # the App Store, which used iCloud, once the apps were deleted, and that the

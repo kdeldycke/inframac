@@ -186,7 +186,14 @@ browserControlPermissionAccepted = true
 # startup page and the home button for each Mac, and resets a copy of them. It
 # also says that Helium keeps its own shortcuts in
 # `helium.browser.custom_accelerators` of this file, by the number of each
-# command, which can change from one release to the next. No test checked it.
+# command, which can change from one release to the next. On a server under
+# macOS 27.3.1, the `Secure Preferences` file of Helium 0.23.4.1 held a MAC for
+# each of these settings, and for the home page. At the next launch, Helium
+# removed a home page and a startup page written there with no new MAC. It
+# listed them in `prefs.tracked_preferences_reset` of this file. It kept
+# `download.prompt_for_download`, which no MAC covers, and no MAC covered
+# `helium.browser.custom_accelerators`. No test checked a copy from another Mac,
+# nor the numbers of the shortcuts.
 #
 # Helium 0.23.4.1 declares a scripting dictionary, whose `execute` command runs
 # JavaScript in a tab. On macOS 27.3.1, its framework carries the profile
