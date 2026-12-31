@@ -267,7 +267,7 @@ description = "Private Cloud Compute, which runs requests of Apple Intelligence 
 [agent."com.apple.siriactionsd"]
 # It also runs the Shortcuts app.
 #
-# On macOS 27.3.1, the entitlements of `/usr/bin/shortcuts` let it look up two Mach services of this agent: `com.apple.siriactionsd.xpc` and `com.apple.siri.VoiceShortcuts.xpc`. The manual page of `shortcuts` says that `shortcuts run` takes the input of a shortcut from a file with `--input-path`, or from the standard input with `--input-path -`. No test checked `shortcuts run` with this agent off.
+# On macOS 27.3.1, the entitlements of `/usr/bin/shortcuts` let it look up two Mach services of this agent: `com.apple.siriactionsd.xpc` and `com.apple.siri.VoiceShortcuts.xpc`. The manual page of `shortcuts` says that `shortcuts run` takes the input of a shortcut from a file with `--input-path`, or from the standard input with `--input-path -`. On a server under that version, with this agent off, `shortcuts list` failed with `Error: Couldn’t communicate with a helper application.` and exit code 1. `launchd` found no `com.apple.siri.VoiceShortcuts.xpc` for it. With the agent on, the command listed the shortcuts with exit code 0. With the agent off, `shortcuts run` of a missing shortcut called `com.apple.WorkflowKit.BackgroundShortcutRunner` and no service of this agent. It printed `Couldn’t find shortcut`, as with the agent on. With no `--input-path` and a standard input that stayed open, it did not return in 30 seconds. With `< /dev/null`, it returned at once. No test checked a run of a shortcut that exists.
 #
 # On macOS 27.3.1, the Shortcuts app keeps its library in `~/Library/Shortcuts/Shortcuts.sqlite`, a Core Data store with tables like `ZSHORTCUT`, `ZSHORTCUTACTIONS` and `ZUNIFIEDTRIGGER`. A dotfiles repository of December 2026 opens that file only to read it, as it says that iCloud syncs it with the iPhone. It reads the name and the ID of each shortcut in `ZSHORTCUT`, its actions as a property list in `ZSHORTCUTACTIONS`, and the triggers of its automations in `ZUNIFIEDTRIGGER`. It leaves out the rows that `ZTOMBSTONED` marks, and the conflict copies of iCloud that `ZCONFLICTOF` marks, which it says the app hides. It also says that the library holds no automation of the Home app.
 #
@@ -288,7 +288,7 @@ added = "27.0.1"
 first-seen = "27.2.1"
 
 [agent."com.apple.siriinferenced"]
-# On macOS 27.3.1, its binary logs `Siri is off. Disabling background tasks and deleting data...`, and names `SiriRemembersDB`, `RunTimeDataDB` and `InteractionStore` among the data to delete. No test checked it.
+# On macOS 27.3.1, its binary logs `Siri is off. Disabling background tasks and deleting data...`, and names `SiriRemembersDB`, `RunTimeDataDB` and `InteractionStore` among the data to delete. On a server under macOS 27.3.1, the agent started in a new account with Siri off, and did not log that line in 2 minutes. The account held none of these stores. No test checked a change of the setting of Siri while the agent runs.
 #
 # On a server under macOS 27.2.1, with SIP on, it held 78 MB, in the sessions of 2 accounts.
 program = "/System/Library/PrivateFrameworks/SiriInference.framework/Versions/A/siriinferenced"
