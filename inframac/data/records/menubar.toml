@@ -24,13 +24,20 @@
 # shared cache carries no `AutoHideMenuBarOption`. Of the two panes of System
 # Settings that hold that setting, only *Menu Bar* carries it, beside
 # `AppleMenuBarVisibleInFullscreen`. That setting offers *Always*, *On Desktop
-# Only*, *In Full Screen Only* and *Never*: no test checked which value each
-# choice writes. The script also sets `AutoHide` of `com.apple.WindowManager` to
-# the value of `_HIHideMenuBar`. A scan cannot tell for a key of 8 bytes, and no
-# test checked what it changes. A setup of December 2026 gives
-# `AutoHideMenuBarOption` the value 2 for *In Full Screen Only*, with
-# `_HIHideMenuBar` and `AppleMenuBarVisibleInFullscreen` at `false`, and says
-# that these three values are the defaults of macOS.
+# Only*, *In Full Screen Only* and *Never*. In an account of that version, each
+# choice applied at once. *Always* wrote `AutoHideMenuBarOption` 0 and
+# `_HIHideMenuBar` at `true`. *On Desktop Only* wrote 1, and added
+# `AppleMenuBarVisibleInFullscreen` at `true`. *Never* wrote 3 and
+# `_HIHideMenuBar` at `false`, and `AppleMenuBarVisibleInFullscreen` stayed at
+# `true`. *In Full Screen Only* wrote 2, with the two other keys at `false`. The
+# script also sets `AutoHide` of `com.apple.WindowManager` to the value of
+# `_HIHideMenuBar`. A scan cannot tell for a key of 8 bytes. In the same
+# account, Desktop & Dock showed *Show recent apps in Stage Manager* off with
+# `AutoHide` at `true`, and on with `false`. No test checked the menu bar with
+# that key. A setup of December 2026 gives `AutoHideMenuBarOption` the value 2
+# for *In Full Screen Only*, with `_HIHideMenuBar` and
+# `AppleMenuBarVisibleInFullscreen` at `false`, and says that these three values
+# are the defaults of macOS.
 #
 # On macOS 27.3.1, the scripting dictionary of System Events gives its
 # `dock preferences` an `autohide menu bar` property, a boolean. A setup script
@@ -51,8 +58,10 @@
 # A setup of December 2026 sets `SLSMenuBarUseBlurredAppearance` of the global
 # domain to `true`, so that the menu bar shows a background. On macOS 27.3.1,
 # the shared cache carries that key, and the string tables of the *Menu Bar*
-# pane hold the label *Show menu bar background*: no test checked that this
-# switch writes the key.
+# pane hold the label *Show menu bar background*. In an account of that version,
+# the switch wrote the key at `true` in the global domain when turned on, and
+# deleted it when turned off. The bar kept the same gray: *Reduce transparency*
+# was on in that account. No test checked the bar with that setting off.
 
 # Enable input menu in menu bar.
 #
@@ -166,8 +175,11 @@ roles = ["owner"]
 #
 # A setup script of 2026 writes `FastUserSwitching` at 0 in the current host of
 # `com.apple.controlcenter`. On a laptop under macOS 27.3.1, that domain held
-# `UserSwitcher` and no `FastUserSwitching`. `ControlCenterSettingsIntents.appex`
-# and the shared cache carry that name: no test checked what the write changes.
+# `UserSwitcher` and no `FastUserSwitching`.
+# `ControlCenterSettingsIntents.appex` and the shared cache carry that name. In
+# an account of that version, `FastUserSwitching` at 0, 2 or 8 and a restart of
+# Control Center left the menu bar as it was. `UserSwitcher` at 2 or 18 showed
+# the user item.
 [[defaults]]
 domain = "com.apple.controlcenter"
 current-host = true
@@ -397,7 +409,10 @@ roles = ["owner"]
 # the domain of the current host, held JSON with an empty list of
 # `displayableInfos`. A dump of the settings of a laptop under macOS 26.3.1 held
 # both keys in the same form. Another setup script of 2026 copies both keys to
-# another Mac: no test checked that Control Center reads the copy.
+# another Mac. In an account under macOS 27.3.1, an edited copy of both keys
+# swapped the rows of Display and Sound. After a `defaults -currentHost import`
+# of the copy and a restart of Control Center, `boxes` kept the swap, and
+# Control Center showed Sound above Display.
 #
 # On a laptop under macOS 27.3.1, the key
 # `ControlCenterDisplayableChronoControlsProviderConfiguration` of this domain,
@@ -415,10 +430,13 @@ roles = ["owner"]
 # A preferences app of November 2026 says that Control Center writes `boxes`
 # again when it starts, with the places of its grid and the lists of
 # `displayablesData` in another order, so that the bytes of the key change with
-# no change of the layout: no test checked it. It also says that on macOS
-# 26.7.3, a change of the controls of the menu bar or of Control Center wrote
-# these three keys, but no module code of the current host and no
-# `NSStatusItem Visible` key.
+# no change of the layout. In an account under macOS 27.3.1, a restart of
+# Control Center wrote `boxes` again with these lists in another order, and each
+# decoded value stayed the same. The JSON of `displayablesInfo` came back with
+# the same values in another order. The app also says that on macOS 26.7.3, a
+# change of the controls of the menu bar or of Control Center wrote these three
+# keys, but no module code of the current host and no `NSStatusItem Visible`
+# key.
 #
 # On a laptop under macOS 27.3.1, a click that cleared the box of Sound in the
 # *Menu Bar* pane changed `Sound` of the current host from 18 to 24, and the
@@ -522,10 +540,16 @@ roles = ["owner"]
 # `dontAutoLoad` key of `com.apple.systemuiserver`, with the current host, so
 # that the menu bar loads none of them, and `Bluetooth.menu`, `AirPort.menu`,
 # `Battery.menu` and `Clock.menu` in `menuExtras`. `SystemUIServer` of macOS
-# 27.3.1 carries `dontAutoLoad`: no test checked it. Of these seven menus,
-# `/System/Library/CoreServices/Menu Extras` holds only `AirPort.menu` and
-# `TimeMachine.menu` on that version. A setup script stopped writing both keys
-# in 2016, in a commit that says that they did not work on macOS 10.12.
+# 27.3.1 carries `dontAutoLoad`. In an account of that version, an `open` of
+# `TimeMachine.menu` showed its item and listed it in `menuExtras`. With its
+# path in `dontAutoLoad`, with and without the current host, the item stayed
+# after a restart of `SystemUIServer`. A delete of `menuExtras` and of
+# `NSStatusItem VisibleCC com.apple.menuextra.TimeMachine` took the item away at
+# the next restart. No test checked `dontAutoLoad` after a new login. Of these
+# seven menus, `/System/Library/CoreServices/Menu Extras` holds only
+# `AirPort.menu` and `TimeMachine.menu` on that version. A setup script stopped
+# writing both keys in 2016, in a commit that says that they did not work on
+# macOS 10.12.
 #
 # Reports on OS X 10.9 say that a menu stayed hidden only with both keys:
 # `dontAutoLoad` with the current host, and `menuExtras` without it, with only
@@ -581,15 +605,17 @@ roles = ["owner"]
 # Menu bar clock. `ShowDate` is a three-state enum, not a boolean: 0 shows the
 # date when the menu bar has room for it, 1 always, 2 never.
 #
-# A preferences app of November 2026 gives 0 to *Always* and 1 to
-# *When Space Allows*, the reverse of the values above. On macOS 27.3.1, the
-# strings of the *Menu Bar* pane of System Settings hold *Show date*,
-# *When Space Allows*, *Always* and *Never*. But on a laptop under that version,
-# *Clock Options…* of that pane showed *Show date* as a switch. The switch wrote
-# 1 when turned on and 2 when turned off, and showed on with the 0 of this
-# record. With 0 and 1, the clock showed the day, the date and the time, and
-# with 2, the day and the time. No test checked which of 0 and 1 hides the date
-# in a full menu bar.
+# A preferences app of November 2026 gives 0 to *Always* and 1 to *When Space
+# Allows*, the reverse of the values above. On macOS 27.3.1, the strings of the
+# *Menu Bar* pane of System Settings hold *Show date*, *When Space Allows*,
+# *Always* and *Never*. But on a laptop under that version, *Clock Options…* of
+# that pane showed *Show date* as a switch. The switch wrote 1 when turned on
+# and 2 when turned off, and showed on with the 0 of this record. With 0 and 1,
+# the clock showed the day, the date and the time, and with 2, the day and the
+# time. In an account of that version, a test app added 14 wide items to the
+# menu bar. macOS put the items that did not fit behind a chevron, and the clock
+# kept the date with 0 and with 1. No test checked a menu bar that the menus of
+# an app fill.
 #
 # A report on macOS 15.1.1 shows *Show date* in *Clock Options…* of the Control
 # Center settings as a pop-up menu, which wrote an integer to `ShowDate`. It
@@ -648,8 +674,13 @@ roles = ["owner"]
 # cache carries the two keys among the strings of Control Center, which also
 # name `com.apple.menuextra.clock`, and again with `TimeAnnouncementPrefs`,
 # among the strings of speech synthesis. An account of that version held no
-# `com.apple.speech.synthesis.general.prefs` domain: no test checked which
-# domain the clock reads.
+# `com.apple.speech.synthesis.general.prefs` domain. In another account of that
+# version, *Announce the time*, in *Clock Options…* of the *Menu Bar* pane,
+# showed and wrote `TimeAnnouncementsEnabled` in `TimeAnnouncementPrefs` of that
+# domain. The switch wrote no key of `com.apple.menuextra.clock`. With the
+# switch on, the agent `com.apple.speech.synthesisserver` woke at the next
+# quarter hour and opened an audio converter. No test checked whether that agent
+# reads the key of `com.apple.menuextra.clock`.
 [[defaults]]
 domain = "com.apple.menuextra.clock"
 key = "TimeAnnouncementsEnabled"
@@ -658,8 +689,9 @@ roles = ["owner"]
 
 # Setup scripts also set `DateFormat` of `com.apple.menuextra.clock` to a
 # pattern of the date and time. On a desktop under macOS 27.3.1, the domain held
-# no such key, beside the keys above and `ShowAMPM`. No test checked whether the
-# clock reads it, and a scan cannot tell for a key of 10 bytes.
+# no such key, beside the keys above and `ShowAMPM`. A scan cannot tell for a
+# key of 10 bytes. In an account of that version, `DateFormat` at `yyyy` and a
+# restart of Control Center left the clock as it was.
 #
 # A setup script of 2026 for macOS 26.2 says that `DateFormat` is not reliable
 # on macOS 26, and sets `ShowAMPM`, `ShowDayOfWeek`, `ShowSeconds` and
@@ -671,10 +703,12 @@ roles = ["owner"]
 # missing restart of the process that draws the clock.
 #
 # A setup of 2024 sets `ShowDayOfMonth` of this domain to `true`. That desktop
-# held no such key either: no test checked whether the clock reads it, and a
-# scan cannot tell for a key of 14 bytes. A setup of 2026 read it at `true` in
-# an account under macOS 27.0.1, and says that a clean install of
-# macOS 26.7.1 holds `ShowDate` in its place.
+# held no such key either, and a scan cannot tell for a key of 14 bytes. In an
+# account under macOS 27.3.1, with `ShowDate` at 0, the key at `false` and a
+# restart of Control Center left the date in the clock. With no `ShowDate`, the
+# clock showed no date, and the key at `true` did not bring it back. A setup of
+# 2026 read it at `true` in an account under macOS 27.0.1, and says that a clean
+# install of macOS 26.7.1 holds `ShowDate` in its place.
 #
 # A dump of `defaults read` of 2022, from an account under macOS 10.15.7, holds
 # `DateFormat` at `H:mm:ss` in this domain, the pattern of a 24-hour clock with
@@ -690,7 +724,9 @@ roles = ["owner"]
 # A setup script of 2021 names `ForceClock` of `com.apple.menuextra.clock`, a
 # date and a time like `2007:01:09:09:41` that the clock then shows at all
 # times, for screenshots and screen recordings. On macOS 27.3.1, the shared
-# cache carries that key: no test checked it.
+# cache carries that key. In an account of that version, `ForceClock` at
+# `2007:01:09:09:41` and a restart of Control Center made the clock show 9
+# January at 09:41.
 #
 # A setup script of 2020 writes `FlashDateSeparator`, with no `s` at the end. No
 # system binary of macOS 27.3.1 carries that key, where the shared cache carries
@@ -699,15 +735,15 @@ roles = ["owner"]
 # A dotfiles repository of 2024 hides the clock in three domains. It deletes
 # `NSStatusItem Visible com.apple.menuextra.clock` and
 # `NSStatusItem Preferred Position com.apple.menuextra.clock` of
-# `com.apple.systemuiserver`. It sets `ClockEnabled` of
-# `com.apple.MenuBarClock` to `false`, and `NSStatusItem Visible Clock` of
-# `com.apple.controlcenter` to 0. In an account under macOS 27.3.1, none of
-# these domains held a key of the clock, and `com.apple.MenuBarClock` did not
-# exist. The shared cache of that version carries that name beside
-# `ClockDigital`, `Use24HourClock` and the message
-# `Impossible to remove file at path:%@ error:%@`. A scan cannot tell for
-# `ClockEnabled`, a key of 12 bytes: no test checked whether these writes hide
-# the clock.
+# `com.apple.systemuiserver`. It sets `ClockEnabled` of `com.apple.MenuBarClock`
+# to `false`, and `NSStatusItem Visible Clock` of `com.apple.controlcenter` to
+# 0. In an account under macOS 27.3.1, none of these domains held a key of the
+# clock, and `com.apple.MenuBarClock` did not exist. The shared cache of that
+# version carries that name beside `ClockDigital`, `Use24HourClock` and the
+# message `Impossible to remove file at path:%@ error:%@`. A scan cannot tell
+# for `ClockEnabled`, a key of 12 bytes. In an account of that version, these
+# deletes and writes and a restart of Control Center and `SystemUIServer` left
+# the clock in the menu bar.
 
 # On macOS 15.3.2, each app keeps the positions of its menu bar items in its own
 # `defaults` domain, which a drag with Command held updates. A report of 2024

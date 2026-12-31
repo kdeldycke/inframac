@@ -11,8 +11,12 @@ restart = ["Finder"]
 # holds *Show items*, *On Desktop* and *In Stage Manager*, and the shared cache
 # carries `StandardHideDesktopIcons` and `HideDesktop`. On a desktop under that
 # version, `com.apple.WindowManager` held `HideDesktop`. A setup script of 2026
-# sets that key to `true`, to hide the items of the desktop until a click on
-# the wallpaper. No test checked which switch writes which key.
+# sets that key to `true`, to hide the items of the desktop until a click on the
+# wallpaper. In an account under macOS 27.3.1, the pane showed
+# `StandardHideDesktopIcons` at `true` as *On Desktop* off, and the desktop lost
+# its items. It showed `HideDesktop` at `true` as *In Stage Manager* off, and
+# `false` as on, while the items of the desktop stayed. Opening the pane wrote
+# `HideDesktop` at `true` into a domain that lacked it.
 
 # Finder: allow quitting via ⌘ + Q; doing so will also hide desktop icons
 [[defaults]]
@@ -72,8 +76,11 @@ restart = ["Finder"]
 # `NewWindowTargetPath` at the `com~apple~CloudDocs` folder of
 # `~/Library/Mobile Documents`, and `PfAF` to Recents, with the path of
 # `myDocuments.cannedSearch` in the resources of Finder. On macOS 27.3.1, the
-# `MyLibraries` folder of these resources holds that file: no test checked the
-# two values.
+# `MyLibraries` folder of these resources holds that file. In an account of that
+# version, `PfAF` with that path made a new window open Recents, as with no key.
+# `PfHm` made it open the home folder. In an account with no Apple Account,
+# `PfID` also opened the home folder, as an unknown code did. No test checked
+# `PfID` with iCloud Drive.
 #
 # A setup script of 2022 says that `NewWindowTargetPath` alone, at `file://`
 # and the home folder with no slash at its end, did not change the folder of a
@@ -180,8 +187,11 @@ restart = ["Finder"]
 # folder in Finder. On macOS 27.3.1, `ls -lO` showed no flag on `/Volumes`, so
 # the command changes no flag there. It showed `hidden` on `/opt`, and
 # `restricted` and `hidden` on `/usr`. `/usr/share/firmlinks` lists `/Volumes`
-# as a firmlink to the folder of that name on the data volume. No test checked
-# whether Finder shows `/Volumes` at the root of the disk.
+# as a firmlink to the folder of that name on the data volume. On a server under
+# the same version, `ls -lO` showed `hidden` on `/Volumes`. There, with
+# `AppleShowAllFiles` off, Finder showed no `/Volumes` at the root of the disk.
+# With the key at `true`, it showed `/Volumes` dimmed. No test checked Finder on
+# a Mac whose `/Volumes` holds no flag.
 #
 # Setup scripts hide an item with `SetFile -a V`. On macOS 27.3.1, the manual
 # page of `SetFile` says that Xcode 6 deprecated it, and `/usr/bin/SetFile` runs
@@ -201,8 +211,10 @@ restart = ["Finder"]
 # macOS 27.3.1, CoreTypes declares the type `com.apple.developer-folder`,
 # *Developer Folder*, whose folder icon, `DeveloperFolderIcon.icns`, shows the
 # symbol `hammer.fill`. Its OSType, `devf`, is the `kDeveloperFolderType` of
-# `Folders.h` in the SDK of macOS 27.3, which says that Mac OS X 10.5
-# deprecated it. No test checked that Finder gives the icon to `~/Developer`.
+# `Folders.h` in the SDK of macOS 27.3, which says that Mac OS X 10.5 deprecated
+# it. In an account under macOS 27.3.1, Finder showed a new empty `~/Developer`
+# with the folder icon with a hammer. The other folders of the home folder kept
+# the plain icon.
 
 # Show all filename extensions.
 #
@@ -214,11 +226,13 @@ restart = ["Finder"]
 # that extension alone.
 #
 # A setup script of 2018 writes this key to `com.apple.finder`, the domain of
-# Finder, in place of the global domain. Finder of macOS 27.3.1 carries the key:
-# no test checked whether a key there takes the place of the global one, as it
-# does for `AppleShowAllFiles`. A setup of 2026 says that on macOS 27.0.1,
-# macOS reads the key in the global domain only: on its Mac, where only the copy
-# in `com.apple.finder` existed, the setting did not take effect.
+# Finder, in place of the global domain. Finder of macOS 27.3.1 carries the key.
+# In an account of that version, the key at `true` in `com.apple.finder` alone
+# showed no extension after a restart of Finder, the same as no key. The key at
+# `true` in the global domain showed `.app` after the names of the apps. A setup
+# of 2026 says that on macOS 27.0.1, macOS reads the key in the global domain
+# only: on its Mac, where only the copy in `com.apple.finder` existed, the
+# setting did not take effect.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleShowAllExtensions"
@@ -254,12 +268,16 @@ restart = ["Finder"]
 # so the write changes nothing.
 
 # Setup scripts set `ShowSidebar` to `true`, to show the sidebar of the windows
-# of Finder. Finder of macOS 27.3.1 carries that key: no test checked it. On a
-# Mac under that version, the domain held that key at `true`, and also in the
-# `WindowState` dictionary of the settings of each view, like
-# `ComputerViewSettings`, beside `ContainerShowSidebar`. A setup script of 2018
-# writes `ShowSideBar` instead, with a capital B. The domain held no key of that
-# spelling, and a scan cannot tell for a key of 11 bytes.
+# of Finder. Finder of macOS 27.3.1 carries that key. In an account of that
+# version, the key at `false` and a restart of Finder hid the sidebar of a
+# restored window and of new windows. A window of `/Applications` kept its
+# sidebar: the `bwsp` entry of its `.DS_Store` file held `ShowSidebar` at
+# `true`. With the key deleted, the sidebar came back. On a Mac under that
+# version, the domain held that key at `true`, and also in the `WindowState`
+# dictionary of the settings of each view, like `ComputerViewSettings`, beside
+# `ContainerShowSidebar`. A setup script of 2018 writes `ShowSideBar` instead,
+# with a capital B. The domain held no key of that spelling, and a scan cannot
+# tell for a key of 11 bytes.
 #
 # A report on macOS 13 shows
 # `Set: Entry, ":ComputerViewSettings:CustomViewStyleVersion", Does Not Exist`
@@ -352,8 +370,11 @@ restart = ["Finder"]
 # `Plum` got no shortcut.
 #
 # A setup of December 2026 sets `AppleDisableTagBasedIconTinting` of the global
-# domain to `true`, so that the tags of a folder do not tint its icon. Finder and
-# the shared cache of macOS 27.3.1 carry that key: no test checked it.
+# domain to `true`, so that the tags of a folder do not tint its icon. Finder
+# and the shared cache of macOS 27.3.1 carry that key. In an account of that
+# version, a folder with the Red tag showed a red icon. With the key at `true`
+# and a restart of Finder, the icon was blue, and the red dot of the tag stayed.
+# With the key deleted, the icon was red again.
 
 # Keep folders on top when sorting by name, in the windows of Finder. Setup
 # scripts also set `_FXSortFoldersFirstOnDesktop` to `true`, to do the same on
@@ -618,9 +639,14 @@ roles = ["owner"]
 # `FXPreferredSearchViewStyle` to `clmv`, for the view of the results of a
 # search, and `FXPreferredGroupBy` to `Finder Tags`. In 2023, it set
 # `FXPreferredGroupBy` to `Kind`, and said that by default, Finder groups no
-# items. Finder of macOS 27.3.1 carries both keys and the string
-# `Finder Tags`: no test checked them. On a Mac under that version, the domain
-# held neither key, and held `FXArrangeGroupViewBy` at `Name`.
+# items. Finder of macOS 27.3.1 carries both keys and the string `Finder Tags`.
+# In an account of that version, after a restart of Finder,
+# `FXPreferredSearchViewStyle` at `Nlsv` showed a new saved search as a list,
+# and `clmv` as columns. With no key, it showed icons. Recents kept its icon
+# view. `FXPreferredGroupBy` at `Kind` or `Finder Tags` grouped no items in a
+# new folder, the same as no key. No test checked the groups of the results of a
+# search, which need Spotlight. On a Mac under that version, the domain held
+# neither key, and held `FXArrangeGroupViewBy` at `Name`.
 #
 # On a server under macOS 27.3.1, Command-1 in the window of a new folder
 # showed it as icons, and Finder wrote `icnv` to this key at once. So the
@@ -716,7 +742,10 @@ restart = ["Finder"]
 # `defaults write`: `ProhibitGoToFolder`, `ProhibitConnectTo`,
 # `ProhibitFinderPreferences` at `true`, and `InterfaceLevel` at `simple`.
 # Finder of macOS 27.3.1 carries `ProhibitFinderPreferences`, and only the
-# shared cache carries `InterfaceLevel`: no test checked either key.
+# shared cache carries `InterfaceLevel`. In an account of that version,
+# `ProhibitFinderPreferences` at `true` took the Settings item off the Finder
+# menu after a restart of Finder. `InterfaceLevel` at `simple` left the menus as
+# they were.
 
 # Enable AirDrop over Ethernet and on unsupported Macs running Lion
 [[defaults]]
@@ -760,10 +789,15 @@ tested = { "27.2.1" = "works", "27.3.1" = "works" }
 # name of a view of the Get Info window, like `OpenWith` after
 # `InfoWindowOpenWithView`. In the same way, it carries `MetaData` after
 # `InfoWindowMoreInfoView`, `Comments` after `InfoWindowCommentsView` and
-# `Preview` after `InfoWindowPreviewView`. No test checked these three keys.
+# `Preview` after `InfoWindowPreviewView`. In an account of that version, after
+# a restart of Finder, `Comments` at `true` opened the Comments pane, and
+# `MetaData` at `true` opened More Info. `Preview` at `false` closed the Preview
+# pane, and `true` opened it.
 # A setup script of 2014 also writes `Comments`, `MetaData` and `Name` at
 # `false`, to keep these panes closed. Finder of macOS 27.3.1 carries
-# `InfoWindowNameView`, but a scan cannot tell for `Name`, a key of 4 bytes.
+# `InfoWindowNameView`, but a scan cannot tell for `Name`, a key of 4 bytes. In
+# the same test, `Name` at `true` opened the Name & Extension pane, and
+# `General` at `false` closed the General pane.
 [[defaults]]
 domain = "com.apple.finder"
 key = "FXInfoPanesExpanded"
@@ -783,7 +817,12 @@ restart = ["Finder"]
 # `windowtabbing-immutable`. A Dock library of 2019 writes `windowtabbing` in
 # the domain of the Dock of the account. On macOS 27.3.1, ManagedClient, which
 # applies the profiles, carries `windowtabbing`, and the shared cache carries
-# the lock: no test checked a write of either key with `defaults`.
+# the lock. In an account of that version, a new process read the
+# `userTabbingPreference` 2 of `NSWindow`, for *In Full Screen*, with no key. It
+# read 2 again after a write of `windowtabbing` at `always` or `fullscreen` in
+# `com.apple.dock`, also after a restart of the Dock. `AppleWindowTabbingMode`
+# at `always` in the global domain gave 1, for *Always*. No test checked a write
+# of the lock.
 #
 # On macOS 10.15, this setting is the menu *Prefer tabs when opening documents*
 # of the Dock pane of System Preferences, with *Always*, *In Full Screen Only*
@@ -791,7 +830,10 @@ restart = ["Finder"]
 #
 # A setup script also writes `manual` to this key in `com.apple.finder`, from
 # 2016, and in `com.apple.TextEdit`, from 2020, so that these two apps open
-# windows and not tabs: no test checked it.
+# windows and not tabs. In an account under macOS 27.3.1, with `always` in the
+# global domain, TextEdit opened two documents as tabs of one window, and Finder
+# two folders. With `manual` in the domain of each app, each app opened two
+# windows.
 #
 # A setup script stopped writing `always` to this key in January 2025, to avoid
 # problems with AeroSpace, a tiling window manager that it installs. It names
@@ -834,8 +876,10 @@ roles = ["owner"]
 # versions of macOS named the second table `ExtendedListViewSettings`. Finder of
 # macOS 27.3.1 carries the three names. On a Mac of that version,
 # `ListViewSettings` held its `columns` as a dictionary of 9 columns by
-# identifier, beside the array of 11 columns of `ExtendedListViewSettingsV2`:
-# no test checked whether Finder reads `ListViewSettings`.
+# identifier, beside the array of 11 columns of `ExtendedListViewSettingsV2`. In
+# an account of that version, each table held another `sortColumn`, and a new
+# folder took the sort of `ExtendedListViewSettingsV2`. Without that table, it
+# took the sort of `ListViewSettings`.
 #
 # On macOS 27.3.1, the `.DS_Store` file of a folder held the views that Finder
 # saved for its subfolders, each under the name of the subfolder. The home
@@ -852,8 +896,13 @@ roles = ["owner"]
 # That tool writes the options of the icon, column and gallery views of a folder
 # in the entries `icvp`, `clmv` and `Flwv`, which none of these files held, and
 # those of its list view in `lsvp` alone. It adds `ShowPathbar` and
-# `SidebarWidth` to `bwsp`, two keys that no `bwsp` entry held. No test checked
-# what Finder does with these entries.
+# `SidebarWidth` to `bwsp`, two keys that no `bwsp` entry held. In an account
+# under macOS 27.3.1, an `icvp` entry with an `iconSize` of 128 gave big icons.
+# An `lsvp` entry alone sorted the list by its `sortColumn`. The list showed the
+# four columns of the entry and a Tags column, with Name last. Finder placed the
+# window at the `WindowBounds` of `bwsp`. It showed no path bar and kept the
+# width of the sidebar. When it saved the entry again, it dropped `ShowPathbar`
+# and `SidebarWidth`. No test checked the entries `clmv` and `Flwv`.
 #
 # On a Mac under macOS 27.3.1, `com.apple.finder` also held
 # `ComputerViewSettings`, `ICloudViewSettings`, `NetworkViewSettings`,
@@ -931,7 +980,11 @@ viewOptionsVersion = 1
 #
 # A setup script of 2020 sets `GroupBy` of `DesktopViewSettings` to `Kind`, and
 # `arrangeBy` of its icon view to `dateAdded`. Finder of macOS 27.3.1 carries
-# `GroupBy` and `dateAdded`: no test checked what these values change.
+# `GroupBy` and `dateAdded`. In an account of that version, `GroupBy` at `Kind`
+# and a restart of Finder put the items of the desktop in stacks by kind. With
+# `arrangeBy` at `dateAdded` beside it, Finder wrote `name` back, and the stacks
+# stayed the same. An icon view with no `GroupBy` made Finder replace
+# `DesktopViewSettings` with an empty table at its start.
 #
 # A command-line tool of 2025 writes
 # `DesktopViewSettings.IconViewSettings.iconSize` of `com.apple.finder` at 64
@@ -947,7 +1000,11 @@ viewOptionsVersion = 1
 #
 # A tool of 2026 sets `backgroundType` to 0 for the default background, to 1 for
 # the color of `backgroundColorRed`, `backgroundColorGreen` and
-# `backgroundColorBlue`, and to 2 for a picture: no test checked it.
+# `backgroundColorBlue`, and to 2 for a picture. In an account under macOS
+# 27.3.1, an `icvp` entry held `backgroundType` at 1, `backgroundColorRed` at 1
+# and the two other colors at 0. The icon view of its folder showed a red
+# background. With `backgroundType` at 0, it showed the default white. No test
+# checked a picture.
 #
 # On macOS 27.3.1, in an account whose tables held the five keys alone, `apply`
 # added the keys of the seed, and the windows showed the view of the records
@@ -1066,7 +1123,9 @@ ArrangeBy = "dnam"
 
 # Setup scripts also set `_FXEnableColumnAutoSizing` to `true`, so that the
 # columns of the column view change their width to fit their content. Finder of
-# macOS 27.3.1 carries that key: no test checked it. A report on macOS 26 says
-# that the key is `false` by default, and that the switch
-# *Resize columns to fit filenames* writes it, in the View Options of a window
-# in column view.
+# macOS 27.3.1 carries that key. In an account of that version, the key at
+# `true` and a restart of Finder gave each column of a new window the width of
+# its names. With the key at `false` or with no key, the columns kept one
+# default width. A report on macOS 26 says that the key is `false` by default,
+# and that the switch *Resize columns to fit filenames* writes it, in the View
+# Options of a window in column view.

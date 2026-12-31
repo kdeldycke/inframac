@@ -11,8 +11,9 @@ restart = ["Dock"]
 # The Dock payload of the device management reference of macOS 27.3 takes a
 # `tilesize` from 16 to 128, and locks the size slider with `size-immutable`. A
 # setup script of 2024 sets that lock to `true`. The Dock of macOS 27.3.1
-# carries `size-immutable`. A setup of 2025 says that the default size is 64:
-# no test checked it.
+# carries `size-immutable`. A setup of 2025 says that the default size is 64. In
+# an account under macOS 27.3.1, a Dock of four apps with no `tilesize` matched
+# the Dock at 64 pixel for pixel. It differed from the Dock at 48 and at 72.
 #
 # A setup script writes this key with a tool that refuses to change the type of
 # a key. It writes an integer from February 2017, then a float from November
@@ -21,9 +22,11 @@ restart = ["Dock"]
 # says that the Dock stores both as floats. The Dock payload of the device
 # management reference of macOS 27.3 lists both keys as integers. On a laptop
 # under macOS 27.3.1, a drag of the size slider of Desktop & Dock wrote a float
-# to this key, and a drag of the magnification slider a float to `largesize`.
-# So these two records write floats: `check` compares the types, so it reports
-# a change for an integer of the same value.
+# to this key, and a drag of the magnification slider a float to `largesize`. In
+# an account of that version, the Dock read an integer `tilesize` of 64 and
+# stored it again as a float when it restarted. One run showed it. So these two
+# records write floats: `check` compares the types, so it reports a change for
+# an integer of the same value.
 #
 # On macOS 27.3.1, the scripting dictionary of System Events gives its
 # `dock preferences` a `dock size` and a `magnification size`, each a real
@@ -64,7 +67,11 @@ restart = ["Dock"]
 # The Dock of macOS 27.3.1 also carries `suck`, right after `mineffect` and
 # `genie` in its strings. A report on macOS 10.12 sets that third effect with a
 # profile. The Dock payload of the device management reference of macOS 27.3
-# lists only `genie` and `scale`. No test checked what `suck` changes.
+# lists only `genie` and `scale`. In an account under macOS 27.3.1, with
+# `mineffect` at `suck` and a restart of the Dock, a window shrank toward its
+# tile as it minimized. Its top edge bent down at the middle. Three runs showed
+# it. With `genie`, the window took the shape of a funnel with a flat top. With
+# `scale`, it shrank as a rectangle.
 #
 # A report of 2021 on macOS 11, in a virtual machine with no graphics
 # acceleration, says that a minimize took 15 to 20 seconds with `genie`. With
@@ -149,11 +156,17 @@ restart = ["Dock"]
 # and a scan cannot tell for a key of 14 bytes.
 
 # Setup scripts set `showhidden` to `true`, so that the icon of a hidden app is
-# translucent in the Dock. No test checked it, and a scan cannot tell for a key
-# of 10 bytes.
+# translucent in the Dock. A scan cannot tell for a key of 10 bytes. In an
+# account under macOS 27.3.1, with `showhidden` at `true` and a restart of the
+# Dock, the icon of a hidden TextEdit looked the same as with no key. It also
+# looked the same as while TextEdit showed its windows. Three runs showed it.
 
 # A setup script of 2014 sets `no-bouncing` to `true`, so that no icon bounces
-# in the Dock. The Dock of macOS 27.3.1 carries that key: no test checked it.
+# in the Dock. The Dock of macOS 27.3.1 carries that key. In an account of that
+# version, an app that asked for critical attention bounced about every 2
+# seconds with no key. With the key at `true` and a restart of the Dock, its
+# icon stayed still for 13 seconds. No test checked the bounce of an app that
+# starts.
 
 # A setup script of 2021 holds a command, commented out, that sets `single-app`
 # of this domain to `true`, for a single-app mode of the Dock. The shared cache
@@ -318,7 +331,10 @@ restart = ["Dock"]
 # Setup scripts from 2014 to 2024 set `mcx-expose-disabled` to `true`, to turn
 # off Mission Control. A dotfiles repository of 2026 sets it too, so that a
 # window dragged to the top of the screen opens no Mission Control. The Dock of
-# macOS 27.3.1 carries that key: no test checked it.
+# macOS 27.3.1 carries that key. In an account of that version, with the key at
+# `true` and a restart of the Dock, the Mission Control app still opened Mission
+# Control. No test checked the drag of a window, the gesture or the key of
+# Mission Control.
 #
 # A setup of December 2026 sets `enterMissionControlByTopWindowDrag` to `false`,
 # so that a window dragged to the top of the screen does not open Mission
@@ -402,7 +418,10 @@ restart = ["Dock"]
 # carry that key. The string table of that pane holds the checkbox *When
 # switching to an application, switch to a Space with open windows for the
 # application*. A dotfiles repository of 2026 writes `false` to turn that
-# checkbox off: no test checked it.
+# checkbox off. In an account under macOS 27.3.1, the key at `false` and a
+# restart of the Dock did not stop the switch. From a full-screen Space,
+# `open -a TextEdit` still moved to the Space of the windows of TextEdit, as
+# with no key. No test checked the checkbox, nor a switch by Command-Tab.
 
 # Automatically hide and show the Dock
 #
@@ -426,8 +445,12 @@ restart = ["Dock"]
 # A setup script of 2026 hides the Dock, and binds a key of its window manager
 # to `killall Dock`. Its comment says that after Mission Control, the
 # `visibleFrame` of the screen still leaves out a strip for the Dock, so the
-# windows that the window manager tiles leave a gap until the Dock restarts: no
-# test checked it.
+# windows that the window manager tiles leave a gap until the Dock restarts. In
+# an account under macOS 27.3.1, with the Dock hidden, the `visibleFrame` stayed
+# full after two runs of Mission Control. It stayed full after a restart of the
+# Dock too. The strip showed in another case. Once `autohide` turned `true` and
+# the Dock restarted, the `visibleFrame` still left out the strip of the Dock.
+# It stayed so until Mission Control opened. Two runs showed it.
 # A dotfiles repository of 2022 also binds a key to `killall Dock`. Its readme
 # says that after some time, the animation of a switch between Spaces looks
 # wrong, and that a restart of the Dock fixes it: no test checked it.
@@ -440,8 +463,10 @@ restart = ["Dock"]
 # A setup script of 2013 also sets `pinning` to `start`, with `orientation` at
 # `right`, to put the Dock in the top right corner of the screen. It stopped
 # writing `pinning` in 2018, in a commit that says that the Dock can no longer
-# move to the top. No test checked it, and a scan cannot tell for a key of 7
-# bytes.
+# move to the top. A scan cannot tell for a key of 7 bytes. In an account under
+# macOS 27.3.1, with `orientation` at `right`, the Dock stayed in the middle of
+# the right edge after a restart. It did so with `pinning` at `start` and at
+# `end`.
 
 # Hot corners
 # Possible values:
@@ -531,8 +556,10 @@ roles = ["workstation", "owner"]
 # macOS 27.3.1, the `add-app` list of that file gives each app the version of
 # macOS that added it, like 10.9 for Maps and 10.15 for TV. A setup guide of
 # 2020 resets the Dock to its defaults with `defaults delete com.apple.dock`,
-# then `killall Dock`. The delete also removes `version`: no test checked that
-# the Dock then writes the default apps again.
+# then `killall Dock`. The delete also removes `version`. In an account under
+# macOS 27.3.1, the Dock then wrote the 20 default apps and the Downloads folder
+# again, with no new login. Within 25 seconds, the domain held `version` at 1
+# and `mod-count` at 2.
 #
 # A report of 2014 on OS X 10.9.4, and another of 2016 on OS X 10.11, say that
 # a script run at the first login added its apps, but removed none of the
@@ -589,10 +616,15 @@ roles = ["workstation", "owner"]
 # `/System/Cryptexes/App` is a link to `/System/Volumes/Preboot/Cryptexes/App`.
 # The default Dock of `Dock.app/Contents/Resources/default.plist` names Safari
 # by the target of that first link. The `move` list of
-# `com.apple.dockfixup.plist` moves a tile of `/Applications/Safari.app` to
-# that target too. No test checked what the Dock shows for that tile. Reports
-# of 2023 on macOS 13 say that such a tile showed the arrow badge of an alias.
-# One of them avoided the badge with the path in
+# `com.apple.dockfixup.plist` moves a tile of `/Applications/Safari.app` to that
+# target too. In an account under macOS 27.3.1, a tile of
+# `file:///Applications/Safari.app/` showed the icon of Safari with the arrow
+# badge of an alias. After a restart, the Dock still stored the path of the
+# link, with `Safari.app` as the label. A tile of the path in
+# `/System/Cryptexes/App` showed no badge. The Dock rewrote that path to the one
+# in `/System/Volumes/Preboot/Cryptexes/App`, which showed no badge either.
+# Reports of 2023 on macOS 13 say that such a tile showed the arrow badge of an
+# alias. One of them avoided the badge with the path in
 # `/System/Volumes/Preboot/Cryptexes/App`. Another still saw it with that path,
 # and avoided it with the path in `/System/Cryptexes/App`.
 #
@@ -675,15 +707,19 @@ roles = ["workstation", "owner"]
 # apps of `static-apps`, and gives a folder item of `static-others` the path
 # `~/Downloads` in its `home directory relative` key. The Dock of macOS 27.3.1
 # carries `spacer-tile`, `small-spacer-tile`, `flex-spacer-tile` and
-# `home directory relative`. A report of January 2019 also names
-# `recents-tile`, for the stacks of recent apps and of recent documents: no
-# test checked it, and a scan cannot tell for a name of 12 bytes.
+# `home directory relative`. A report of January 2019 also names `recents-tile`,
+# for the stacks of recent apps and of recent documents. A scan cannot tell for
+# a name of 12 bytes. In an account under macOS 27.3.1, a `recents-tile` of
+# `list-type` 1 to 5 in `persistent-others` showed nothing. A restart of the
+# Dock removed the one of `list-type` 1, and kept the others as written.
 # A setup script of 2026 appends `spacer-tile` items with no `tile-data` to
 # `persistent-apps`, with
 # `defaults write com.apple.dock persistent-apps -array-add '{"tile-type"="spacer-tile";}'`,
-# then restarts the Dock: no test checked it on macOS 27.3.1. A setup of 2017
-# for macOS 10.12 appends them to `persistent-others` too, with an empty
-# `tile-data`.
+# then restarts the Dock. In an account under macOS 27.3.1, such an item showed
+# a gap as wide as a tile, and a `small-spacer-tile` a smaller gap. The Dock
+# kept both, and gave each a `tile-data` with an empty `file-label`. A setup of
+# 2017 for macOS 10.12 appends them to `persistent-others` too, with an empty
+# `tile-data`. On macOS 27.3.1, such an item showed a gap there too.
 #
 # A Dock library of 2019 writes a `url-tile` with a `label` and a `url` table in
 # its `tile-data`, where a file tile holds a `file-label` and a `file-data`
@@ -702,18 +738,25 @@ roles = ["workstation", "owner"]
 #
 # A report of July 2015, which names no version of macOS, says that a folder
 # added to `persistent-others` with no `tile-type` showed as a plain alias, with
-# none of the options of a stack. A setup script then sets `tile-type` to
-# `directory-tile`, and gives each folder an `arrangement` from 1 to 5 in its
-# `tile-data`. In an account under macOS 27.3.1, the Downloads tile was a
-# `directory-tile` with `arrangement` at 2 and `showas` at 1, the values that
-# the `add-doc` list of `com.apple.dockfixup.plist` gives to `~/Downloads`. A
-# setup script of 2026 adds a folder after an app, in `persistent-apps`, and
-# says that macOS shows a folder as a grid only in `persistent-others`: no test
-# checked it. A setup script of 2022 adds folders to `persistent-others` with
-# `arrangement` and `showas` at 0, `displayas` at 1 and `preferreditemsize`
+# none of the options of a stack. On macOS 27.3.1, the Dock made such a folder a
+# `file-tile`, and showed the icon of the folder. A setup script then sets
+# `tile-type` to `directory-tile`, and gives each folder an `arrangement` from 1
+# to 5 in its `tile-data`. In an account under macOS 27.3.1, the Downloads tile
+# was a `directory-tile` with `arrangement` at 2 and `showas` at 1, the values
+# that the `add-doc` list of `com.apple.dockfixup.plist` gives to `~/Downloads`.
+# A setup script of 2026 adds a folder after an app, in `persistent-apps`, and
+# says that macOS shows a folder as a grid only in `persistent-others`. On macOS
+# 27.3.1, a restart of the Dock turned a `directory-tile` of `persistent-apps`
+# into a `file-tile`. It dropped the `arrangement`, `showas` and `displayas` of
+# the tile, which showed the icon of the folder. No test checked what a click on
+# that tile opens. A setup script of 2022 adds folders to `persistent-others`
+# with `arrangement` and `showas` at 0, `displayas` at 1 and `preferreditemsize`
 # at -1. The Dock of macOS 27.3.1 carries `displayas` and `preferreditemsize`,
-# and the `add-doc` list gives neither to `~/Downloads`: no test checked what
-# they change.
+# and the `add-doc` list gives neither to `~/Downloads`. In `persistent-others`
+# on that version, `displayas` at 0 showed a stack of the items, and 1 the icon
+# of the folder. The Dock wrote an `arrangement` of 0 again as 1, and kept
+# `showas` at 0. It added `preferreditemsize` at -1 to each folder tile that
+# lacked it: no test checked what that key changes.
 #
 # A Dock library of 2018 gives the meaning of the values of a folder tile.
 # `arrangement` sorts its items by name (1), date added (2), date modified (3),
@@ -727,8 +770,9 @@ roles = ["workstation", "owner"]
 # against the menu.
 #
 # A setup script of 2014 names each app of `persistent-apps` by its path, with
-# `_CFURLStringType` at 0, where the records give a `file://` URL with 15: no
-# test checked a path on macOS 27.3.1.
+# `_CFURLStringType` at 0, where the records give a `file://` URL with 15. In an
+# account under macOS 27.3.1, such a tile showed the icon of its app, and the
+# Dock stored it again as a `file://` URL with 15.
 #
 # A setup script of August 2026 for shared Macs under macOS 15.7.4 also names
 # each app that it adds to `persistent-apps` by its path, like
@@ -736,9 +780,12 @@ roles = ["workstation", "owner"]
 # `tile-type`. It says that the Dock then stores such a tile as a `file://` URL,
 # with `%20` for each space, like `file:///Applications/Google%20Chrome.app/`,
 # so a script that compares the paths as it wrote them adds the tile again at
-# each run: no test checked it on macOS 27.3.1. A report on macOS 10.12.1 shows
-# the same: after a logout and a login, an app that a tool had added by its
-# path, with `_CFURLStringType` at 0, had the URL
+# each run. In an account under macOS 27.3.1, a restart of the Dock stored
+# `/System/Applications/Font Book.app/` at 0 as
+# `file:///System/Applications/Font%20Book.app/` at 15. It also gave the tile
+# `tile-type` `file-tile`, and the tile showed the icon of Font Book. A report
+# on macOS 10.12.1 shows the same: after a logout and a login, an app that a
+# tool had added by its path, with `_CFURLStringType` at 0, had the URL
 # `file:///Applications/AppCleaner.app/`.
 #
 # On macOS 27.3.1, the default Dock of
@@ -746,8 +793,10 @@ roles = ["workstation", "owner"]
 # `persistent-apps` by its path, with `_CFURLStringType` at 0, and gives none of
 # them a `tile-type`. Its first app is the Apps app,
 # `/System/Applications/Apps.app`. A setup script of 2026 writes its tiles with
-# no `tile-type` either, each with a `file://` URL at 15: no test checked what
-# the Dock shows for such a tile.
+# no `tile-type` either, each with a `file://` URL at 15. In an account of that
+# version, such a tile of Chess showed the icon of Chess. A restart of the Dock
+# gave it `tile-type` `file-tile`, a `book` and the other keys that the Dock
+# adds to each tile.
 
 # On a desktop under macOS 27.3.1, the `tile-data` of each tile of
 # `persistent-apps` held `dock-extra`: true on Calendar, Phone and System
@@ -781,14 +830,17 @@ roles = ["workstation", "owner"]
 # starts with the bytes `book`, like the data that `CFURLCreateBookmarkData`
 # returns for an app on that version. A setup engine of November 2025 writes
 # such a bookmark of the app in each tile that it adds. The records write no
-# `book`: no test checked whether the Dock adds one to such a tile.
+# `book`. In an account under macOS 27.3.1, the Dock added one to each tile of
+# an existing app within 20 seconds of a restart, with no new login. It did so
+# for a tile in the form of the records too. A tile of a missing app got none.
 #
 # On a laptop under macOS 27.3.1, each tile of these two arrays also held
 # `file-mod-date` and `parent-mod-date`, two integers, and `is-beta` at false.
-# The Dock of that version carries the three keys. A Dock library of April
-# 2024 says that `is-beta` is new in the tiles of macOS 14. The records write
-# none of the three: no test checked whether the Dock adds them to such a
-# tile.
+# The Dock of that version carries the three keys. A Dock library of April 2024
+# says that `is-beta` is new in the tiles of macOS 14. The records write none of
+# the three. In an account under macOS 27.3.1, the Dock added the three keys to
+# each tile within 20 seconds of a restart, also to a tile in the form of the
+# records. A tile of a missing app held both dates at 0.
 #
 # Until September 2026, a setup tool gave each tile that it added a `GUID`: a
 # random integer from 1000000000 to 9999999999 that no other tile held. It said
@@ -797,11 +849,12 @@ roles = ["workstation", "owner"]
 # in its `tile-data`. On a laptop under macOS 27.3.1, each of the 15 tiles of
 # `persistent-apps` held a different `GUID`, from 89200505 to 3385994162: the
 # lowest is below that range. Each held `file-type` 41. The folder tile of
-# `persistent-others` held `file-type` 2. The records write neither key: no
-# test checked whether the Dock adds them to such a tile. A report of 2019
-# found only integers in the `GUID` of the tiles of OS X 10.8 and macOS 10.12
-# and 10.14, never a UUID: 13 tiles of one Dock held 3994904625 to 3994904637,
-# in a row.
+# `persistent-others` held `file-type` 2. The records write neither key. In an
+# account under macOS 27.3.1, a restart of the Dock gave each tile of an
+# existing app a `GUID` and `file-type` 41. A tile of a missing app got no
+# `file-type`. A report of 2019 found only integers in the `GUID` of the tiles
+# of OS X 10.8 and macOS 10.12 and 10.14, never a UUID: 13 tiles of one Dock
+# held 3994904625 to 3994904637, in a row.
 #
 # A report of 2026 for macOS 13 and 14 hides the badge of the updates on the
 # tile of System Settings: it sets `dock-extra` to false on the tile whose
