@@ -150,6 +150,7 @@
 - Fix `login-item` records of another account than the one of the connection, which ran outside its session and failed.
 - Fix `login-item` records, which reported an error while nobody answered the Automation request, or with no session: they are now blocked.
 - Fix the `gui-session` gate, which blocked an account at the screen after a virtual session of another one. Virtual sessions now pass it.
+- Fix the `lockdown-mode` gate, which missed Lockdown Mode when another account than the one of the connection had turned it on.
 - Fix the Dock of each new `owner` account of a workstation, which its first login reset to the apps of macOS, even with `account add --wait`.
 - Fix the Aerial records of a second `owner` account of a workstation, which could not read the files that the first one created.
 - Fix the idle logout of servers, which could end the session at the screen while in use, after a virtual Screen Sharing session.
@@ -163,7 +164,7 @@
 - Add notes to the records of Helium, iCloud, IINA, input, iWork, the login items, Mail, the menu bar, Messages, the machine names, onboarding, the packages, Photos and Proton VPN.
 - Add notes to the records of Safari, the screen saver, the screenshots, security, the servers, Spotlight, Stats, telemetry, Terminal, TextEdit, Time Machine, Transmission and UTM.
 - Add notes and open tests to the benchmark, CLI, configuration, design and services pages, and to the bootstrap, CI and server tutorials.
-- List 518 more projects as read in the benchmark.
+- List 536 more projects as read in the benchmark.
 
 ## [`0.3.0` (2026-12-23)](https://github.com/kdeldycke/inframac/compare/v0.2.0...v0.3.0)
 
