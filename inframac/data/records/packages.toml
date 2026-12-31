@@ -1400,13 +1400,18 @@ roles = ["desktop"]
 # an account, Quick Look showed the contents of the file there. The app had not
 # opened, and kept its quarantine attribute. Over SSH, `open` of Fork, another
 # cask of the workstation, stopped at the dialog of Gatekeeper that asks whether
-# to open an app downloaded from the Internet.
+# to open an app downloaded from the Internet. In an account that did not own
+# the bundle of the Ghostty 1.4.0 cask, Open at that dialog started the app, but
+# the quarantine attribute kept its flags, `0181`. The dialog then came back at
+# each launch in that account. In a copy that the account owned, Open set the
+# flags to `01c1`, and the next launch showed no dialog.
 #
 # ```{todo}
 # Decide how the records register the Quick Look extensions of the workstation.
 # A `path` key of `app-extension` records could run `pluginkit -a` with the path
 # of the extension when `pluginkit -m` lists nothing. A record that opens each
-# app once stops at the dialog of Gatekeeper until a person answers it.
+# app once stops at the dialog of Gatekeeper until a person answers it, in an
+# account that can write the bundle.
 # ```
 #
 # mpm 8.4.0 installs the extensions of the `vscode` section of

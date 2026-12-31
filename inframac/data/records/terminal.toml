@@ -165,8 +165,10 @@ roles = ["desktop", "owner"]
 # `font-meslo-lg-nerd-font` 3.5.1 puts 72 files of 18 families there, like
 # `MesloLGSNerdFont-Regular.ttf`. A setup of November 2026 says that the first
 # gives *MesloLGS NF*, the Meslo patched for the prompt Powerlevel10k, and the
-# second a font of another name, *MesloLGS Nerd Font*. No test checked the names
-# of the fonts.
+# second a font of another name, *MesloLGS Nerd Font*. On macOS 27.3.1, CoreText
+# read the family *MesloLGS NF* from the four files of the first cask. From the
+# files of the second, it read 18 families, like *MesloLGS Nerd Font*, *MesloLGS
+# Nerd Font Mono* and *MesloLGS Nerd Font Propo*.
 #
 # In a profile, the keys that start with `Show` and end with `InTitle` hold the
 # items of the title of a window, in the Window tab. On macOS 27.3.1, the nib
@@ -1337,12 +1339,15 @@ roles = ["workstation"]
 # the roles a record that runs this command.
 # ```
 #
-# On macOS 27.3.1, the manual page of `open` says that an app that `open`
-# starts inherits the environment variables of the caller, as if the caller
-# ran it by its full path, and that `--env {name}={value}` adds a variable. An
-# Automator app that a setup playbook of 2018 keeps starts Slack with
+# On macOS 27.3.1, the manual page of `open` says that an app that `open` starts
+# inherits the environment variables of the caller, as if the caller ran it by
+# its full path, and that `--env {name}={value}` adds a variable. An Automator
+# app that a setup playbook of 2018 keeps starts Slack with
 # `SLACK_DEVELOPER_MENU=true open '/Applications/Slack.app'`, to show the
-# developer menu of Slack: no test checked it.
+# developer menu of Slack. The `app.asar` of Slack 4.53.304 still reads
+# `SLACK_DEVELOPER_MENU`: at `false`, the menu stays off, and any other value
+# sets `developerMenuOverride`. No test started Slack, which connects to its
+# servers.
 #
 # On macOS 27.3.1, `chsh` lets an account other than root pick only a shell
 # that `/etc/shells` lists, as the manual of `chpass` says. For another shell,
@@ -2728,8 +2733,12 @@ roles = ["workstation"]
 # two Nerd Fonts holds both code points, and U+F0399 and U+E725 too. A setup of
 # September 2026 says that Ghostty finds no font when `font-family` holds a
 # weight, like `MonaspiceNe Nerd Font Mono Light`, and uses JetBrains Mono with
-# no message. It gives the weight in `font-style` instead. No test checked
-# Ghostty.
+# no message. It gives the weight in `font-style` instead. On macOS 27.3.1,
+# `ghostty +show-face` of Ghostty 1.4.0, with no configuration, found U+E718,
+# U+F0399 and U+E725 in *Symbols Nerd Font*, and U+E0A0 and `A` in *JetBrains
+# Mono*. With `--font-family="Menlo Bold"`, it found `A` in *JetBrains Mono*,
+# with no message. With `--font-family=Menlo` and `--font-style=Bold`, it found
+# it in *Menlo*.
 #
 # A dotfiles repository of 2017 to 2023 keeps the settings of iTerm2 in a folder
 # of the repository. Its installer of 2017 sets `LoadPrefsFromCustomFolder` to
