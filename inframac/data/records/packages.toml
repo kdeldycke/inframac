@@ -1392,11 +1392,21 @@ roles = ["desktop"]
 # `Support for non-native media formats` and
 # `Support for non-native video codecs`.
 #
+# On a server under macOS 27.3.1, `apply` installed Suspicious Package 4.8.
+# Quick Look then showed the icon of a `.pkg` file, not its contents, in an
+# account with a session open during the install, and in an account created
+# after. In both accounts, `pluginkit -m` listed no extension of the app. Once
+# `pluginkit -a` named the path of `SuspiciousPackagePreviewExtension.appex` in
+# an account, Quick Look showed the contents of the file there. The app had not
+# opened, and kept its quarantine attribute. Over SSH, `open` of Fork, another
+# cask of the workstation, stopped at the dialog of Gatekeeper that asks whether
+# to open an app downloaded from the Internet.
+#
 # ```{todo}
-# On a test Mac with the `workstation` role, run `apply`, then preview a `.pkg`
-# file with Quick Look before Suspicious Package opens. If Quick Look shows no
-# preview of its contents, add a record that opens each app with a Quick Look
-# extension once.
+# Decide how the records register the Quick Look extensions of the workstation.
+# A `path` key of `app-extension` records could run `pluginkit -a` with the path
+# of the extension when `pluginkit -m` lists nothing. A record that opens each
+# app once stops at the dialog of Gatekeeper until a person answers it.
 # ```
 #
 # mpm 8.4.0 installs the extensions of the `vscode` section of

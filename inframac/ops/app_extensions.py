@@ -29,9 +29,13 @@ record set the election of a new account before its first login, and the first
 login kept it.
 
 `pluginkit -m` prints nothing for an extension that no app holds, and
-`pluginkit -e` then exits 0 without a change: the record is blocked until the app
-is installed. Safari keeps the switches of its web extensions in its own
-settings: on macOS 27.3.1, `pluginkit` lists them with the default election.
+`pluginkit -e` then exits 0 without a change: the record is blocked until the
+app is installed. On macOS 27.3.1, it also printed nothing for the Quick Look
+extension of an app that Homebrew had put in `/Applications`, and that had not
+opened, until `pluginkit -a` named the path of the extension in the account: see
+the comment of the `packages` record of `workstation.toml`. Safari keeps the
+switches of its web extensions in its own settings: on macOS 27.3.1, `pluginkit`
+lists them with the default election.
 """
 
 from __future__ import annotations
