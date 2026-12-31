@@ -69,6 +69,18 @@ key = "EnabledPreferenceRules"
 value = ["Custom.relatedContents"]
 roles = ["admin", "guest"]
 
+# Spotlight empties `EnabledPreferenceRules` when it starts with no
+# `PreferencesVersion` in this domain, then writes 2 there. On a server under
+# macOS 27.3.1, Spotlight started at the first login of a new `owner` account,
+# and emptied the rules of the `owner` record above. With 2 there before that
+# login, a new `owner` account kept them. In another account, a delete of the
+# key emptied the rules again at the next start of Spotlight.
+[[defaults]]
+domain = "com.apple.Spotlight"
+key = "PreferencesVersion"
+value = 2
+roles = ["owner", "admin", "guest"]
+
 # The key of earlier releases, which orders the kinds of results and turns some
 # off. On macOS 27.2.1, the pane and the search panel ignore it: see above. On
 # macOS 27.0.1, a report says that the pane stays blank while `enabled` is a
