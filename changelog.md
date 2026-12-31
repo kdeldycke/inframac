@@ -7,6 +7,9 @@
 
 ## [`0.4.0` (2026-12-31)](https://github.com/kdeldycke/inframac/compare/v0.3.0...v0.4.0)
 
+> [!NOTE]
+> `0.4.0` is available on [🐍 PyPI](https://pypi.org/project/inframac/0.4.0/) and [🐙 GitHub](https://github.com/kdeldycke/inframac/releases/tag/v0.4.0).
+
 - **Breaking:** Retire the record `defaults:com.apple.Spotlight:orderedItems`, which macOS 27.2.1 ignores, for its successor `defaults:com.apple.Spotlight:EnabledPreferenceRules`. Update each `skip` and `after` pattern that names the old ID.
 - **Breaking:** Rename the records `defaults:com.apple.Safari:*` to `defaults:com.apple.Safari/com.apple.Safari:*`, which write in the container of Safari, so that a new account keeps them. Update each `skip`, `after` and `--only` pattern that names one of them.
 - **Breaking:** Make `sweep` records keep folders, and files changed in the last 30 days. Set `age = 0` for every file, or `folders = true` to delete folders instead.
