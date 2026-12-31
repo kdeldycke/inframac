@@ -1,7 +1,10 @@
 # Screenshots and screen recordings go to the Downloads folder of each account,
 # not to its Desktop. On macOS 27.2.1, `location` alone left new screenshots on
 # the Desktop: the Options menu of Cmd+Shift+5 writes a location per capture
-# type, with a `~` path. A report on macOS 27.0 says that `screencapture` does
+# type, with a `~` path. On a server under macOS 27.3.1, that menu held no
+# location. For a screenshot, it held only the timer and *Show Mouse Pointer*.
+# For a recording, it held the timer, the microphone, *Show Mouse Clicks* and
+# *Include System Audio*. A report on macOS 27.0 says that `screencapture` does
 # not create a missing folder: with a `location` that names one, new screenshots
 # go to the Desktop, with no message.
 #
@@ -13,9 +16,11 @@
 #
 # A setup script of 2022 for macOS 12.5 writes the folder of its screenshots to
 # `location`, and to `NSNavLastRootDirectory` of `com.apple.screencaptureui`, so
-# that *Other Location…* of the Options menu opens at that folder. On
-# macOS 27.3.1, `screencaptureui` holds that label, and the shared cache, not
-# `screencaptureui`, carries that key: no test checked it.
+# that *Other Location…* of the Options menu opens at that folder. On macOS
+# 27.3.1, `screencaptureui` holds that label, and the shared cache, not
+# `screencaptureui`, carries that key. On a server under that version, the
+# Options menu of the Screenshot toolbar held no *Other Location…*: see above.
+# No test checked the key.
 
 [[defaults]]
 domain = "com.apple.screencapture"
@@ -142,8 +147,11 @@ roles = ["owner"]
 #
 # A setup script of 2022 also sets `showsClicks` to `true`, to show the clicks
 # in screen recordings. On macOS 27.3.1, `screencaptureui` carries the label
-# *Show Mouse Clicks* and the method `optionsShowMouseClicks:`: no test checked
-# the key, and a scan cannot tell for a key of 11 bytes.
+# *Show Mouse Clicks* and the method `optionsShowMouseClicks:`. On a server
+# under that version, the Screenshot toolbar opened with *Show Mouse Clicks* on
+# in its Options menu while `showsClicks` was `true`, and off with no key. A
+# choice in that menu wrote no key, and the next launch of the toolbar did not
+# keep it. No test checked a recording with the key.
 #
 # A preferences app of November 2026 reads and writes `show-thumbnail` of this
 # domain, to show or hide the floating thumbnail after a capture. On macOS

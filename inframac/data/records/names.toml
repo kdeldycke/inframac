@@ -75,8 +75,12 @@ roles = ["base"]
 # gives that right, *For making change to network configuration via System
 # Configuration.*, to root, to an entitled process, to the group `_mbsetupuser`
 # of the account *Setup User*, or to an administrator who types a name and a
-# password. No test checked whether `scutil --set` without root asks for the
-# password of an administrator.
+# password. On a server under macOS 27.3.1, `scutil --set ComputerName` with no
+# root, in the session of an administrator, opened a dialog: *scutil is trying
+# to modify the system network configuration.* It held the name of that account
+# and asked for its password. In the log, `authd` checked the right
+# `system.services.systemconfiguration.network` for `SCHelper`. After *Cancel*,
+# `scutil` printed `Permission denied.` and exited with 1.
 #
 # A guide of 2025 sets `HostName` with `scutil --set` and no `sudo`. Its
 # screenshot shows the new name in the title of a terminal window, after the

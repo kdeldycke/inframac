@@ -78,7 +78,9 @@ roles = ["server", "admin"]
 # set over time. A tool of 2026 says that from macOS 13, `defaults read` usually
 # finds neither `askForPassword` nor `askForPasswordDelay`. It says that the
 # setting moved to a protected domain. It still writes both keys with `defaults`
-# to set the lock. No test checked these claims.
+# to set the lock. On a server under macOS 27.3.1, a new account held neither
+# key, while `sysadminctl -screenLock status` gave a delay of 300 seconds. No
+# test checked the other claims.
 #
 # A query tool of 2026 reads the delay with `MKBDeviceGetGracePeriod` of the
 # private framework `MobileKeyBag`, called with an empty dictionary. It takes
