@@ -824,7 +824,10 @@ roles = ["workstation"]
 # Homebrew on an Intel Mac. A setup guide of 2026 installs a second Homebrew on
 # Apple silicon: it runs the installer under `arch -x86_64`, so that it runs as
 # Intel code and installs in `/usr/local`. It then calls that Homebrew as
-# `arch -x86_64 /usr/local/bin/brew`, which needs Rosetta: no test checked it.
+# `arch -x86_64 /usr/local/bin/brew`, which needs Rosetta. On a Mac with Apple
+# silicon under macOS 27.3.1 and no Rosetta, `arch -x86_64 /usr/bin/true`
+# stopped with `Bad CPU type in executable`, though that file holds an `x86_64`
+# part. One run showed it. No test checked a second Homebrew.
 # The bash installer of Homebrew of 2026-12-25 stops when `/usr/bin/uname -m`
 # prints anything but `arm64`.
 # A setup script of 2026 picks the prefix of Homebrew with `uname -m`, and says
@@ -1308,8 +1311,11 @@ roles = ["workstation"]
 # showed the new socket in an `inherited environment` block. The login items,
 # which started 7 seconds after them, had the new socket, and so did each app
 # that started later. No app extension had it, like a widget or a Quick Look
-# extension, even one that started days after the call. No test checked when an
-# agent of `~/Library/LaunchAgents` starts at login, compared with these apps.
+# extension, even one that started days after the call. In a test on a server
+# under macOS 27.3.1, at a login in a virtual session, `loginwindow` opened the
+# app of the last session again 4 seconds after its start. An agent of
+# `~/Library/LaunchAgents` started 2 seconds later, just after `loginwindow`
+# logged the state `LoginItems`. One run showed it.
 #
 # On macOS 27.3.1, the manual page of `launchctl` also says that
 # `launchctl unsetenv {key}` stops giving the variable to the processes that
@@ -2651,7 +2657,9 @@ roles = ["workstation"]
 # `/opt/homebrew/etc/xdg/nvim` and `/etc/xdg/nvim`. Its `$VIM` falls back to the
 # `share/nvim` folder of that version in the Cellar.
 #
-# On macOS 27.3.1, Terminal starts the shell of each window with
+# In a test on macOS 27.3.1, Terminal started the shell of each of 8 windows in
+# the home folder with `login -pf {account}`. One window that opened at another
+# folder, with `open -a Terminal {folder}`, ran
 # `login -pfl {account} /bin/bash -c "exec -la zsh /bin/zsh"`, where `/bin/zsh`
 # is the login shell of the account. The manual page of `login` says that it
 # prints the date and time of the last login and the message of the day, unless

@@ -137,7 +137,9 @@ restart = ["Safari"]
 # A setup script of 2024 also sets
 # `ExcludePrivateWindowWhenRestoringSessionAtLaunch` to 1, so that Safari opens
 # no private window of the last session again. The shared cache of macOS 27.3.1
-# carries that key: no test checked it.
+# carries that key. In a test on that version, Safari brought back no private
+# window of the last session, with that key absent or at `false`. It brought
+# back a normal window. No test checked a session that held both.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -187,12 +189,15 @@ restart = ["Safari"]
 # `~/Library/Preferences/com.apple.Safari.plist`, the caches
 # `~/Library/Caches/com.apple.Safari` and `~/Library/Caches/Metadata/Safari`,
 # and `~/Library/Safari/Configurations.plist.signed`. The shared cache of macOS
-# 27.3.1 still names that last file in the code of Safari: no test checked what
-# it holds.
+# 27.3.1 still names that last file in the code of Safari. In a test on that
+# version, a new account had no such file after 9 starts of Safari. No test
+# checked when Safari writes it, or what it holds.
 #
 # A setup playbook of 2020, for macOS 10.14 and 10.15, gives
 # `NewWindowBehavior` the value 5 for *Tabs for Favorites*, and names 4
-# *Favorites*. No test checked the value 5.
+# *Favorites*. In a test on macOS 27.3.1, the first window opened the start page
+# in one tab with the value 5, as it did with no value. With 1, it opened an
+# empty page. One run showed it.
 
 # Open pages in tabs instead of windows:
 # - `0`: Never
@@ -284,7 +289,9 @@ restart = ["Safari"]
 # A setup playbook of 2020 writes `WebKit2WebGLEnabled` and
 # `WebKit2PlugInSnapshottingEnabled` after the same prefix, to allow WebGL and
 # to stop plug-ins to save power. The shared cache of macOS 27.3.1 carries the
-# first key: no test checked it. No system binary of that version carries the
+# first key. In a test on that version, a local page still got a WebGL context
+# with that key at `false`. It got none with `WebKitPreferences.webGLEnabled` at
+# `false`. One run showed it. No system binary of that version carries the
 # second, so a write of it changes nothing.
 #
 # A hardening tool of 2016 writes `WebKitJavaScriptEnabled`,
@@ -324,8 +331,12 @@ restart = ["Safari"]
 # `WebKit2TabsToLinks` after the same prefix. The manifest names these 3 keys
 # `JavaScript Enabled`, `Display Images` and `Tab to Links`.
 # `WebKit2TabsToLinks` is the legacy key of the setting that
-# `WebKitPreferences.tabFocusesLinks` sets, above. No test checked what these 5
-# keys change.
+# `WebKitPreferences.tabFocusesLinks` sets, above. In a test on macOS 27.3.1,
+# Safari still ran JavaScript and loaded images with `WebKit2JavaScriptEnabled`
+# and `WebKit2LoadsImagesAutomatically` at `false`.
+# `WebKitPreferences.javaScriptEnabled` and
+# `WebKitPreferences.loadsImagesAutomatically` at `false` stopped both. One run
+# showed it. No test checked what the other 3 keys change.
 #
 # The profile also sets `safariAllowPopups` in this domain. The device
 # management reference of macOS 27.3 lists that key in the restrictions payload,
@@ -568,19 +579,27 @@ restart = ["Safari"]
 # `ShowFrequentlyVisitedSites`, `ShowHighlightsInFavorites`,
 # `ShowPrivacyReportInFavorites` and `ShowRecentlyClosedTabsPreferenceKey`. No
 # system binary of macOS 27.3.1 carries the first, so its write changes nothing.
-# The shared cache carries the other three: no test checked whether Safari reads
-# them beside the archive.
+# The shared cache carries the other three. In a test on macOS 27.3.1, the
+# archive alone chose whether the start page showed *Privacy Report*:
+# `ShowPrivacyReportInFavorites` at `false` or at 1 changed nothing. No test
+# checked the other two keys, as their sections had nothing to show.
 #
 # A setup script of 2026 sets the first three keys to `false`, with the key of
-# the record below and three more: `ShowFavorites`,
-# `ShowReadingListInFavorites` and `ShowCloudTabsInFavorites`. The shared cache
-# of macOS 27.3.1 carries these three: no test checked them either.
+# the record below and three more: `ShowFavorites`, `ShowReadingListInFavorites`
+# and `ShowCloudTabsInFavorites`. The shared cache of macOS 27.3.1 carries these
+# three. In a test on that version, `ShowFavorites` and
+# `ShowReadingListInFavorites` at `false` left their sections on the start page,
+# with the archive below. One run showed it. No test checked
+# `ShowCloudTabsInFavorites`: its section needs an Apple Account.
 #
 # A dotfiles repository of 2026 sets `ShowSiriSuggestionsPreference` to
 # `false`. The shared cache of macOS 27.3.1 carries that key beside
 # `ShowFavoritesBar-v2` and the keys of the start page, and the strings of
-# Safari name a *Siri Suggestions* section of the start page. No test checked
-# whether Safari reads the key beside the archive.
+# Safari name a *Siri Suggestions* section of the start page. In a test on macOS
+# 27.3.1, with *Suggestions* on in the archive below, the key at `false` left
+# that section on the start page. Safari showed the section empty at one start,
+# then wrote `HideSuggestionsEmptyItemView` at 1, and the empty section no
+# longer showed. One run showed it.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -759,12 +778,19 @@ roles = ["desktop", "owner"]
 
 # Setup scripts also set `WebKit2DeveloperExtrasEnabled`, after the prefix
 # `com.apple.Safari.ContentPageGroupIdentifier.`, to `true`. The shared cache of
-# macOS 27.3.1 carries that key: no test checked what it changes.
+# macOS 27.3.1 carries that key. In a test on that version, the key alone added
+# no *Develop* menu, and no *Inspect Element* to the context menu of a page. One
+# run showed it.
 #
 # A setup script of 2023 also sets `WebKitPreferences.developerExtrasEnabled` of
 # `com.apple.Safari` to `true`, in a change for macOS 13. The shared cache of
 # macOS 27.3.1 carries that key, in a list of keys with the prefix
-# `WebKitPreferences.`: no test checked what it changes.
+# `WebKitPreferences.`. In a test on that version, the key alone added no
+# *Develop* menu. With `ShowDevelopMenu` and `IncludeDevelopMenu` at `true`,
+# Safari showed the menu, and wrote this key and
+# `WebKitDeveloperExtrasEnabledPreferenceKey` at `true` itself. With this key
+# alone, the context menu of a page held *Inspect Element*. With none of these
+# keys, it did not. One run showed it.
 #
 # A setup script of 2026 for macOS 26.2 sets `IncludeDevelopMenuPreferenceKey`
 # of `com.apple.Safari` to `true`, as the name of the key in Safari 26. Its
@@ -786,8 +812,11 @@ roles = ["desktop", "owner"]
 # Feature Flags pane of the settings. The shared cache of that version carries
 # that label, the key `PreferPageRenderingUpdatesNear60FPSEnabled` and the
 # description
-# `Prefer page rendering updates near 60 frames per second rather than using the display's refresh rate`:
-# no test checked which key the checkbox writes.
+# `Prefer page rendering updates near 60 frames per second rather than using the display's refresh rate`.
+# In a test on that version, a click on the checkbox wrote
+# `WebKitExperimentalPreferPageRenderingUpdatesNear60FPSEnabled` of
+# `com.apple.Safari` at `false`. It changed no other file of `~/Library`,
+# outside the caches. A second click wrote `true`. One run showed it.
 
 # Enable Safari’s debug menu
 [[defaults]]
@@ -1313,7 +1342,10 @@ restart = ["Safari"]
 # A setup playbook of 2020 also writes the size as a real number in
 # `WebKit2MinimumFontSize`, after the prefix
 # `com.apple.Safari.ContentPageGroupIdentifier.`. The shared cache of macOS
-# 27.3.1 carries that key: no test checked whether Safari reads it.
+# 27.3.1 carries that key. In a test on that version, Safari kept text of 8
+# pixels at its size with that key at 24. With
+# `WebKitPreferences.minimumFontSize` at 24, the text grew to 24 pixels. One run
+# showed it.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"
@@ -1362,7 +1394,10 @@ restart = ["Safari"]
 # holds its `default_value`. A setup script of 2026 sets that value to 2, for
 # *Never Auto-Play* under *When visiting other websites*, and adds the row when
 # it is absent. It writes only while Safari is closed, and only once a start of
-# Safari has created the database: no test checked it.
+# Safari has created the database. In a test on macOS 27.3.1, a first start of
+# Safari created the database, with no row in `default_preferences`. With Safari
+# closed, a row of `PerSitePreferencesAutoplay` at 2 then stopped a muted video
+# that played before. One run showed it.
 
 # Print headers and footers
 [[defaults]]
