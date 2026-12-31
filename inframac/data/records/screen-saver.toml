@@ -17,7 +17,10 @@
 # `path` of the screen saver.
 #
 # A hardening checklist for macOS 11 and 14 gives 20 minutes as the default
-# delay of a new account. No test checked it.
+# delay of a new account. On a server under macOS 27.3.1, `loginwindow` read no
+# `idleTime` key at a login. It then set a delay of 1200 seconds. With the key
+# at 0, it set 0. `EngineDefaults.plist` of the ScreenSaver framework gives
+# `idleTime` the value 1200.
 [[defaults]]
 domain = "com.apple.screensaver"
 current-host = true

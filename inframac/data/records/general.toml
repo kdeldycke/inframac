@@ -39,10 +39,12 @@ tested = { "27.3.1" = "ignored" }
 #
 # On a Mac under macOS 27.3.1 in dark mode, with auto mode on,
 # `defaults read -g AppleInterfaceStyle` printed `Dark`. A setup playbook of
-# 2019 writes that string to turn dark mode on: no test checked whether the
-# session switches before its next login. A command-line tool of 2019 wrote
-# `Light` there to turn dark mode off: no test checked how macOS reads that
-# value.
+# 2019 writes that string to turn dark mode on. On a server under macOS 27.3.1
+# with auto mode off, that write left the session light for 60 seconds. New
+# processes and a restarted Dock stayed light too, and no notification came. The
+# next login started the session in dark mode. A command-line tool of 2019 wrote
+# `Light` there to turn dark mode off. On that server, a dark session stayed
+# dark after that write. The next login started light, and the key kept `Light`.
 #
 # In light mode, the global domain holds no `AppleInterfaceStyle`. On macOS
 # 27.3.1, `defaults read -g AppleInterfaceStyle` then exits with status 1, and
@@ -64,10 +66,11 @@ tested = { "27.3.1" = "ignored" }
 #
 # A setup script of 2022 for macOS 12.5 turns auto mode off with a delete of
 # this key, then writes `Dark` to `AppleInterfaceStyle`. It says that the
-# session then switches at the next restart. To switch at once, it sets
-# `darkMode` of `appearancePreferences` of System Events with JavaScript for
-# Automation, and warns that macOS can then ask to let the terminal control
-# System Events. No test checked it.
+# session then switches at the next restart. On a server under macOS 27.3.1, the
+# session switched at the next login, with no restart. To switch at once, it
+# sets `darkMode` of `appearancePreferences` of System Events with JavaScript
+# for Automation, and warns that macOS can then ask to let the terminal control
+# System Events. No test checked this call.
 #
 # A menu bar app of October 2026, tested on macOS 26, switches the mode at once
 # with `SLSSetAppearanceThemeNotifying` of the private SkyLight framework. Where
@@ -81,12 +84,18 @@ tested = { "27.3.1" = "ignored" }
 # A LaunchAgent of 2022 from a dotfiles repository waits for the distributed
 # notification `AppleInterfaceThemeChangedNotification`, then reads
 # `AppleInterfaceStyle` again, to follow a change of mode. On macOS 27.3.1, the
-# shared cache carries that name: no test checked it.
+# shared cache carries that name. On a server under that version,
+# `SLSSetAppearanceThemeLegacy` posted that notification at once, and a read of
+# the key then gave the new mode. `SLSSetAppearanceThemeNotifying` with 0 as its
+# second argument changed the mode and posted nothing. The menu bar, the Dock
+# and the open apps then kept the old mode. A `defaults write` of the key posted
+# nothing either.
 #
 # A LaunchAgent of 2026 from a dotfiles repository watches
 # `~/Library/Preferences/.GlobalPreferences.plist` with `WatchPaths` instead,
-# and says that macOS writes that file at each change of mode: no test checked
-# it.
+# and says that macOS writes that file at each change of mode. On a server under
+# macOS 27.3.1, each switch with the SkyLight setters above wrote that file at
+# once, to dark and back to light. A call that kept the mode did not write it.
 #
 # A setup script of 2026 sets `AppleIconAppearanceTheme` of the global domain to
 # `RegularAutomatic`, for the style of icons that it names *Dark (Auto)*, apart
@@ -97,8 +106,13 @@ tested = { "27.3.1" = "ignored" }
 # `Clear` or `Tinted` with a mode of `Light`, `Dark` or `Automatic`, like
 # `ClearLight`. Next to them, it also carries `AppleIconAppearanceTintColor` and
 # `AppleIconAppearanceCustomTintColor`. A setup script of November 2026 writes
-# the name `Orange` to the first of these two keys. No test checked these
-# values.
+# the name `Orange` to the first of these two keys. On a server under macOS
+# 27.3.1, the pane showed Default with no key. It showed `RegularDark` as Dark
+# with *Always*, and `RegularAutomatic` as Dark with *Auto*. It showed
+# `ClearLight` as Clear with *Light*, and `TintedDark` as Tinted with *Dark*.
+# With `TintedLight`, `Orange` in that key gave orange icons, and the pane
+# showed the color Orange. The running Dock kept its icons for 8 seconds after a
+# write. It took the new style at its next start.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleInterfaceStyleSwitchesAutomatically"
@@ -134,24 +148,32 @@ roles = ["owner"]
 # the weight of the strokes. A setup playbook of 2020 gives the key five values:
 # 0 for off, then 1 to 4 for minimal, medium, smoother and strong. A preferences
 # app of 2026 gives it four: 0 for off, then 1 to 3 for light, medium and
-# strong. No test checked them. A report of 2016 on macOS 10.12 compared
-# screenshots of each value, in the domain of one app. It says that 1 to 3 draw
-# subpixel colors, and that 0 and any value from 4 up draw none. It says that 2
-# is the default since OS X 10.11, and that 3 was the default before. On OS X
-# 10.11, the General pane holds the box *Use LCD font smoothing when available*.
-# A report on that version found no `AppleFontSmoothing` in the global domain,
-# and `AppleAntiAliasingThreshold` at the value 4. There, a write of 2 in the
-# global domain of the current host showed that box as mixed. The report says
-# that `AppleAntiAliasingThreshold` takes the font size from which text gets
-# antialiasing: no test checked it. A script of 2023 sets the key to 0 in the
-# global domain of the current host, to turn font smoothing off. A setup of 2026
-# does the same, and deletes the key to turn it on again. It says that an app
-# reads the change when it opens again, and also that the change needs a new
-# login: no test checked which one holds. A script of 2015 sets it to 0 in
-# `com.apple.Terminal`, the domain of Terminal alone, against blurred text.
-# Setup scripts also carry a command that sets `AppleHighlightColor` to three
-# numbers, the red, green and blue of the color of selected text. A script of
-# 2025 adds the word `Other` after them, for a color of its own. A script of
+# strong. On a server under macOS 27.3.1, a test app drew text with AppKit in an
+# opaque bitmap. It used a new process for each value. With no key, 1, 2 or 3,
+# it drew the same pixels. With 0, 4, 5 or 6, it drew the thinner strokes of
+# text with no smoothing. No value drew subpixel colors. A report of 2016 on
+# macOS 10.12 compared screenshots of each value, in the domain of one app. It
+# says that 1 to 3 draw subpixel colors, and that 0 and any value from 4 up draw
+# none. It says that 2 is the default since OS X 10.11, and that 3 was the
+# default before. On OS X 10.11, the General pane holds the box *Use LCD font
+# smoothing when available*. A report on that version found no
+# `AppleFontSmoothing` in the global domain, and `AppleAntiAliasingThreshold` at
+# the value 4. There, a write of 2 in the global domain of the current host
+# showed that box as mixed. The report says that `AppleAntiAliasingThreshold`
+# takes the font size from which text gets antialiasing. On a server under macOS
+# 27.3.1, the same test app drew text of 12 and 24 points. The values 0, 4, 16
+# and 100 of that key drew the same antialiased pixels. `AppleFontSmoothing` at
+# 0 changed them. A script of 2023 sets the key to 0 in the global domain of the
+# current host, to turn font smoothing off. A setup of 2026 does the same, and
+# deletes the key to turn it on again. It says that an app reads the change when
+# it opens again, and also that the change needs a new login. On a server under
+# macOS 27.3.1, a new process read a write of 0 at once, with no new login. A
+# process that ran during the write kept its smoothing. After a delete of the
+# key, the next new process drew smoothed text again. A script of 2015 sets it
+# to 0 in `com.apple.Terminal`, the domain of Terminal alone, against blurred
+# text. Setup scripts also carry a command that sets `AppleHighlightColor` to
+# three numbers, the red, green and blue of the color of selected text. A script
+# of 2025 adds the word `Other` after them, for a color of its own. A script of
 # 2026 writes the name `Purple` there, after `0.968627 0.831373 1.000000`. The
 # shared cache of macOS 27.3.1 carries both keys, and `screencapture` the
 # second. On that version, a test app took the color of selected text from
@@ -161,7 +183,10 @@ roles = ["owner"]
 # light purple. A command-line tool of 2019 also writes the three numbers to
 # `AppleOtherHighlightColor` of `com.apple.systempreferences`. On macOS 27.3.1,
 # the Appearance pane of System Settings and its extension of intents carry that
-# key: no test checked which domain they read.
+# key. On a server under that version, the pane read the key in the global
+# domain only. There, the key gave the color of the swatch next to *Choose
+# Color…*, in *Text highlight color*. It did not change the color of selected
+# text in a test app. No test checked the extension of intents.
 #
 # On macOS 10.15, the General pane of System Preferences holds the box
 # *Use font smoothing when available*. A setup tool of 2020 for that version
@@ -189,15 +214,20 @@ roles = ["owner"]
 # Setup scripts set `AppleAquaColorVariant` of the global domain to 6, for the
 # Graphite accent color. A setup script of 2013 pairs it with
 # `0.780400 0.815700 0.858800` in `AppleHighlightColor`, for the Graphite
-# highlight color. A setup script of 2015 resets the appearance to Blue,
-# the default: it writes 1, then deletes the key. On macOS 27.3.1, Music, TV and
-# the shared cache carry that key, and the Dock and WindowManager carry
+# highlight color. A setup script of 2015 resets the appearance to Blue, the
+# default: it writes 1, then deletes the key. On macOS 27.3.1, Music, TV and the
+# shared cache carry that key, and the Dock and WindowManager carry
 # `AppleAccentColor`. A setup script of 2026 sets `AppleAccentColor` to 5, for a
-# purple accent color. No test checked which of the two keys the Appearance pane
-# writes.
-# A setup script of 2026 says that System Settings writes 1 for Multicolor, and
-# that Multicolor and the automatic highlight color, the defaults of macOS,
-# leave `AppleAccentColor` and `AppleHighlightColor` unset.
+# purple accent color. On a server under macOS 27.3.1, the Appearance pane
+# showed Purple for `AppleAccentColor` at 5. It showed Graphite for
+# `AppleAquaColorVariant` at 6 alone, and for `AppleAccentColor` at -1. A click
+# on a color of the pane wrote both keys. Purple wrote 5 to `AppleAccentColor`
+# and 1 to `AppleAquaColorVariant`, and Graphite wrote -1 and 6. Multicolor
+# deleted `AppleAccentColor` and wrote 1 to `AppleAquaColorVariant`.
+# `NSColorSetUserAccentColor` of AppKit, which the pane imports, wrote the same
+# values. A setup script of 2026 says that System Settings writes 1 for
+# Multicolor, and that Multicolor and the automatic highlight color, the
+# defaults of macOS, leave `AppleAccentColor` and `AppleHighlightColor` unset.
 #
 # A setup script of 2026 maps the values of `AppleAccentColor` to colors: -1 to
 # Graphite, then 0 to 6 to Red, Orange, Yellow, Green, Blue, Purple and Pink.
@@ -234,9 +264,11 @@ roles = ["owner"]
 
 # Set sidebar icon size to medium: 1 sets it to small, and 3 to large. The
 # Appearance pane of macOS 27.3.1 carries this key. A preferences app of 2026
-# says that medium is the default of macOS: no test checked it. A command-line
-# tool of 2019 writes the same value to `NSNavPanelIconViewIconSizeForOpenMode`,
-# which no system binary of macOS 27.3.1 carries, so that write changes nothing.
+# says that medium is the default of macOS. On a server under macOS 27.3.1, the
+# pane showed Medium in a new account with no key. It showed Small for 1, and
+# Large for 3. A command-line tool of 2019 writes the same value to
+# `NSNavPanelIconViewIconSizeForOpenMode`, which no system binary of macOS
+# 27.3.1 carries, so that write changes nothing.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSTableViewDefaultSizeMode"
@@ -244,12 +276,20 @@ value = 2
 roles = ["owner"]
 
 # A setup of 2026 read `UIPreferredContentSizeCategoryName` in the global domain
-# and `FontSizeCategory` in `com.apple.finder`, in an account under
-# macOS 27.0.1. On macOS 27.3.1, the extension of the Accessibility settings
-# carries both keys, and Finder carries `FontSizeCategory`: no test checked
-# which setting writes them. A setup script of November 2026 writes
-# `UICTContentSizeCategoryL` to the first key, for the text size L. That
-# extension carries this value and `UICTContentSizeCategoryXL`.
+# and `FontSizeCategory` in `com.apple.finder`, in an account under macOS
+# 27.0.1. On macOS 27.3.1, the extension of the Accessibility settings carries
+# both keys, and Finder carries `FontSizeCategory`. On a server under macOS
+# 27.3.1, the slider of *Text size*, in the Display settings of Accessibility,
+# wrote both keys. At 20 points, it wrote
+# `UICTContentSizeCategoryAccessibilityM` and `AX1`, and also sizes to the
+# domains of Calendar and Messages. At Default, it wrote
+# `UICTContentSizeCategoryL` and `DEFAULT`. It also wrote a `FontSizeCategory`
+# dictionary to `com.apple.universalaccess`, with a global size and one entry
+# per app. The slider showed the global size of that dictionary. A write of
+# `UICTContentSizeCategoryXL` to the first key alone left the slider at Default.
+# A setup script of November 2026 writes `UICTContentSizeCategoryL` to the first
+# key, for the text size L. That extension carries this value and
+# `UICTContentSizeCategoryXL`.
 
 # Always show scrollbars
 #
@@ -263,7 +303,10 @@ roles = ["owner"]
 # same three values. Their *Show scroll bars* offers *Automatically based on
 # mouse or trackpad*, *When scrolling* and *Always*. The shared cache carries
 # the key beside `Always` and `WhenScrolling` only, among the strings of the
-# scrollers. No test checked which value each choice writes.
+# scrollers. On a server under macOS 27.3.1, the Appearance pane selected
+# *Automatically based on mouse or trackpad* for `Automatic` and for no key. It
+# selected *When scrolling* for `WhenScrolling`, and *Always* for `Always`. A
+# click on each choice wrote its value, `Automatic` included.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "AppleShowScrollBars"
@@ -275,7 +318,11 @@ roles = ["owner"]
 # clicked. It also sets `AppleReduceDesktopTinting` to `false`, so that the
 # background of a window takes the color of the wallpaper. On macOS 27.3.1, the
 # Appearance pane carries both keys, and offers *Click in the scroll bar to* and
-# *Tint window background with wallpaper color*. No test checked them.
+# *Tint window background with wallpaper color*. On a server under macOS 27.3.1,
+# the pane showed the tint switch on with no key. It also selected *Jump to the
+# next page*. With both keys at `true`, the switch was off, and that choice was
+# no longer selected. No test checked the tint of a window or a click in a
+# scroll bar.
 #
 # On macOS 10.15, the General pane of System Preferences offers
 # *Click in the scroll bar to*, with *Jump to the next page* and
@@ -433,11 +480,14 @@ roles = ["admin", "guest"]
 # Accessibility pane write `reduceMotion` and `reduceTransparency` here. They
 # also write `ReduceMotionEnabled` and `EnhancedBackgroundContrastEnabled` to
 # `com.apple.Accessibility`, as integers. With `ReduceMotionEnabled` alone, the
-# pane showed Reduce motion off, and the `NSWorkspace` API of AppKit reported
-# no reduced motion. With `EnhancedBackgroundContrastEnabled` alone,
-# `NSWorkspace` reported no reduced transparency. The records write the four
-# keys, as the pane does. A preferences app of 2026 says that a write of a key
-# of `com.apple.universalaccess` applies after a new login: no test checked it.
+# pane showed Reduce motion off, and the `NSWorkspace` API of AppKit reported no
+# reduced motion. With `EnhancedBackgroundContrastEnabled` alone, `NSWorkspace`
+# reported no reduced transparency. The records write the four keys, as the pane
+# does. A preferences app of 2026 says that a write of a key of
+# `com.apple.universalaccess` applies after a new login. On a server under macOS
+# 27.3.1, a write of `reduceTransparency` by `defaults` reached `NSWorkspace` in
+# new processes at once. The Dock followed it at its next start, and the menu
+# bar at the next login.
 #
 # A command-line tool of 2025 writes and reads `ReduceTransparency`, with an
 # uppercase `R`, in this domain. On macOS 27.3.1, the shared cache carries that
@@ -470,8 +520,11 @@ roles = ["admin", "guest"]
 # opaque gray bar with all its icons, and the widgets of the desktop drew opaque
 # panels. So these records turn off Liquid Glass in the menu bar and the Dock,
 # with no `DisableSolarium`. Another account of that laptop held
-# `NSGlassTintAmount` at `0.5` in the global domain: no test checked whether the
-# slider of macOS 27 writes that key.
+# `NSGlassTintAmount` at `0.5` in the global domain. On a server under macOS
+# 27.3.1, the slider of the Appearance pane followed that key: 0 put it at the
+# left end, and 0.5 in the middle. With no key, the pane wrote 0.5 when it
+# opened. With Reduce transparency on, it showed the right end and wrote 1, also
+# over a key at 0.
 [[defaults]]
 domain = "com.apple.universalaccess"
 key = "reduceMotion"

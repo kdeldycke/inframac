@@ -375,7 +375,10 @@ restart = ["Safari"]
 # absent until the person turns this setting off in Safari.
 #
 # A hardening checklist for macOS 14 says that these *safe* files can include
-# installers. No test checked it.
+# installers. On macOS 27.3.1, the `System` file of `CoreTypes.bundle` lists 60
+# types under `LSRiskCategorySafe`, and no installer type. It lists the three
+# types of installer packages under `LSRiskCategoryMayContainUnsafeExecutable`,
+# beside `public.archive`.
 [[defaults]]
 domain = "com.apple.Safari"
 container = "com.apple.Safari"

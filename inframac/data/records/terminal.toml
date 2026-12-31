@@ -52,7 +52,10 @@ roles = ["desktop", "owner"]
 # `com.apple.Terminal.plist` into
 # `~/Library/Application Support/Apple/Terminal`. On macOS 27.3.1, no system
 # binary carries `Apple/Terminal`, and the binary of Terminal 2.15 carries no
-# `Application Support`: no test checked whether Terminal reads that folder.
+# `Application Support`. In a test on that version, the folder held a
+# `.terminal` file and a `com.apple.Terminal.plist`. That plist named the
+# profile of the file as the default. After a new launch, Terminal listed no
+# such profile and kept its own default.
 #
 # A dotfiles repository of 2019 to 2021 synced the settings of Terminal between
 # its Macs through a cloud drive. It stopped in April 2021, and says that these
@@ -111,7 +114,9 @@ roles = ["desktop", "owner"]
 # The nib binds the color of *Bold Text* to `TextBoldColor`, which 11 of the 12
 # profiles of `Initial Settings` hold. Neither the nib nor the binary of
 # Terminal 2.15 carries `BoldTextColor`, which a profile of 2026 holds in place
-# of `TextBoldColor`: no test checked whether Terminal reads it.
+# of `TextBoldColor`. In a test on macOS 27.3.1, Terminal drew bold text in the
+# color of `TextBoldColor`. With `BoldTextColor` alone, it drew bold text in the
+# color of normal text.
 #
 # In a profile, `CursorType` holds the *Cursor* of the Text tab. On macOS
 # 27.3.1, `TTAppPreferences.nib` binds the index of the selected item to that
@@ -279,17 +284,24 @@ roles = ["desktop", "owner"]
 # script of 2026 gives each color as three integers from 0 to 65535: each 8-bit
 # value times 257. It adds its profile with `make new settings set`. The
 # dictionary lists the settings sets of the application with `access="r"`, as
-# read-only elements: no test checked whether `make` adds one. A tab also has
-# the four colors of a settings set, each with the note
+# read-only elements. In a test on macOS 27.3.1, `make new settings set` added
+# one with no error, and Terminal saved it under `Window Settings`. A tab also
+# has the four colors of a settings set, each with the note
 # `Deprecated; use current settings instead.`, and a window has none of them. A
 # setup script of 2023 sets `normal text color` and `background color` of
-# `window 1`, each as three such integers: no test checked these commands.
+# `window 1`, each as three such integers. In a test on macOS 27.3.1, both
+# commands ran with no error. The window showed the new colors, and its selected
+# tab then held them.
 #
 # A setup script of 2021 opens a second window of Terminal to run a script, with
 # `osascript` and the `do script` command, which the scripting dictionary of
 # Terminal 2.15 lists on macOS 27.3.1. A report of 2026 says that the first such
 # call on a new Mac asks for the Automation of Terminal, and that `osascript`
-# fails when the user refuses: no test checked it.
+# fails when the user refuses. In a test on a server under macOS 27.3.1, a call
+# from a script that Terminal ran opened a tab with no prompt. A call over SSH
+# made `tccd` ask for that access. In that session, which was not on the
+# console, no prompt showed. `osascript` failed with error -1743 after 41
+# seconds. No test checked a refusal by the user.
 #
 # On macOS 27.3.1, the settings of Terminal 2.15 offer *Same Working Directory*
 # and *Default Working Directory* for *New windows open with* and for *New tabs
@@ -469,15 +481,20 @@ roles = ["workstation"]
 # `C3 83 80`, which a UTF-8 decoder refuses, while `é`, of `C3 A9`, stayed as it
 # was. The same script says that a shell that stays open during the change can
 # write its old history back when it exits, so it asks to close the other
-# terminals, or to run `exec zsh` in them: no test checked it.
+# terminals, or to run `exec zsh` in them. In a test on that version, a shell
+# that stayed open during the change wrote no removed line back at exit. That
+# held with the default options, under the session code of
+# `/etc/zshrc_Apple_Terminal`, with a file longer than `SAVEHIST` that zsh then
+# cut, and with `SHARE_HISTORY` or `INC_APPEND_HISTORY`. With
+# `NO_APPEND_HISTORY`, zsh replaced the file at exit and wrote the line back.
 #
 # On macOS 27.3.1, `/etc/zshrc` runs `/etc/zshrc_$TERM_PROGRAM`, and
 # `/etc/bashrc` runs `/etc/bashrc_$TERM_PROGRAM`, when that file exists.
 # Terminal 2.15 sets `TERM_PROGRAM` to `Apple_Terminal`, which scripts test to
 # tell Terminal from other terminals. Its binary also carries `COLORTERM`,
-# `truecolor` and `supportsDirectColor`: no test checked whether Terminal sets
-# `COLORTERM` to `truecolor`, the value that a terminal with 24-bit colors
-# gives it.
+# `truecolor` and `supportsDirectColor`. In a test on macOS 27.3.1, the shell of
+# a new window of Terminal had `COLORTERM` at `truecolor`, the value that a
+# terminal with 24-bit colors gives it.
 #
 # On macOS 27.3.1, `/etc/zshrc` sets `HISTFILE` to
 # `${ZDOTDIR:-$HOME}/.zsh_history`, and `/etc/zshrc_Apple_Terminal` keeps the
@@ -652,7 +669,10 @@ roles = ["workstation"]
 # then apply in different ways to different parts of the history.
 # `SHELL_SESSION_HISTORY=1` turns it on again. A setup of 2014 sets
 # `HISTTIMEFORMAT` and moves `HISTFILE` to `~/.bash_eternal_history`, as it says
-# that some sessions of bash cut `~/.bash_history` at exit: no test checked it.
+# that some sessions of bash cut `~/.bash_history` at exit. In a test on macOS
+# 27.3.1, each interactive bash cut a history file of 2000 lines to 500 when it
+# started, as a login shell or not. With `HISTFILESIZE` at 5000, the file kept
+# its 2000 lines.
 #
 # On macOS 27.3.1, an interactive `/bin/bash` sets `HISTSIZE` and
 # `HISTFILESIZE` to 500 by default: it keeps 500 commands in memory and 500
@@ -1161,8 +1181,11 @@ roles = ["workstation"]
 # A setup script of 2022 opens a manual page in Preview with
 # `man -t {page} | open -f -a Preview`. On macOS 27.3.1, `man -t` writes
 # PostScript with `mandoc`, and the `Info.plist` of Preview 11.0 declares no
-# PostScript type among its document types: no test checked what Preview shows.
-# On that version, `man -T pdf {page}` fails with `illegal option -- T`, and
+# PostScript type among its document types. In a test, Preview opened no window
+# and showed no alert for that PostScript, from the pipe or from a `.ps` file.
+# `open -f` saves its input in a temporary file whose name ends in `.txt`. A PDF
+# file sent through the same pipe opened in a window. On that version,
+# `man -T pdf {page}` fails with `illegal option -- T`, and
 # `mandoc -T pdf {file}` writes PDF, from the file that `man -w {page}` prints.
 #
 # On macOS 27.3.1, `man` formats a page with `mandoc`, then shows it in `less`,
@@ -1420,8 +1443,9 @@ roles = ["workstation"]
 # bash of Homebrew. On macOS 27.3.1, the settings of Terminal 2.15 offer
 # *Default login shell* and *Command (complete path)* for *Shells open with*.
 # Terminal carries `Shell` in a list of the keys of the `.term` files that it
-# imports. A scan cannot tell whether it also reads the key in its domain, and
-# no test checked it.
+# imports. A scan cannot tell whether it also reads the key in its domain. In a
+# test on macOS 27.3.1, Terminal read it there: with `/bin/bash` in `Shell`,
+# each new window ran `login -pf {account} /bin/bash`.
 #
 # On macOS 27.3.1, `/bin/bash` is GNU bash 3.2.57, and no `/usr/bin/bash`
 # exists: a script whose first line is `#!/usr/bin/bash` fails to run. A setup
@@ -1635,8 +1659,9 @@ roles = ["workstation"]
 # `Importing this module enables command line editing using libedit readline.` A
 # dotfiles repository of 2026 says that its `~/.inputrc` applies to the REPL of
 # Python, while the documentation of Python says that libedit reads `.editrc` in
-# the home folder. No test checked which of these programs, or the REPL of
-# Python, read the file.
+# the home folder. In a test on macOS 27.3.1, `sqlite3`, `bc`, `nslookup`,
+# `osascript -i`, `scutil`, `sftp` and the REPL of Python each read `~/.editrc`.
+# None of them read an `.editrc` in the current folder.
 #
 # On macOS 27.3.1, `/usr/bin/read` is a `/bin/sh` script that runs the builtin
 # of its own name, as do 14 more links to that file, like `/usr/bin/cd` and
@@ -2534,10 +2559,12 @@ roles = ["workstation"]
 # A setup script of 2016 keeps `sudo opensnoop -n cfprefsd-int-int` in a
 # comment, to see which files the change of a setting opens. On macOS 27.3.1,
 # `/usr/bin/opensnoop` is a shell script that runs `dtrace` too. For `-n`, it
-# keeps a process when one of the two names starts with the other, so that
-# name also takes `cfprefsd`, the daemon of the preferences: no test checked
-# what it shows with SIP on. A preferences tool of October 2017 waited for such
-# a line of `opensnoop`, like
+# keeps a process when one of the two names starts with the other, so that name
+# also takes `cfprefsd`, the daemon of the preferences. In a test on macOS
+# 27.3.1, with the DTrace restrictions of SIP on, `opensnoop` exited with 1 at
+# once. `dtrace` printed that `syscall::open:entry` matches no probe, and
+# `System Integrity Protection is on`. A preferences tool of October 2017 waited
+# for such a line of `opensnoop`, like
 # `501 271 cfprefsd 5 {home}/Library/Preferences/com.apple.Safari.plist`, to
 # know that the file of a domain changed: the user ID, the process ID, the
 # program, the file descriptor and the path.
@@ -2566,32 +2593,33 @@ roles = ["workstation"]
 # a Python file with no syntax highlighting, no file type and no indent rule.
 # With `VIM` set to an empty folder and `VIMRUNTIME` to `/usr/share/vim/vim91`,
 # so that it read no system file, the same vim gave the file all three: it
-# loaded `defaults.vim`, which runs `syntax on` and
-# `filetype plugin indent on`. A `.vimrc` of 2018 runs these two commands
-# itself. `defaults.vim` also sets `mouse` to `a` when `TERM` names an xterm. A
-# `.vimrc` of 2022 runs `set mouse-=a`, which removes `a` from the option. In a
-# test with the `TERM` `xterm-256color`, the same vim left `mouse` empty, with
-# that `~/.vimrc` and with none. With no system file and no `~/.vimrc`, it set
-# `mouse` to `a`. So that line changes nothing. Setup scripts also set
-# `modelines=0` and `nomodeline` in `~/.vimrc`. `/usr/share/vim/vimrc` also sets
-# `backspace=2`, the same as `indent,eol,start`, which the help of Vim 9.1 gives
-# as the default of Vim. A `.vimrc` of 2015 sets it again, for Vim 7.4 on macOS.
-# The default `backupskip` of `/usr/bin/vim` starts with `/private/tmp/*`, the
-# pattern that its help gives for the Mac, as a backup made by a rename would
-# hide the edited file from `crontab -e`. The binary of `crontab` carries the
-# template `/tmp/crontab.XXXXXXXXXX`, and `/tmp` links to `/private/tmp`. A
-# `.vimrc` of 2016 adds that pattern to `backupskip` again.
-# `/usr/bin/vim --version` lists `+clipboard`, and `has('clipboard_working')`
-# returns 1: the help of Vim 9.1 says that vim can then use the clipboard. A
-# `.vimrc` of 2013 yanks text to the pasteboard with the `*` register.
-# `/usr/bin/vim --version` also lists `-X11` and `-wayland_clipboard`, and
-# `has('unnamedplus')` returns 0. The help of the `clipboard` option says that
-# its `unnamedplus` value needs one of these two features. The help of the `+`
-# register says that with no X11, the `+` and `*` registers both use the system
-# clipboard. A `.vimrc` of 2025 sets `clipboard=unnamedplus`, which that vim
-# takes with no error: no test checked where a yank then goes. In the Neovim
-# 0.13.0 of Homebrew, `has('unnamedplus')` returns 1. With no `g:clipboard`,
-# that Neovim runs `pbcopy` and `pbpaste` on a Mac for both registers, with
+# loaded `defaults.vim`, which runs `syntax on` and `filetype plugin indent on`.
+# A `.vimrc` of 2018 runs these two commands itself. `defaults.vim` also sets
+# `mouse` to `a` when `TERM` names an xterm. A `.vimrc` of 2022 runs
+# `set mouse-=a`, which removes `a` from the option. In a test with the `TERM`
+# `xterm-256color`, the same vim left `mouse` empty, with that `~/.vimrc` and
+# with none. With no system file and no `~/.vimrc`, it set `mouse` to `a`. So
+# that line changes nothing. Setup scripts also set `modelines=0` and
+# `nomodeline` in `~/.vimrc`. `/usr/share/vim/vimrc` also sets `backspace=2`,
+# the same as `indent,eol,start`, which the help of Vim 9.1 gives as the default
+# of Vim. A `.vimrc` of 2015 sets it again, for Vim 7.4 on macOS. The default
+# `backupskip` of `/usr/bin/vim` starts with `/private/tmp/*`, the pattern that
+# its help gives for the Mac, as a backup made by a rename would hide the edited
+# file from `crontab -e`. The binary of `crontab` carries the template
+# `/tmp/crontab.XXXXXXXXXX`, and `/tmp` links to `/private/tmp`. A `.vimrc` of
+# 2016 adds that pattern to `backupskip` again. `/usr/bin/vim --version` lists
+# `+clipboard`, and `has('clipboard_working')` returns 1: the help of Vim 9.1
+# says that vim can then use the clipboard. A `.vimrc` of 2013 yanks text to the
+# pasteboard with the `*` register. `/usr/bin/vim --version` also lists `-X11`
+# and `-wayland_clipboard`, and `has('unnamedplus')` returns 0. The help of the
+# `clipboard` option says that its `unnamedplus` value needs one of these two
+# features. The help of the `+` register says that with no X11, the `+` and `*`
+# registers both use the system clipboard. A `.vimrc` of 2025 sets
+# `clipboard=unnamedplus`, which that vim takes with no error. In a test on
+# macOS 27.3.1, a yank with that value left the pasteboard as it was. A yank
+# with `clipboard=unnamed` put the line on the pasteboard. In the Neovim 0.13.0
+# of Homebrew, `has('unnamedplus')` returns 1. With no `g:clipboard`, that
+# Neovim runs `pbcopy` and `pbpaste` on a Mac for both registers, with
 # `LC_CTYPE=UTF-8` and no `LC_ALL` in their environment.
 #
 # On macOS 27.3.1, `has('darwin')` returns 0 in `/usr/bin/vim` and in the Neovim
@@ -2626,8 +2654,10 @@ roles = ["workstation"]
 # On macOS 27.3.1, Terminal 2.15 also carries `-pfql` and `-pfq` as options of
 # `login`. The manual page of `login` says that `-q` makes the login quiet, as a
 # `.hushlogin` file does. A report of 2019 says that a shell other than the zsh
-# of macOS starts with no lookup of the last login: no test checked when
-# Terminal passes `-q`.
+# of macOS starts with no lookup of the last login. In a test on macOS 27.3.1,
+# Terminal passed `-q` when `/etc/shells` did not list the shell or the command
+# of the window, like a copy of zsh in another folder. It passed no `-q` for
+# `/bin/zsh` or `/bin/bash`, which that file lists.
 #
 # On macOS 27.3.1, the manual page of `login` names `/etc/motd` as the file of
 # the message of the day, and `/usr/bin/login` carries that path. On a desktop
@@ -2922,8 +2952,10 @@ roles = ["workstation"]
 # command without it. A dotfiles repository of 2026 says that `sudo` keeps the
 # terminal even when the input and output of the command go to files. It adds
 # that two `sudo` commands at the same time can leave the terminal without
-# `opost`, so that each new line starts below the end of the line before it.
-# No test checked two `sudo` commands at the same time.
+# `opost`, so that each new line starts below the end of the line before it. In
+# a test over SSH on macOS 27.3.1, 64 rounds of two `sudo` commands at the same
+# time left `opost` on each time. While a `sudo` ran with the terminal as its
+# input, the terminal was in raw mode, with `-opost`.
 #
 # On macOS 27.3.1, the nib of the settings window of Terminal holds the key
 # `SetLanguageEnvironmentVariables` beside the option *Set locale environment
@@ -2948,8 +2980,11 @@ roles = ["workstation"]
 # binary of Terminal 2.15 carries `LANG`, `UTF-8` and `LC_CTYPE`, beside
 # `TERM_SESSION_ID`. `locale -a` lists no locale named `UTF-8`. But
 # `/usr/share/locale/UTF-8` holds an `LC_CTYPE`, so with `LC_CTYPE=UTF-8` alone,
-# `locale charmap` prints `UTF-8`. No test checked when Terminal sets `LC_CTYPE`
-# to `UTF-8`.
+# `locale charmap` prints `UTF-8`. In a test on macOS 27.3.1, Terminal set
+# `LC_CTYPE` to `UTF-8`, and no `LANG`, when no locale matched the language or
+# the region, as for `vi_VN`. Otherwise it set `LANG` alone. For `en_BE`, it
+# took another locale of the language, `en_NZ.UTF-8`. For `cy_GB`, it took a
+# locale of the region, `en_GB.UTF-8`.
 #
 # A dotfiles repository of 2023 sets `HashKnownHosts yes` in `~/.ssh/config`. On
 # macOS 27.3.1, neither `/etc/ssh/ssh_config` nor the files that it includes set

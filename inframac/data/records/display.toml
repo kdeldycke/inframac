@@ -18,13 +18,16 @@ roles = ["desktop", "owner", "admin", "guest"]
 # `com.apple.BezelServices`, in the domain of the account, for the same setting:
 # a scan cannot tell for a key of 5 bytes.
 #
-# A login script of 2019 for computer labs writes the same key, and says that
-# it takes effect at the next restart. It says that from macOS 10.13, the
-# setting is in `com.apple.iokit.AmbientLightSensor.{uuid}.plist` of
+# A login script of 2019 for computer labs writes the same key, and says that it
+# takes effect at the next restart. It says that from macOS 10.13, the setting
+# is in `com.apple.iokit.AmbientLightSensor.{uuid}.plist` of
 # `/var/db/hidd/Library/Preferences/ByHost`, so it writes the key there too,
 # then stops `cfprefsd`. On macOS 27.3.1, `/var/db/hidd` is the home folder of
 # `_hidd`, the account that runs `hidd`, and an administrator cannot list it
-# without root: no test checked that file.
+# without root. On a server under macOS 27.3.1, root found no `ByHost` folder in
+# `/var/db/hidd/Library/Preferences`, and no preference file of
+# `AmbientLightSensor` in `/private/var` or `/Library`. No test checked whether
+# `hidd` reads such a file.
 #
 # A setup script of 2014 sets `Automatic Keyboard Enabled` of the same file to
 # `false`, for *Adjust keyboard brightness in low light*. The shared cache of
@@ -144,8 +147,10 @@ roles = ["desktop", "owner", "admin", "guest"]
 # `DisplayServicesSetBrightness`. It reads it with
 # `DisplayServicesGetBrightness`, which answers an error for a screen with no
 # brightness control. On a laptop under macOS 27.3.1, that call answered 0 and a
-# level for the built-in screen and for an external one. No test checked the
-# other claims.
+# level for the built-in screen and for an external one. In a session not on the
+# console of a server under macOS 27.3.1, `CGConfigureDisplayFadeEffect`
+# answered `kCGErrorSuccess`, as `CGConfigureDisplayOrigin` did. One run showed
+# it. No test checked the claim on `CGSConfigureDisplayEnabled`.
 #
 # Its readme says that macOS takes a layout with a gap or an overlap between
 # screens, and then moves them. In the SDK of macOS 27.3,
