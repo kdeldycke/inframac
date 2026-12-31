@@ -116,7 +116,11 @@ roles = ["owner"]
 #
 # A setup script of 2026 sets `com.apple.mouse.doubleClickThreshold` of the
 # global domain to 0.8, for the speed of a double click. On macOS 27.3.1,
-# WindowManager and the shared cache carry that key: no test checked it.
+# WindowManager and the shared cache carry that key. On that version,
+# `doubleClickInterval` of `NSEvent` in a test app was 0.5 by default. After a
+# write of 0.8, a new test app still read 0.5, until a logout and a new login of
+# the account. After a removal of the key, 0.8 stayed until the end of that
+# session.
 
 # A setup script of 2015 sets `CGDisableCursorLocationMagnification` of the
 # global domain to `true`, so that a shake of the mouse no longer makes the
@@ -814,9 +818,11 @@ roles = ["owner"]
 # `~/Library/KeyBindings/DefaultKeyBinding.dict`, which maps keys to the actions
 # of the text fields of apps, like `"^w" = "deleteWordBackward:";` for
 # Control-W. The shared cache of macOS 27.3.1 carries the path
-# `KeyBindings/DefaultKeyBinding.dict`: no test checked it. No system binary of
-# that version carries `DefaultKeyBindings.dict`, with an `s`, the name that a
-# setup script of 2017 gave the file at first.
+# `KeyBindings/DefaultKeyBinding.dict`. On that version, with that binding in
+# the file, Control-W in a text field of a test app ran `deleteWordBackward:`,
+# and with no file, `noop:`. No system binary of that version carries
+# `DefaultKeyBindings.dict`, with an `s`, the name that a setup script of 2017
+# gave the file at first. A file of that name changed nothing.
 
 # Disable press-and-hold for keys in favor of key repeat, in every account. In
 # an `admin` account with press-and-hold on, a held key did not repeat, and
@@ -1150,9 +1156,11 @@ roles = ["owner", "admin", "guest"]
 # four key combinations: it binds Control-/ to the action `noop:`, and
 # Control-Command with the Down, Left and Right Arrow keys to `noop`, with no
 # colon. In this file, `^` stands for Control, `@` for Command, and `\UF701`,
-# `\UF702` and `\UF703` for these three arrows. No test checked the file. On
-# macOS 27.3.1, the shared cache carries `DefaultKeyBinding`, and AppKit keeps
-# its own bindings in `StandardKeyBinding.dict`, in
+# `\UF702` and `\UF703` for these three arrows. On macOS 27.3.1, in a text field
+# of a test app, that file made Control-/ run `noop:`. AppKit refused the three
+# bindings to `noop` with no colon, and logged `Bad key binding selector` for
+# each. The shared cache of that version carries `DefaultKeyBinding`, and AppKit
+# keeps its own bindings in `StandardKeyBinding.dict`, in
 # `/System/Library/Frameworks/AppKit.framework/Resources`, a binary property
 # list. That file binds 128 of its 233 keys to `noop:` and Control-/ to
 # `insertRightToLeftSlash:`. It binds Control-Command with the Down, Left and
@@ -1163,8 +1171,8 @@ roles = ["owner", "admin", "guest"]
 # the selected text, with `makeTextWritingDirectionNatural:`,
 # `makeTextWritingDirectionRightToLeft:` and
 # `makeTextWritingDirectionLeftToRight:`. A dotfiles repository of September
-# 2026 binds the same three combinations, and Option-Control-Command-Down
-# Arrow, to `noop:`.
+# 2026 binds the same three combinations, and Option-Control-Command-Down Arrow,
+# to `noop:`.
 #
 # A setup of 2021 binds Home and End, `\UF729` and `\UF72B` in that file, to the
 # actions that move the insertion point to the start and the end of the
@@ -1200,7 +1208,9 @@ roles = ["owner", "admin", "guest"]
 # and Control-Y gives `yank:`. Control-C, Control-X and Control-Z have no
 # binding there, and Command-Delete deletes to the start of the line, with
 # `deleteToBeginningOfLine:`. The repository also says that an app reads the
-# file when it starts: no test checked it.
+# file when it starts. On macOS 27.3.1, a test app that ran when the file
+# changed kept the old binding of Control-W, and a test app that started after
+# the change took the new one.
 
 # macOS keeps the shortcuts of Keyboard Shortcuts, in the Keyboard pane, in the
 # `AppleSymbolicHotKeys` dictionary of `com.apple.symbolichotkeys`, by number. A
@@ -1253,12 +1263,13 @@ roles = ["owner", "admin", "guest"]
 # and 1048576: no character, the key code of the space bar, and the mask of
 # Command. On macOS 27.3.1, an account held no entry for 64.
 #
-# Another setup script of 2026 turns off 64 and also 65, which opens the
-# search window of Finder with Option-Command-Space. It writes
+# Another setup script of 2026 turns off 64 and also 65, which opens the search
+# window of Finder with Option-Command-Space. It writes
 # `{enabled = 0; value = {};}` for both. A fix of 2024 to that script added the
-# empty `value`, where it first wrote `{enabled = 0;}` alone: no test checked
-# whether macOS needs it. On macOS 27.3.1, the `DefaultShortcutsTable.xml` of
-# each language, in the resources of
+# empty `value`, where it first wrote `{enabled = 0;}` alone. On macOS 27.3.1,
+# `activateSettings -u` turned 64 off in the window server after a write of
+# `enabled` at `false` with no `value`. On macOS 27.3.1, the
+# `DefaultShortcutsTable.xml` of each language, in the resources of
 # `/System/Library/ExtensionKit/Extensions/KeyboardSettings.appex`, lists each
 # default shortcut with its number, its key code, the mask of its modifier keys
 # and its character. The table gives 64 the key code 49, the mask 1048576 of

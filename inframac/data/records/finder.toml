@@ -28,12 +28,15 @@ restart = ["Finder"]
 # the app the viewer of `public.folder` for Launch Services. It says that this
 # worked for one file manager, not for three others, and that a fifth hung. On
 # macOS 27.3.1, the `NSWorkspace` code of the shared cache carries
-# `NSFileViewer` and the log line `Finder replacement %@ not found; "defaults
-# delete -g NSFileViewer" to remove log`, which names the global domain. Music,
-# TV and the Dock also carry the key: no test checked it.
-# A setup script of 2022 to 2024 writes the key in the global domain alone,
-# and adds an `LSHandlers` entry that gives `public.folder` to the app for all
-# roles.
+# `NSFileViewer` and the log line
+# `Finder replacement %@ not found; "defaults delete -g NSFileViewer" to remove log`,
+# which names the global domain. Music, TV and the Dock also carry the key. On
+# that version, a test app read the key of the global domain: with the bundle ID
+# of no installed app, `activateFileViewerSelecting:` of `NSWorkspace` logged
+# that line with the ID. No test checked the key with an installed file manager,
+# or in the domains of Music, TV and the Dock. A setup script of 2022 to 2024
+# writes the key in the global domain alone, and adds an `LSHandlers` entry that
+# gives `public.folder` to the app for all roles.
 
 # Finder: disable window animations and Get Info animations. Setup scripts also
 # set the key `OpenWindowAnimation` to `false`: no system binary of macOS 27.3.1
@@ -343,7 +346,10 @@ restart = ["Finder"]
 # Option-Command-O, `@~o`, and `Tags...`, with three periods, gets
 # Option-Command-T, `@~t`. On macOS 27.3.1, `MenuBar.nib` of Finder holds both
 # titles, and spells the second one `Tags…`, with the ellipsis character U+2026.
-# No test checked whether a title with three periods matches it.
+# In a test app on that version, a key `Tags...` of `NSUserKeyEquivalents` in
+# the global domain gave Option-Command-T to a menu item titled `Tags…`, and a
+# key `Tags…` gave it to an item titled `Tags...`. An item titled `Tags` or
+# `Plum` got no shortcut.
 #
 # A setup of December 2026 sets `AppleDisableTagBasedIconTinting` of the global
 # domain to `true`, so that the tags of a folder do not tint its icon. Finder and
@@ -469,10 +475,13 @@ roles = ["owner"]
 # `skip-verify-remote` of `com.apple.frameworks.diskimages` to `true`, to skip
 # the check of a disk image when it opens. No system binary of macOS 27.3.1
 # carries the last two. `skip-verify` is in several system binaries, like
-# `storagekitd`, `asr` and the shared cache: no test checked what it changes. A
-# pull request of 2016 also writes `skip-idme` there: a scan cannot tell for
-# that name of 9 bytes.
-# The manual page of `hdiutil` of that version names the three keys, and
+# `storagekitd`, `asr` and the shared cache. On that version, with `skip-verify`
+# at `true` in the domain of the account, `hdiutil attach -verbose` of a
+# compressed image printed no line of its checksum check. Without the key, it
+# checked the checksums, then stored the attribute
+# `com.apple.diskimages.recentcksum` on the image. A pull request of 2016 also
+# writes `skip-idme` there: a scan cannot tell for that name of 9 bytes. The
+# manual page of `hdiutil` of that version names the three keys, and
 # `skip-previously-verified`, as the preferences of `-[no]verify` of
 # `hdiutil attach`. It says that by default, `attach` checks an image that holds
 # checksums. It stores an attribute on an image that it checked and can write,
@@ -494,8 +503,10 @@ roles = ["owner"]
 # with no `.dmg` extension, with `failed to mount - not recognized`. On macOS
 # 27.3.1, `hdiutil` carries the message
 # `"%s" was not recognized as a valid disk image by probe call.`, and the same
-# for a fast and a slow probe call. No test checked whether the extension
-# changes the probe.
+# for a fast and a slow probe call. On that version, `hdiutil attach` mounted a
+# compressed UDIF image with no extension. It refused a raw image of the format
+# UDTO with no extension, with `attach failed - image not recognized`, and
+# mounted the same file under a name that ends in `.cdr`.
 #
 # A setup script of 2026 pipes `yes` into `hdiutil attach`. It says that without
 # an answer, the attach of a disk image with a license agreement fails with no
@@ -504,7 +515,11 @@ roles = ["owner"]
 # agreement, which ends in `| fmt | ${PAGER:-more}`. The manual page of
 # `hdiutil` names neither. A setup script of 2022 runs
 # `yes | PAGER=cat hdiutil attach`, so that `cat` shows the text in place of
-# `more`: no test checked it.
+# `more`. On that version, with its output to a file, `hdiutil attach` of an
+# image with an agreement printed the text. With no input, it then printed
+# `hdiutil: attach canceled` and exited with 1. With `yes` piped in, it mounted
+# the image, with or without `PAGER=cat`. No test checked a terminal as the
+# output.
 #
 # A report of 2013 on a configuration tool says that `hdiutil mount -plist`
 # exited with 1 for such an image, with no terminal: it printed the text of the
@@ -518,8 +533,10 @@ roles = ["owner"]
 # `hdiutil attach {image} -nobrowse -quiet`, then looks for the mount point in
 # the output. The manual page of `hdiutil` of macOS 27.3.1 says that `-quiet`
 # closes the standard output and the standard error, so that no mount point is
-# printed. It also says that a program should read the output of `-plist`
-# rather than parse the text. No test checked that install.
+# printed. It also says that a program should read the output of `-plist` rather
+# than parse the text. On that version, `hdiutil attach -nobrowse -quiet`
+# mounted an image and printed nothing, where the same command without `-quiet`
+# printed the mount point. So that install finds no mount point in the output.
 #
 # A setup framework of 2016 to 2026 attaches the disk image of an app with
 # `hdiutil attach -quiet -nobrowse -noautoopen`, and detaches it with
@@ -587,8 +604,10 @@ roles = ["owner"]
 # A setup script of 2022 writes this key in `com.apple.Finder`, with a capital
 # F. On a Mac under macOS 27.3.1, whose volume ignores case,
 # `defaults read com.apple.Finder` printed the keys of `com.apple.finder`, from
-# the one file `com.apple.finder.plist`: no test checked a write under that
-# name.
+# the one file `com.apple.finder.plist`. There,
+# `defaults write com.apple.Finder` added its key to that file, beside the other
+# keys, and `defaults read com.apple.finder` gave it at once and after a restart
+# of `cfprefsd`.
 #
 # A setup script of 2025 sets this key and `SearchRecentsSavedViewStyle` to
 # `clmv`, and says that the second key gives the view of the results of a

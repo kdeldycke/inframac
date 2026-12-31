@@ -131,23 +131,22 @@ roles = ["owner"]
 # Setup scripts set `AppleFontSmoothing` of the global domain to 1 or 2, for
 # subpixel font rendering on screens that Apple did not make. A script of 2026
 # says that macOS 10.14 removed subpixel rendering, and that the key now sets
-# the weight of the strokes. A setup playbook of 2020 gives the key five
-# values: 0 for off, then 1 to 4 for minimal, medium, smoother and strong. A
-# preferences app of 2026 gives it four: 0 for off, then 1 to 3 for light,
-# medium and strong. No test checked them. A report of 2016 on macOS 10.12
-# compared screenshots of each value, in the domain of one app. It says that 1
-# to 3 draw subpixel colors, and that 0 and any value from 4 up draw none. It
-# says that 2 is the default since OS X 10.11, and that 3 was the default
-# before. On OS X 10.11, the General pane holds the box
-# *Use LCD font smoothing when available*. A report on that version found no
-# `AppleFontSmoothing` in the global domain, and `AppleAntiAliasingThreshold` at
-# the value 4. There, a write of 2 in the global domain of the current host
-# showed that box as mixed. The report says that `AppleAntiAliasingThreshold`
-# takes the font size from which text gets antialiasing: no test checked it. A
-# script of 2023 sets the key to 0 in the global domain of the current host, to
-# turn font smoothing off. A setup of
-# 2026 does the same, and deletes the key to turn it on again. It says that an
-# app reads the change when it opens again, and also that the change needs a new
+# the weight of the strokes. A setup playbook of 2020 gives the key five values:
+# 0 for off, then 1 to 4 for minimal, medium, smoother and strong. A preferences
+# app of 2026 gives it four: 0 for off, then 1 to 3 for light, medium and
+# strong. No test checked them. A report of 2016 on macOS 10.12 compared
+# screenshots of each value, in the domain of one app. It says that 1 to 3 draw
+# subpixel colors, and that 0 and any value from 4 up draw none. It says that 2
+# is the default since OS X 10.11, and that 3 was the default before. On OS X
+# 10.11, the General pane holds the box *Use LCD font smoothing when available*.
+# A report on that version found no `AppleFontSmoothing` in the global domain,
+# and `AppleAntiAliasingThreshold` at the value 4. There, a write of 2 in the
+# global domain of the current host showed that box as mixed. The report says
+# that `AppleAntiAliasingThreshold` takes the font size from which text gets
+# antialiasing: no test checked it. A script of 2023 sets the key to 0 in the
+# global domain of the current host, to turn font smoothing off. A setup of 2026
+# does the same, and deletes the key to turn it on again. It says that an app
+# reads the change when it opens again, and also that the change needs a new
 # login: no test checked which one holds. A script of 2015 sets it to 0 in
 # `com.apple.Terminal`, the domain of Terminal alone, against blurred text.
 # Setup scripts also carry a command that sets `AppleHighlightColor` to three
@@ -155,11 +154,14 @@ roles = ["owner"]
 # 2025 adds the word `Other` after them, for a color of its own. A script of
 # 2026 writes the name `Purple` there, after `0.968627 0.831373 1.000000`. The
 # shared cache of macOS 27.3.1 carries both keys, and `screencapture` the
-# second: no test checked what they change. A command-line tool of 2019 also
-# writes the three numbers to `AppleOtherHighlightColor` of
-# `com.apple.systempreferences`. On macOS 27.3.1, the Appearance pane of System
-# Settings and its extension of intents carry that key: no test checked which
-# domain they read.
+# second. On that version, a test app took the color of selected text from
+# `AppleHighlightColor`. With no key, the color was a light blue. The three
+# numbers of red gave red, and the same numbers with `Other` gave a light red.
+# With `Purple`, the numbers of the script and those of green gave the same
+# light purple. A command-line tool of 2019 also writes the three numbers to
+# `AppleOtherHighlightColor` of `com.apple.systempreferences`. On macOS 27.3.1,
+# the Appearance pane of System Settings and its extension of intents carry that
+# key: no test checked which domain they read.
 #
 # On macOS 10.15, the General pane of System Preferences holds the box
 # *Use font smoothing when available*. A setup tool of 2020 for that version
@@ -224,8 +226,11 @@ roles = ["owner"]
 # `~/Library/Colors`. On macOS 27.3.1, `/System/Library/Colors` holds
 # `Apple.clr`, `Crayons.clr` and `System.clr`. The shared cache carries that
 # path beside the error `NSColorList could not parse color list file %@`, and
-# `/Library/Colors` beside `Failed to save image palette.` No test checked
-# that the Colors window of apps lists the files of `~/Library/Colors`.
+# `/Library/Colors` beside `Failed to save image palette.` On that version, a
+# test app saved a color list there as `Kiwi.clr` with `NSColorList`, and
+# `availableColorLists` then listed it beside the lists of the system. That
+# method did not list a copy of `Crayons.clr` there, which is a folder on that
+# version. No test opened the Colors window.
 
 # Set sidebar icon size to medium: 1 sets it to small, and 3 to large. The
 # Appearance pane of macOS 27.3.1 carries this key. A preferences app of 2026
@@ -437,8 +442,10 @@ roles = ["admin", "guest"]
 # A command-line tool of 2025 writes and reads `ReduceTransparency`, with an
 # uppercase `R`, in this domain. On macOS 27.3.1, the shared cache carries that
 # name too, while the Dock, MenuBarAgent, App Store, Weather and the shared
-# cache carry `reduceTransparency`: no test checked whether the uppercase name
-# changes anything.
+# cache carry `reduceTransparency`. On that version,
+# `accessibilityDisplayShouldReduceTransparency` of `NSWorkspace` in a test app
+# was `true` with `reduceTransparency` at `true`, and `false` with
+# `ReduceTransparency` at `true` alone.
 #
 # On macOS 26.1, Apple added a choice of Clear or Tinted for Liquid Glass, and
 # on macOS 27, a slider from ultraclear to fully tinted. A report says that on
@@ -555,10 +562,13 @@ roles = ["admin"]
 # `SelectedVoiceID` at 184844483 and `SelectedVoiceName`. On macOS 27.3.1, the
 # shared cache carries the first two keys, and no system binary carries
 # `SelectedVoiceName`, so a write of it changes nothing. An account of that
-# version held no `com.apple.speech.voice.prefs` domain: no test checked the
-# other two keys. The same script turns on the keyboard shortcut of Speak
-# selection: see the notes of `com.apple.accessibility.AXVisualSupportAgent` on
-# the services page.
+# version held no `com.apple.speech.voice.prefs` domain, and its default voice
+# was Samantha. After a write of the three keys, and after a write of
+# `SelectedVoiceID` at 1, the default voice of `NSSpeechSynthesizer` stayed
+# Samantha, so that test could not tell. No test checked the keys with the
+# creator and the ID of another voice. The same script turns on the keyboard
+# shortcut of Speak selection: see the notes of
+# `com.apple.accessibility.AXVisualSupportAgent` on the services page.
 
 # Setup scripts set three keys of the global domain that change the look of
 # macOS 26. A report on that version says what each one does, and that an app
@@ -1345,7 +1355,11 @@ roles = ["base"]
 #
 # A setup script of December 2026 writes this key, and the keys of the smart
 # quotes, the smart dashes and the spelling correction. It says that they apply
-# after a new login: no test checked it.
+# after a new login. On macOS 27.3.1, a test app that started after a write of
+# these four keys at `false` read `false` for each, with no new login. In a test
+# app that ran already, `NSSpellChecker` gave the new values of the smart dashes
+# and of the spelling correction within 10 seconds. No test checked a text field
+# that was open at the time of the write.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticCapitalizationEnabled"
@@ -1359,7 +1373,9 @@ roles = ["owner"]
 # says that this setting writes this key and
 # `NSAutomaticQuoteSubstitutionEnabled`: no test checked it. A pull request of
 # 2016 also writes `WebAutomaticDashSubstitutionEnabled` in the global domain.
-# The shared cache of macOS 27.3.1 carries that key: no test checked it.
+# The shared cache of macOS 27.3.1 carries that key. On that version, a new
+# `WebView` took its smart dashes from that key when the key was set, and from
+# `NSAutomaticDashSubstitutionEnabled` when it was not.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticDashSubstitutionEnabled"
@@ -1415,8 +1431,11 @@ roles = ["owner"]
 # then adds each replacement as a dictionary with `on` at 1, `replace` and
 # `with`. On a Mac under macOS 27.3.1, each item of that key held these three
 # keys, and `~/Library/KeyboardServices` held the database
-# `TextReplacements.db`. The shared cache carries the key: no test checked which
-# of the two the text system reads.
+# `TextReplacements.db`. The shared cache carries the key. In an account of that
+# version with no `~/Library/KeyboardServices`, `NSSpellChecker` took its
+# replacements from this key: an item for `kw` took the place of the default
+# list, like `(c)` to `©`. No test checked an account that holds
+# `TextReplacements.db`.
 #
 # A dotfiles repository of 2013 saved and restored `NSUserReplacementItems` of
 # the global domain with `PlistBuddy`, in
@@ -1425,8 +1444,9 @@ roles = ["owner"]
 # that iCloud syncs the text replacements. The shared cache of macOS 27.3.1
 # carries `NSUserReplacementItems` and `NSUserReplacementItemsEnabled`, beside
 # `NSUserDictionaryReplacementItems` and
-# `NSUserDictionaryReplacementItemsEnabled`: no test checked which key the text
-# system reads.
+# `NSUserDictionaryReplacementItemsEnabled`. On that version, in an account with
+# no `~/Library/KeyboardServices`, `NSSpellChecker` ignored an item of
+# `NSUserReplacementItems`.
 
 # A setup script of 2016 sets `WebAutomaticTextReplacementEnabled` of the global
 # domain to `true`, and says that it turns on text replacement almost
