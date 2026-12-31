@@ -1744,15 +1744,20 @@ roles = ["workstation"]
 #
 # On macOS 27.3.1, the manual page of `/usr/libexec/java_home` says that `-v`
 # filters the installed JVMs by version, and that with no match the command
-# prints the path of the default JVM, unless `-F` is given. A setup of 2026
-# sets `JAVA_HOME` from `java_home -v 11.0.17` in its `.zshrc`, with no `-F`: on
-# a Mac with another JDK and none of that version, the variable then names the
-# other JDK. No test checked it.
+# prints the path of the default JVM, unless `-F` is given. A setup of 2026 sets
+# `JAVA_HOME` from `java_home -v 11.0.17` in its `.zshrc`, with no `-F`: on a
+# Mac with another JDK and none of that version, the variable then names the
+# other JDK. On a server under macOS 27.3.1 with Temurin 21 alone,
+# `java_home -v 11.0.17` printed the path of that JDK and exited with 0. With
+# `-F`, it printed `Unable to locate a Java Runtime that supports (null).` and
+# exited with 1.
 #
 # A setup script of 2026 for macOS 26.0.1 says that a call of `java_home` in
-# `.zshrc` adds about 100 ms to the start of each shell. No test checked it
-# with a JDK. On a Mac under macOS 27.3.1 with no JDK, `java_home` took 6.5 ms,
-# the median of 11 runs, and `/usr/bin/true` took 1.8 ms.
+# `.zshrc` adds about 100 ms to the start of each shell. On a Mac under macOS
+# 27.3.1 with no JDK, `java_home` took 6.5 ms, the median of 11 runs, and
+# `/usr/bin/true` took 1.8 ms. On a server under that version with Temurin
+# 21.0.13.1, `java_home` took 10.9 ms, the median of 11 runs, and
+# `/usr/bin/true` took 2.3 ms.
 #
 # On macOS 27.3.1, `pkgutil --file-info` says that
 # `/Library/Java/JavaVirtualMachines`, a folder of root with the mode 755, comes
@@ -1766,15 +1771,20 @@ roles = ["workstation"]
 # On macOS 27.3.1, the manual page of `java_home` says that `JAVA_VERSION` in
 # the environment filters the JVMs by version, as `-v` does. A dotfiles
 # repository of 2025 exports `JAVA_VERSION=17` from `~/.zshenv`, to make Java 17
-# the default version. No test checked the variable with a JDK.
+# the default version. On a server under that version with Temurin 17 and 21,
+# `JAVA_VERSION=17` made `java_home` print the path of Java 17, and
+# `/usr/bin/java` run Java 17. Without the variable, both gave Java 21. With a
+# version that no JDK had, `java_home` printed the default JDK, as `-v` does.
 #
 # A setup guide of 2024 shows the output of `java_home --verbose`: it lists a
 # JDK in the `~/Library/Java/JavaVirtualMachines` folder of the account, next to
 # one in `/Library/Java/JavaVirtualMachines`. On macOS 27.3.1, the manual page
 # of `java_home` names neither folder. It says that `--verbose` writes its list
 # to standard error, and that `--xml` prints the matching JVMs and their
-# properties as a property list in XML. No test checked a JDK in the folder of
-# the account.
+# properties as a property list in XML. On a server under that version,
+# `java_home -V` listed a copy of Temurin 17 in that folder of the account, next
+# to the JDKs of `/Library/Java/JavaVirtualMachines`. `java_home -v 17` gave the
+# copy of the account, not the JDK of the same version in `/Library`.
 #
 # On macOS 27.3.1, `/usr/libexec/java_home` and 36 Java commands of `/usr/bin`,
 # like `java` and `javac`, are hard links to one binary. The caveats of the
