@@ -1255,7 +1255,11 @@ roles = ["workstation"]
 # `~/.bashrc`, and added `/usr/local/bin` to it, for `mosh`, which starts its
 # server with a command over SSH. On macOS 27.3.1, the manual page of bash says
 # that bash reads `~/.bashrc` when it finds that the remote shell daemon started
-# it: no test checked this under `sshd`.
+# it. In a test over SSH on that version, a `bash -c` that set `SHLVL` to 1, as
+# the first shell of a session does, read `~/.bashrc`. It did so when
+# `SSH_CLIENT` or `SSH2_CLIENT` was set, even with its input from `/dev/null`,
+# and not without these variables. A nested bash did not read the file. `sshd`
+# gave the command a pipe as its input, not a socket.
 #
 # On macOS 27.3.1, an app runs as a job of `launchd` in the `gui/{uid}` domain,
 # with a label like `application.com.apple.Terminal.{n}.{n}`. For Terminal and
@@ -1313,16 +1317,18 @@ roles = ["workstation"]
 # `launchd` would give them. An app of 2026 sets the variables of its list with
 # `launchctl setenv`. It says that they do not survive a restart, so it sets
 # them again from a LaunchAgent at each login. It also says, with no version of
-# macOS, that `launchctl` cannot set a `DYLD_*` variable, as SIP strips them.
-# On macOS 27.3.1, `launchd` logs
+# macOS, that `launchctl` cannot set a `DYLD_*` variable, as SIP strips them. On
+# macOS 27.3.1, `launchd` logs
 # `Caller not allowed to perform action: {process}.{pid}, action = {action}, code = 1: Operation not permitted`
-# when it refuses a request, with an action like `service enumeration`.
-# Beside the names of such actions, `launchd` carries
-# `set dyld environment variable` and
+# when it refuses a request, with an action like `service enumeration`. Beside
+# the names of such actions, `launchd` carries `set dyld environment variable`
+# and
 # `set system environment variable with System Integrity Protection enabled`.
-# `launchctl` carries `Could not set environment: %d: %s`. No test checked
-# whether the variables survive a restart, or which callers `launchd` lets set
-# a `DYLD_*` variable.
+# `launchctl` carries `Could not set environment: %d: %s`. In a test on macOS
+# 27.3.1, with the file system protections of SIP off, an account set
+# `DYLD_PROBE` in its own domain with no error. Two jobs that `launchd` then
+# started had it, `/bin/sh` among them. No test checked a restart, a Mac with
+# all of SIP on, or the domain of the system.
 #
 # The same manual page says that `launchd` no longer runs the subcommands of
 # `/etc/launchd.conf` at startup, for security reasons. It also says that
@@ -1861,7 +1867,8 @@ roles = ["workstation"]
 # `java_home -v 17` each printed `Unable to locate a Java Runtime.`, then
 # `Please visit http://www.java.com for information on installing Java.`, on
 # standard error, and exited with 1. A `JAVA_HOME` set from `java_home -v 17`
-# in zsh was then empty. No test checked whether a window opens.
+# in zsh was then empty. In the session of an account, `java -version` opened
+# no window and no alert in the next 5 seconds.
 # A hardening tool of 2016 for OS X 10.11 identifies the wrapper of macOS by
 # the target of `/usr/bin/java`, a link to
 # `/System/Library/Frameworks/JavaVM.framework/Versions/Current/Commands/java`.

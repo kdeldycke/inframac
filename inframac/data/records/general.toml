@@ -571,10 +571,13 @@ roles = ["admin", "guest"]
 # that held no such key. When on, the switch wrote `true` to the key.
 
 # A setup script of 2014 sets `increaseContrast` of `com.apple.universalaccess`
-# to `true`, for high contrast on OS X 10.10. On macOS 27.3.1, the Dock,
-# App Store, Weather and the shared cache carry that key. The Display settings
-# of the Accessibility pane offer *Increase contrast*: no test checked which
-# keys that switch writes.
+# to `true`, for high contrast on OS X 10.10. On macOS 27.3.1, the Dock, App
+# Store, Weather and the shared cache carry that key. The Display settings of
+# the Accessibility pane offer *Increase contrast*. On a server under macOS
+# 27.3.1, the switch wrote `increaseContrast` of `com.apple.universalaccess`,
+# `true` when on and `false` when off. It wrote no key to
+# `com.apple.Accessibility` or to the global domain. With the switch on,
+# `NSWorkspace` reported increased contrast.
 
 # Show borders for the `admin` accounts: with the black wallpaper and the
 # reduced transparency, a plain look for an account that serves maintenance
@@ -606,8 +609,9 @@ roles = ["admin"]
 # 27.3.1, the strings of the Accessibility pane give that title to
 # `photosensitiveMitigation`, and its binary imports
 # `_AXSPhotosensitiveMitigationSetEnabled` of libAccessibility. The shared cache
-# carries `PhotosensitiveMitigation`: no test checked which key the switch
-# writes. No system binary carries `reduceLuminance`, so a write of it changes
+# carries `PhotosensitiveMitigation`. On a server under macOS 27.3.1, the switch
+# wrote that key to `com.apple.Accessibility`, as an integer: 1 when on and 0
+# when off. No system binary carries `reduceLuminance`, so a write of it changes
 # nothing.
 
 # A setup script of 2020 sets the system voice to Samantha with three keys of
@@ -635,10 +639,15 @@ roles = ["admin"]
 #   write changes nothing there.
 # - `NSConvolutionOverride1` at 10 makes the corners of the windows smaller,
 #   close to those of macOS 15. Chrome, Brave and some Electron apps ignore it.
-#   A setup script of 2026 for macOS 27 says that the value 0 gives the
-#   default radius of 20. The shared cache of macOS 27.3.1 carries the key, and
+#   A setup script of 2026 for macOS 27 says that the value 0 gives the default
+#   radius of 20. The shared cache of macOS 27.3.1 carries the key, and
 #   `NSConvolutionOverride2`, beside the strings of the window frame of AppKit,
-#   like `_cornerRadiusForWindowType:window:`. No test checked what they change.
+#   like `_cornerRadiusForWindowType:window:`. On a server under macOS 27.3.1, a
+#   test app started after each write. With `NSConvolutionOverride1` at 10, its
+#   windows had smaller corners, and at 30 larger ones. This held for a window
+#   with a title bar, a toolbar or a sidebar. The value 0 drew the same corners
+#   as no key. `NSConvolutionOverride2` at 10, 30 or 40 changed no pixel of
+#   these windows.
 # - `NSMenuEnableActionImages` at `false` removes the icons that macOS 26 adds
 #   to the items of the menus. Some apps ignore it. No system binary of macOS
 #   27.3.1 carries that key, so the write changes nothing there.
@@ -646,18 +655,25 @@ roles = ["admin"]
 # A setup script of 2026 also sets `NSSolariumWindowTabs` of the global domain
 # to `false`, to turn off the Liquid Glass look of the tabs of a window. The
 # shared cache of macOS 27.3.1 carries that key beside the keys of the tab bar
-# of AppKit, like `NSTabBarDetachTabOnMouseDown`: no test checked it.
+# of AppKit, like `NSTabBarDetachTabOnMouseDown`. On a server under macOS
+# 27.3.1, a test app started after a write of `false`. Its tab bar showed flat
+# tabs split by a line, in place of the rounded tabs of the default. Reduce
+# transparency did not change this result.
 #
 # A report of July 2026 on macOS 26 sets
 # `NSSplitViewItemGlassMinimumCornerRadius` of the global domain to a float,
-# like 19, for the radius of the corners of a floating sidebar. The shared
-# cache of macOS 27.3.1 carries that key: no test checked it.
+# like 19, for the radius of the corners of a floating sidebar. The shared cache
+# of macOS 27.3.1 carries that key. On a server under that version, the sidebar
+# of a test window did not float, with Reduce transparency on or off. Values of
+# 2 and 40 changed no pixel of that window. No test checked a sidebar that
+# floats.
 #
 # A report of November 2020 on macOS 11 sets
 # `NSWindowSupportsAutomaticInlineTitle` of the global domain to `false`, to
-# bring back the old title bar of the windows. On macOS 27.3.1, the shared
-# cache holds a function of that name, but no system binary carries the key as
-# a string: no test checked whether the write changes anything.
+# bring back the old title bar of the windows. On macOS 27.3.1, the shared cache
+# holds a function of that name, but no system binary carries the key as a
+# string. On a server under that version, a write of `false` changed no pixel of
+# a test window with a toolbar. The window kept its title in the toolbar.
 
 # No Live Text for the `admin` and `guest` accounts, which select no text in
 # images. On macOS 27.2.1, the switch of Language & Region writes this key, and
@@ -1559,12 +1575,16 @@ roles = ["admin", "guest"]
 # to 0. On macOS 27.3.1, the shared cache carries that key beside
 # `com.apple.sound.beep.volume` and the name of the function
 # `CGDisplayDefaultVisualBell`. The Audio settings of Accessibility offer *Flash
-# the screen when an alert sound occurs*: no test checked whether that switch
-# writes the key.
+# the screen when an alert sound occurs*. On a server under macOS 27.3.1, that
+# switch wrote the key as an integer, 1 when on and 0 when off. It also wrote
+# `flashScreen` of `com.apple.universalaccess`, a boolean.
 #
 # A setup script of 2025 sets `com.apple.sound.beep.volume` to 0.6065307, and
 # says that this value puts the *Alert volume* slider of Sound settings at about
-# half: no test checked which values the slider writes.
+# half. On a server under macOS 27.3.1, that value put the slider at half. A
+# value of 0.25 put it at the left end, as 0 did. Clicks on the slider wrote 0
+# at its left end and 1 at its right end. Between them, a click near a quarter
+# wrote 0.4567282, near half 0.5921075, and near three quarters 0.7676147.
 #
 # A setup script of 2026 sets `com.apple.sound.beep.volume` to 0, to turn off
 # the chime at startup. On macOS 27.3.1, the binary of the Sound settings
