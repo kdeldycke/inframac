@@ -714,9 +714,13 @@ roles = ["admin", "guest"]
 # pane holds *Dim widgets on desktop* and no *Widget style*. The Appearance pane
 # of that version offers *Icon & widget style*, with *Default*, *Dark*, *Clear*
 # and *Tinted*. Desktop & Dock and Notification Center carry `widgetAppearance`
-# of `com.apple.widgets`: no test checked what its values do. A setup of 2026
-# sets `AppleWidgetStyle` to `automatic` in the global domain. No system binary
-# of macOS 27.3.1 carries that key, so the write changes nothing there.
+# of `com.apple.widgets`. On a server under that version, the key held the
+# choice of *Dim widgets on desktop*, in Desktop & Dock. A click on *Always*
+# wrote 0, a click on *Never* wrote 1, and a click on *Automatically* wrote 2.
+# With no key or with 3, the pane showed *Automatically*. No test checked the
+# look of the widgets. A setup of 2026 sets `AppleWidgetStyle` to `automatic` in
+# the global domain. No system binary of macOS 27.3.1 carries that key, so the
+# write changes nothing there.
 #
 # A setup script of 2026 sets `ShowAddSheetOnboardingBanner` of
 # `com.apple.widgets` to `false`, to turn off a banner of the widgets. On macOS
@@ -728,21 +732,33 @@ roles = ["admin", "guest"]
 # click on the wallpaper no longer moves the windows away to show the desktop.
 # On macOS 27.3.1, the shared cache carries the key, and System Settings >
 # Desktop & Dock offers *Always* and *Only in Stage Manager* for *Click
-# wallpaper to show desktop*. On macOS 14.0, that pane names it *Click
-# wallpaper to reveal desktop*. A dotfiles repository of 2026 says that `false`
-# stands for *Only in Stage Manager*. A setup tool of May 2026 says that
-# `false` is the default from macOS 14: no test checked it.
+# wallpaper to show desktop*. On macOS 14.0, that pane names it *Click wallpaper
+# to reveal desktop*. A dotfiles repository of 2026 says that `false` stands for
+# *Only in Stage Manager*. A setup tool of May 2026 says that `false` is the
+# default from macOS 14. On a server under macOS 27.3.1, the pane showed
+# *Always* with no key or with `true`. It showed *Only in Stage Manager* with
+# `false`. A click on *Always* wrote `true`, and a click on *Only in Stage
+# Manager* wrote `false`. With `true`, a click on the wallpaper moved the
+# windows away. With `false` and Stage Manager off, the windows stayed in place.
 
 # A setup script of 2026 sets `GloballyEnabled` of `com.apple.WindowManager` to
 # `false`, to turn Stage Manager off. On macOS 27.3.1, WindowManager carries
 # `setStageManagerGloballyEnabled`, and a scan cannot tell for a key of 15
-# bytes. On a laptop under that version, the domain held no such key: no test
-# checked what it changes. The `DefaultShortcutsTable.xml` of the Keyboard
+# bytes. On a laptop under that version, the domain held no such key. On a
+# server under that version, a write of `true` turned Stage Manager on at once,
+# with no restart of WindowManager. A write of `false` or a delete of the key
+# turned it off at once. The `DefaultShortcutsTable.xml` of the Keyboard
 # settings lists a shortcut 222 for Stage Manager, with no key by default.
 #
 # A setup of 2024 sets `GloballyEnabledEver` to `true` beside it. The shared
 # cache of macOS 27.3.1 carries that key among other keys of WindowManager, like
-# `HideDesktop` and `EnableTilingByEdgeDrag`: no test checked what it changes.
+# `HideDesktop` and `EnableTilingByEdgeDrag`. On a server under that version,
+# Desktop & Dock offers a switch for Stage Manager. While the key was missing, a
+# click on it showed an introduction sheet. Its *Turn On Stage Manager* button
+# wrote 1 to `GloballyEnabled` and `GloballyEnabledEver`. Its *Not Now* button
+# wrote 0 to `GloballyEnabled` alone. With `GloballyEnabledEver` at `true`, the
+# switch turned Stage Manager on with no sheet. A write of `GloballyEnabled`
+# with `defaults` showed no sheet either.
 #
 # A pull request of July 2023 says that on a beta of macOS 14, a change of
 # `GloballyEnabled` from 1 to 0 with `defaults` turned Stage Manager off, and
@@ -756,7 +772,11 @@ roles = ["admin", "guest"]
 # macOS 27.3.1 carries the first key. On that version, Desktop & Dock offers
 # *Show recent apps in Stage Manager* and *Show windows from an application*,
 # with *All at Once* and *One at a Time*. On a laptop under that version, the
-# domain held both keys at 1: no test checked which setting writes each key.
+# domain held both keys at 1. On a server under that version, *Show windows from
+# an application* wrote `AppWindowGroupingBehavior`: 0 for *One at a Time* and 1
+# for *All at Once*. *Show recent apps in Stage Manager* wrote `AutoHide`,
+# `false` when on and `true` when off. With neither key, the pane showed *All at
+# Once* and the switch on, and it wrote both keys with these values.
 
 # A black wallpaper, on every space and display and for new ones, instead of a
 # picture or a moving landscape that `WallpaperAgent` renders. The value is what
@@ -901,7 +921,13 @@ tested = { "27.2.1" = "works", "27.3.1" = "works" }
 # still follows the light and dark mode. It also says that macOS keeps each
 # picture by its path, so that a new file at the same path still shows the old
 # picture. So it puts its pictures in a folder whose path changes with their
-# content. No test checked it.
+# content. On a server under macOS 27.3.1, a test app set pictures with
+# `setDesktopImageURL(_:for:options:)`, below. A second call with a new file at
+# the same path kept the old picture, also after `killall cfprefsd`. A call with
+# a new name changed the picture. A call with the first path then showed its new
+# file. The call stored `Sonoma.heic` with the provider
+# `com.apple.wallpaper.choice.image`. After a switch to dark mode, the screen
+# kept its light frame. No test checked System Events.
 #
 # A first-login app of 2026 names three kinds of dynamic pictures. One holds a
 # light and a dark frame, and one holds frames by time of day. The third follows
@@ -925,8 +951,11 @@ tested = { "27.2.1" = "works", "27.3.1" = "works" }
 # 27.0. System Settings > Wallpaper then named the picture after the app, a
 # report says. Its maintainer said that the call gives macOS no other name. On
 # macOS 27.2.1, a report says, a program that is not an app keeps the file name.
-# It did so even from inside `Contents/Resources` of an app. No test checked
-# these claims.
+# It did so even from inside `Contents/Resources` of an app. On a server under
+# macOS 27.3.1, the Wallpaper pane showed the file name with no extension, in
+# four tests. A command-line tool and an app that `open` started set a picture
+# each. The same tool in `Contents/Resources` of the app set a third. The app
+# then set a picture inside its own bundle.
 #
 # A reply of December 2020 says that this call needs no access of Privacy &
 # Security. A read of the picture through Finder needs the access to send Apple
@@ -1013,8 +1042,13 @@ tested = { "27.2.1" = "works", "27.3.1" = "works" }
 # A setup script of 2013 sets the picture with the `Background` dictionary of
 # `com.apple.desktop`, whose `default` entry holds `ImageFilePath`. On macOS
 # 27.3.1, `WallpaperAgent` carries `com.apple.desktop` beside
-# `override-picture-path`, the key of the profile above: no test checked a
-# `Background` written this way.
+# `override-picture-path`, the key of the profile above. On a server under that
+# version, a test wrote a `Background` with a solid color. It then moved the
+# store aside and restarted the agent. The agent showed the default aerial, not
+# the color. A delete of `SonomaFirstRunMigrationPerformed` and
+# `StoreIndexMigrationVersion` in `com.apple.wallpaper` made the agent run its
+# migration, with the same result. Its log named `com.apple.desktop` only to
+# check that `override-picture-path` was not forced.
 #
 # A dotfiles repository of 2024 holds, commented out, a write of
 # `SystemWallpaperURL` in `com.apple.wallpaper`: the file URL of an aerial video
@@ -1062,10 +1096,16 @@ tested = { "27.2.1" = "works", "27.3.1" = "works" }
 # Preferences: it writes their paths in `UserFolderPaths` of the
 # `DSKDesktopPrefPane` dictionary of `com.apple.systempreferences`, with
 # PlistBuddy. On macOS 27.3.1, `WallpaperAgent` carries
-# `com.apple.systempreferences` and `DSKDesktopPrefPane`, beside log messages
-# of a migration, like `Unable to migrate aerial`, and the provider
+# `com.apple.systempreferences` and `DSKDesktopPrefPane`, beside log messages of
+# a migration, like `Unable to migrate aerial`, and the provider
 # `com.apple.wallpaper.choice.image-folder`. Its code also builds the name
-# `UserFolderPaths`. No test checked what the agent migrates.
+# `UserFolderPaths`. On a server under that version, a test wrote a folder there
+# and made the agent run its migration, as for `Background` above. The agent
+# looked for `~/Library/Application Support/Dock/desktoppicture.db`, which did
+# not exist. Then `ChoiceRequests.ImageFolders` of the image extension of the
+# wallpaper held no folder. The strings of the agent also hold
+# `Migrated folder shuffle choice`. No test checked a migration from that
+# database.
 #
 # The to-do list of a setup script of 2021 sets the picture of the FileVault
 # screen another way. It reads the name of the version of macOS from the title
@@ -1117,12 +1157,15 @@ tested = { "27.2.1" = "works", "27.3.1" = "works" }
 # `TALAppsToRelaunchAtLogin`. On a desktop under that version, that ByHost file
 # of an account held no key: no test checked the hook.
 #
-# On macOS 27.3.1, `loginwindow` keeps the apps to open again in the file
-# `persistentApps`, so spelled, of the group container
-# `group.com.apple.loginwindow.persistent-apps`: an XML property list with the
-# bundle ID and the path of each app. A new `guest` account had no
-# `com.apple.loginwindow` file in `~/Library/Preferences/ByHost`. A logout with
-# this record wrote the list with no app.
+# On macOS 27.3.1, `loginwindow` keeps the apps to open again in a file of the
+# group container `group.com.apple.loginwindow.persistent-apps`, whose name
+# spells `persistentApps` with an `a` in place of the second `e`: an XML
+# property list with the bundle ID and the path of each app. A new `guest`
+# account had no `com.apple.loginwindow` file in `~/Library/Preferences/ByHost`.
+# A logout with this record wrote the list with no app. In another account, the
+# file held Terminal and Finder, and `loginwindow` rewrote it during the
+# session, before any logout. At the next login, `loginwindow` did not use a
+# `TALAppsToRelaunchAtLogin` written to the ByHost file.
 #
 # A setup script of 2023 makes these ByHost files belong to root, with the mode
 # 000, so that the account can no longer read or write them: no test checked it.
@@ -1327,11 +1370,17 @@ tested = { "27.3.1" = "ignored" }
 # forced to quit, or when that save is on for the whole system in System
 # Settings. A setup playbook of 2026 sets `always`.
 #
-# Setup scripts also set `ApplePersistenceIgnoreState` of `com.apple.Preview`
-# to `YES`, so that Preview opens a file without the files of its last session.
-# A setup script of 2020 sets it in `com.apple.dt.Xcode`, so that Xcode does
-# not open its last project again. The shared cache of macOS 27.3.1 carries
-# that key: no test checked it.
+# Setup scripts also set `ApplePersistenceIgnoreState` of `com.apple.Preview` to
+# `YES`, so that Preview opens a file without the files of its last session. A
+# setup script of 2020 sets it in `com.apple.dt.Xcode`, so that Xcode does not
+# open its last project again. The shared cache of macOS 27.3.1 carries that
+# key. A test on a server under that version set `NSQuitAlwaysKeepsWindows` to
+# `true`. After a stop with `SIGTERM` and a new start, Preview showed no window.
+# After a quit and a new start, it showed its last picture again. With
+# `ApplePersistenceIgnoreState` at `YES` in its domain, a new start showed no
+# window. Preview then opened a second picture and quit. After a delete of the
+# key, a new start showed the first picture. So Preview kept its old state while
+# the key was set, and saved no new one. No test checked Xcode.
 #
 # A preferences app of 2026 also lists `NSQuitAlwaysKeepsWindow` of the global
 # domain, with no `s` at the end. No system binary of macOS 27.3.1 carries that
@@ -1354,8 +1403,11 @@ roles = ["owner"]
 # Setup scripts set `UseUNC` of this domain to `true`, so that a crash shows a
 # notification in place of a dialog. On macOS 27.3.1, `ReportCrash` carries that
 # key beside the string `com.apple.crashreporter.reportcrash.unc`.
-# `Problem Reporter` carries it beside the name of this domain. No test checked
-# it.
+# `Problem Reporter` carries it beside the name of this domain. On a server
+# under that version, a test app crashed in a virtual session of Screen Sharing.
+# `ReportCrash` wrote a report each time, and showed no dialog and no
+# notification. This held with no key, with `DialogType` at `crashreport`, and
+# with `UseUNC` at `true`. No test checked a session on the console.
 #
 # On macOS 27.3.1, `ReportCrash` carries `DialogType` right before the strings
 # `none`, `server`, `crashreport` and `developer`. A preferences app of 2026
