@@ -120,7 +120,11 @@ roles = ["owner"]
 # `doubleClickInterval` of `NSEvent` in a test app was 0.5 by default. After a
 # write of 0.8, a new test app still read 0.5, until a logout and a new login of
 # the account. After a removal of the key, 0.8 stayed until the end of that
-# session.
+# session. At each login of an account, also in a virtual session of Screen
+# Sharing, macOS set `HIDClickTime` of `IOHIDSystem`, for the whole Mac, to the
+# value of that account. After a login with the key at 0.8, the test app read
+# 0.8 in each session, also in that of an account without the key. The next
+# login of an account without the key set 0.5 again.
 
 # A setup script of 2015 sets `CGDisableCursorLocationMagnification` of the
 # global domain to `true`, so that a shake of the mouse no longer makes the

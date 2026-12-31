@@ -35,7 +35,12 @@ roles = ["desktop", "owner"]
 # A setup script of 2015 also sets `AutoMarkPromptLines` of `com.apple.Terminal`
 # to `false`, so that Terminal marks no prompt line with a bracket at its left.
 # It says that this mark was broken in each program that uses curses. Terminal
-# of macOS 27.3.1 carries that key: no test checked it.
+# of macOS 27.3.1 carries that key. In a test on that version, with no such key,
+# a Return key press at a prompt gave its line a `[` in the left margin and a
+# `]` in the right one. With `AutoMarkPromptLines` at `false`, written while
+# Terminal ran, Return marked no line. Once the key was gone, Return marked the
+# prompt lines again. In `vi`, Return marked no line, and the line of the `vi`
+# command kept no mark after `vi` quit.
 [[defaults]]
 domain = "com.apple.Terminal"
 key = "ShowLineMarks"
