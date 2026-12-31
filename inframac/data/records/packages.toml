@@ -1461,18 +1461,20 @@ roles = ["desktop"]
 # ```
 #
 # The workstation installs `visual-studio-code`, a cask marked `auto_updates`. A
-# dotfiles repository of November 2026 says that one `brew upgrade` of five
-# such casks, like `google-chrome`, `slack` and `visual-studio-code`, finished
-# none of them. For four, the app stayed in `{version}.upgrading` in the
-# Caskroom, and `/Applications` held an empty folder or nothing in its place.
-# Homebrew did not put the old versions back, and still listed the casks. The
-# repository gives `brew reinstall --cask {cask}` as the repair, as
-# `brew bundle install` installs no cask that Homebrew lists. Homebrew 7.0.22
-# takes each folder of its Caskroom as an installed cask. So a delete of the
-# folder of a cask there, which the same repository runs, makes Homebrew forget
-# the cask and keeps its app. The repository also says that after an upgrade of
-# Google Chrome while it ran, Chrome opened no new tab until it started again.
-# No test checked these claims.
+# dotfiles repository of November 2026 says that one `brew upgrade` of five such
+# casks, like `google-chrome`, `slack` and `visual-studio-code`, finished none
+# of them. For four, the app stayed in `{version}.upgrading` in the Caskroom,
+# and `/Applications` held an empty folder or nothing in its place. Homebrew did
+# not put the old versions back, and still listed the casks. The repository
+# gives `brew reinstall --cask {cask}` as the repair, as `brew bundle install`
+# installs no cask that Homebrew lists. Homebrew 7.0.22 takes each folder of its
+# Caskroom as an installed cask. So a delete of the folder of a cask there,
+# which the same repository runs, makes Homebrew forget the cask and keeps its
+# app. The repository also says that after an upgrade of Google Chrome while it
+# ran, Chrome opened no new tab until it started again. On a server under macOS
+# 27.3.1, a move of the Caskroom folder of `helium-browser` out of the Caskroom
+# made Homebrew 7.0.24 forget the cask, and kept `/Applications/Helium.app`. No
+# test checked an upgrade of such casks, nor Chrome.
 #
 # On a server under macOS 27.3.1 with Homebrew 7.0.24, the `packages` record of
 # `desktop.toml` found `helium-browser` installed while

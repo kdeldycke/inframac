@@ -7,14 +7,19 @@
 # keys like `layouts`. Its binary carries the warning
 # `You have a .amethyst file, which can override in-app preferences. You may encounter unexpected behavior.`
 # A dotfiles repository of 2023 sets the layouts and the shortcuts in
-# `~/.config/amethyst/amethyst.yml`: no test checked whether such a file wins
-# over this record.
+# `~/.config/amethyst/amethyst.yml`. In a test on macOS 27.3.1, such a file with
+# two layouts won over this record: the Layouts menu of Amethyst 0.25.1 listed
+# only these two, and Amethyst wrote them into this key. With the file renamed
+# and the six layouts written back, the menu listed the six. That launch showed
+# the alert `Error loading configuration`, while `~/.config/amethyst` held only
+# the renamed file. With no such folder, a launch showed no alert.
 #
 # The same documentation says that Amethyst creates
 # `~/Library/Application Support/Amethyst/Layouts` at its first launch, and
 # loads each JavaScript file of that folder as a layout, whose key is the name
 # of the file. A dotfiles repository of 2025 puts two layouts there, and names
-# them in the `layouts` of its file.
+# them in the `layouts` of its file. In the same test, the first launch created
+# that folder, empty.
 [[defaults]]
 domain = "com.amethyst.Amethyst"
 key = "layouts"
