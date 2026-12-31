@@ -79,8 +79,11 @@ roles = ["server", "admin"]
 # finds neither `askForPassword` nor `askForPasswordDelay`. It says that the
 # setting moved to a protected domain. It still writes both keys with `defaults`
 # to set the lock. On a server under macOS 27.3.1, a new account held neither
-# key, while `sysadminctl -screenLock status` gave a delay of 300 seconds. No
-# test checked the other claims.
+# key, while `sysadminctl -screenLock status` gave a delay of 300 seconds. The
+# keys stayed absent after `sysadminctl` set a delay of 5 seconds, then no
+# delay. With `askForPassword` at 1 and `askForPasswordDelay` at 0, written with
+# `defaults`, `status` still gave 300 seconds, also after a new login. No test
+# checked the local keychain, the profile or the write as root.
 #
 # A query tool of 2026 reads the delay with `MKBDeviceGetGracePeriod` of the
 # private framework `MobileKeyBag`, called with an empty dictionary. It takes
@@ -101,7 +104,11 @@ roles = ["server", "admin"]
 # the account, without `sudo`. It says that the setting lives in the keychain of
 # the account, and that as root, the change fails or goes to another place. It
 # also says that the answer of `status` for a lock with no delay holds
-# `immediate` or `delay is 0`. No test checked it.
+# `immediate` or `delay is 0`. On a server under macOS 27.3.1, a new account ran
+# that command in its session, with its password. It exited with 0, and `status`
+# then printed `screenLock delay is immediate`. The login keychain of the
+# account kept the same size, modification time and items. No test checked a
+# change as root.
 #
 # A hardening tool of 2026 says that macOS 14 and later ignore the
 # `askForPassword` keys of `com.apple.screensaver`. It runs

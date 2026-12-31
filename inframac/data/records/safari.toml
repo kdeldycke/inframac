@@ -335,8 +335,12 @@ restart = ["Safari"]
 # Safari still ran JavaScript and loaded images with `WebKit2JavaScriptEnabled`
 # and `WebKit2LoadsImagesAutomatically` at `false`.
 # `WebKitPreferences.javaScriptEnabled` and
-# `WebKitPreferences.loadsImagesAutomatically` at `false` stopped both. One run
-# showed it. No test checked what the other 3 keys change.
+# `WebKitPreferences.loadsImagesAutomatically` at `false` stopped both. That was
+# one run. In another test, Safari showed the full text of a truncated line in a
+# tooltip, with `WebKitPreferences.showsToolTipOverTruncatedText` absent. With
+# that key at `false`, it showed none, but still showed the tooltip of a `title`
+# attribute. That was also one run. No test checked what
+# `DefaultBrowserPromptingState2` and `WebKit2TabsToLinks` change.
 #
 # The profile also sets `safariAllowPopups` in this domain. The device
 # management reference of macOS 27.3 lists that key in the restrictions payload,
