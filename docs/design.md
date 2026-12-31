@@ -51,6 +51,10 @@ Each group of the diagram calls these commands, by their absolute path:
 
 `lint-records` also runs `strings` on the controller, to look for each key in the binaries of macOS, and `pack-extension` runs `openssl` there, to sign the zip of an extension release.
 
+```{todo}
+Let `lint-records` judge the keys of 15 bytes or less, which `strings` cannot find. Swift builds such a string in two 64-bit words: its bytes, then `0xE0` plus its length in the last byte. On arm64, a `movz` and up to three `movk` instructions load each word, 16 bits at a time. A scan of these instructions read 11.3 GB of binaries of macOS 27.3 in 17 seconds, and found the key `UserFolderPaths` in the code of `WallpaperAgent`.
+```
+
 Most of these commands ship with macOS, and its version and build stand for theirs. `inframac versions HOST` prints them, with the version of each tool that has one of its own, like `ssh`, `sudo`, Homebrew and mpm.
 
 Some of the commands that ship with macOS take no long option. On macOS 27.3.1, `/bin/mkdir --parents` and `/bin/mv --force` exit 64 with `illegal option -- -`, and a report on macOS 11.6.1 says the same of `rm --force --recursive`. So the scripts of inframac give these commands their short options, like `-p` and `-f`. A dotfiles repository of 2026 gives `install` the options `--owner=root --group=root --mode=0755`, which `/usr/bin/install` refuses the same way. The short form `-g root` fails too, with `install: unknown group root` and the exit code 1: on macOS, the group of ID 0 is `wheel`.

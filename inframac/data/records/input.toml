@@ -16,6 +16,13 @@
 # speeds and the key repeat kept the values of the account before it, across a
 # logout and a new login at the screen: no test checked a restart.
 #
+# ```{todo}
+# On a test Mac, log in at the screen an account that holds no key for the
+# speeds and the key repeat, after a restart. Read whether `hidutil property
+# --get` gives the defaults of macOS or the values of the account before the
+# restart.
+# ```
+#
 # A list of `defaults` commands gives the ten stops of the slider
 # *Tracking speed* of the Mouse settings: 0, 0.125, 0.5, 0.6875, 0.875, 1, 1.5,
 # 2, 2.5 and 3, with 1 as the default. It says that 0 does not stop the

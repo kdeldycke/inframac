@@ -444,6 +444,16 @@ restart = ["Dock"]
 roles = ["server", "admin"]
 
 # A guest of a server, who runs no administration, gets System Settings alone.
+#
+# ```{todo}
+# On a server under macOS 27.3.1, the first login of each new `guest` account
+# wrote the default Dock of macOS over this record, with a question mark for
+# each app that the Mac lacked. A later run of this record keeps the default
+# apps, since `merge` adds tiles and removes none. The `version` record of
+# `dock.toml`, which keeps a first login from that write, has the `workstation`
+# and `owner` roles alone. Find the records that leave System Settings alone
+# after the first login of a new guest, and check the Dock of a new `admin`.
+# ```
 [[defaults]]
 domain = "com.apple.dock"
 key = "persistent-apps"

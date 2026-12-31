@@ -127,6 +127,16 @@ mscp = "system_settings_improve_assistive_voice_disable"
 # `com.apple.Siri` to turn Siri off, and reads that key as the state of Siri.
 # No system binary of macOS 27.3.1 carries the key, so the write changes
 # nothing.
+#
+# On a server under macOS 27.3.1, an `owner` account that the records had set
+# up showed the alert `You do not have permission to use Siri. For more
+# information, contact the person who set up your account.` once, while its
+# Date & Time settings were open, after a click on *24-hour time*.
+#
+# ```{todo}
+# Find what opens this alert in an account with Siri off, and whether a record
+# can keep it closed.
+# ```
 [[defaults]]
 domain = "com.apple.assistant.support"
 key = "Assistant Enabled"

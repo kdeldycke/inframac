@@ -1858,6 +1858,12 @@ description = "Remote Management, which shares the VNC server with Screen Sharin
 # On macOS 27.3.1, its log lines say that it offers each new disk for the backups, unless `DoNotOfferNewDisksForBackup` is true in `com.apple.TimeMachine` or in `com.apple.TMHelperAgent`. They also say that it offers no disk in the Guest User account, no disk that holds the home folder, no disk that the user ignored, and no disk that it offered a short time before.
 #
 # On macOS 27.3.1, its binary also carries the file name `.com.apple.timemachine.donotpresent`, among the strings that come after these log lines. A `.gitignore` template lists a file of that name among the files that can appear at the root of a volume. No test checked whether such a file keeps its disk from an offer.
+#
+# On a server under macOS 27.3.1, the notification *No Backups for 11 Days*, which named the backup disk, showed twice in 20 minutes in the session of a `guest` account. The binary of the agent carries its title, `No Backups for %llu Days`.
+#
+# ```{todo}
+# Turn this agent off for the `guest` role, then check that a guest session shows no notification of Time Machine, and that the backups still run.
+# ```
 program = "/System/Library/CoreServices/TimeMachine/TMHelperAgent.app/Contents/MacOS/TMHelperAgent"
 starts = ["on an event", "on demand"]
 added = "15.8.2"
