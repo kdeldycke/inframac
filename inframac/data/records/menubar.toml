@@ -679,8 +679,19 @@ roles = ["owner"]
 # showed and wrote `TimeAnnouncementsEnabled` in `TimeAnnouncementPrefs` of that
 # domain. The switch wrote no key of `com.apple.menuextra.clock`. With the
 # switch on, the agent `com.apple.speech.synthesisserver` woke at the next
-# quarter hour and opened an audio converter. No test checked whether that agent
-# reads the key of `com.apple.menuextra.clock`.
+# quarter hour and opened an audio converter. Then `TimeAnnouncementsEnabled` at
+# `false` in `com.apple.menuextra.clock`, and a restart of Control Center and of
+# the agent, did not stop it: the agent woke again at the next quarter hour.
+# That was one run. With `TimeAnnouncementsEnabled` at `true` in
+# `com.apple.menuextra.clock` and no `com.apple.speech.synthesis.general.prefs`
+# domain, the switch was off. A restart of Control Center did not start the
+# agent. Nothing started it at the next quarter hour. With
+# `TimeAnnouncementsEnabled` at `true` in `TimeAnnouncementPrefs` again, a
+# restart of Control Center did not start the agent either. Started with
+# `launchctl kickstart`, the agent woke at the next quarter hour. No test
+# checked `TimeAnnouncementsEnabled` at `false` in `TimeAnnouncementPrefs`. No
+# test checked a running agent with only the key of `com.apple.menuextra.clock`
+# at `true`.
 [[defaults]]
 domain = "com.apple.menuextra.clock"
 key = "TimeAnnouncementsEnabled"

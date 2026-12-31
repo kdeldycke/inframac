@@ -478,8 +478,16 @@ roles = ["owner"]
 # global domain of the current host. It says that these values switch apps with
 # a horizontal swipe of four fingers, and turn off the vertical swipe of four
 # fingers. On macOS 27.3.1, the Dock and the shared cache carry the first key of
-# the global domain, and the shared cache carries the second: no test checked
-# them.
+# the global domain, and the shared cache carries the second. On a server under
+# that version, a test wrote these values to the same two domains. The keys of
+# three fingers held 2, and the Trackpad settings showed their defaults. The
+# test then wrote 0 to `com.apple.trackpad.threeFingerHorizSwipeGesture` and
+# `com.apple.trackpad.threeFingerVertSwipeGesture` of the current host. Only the
+# current host held the values of the script: 2 in
+# `com.apple.trackpad.fourFingerHorizSwipeGesture` and 0 in
+# `com.apple.trackpad.fourFingerVertSwipeGesture`. The settings then showed
+# *Swipe between spaces* on four fingers and *Mission Control* off. No test
+# checked a swipe.
 #
 # A setup script of 2018 sets `USBMouseStopsTrackpad` of
 # `com.apple.driver.AppleBluetoothMultitouch.trackpad` to `true`, and a version
