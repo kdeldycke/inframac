@@ -1,17 +1,13 @@
-# Contacts is sandboxed. While its preferences file does not exist, `defaults`
-# refuses the `com.apple.AddressBook` domain, but it creates the file when given
-# its path inside the container. The container record creates the container
-# first.
-
-[[container]]
-app = "com.apple.AddressBook"
-process = "Contacts"
-roles = ["desktop", "owner"]
+# Contacts is sandboxed, but its sandbox lets it read and write the
+# `com.apple.AddressBook` domain of the home folder. On macOS 27.3.1, it keeps
+# its settings in `~/Library/Preferences/com.apple.AddressBook.plist`, and not in
+# its container. Once Contacts has created its container, `defaults` reads and
+# writes the file of the container when it gets the domain by name. So these
+# records give the path of the file in the home folder.
 
 # Enable the debug menu in Address Book
 [[defaults]]
-domain = "com.apple.AddressBook"
-container = "com.apple.AddressBook"
+domain = "{home}/Library/Preferences/com.apple.AddressBook"
 key = "ABShowDebugMenu"
 value = true
 roles = ["desktop", "owner"]
@@ -19,16 +15,14 @@ restart = ["Contacts"]
 
 # Show the first name before the last name.
 [[defaults]]
-domain = "com.apple.AddressBook"
-container = "com.apple.AddressBook"
+domain = "{home}/Library/Preferences/com.apple.AddressBook"
 key = "ABNameDisplay"
 value = false
 roles = ["desktop", "owner"]
 restart = ["Contacts"]
 
 [[defaults]]
-domain = "com.apple.AddressBook"
-container = "com.apple.AddressBook"
+domain = "{home}/Library/Preferences/com.apple.AddressBook"
 key = "ABNameSortingFormat"
 value = "sortingLastName sortingFirstName"
 roles = ["desktop", "owner"]
@@ -41,8 +35,7 @@ restart = ["Contacts"]
 # - `3`: First Name Only
 # - `4`: Last Name Only
 [[defaults]]
-domain = "com.apple.AddressBook"
-container = "com.apple.AddressBook"
+domain = "{home}/Library/Preferences/com.apple.AddressBook"
 key = "ABShortNameStyle"
 value = 2
 roles = ["desktop", "owner"]
@@ -50,8 +43,7 @@ restart = ["Contacts"]
 
 # Prefer nicknames
 [[defaults]]
-domain = "com.apple.AddressBook"
-container = "com.apple.AddressBook"
+domain = "{home}/Library/Preferences/com.apple.AddressBook"
 key = "ABShortNamePrefersNickname"
 value = true
 roles = ["desktop", "owner"]
@@ -59,8 +51,7 @@ restart = ["Contacts"]
 
 # Address format
 [[defaults]]
-domain = "com.apple.AddressBook"
-container = "com.apple.AddressBook"
+domain = "{home}/Library/Preferences/com.apple.AddressBook"
 key = "ABDefaultAddressCountryCode"
 value = "us"
 roles = ["desktop", "owner"]
@@ -68,7 +59,9 @@ restart = ["Contacts"]
 
 # A setup script of 2023 sets `ABBirthDayVisible` of `com.apple.AddressBook` to
 # `true`, so that Contacts always shows the birthday field. Contacts of macOS
-# 27.3.1 carries that key: no test checked it.
+# 27.3.1 carries that key. On a server under macOS 27.3.1, Contacts wrote `true`
+# to it at its first launch in a new account. With `false`, the template of a
+# new card in its settings had no birthday field. No test checked an open card.
 #
 # A pull request of 2021 lists more keys of `com.apple.AddressBook` for the
 # template of a new card in the Contacts settings. `ABInitialLabelsAddress`,
@@ -76,14 +69,16 @@ restart = ["Contacts"]
 # arrays of the labels that the fields of a new card get, like `_$!<Home>!$_`
 # and `_$!<Mobile>!$_`. `ABInstantMessagesVisible` shows or hides the field of
 # instant messages in that template. Contacts of macOS 27.3.1 carries the five
-# keys: no test checked them.
+# keys. On a server under macOS 27.3.1, the template followed the five keys.
+# With `_$!<Work>!$_` and `_$!<Main>!$_` in `ABInitialLabelsPhone`, it showed
+# two phone fields, *work* and *main*. With `ABInstantMessagesVisible` at
+# `false`, it showed no field of instant messages. No test checked a new card.
 
 # vCard Format
 # - `false`: 3.0
 # - `true`: 2.1
 [[defaults]]
-domain = "com.apple.AddressBook"
-container = "com.apple.AddressBook"
+domain = "{home}/Library/Preferences/com.apple.AddressBook"
 key = "ABUse21vCardFormat"
 value = false
 roles = ["desktop", "owner"]
@@ -91,8 +86,7 @@ restart = ["Contacts"]
 
 # Enable private me card
 [[defaults]]
-domain = "com.apple.AddressBook"
-container = "com.apple.AddressBook"
+domain = "{home}/Library/Preferences/com.apple.AddressBook"
 key = "ABPrivateVCardFieldsEnabled"
 value = false
 roles = ["desktop", "owner"]
@@ -100,8 +94,7 @@ restart = ["Contacts"]
 
 # Export notes in vCards
 [[defaults]]
-domain = "com.apple.AddressBook"
-container = "com.apple.AddressBook"
+domain = "{home}/Library/Preferences/com.apple.AddressBook"
 key = "ABIncludeNotesInVCard"
 value = false
 roles = ["desktop", "owner"]
@@ -109,8 +102,7 @@ restart = ["Contacts"]
 
 # Export photos in vCards
 [[defaults]]
-domain = "com.apple.AddressBook"
-container = "com.apple.AddressBook"
+domain = "{home}/Library/Preferences/com.apple.AddressBook"
 key = "ABIncludePhotosInVCard"
 value = false
 roles = ["desktop", "owner"]
@@ -131,3 +123,125 @@ domain = "NSGlobalDomain"
 key = "NSPersonNameDefaultShouldPreferNicknamesPreference"
 value = true
 roles = ["desktop", "owner"]
+
+# The same keys in the container of Contacts, which Contacts of macOS 27.3.1
+# does not read. On a server under that version, in a new account with these
+# records, Contacts showed no Debug menu.
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABShowDebugMenu"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+retired = "0.4.0"
+successor = "defaults:{home}/Library/Preferences/com.apple.AddressBook:ABShowDebugMenu"
+tested = { "27.3.1" = "ignored" }
+
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABNameDisplay"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+retired = "0.4.0"
+successor = "defaults:{home}/Library/Preferences/com.apple.AddressBook:ABNameDisplay"
+tested = { "27.3.1" = "ignored" }
+
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABNameSortingFormat"
+value = "sortingLastName sortingFirstName"
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+retired = "0.4.0"
+successor = "defaults:{home}/Library/Preferences/com.apple.AddressBook:ABNameSortingFormat"
+tested = { "27.3.1" = "ignored" }
+
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABShortNameStyle"
+value = 2
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+retired = "0.4.0"
+successor = "defaults:{home}/Library/Preferences/com.apple.AddressBook:ABShortNameStyle"
+tested = { "27.3.1" = "ignored" }
+
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABShortNamePrefersNickname"
+value = true
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+retired = "0.4.0"
+successor = "defaults:{home}/Library/Preferences/com.apple.AddressBook:ABShortNamePrefersNickname"
+tested = { "27.3.1" = "ignored" }
+
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABDefaultAddressCountryCode"
+value = "us"
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+retired = "0.4.0"
+successor = "defaults:{home}/Library/Preferences/com.apple.AddressBook:ABDefaultAddressCountryCode"
+tested = { "27.3.1" = "ignored" }
+
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABUse21vCardFormat"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+retired = "0.4.0"
+successor = "defaults:{home}/Library/Preferences/com.apple.AddressBook:ABUse21vCardFormat"
+tested = { "27.3.1" = "ignored" }
+
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABPrivateVCardFieldsEnabled"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+retired = "0.4.0"
+successor = "defaults:{home}/Library/Preferences/com.apple.AddressBook:ABPrivateVCardFieldsEnabled"
+tested = { "27.3.1" = "ignored" }
+
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABIncludeNotesInVCard"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+retired = "0.4.0"
+successor = "defaults:{home}/Library/Preferences/com.apple.AddressBook:ABIncludeNotesInVCard"
+tested = { "27.3.1" = "ignored" }
+
+[[defaults]]
+domain = "com.apple.AddressBook"
+container = "com.apple.AddressBook"
+key = "ABIncludePhotosInVCard"
+value = false
+roles = ["desktop", "owner"]
+restart = ["Contacts"]
+retired = "0.4.0"
+successor = "defaults:{home}/Library/Preferences/com.apple.AddressBook:ABIncludePhotosInVCard"
+tested = { "27.3.1" = "ignored" }
+
+# The container of Contacts, which the records of its container needed. The
+# records above write no file of the container.
+[[container]]
+app = "com.apple.AddressBook"
+process = "Contacts"
+roles = ["desktop", "owner"]
+retired = "0.4.0"
+tested = { "27.3.1" = "works" }

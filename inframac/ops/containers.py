@@ -1,15 +1,14 @@
 """Container records: the container of a sandboxed app, with its preferences folder.
 
 macOS creates the container of a sandboxed app the first time the app opens,
-and `defaults` refuses the domain of some of these apps, like Contacts, until
-it exists. A container record opens the app once in the background, waits for
-the container, quits the app, then creates the preferences folder, which a new
-container can lack.
+and a `defaults` record of a file in the container needs it. A container record
+opens the app once in the background, waits for the container, quits the app,
+then creates the preferences folder, which a new container can lack.
 
 ```{code-block} toml
 [[container]]
-app = "com.apple.AddressBook"
-process = "Contacts"
+app = "com.apple.QuickTimePlayerX"
+process = "QuickTime Player"
 roles = ["owner"]
 ```
 

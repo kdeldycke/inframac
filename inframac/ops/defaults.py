@@ -104,9 +104,12 @@ value, for a value that TOML cannot hold, like the binary data of a Terminal
 profile.
 
 `container` names the bundle ID of a sandboxed app. The key is then read and
-written by the path of the app's preferences file inside its container, since
-`defaults` refuses the domain of some sandboxed apps, like Contacts, by name. A
-`container` record must create the container before it.
+written by the path of the app's preferences file inside its container. On
+macOS 27.3.1, `defaults` given the domain by name wrote the file of the home
+folder while the container did not exist, and the file of the container once it
+did. A `container` record must create the container before it. Contacts keeps
+its settings in the home folder instead, so its records give the path of that
+file.
 
 `closed` names processes that keep the domain in memory and write it back, like
 the daemon of a device driver: a change waits until they stop, rather than see
