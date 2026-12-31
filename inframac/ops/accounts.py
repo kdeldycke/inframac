@@ -230,6 +230,20 @@ printed
 `sysadminctl should be run as root, or in interactive mode! (Error Domain=NSOSStatusErrorDomain Code=-60007 "errAuthorizationInteractionNotAllowed: The authorization was denied since no user interaction was possible. ")`,
 then exited with 0, and the account got no home folder.
 
+On macOS 27.3.1, `sysadminctl -addUser` asks the `writeconfig` service of
+`SystemAdministration.framework` to create the home folder, and to share its
+Public folder. In one run on a server, another process deleted an account while
+that service shared the Public folder of a new account. The service then
+stopped. A `sample` of it showed two threads that each waited for the queue of
+the other: one held the queue of the list of shares, the other the queue of the
+share manager. `sysadminctl -addUser` waited after `Creating home directory`.
+inframac stopped the step after its timeout of 300 seconds, and reported
+`Timed out.` for the account record. The new account had a home folder and no
+password, and each later `sysadminctl -addUser` waited the same way.
+`sudo launchctl kickstart -k system/com.apple.systemadministration.writeconfig`
+started the service again, and both waits ended with an error. So run one
+`account add` or `account remove` at a time on a Mac.
+
 `apply` creates the missing accounts first, then plans the other records again,
 so the records of a new account apply in the same run, before its first login.
 `check` reports them blocked until the account exists.
