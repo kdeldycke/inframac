@@ -18,11 +18,11 @@ The `owner` account of a `desktop` is the opposite. A feature that a record brea
 
 No role turns off these:
 
-| What                              | Like                                                                                                                                          |
-| :-------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------- |
-| What the role exists for          | Remote access, the updates by hand, the FileVault unlock, the builds of CI and the work of a server. A server out of reach gives no feedback. |
-| What a root-cause search reads    | The system log, the crash, hang and panic reports, and `sysdiagnose`.                                                                         |
-| What fails without a visible sign | The charge limit of a laptop, the backups of Time Machine, the time zone data, the alerts of the system and the sign that an app controls it. |
+| What                              | Like                                                                                                                                                                |
+| :-------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| What the role exists for          | Remote access, the updates by hand, the FileVault unlock, the builds of CI and the work of a server. A server out of reach gives no feedback.                       |
+| What a root-cause search reads    | The system log, the crash, hang and panic reports, and `sysdiagnose`.                                                                                               |
+| What fails without a visible sign | The charge limit of a laptop, the backups of Time Machine, the time zone data, the spelling checker, the alerts of the system and the sign that an app controls it. |
 
 With SIP on, `launchd` starts most services of macOS whatever their override, and their records report ✋ blocked: see [SIP on or off](tutorials/server.md#sip-on-or-off). On a Mac that keeps SIP on, like most desktops, the `admin` and `guest` accounts then keep most of their services, and still get the settings.
 

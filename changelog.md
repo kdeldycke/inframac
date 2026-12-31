@@ -71,6 +71,7 @@
 - Set the view of Finder windows, the processes that Activity Monitor shows and the sidebar of new Safari windows once in each `owner` account, then leave them to the person.
 - Turn `lockdownmoded` on again in the `admin` and `guest` accounts, so that an administrator can turn Lockdown Mode on.
 - Turn `networkserviceproxy`, `FeatureAccessAgent` and `generativeexperiencesd` on again in the `admin` and `guest` accounts, so that *Hide IP address from trackers* of Safari works.
+- Turn `applespell` on again in the `admin` and `guest` accounts, so that a spelling check finds the misspelled words.
 - Turn `webprivacyd` on again in the `admin` and `guest` accounts, so that Safari removes tracking parameters from the links that it opens.
 - Turn `Safari.SafeBrowsing.Service` on again in the `admin` and `guest` accounts, so that *Warn when visiting a fraudulent website* of Safari works.
 - Turn `AXVisualSupportAgent` on again in the `admin` and `guest` accounts, so that the menu bar shows when an app controls the Mac, and *Speak selection* works.

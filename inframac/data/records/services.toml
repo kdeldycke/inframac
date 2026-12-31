@@ -2621,9 +2621,13 @@ label = "com.apple.handwritingd"
 enabled = false
 roles = ["server"]
 
+# Without this agent, a spelling check finds no misspelled word and shows no
+# error: the look-up of `mul-xpc (Apple)_OpenStep` fails, which only the log
+# shows (macOS 27.3.1). The record enables the agent, which clears a `disabled`
+# override.
 [[service]]
 label = "com.apple.applespell"
-enabled = false
+enabled = true
 roles = ["admin", "guest"]
 
 [[service]]
