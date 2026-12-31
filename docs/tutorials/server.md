@@ -305,6 +305,15 @@ The command writes the account and the records of its access in one block of the
 
 On macOS 27.2.1, a locked account logs in neither at the screen nor over Screen Sharing, and `sshd` closes the connection of its SSH keys too. The new account gets no [secure token](https://support.apple.com/guide/deployment/use-secure-and-bootstrap-tokens-dep24dbdcf9e/web), so it cannot unlock FileVault at startup. The processes of a guest reach the tailnet as the server does: limit what the server reaches in the policy of the tailnet.
 
+```{todo}
+Make `account remove` delete what stays of the account after `sysadminctl -deleteUser`. On a server under macOS 27.3.1, these stayed after `account remove`:
+
+- The folder of the account in `/Library/Managed Preferences`, which holds the settings of its profiles. Check whether a new account with the same name reads them.
+- The folder of the account in `/var/db/Wallpapers`, named by its `GeneratedUID`.
+- The profiles of the account, which `profiles list -all` still lists under its name. `profiles remove -identifier {identifier} -user {name}` refuses an account with no session, with `UID: {uid} is not logged in`. `profiles sync -type configuration` removes the profiles of each deleted account, and prints `{n} profiles were removed for unknown users.`
+- The lookups of deleted accounts by daemons. In the 90 seconds of the first login of a new account, `dasd` and `backgroundtaskmanagementd` failed 43 and 31 lookups of a user ID with `getpwuid`, and `loginwindow` and `powerd` failed 40 and 17 lookups of a name with `getpwnam`. Check whether they cost time, like those of the daemon of preferences.
+```
+
 ## Desktop access for a third party
 
 A person outside the tailnet, like a relative, can reach a guest account of a server over SSH and Screen Sharing, from macOS, Windows or Linux. Tailscale [shares the server](https://tailscale.com/kb/1084/sharing) with a tailnet of their own. The share reaches the server and nothing else, and the server cannot open a connection to their devices.

@@ -30,9 +30,16 @@ profiles as root.
 
 On a laptop under macOS 27.3.1, root removed profiles over SSH with no dialog:
 one of the system with `profiles remove -identifier {identifier}`, and one of an
-account with `-user {account}` added. When an account that is an administrator
-ran the first command for its own profile, macOS asked for its password at the
-screen.
+account with `-user {account}` added, while that account had a session. For an
+account with no session, the second command failed with
+`returned 2 (UID: {uid} is not logged in)`. When an account that is an
+administrator ran the first command for its own profile, macOS asked for its
+password at the screen.
+
+`sysadminctl -deleteUser` keeps the profiles of the account, which
+`profiles list -all` still lists under its name. On that laptop,
+`profiles sync -type configuration` removed them for each deleted account, and
+printed `{n} profiles were removed for unknown users.`
 
 `uuid` is the `PayloadUUID` of the profile. A new version of a profile takes a
 new one, so the record tells the version it names from another one that the Mac
