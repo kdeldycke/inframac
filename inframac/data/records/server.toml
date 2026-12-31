@@ -169,7 +169,11 @@ roles = ["server", "admin"]
 # lists it, the admin's included.
 # A hardening checklist for macOS 14 says that by default, each account can list
 # other home folders. Only their standard folders, like Documents, stay closed.
-# No test checked it.
+# On a server under macOS 27.3.1, with this record left out, the home folder of
+# a new account had mode 750. Its group was `staff`, the primary group of both
+# new accounts. So one new account listed the home folder of the other, and its
+# `Public` folder. It could not list `Documents`, `Desktop` or `Library`, which
+# had mode 700.
 [[file]]
 path = "{home}"
 mode = "700"

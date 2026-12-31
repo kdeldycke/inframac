@@ -188,7 +188,7 @@ added = "15.8.2"
 [agent."com.apple.ManagedClientAgent.enrollagent"]
 # On macOS 27.2.1, `launchd` lists it in the `RemovableServices` of `com.apple.xpc.launchd.rootless.plist`: its override holds across restarts, even with SIP on.
 #
-# On a laptop under macOS 27.3.1, `launchctl print-disabled gui/501` listed it as `disabled`, and no record turns it off. A `launchd` GUI of October 2026 shows the same line in a sample that names no version of macOS. On a server under that version, a new account had no such override before the first run of the agent. In two other accounts, a run of the agent logged `CheckCloudConfigEnroll is no longer used. Shutting down agent.` and started `launchctl`. `launchd` then logged that `launchctl` set the service to disabled. The agent runs every 2 hours, and accounts that had never stayed logged in that long had no such override.
+# On a laptop under macOS 27.3.1, `launchctl print-disabled gui/501` listed it as `disabled`, and no record turns it off. A `launchd` GUI of October 2026 shows the same line in a sample that names no version of macOS. On a server under that version, a new account had no such override after its login. Two hours later, the first run of the agent logged `CheckCloudConfigEnroll is no longer used. Shutting down agent.` and started `launchctl`. `launchd` then logged that `launchctl` set the service to disabled, and the override held after the logout. Accounts that had never stayed logged in for 2 hours had no such override.
 program = "/System/Library/CoreServices/ManagedClient.app/Contents/Resources/ManagedClientAgent"
 starts = ["every 7200 s"]
 added = "15.8.2"

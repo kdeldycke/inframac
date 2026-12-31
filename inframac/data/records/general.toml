@@ -202,8 +202,15 @@ roles = ["owner"]
 # 1, `AppleScrollAnimationEnabled` at 0, `NSScrollViewShouldScrollUnderTitlebar`
 # at `false`, and `NSQuotedKeystrokeBinding` and `NSRepeatCountBinding` with
 # empty strings. On macOS 27.3.1, the shared cache carries each of them but
-# `AppleScrollAnimationEnabled`, which no system binary carries. No test checked
-# what the others change.
+# `AppleScrollAnimationEnabled`, which no system binary carries. On a server
+# under that version, a test app took these keys from its arguments. It sent key
+# events to a text view. With no key, it read `^q` for
+# `NSQuotedKeystrokeBinding`. Control-Q then made Control-A put its character
+# into the text, and not move the cursor. With an empty string, Control-Q did
+# nothing, and Control-A moved the cursor to the start of the paragraph. With no
+# key or an empty string for `NSRepeatCountBinding`, Control-U did nothing. With
+# `^u` there, Control-U then 3 made the next letter go into the text three
+# times. No test checked the other keys.
 #
 # An export of the domain of iTerm2 3.6.11, of July 2026, from a Mac under
 # macOS 26.6, holds the same values of these keys. It also holds
@@ -1137,7 +1144,14 @@ tested = { "27.2.1" = "works", "27.3.1" = "works" }
 # `false` and `AutosavingDelay` to 0 in the global domain, to turn off the
 # versions of documents. It also deletes `/.DocumentRevisions-V1*` as root. On
 # macOS 27.3.1, TextEdit alone carries `AutosavingDelay`, and the shared cache
-# carries `NSDocumentControllerAutosavingDelay`: no test checked them.
+# carries `NSDocumentControllerAutosavingDelay`. On a server under that version,
+# a test app took these keys from its arguments. There, the `autosavingDelay` of
+# `NSDocumentController` was 0 with no key. It was 7 with
+# `NSDocumentControllerAutosavingDelay` at 7, and still 0 with `AutosavingDelay`
+# at 7. The app had a document that saves in place. With no key, or with
+# `AutosavingDelay` alone, it saved a change after 15 seconds. With
+# `NSDocumentControllerAutosavingDelay` at 3, 7 or 40, it saved it after that
+# number of seconds. No test checked TextEdit or the versions of a document.
 #
 # A setup script of 2012 says that with this record, the logout dialog still
 # shows its checkbox as on. On macOS 27.3.1, that checkbox reads
@@ -1518,8 +1532,12 @@ roles = ["owner"]
 # theirs carries `KB_DoubleQuoteOption` and `KB_SingleQuoteOption`, and the
 # shared cache carries `NSUserQuotesArray`. A setup script of November 2026
 # writes `«abc»` and `‘abc’` to the first two keys of the global domain, and the
-# array `«`, `»`, `‘`, `’` to the third. No test checked which key decides the
-# marks that the smart quotes use.
+# array `«`, `»`, `‘`, `’` to the third. On a server under macOS 27.3.1, a test
+# app took the keys from its arguments. It ran the quote check of
+# `NSSpellChecker`. With `«` and `»` first in `NSUserQuotesArray`, the check put
+# these marks around a word in place of straight quotes. With
+# `KB_DoubleQuoteOption` at `«abc»` and the default array, it put `“` and `”`.
+# No test checked which keys *For double quotes* writes.
 [[defaults]]
 domain = "NSGlobalDomain"
 key = "NSAutomaticQuoteSubstitutionEnabled"
@@ -1540,7 +1558,12 @@ roles = ["owner"]
 # A setup script of 2019 sets `NSAutomaticTextCompletionEnabled` of the global
 # domain to `true`. On macOS 27.3.1, the shared cache carries that key, beside
 # `NSAutomaticSpellingCorrectionEnabled` and
-# `NSAutomaticInlinePredictionEnabled`: no test checked which setting writes it.
+# `NSAutomaticInlinePredictionEnabled`. On a server under that version, a test
+# app took the keys from its arguments. There,
+# `isAutomaticTextCompletionEnabled` of `NSSpellChecker` was `true` with no key,
+# and `false` with this key at `false`. `isAutomaticInlinePredictionEnabled`
+# followed `NSAutomaticInlinePredictionEnabled` with either value of this key.
+# No test checked which setting writes this key.
 
 # A setup script of 2025 sets `NSSpellCheckerAutomaticallyIdentifiesLanguages`
 # of the global domain to `true`, so that the spelling check identifies the
