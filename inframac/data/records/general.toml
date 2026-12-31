@@ -600,6 +600,11 @@ roles = ["admin", "guest"]
 # the buttons and the tabs of a toolbar drew a dark outline in place of the
 # shading of Liquid Glass, and the buttons of an inactive window drew rings.
 # Each app that started after a write of the key by `defaults` followed it.
+#
+# ```{todo}
+# Decide whether the `guest` accounts get Show borders too. They already have
+# the black wallpaper and the reduced transparency of the `admin` accounts.
+# ```
 [[defaults]]
 domain = "com.apple.Accessibility"
 key = "ButtonShapesEnabled"
